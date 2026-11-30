@@ -1,0 +1,58 @@
+import { ref } from 'vue';
+import ContactAPI from 'dashboard/api/contacts';
+import CompanyAPI from 'dashboard/api/companies';
+import AgentsAPI from 'dashboard/api/agents';
+
+const toContactOption = contact => ({
+  value: contact.id,
+  label: contact.email ? `${contact.name} (${contact.email})` : contact.name,
+});
+
+const toCompanyOption = company => ({
+  value: company.id,
+  label: company.name,
+});
+
+const toAgentOption = agent => ({
+  value: agent.id,
+  label: agent.name || agent.available_name || agent.email,
+});
+
+// Lazily searches the existing contacts/companies/agents APIs so the CRM forms
+// can offer pickers without duplicating those resources.
+export function useCrmRelationOptions() {
+  const uiFlags = ref({ contact: false, company: false, assignee: false });
+
+  const searchContacts = async (query = '') => {
+    const { data } = await ContactAPI.search(query, 1, 'name');
+    return (data.payload || []).map(toContactOption);
+  };
+
+  const searchCompanies = async (query = '') => {
+    const { data } = await CompanyAPI.search(query, 1, 'name');
+    return (data.payload || []).map(toCompanyOption);
+  };
+
+  const fetchAgents = async () => {
+    const { data } = await AgentsAPI.get();
+    return (data.payload || data || []).map(toAgentOption);
+  };
+
+  const loadOptions = async (kind, query = '') => {
+    uiFlags.value = { ...uiFlags.value, [kind]: true };
+    try {
+      if (kind === 'contact') return await searchContacts(query);
+      if (kind === 'company') return await searchCompanies(query);
+      if (kind === 'assignee') return await fetchAgents();
+      return [];
+    } catch {
+      // The picker is optional; a failed lookup just shows an empty list rather
+      // than surfacing an unhandled rejection to the form.
+      return [];
+    } finally {
+      uiFlags.value = { ...uiFlags.value, [kind]: false };
+    }
+  };
+
+  return { uiFlags, loadOptions };
+}
