@@ -9,6 +9,9 @@ RSpec.describe Account, type: :model do
     it { is_expected.to have_many(:sla_policies).dependent(:destroy_async) }
     it { is_expected.to have_many(:applied_slas).dependent(:destroy_async) }
     it { is_expected.to have_many(:custom_roles).dependent(:destroy_async) }
+    it { is_expected.to have_many(:pipelines).dependent(:destroy_async) }
+    it { is_expected.to have_many(:deals).dependent(:destroy_async) }
+    it { is_expected.to have_many(:deal_loss_reasons).dependent(:destroy_async) }
   end
 
   describe '#selected_feature_flags=' do

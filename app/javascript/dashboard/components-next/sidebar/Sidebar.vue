@@ -702,6 +702,41 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'CRM',
+      label: t('CRM.NAV.TITLE'),
+      icon: 'i-lucide-target',
+      children: [
+        {
+          name: 'CRM Overview',
+          label: t('CRM.NAV.OVERVIEW'),
+          icon: 'i-lucide-layout-dashboard',
+          to: accountScopedRoute('crm_overview_index'),
+          activeOn: ['crm_overview_index'],
+        },
+        {
+          name: 'CRM Pipeline',
+          label: t('CRM.NAV.PIPELINE'),
+          icon: 'i-lucide-kanban-square',
+          to: accountScopedRoute('crm_pipeline_index'),
+          activeOn: ['crm_pipeline_index'],
+        },
+        {
+          name: 'CRM Deals',
+          label: t('CRM.NAV.DEALS'),
+          icon: 'i-lucide-hand-coins',
+          to: accountScopedRoute('crm_deals_index'),
+          activeOn: ['crm_deals_index', 'crm_deal_detail_index'],
+        },
+        {
+          name: 'CRM Settings',
+          label: t('CRM.NAV.SETTINGS'),
+          icon: 'i-lucide-sliders-horizontal',
+          to: accountScopedRoute('crm_settings_index'),
+          activeOn: ['crm_settings_index'],
+        },
+      ],
+    },
+    {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',

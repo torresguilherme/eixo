@@ -1,0 +1,26 @@
+/* global axios */
+import ApiClient from '../ApiClient';
+
+class CrmDealsAPI extends ApiClient {
+  constructor() {
+    super('deals', { accountScoped: true });
+  }
+
+  get(params = {}) {
+    return axios.get(this.url, { params });
+  }
+
+  move(id, data) {
+    return axios.post(`${this.url}/${id}/move`, data);
+  }
+
+  close(id, data) {
+    return axios.post(`${this.url}/${id}/close`, data);
+  }
+
+  reopen(id, data) {
+    return axios.post(`${this.url}/${id}/reopen`, data);
+  }
+}
+
+export default new CrmDealsAPI();

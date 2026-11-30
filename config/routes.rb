@@ -190,6 +190,20 @@ Rails.application.routes.draw do
               resources :inbox_limits, only: [:create, :update, :destroy]
             end
           end
+          resources :pipelines, only: [:index, :create, :show, :update, :destroy] do
+            scope module: :pipelines do
+              resources :pipeline_stages, only: [:index, :create, :update, :destroy]
+            end
+          end
+          resources :deals, only: [:index, :create, :show, :update, :destroy] do
+            member do
+              post :move
+              post :close
+              post :reopen
+            end
+            resources :deal_conversations, only: [:index, :create, :destroy], module: :deals
+          end
+          resources :deal_loss_reasons, only: [:index]
           resources :campaigns, only: [:index, :create, :show, :update, :destroy] do
             if ChatwootApp.enterprise?
               get 'analytics/metrics', to: 'campaigns/analytics#metrics'

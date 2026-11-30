@@ -9,6 +9,10 @@ module Enterprise::Concerns::Account
     has_many :custom_roles, dependent: :destroy_async
     has_many :agent_capacity_policies, dependent: :destroy_async
 
+    has_many :pipelines, dependent: :destroy_async
+    has_many :deals, dependent: :destroy_async
+    has_many :deal_loss_reasons, dependent: :destroy_async
+
     has_many :captain_assistants, dependent: :destroy_async, class_name: 'Captain::Assistant'
     has_many :captain_assistant_responses, dependent: :destroy_async, class_name: 'Captain::AssistantResponse'
     has_many :captain_faq_observations, dependent: :destroy_async, class_name: 'Captain::FaqObservation'

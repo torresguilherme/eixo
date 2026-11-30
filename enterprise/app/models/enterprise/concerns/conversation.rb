@@ -11,6 +11,10 @@ module Enterprise::Concerns::Conversation
     has_many :captain_faq_observations, class_name: 'Captain::FaqObservation', dependent: :delete_all
     has_many :conversation_outcomes, dependent: :destroy_async
     has_many :monitor_automation_deliveries, class_name: 'ConversationMonitors::AutomationDelivery', dependent: :delete_all
+
+    has_many :deal_conversations, dependent: :destroy_async
+    has_many :deals, through: :deal_conversations
+
     scope :with_sla_applicable_contact, -> { left_joins(:contact).where(contacts: { blocked: [false, nil] }) }
 
     store_accessor :additional_attributes, :auto_translate_disabled

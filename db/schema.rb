@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1240,6 +1240,83 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.index ["account_id"], name: "index_custom_roles_on_account_id"
   end
 
+  create_table "deal_conversations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "deal_id", null: false
+    t.bigint "conversation_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_deal_conversations_on_account_id"
+    t.index ["conversation_id"], name: "index_deal_conversations_on_conversation_id"
+    t.index ["deal_id", "conversation_id"], name: "index_deal_conversations_on_deal_id_and_conversation_id", unique: true
+    t.index ["deal_id"], name: "index_deal_conversations_on_deal_id"
+  end
+
+  create_table "deal_loss_reasons", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_deal_loss_reasons_on_account_id_and_name", unique: true
+    t.index ["account_id"], name: "index_deal_loss_reasons_on_account_id"
+  end
+
+  create_table "deal_stage_changes", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "deal_id", null: false
+    t.bigint "from_stage_id"
+    t.bigint "to_stage_id"
+    t.bigint "changed_by_id"
+    t.integer "from_status"
+    t.integer "to_status"
+    t.string "note"
+    t.datetime "changed_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "deal_id", "changed_at"], name: "index_deal_stage_changes_on_account_deal_changed_at"
+    t.index ["account_id"], name: "index_deal_stage_changes_on_account_id"
+    t.index ["changed_by_id"], name: "index_deal_stage_changes_on_changed_by_id"
+    t.index ["deal_id"], name: "index_deal_stage_changes_on_deal_id"
+    t.index ["from_stage_id"], name: "index_deal_stage_changes_on_from_stage_id"
+    t.index ["to_stage_id"], name: "index_deal_stage_changes_on_to_stage_id"
+  end
+
+  create_table "deals", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "pipeline_id", null: false
+    t.bigint "pipeline_stage_id", null: false
+    t.bigint "contact_id"
+    t.bigint "company_id"
+    t.bigint "assignee_id"
+    t.bigint "lost_reason_id"
+    t.string "name", null: false
+    t.decimal "value", precision: 14, scale: 2, default: "0.0", null: false
+    t.string "currency"
+    t.integer "probability"
+    t.date "expected_close_date"
+    t.integer "status", default: 0, null: false
+    t.string "loss_note"
+    t.integer "position", default: 0, null: false
+    t.string "source"
+    t.jsonb "custom_attributes", default: {}, null: false
+    t.datetime "last_activity_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "assignee_id"], name: "index_deals_on_account_id_and_assignee_id"
+    t.index ["account_id", "contact_id"], name: "index_deals_on_account_id_and_contact_id"
+    t.index ["account_id", "expected_close_date"], name: "index_deals_on_account_id_and_expected_close_date"
+    t.index ["account_id", "pipeline_id", "pipeline_stage_id", "position"], name: "index_deals_on_account_pipeline_stage_position"
+    t.index ["account_id", "status"], name: "index_deals_on_account_id_and_status"
+    t.index ["account_id"], name: "index_deals_on_account_id"
+    t.index ["assignee_id"], name: "index_deals_on_assignee_id"
+    t.index ["company_id"], name: "index_deals_on_company_id"
+    t.index ["contact_id"], name: "index_deals_on_contact_id"
+    t.index ["lost_reason_id"], name: "index_deals_on_lost_reason_id"
+    t.index ["pipeline_id"], name: "index_deals_on_pipeline_id"
+    t.index ["pipeline_stage_id"], name: "index_deals_on_pipeline_stage_id"
+  end
+
   create_table "dashboard_apps", force: :cascade do |t|
     t.string "title", null: false
     t.jsonb "content", default: []
@@ -1598,6 +1675,35 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.index ["secondary_actor_type", "secondary_actor_id"], name: "uniq_secondary_actor_per_account_notifications"
     t.index ["user_id", "account_id", "snoozed_until", "read_at"], name: "idx_notifications_performance"
     t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
+  create_table "pipeline_stages", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "pipeline_id", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.integer "stage_type", default: 0, null: false
+    t.integer "probability"
+    t.string "color"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "stage_type"], name: "index_pipeline_stages_on_account_id_and_stage_type"
+    t.index ["account_id"], name: "index_pipeline_stages_on_account_id"
+    t.index ["pipeline_id", "position"], name: "index_pipeline_stages_on_pipeline_id_and_position"
+    t.index ["pipeline_id"], name: "index_pipeline_stages_on_pipeline_id"
+  end
+
+  create_table "pipelines", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "description"
+    t.boolean "is_default", default: false, null: false
+    t.integer "position", default: 0, null: false
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_pipelines_on_account_id_and_name", unique: true
+    t.index ["account_id", "position"], name: "index_pipelines_on_account_id_and_position"
+    t.index ["account_id"], name: "index_pipelines_on_account_id"
   end
 
   create_table "platform_app_permissibles", force: :cascade do |t|

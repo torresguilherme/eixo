@@ -333,3 +333,8 @@
   display_name: Sort conversations by last message
   enabled: true
   column: feature_flags_ext_1
+- name: crm_pipeline
+  display_name: CRM Pipeline
+  enabled: false
+  premium: true
+  column: feature_flags_ext_1

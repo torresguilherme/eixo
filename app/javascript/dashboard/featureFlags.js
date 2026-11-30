@@ -63,6 +63,7 @@ export const FEATURE_FLAGS = {
   CONVERSATION_REQUIRED_ATTRIBUTES: 'conversation_required_attributes',
   CONVERSATION_UNREAD_COUNTS: 'conversation_unread_counts',
   UNREAD_COUNT_FOR_FILTERS: 'unread_count_for_filters',
+  CRM_PIPELINE: 'crm_pipeline',
 };
 
 export const PREMIUM_FEATURES = [
@@ -77,6 +78,7 @@ export const PREMIUM_FEATURES = [
   FEATURE_FLAGS.CONVERSATION_REQUIRED_ATTRIBUTES,
   FEATURE_FLAGS.ADVANCED_ASSIGNMENT,
   FEATURE_FLAGS.COMPANY_ENRICHMENT,
+  FEATURE_FLAGS.CRM_PIPELINE,
 ];
 
 // Paywalled on Chatwoot Cloud only; free on self-hosted installs.
