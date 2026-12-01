@@ -331,7 +331,9 @@ en:
     crm_pipeline:
       pipeline_has_deals: 'Cannot delete a pipeline that still has deals'
       stage_has_deals: 'Cannot delete a stage that still has deals'
+      stage_type_locked: 'cannot be changed while the stage has deals'
       pipeline_stage_id_required: 'pipeline_stage_id is required'
+      invalid_period: 'Invalid date range; use ISO 8601 dates (YYYY-MM-DD)'
       status_must_be_won_or_lost: 'status must be won or lost'
       conversation_id_required: 'conversation_id is required'
       deal:
@@ -340,6 +342,8 @@ en:
         move_closed_deal: 'Deal is closed; reopen it before moving it.'
         reopen_requires_open_stage: 'Deal can only be reopened into an open stage.'
         pipeline_has_no_open_stage: 'Pipeline has no open stage to reopen the deal into.'
+        no_terminal_stage_for_status: 'The pipeline has no stage matching this status; add a won or lost stage before closing the deal.'
+        status_must_match_stage: 'must match the pipeline stage'
   profile:
     mfa:
       enabled: MFA enabled successfully

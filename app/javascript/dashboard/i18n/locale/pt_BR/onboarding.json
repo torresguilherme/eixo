@@ -12,6 +12,7 @@
       "TIMEZONE": "Fuso horário",
       "COMPANY_SIZE": "Tamanho da Empresa",
       "INDUSTRY": "Setor",
+      "NICHE": "Nicho do CRM",
       "REFERRAL_SOURCE": "Onde você nos encontrou?"
     },
     "PLACEHOLDERS": {
@@ -21,6 +22,7 @@
       "SELECT_TIMEZONE": "Selecionar fuso horário",
       "SELECT_COMPANY_SIZE": "Selecione tamanho da empresa",
       "SELECT_INDUSTRY": "Selecione o setor",
+      "SELECT_NICHE": "Selecione o nicho",
       "SELECT_REFERRAL_SOURCE": "Selecione a origem"
     },
     "EMAIL_VERIFIED": "E-mail verificado",
@@ -29,7 +31,8 @@
     "SAVING": "Salvando...",
     "VALIDATION_ERROR": "Por favor, preencha todos os campos obrigatórios",
     "SUCCESS": "Detalhes salvos com sucesso",
-    "ERROR": "Não foi possível salvar os detalhes. Por favor, tente novamente."
+    "ERROR": "Não foi possível salvar os detalhes. Por favor, tente novamente.",
+    "NICHE_HELP": "Configuramos o funil, os campos personalizados e as etiquetas para este nicho."
   },
   "ONBOARDING_INBOX_SETUP": {
     "GREETING": "Vamos configurar algumas coisas",

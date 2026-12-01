@@ -1,6 +1,9 @@
 <script>
 import DatePicker from 'vue-datepicker-next';
+import { computed } from 'vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import { useLocale } from 'shared/composables/useLocale';
+import { getDatePickerLocale } from 'shared/helpers/datePickerLocale';
 
 export default {
   components: {
@@ -9,14 +12,15 @@ export default {
   },
   emits: ['close', 'chooseTime'],
 
+  setup() {
+    const { resolvedLocale } = useLocale();
+    const lang = computed(() => getDatePickerLocale(resolvedLocale.value));
+    return { lang };
+  },
+
   data() {
     return {
       snoozeTime: null,
-      lang: {
-        days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        yearFormat: 'YYYY',
-        monthFormat: 'MMMM',
-      },
     };
   },
 

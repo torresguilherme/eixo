@@ -12,6 +12,7 @@
       "TIMEZONE": "Timezone",
       "COMPANY_SIZE": "Company Size",
       "INDUSTRY": "Industry",
+      "NICHE": "CRM niche",
       "REFERRAL_SOURCE": "Where did you find us?"
     },
     "PLACEHOLDERS": {
@@ -21,6 +22,7 @@
       "SELECT_TIMEZONE": "Select timezone",
       "SELECT_COMPANY_SIZE": "Select company size",
       "SELECT_INDUSTRY": "Select industry",
+      "SELECT_NICHE": "Select a niche",
       "SELECT_REFERRAL_SOURCE": "Select source"
     },
     "EMAIL_VERIFIED": "Email verified",
@@ -29,7 +31,8 @@
     "SAVING": "Saving...",
     "VALIDATION_ERROR": "Please fill in all required fields",
     "SUCCESS": "Details saved successfully",
-    "ERROR": "Could not save details. Please try again."
+    "ERROR": "Could not save details. Please try again.",
+    "NICHE_HELP": "We set up the pipeline, custom fields and labels for this niche."
   },
   "ONBOARDING_INBOX_SETUP": {
     "GREETING": "Let's set up a few things",

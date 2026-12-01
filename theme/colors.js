@@ -226,7 +226,10 @@ export const colors = {
     },
 
     black: '#000000',
-    brand: '#2781F6',
+    // EIXOOT brand: deep blue. Variable-driven so each theme can pick a
+    // readable shade; packs without the variable (widget/portal/survey) keep
+    // the previous Chatwoot blue via the fallback.
+    brand: 'rgb(var(--brand-color, 39 129 246) / <alpha-value>)',
     portal: 'var(--dynamic-portal-color)',
     'portal-soft': 'var(--dynamic-portal-color-soft)',
     'portal-faint': 'var(--dynamic-portal-color-faint)',

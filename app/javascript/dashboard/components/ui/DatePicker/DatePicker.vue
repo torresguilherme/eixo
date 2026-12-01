@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useLocale } from 'shared/composables/useLocale';
 import {
   getActiveDateRange,
   moveCalendarDate,
@@ -43,6 +44,7 @@ const props = defineProps({
 
 const emit = defineEmits(['dateRangeChanged', 'close']);
 const { t } = useI18n();
+const { resolvedLocale } = useLocale();
 
 const dateRange = defineModel('dateRange', {
   type: Array,
@@ -101,7 +103,7 @@ const canNavigateNext = computed(() => {
 const navigationLabel = computed(() => {
   const range = selectedRange.value;
   if (range === DATE_RANGE_TYPES.MONTH_TO_DATE) {
-    return new Intl.DateTimeFormat(navigator.language, {
+    return new Intl.DateTimeFormat(resolvedLocale.value, {
       month: 'long',
     }).format(selectedStartDate.value);
   }

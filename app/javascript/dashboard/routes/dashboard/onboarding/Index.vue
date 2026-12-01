@@ -9,6 +9,7 @@ import { ONBOARDING_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useConfig } from 'dashboard/composables/useConfig';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
+import { useCrmNichesStore } from 'dashboard/stores/crm/niches';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -36,6 +37,7 @@ const { accountId, currentAccount, finishOnboarding } = useAccount();
 const STEP_ROUTES = { inbox_setup: 'onboarding_inbox_setup' };
 const { enabledLanguages } = useConfig();
 const currentUser = useMapGetter('getCurrentUser');
+const nichesStore = useCrmNichesStore();
 
 const userRole = ref('');
 const website = ref('');
@@ -43,6 +45,7 @@ const locale = ref('');
 const timezone = ref('');
 const companySize = ref('');
 const industry = ref('');
+const niche = ref('');
 const referralSource = ref('');
 const isSubmitting = ref(false);
 const isEditingWebsite = ref(false);
@@ -59,6 +62,7 @@ const validationRules = {
   timezone: {},
   companySize: {},
   industry: {},
+  niche: {},
   referralSource: {},
 };
 
@@ -69,6 +73,7 @@ const v$ = useVuelidate(validationRules, {
   timezone,
   companySize,
   industry,
+  niche,
   referralSource,
 });
 
@@ -109,8 +114,27 @@ const timezoneOptions = computed(() => {
   }
 });
 
+// O catálogo de nichos vem do backend e já chega localizado. Sem o CRM
+// disponível a lista fica vazia e a seção não aparece.
+const nicheOptions = computed(() =>
+  nichesStore.getNiches.map(item => ({ value: item.key, label: item.label }))
+);
+
+const selectedNiche = computed(
+  () => nichesStore.getNiches.find(item => item.key === niche.value) || null
+);
+
+const loadNiches = async () => {
+  try {
+    await nichesStore.ensureLoaded();
+  } catch {
+    // Sem enterprise o endpoint de nichos responde erro; seguimos sem eles.
+  }
+};
+
 onMounted(() => {
   useTrack(ONBOARDING_EVENTS.ACCOUNT_DETAILS_VISITED);
+  loadNiches();
 });
 
 const enableWebsiteEditing = () => {
@@ -164,6 +188,7 @@ const handleSubmit = async () => {
       locale: locale.value,
       website: website.value,
       industry: industry.value,
+      niche: niche.value,
       company_size: companySize.value,
       timezone: timezone.value,
       referral_source: referralSource.value,
@@ -332,6 +357,25 @@ const handleSubmit = async () => {
               :options="INDUSTRY_OPTIONS"
               :placeholder="t('ONBOARDING_NEXT.PLACEHOLDERS.SELECT_INDUSTRY')"
             />
+          </OnboardingFormRow>
+          <OnboardingFormRow
+            v-if="nicheOptions.length"
+            :title="t('ONBOARDING_NEXT.FIELDS.NICHE')"
+            icon="i-lucide-target"
+          >
+            <div class="flex flex-col items-end gap-1">
+              <OnboardingFormSelect
+                v-model="niche"
+                :options="nicheOptions"
+                :placeholder="t('ONBOARDING_NEXT.PLACEHOLDERS.SELECT_NICHE')"
+              />
+              <span
+                v-if="selectedNiche"
+                class="text-xs text-end text-n-slate-10 max-w-[16rem]"
+              >
+                {{ selectedNiche.highlight }}
+              </span>
+            </div>
           </OnboardingFormRow>
           <OnboardingFormRow
             :title="t('ONBOARDING_NEXT.FIELDS.COMPANY_SIZE')"

@@ -93,6 +93,8 @@ pt_BR:
     sessions:
       cannot_revoke_current: Você não pode revogar a sessão atual.
   errors:
+    installation_config:
+      invalid_dpa_signing_url: 'A URL de assinatura de DPA deve ser um link HTTPS para %{host}.'
     bandwidth:
       token_request_failed: "Não foi possível acessar o serviço de autenticação da Bandwidth. Por favor, tente novamente mais tarde."
       invalid_configuration: 'Informe um ID de conta, um ID de aplicativo, um ID de cliente e um segredo de cliente válidos da Bandwidth.'
@@ -156,6 +158,11 @@ pt_BR:
       feature_not_enabled: SAML não está habilitado para esta conta
       sso_not_enabled: O SSO via SAML não está habilitado para esta instalação
       multi_account_invitation_not_allowed: Usuários associados a outra conta não podem ser adicionados enquanto o SAML estiver habilitado
+    csat_survey:
+      expired:
+        one: 'Você não pode atualizar a pesquisa CSAT após %{count} dia'
+        other: 'Você não pode atualizar a pesquisa CSAT após %{count} dias'
+      invalid_response_window: 'A janela de resposta deve ser um número inteiro positivo de dias'
     conversations:
       anonymous_caller_reply: 'Não é possível enviar mensagens porque o número de telefone de quem está ligando não está disponível.'
       resolved: A conversa está resolvida e não aceita novas mensagens
@@ -237,6 +244,10 @@ pt_BR:
         sdp_offer_required: 'sdp_offer é obrigatório'
         contact_phone_required: 'Número de telefone do contato é obrigatório'
         permission_request_failed: 'Falha ao enviar solicitação de permissão de chamada'
+        permission_window_closed: "Este contato não permitiu chamadas e não enviou mensagens nas últimas 24 horas, então não é possível enviar uma solicitação de permissão de chamada. Envie primeiro um modelo de mensagem."
+    dialogflow:
+      invalid_credentials: 'Insira uma chave JSON de uma conta de serviço do Google Cloud para o Dialogflow.'
+      invalid_region: 'Selecione uma região do Dialogflow compatível.'
     google_translate:
       invalid_credentials: 'Esta chave do Google Cloud não está funcionando. Verifique o ID do projeto e o arquivo da chave e tente novamente.'
     openai:
@@ -302,6 +313,22 @@ pt_BR:
       no_payment_method: Nenhum método de pagamento encontrado. Por favor, adicione um método de pagamento antes de realizar uma compra.
     reports:
       date_range_too_long: O intervalo de datas não pode exceder 6 meses
+    crm_pipeline:
+      pipeline_has_deals: 'Não é possível excluir um pipeline que ainda tem oportunidades'
+      stage_has_deals: 'Não é possível excluir uma etapa que ainda tem oportunidades'
+      stage_type_locked: 'não pode ser alterado enquanto a etapa tiver oportunidades'
+      pipeline_stage_id_required: 'pipeline_stage_id é obrigatório'
+      invalid_period: 'Intervalo de datas inválido; use datas no formato ISO 8601 (AAAA-MM-DD)'
+      status_must_be_won_or_lost: 'o status deve ser won ou lost'
+      conversation_id_required: 'conversation_id é obrigatório'
+      deal:
+        already_open: 'A oportunidade já está em aberto.'
+        already_closed: 'A oportunidade já está fechada; reabra antes de fechá-la novamente.'
+        move_closed_deal: 'A oportunidade está fechada; reabra antes de movê-la.'
+        reopen_requires_open_stage: 'A oportunidade só pode ser reaberta em uma etapa em aberto.'
+        pipeline_has_no_open_stage: 'O pipeline não tem uma etapa em aberto para reabrir a oportunidade.'
+        no_terminal_stage_for_status: 'O pipeline não tem uma etapa correspondente a este status; adicione uma etapa ganha ou perdida antes de fechar a oportunidade.'
+        status_must_match_stage: 'deve corresponder à etapa do pipeline'
   profile:
     mfa:
       enabled: MFA habilitado com sucesso
@@ -594,6 +621,7 @@ pt_BR:
         display: 'Preparando os resultados'
         get_report: 'Lendo os relatórios'
         get_account_directory: 'Consultando agentes, caixas de entrada e times'
+        search_chatwoot_docs: 'Pesquisando na documentação do Chatwoot'
     documents:
       limit_exceeded: 'Limite de documento excedido'
       pdf_format_error: 'Deve ser um arquivo PDF'
@@ -894,6 +922,7 @@ pt_BR:
         editor: 'Editores'
         assistant: 'Assistente'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Sugestões de ferramentas de cenário'
         document_faq_generation: 'Geração de FAQs para documentos'
         conversation_faq_generation: 'Geração de FAQs para conversas'
         conversation_faq_matching: 'Correspondência de FAQs da conversa'

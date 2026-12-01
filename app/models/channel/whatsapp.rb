@@ -30,8 +30,9 @@ class Channel::Whatsapp < ApplicationRecord
   EDITABLE_ATTRS = [:phone_number, :provider, { provider_config: {} }].freeze
   encrypts :business_management_token if Chatwoot.encryption_configured?
 
-  # default at the moment is 360dialog lets change later.
-  PROVIDERS = %w[default whatsapp_cloud].freeze
+  # `default` is 360dialog, `whatsapp_cloud` is Meta Cloud API and `evolution`
+  # is the external Evolution API adapter.
+  PROVIDERS = %w[default whatsapp_cloud evolution].freeze
   before_validation :ensure_webhook_verify_token
   before_validation :ensure_webhook_token
 
@@ -43,6 +44,7 @@ class Channel::Whatsapp < ApplicationRecord
   after_create :sync_templates
   after_update_commit :log_credentials_transfer, if: :saved_change_to_provider_config?
   before_destroy :teardown_webhooks
+  before_destroy :delete_evolution_instance
   after_commit :setup_webhooks, on: :create, if: :should_auto_setup_webhooks?
 
   def name
@@ -71,11 +73,18 @@ class Channel::Whatsapp < ApplicationRecord
   end
 
   def provider_service
-    if provider == 'whatsapp_cloud'
+    case provider
+    when 'whatsapp_cloud'
       Whatsapp::Providers::WhatsappCloudService.new(whatsapp_channel: self)
+    when 'evolution'
+      Whatsapp::Providers::EvolutionService.new(whatsapp_channel: self)
     else
       Whatsapp::Providers::Whatsapp360DialogService.new(whatsapp_channel: self)
     end
+  end
+
+  def evolution?
+    provider == 'evolution'
   end
 
   def template_access_token
@@ -86,6 +95,16 @@ class Channel::Whatsapp < ApplicationRecord
 
   def serializable_hash(options = nil)
     super.except('business_management_token')
+  end
+
+  # provider_config minus the secrets that must never reach the frontend. Evolution
+  # keeps its API key and webhook token server-side; the other providers expose
+  # their config unchanged for backward compatibility.
+  def provider_config_for_display
+    config = (provider_config || {}).to_h
+    return config unless provider == 'evolution'
+
+    config.except('api_key', 'webhook_token')
   end
 
   # Enables voice: turns calling on at Meta (idempotent), then re-registers webhooks
@@ -162,7 +181,7 @@ class Channel::Whatsapp < ApplicationRecord
   end
 
   def ensure_webhook_token
-    return unless provider == 'default'
+    return unless %w[default evolution].include?(provider)
 
     # Derived for existing channels so concurrent saves register the same token with 360dialog.
     provider_config['webhook_token'] ||= if new_record?
@@ -214,6 +233,21 @@ class Channel::Whatsapp < ApplicationRecord
 
   def teardown_webhooks
     Whatsapp::WebhookTeardownService.new(self).perform
+  end
+
+  # Releases the Evolution instance when the inbox is deleted so the WhatsApp
+  # session doesn't leak on the external server. Failures are logged rather than
+  # raised because the channel is already being removed.
+  def delete_evolution_instance
+    return unless evolution?
+
+    Whatsapp::Evolution::InstanceService.new(
+      api_url: provider_config['api_url'],
+      api_key: provider_config['api_key'],
+      instance_name: provider_config['instance_name']
+    ).delete
+  rescue StandardError => e
+    Rails.logger.error "[EVOLUTION] Failed to delete instance for channel #{id}: #{e.message}"
   end
 
   def should_auto_setup_webhooks?

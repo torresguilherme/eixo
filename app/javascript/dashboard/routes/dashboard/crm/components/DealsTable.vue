@@ -1,5 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import { useLocale } from 'shared/composables/useLocale';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -20,6 +21,7 @@ defineProps({
 const emit = defineEmits(['row-click', 'edit', 'delete']);
 
 const { t } = useI18n();
+const { resolvedLocale } = useLocale();
 </script>
 
 <template>
@@ -122,7 +124,7 @@ const { t } = useI18n();
             </td>
             <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
               <span class="text-n-slate-11">
-                {{ formatDealDate(deal.updatedAt) }}
+                {{ formatDealDate(deal.updatedAt, resolvedLocale) }}
               </span>
             </td>
             <td class="px-4 py-3 border-t border-n-weak">

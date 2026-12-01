@@ -290,7 +290,9 @@
           "WHATSAPP_CLOUD_DESC": "Quick setup through Meta",
           "WHATSAPP_CLOUD_MANUAL_SETUP_DESC": "Manual setup with Cloud API credentials",
           "TWILIO_DESC": "Connect via Twilio credentials",
-          "360_DIALOG": "360Dialog"
+          "360_DIALOG": "360Dialog",
+          "EVOLUTION": "Evolution API",
+          "EVOLUTION_DESC": "Connect an external Evolution API instance"
         },
         "SELECT_PROVIDER": {
           "TITLE": "Select your API provider",
@@ -476,6 +478,31 @@
           "ERROR_MESSAGE": "We were not able to save the WhatsApp channel",
           "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. Manual setup works only for numbers already connected to WhatsApp Cloud API. Numbers using WhatsApp Business app coexistence are not supported in this flow yet. We’re working closely with Meta to resolve the issue as quickly as possible. Thanks for your patience.",
           "STATUS_LINK": "View status updates"
+        },
+        "EVOLUTION": {
+          "TITLE": "Evolution API",
+          "DESC": "Connect an external Evolution API instance to this inbox.",
+          "API_URL": {
+            "LABEL": "Evolution API URL",
+            "PLACEHOLDER": "https://evolution.example.com",
+            "ERROR": "Please enter a valid Evolution API URL."
+          },
+          "API_KEY": {
+            "LABEL": "Evolution API key",
+            "PLACEHOLDER": "Your Evolution API global API key",
+            "ERROR": "Please enter the Evolution API key."
+          },
+          "SUBMIT": "Create instance and generate QR code",
+          "ERROR_MESSAGE": "We were not able to create the Evolution instance",
+          "QRCODE": {
+            "TITLE": "Scan the QR code",
+            "DESC": "Open WhatsApp on your phone, go to Linked devices and scan the code below.",
+            "WAITING": "Waiting for the connection…",
+            "CONNECTED": "WhatsApp connected.",
+            "REFRESH": "Refresh QR code",
+            "CONTINUE": "Continue",
+            "ERROR": "Could not generate the QR code."
+          }
         }
       },
       "VOICE": {

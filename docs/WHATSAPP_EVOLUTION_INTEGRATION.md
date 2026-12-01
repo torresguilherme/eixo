@@ -1,0 +1,157 @@
+# WhatsApp via Evolution API
+
+Chatwoot can connect a WhatsApp inbox through an external [Evolution API](https://doc.evolution-api.com)
+instance. Evolution owns the WhatsApp session (instance lifecycle, QR pairing,
+connection state and provider events); Chatwoot keeps owning accounts, users,
+contacts, conversations, messages, permissions, inboxes and assignment.
+
+Chatwoot never clones or forks Evolution. The integration is a thin adapter that
+reuses the existing WhatsApp pipeline.
+
+```
+Agent reply ──▶ SendReplyJob ──▶ Whatsapp::SendOnWhatsappService
+                                        │ Channel::Whatsapp#send_message
+                                        ▼
+                        Whatsapp::Providers::EvolutionService
+                                        │ HTTP + apikey header
+                                        ▼
+                                  Evolution API ──▶ WhatsApp
+                                        │ webhook (base64 media)
+                                        ▼
+      POST /webhooks/evolution/:phone_number
+                                        │
+                        Webhooks::EvolutionEventsJob
+                                        ▼
+              Whatsapp::IncomingMessageEvolutionService
+                                        │
+                    shared IncomingMessageBaseService pipeline
+```
+
+## Prerequisites
+
+- A reachable Evolution API instance (v2.3.x is the tested contract).
+- Its global `AUTHENTICATION_API_KEY`.
+- A URL Evolution can reach for `/webhooks/evolution/...`, exposed to Evolution
+  as `FRONTEND_URL` (the same variable the other WhatsApp providers use to build
+  their webhook URLs).
+
+### Bundled Evolution services (development)
+
+The Evolution API runs as part of the same compose project as Chatwoot, so a
+single `docker compose up` starts everything on one network — there is no
+separate stack:
+
+```bash
+docker compose up -d
+```
+
+This brings up `evolution-api` (with its own `evolution-postgres` and
+`evolution-redis`), reachable at `http://localhost:8080`. Configure it with the
+`EVOLUTION_*` variables documented in `.env.example`; the defaults are fine for
+local development.
+
+Because Evolution joins the Chatwoot network it can reach the app as
+`http://rails:3000`, so for local WhatsApp webhooks point `FRONTEND_URL` at an
+address Evolution can resolve (`http://rails:3000`), or keep it browser-facing
+and expose Chatwoot through a tunnel (ngrok, cloudflared). In production run
+Evolution independently (or use a managed service) and protect it behind HTTPS.
+Never expose the API key to the browser.
+
+## Creating the inbox
+
+1. Go to **Settings → Inboxes → Add Inbox → WhatsApp**.
+2. Pick **Evolution API**.
+3. Fill in the inbox name, the WhatsApp phone number (E.164, with `+`), the
+   Evolution **API URL** and the Evolution **API key**.
+4. Submit. Chatwoot creates the Evolution instance, registers the webhook and
+   returns a QR code.
+5. Scan the QR code from the phone: **WhatsApp → Linked devices → Link a
+   device**. The screen polls the instance state and redirects to agent
+   assignment once WhatsApp reports the session as `open`.
+
+The API key is stored in `Channel::Whatsapp#provider_config` and is never
+serialized back to the browser (`Channel::Whatsapp#provider_config_for_display`
+removes `api_key` and `webhook_token`).
+
+## Provider configuration keys
+
+`Channel::Whatsapp#provider_config` for `provider: 'evolution'`:
+
+| Key              | Meaning                                                        |
+| ---------------- | -------------------------------------------------------------- |
+| `api_url`        | Base URL of the Evolution API instance                         |
+| `api_key`        | Evolution global API key (sent in the `apikey` header)         |
+| `instance_name`  | Evolution instance name (`chatwoot-<account_id>-<random>`)     |
+| `webhook_token`  | Shared secret Chatwoot requires on inbound webhook requests    |
+| `connection_state` | Last connection state observed (`open`/`connecting`/`close`) |
+
+## Outbound (Chatwoot → WhatsApp)
+
+`SendReplyJob` routes `Channel::Whatsapp` replies to
+`Whatsapp::SendOnWhatsappService`, which calls `channel.send_message`, delegating
+to `Whatsapp::Providers::EvolutionService`:
+
+- text → `POST /message/sendText/{instance}`
+- media → `POST /message/sendMedia/{instance}` (URL or base64 payload)
+- interactive buttons/list → `POST /message/sendButtons` / `sendList`
+- templates → rendered as plain text (`send_template`), since Baileys has no
+  template concept.
+
+The provider message id (`data.key.id`) is persisted as the message `source_id`
+so status updates can be matched later.
+
+## Inbound (WhatsApp → Chatwoot)
+
+Evolution is registered with `base64: true` and `byEvents: false` — the field
+names in Evolution's `InstanceDto.webhook` (the API echoes them back as
+`webhookBase64`/`webhookByEvents`). `base64: true` is what makes inbound media
+arrive inline, and Evolution pushes events to
+
+```
+POST {FRONTEND_URL}/webhooks/evolution/{phone_number}?webhook_token={token}
+```
+
+`Webhooks::EvolutionController`:
+
+1. resolves the channel by phone number and requires `provider == 'evolution'`;
+2. compares `webhook_token` with `ActiveSupport::SecurityUtils.secure_compare`
+   (constant time) and rejects missing/blank tokens with `401`;
+3. enqueues `Webhooks::EvolutionEventsJob` and returns `200`.
+
+The job routes:
+
+| Event               | Action                                                     |
+| ------------------- | ---------------------------------------------------------- |
+| `messages.upsert`   | inbound message (skipped when `key.fromMe`)                |
+| `messages.update`   | delivery/read status → `Messages::StatusUpdateService`     |
+| `connection.update` | persists `connection_state` on the channel                 |
+
+`Whatsapp::IncomingMessageEvolutionService` adapts the Evolution payload to the
+Meta-style shape the shared pipeline expects and decodes inline base64 media into
+a `Tempfile`, so contact/conversation resolution, dedup locking and identifier
+sync are identical to the other WhatsApp providers.
+
+## Security and multi-tenancy
+
+- The Evolution API key and webhook token are stored server-side and removed from
+  API responses (`provider_config_for_display`).
+- Inbound webhooks are authenticated by a per-channel random token compared in
+  constant time; there is no unauthenticated webhook path.
+- Channels are resolved within their own phone number/account, and the
+  instance-creation endpoint is admin-only and account-scoped
+  (`Api::V1::Accounts::Evolution::InstancesController`).
+- The Evolution API key is never written to logs.
+
+## Limitations
+
+- **Baileys / WhatsApp Web engine only.** The adapter targets
+  `integration: WHATSAPP-BAILEYS`. Meta Cloud API (`WHATSAPP-BUSINESS`) is not
+  claimed to be compatible.
+- **Templates** are sent as plain text; WhatsApp message templates (HSM) do not
+  exist in the Baileys engine.
+- **Voice calling** and other Meta-only features are not supported.
+- Real-world validation requires a scanned, authenticated QR session against a
+  live Evolution API instance, which cannot be performed in CI. The HTTP contract
+  (instance create, QR/connect, connection state, webhook registration, delete)
+  was exercised against a live Evolution API v2.3.7 server; inbound/outbound
+  parsing and webhook authentication are covered by specs.

@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { format, getMonth, setMonth, startOfMonth } from 'date-fns';
+import { useLocale } from 'shared/composables/useLocale';
+import { getDateFnsLocale } from 'shared/helpers/dateFnsLocale';
 import {
   yearName,
   CALENDAR_TYPES,
@@ -22,8 +24,15 @@ const emit = defineEmits(['selectMonth', 'prev', 'next', 'setView']);
 const { START_CALENDAR } = CALENDAR_TYPES;
 const { MONTH, YEAR } = CALENDAR_PERIODS;
 
-const months = Array.from({ length: 12 }, (_, index) =>
-  format(setMonth(startOfMonth(new Date()), index), 'MMM')
+const { resolvedLocale } = useLocale();
+const dateFnsLocale = computed(() => getDateFnsLocale(resolvedLocale.value));
+
+const months = computed(() =>
+  Array.from({ length: 12 }, (_, index) =>
+    format(setMonth(startOfMonth(new Date()), index), 'MMM', {
+      locale: dateFnsLocale.value,
+    })
+  )
 );
 
 const activeMonthIndex = computed(() => {

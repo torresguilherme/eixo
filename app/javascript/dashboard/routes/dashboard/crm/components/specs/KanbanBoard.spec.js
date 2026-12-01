@@ -102,4 +102,32 @@ describe('KanbanBoard', () => {
 
     expect(wrapper.emitted('add-deal')[0]).toEqual([stages[1]]);
   });
+
+  it('passes per-column pagination state from stageMeta to each column', () => {
+    const wrapper = mountBoard({
+      stageMeta: {
+        1: { count: 30, page: 1, hasMore: true, isLoading: false },
+        2: { count: 2, page: 1, hasMore: false, isLoading: false },
+      },
+    });
+
+    const columns = wrapper.findAllComponents(KanbanColumn);
+    expect(columns[0].props('totalCount')).toBe(30);
+    expect(columns[0].props('hasMore')).toBe(true);
+    expect(columns[1].props('totalCount')).toBe(2);
+    expect(columns[1].props('hasMore')).toBe(false);
+  });
+
+  it('emits load-more with the stage when a column asks for more', async () => {
+    const wrapper = mountBoard({
+      stageMeta: { 1: { count: 30, hasMore: true } },
+    });
+
+    await wrapper
+      .findAllComponents(KanbanColumn)[0]
+      .findAll('button')[0]
+      .trigger('click');
+
+    expect(wrapper.emitted('load-more')[0]).toEqual([stages[0]]);
+  });
 });

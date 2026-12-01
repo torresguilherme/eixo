@@ -318,6 +318,7 @@
   },
   "SIDEBAR": {
     "NO_ITEMS": "No items",
+    "BASED_ON_CHATWOOT": "Based on Chatwoot",
     "CURRENTLY_VIEWING_ACCOUNT": "Currently viewing:",
     "SWITCH": "Switch",
     "INBOX_VIEW": "Inbox View",

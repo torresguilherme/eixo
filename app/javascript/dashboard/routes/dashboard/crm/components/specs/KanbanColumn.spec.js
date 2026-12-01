@@ -29,4 +29,32 @@ describe('KanbanColumn', () => {
 
     expect(wrapper.emitted('add')).toEqual([[stage]]);
   });
+
+  it('shows the true column total when provided', () => {
+    const wrapper = mountColumn({ count: 5, totalCount: 30 });
+
+    expect(wrapper.text()).toContain('30');
+  });
+
+  it('renders a load more button that emits load-more with the stage', async () => {
+    const wrapper = mountColumn({ hasMore: true });
+
+    await wrapper.findAll('button')[0].trigger('click');
+
+    expect(wrapper.emitted('load-more')).toEqual([[stage]]);
+  });
+
+  it('renders a retry button that re-emits load-more on error', async () => {
+    const wrapper = mountColumn({ hasMore: false, hasError: true });
+
+    await wrapper.findAll('button')[0].trigger('click');
+
+    expect(wrapper.emitted('load-more')).toEqual([[stage]]);
+  });
+
+  it('does not render load more controls by default', () => {
+    const wrapper = mountColumn();
+
+    expect(wrapper.findAll('button')).toHaveLength(1);
+  });
 });

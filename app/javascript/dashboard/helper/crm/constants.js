@@ -13,10 +13,6 @@ export const CRM_STAGE_TYPES = {
 // Matches RESULTS_PER_PAGE in the deals controller.
 export const CRM_DEALS_PER_PAGE = 25;
 
-// The backend has no metrics endpoint, so dashboards aggregate the paginated
-// list client side. This caps how many pages we walk.
-export const CRM_METRICS_MAX_PAGES = 20;
-
 export const DEFAULT_DEAL_CURRENCY = 'USD';
 
 export const STAGE_COLOR_FALLBACK = '#1f93ff';
