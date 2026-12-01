@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EIXOOT — Filme de lançamento (animático 9:16 · 20s)</title>
+<style>
+  :root{
+    --navy:#172A3B;
+    --navy-2:#101C28;
+    --ink:#0A121B;
+    --orange:#F2A65A;
+    --orange-2:#E08E3D;
+    --sand:#E9E5DC;
+    --sand-2:#F4F1EA;
+    --white:#F7F5F1;
+    --t:20s;
+    --ease:cubic-bezier(.16,.84,.32,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#05090D;color:var(--white);
+    font-family:"Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
+
+  .frame{
+    position:relative;height:min(92vh,960px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;
+    background:var(--navy);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);
+    cursor:pointer;
+  }
+  .film{position:absolute;inset:0;overflow:hidden;background:
+     radial-gradient(120% 80% at 50% -10%,rgba(242,166,90,.16),transparent 60%),
+     linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 60%,var(--ink) 100%);}
+  .act{position:absolute;inset:0;opacity:0;animation-timing-function:var(--ease);animation-duration:var(--t);animation-iteration-count:infinite;animation-fill-mode:both;}
+
+  /* persistent "eixo" axis */
+  .axis{position:absolute;left:50%;top:-10%;width:1.5px;height:120%;transform:translateX(-50%);
+    background:linear-gradient(180deg,transparent,var(--orange),transparent);opacity:.0;animation:axis var(--t) var(--ease) infinite;}
+  @keyframes axis{0%{opacity:0}4%{opacity:.35}45%{opacity:.5}70%{opacity:.35}88%{opacity:.7}100%{opacity:.85}}
+
+  /* ---------- ATO 1 : BRASÍLIA ---------- */
+  .a1{animation-name:a1}
+  @keyframes a1{0%{opacity:0}2%{opacity:1}16%{opacity:1}20%{opacity:0}100%{opacity:0}}
+  .a1 .sky{position:absolute;inset:0;background:linear-gradient(180deg,#0b1620 0%,#16303f 50%,#2c5168 72%,#9c6f44 92%,#c99a63 100%)}
+  .a1 svg{position:absolute;inset:0;width:100%;height:100%}
+  .skyline .line{stroke:#EFE9DD;stroke-width:1.4;fill:none;stroke-dasharray:600;stroke-dashoffset:600;
+    filter:drop-shadow(0 0 6px rgba(233,229,220,.3));
+    animation:draw var(--t) var(--ease) infinite}
+  @keyframes draw{0%,6%{stroke-dashoffset:600}14%{stroke-dashoffset:0}16%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+  .skyline .net{stroke:var(--orange);stroke-width:1;fill:none;opacity:0;stroke-dasharray:260;stroke-dashoffset:260;
+    animation:net var(--t) var(--ease) infinite}
+  @keyframes net{0%,8%{opacity:0;stroke-dashoffset:260}13%{opacity:.95;stroke-dashoffset:0}17%{opacity:0}100%{opacity:0}}
+  .a1 .halo{position:absolute;left:50%;bottom:18%;width:60%;aspect-ratio:1;transform:translateX(-50%);
+    background:radial-gradient(circle,rgba(242,166,90,.35),transparent 65%);filter:blur(6px);animation:bring var(--t) var(--ease) infinite}
+  @keyframes bring{0%{transform:translateX(-50%) scale(.8)}16%{transform:translateX(-50%) scale(1.05)}100%{transform:translateX(-50%) scale(1.05)}}
+
+  /* ---------- ATO 2 : DESCONEXÃO ---------- */
+  .a2{animation-name:a2}
+  @keyframes a2{0%,19%{opacity:0}23%{opacity:1}31%{opacity:1}36%{opacity:0}100%{opacity:0}}
+  .chip{position:absolute;border-radius:12px;background:rgba(233,229,220,.06);border:1px solid rgba(233,229,220,.14);
+    backdrop-filter:blur(3px);padding:10px 12px;font-size:11px;color:#c9d2da;letter-spacing:.2px;opacity:0;
+    animation:drift var(--t) var(--ease) infinite}
+  .chip b{display:block;color:var(--sand);font-weight:600;font-size:12px}
+  .chip .bar{height:6px;margin-top:7px;border-radius:6px;background:rgba(233,229,220,.18)}
+  @keyframes drift{0%,18%{opacity:0;transform:translateY(6px) scale(.98)}22%{opacity:.9;transform:translateY(0) scale(1)}
+    32%{opacity:.9}36%{opacity:0;transform:translateY(-8px) scale(1.02)}100%{opacity:0}}
+  .bubble{position:absolute;border-radius:14px 14px 14px 4px;background:rgba(242,166,90,.14);border:1px solid rgba(242,166,90,.35);
+    color:#f0d6b6;font-size:11px;padding:8px 11px;opacity:0;animation:drift var(--t) var(--ease) infinite}
+  .bubble.r{border-radius:14px 14px 4px 14px;background:rgba(233,229,220,.1);border-color:rgba(233,229,220,.22);color:#cfd7de}
+  .ava{position:absolute;width:34px;height:34px;border-radius:50%;border:1px solid rgba(233,229,220,.2);
+    background:linear-gradient(140deg,#2b4357,#16232f);opacity:0;animation:drift var(--t) var(--ease) infinite}
+  .a2 .noise{position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 55%,rgba(0,0,0,.35),transparent 70%)}
+
+  /* ---------- ATO 3 : CONVERGÊNCIA ---------- */
+  .a3{animation-name:a3}
+  @keyframes a3{0%,34%{opacity:0}37%{opacity:1}43%{opacity:1}46%{opacity:0}100%{opacity:0}}
+  .a3 svg{position:absolute;inset:0;width:100%;height:100%}
+  .conv{stroke:var(--orange);stroke-width:1.4;fill:none;stroke-linecap:round;opacity:0;
+    animation:conv var(--t) var(--ease) infinite}
+  @keyframes conv{0%,33%{opacity:0;stroke-dashoffset:200}36%{opacity:.9}42%{opacity:.9;stroke-dashoffset:0}46%{opacity:0}100%{opacity:0}}
+  .a3 .xmark{opacity:0;animation:xin var(--t) var(--ease) infinite}
+  @keyframes xin{0%,38%{opacity:0;transform:scale(.6)}41%{opacity:1;transform:scale(1)}45%{opacity:1}47%{opacity:0}100%{opacity:0}}
+  .a3 .shock{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);
+    border:2px solid var(--orange);opacity:0;animation:shock var(--t) var(--ease) infinite}
+  @keyframes shock{0%,39%{opacity:0;width:10px;height:10px}41%{opacity:.8}45%{opacity:0;width:min(70%,340px);height:min(70%,340px)}100%{opacity:0}}
+
+  /* ---------- ATO 4 : PRODUTO ---------- */
+  .a4{animation-name:a4}
+  @keyframes a4{0%,44%{opacity:0}47%{opacity:1}78%{opacity:1}81%{opacity:0}100%{opacity:0}}
+  .slot{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:7% 8%;opacity:0;
+    animation-duration:var(--t);animation-timing-function:var(--ease);animation-iteration-count:infinite;animation-fill-mode:both}
+  .device{position:relative;border-radius:16px;overflow:hidden;background:#0c151f;
+    box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(233,229,220,.12)}
+  .device img{display:block;width:100%;height:auto}
+  .device::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,42,59,0) 55%,rgba(10,18,27,.55))}
+  .badge{position:absolute;left:12px;bottom:12px;z-index:2;display:flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.4px;color:#dfe6ec;background:rgba(10,18,27,.62);border:1px solid rgba(233,229,220,.16);
+    padding:6px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 12px var(--orange)}
+  .slot .conn{position:absolute;left:50%;top:0;width:1px;height:100%;background:linear-gradient(180deg,transparent,var(--orange),transparent);opacity:.5}
+  .s1{animation-name:s1}.s2{animation-name:s2}.s3{animation-name:s3}.s4{animation-name:s4}.s5{animation-name:s5}.s6{animation-name:s6}
+  @keyframes s1{0%,44%{opacity:0;transform:translateY(26px) scale(.97)}47%{opacity:1;transform:none}52%{opacity:1}54%{opacity:0;transform:translateY(-18px) scale(1.01)}100%{opacity:0}}
+  @keyframes s2{0%,51%{opacity:0;transform:translateY(26px) scale(.97)}54%{opacity:1;transform:none}59%{opacity:1}61%{opacity:0;transform:translateY(-18px) scale(1.01)}100%{opacity:0}}
+  @keyframes s3{0%,58%{opacity:0;transform:translateY(26px) scale(.97)}61%{opacity:1;transform:none}64%{opacity:1}66%{opacity:0;transform:translateY(-18px) scale(1.01)}100%{opacity:0}}
+  @keyframes s4{0%,63%{opacity:0;transform:translateY(26px) scale(.97)}66%{opacity:1;transform:none}69%{opacity:1}71%{opacity:0;transform:translateY(-18px) scale(1.01)}100%{opacity:0}}
+  @keyframes s5{0%,68%{opacity:0;transform:translateY(26px) scale(.97)}71%{opacity:1;transform:none}74%{opacity:1}76%{opacity:0;transform:translateY(-18px) scale(1.01)}100%{opacity:0}}
+  @keyframes s6{0%,73%{opacity:0;transform:translateY(26px) scale(.97)}76%{opacity:1;transform:none}78%{opacity:1}81%{opacity:0;transform:translateY(-18px) scale(1.01)}100%{opacity:0}}
+
+  /* ---------- ATO 5 : ASSINATURA ---------- */
+  .a5{animation-name:a5}
+  @keyframes a5{0%,80%{opacity:0}84%{opacity:1}100%{opacity:1}}
+  .a5 .core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:0 8%}
+  .a5 .xg{width:38%;max-width:220px;opacity:0;animation:xlogo var(--t) var(--ease) infinite}
+  @keyframes xlogo{0%,80%{opacity:0;transform:scale(.82)}88%{opacity:1;transform:scale(1)}100%{opacity:1}}
+  .a5 .word{font-size:clamp(30px,7.4vh,56px);font-weight:700;letter-spacing:.44em;text-indent:.44em;color:var(--white);
+    opacity:0;animation:wordIn var(--t) var(--ease) infinite}
+  @keyframes wordIn{0%,86%{opacity:0;letter-spacing:.9em}93%{opacity:1;letter-spacing:.44em}100%{opacity:1;letter-spacing:.44em}}
+  .a5 .tag{font-size:clamp(10px,1.7vh,13px);letter-spacing:.34em;color:#cdd6de;text-transform:uppercase;opacity:0;
+    animation:tagIn var(--t) var(--ease) infinite}
+  @keyframes tagIn{0%,90%{opacity:0;transform:translateY(8px)}97%{opacity:1;transform:none}100%{opacity:1}}
+  .a5 .rule{width:0;height:1px;background:var(--orange);animation:rule var(--t) var(--ease) infinite}
+  @keyframes rule{0%,86%{width:0}94%{width:56%}100%{width:56%}}
+
+  /* ---------- SUBTITLES / VO ---------- */
+  .vo{position:absolute;left:0;right:0;bottom:5.5%;display:flex;justify-content:center;pointer-events:none}
+  .vo span{max-width:86%;text-align:center;font-size:clamp(11px,1.75vh,15px);line-height:1.45;color:#f2f5f8;
+    background:rgba(10,18,27,.55);padding:7px 13px;border-radius:10px;letter-spacing:.2px;opacity:0;animation-duration:var(--t);
+    animation-timing-function:var(--ease);animation-iteration-count:infinite;animation-fill-mode:both}
+  .v1{animation-name:v1}.v2{animation-name:v2}.v3{animation-name:v3}.v4{animation-name:v4}
+  @keyframes v1{0%,2%{opacity:0}4%{opacity:1}15%{opacity:1}17%{opacity:0}100%{opacity:0}}
+  @keyframes v2{0%,20%{opacity:0}22%{opacity:1}32%{opacity:1}34%{opacity:0}100%{opacity:0}}
+  @keyframes v3{0%,46%{opacity:0}48%{opacity:1}72%{opacity:1}74%{opacity:0}100%{opacity:0}}
+  @keyframes v4{0%,88%{opacity:0}91%{opacity:1}100%{opacity:1}}
+
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .vign{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 140px rgba(0,0,0,.55)}
+
+  .hint{position:absolute;top:12px;right:14px;font-size:11px;letter-spacing:.14em;color:#8ea0ae;text-transform:uppercase;
+    background:rgba(10,18,27,.5);padding:5px 9px;border-radius:999px;border:1px solid rgba(233,229,220,.12)}
+  .hint.hide{opacity:0;transition:opacity .4s}
+
+  .controls{display:flex;gap:10px;align-items:center;color:#93a3b1;font-size:12.5px;letter-spacing:.02em}
+  .controls button{appearance:none;border:1px solid rgba(233,229,220,.18);background:rgba(233,229,220,.06);color:#e7edf2;
+    padding:7px 14px;border-radius:999px;font:inherit;cursor:pointer;transition:.2s}
+  .controls button:hover{background:rgba(242,166,90,.16);border-color:rgba(242,166,90,.5)}
+  .note{max-width:min(92vh,960px);font-size:11.5px;color:#7d8c99;text-align:center;line-height:1.5}
+  .note b{color:#a9b7c3}
+</style>
+</head>
+<body>
+
+<div class="frame" id="frame" title="Clique para pausar/retomar">
+  <div class="film" id="film">
+    <div class="axis"></div>
+
+    <!-- ================= ATO 1 ================= -->
+    <section class="act a1">
+      <div class="sky"></div>
+      <div class="halo"></div>
+      <svg viewBox="0 0 900 1600" preserveAspectRatio="xMidYMax slice" class="skyline">
+        <!-- horizonte / eixo monumental -->
+        <path class="line" d="M0 1180 H900"/>
+        <path class="line" d="M450 1600 V900"/>
+        <!-- Congresso Nacional: torres -->
+        <path class="line" d="M406 900 V640 M430 900 V640 M470 900 V640 M494 900 V640"/>
+        <path class="line" d="M390 640 H510"/>
+        <!-- prato / rampa -->
+        <path class="line" d="M300 905 H600"/>
+        <!-- cúpula (bacia) -->
+        <path class="line" d="M250 905 A52 34 0 0 1 354 905"/>
+        <!-- cúpula invertida -->
+        <path class="line" d="M546 905 A52 34 0 0 0 650 905"/>
+        <!-- Catedral: coroa de pilares -->
+        <path class="line" d="M690 905 C668 800 686 760 720 720 M720 720 C754 760 772 800 750 905 M720 720 V905 M700 905 H740"/>
+        <!-- rede laranja conectando pontos -->
+        <g class="net">
+          <path d="M450 1180 L250 905"/>
+          <path d="M450 1180 L600 905"/>
+          <path d="M450 1180 L720 720"/>
+          <path d="M250 905 L720 720"/>
+        </g>
+      </svg>
+    </section>
+
+    <!-- ================= ATO 2 ================= -->
+    <section class="act a2">
+      <div class="noise"></div>
+      <div class="chip" style="left:8%;top:16%;width:44%"><b>Conversas</b><div class="bar" style="width:82%"></div><div class="bar" style="width:56%"></div></div>
+      <div class="chip" style="right:7%;top:26%;width:38%"><b>Planilha</b><div class="bar" style="width:70%"></div><div class="bar" style="width:90%"></div></div>
+      <div class="chip" style="left:12%;top:47%;width:40%"><b>Tarefas</b><div class="bar" style="width:46%"></div><div class="bar" style="width:78%"></div></div>
+      <div class="chip" style="right:10%;top:57%;width:34%"><b>Contatos</b><div class="bar" style="width:64%"></div></div>
+      <div class="ava" style="left:30%;top:36%"></div>
+      <div class="ava" style="right:26%;top:70%"></div>
+      <div class="ava" style="left:16%;top:72%"></div>
+      <div class="bubble" style="left:20%;top:63%">Mensagem sem destino</div>
+      <div class="bubble r" style="right:12%;top:42%">Follow-up perdido</div>
+      <div class="bubble" style="left:34%;top:80%">Lead frio</div>
+    </section>
+
+    <!-- ================= ATO 3 ================= -->
+    <section class="act a3">
+      <svg viewBox="0 0 900 1600">
+        <path class="conv" style="stroke-dasharray:200;stroke-dashoffset:200" d="M120 300 C420 520 480 1080 780 1300"/>
+        <path class="conv" style="stroke-dasharray:200;stroke-dashoffset:200" d="M780 300 C480 520 420 1080 120 1300"/>
+        <path class="conv" style="stroke-dasharray:200;stroke-dashoffset:200" d="M180 900 C420 700 480 900 720 900"/>
+      </svg>
+      <div class="shock"></div>
+      <svg class="xmark" viewBox="0 0 900 1600" style="position:absolute;inset:0">
+        <g stroke="url(#gx)" stroke-width="6" stroke-linecap="round" fill="none">
+          <path d="M300 620 L600 980"/>
+          <path d="M600 620 L300 980"/>
+        </g>
+        <defs>
+          <linearGradient id="gx" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F2A65A"/><stop offset="1" stop-color="#E9E5DC"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </section>
+
+    <!-- ================= ATO 4 : PRODUTO (capturas reais) ================= -->
+    <section class="act a4">
+      <div class="slot s1"><div class="conn"></div><div class="device"><img src="brand-crm-light.png" alt="CRM · Pipeline comercial EIXOOT"><div class="badge"><i></i>CRM · Pipeline comercial</div></div></div>
+      <div class="slot s2"><div class="conn"></div><div class="device"><img src="brand-dashboard.png" alt="Atendimento · Inbox integrada"><div class="badge"><i></i>Atendimento · Inbox integrada</div></div></div>
+      <div class="slot s3"><div class="conn"></div><div class="device"><img src="brand-crm-dark.png" alt="CRM · Pipeline comercial (tema escuro)"><div class="badge"><i></i>CRM · Pipeline comercial</div></div></div>
+      <div class="slot s4"><div class="conn"></div><div class="device"><img src="brand-superadmin-dashboard.png" alt="Administração · Super Admin"><div class="badge"><i></i>Administração · Super Admin</div></div></div>
+      <div class="slot s5"><div class="conn"></div><div class="device"><img src="brand-dashboard.png" alt="Atendimento · Inbox integrada"><div class="badge"><i></i>Atendimento · Inbox integrada</div></div></div>
+      <div class="slot s6"><div class="conn"></div><div class="device"><img src="brand-crm-dark.png" alt="CRM · Pipeline comercial (tema escuro)"><div class="badge"><i></i>CRM · Pipeline comercial</div></div></div>
+    </section>
+
+    <!-- ================= ATO 5 ================= -->
+    <section class="act a5">
+      <div class="core">
+        <svg class="xg" viewBox="0 0 200 200" fill="none">
+          <path d="M40 40 L160 160" stroke="#F2A65A" stroke-width="9" stroke-linecap="round"/>
+          <path d="M160 40 L40 160" stroke="#E9E5DC" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+        <div class="word">EIXOOT</div>
+        <div class="rule"></div>
+        <div class="tag">Todas as conexões passam por aqui.</div>
+      </div>
+    </section>
+
+    <div class="vo">
+      <span class="v1">Brasília nasceu de eixos. Linhas que conectam tudo.</span>
+      <span class="v2">Os negócios também precisam de conexão.</span>
+      <span class="v3">CRM, atendimento, automação e inteligência artificial em um só lugar.</span>
+      <span class="v4">EIXOOT. Todas as conexões passam por aqui.</span>
+    </div>
+
+    <div class="grain"></div>
+    <div class="vign"></div>
+    <div class="hint" id="hint">9:16 · 20s · clique para pausar</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="replay">↺ Replay</button>
+  <button id="toggle">⏸ Pausar</button>
+  <span>Roteiro: 4 atos + assinatura · capturas reais do produto · paleta #172A3B / #F2A65A / #E9E5DC</span>
+</div>
+<div class="note">
+  <b>Animático de direção.</b> O ato 1 (Brasília) e o símbolo X são arte geométrica provisória — no filme final entram imagens licenciadas da cidade.
+  O ato 4 usa <b>capturas reais do EIXOOT</b>. Para MP4 com trilha e locução, renderize com um encoder (ffmpeg) ou grave esta peça em tela cheia.
+</div>
+
+<script>
+  const film = document.getElementById('film');
+  const hint = document.getElementById('hint');
+  const toggle = document.getElementById('toggle');
+  const replay = document.getElementById('replay');
+
+  const all = () => film.getAnimations({subtree:true});
+
+  function setPaused(p){
+    all().forEach(a => p ? a.pause() : a.play());
+    toggle.textContent = p ? '▶ Continuar' : '⏸ Pausar';
+  }
+  function replayAll(){
+    all().forEach(a => { a.currentTime = 0; a.play(); });
+    setPaused(false);
+  }
+  let paused = false;
+  document.getElementById('frame').addEventListener('click', ()=>{ paused = !paused; setPaused(paused); });
+  toggle.addEventListener('click', e=>{ e.stopPropagation(); paused = !paused; setPaused(paused); });
+  replay.addEventListener('click', e=>{ e.stopPropagation(); replayAll(); });
+
+  setTimeout(()=>hint.classList.add('hide'), 2500);
+
+  // pause/space shortcuts
+  addEventListener('keydown', e=>{ if(e.code==='Space'){ e.preventDefault(); paused=!paused; setPaused(paused);} });
+</script>
+</body>
+</html>
