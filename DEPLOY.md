@@ -1,8 +1,8 @@
 # EIXOOT — Guia de deploy (VPS com Docker)
 
-Este documento resume como publicar o EIXOOT em um servidor (VPS) usando Docker e Docker Compose, com domínio próprio e HTTPS.
+Este documento descreve como publicar o EIXOOT em um servidor (VPS) usando Docker e Docker Compose, com domínio próprio e HTTPS.
 
-> O EIXOOT é construído sobre o **Chatwoot**. O fluxo de instalação é o mesmo; a diferença é que usamos uma **imagem própria** (`eixoot`) construída a partir deste repositório, em vez da imagem oficial `chatwoot/chatwoot`.
+> O EIXOOT é construído sobre o **Chatwoot**. Usamos uma **imagem própria** (`eixoot/eixoot`), construída a partir deste repositório, em vez da imagem oficial `chatwoot/chatwoot`. O arquivo **`docker-compose.eixoot.yaml`** já traz tudo pronto: Rails + Sidekiq + PostgreSQL (pgvector) + Redis + **Evolution API** (WhatsApp).
 
 ---
 
@@ -25,10 +25,7 @@ Também são necessários:
 ## 2. Preparar o servidor
 
 ```bash
-# Atualizar o sistema
 sudo apt-get update && sudo apt-get upgrade -y
-
-# Instalar Docker + Compose (script oficial)
 curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker "$USER"   # faça logout/login depois
 docker --version && docker compose version
@@ -39,7 +36,7 @@ docker --version && docker compose version
 ## 3. Obter o código
 
 ```bash
-git clone https://github.com/<SEU_USUARIO>/eixoot.git
+git clone https://github.com/torresguilherme/eixoot.git
 cd eixoot
 ```
 
@@ -55,64 +52,55 @@ Edite o `.env` e defina **no mínimo**:
 
 | Variável | Descrição |
 | --- | --- |
-| `SECRET_KEY_BASE` | Chave secreta das sessões. Gere com `openssl rand -hex 64`. |
+| `SECRET_KEY_BASE` | Chave das sessões. Gere com `openssl rand -hex 64`. |
 | `FRONTEND_URL` | URL pública, ex.: `https://app.suaempresa.com`. |
-| `POSTGRES_PASSWORD` | Senha do banco (usada no Compose e pelo Rails). |
+| `POSTGRES_PASSWORD` | Senha do banco. |
 | `REDIS_PASSWORD` | Senha do Redis. |
 | `ACTIVE_RECORD_ENCRYPTION_*` | Necessário para MFA/2FA. Gere com `rails db:encryption:init`. |
-
-Opcionais relevantes para o EIXOOT (apenas se você usar a **Evolution API** para WhatsApp):
-
-| Variável | Descrição |
-| --- | --- |
-| `EVOLUTION_API_KEY` | Chave global da Evolution API (`apikey`). |
+| `EVOLUTION_API_KEY` | Chave global da Evolution API (WhatsApp). |
 | `EVOLUTION_SERVER_URL` | URL pública da Evolution, ex.: `https://evolution.suaempresa.com`. |
 | `EVOLUTION_DATABASE_PASSWORD` | Senha do Postgres próprio da Evolution. |
+
+> Para o e-mail transacional, configure `SMTP_*` e troque `MAILER_SENDER_EMAIL` (o padrão ainda é `Chatwoot <accounts@chatwoot.com>`).
 
 > ⚠️ **Nunca** faça commit do `.env`. Ele já está no `.gitignore`.
 
 ---
 
-## 5. Construir a imagem do EIXOOT (produção)
-
-O `docker-compose.production.yaml` padrão aponta para a imagem oficial. Para publicar o EIXOOT, construa uma imagem própria:
+## 5. Construir e subir
 
 ```bash
-docker build \
-  -f docker/Dockerfile \
-  --build-arg RAILS_ENV=production \
-  --build-arg NODE_ENV=production \
-  -t eixoot/eixoot:0.1.0 \
-  -t eixoot/eixoot:latest \
-  .
+# 1) Construir a imagem EIXOOT (Rails + assets de produção)
+docker compose -f docker-compose.eixoot.yaml build
+
+# 2) Subir banco e cache primeiro
+docker compose -f docker-compose.eixoot.yaml up -d postgres redis
+
+# 3) Preparar o banco (cria/migra)
+docker compose -f docker-compose.eixoot.yaml run --rm rails bundle exec rails db:prepare
+
+# 4) Subir tudo (Rails, Sidekiq, Evolution API e suas dependências)
+docker compose -f docker-compose.eixoot.yaml up -d
 ```
 
-Depois, no `docker-compose.production.yaml`, troque `image: chatwoot/chatwoot:latest` por `image: eixoot/eixoot:latest` nos serviços `rails` e `sidekiq`. Configure também `POSTGRES_PASSWORD` e `REDIS_PASSWORD` no `.env` (os valores vazios do Compose ficam de fora).
+Acompanhe os logs:
+
+```bash
+docker compose -f docker-compose.eixoot.yaml logs -f rails
+```
+
+Acesse `http://<IP_DO_SERVIDOR>:3000` (ou pelo domínio, após o passo 6) e crie o **primeiro usuário** em `/app/login` — o primeiro cadastro vira administrador da conta.
+
+> Para atualizar a imagem quando o código mudar: `EIXOOT_VERSION=0.1.1 docker compose -f docker-compose.eixoot.yaml build` (a tag vem da variável `EIXOOT_VERSION`, padrão `latest`).
 
 ---
 
-## 6. Primeiro boot (migrações e assets)
-
-```bash
-# Sobe o banco e o Redis primeiro
-docker compose -f docker-compose.production.yaml up -d postgres redis
-
-# Prepara o banco
-docker compose -f docker-compose.production.yaml run --rm rails bundle exec rails db:prepare
-
-# Sobe tudo
-docker compose -f docker-compose.production.yaml up -d
-```
-
-Acesse `http://<IP_DO_SERVIDOR>:3000` (ou pelo domínio, após o passo 7) e crie o **primeiro usuário** em `/app/login` — o primeiro cadastro vira administrador da conta.
-
----
-
-## 7. Domínio + HTTPS (Nginx)
-
-Exemplo de proxy reverso com Nginx + Certbot:
+## 6. Domínio + HTTPS (Nginx)
 
 ```nginx
+upstream eixoot_app { server 127.0.0.1:3000; }
+upstream eixoot_evolution { server 127.0.0.1:8080; }
+
 server {
     listen 443 ssl;
     server_name app.suaempresa.com;
@@ -123,7 +111,7 @@ server {
     client_max_body_size 100M;
 
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://eixoot_app;
         proxy_set_header Host              $host;
         proxy_set_header X-Real-IP         $remote_addr;
         proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
@@ -132,42 +120,61 @@ server {
 
     # WebSocket (ActionCable)
     location /cable {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://eixoot_app;
         proxy_http_version 1.1;
         proxy_set_header Upgrade    $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_set_header Host       $host;
     }
 }
+
+# Evolution API (opcional: exponha só se for usar o WhatsApp não oficial)
+server {
+    listen 443 ssl;
+    server_name evolution.suaempresa.com;
+
+    ssl_certificate     /etc/letsencrypt/live/evolution.suaempresa.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/evolution.suaempresa.com/privkey.pem;
+
+    location / {
+        proxy_pass http://eixoot_evolution;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
 ```
 
 ```bash
-sudo certbot --nginx -d app.suaempresa.com
+sudo certbot --nginx -d app.suaempresa.com -d evolution.suaempresa.com
 ```
 
-Lembre-se de ajustar `FRONTEND_URL` para `https://app.suaempresa.com` e reiniciar os containers.
+Ajuste `FRONTEND_URL=https://app.suaempresa.com` e `EVOLUTION_SERVER_URL=https://evolution.suaempresa.com` no `.env` e recrie os containers:
+
+```bash
+docker compose -f docker-compose.eixoot.yaml up -d
+```
 
 ---
 
-## 8. Atualizações
+## 7. Atualizações
 
 ```bash
 git pull
-docker build -f docker/Dockerfile --build-arg RAILS_ENV=production -t eixoot/eixoot:latest .
-docker compose -f docker-compose.production.yaml run --rm rails bundle exec rails db:migrate
-docker compose -f docker-compose.production.yaml up -d
+docker compose -f docker-compose.eixoot.yaml build
+docker compose -f docker-compose.eixoot.yaml run --rm rails bundle exec rails db:migrate
+docker compose -f docker-compose.eixoot.yaml up -d
 ```
 
 ---
 
-## 9. Backup
-
-Faça backup dos **volumes** (arquivos) e do **banco**:
+## 8. Backup
 
 ```bash
-# Banco
-docker compose -f docker-compose.production.yaml exec postgres \
-  pg_dump -U postgres chatwoot > backup-$(date +%F).sql
+# Banco do Chatwoot
+docker compose -f docker-compose.eixoot.yaml exec postgres \
+  pg_dump -U "${POSTGRES_USERNAME:-chatwoot}" "${POSTGRES_DATABASE:-chatwoot_production}" \
+  > backup-db-$(date +%F).sql
 
 # Arquivos enviados (storage)
 docker run --rm -v eixoot_storage_data:/data -v "$PWD":/backup alpine \
@@ -178,7 +185,7 @@ Guarde os backups fora do servidor e teste a restauração periodicamente.
 
 ---
 
-## 10. Marca (opcional)
+## 9. Marca (opcional)
 
 Após o primeiro login, ajuste a identidade no painel de **Super Admin** (ou em `config/installation_config.yml`):
 
@@ -190,5 +197,7 @@ Após o primeiro login, ajuste a identidade no painel de **Super Admin** (ou em 
 
 ## Referência
 
-- Documentação de variáveis de ambiente: veja os comentários em [`.env.example`](./.env.example).
+- Variáveis de ambiente: veja os comentários em [`.env.example`](./.env.example).
 - Arquitetura e visão do produto: [`PROJECT.md`](./PROJECT.md).
+- Integração WhatsApp via Evolution: [`docs/WHATSAPP_EVOLUTION_INTEGRATION.md`](./docs/WHATSAPP_EVOLUTION_INTEGRATION.md).
+- Canais Meta (WhatsApp oficial / Instagram / Facebook): [`docs/meta_channels_setup.md`](./docs/meta_channels_setup.md).
