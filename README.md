@@ -1,0 +1,84 @@
+<img src="./.github/screenshots/header.png#gh-light-mode-only" width="100%" alt="EIXOOT"/>
+<img src="./.github/screenshots/header-dark.png#gh-dark-mode-only" width="100%" alt="EIXOOT"/>
+
+___
+
+# EIXOOT
+
+**Todas as conexões passam por aqui.**
+
+O EIXOOT reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
+
+<img src="./.github/screenshots/dashboard.png#gh-light-mode-only" width="100%" alt="Painel do EIXOOT"/>
+<img src="./.github/screenshots/dashboard-dark.png#gh-dark-mode-only" width="100%" alt="Painel do EIXOOT"/>
+
+---
+
+### ✨ Principais recursos
+
+#### Atendimento omnichannel
+- Uma única caixa de entrada para todos os canais: live chat no site, e-mail, WhatsApp, Instagram, Facebook, Telegram, SMS, Line e mais.
+- Notas privadas e @menções para conversas internas da equipe.
+- Respostas prontas (canned responses) para responder mais rápido.
+- Distribuição automática de conversas conforme a disponibilidade dos agentes.
+- Horário de atendimento e respostas automáticas.
+- Suporte multilíngue.
+
+#### CRM e vendas
+- Pipeline comercial (kanban) com etapas de negociação.
+- Cadastro de contatos e empresas com histórico de interação.
+- Segmentos, etiquetas e atributos personalizados.
+- Campanhas para se antecipar ao contato do cliente.
+
+#### Produtividade e relatórios
+- Painel em tempo real das conversas em andamento.
+- Relatórios de conversas, agentes, caixas de entrada, etiquetas e equipes.
+- Relatórios de CSAT para medir a satisfação do cliente.
+- Relatórios exportáveis para análise externa.
+
+#### Automação, IA e integrações
+- Agente de IA para automatizar respostas e reduzir o trabalho repetitivo.
+- Automações e fluxos para padronizar o atendimento.
+- Central de ajuda (Help Center) integrada para artigos e perguntas frequentes.
+- Integrações com Slack, Shopify, Linear e aplicativos internos.
+
+## Início rápido (desenvolvimento)
+
+**Pré-requisitos:** Ruby (veja `.ruby-version`), PostgreSQL, Redis, Node.js 24.x e pnpm 10.x.
+
+```bash
+# 1. Dependências
+bundle install
+pnpm install
+
+# 2. Banco de dados
+bundle exec rails db:create db:migrate
+bundle exec rails db:seed
+
+# 3. Servidor de desenvolvimento
+pnpm dev
+```
+
+Acesse `http://localhost:3000` e faça login com o usuário administrador criado pelo seed.
+
+## Configuração
+
+As variáveis de ambiente e as configurações de instalação estão documentadas em [`.env.example`](./.env.example). As configurações de marca (`INSTALLATION_NAME`, `LOGO`, `BRAND_NAME` etc.) ficam em [`config/installation_config.yml`](./config/installation_config.yml) e podem ser ajustadas no painel de Super Admin.
+
+### Docker
+
+Para desenvolvimento e produção com Docker, utilize os arquivos `docker-compose.yaml`, `docker-compose.production.yaml` e os manifestos em [`docker/`](./docker).
+
+## Segurança
+
+Encontrou uma vulnerabilidade? Consulte o arquivo [SECURITY.md](./SECURITY.md).
+
+## Baseado no Chatwoot
+
+O EIXOOT é construído sobre o [Chatwoot](https://github.com/chatwoot/chatwoot), uma plataforma de atendimento ao cliente de código aberto, e distribui o trabalho original sob a licença MIT. Obrigado à equipe e à comunidade do Chatwoot.
+
+## Licença
+
+Este projeto é distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](./LICENSE) para os termos completos.
+
+*Chatwoot* &copy; 2017-2026, Chatwoot Inc. *EIXOOT* &copy; 2026.
