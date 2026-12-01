@@ -47,11 +47,12 @@ O EIXOOT resolve isso colocando **todos os canais em uma única caixa de entrada
 
 ## 3. Recursos próprios do EIXOOT (além do Chatwoot)
 
-- **CRM enterprise**: board de pipeline, negócios (*deals*), histórico e métricas.
-- **Integração com a Evolution API** para WhatsApp (além da API oficial da Meta).
-- **Catálogo de nichos** (`config/niches.yml`) para personalizar a experiência por segmento.
+- **CRM com pipeline de vendas (Enterprise)**: pipelines e etapas por conta, oportunidades (*deals*) ligadas a contato, empresa e conversas, kanban com arrastar-e-soltar, tabela, página de detalhe, histórico append-only, motivos de perda e **métricas** (conversão, oportunidade média, valores por etapa/responsável). Ativado pela feature flag `crm_pipeline` e isolado em `enterprise/` via extension points.
+- **Catálogo de nichos** (`config/niches.yml`): 12 segmentos que aplicam automaticamente funil, etapas, campos, etiquetas e features recomendadas (`Crm::NicheSetupService`).
+- **Integração com a Evolution API** para WhatsApp (além da API oficial da Meta): provider que reusa o pipeline de WhatsApp existente, com caixa de entrada e controller de instâncias próprios.
 - **Canais Meta** (WhatsApp/Instagram/Facebook) com guias de configuração próprios.
-- **Identidade visual e de produto EIXOOT** (ícones, logotipo, tema).
+- **Localização**: datas e calendários em pt-BR e teste de paridade de i18n (`spec/config/locale_parity_spec.rb`).
+- **Identidade visual e de produto EIXOOT** (ícones, logotipo e tema com cor de marca dirigida por variável) e atribuição "Baseado no Chatwoot" na barra lateral.
 
 ---
 
