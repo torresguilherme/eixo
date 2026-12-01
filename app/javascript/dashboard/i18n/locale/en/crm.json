@@ -1,0 +1,251 @@
+{
+  "CRM": {
+    "NAV": {
+      "TITLE": "CRM",
+      "OVERVIEW": "Overview",
+      "PIPELINE": "Sales pipeline",
+      "DEALS": "Opportunities",
+      "SETTINGS": "Pipeline settings"
+    },
+    "COMMON": {
+      "CANCEL": "Cancel",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "BACK": "Back",
+      "UNASSIGNED": "Unassigned",
+      "SELECT": "Select",
+      "REQUIRED": "Required",
+      "GENERIC_ERROR": "Something went wrong. Please try again."
+    },
+    "DEAL_STATUS": {
+      "OPEN": "Open",
+      "WON": "Won",
+      "LOST": "Lost"
+    },
+    "STAGE_TYPES": {
+      "OPEN": "Open",
+      "WON": "Won",
+      "LOST": "Lost"
+    },
+    "OVERVIEW": {
+      "TITLE": "Overview",
+      "SUBTITLE": "A snapshot of your commercial performance.",
+      "PIPELINE": "Pipeline",
+      "CURRENCY": "Currency",
+      "PERIOD_FROM": "From",
+      "PERIOD_TO": "To",
+      "KPI": {
+        "TOTAL_DEALS": "Deals",
+        "OPEN_COUNT": "Open deals",
+        "WON_COUNT": "Won deals",
+        "LOST_COUNT": "Lost deals",
+        "OPEN_VALUE": "Open value",
+        "WON_VALUE": "Won value",
+        "LOST_VALUE": "Lost value",
+        "WEIGHTED_VALUE": "Weighted pipeline",
+        "AVERAGE_VALUE": "Average deal",
+        "WIN_RATE": "Win rate"
+      },
+      "STAGE_BREAKDOWN": "Deals by stage",
+      "ASSIGNEE_BREAKDOWN": "Deals by owner",
+      "NO_DATA": "No deals yet",
+      "NO_DATA_SUBTITLE": "Create your first deal to see metrics here."
+    },
+    "PIPELINE": {
+      "TITLE": "Sales pipeline",
+      "SUBTITLE": "Drag deals between stages to update their progress.",
+      "ADD_DEAL": "Add deal",
+      "NO_DEALS": "No deals",
+      "SELECTOR_LABEL": "Pipeline",
+      "NO_PIPELINES": "No pipelines configured",
+      "NO_PIPELINES_SUBTITLE": "Create a pipeline in settings to start tracking deals.",
+      "GO_TO_SETTINGS": "Go to settings",
+      "MOVE_SUCCESS": "Deal moved",
+      "MOVE_ERROR": "Could not move the deal",
+      "REORDER_ERROR": "Could not reorder the deals"
+    },
+    "DEALS": {
+      "TITLE": "Opportunities",
+      "SUBTITLE": "Every deal across your pipelines.",
+      "SEARCH_PLACEHOLDER": "Search by deal name",
+      "NEW_DEAL": "New deal",
+      "EMPTY": "No deals found",
+      "EMPTY_SUBTITLE": "Try adjusting your filters or create a new deal.",
+      "COLUMNS": {
+        "NAME": "Deal",
+        "CONTACT": "Contact",
+        "COMPANY": "Company",
+        "VALUE": "Value",
+        "STAGE": "Stage",
+        "OWNER": "Owner",
+        "STATUS": "Status",
+        "UPDATED_AT": "Updated"
+      },
+      "DELETE_SUCCESS": "Deal deleted",
+      "DELETE_ERROR": "Could not delete the deal"
+    },
+    "DEAL_DETAIL": {
+      "BACK": "Back to opportunities",
+      "TABS": {
+        "DETAILS": "Details",
+        "CONVERSATIONS": "Conversations",
+        "HISTORY": "History",
+        "ACTIONS": "Actions"
+      },
+      "FIELDS": {
+        "NAME": "Name",
+        "VALUE": "Value",
+        "CURRENCY": "Currency",
+        "PROBABILITY": "Probability",
+        "EXPECTED_CLOSE_DATE": "Expected close date",
+        "SOURCE": "Source",
+        "PIPELINE": "Pipeline",
+        "STAGE": "Stage",
+        "CONTACT": "Contact",
+        "COMPANY": "Company",
+        "OWNER": "Owner",
+        "LOSS_REASON": "Loss reason",
+        "LOSS_NOTE": "Loss note",
+        "CREATED_AT": "Created",
+        "UPDATED_AT": "Updated",
+        "LAST_ACTIVITY_AT": "Last activity",
+        "CUSTOM_ATTRIBUTES": "Additional attributes"
+      },
+      "EDIT": "Edit deal",
+      "CONVERSATIONS": {
+        "TITLE": "Linked conversations",
+        "EMPTY": "No conversations linked",
+        "CONVERSATION_ID": "Conversation ID",
+        "ASSOCIATE": "Associate",
+        "REMOVE": "Remove",
+        "OPEN": "Open conversation",
+        "ADD_SUCCESS": "Conversation linked",
+        "ADD_ERROR": "Could not link the conversation",
+        "REMOVE_SUCCESS": "Conversation unlinked",
+        "REMOVE_ERROR": "Could not unlink the conversation",
+        "INVALID_ID": "Enter a valid conversation ID"
+      },
+      "HISTORY": {
+        "TITLE": "Activity",
+        "EMPTY": "No activity recorded",
+        "LOAD_ERROR": "Could not load the activity",
+        "STAGE_CHANGED": "Stage changed",
+        "WON": "Deal won",
+        "LOST": "Deal lost",
+        "REOPENED": "Deal reopened",
+        "BY": "by {name}"
+      },
+      "ACTIONS": {
+        "EDIT": "Edit",
+        "EDIT_HINT": "Update the deal details.",
+        "WON": "Mark as won",
+        "WON_HINT": "Close this deal as won.",
+        "LOST": "Mark as lost",
+        "LOST_HINT": "Close this deal as lost and record why.",
+        "REOPEN": "Reopen",
+        "REOPEN_HINT": "Move this deal back to an open stage.",
+        "DELETE": "Delete",
+        "DELETE_HINT": "Permanently remove this deal.",
+        "CLOSED_HINT": "This deal is closed. Reopen it to make changes.",
+        "OPEN_HINT": "Close or edit this deal."
+      },
+      "LOSE_DIALOG": {
+        "TITLE": "Mark deal as lost",
+        "DESCRIPTION": "Record why this deal was lost.",
+        "REASON": "Loss reason",
+        "REASON_REQUIRED": "Select a loss reason",
+        "NO_REASONS": "No loss reasons are configured for this account.",
+        "NOTE": "Note",
+        "SUBMIT": "Mark as lost"
+      },
+      "REOPEN_DIALOG": {
+        "TITLE": "Reopen deal",
+        "DESCRIPTION": "Pick the stage to reopen this deal into.",
+        "STAGE": "Stage",
+        "NOTE": "Note",
+        "SUBMIT": "Reopen"
+      },
+      "WON_SUCCESS": "Deal marked as won",
+      "LOST_SUCCESS": "Deal marked as lost",
+      "REOPEN_SUCCESS": "Deal reopened",
+      "UPDATE_SUCCESS": "Deal updated",
+      "ACTION_ERROR": "Could not update the deal",
+      "DELETE_SUCCESS": "Deal deleted",
+      "DELETE_ERROR": "Could not delete the deal",
+      "LOAD_ERROR": "Could not load the deal"
+    },
+    "FORM": {
+      "NAME": "Deal name",
+      "NAME_PLACEHOLDER": "e.g. Acme renewal",
+      "VALUE": "Value",
+      "CURRENCY": "Currency",
+      "PROBABILITY": "Probability (%)",
+      "EXPECTED_CLOSE_DATE": "Expected close date",
+      "SOURCE": "Source",
+      "PIPELINE": "Pipeline",
+      "STAGE": "Stage",
+      "CONTACT": "Contact",
+      "COMPANY": "Company",
+      "OWNER": "Owner",
+      "SUBMIT": "Save deal",
+      "CREATE_TITLE": "New deal",
+      "EDIT_TITLE": "Edit deal",
+      "REQUIRED": "Deal name is required",
+      "CREATE_SUCCESS": "Deal created",
+      "UPDATE_SUCCESS": "Deal updated",
+      "SAVE_ERROR": "Could not save the deal"
+    },
+    "FILTERS": {
+      "PIPELINE": "Pipeline",
+      "STAGE": "Stage",
+      "STATUS": "Status",
+      "ASSIGNEE": "Owner",
+      "CONTACT": "Contact",
+      "FROM": "From",
+      "TO": "To",
+      "CLEAR": "Clear filters"
+    },
+    "SETTINGS": {
+      "TITLE": "Pipeline settings",
+      "SUBTITLE": "Manage your pipelines and their stages.",
+      "ADD_PIPELINE": "New pipeline",
+      "PIPELINES": "Pipelines",
+      "EMPTY_PIPELINES": "No pipelines yet",
+      "EMPTY_PIPELINES_SUBTITLE": "Create your first pipeline to organise deals.",
+      "ADD_STAGE": "New stage",
+      "EMPTY_STAGES": "No stages yet",
+      "NO_PIPELINE_SELECTED": "Select a pipeline to manage its stages.",
+      "DEFAULT": "Default",
+      "PIPELINE_FORM": {
+        "CREATE_TITLE": "New pipeline",
+        "EDIT_TITLE": "Edit pipeline",
+        "NAME": "Name",
+        "NAME_PLACEHOLDER": "e.g. Sales",
+        "DESCRIPTION": "Description",
+        "IS_DEFAULT": "Set as default pipeline",
+        "SUBMIT": "Save pipeline"
+      },
+      "STAGE_FORM": {
+        "CREATE_TITLE": "New stage",
+        "EDIT_TITLE": "Edit stage",
+        "NAME": "Name",
+        "NAME_PLACEHOLDER": "e.g. Qualifying",
+        "TYPE": "Type",
+        "PROBABILITY": "Probability (%)",
+        "COLOR": "Color",
+        "POSITION": "Position",
+        "SUBMIT": "Save stage"
+      },
+      "PIPELINE_CREATED": "Pipeline created",
+      "PIPELINE_UPDATED": "Pipeline updated",
+      "PIPELINE_DELETED": "Pipeline deleted",
+      "STAGE_CREATED": "Stage created",
+      "STAGE_UPDATED": "Stage updated",
+      "STAGE_DELETED": "Stage deleted",
+      "SAVE_ERROR": "Could not save the changes",
+      "DELETE_ERROR": "Could not delete",
+      "REORDER_SUCCESS": "Stages reordered",
+      "REORDER_ERROR": "Could not reorder stages"
+    }
+  }
+}

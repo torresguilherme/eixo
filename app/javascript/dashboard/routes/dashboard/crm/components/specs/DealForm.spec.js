@@ -1,0 +1,82 @@
+import { mount } from '@vue/test-utils';
+import { withFullI18n } from 'test-i18n';
+import { DEFAULT_DEAL_CURRENCY } from 'dashboard/helper/crm/constants';
+import DealForm from '../DealForm.vue';
+
+withFullI18n();
+
+const pipelines = [
+  {
+    id: 1,
+    name: 'Sales',
+    pipelineStages: [{ id: 2, name: 'Qualify' }],
+  },
+];
+
+const mountForm = (props = {}) =>
+  mount(DealForm, {
+    props: { pipelines, defaultPipelineId: 1, defaultStageId: 2, ...props },
+    // RelationSelect loads remote options on mount, which this unit test does
+    // not exercise, so it is replaced with a stub.
+    global: { stubs: { RelationSelect: true } },
+  });
+
+describe('DealForm', () => {
+  it('submits a create payload with an undefined id', async () => {
+    const wrapper = mountForm();
+
+    await wrapper.find('input').setValue('New deal');
+    await wrapper.find('form').trigger('submit');
+
+    const [payload] = wrapper.emitted('submit')[0];
+    expect(payload.id).toBeUndefined();
+    expect(payload.name).toBe('New deal');
+  });
+
+  it('submits the deal id when editing so callers update instead of create', async () => {
+    const deal = { id: 9, name: 'Existing', pipelineId: 1, pipelineStageId: 2 };
+    const wrapper = mountForm({ deal });
+
+    expect(wrapper.find('input').element.value).toBe('Existing');
+
+    await wrapper.find('form').trigger('submit');
+
+    const [payload] = wrapper.emitted('submit')[0];
+    expect(payload.id).toBe(9);
+    expect(payload.name).toBe('Existing');
+  });
+
+  it('does not submit while the name is empty', async () => {
+    const wrapper = mountForm();
+
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('submit')).toBeUndefined();
+  });
+
+  it('defaults the currency to the account default for a new deal', async () => {
+    const wrapper = mountForm();
+
+    await wrapper.find('input').setValue('New deal');
+    await wrapper.find('form').trigger('submit');
+
+    const [payload] = wrapper.emitted('submit')[0];
+    expect(payload.currency).toBe(DEFAULT_DEAL_CURRENCY);
+  });
+
+  it('keeps a legacy currency already set on the deal so editing does not change it', async () => {
+    const deal = {
+      id: 9,
+      name: 'Existing',
+      currency: 'XTS',
+      pipelineId: 1,
+      pipelineStageId: 2,
+    };
+    const wrapper = mountForm({ deal });
+
+    await wrapper.find('form').trigger('submit');
+
+    const [payload] = wrapper.emitted('submit')[0];
+    expect(payload.currency).toBe('XTS');
+  });
+});

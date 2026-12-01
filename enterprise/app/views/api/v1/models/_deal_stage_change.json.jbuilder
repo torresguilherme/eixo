@@ -1,0 +1,9 @@
+json.id stage_change.id
+json.deal_id stage_change.deal_id
+json.from_status Deal.statuses.key(stage_change.from_status)
+json.to_status Deal.statuses.key(stage_change.to_status)
+json.note stage_change.note
+json.changed_by_name stage_change.changed_by&.name
+json.from_stage_name stage_change.from_stage&.name
+json.to_stage_name stage_change.to_stage&.name
+json.changed_at stage_change.changed_at.to_i
