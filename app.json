@@ -1,11 +1,12 @@
 {
-  "name": "Chatwoot",
-  "description": "Chatwoot is a customer support tool for instant messaging channels",
-  "website": "https://www.chatwoot.com/",
-  "repository": "https://github.com/chatwoot/chatwoot",
-  "logo": "https://app.chatwoot.com/brand-assets/logo_thumbnail.svg",
+  "name": "EIXOOT",
+  "description": "EIXOOT is a customer support and CRM platform for instant messaging channels",
+  "website": "https://github.com/eixoot",
+  "repository": "https://github.com/eixoot/eixoot",
+  "logo": "https://raw.githubusercontent.com/eixoot/eixoot/develop/public/brand-assets/logo_thumbnail.svg",
   "keywords": [
     "live chat",
+    "crm",
     "customer support",
     "ruby",
     "rails",
