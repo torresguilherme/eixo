@@ -49,7 +49,8 @@
       "ASSIGNEE_BREAKDOWN": "Deals by owner",
       "NO_DATA": "No deals yet",
       "NO_DATA_SUBTITLE": "Create your first deal to see metrics here.",
-      "TRUNCATED": "Showing {loaded} of {total} deals. The totals and breakdowns below cover only this sample, so they may be incomplete."
+      "ERROR": "Could not load the metrics",
+      "RETRY": "Try again"
     },
     "PIPELINE": {
       "TITLE": "Sales pipeline",
@@ -61,7 +62,9 @@
       "NO_PIPELINES_SUBTITLE": "Create a pipeline in settings to start tracking deals.",
       "GO_TO_SETTINGS": "Go to settings",
       "MOVE_SUCCESS": "Deal moved",
-      "MOVE_ERROR": "Could not move the deal"
+      "MOVE_ERROR": "Could not move the deal",
+      "LOAD_MORE": "Load more",
+      "RETRY_LOAD": "Try again"
     },
     "DEALS": {
       "TITLE": "Opportunities",

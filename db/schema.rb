@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_194308) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1305,6 +1305,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "assignee_id"], name: "index_deals_on_account_id_and_assignee_id"
     t.index ["account_id", "contact_id"], name: "index_deals_on_account_id_and_contact_id"
+    t.index ["account_id", "created_at"], name: "index_deals_on_account_id_and_created_at"
     t.index ["account_id", "expected_close_date"], name: "index_deals_on_account_id_and_expected_close_date"
     t.index ["account_id", "pipeline_id", "pipeline_stage_id", "position"], name: "index_deals_on_account_pipeline_stage_position"
     t.index ["account_id", "status"], name: "index_deals_on_account_id_and_status"

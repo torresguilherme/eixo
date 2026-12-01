@@ -188,7 +188,9 @@
         "RT": "RT {status}",
         "MISSED": "perdidas",
         "DUE": "venceu"
-      }
+      },
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Pode retornar a chamada",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "Pode retornar a chamada até {date}"
     },
     "RESOLVE_DROPDOWN": {
       "MARK_PENDING": "Deixar pendente",
@@ -459,7 +461,8 @@
       "HOLD_FAILED": "Não foi possível alterar o estado de espera da chamada. Por favor, tente novamente.",
       "VIEW_CHAT_HISTORY": "Ver histórico da conversa",
       "GO_TO_CONVERSATION": "Ir para a conversa"
-    }
+    },
+    "SELECT_OR_ASK_COPILOT": "Selecione uma conversa ou pergunte ao Copilot"
   },
   "EMAIL_TRANSCRIPT": {
     "TITLE": "Enviar transcrição de conversa",
@@ -550,12 +553,14 @@
         "PAID": "Pago",
         "PARTIALLY_REFUNDED": "Parcialmente Reembolsado",
         "REFUNDED": "Reembolsado",
-        "VOIDED": "Anulado"
+        "VOIDED": "Anulado",
+        "EXPIRED": "Expirado"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Concluído",
         "PARTIALLY_FULFILLED": "Parcialmente Concluído",
-        "UNFULFILLED": "Não concluído"
+        "UNFULFILLED": "Não concluído",
+        "RESTOCKED": "Reabastecido"
       }
     }
   },

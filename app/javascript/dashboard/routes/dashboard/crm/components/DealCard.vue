@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
+import { useLocale } from 'shared/composables/useLocale';
 import DealStatusBadge from './DealStatusBadge.vue';
 import {
   formatDealDate,
@@ -13,6 +14,8 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['click']);
+
+const { resolvedLocale } = useLocale();
 
 const contactName = computed(
   () => props.deal.contact?.name || props.deal.contact?.email || ''
@@ -55,7 +58,7 @@ const secondaryLine = computed(() =>
       />
     </div>
     <p class="mb-0 text-xs text-n-slate-10">
-      {{ formatDealDate(deal.updatedAt) }}
+      {{ formatDealDate(deal.updatedAt, resolvedLocale) }}
     </p>
   </article>
 </template>

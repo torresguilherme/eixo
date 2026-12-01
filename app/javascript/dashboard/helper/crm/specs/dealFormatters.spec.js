@@ -47,6 +47,11 @@ describe('crm dealFormatters', () => {
       expect(formatDealDateTime(1704067200)).toContain('2024');
       expect(formatDealDateTime(null)).toBe('—');
     });
+
+    it('renders localized month names for pt-BR', () => {
+      expect(formatDealDate(1704067200, 'pt-BR')).toMatch(/jan/i);
+      expect(formatDealDateTime(1704067200, 'pt-BR')).toMatch(/jan/i);
+    });
   });
 
   describe('dealStageColor', () => {

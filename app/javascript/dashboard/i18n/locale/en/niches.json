@@ -1,0 +1,30 @@
+{
+  "CRM_NICHES": {
+    "TITLE": "CRM niche",
+    "SUBTITLE": "Tune the CRM to how your business sells.",
+    "CURRENT": "Current niche:",
+    "NONE": "Not set",
+    "LABEL": "Niche",
+    "SELECT_PLACEHOLDER": "Select a niche",
+    "APPLY": "Apply niche",
+    "APPLYING": "Applying…",
+    "APPLIED": "CRM tuned for the selected niche.",
+    "ERROR": "Could not apply the niche. Please try again.",
+    "RECOMMENDED": "Features this niche uses most:",
+    "PIPELINE_NOTE": "A pipeline, custom fields and labels were set up for this niche.",
+    "FEATURES": {
+      "labels": "Labels",
+      "canned_responses": "Canned responses",
+      "automations": "Automations",
+      "macros": "Macros",
+      "campaigns": "Campaigns",
+      "sla": "SLA",
+      "integrations": "Integrations",
+      "companies": "Companies",
+      "agent_bots": "Agent bots",
+      "audit_logs": "Audit logs",
+      "custom_roles": "Custom roles",
+      "help_center": "Help center"
+    }
+  }
+}

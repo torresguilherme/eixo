@@ -15,6 +15,7 @@ import Label from 'dashboard/components-next/label/Label.vue';
 import CrmPageLayout from '../components/CrmPageLayout.vue';
 import PipelineFormDialog from '../components/settings/PipelineFormDialog.vue';
 import StageFormDialog from '../components/settings/StageFormDialog.vue';
+import NicheSettingsCard from '../components/settings/NicheSettingsCard.vue';
 
 const { t } = useI18n();
 const pipelinesStore = useCrmPipelinesStore();
@@ -123,6 +124,14 @@ const handleStageReorder = async () => {
   }
 };
 
+// Ao aplicar um nicho, o preset cria um funil novo no backend: recarrega a
+// lista e seleciona o funil padrão para refletir a mudança na hora.
+const handleNicheApplied = async () => {
+  await pipelinesStore.get();
+  const pipeline = pipelinesStore.getDefaultPipeline || pipelines.value[0];
+  selectPipeline(pipeline?.id || null);
+};
+
 onMounted(initialize);
 </script>
 
@@ -139,6 +148,8 @@ onMounted(initialize);
         @click="pipelineDialogRef?.open()"
       />
     </template>
+
+    <NicheSettingsCard @applied="handleNicheApplied" />
 
     <div v-if="isLoading" class="flex items-center justify-center h-full">
       <Spinner />

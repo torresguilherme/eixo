@@ -45,8 +45,10 @@ const activePipeline = computed(
 );
 const stages = computed(() => activePipeline.value?.pipelineStages || []);
 const deals = computed(() => dealsStore.getDeals);
+const boardMeta = computed(() => dealsStore.getBoardMeta);
 const currency = computed(
-  () => deals.value.find(deal => deal.currency)?.currency || DEFAULT_DEAL_CURRENCY
+  () =>
+    deals.value.find(deal => deal.currency)?.currency || DEFAULT_DEAL_CURRENCY
 );
 
 const pipelineOptions = computed(() =>
@@ -59,10 +61,9 @@ const pipelineOptions = computed(() =>
 const isInitialLoading = computed(
   () => pipelinesStore.getUIFlags.fetchingList && !pipelines.value.length
 );
-const isBoardLoading = computed(() => dealsStore.getUIFlags.fetchingList);
+const isBoardLoading = computed(() => dealsStore.getUIFlags.fetchingBoard);
 const isSubmitting = computed(
-  () =>
-    dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
+  () => dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
 );
 const hasPipelines = computed(() => pipelines.value.length > 0);
 const lossReasons = computed(() => lossReasonsStore.getLossReasons);
@@ -70,10 +71,17 @@ const isMoving = computed(() => dealsStore.getUIFlags.movingItem);
 
 const loadDeals = async pipelineId => {
   try {
-    await dealsStore.get({ pipelineId });
+    await dealsStore.fetchBoard(pipelineId);
   } catch (error) {
     useAlert(error.message || t('CRM.COMMON.GENERIC_ERROR'));
   }
+};
+
+// Loads the next page of a single column; the store ignores overlapping
+// requests and keeps the failure on the column for a retry.
+const handleLoadMore = stage => {
+  if (!selectedPipelineId.value) return;
+  dealsStore.loadMoreBoardStage(selectedPipelineId.value, stage.id);
 };
 
 const initialize = async () => {
@@ -86,7 +94,8 @@ const initialize = async () => {
     useAlert(error.message || t('CRM.COMMON.GENERIC_ERROR'));
     return;
   }
-  const pipelineId = selectedPipelineId.value || pipelinesStore.getDefaultPipeline?.id;
+  const pipelineId =
+    selectedPipelineId.value || pipelinesStore.getDefaultPipeline?.id;
   selectedPipelineId.value = pipelineId || null;
   if (pipelineId) {
     pipelinesStore.setActivePipelineId(pipelineId);
@@ -169,7 +178,10 @@ onMounted(initialize);
 </script>
 
 <template>
-  <CrmPageLayout :title="t('CRM.PIPELINE.TITLE')" :subtitle="t('CRM.PIPELINE.SUBTITLE')">
+  <CrmPageLayout
+    :title="t('CRM.PIPELINE.TITLE')"
+    :subtitle="t('CRM.PIPELINE.SUBTITLE')"
+  >
     <template #actions>
       <Select
         v-if="pipelineOptions.length"
@@ -187,7 +199,10 @@ onMounted(initialize);
       />
     </template>
 
-    <div v-if="isInitialLoading" class="flex items-center justify-center h-full">
+    <div
+      v-if="isInitialLoading"
+      class="flex items-center justify-center h-full"
+    >
       <Spinner />
     </div>
 
@@ -218,9 +233,11 @@ onMounted(initialize);
         :stages="stages"
         :deals="deals"
         :currency="currency"
+        :stage-meta="boardMeta"
         @move="handleMove"
         @add-deal="handleAddDeal"
         @deal-click="handleDealClick"
+        @load-more="handleLoadMore"
       />
     </div>
 

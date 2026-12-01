@@ -8,7 +8,7 @@ import { useAlert } from 'dashboard/composables';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
 import { CRM_DEALS_PER_PAGE } from 'dashboard/helper/crm/constants';
-import { filterDealsByPeriod } from 'dashboard/helper/crm/dealMetrics';
+import { filterDealsByPeriod } from 'dashboard/helper/crm/dealPeriodFilter';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
@@ -47,8 +47,7 @@ const meta = computed(() => dealsStore.getMeta);
 const isLoading = computed(() => dealsStore.getUIFlags.fetchingList);
 const isDeleting = computed(() => dealsStore.getUIFlags.deletingItem);
 const isSubmitting = computed(
-  () =>
-    dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
+  () => dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
 );
 
 const activePipeline = computed(
@@ -178,7 +177,10 @@ onMounted(async () => {
 </script>
 
 <template>
-  <CrmPageLayout :title="t('CRM.DEALS.TITLE')" :subtitle="t('CRM.DEALS.SUBTITLE')">
+  <CrmPageLayout
+    :title="t('CRM.DEALS.TITLE')"
+    :subtitle="t('CRM.DEALS.SUBTITLE')"
+  >
     <template #actions>
       <Button
         color="blue"
@@ -208,7 +210,11 @@ onMounted(async () => {
           :show-backdrop="false"
         >
           <template #actions>
-            <Button color="blue" :label="t('CRM.DEALS.NEW_DEAL')" @click="handleCreate" />
+            <Button
+              color="blue"
+              :label="t('CRM.DEALS.NEW_DEAL')"
+              @click="handleCreate"
+            />
           </template>
         </EmptyStateLayout>
       </div>

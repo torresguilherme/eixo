@@ -56,6 +56,10 @@ class Deal < ApplicationRecord
 
   enum :status, STATUSES, validate: true
 
+  # Take the stage row lock before validating the status/stage relationship, so a
+  # concurrent stage-type change cannot slip between the check and the write.
+  before_validation :lock_pipeline_stage, if: :pipeline_stage_or_status_changed?
+
   validates :name, presence: true, length: { maximum: 255 }
   validates :account, presence: true
   validates :value, numericality: { greater_than_or_equal_to: 0 }
@@ -64,6 +68,7 @@ class Deal < ApplicationRecord
             allow_nil: true
   validate :associations_must_belong_to_account
   validate :pipeline_stage_must_belong_to_pipeline
+  validate :status_must_match_pipeline_stage
   validate :lost_reason_must_be_present_when_lost
 
   scope :ordered, -> { order(:position, :id) }
@@ -94,5 +99,27 @@ class Deal < ApplicationRecord
 
   def lost_reason_must_be_present_when_lost
     errors.add(:lost_reason, 'must be present when the deal is lost') if lost? && lost_reason.nil?
+  end
+
+  # status is a denormalised projection of the stage type; keep the two in sync
+  # so a deal can never be won/lost while sitting in an open stage (or vice versa).
+  def status_must_match_pipeline_stage
+    return if pipeline_stage.nil? || status.nil?
+    return if pipeline_stage.deal_status.to_s == status
+
+    errors.add(:status, I18n.t('errors.crm_pipeline.deal.status_must_match_stage'))
+  end
+
+  def pipeline_stage_or_status_changed?
+    will_save_change_to_pipeline_stage_id? || will_save_change_to_status?
+  end
+
+  # Locks the target stage row through the protocol shared with PipelineStage and
+  # refreshes the association, so the validation below reads the type that will
+  # actually be committed. A no-op when the stage is not yet persisted.
+  def lock_pipeline_stage
+    return unless pipeline_stage&.persisted?
+
+    pipeline_stage.lock!
   end
 end

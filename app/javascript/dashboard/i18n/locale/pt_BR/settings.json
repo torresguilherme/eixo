@@ -318,6 +318,7 @@
   },
   "SIDEBAR": {
     "NO_ITEMS": "Nenhum item",
+    "BASED_ON_CHATWOOT": "Baseado no Chatwoot",
     "CURRENTLY_VIEWING_ACCOUNT": "Visualização atual:",
     "SWITCH": "Trocar",
     "INBOX_VIEW": "Caixa de entrada",
@@ -761,6 +762,19 @@
         "INSTANT_DEDUCTION_NOTE": "Seu cartão salvo será cobrado imediatamente após a confirmação.",
         "GO_BACK": "Voltar",
         "CONFIRM_PURCHASE": "Confirmar Compra"
+      }
+    },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Jurídico e conformidade",
+      "DPA": {
+        "TITLE": "Acordo de Processamento de Dados (DPA)",
+        "DESCRIPTION": "Assine um Acordo de Processamento de Dados entre sua organização e o Chatwoot.",
+        "BUTTON_TXT": "Assinar DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Segurança e conformidade",
+        "DESCRIPTION": "Revise nossas práticas de segurança e a documentação de conformidade.",
+        "BUTTON_TXT": "Central de Confiança"
       }
     }
   },

@@ -35,6 +35,29 @@ RSpec.describe PipelineStage, type: :model do
     end
   end
 
+  describe 'stage_type immutability' do
+    let(:account) { create(:account) }
+    let(:pipeline) { create(:pipeline, account: account) }
+    let(:stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'open') }
+
+    context 'when the stage has deals' do
+      before { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage) }
+
+      it 'rejects changing the stage type' do
+        expect(stage.update(stage_type: 'won')).to be(false)
+        expect(stage.errors[:stage_type]).to include(I18n.t('errors.crm_pipeline.stage_type_locked'))
+        expect(stage.reload.stage_type).to eq('open')
+      end
+    end
+
+    context 'when the stage has no deals' do
+      it 'allows changing the stage type' do
+        expect(stage.update(stage_type: 'won')).to be(true)
+        expect(stage.reload.stage_type).to eq('won')
+      end
+    end
+  end
+
   describe 'destruction' do
     let(:account) { create(:account) }
     let(:pipeline) { create(:pipeline, account: account) }

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useLocale } from 'shared/composables/useLocale';
 import DealStatusBadge from '../DealStatusBadge.vue';
 import { formatDealDateTime } from 'dashboard/helper/crm/dealFormatters';
 
@@ -9,6 +10,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const { resolvedLocale } = useLocale();
 
 // There is no stage-change history endpoint yet, so we surface the timestamps
 // the deal payload already exposes plus its current stage.
@@ -74,7 +76,7 @@ const events = computed(() => {
             <template v-if="event.stage">· {{ event.stage.name }}</template>
           </span>
           <span class="text-xs text-n-slate-10">
-            {{ formatDealDateTime(event.at) }}
+            {{ formatDealDateTime(event.at, resolvedLocale) }}
           </span>
         </div>
       </li>

@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import {
   monthName,
   yearName,
@@ -15,6 +16,8 @@ import {
 
 import CalendarWeekLabel from './CalendarWeekLabel.vue';
 import CalendarAction from './CalendarAction.vue';
+import { useLocale } from 'shared/composables/useLocale';
+import { getDateFnsLocale } from 'shared/helpers/dateFnsLocale';
 
 const props = defineProps({
   calendarType: {
@@ -40,6 +43,9 @@ const emit = defineEmits([
 
 const { START_CALENDAR } = CALENDAR_TYPES;
 const { MONTH } = CALENDAR_PERIODS;
+
+const { resolvedLocale } = useLocale();
+const dateFnsLocale = computed(() => getDateFnsLocale(resolvedLocale.value));
 
 const emitHoveredEndDate = day => {
   emit('updateHoveredEndDate', day);
@@ -128,7 +134,8 @@ const dayClasses = day => ({
       :calendar-type="calendarType"
       :first-button-label="
         monthName(
-          calendarType === START_CALENDAR ? startCurrentDate : endCurrentDate
+          calendarType === START_CALENDAR ? startCurrentDate : endCurrentDate,
+          dateFnsLocale
         )
       "
       :button-label="

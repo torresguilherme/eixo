@@ -1,4 +1,5 @@
 import { useMapGetter } from 'dashboard/composables/store';
+import { useLocale } from 'shared/composables/useLocale';
 import { formatTime } from '@chatwoot/utils';
 
 /**
@@ -13,6 +14,7 @@ export function useReportMetrics(
 ) {
   const accountSummary = useMapGetter(accountSummaryKey);
   const fetchingStatus = useMapGetter(summarFetchingKey);
+  const { resolvedLocale } = useLocale();
 
   /**
    * Calculates the trend percentage for a given metric.
@@ -50,7 +52,9 @@ export function useReportMetrics(
     if (isAverageMetricType(key)) {
       return formatTime(accountSummary.value[key]);
     }
-    return Number(accountSummary.value[key] || '').toLocaleString();
+    return Number(accountSummary.value[key] || '').toLocaleString(
+      resolvedLocale.value
+    );
   };
 
   return {

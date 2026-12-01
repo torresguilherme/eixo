@@ -10,6 +10,11 @@ class CrmDealsAPI extends ApiClient {
     return axios.get(this.url, { params });
   }
 
+  // Aggregated dashboard metrics, computed on the backend.
+  metrics(params = {}) {
+    return axios.get(`${this.url}/metrics`, { params });
+  }
+
   move(id, data) {
     return axios.post(`${this.url}/${id}/move`, data);
   }

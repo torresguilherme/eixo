@@ -45,115 +45,163 @@ models:
     provider: openai
     display_name: 'Text Embedding 3 Small'
     credit_multiplier: 1
+  # Custom OpenAI-compatible endpoint (River AI). Same wire protocol as OpenAI,
+  # so it is registered under the openai provider and pointed at via
+  # CAPTAIN_OPEN_AI_ENDPOINT. Temperature is explicit because it is not in the
+  # bundled models.dev registry.
+  deepseek-ai/DeepSeek-V4.1-Flash:
+    provider: openai
+    display_name: 'DeepSeek V4.1 Flash'
+    credit_multiplier: 1
+    temperature: true
 
 features:
   conversation_completion:
     models:
       [
+        deepseek-ai/DeepSeek-V4.1-Flash,
         gpt-6-luna,
         gpt-6.1-terra,
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
       ]
-    default: gpt-6-luna
+    default: deepseek-ai/DeepSeek-V4.1-Flash
     internal: true
   editor:
     models:
       [
+        deepseek-ai/DeepSeek-V4.1-Flash,
         gpt-6-luna,
         gpt-6.1-terra,
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
       ]
-    default: gpt-6-luna
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   assistant:
     reasoning_effort: none
     models:
       [
+        deepseek-ai/DeepSeek-V4.1-Flash,
         gpt-6-luna,
         gpt-6.1-terra,
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
       ]
-    default: gpt-6-luna
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   # Copilot. Reasoning stays off: at medium the model asked agents
   # for a scope instead of reviewing, and reviews ran two to three times slower with no gain in the eval.
   copilot_workflows:
     reasoning_effort: none
     models:
       [
+        deepseek-ai/DeepSeek-V4.1-Flash,
         gpt-6-luna,
         gpt-6.1-terra,
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
       ]
-    default: gpt-5.2
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   # Links the tools a scenario instruction describes in plain words. Runs when an admin saves a scenario.
   scenario_tool_suggestion:
-    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
-    default: gpt-6-sol
+    models:
+      [
+        deepseek-ai/DeepSeek-V4.1-Flash,
+        gpt-6-luna,
+        gpt-6.1-terra,
+        gpt-6-sol,
+        gpt-5.1,
+        gpt-5.2,
+      ]
+    default: deepseek-ai/DeepSeek-V4.1-Flash
     internal: true
   document_faq_generation:
     reasoning_effort: medium
     models:
       [
+        deepseek-ai/DeepSeek-V4.1-Flash,
         gpt-6-luna,
         gpt-6.1-terra,
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
       ]
-    default: gpt-6-luna
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   conversation_faq_generation:
     models:
       [
+        deepseek-ai/DeepSeek-V4.1-Flash,
         gpt-6-luna,
         gpt-6.1-terra,
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
       ]
-    default: gpt-5.2
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   conversation_faq_matching:
     models:
       [
+        deepseek-ai/DeepSeek-V4.1-Flash,
         gpt-6-luna,
         gpt-6.1-terra,
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
       ]
-    default: gpt-6-luna
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   pdf_faq_generation:
-    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
-    default: gpt-6-luna
+    models:
+      [
+        deepseek-ai/DeepSeek-V4.1-Flash,
+        gpt-6-luna,
+        gpt-6.1-terra,
+        gpt-6-sol,
+        gpt-5.1,
+        gpt-5.2,
+      ]
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   help_center_article_generation:
     models:
       [
+        deepseek-ai/DeepSeek-V4.1-Flash,
         gpt-6-luna,
         gpt-6.1-terra,
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
       ]
-    default: gpt-5.2
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   onboarding_content_generation:
     models:
-      [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
-    default: gpt-6-luna
+      [
+        deepseek-ai/DeepSeek-V4.1-Flash,
+        gpt-6-luna,
+        gpt-6.1-terra,
+        gpt-6-sol,
+        gpt-5.1,
+        gpt-5.2,
+      ]
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   help_center_query_translation:
-    models: [gpt-6-luna]
-    default: gpt-6-luna
+    models: [deepseek-ai/DeepSeek-V4.1-Flash, gpt-6-luna]
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   message_translation:
-    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-6.1-sol, gpt-5.2]
-    default: gpt-6-luna
+    models:
+      [
+        deepseek-ai/DeepSeek-V4.1-Flash,
+        gpt-6-luna,
+        gpt-6.1-terra,
+        gpt-6-sol,
+        gpt-6.1-sol,
+        gpt-5.2,
+      ]
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   language_detection:
-    models: [gpt-6-luna]
-    default: gpt-6-luna
+    models: [deepseek-ai/DeepSeek-V4.1-Flash, gpt-6-luna]
+    default: deepseek-ai/DeepSeek-V4.1-Flash
   audio_transcription:
     models: [gpt-transcribe]
     default: gpt-transcribe

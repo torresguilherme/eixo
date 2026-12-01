@@ -9,9 +9,12 @@ const props = defineProps({
   stages: { type: Array, default: () => [] },
   deals: { type: Array, default: () => [] },
   currency: { type: String, default: '' },
+  // Per-column pagination state keyed by stage id: { count, page, hasMore,
+  // isLoading, error }. Optional so the board still renders from a flat list.
+  stageMeta: { type: Object, default: () => ({}) },
 });
 
-const emit = defineEmits(['move', 'add-deal', 'deal-click']);
+const emit = defineEmits(['move', 'add-deal', 'deal-click', 'load-more']);
 
 const { t } = useI18n();
 
@@ -53,7 +56,12 @@ defineExpose({ rebuild: buildColumns });
       :count="column.deals.length"
       :total="columnTotal(column.deals)"
       :currency="currency"
+      :total-count="stageMeta[column.stage.id]?.count"
+      :has-more="Boolean(stageMeta[column.stage.id]?.hasMore)"
+      :is-loading-more="Boolean(stageMeta[column.stage.id]?.isLoading)"
+      :has-error="Boolean(stageMeta[column.stage.id]?.error)"
       @add="stage => emit('add-deal', stage)"
+      @load-more="stage => emit('load-more', stage)"
     >
       <Draggable
         v-model="column.deals"
@@ -66,10 +74,7 @@ defineExpose({ rebuild: buildColumns });
         @change="change => handleChange(change, column.stage)"
       >
         <template #item="{ element }">
-          <DealCard
-            :deal="element"
-            @click="deal => emit('deal-click', deal)"
-          />
+          <DealCard :deal="element" @click="deal => emit('deal-click', deal)" />
         </template>
         <template #footer>
           <p

@@ -81,6 +81,19 @@ RSpec.describe 'CRM Pipeline Stages API', type: :request do
       end
     end
 
+    context 'when the stage still has deals' do
+      before { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage) }
+
+      it 'refuses to change the stage type' do
+        put "/api/v1/accounts/#{account.id}/pipelines/#{pipeline.id}/pipeline_stages/#{stage.id}",
+            params: { pipeline_stage: { stage_type: 'won' } },
+            headers: administrator.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(stage.reload.stage_type).to eq('open')
+      end
+    end
+
     context 'when the stage belongs to another pipeline' do
       it 'returns not found' do
         other_stage = create(:pipeline_stage, account: account, pipeline: create(:pipeline, account: account))

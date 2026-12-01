@@ -201,7 +201,8 @@ RSpec.describe 'CRM Deals API', type: :request do
     end
 
     context 'when the deal is already closed' do
-      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, status: 'won') }
+      let(:won_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'won') }
+      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: won_stage, status: 'won') }
 
       it 'returns unprocessable entity and leaves the deal untouched' do
         expect do
@@ -211,13 +212,14 @@ RSpec.describe 'CRM Deals API', type: :request do
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.parsed_body['message']).to eq(I18n.t('errors.crm_pipeline.deal.move_closed_deal'))
-        expect(closed_deal.reload.pipeline_stage).to eq(stage)
+        expect(closed_deal.reload.pipeline_stage).to eq(won_stage)
         expect(closed_deal.status).to eq('won')
       end
     end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/deals/{id}/close' do
+    let!(:won_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'won') }
     let(:deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage) }
 
     context 'when closing as won' do
@@ -229,10 +231,27 @@ RSpec.describe 'CRM Deals API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(deal.reload.status).to eq('won')
+        expect(deal.pipeline_stage).to eq(won_stage)
+      end
+    end
+
+    context 'when the pipeline has no terminal stage for the status' do
+      it 'returns unprocessable entity and leaves the deal untouched' do
+        expect do
+          post "/api/v1/accounts/#{account.id}/deals/#{deal.id}/close",
+               params: { status: 'lost' }, headers: agent.create_new_auth_token, as: :json
+        end.not_to change(DealStageChange, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.crm_pipeline.deal.no_terminal_stage_for_status'))
+        expect(deal.reload.status).to eq('open')
+        expect(deal.pipeline_stage).to eq(stage)
       end
     end
 
     context 'when closing as lost without a reason' do
+      before { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'lost') }
+
       it 'returns unprocessable entity and leaves the deal open' do
         expect do
           post "/api/v1/accounts/#{account.id}/deals/#{deal.id}/close",
@@ -256,7 +275,7 @@ RSpec.describe 'CRM Deals API', type: :request do
     end
 
     context 'when the deal is already closed' do
-      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, status: 'won') }
+      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: won_stage, status: 'won') }
 
       it 'returns unprocessable entity and records no history' do
         expect do

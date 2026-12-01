@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useLocale } from 'shared/composables/useLocale';
 import DealStatusBadge from '../DealStatusBadge.vue';
 import {
   formatDealDate,
@@ -14,6 +15,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const { resolvedLocale } = useLocale();
 
 const customAttributes = computed(() =>
   Object.entries(props.deal.customAttributes || {})
@@ -38,7 +40,7 @@ const fields = computed(() => {
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.EXPECTED_CLOSE_DATE'),
       value: deal.expectedCloseDate
-        ? formatDealDate(deal.expectedCloseDate)
+        ? formatDealDate(deal.expectedCloseDate, resolvedLocale.value)
         : '—',
     },
     { label: t('CRM.DEAL_DETAIL.FIELDS.SOURCE'), value: deal.source || '—' },
@@ -72,16 +74,16 @@ const fields = computed(() => {
     },
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.CREATED_AT'),
-      value: formatDealDateTime(deal.createdAt),
+      value: formatDealDateTime(deal.createdAt, resolvedLocale.value),
     },
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.UPDATED_AT'),
-      value: formatDealDateTime(deal.updatedAt),
+      value: formatDealDateTime(deal.updatedAt, resolvedLocale.value),
     },
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.LAST_ACTIVITY_AT'),
       value: deal.lastActivityAt
-        ? formatDealDateTime(deal.lastActivityAt)
+        ? formatDealDateTime(deal.lastActivityAt, resolvedLocale.value)
         : '—',
     },
   ];

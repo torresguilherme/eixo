@@ -190,12 +190,19 @@ Rails.application.routes.draw do
               resources :inbox_limits, only: [:create, :update, :destroy]
             end
           end
+          resources :niches, only: [:index] do
+            post :apply, on: :collection
+          end
           resources :pipelines, only: [:index, :create, :show, :update, :destroy] do
             scope module: :pipelines do
               resources :pipeline_stages, only: [:index, :create, :update, :destroy]
             end
+            get :board, to: 'pipelines/boards#show'
           end
           resources :deals, only: [:index, :create, :show, :update, :destroy] do
+            collection do
+              get :metrics, to: 'deals/metrics#show'
+            end
             member do
               post :move
               post :close
@@ -399,6 +406,12 @@ Rails.application.routes.draw do
             resource :csat_template, only: [:show, :create], controller: 'inbox_csat_templates' do
               post :analyze, on: :collection
             end
+          end
+
+          namespace :evolution do
+            resources :instances, only: [:create]
+            get 'instances/qrcode', to: 'instances#qrcode'
+            get 'instances/state', to: 'instances#state'
           end
 
           resources :inbox_members, only: [:create, :show], param: :inbox_id do
@@ -771,6 +784,7 @@ Rails.application.routes.draw do
   post 'webhooks/sms/:phone_number', to: 'webhooks/sms#process_payload'
   get 'webhooks/whatsapp/:phone_number', to: 'webhooks/whatsapp#verify'
   post 'webhooks/whatsapp/:phone_number', to: 'webhooks/whatsapp#process_payload'
+  post 'webhooks/evolution/:phone_number', to: 'webhooks/evolution#process_payload'
   get 'webhooks/instagram', to: 'webhooks/instagram#verify'
   post 'webhooks/instagram', to: 'webhooks/instagram#events'
   post 'webhooks/tiktok', to: 'webhooks/tiktok#events'

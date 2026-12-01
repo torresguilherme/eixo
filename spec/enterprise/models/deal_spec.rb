@@ -33,7 +33,7 @@ RSpec.describe Deal, type: :model do
     end
 
     it 'requires a loss reason when the deal is lost' do
-      deal = build(:deal, status: 'lost')
+      deal = build(:deal, :lost)
       deal.lost_reason = nil
 
       expect(deal).not_to be_valid
@@ -57,6 +57,38 @@ RSpec.describe Deal, type: :model do
 
       expect(deal).to be_valid
       expect(deal.pipeline_stage.pipeline_id).to eq(deal.pipeline_id)
+    end
+
+    it 'rejects a status that does not match the pipeline stage' do
+      deal = build(:deal)
+      deal.status = 'won'
+
+      expect(deal).not_to be_valid
+      expect(deal.errors[:status]).to include(I18n.t('errors.crm_pipeline.deal.status_must_match_stage'))
+    end
+
+    it 'accepts a status that matches the pipeline terminal stage' do
+      deal = build(:deal, :won)
+
+      expect(deal).to be_valid
+      expect(deal.status).to eq('won')
+      expect(deal.pipeline_stage.stage_type).to eq('won')
+    end
+
+    it 're-reads the stage from the database before validating the status relationship' do
+      deal = create(:deal, status: 'open')
+      stage = deal.pipeline_stage
+      expect(stage.stage_type).to eq('open') # the association is now cached as open
+
+      # Simulate a stage-type change committed by another process after this
+      # instance cached the association. Only the DB reflects it here.
+      PipelineStage.where(id: stage.id).update_all(stage_type: PipelineStage.stage_types['won']) # rubocop:disable Rails/SkipsModelValidations
+
+      deal.status = 'won'
+      deal.valid?
+
+      expect(deal.pipeline_stage.stage_type).to eq('won')
+      expect(deal.errors[:status]).to be_blank
     end
 
     it 'rejects a stage from another pipeline in the same account' do
