@@ -63,11 +63,11 @@ const statusOptions = computed(() =>
 );
 
 const titleError = computed(() =>
-  form.title.trim() ? '' : t('CALENDAR.FORM.REQUIRED_TITLE')
+  form.title.trim() ? '' : t('CALENDAR.EVENTS.FORM.REQUIRED_TITLE')
 );
 
 const startsAtError = computed(() =>
-  form.startsAt ? '' : t('CALENDAR.FORM.REQUIRED_STARTS_AT')
+  form.startsAt ? '' : t('CALENDAR.EVENTS.FORM.REQUIRED_STARTS_AT')
 );
 
 const toContactOption = contact => ({
@@ -185,7 +185,7 @@ const handleSubmit = () => {
   <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
     <Input
       v-model="form.title"
-      :label="t('CALENDAR.FORM.TITLE')"
+      :label="t('CALENDAR.EVENTS.FORM.TITLE')"
       :message="titleError"
       :message-type="titleError ? 'error' : 'info'"
       autofocus
@@ -194,23 +194,23 @@ const handleSubmit = () => {
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <label class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
-          {{ t('CALENDAR.FORM.KIND') }}
+          {{ t('CALENDAR.EVENTS.FORM.KIND') }}
         </span>
         <Select
           v-model="form.kind"
           :options="kindOptions"
-          :aria-label="t('CALENDAR.FORM.KIND')"
+          :aria-label="t('CALENDAR.EVENTS.FORM.KIND')"
           class="w-full"
         />
       </label>
       <label class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
-          {{ t('CALENDAR.FORM.STATUS') }}
+          {{ t('CALENDAR.EVENTS.FORM.STATUS') }}
         </span>
         <Select
           v-model="form.status"
           :options="statusOptions"
-          :aria-label="t('CALENDAR.FORM.STATUS')"
+          :aria-label="t('CALENDAR.EVENTS.FORM.STATUS')"
           class="w-full"
         />
       </label>
@@ -220,22 +220,25 @@ const handleSubmit = () => {
       <Input
         v-model="form.startsAt"
         type="datetime-local"
-        :label="t('CALENDAR.FORM.STARTS_AT')"
+        :label="t('CALENDAR.EVENTS.FORM.STARTS_AT')"
         :message="startsAtError"
         :message-type="startsAtError ? 'error' : 'info'"
       />
       <Input
         v-model="form.endsAt"
         type="datetime-local"
-        :label="t('CALENDAR.FORM.ENDS_AT')"
+        :label="t('CALENDAR.EVENTS.FORM.ENDS_AT')"
       />
     </div>
 
-    <Input v-model="form.location" :label="t('CALENDAR.FORM.LOCATION')" />
+    <Input
+      v-model="form.location"
+      :label="t('CALENDAR.EVENTS.FORM.LOCATION')"
+    />
 
     <TextArea
       v-model="form.description"
-      :label="t('CALENDAR.FORM.DESCRIPTION')"
+      :label="t('CALENDAR.EVENTS.FORM.DESCRIPTION')"
       :max-length="5000"
       show-character-count
       auto-height
@@ -245,13 +248,13 @@ const handleSubmit = () => {
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <div class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
-          {{ t('CALENDAR.FORM.CONTACT') }}
+          {{ t('CALENDAR.EVENTS.FORM.CONTACT') }}
         </span>
         <ComboBox
           :model-value="form.contactId"
           :options="contactOptions"
           :display-label="contactLabel || String(form.contactId || '')"
-          :placeholder="t('CALENDAR.FORM.CONTACT')"
+          :placeholder="t('CALENDAR.EVENTS.FORM.CONTACT')"
           :loading="isLoadingContacts"
           use-api-results
           @open="searchContacts('')"
@@ -261,13 +264,13 @@ const handleSubmit = () => {
       </div>
       <div class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
-          {{ t('CALENDAR.FORM.DEAL') }}
+          {{ t('CALENDAR.EVENTS.FORM.DEAL') }}
         </span>
         <ComboBox
           :model-value="form.dealId"
           :options="dealOptions"
           :display-label="dealLabel || String(form.dealId || '')"
-          :placeholder="t('CALENDAR.FORM.DEAL')"
+          :placeholder="t('CALENDAR.EVENTS.FORM.DEAL')"
           :loading="isLoadingDeals"
           use-api-results
           @open="searchDeals('')"
@@ -277,13 +280,13 @@ const handleSubmit = () => {
       </div>
       <div class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
-          {{ t('CALENDAR.FORM.ASSIGNED_TO') }}
+          {{ t('CALENDAR.EVENTS.FORM.ASSIGNED_TO') }}
         </span>
         <ComboBox
           :model-value="form.assignedToId"
           :options="agentOptions"
           :display-label="agentLabel || String(form.assignedToId || '')"
-          :placeholder="t('CALENDAR.FORM.ASSIGNED_TO')"
+          :placeholder="t('CALENDAR.EVENTS.FORM.ASSIGNED_TO')"
           :loading="isLoadingAgents"
           use-api-results
           @open="searchAgents"
