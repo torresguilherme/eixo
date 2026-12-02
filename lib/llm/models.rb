@@ -40,8 +40,17 @@ module Llm::Models
     # config/llm.yml can override the registry, which `rake ruby_llm:refresh_models` regenerates.
     def temperature_for(model_name, temperature)
       supported = model_config(model_name)&.dig('temperature')
-      supported = RubyLLM.models.find(model_name).metadata[:temperature] if supported.nil?
+      supported = registry_temperature(model_name) if supported.nil?
       temperature unless supported == false
+    end
+
+    # Self-hosted installations can point the Super Admin model at an id the bundled registry does not know
+    # (for example a gateway id like `deepseek-ai/DeepSeek-V4.1-Flash`). RubyLLM needs the provider explicitly and
+    # the registry lookup skipped so those ids still reach the configured OpenAI-compatible endpoint.
+    def chat_options_for(model_name)
+      return {} if registry_model?(model_name)
+
+      { provider: :openai, assume_model_exists: true }
     end
 
     def feature_config(feature_key)
@@ -61,6 +70,19 @@ module Llm::Models
         end,
         default: feature['default']
       }
+    end
+
+    def registry_model?(model_name)
+      RubyLLM.models.find(model_name)
+      true
+    rescue RubyLLM::ModelNotFoundError
+      false
+    end
+
+    def registry_temperature(model_name)
+      RubyLLM.models.find(model_name).metadata[:temperature]
+    rescue RubyLLM::ModelNotFoundError
+      nil
     end
   end
 end
