@@ -48,12 +48,23 @@ const requestAuthorization = async () => {
   if (isInstagramConnectionDisabled.value) return;
 
   isRequestingAuthorization.value = true;
-  const response = await instagramClient.generateAuthorization();
-  const {
-    data: { url },
-  } = response;
+  try {
+    const response = await instagramClient.generateAuthorization();
+    const {
+      data: { url },
+    } = response;
 
-  window.location.href = url;
+    window.location.href = url;
+  } catch (error) {
+    // Surface why the authorization could not start (e.g. missing app
+    // credentials) instead of leaving the button spinning forever.
+    hasError.value = true;
+    errorStateMessage.value = t('INBOX_MGMT.ADD.INSTAGRAM.ERROR_MESSAGE');
+    errorStateDescription.value =
+      error?.response?.data?.error || error?.message || '';
+  } finally {
+    isRequestingAuthorization.value = false;
+  }
 };
 </script>
 
