@@ -1,0 +1,12 @@
+json.id catalog_product_variant.id
+json.account_id catalog_product_variant.account_id
+json.catalog_product_id catalog_product_variant.catalog_product_id
+json.name catalog_product_variant.name
+json.sku catalog_product_variant.sku
+json.price catalog_product_variant.price.to_f
+json.cost catalog_product_variant.cost.to_f
+json.stock_quantity catalog_product_variant.stock_quantity.to_f
+json.position catalog_product_variant.position
+json.active catalog_product_variant.active
+json.created_at catalog_product_variant.created_at.to_i
+json.updated_at catalog_product_variant.updated_at.to_i

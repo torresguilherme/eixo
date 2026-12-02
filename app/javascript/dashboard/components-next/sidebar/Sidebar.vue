@@ -737,6 +737,34 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'Catalog',
+      label: t('CATALOG.NAV.TITLE'),
+      icon: 'i-lucide-package',
+      children: [
+        {
+          name: 'Catalog Products',
+          label: t('CATALOG.NAV.PRODUCTS'),
+          icon: 'i-lucide-box',
+          to: accountScopedRoute('catalog_products_index'),
+          activeOn: ['catalog_products_index', 'catalog_product_detail_index'],
+        },
+        {
+          name: 'Catalog Categories',
+          label: t('CATALOG.NAV.CATEGORIES'),
+          icon: 'i-lucide-tags',
+          to: accountScopedRoute('catalog_categories_index'),
+          activeOn: ['catalog_categories_index'],
+        },
+        {
+          name: 'Catalog Suppliers',
+          label: t('CATALOG.NAV.SUPPLIERS'),
+          icon: 'i-lucide-truck',
+          to: accountScopedRoute('catalog_suppliers_index'),
+          activeOn: ['catalog_suppliers_index'],
+        },
+      ],
+    },
+    {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',
