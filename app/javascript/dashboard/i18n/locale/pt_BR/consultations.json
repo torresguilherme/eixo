@@ -1,0 +1,55 @@
+{
+  "CONSULTATIONS": {
+    "NAV": {
+      "TITLE": "Consultas"
+    },
+    "COMMON": {
+      "CANCEL": "Cancelar",
+      "SAVE": "Salvar",
+      "EDIT": "Editar",
+      "DELETE": "Excluir",
+      "GENERIC_ERROR": "Algo deu errado. Tente novamente."
+    },
+    "STATUSES": {
+      "SCHEDULED": "Agendada",
+      "COMPLETED": "Concluída",
+      "CANCELED": "Cancelada"
+    },
+    "PAGE": {
+      "TITLE": "Consultas",
+      "SUBTITLE": "Agende e acompanhe as consultas com seus contatos.",
+      "NEW": "Nova consulta",
+      "SEARCH_PLACEHOLDER": "Buscar consultas",
+      "STATUS_ALL": "Todos os status",
+      "PROFESSIONAL_ALL": "Todos os profissionais",
+      "FROM": "De",
+      "TO": "Até",
+      "EMPTY": "Nenhuma consulta ainda",
+      "EMPTY_SUBTITLE": "Agende sua primeira consulta para começar.",
+      "CREATE_SUCCESS": "Consulta criada",
+      "UPDATE_SUCCESS": "Consulta atualizada",
+      "SAVE_ERROR": "Não foi possível salvar a consulta",
+      "DELETE_SUCCESS": "Consulta excluída",
+      "DELETE_ERROR": "Não foi possível excluir a consulta"
+    },
+    "COLUMNS": {
+      "CONTACT": "Contato",
+      "SCHEDULED_AT": "Data",
+      "PROFESSIONAL": "Profissional",
+      "STATUS": "Status",
+      "NOTES": "Observações",
+      "ACTIONS": "Ações"
+    },
+    "FORM": {
+      "CREATE_TITLE": "Nova consulta",
+      "EDIT_TITLE": "Editar consulta",
+      "CONTACT": "Contato",
+      "PROFESSIONAL": "Profissional",
+      "STATUS": "Status",
+      "SCHEDULED_AT": "Data",
+      "NOTES": "Observações",
+      "REQUIRED_CONTACT": "Selecione o contato",
+      "REQUIRED_SCHEDULED_AT": "A data da consulta é obrigatória"
+    }
+  }
+}

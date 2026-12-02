@@ -70,6 +70,7 @@ export const FEATURE_FLAGS = {
   PIX: 'pix',
   FINANCE: 'finance',
   CALENDAR: 'calendar',
+  CONSULTATIONS: 'consultations',
 };
 
 export const PREMIUM_FEATURES = [

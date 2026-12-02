@@ -896,6 +896,20 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'Consultations',
+      label: t('CONSULTATIONS.NAV.TITLE'),
+      icon: 'i-lucide-stethoscope',
+      children: [
+        {
+          name: 'Consultations List',
+          label: t('CONSULTATIONS.PAGE.TITLE'),
+          icon: 'i-lucide-clipboard-list',
+          to: accountScopedRoute('consultations_index'),
+          activeOn: ['consultations_index'],
+        },
+      ],
+    },
+    {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',

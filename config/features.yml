@@ -363,3 +363,7 @@
   display_name: Agenda & Calendar
   enabled: false
   column: feature_flags_ext_1
+- name: consultations
+  display_name: Consultations
+  enabled: false
+  column: feature_flags_ext_1

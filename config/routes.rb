@@ -234,6 +234,7 @@ Rails.application.routes.draw do
           end
           resources :proposals, only: [:index, :create, :show, :update, :destroy]
           resources :pix_charges, only: [:index, :create, :show, :update, :destroy]
+          resources :consultations, only: [:index, :create, :show, :update, :destroy]
           namespace :finance do
             resources :accounts, only: [:index, :create, :show, :update, :destroy]
             resources :categories, only: [:index, :create, :show, :update, :destroy]
