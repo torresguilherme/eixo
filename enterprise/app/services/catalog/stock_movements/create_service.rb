@@ -8,7 +8,9 @@ class Catalog::StockMovements::CreateService
   def perform
     movement = account.catalog_stock_movements.new(attributes)
 
-    CatalogStockMovement.transaction do
+    # Lock the product row so concurrent movements serialize: the stock read in
+    # `enough_stock_available` and `apply_stock_change!` must not be lost.
+    movement.catalog_product.with_lock do
       movement.save!
       apply_stock_change!(movement)
     end

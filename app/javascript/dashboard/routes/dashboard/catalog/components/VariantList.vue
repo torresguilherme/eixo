@@ -14,6 +14,8 @@ defineProps({
   variants: { type: Array, default: () => [] },
   isLoading: { type: Boolean, default: false },
   isDeleting: { type: Boolean, default: false },
+  // Variant changes are admin-only, so hide the controls for agents.
+  canManage: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['add', 'edit', 'delete']);
@@ -30,6 +32,7 @@ const { t } = useI18n();
         {{ t('CATALOG.VARIANTS.TITLE') }}
       </h3>
       <Button
+        v-if="canManage"
         color="blue"
         size="sm"
         icon="i-lucide-plus"
@@ -105,7 +108,7 @@ const { t } = useI18n();
             />
           </td>
           <td class="px-4 py-3 border-t border-n-weak">
-            <div class="flex items-center justify-end gap-1">
+            <div v-if="canManage" class="flex items-center justify-end gap-1">
               <Button
                 variant="ghost"
                 color="slate"

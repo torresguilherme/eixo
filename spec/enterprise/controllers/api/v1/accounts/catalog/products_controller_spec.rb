@@ -80,6 +80,18 @@ RSpec.describe 'Catalog Products API', type: :request do
 
       expect(response).to have_http_status(:not_found)
     end
+
+    it 'serializes a kit whose component product was removed without erroring' do
+      part = create(:catalog_product, account: account, stock_quantity: 5)
+      kit = create(:catalog_product, :kit, account: account)
+      create(:catalog_product_component, account: account, parent_product: kit, component_product: part, quantity: 1)
+      part.delete
+
+      get "/api/v1/accounts/#{account.id}/catalog/products/#{kit.id}", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload']['components']).to eq([])
+    end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/catalog/products' do

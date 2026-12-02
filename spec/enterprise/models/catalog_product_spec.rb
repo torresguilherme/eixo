@@ -97,5 +97,17 @@ RSpec.describe CatalogProduct, type: :model do
 
       expect(kit.available_stock).to eq(3)
     end
+
+    it 'ignores a component whose product was removed' do
+      account = create(:account)
+      part = create(:catalog_product, account: account, stock_quantity: 10)
+      kit = create(:catalog_product, :kit, account: account)
+      create(:catalog_product_component, account: account, parent_product: kit, component_product: part, quantity: 1)
+
+      part.delete
+      kit.reload
+
+      expect(kit.available_stock).to eq(0)
+    end
   end
 end

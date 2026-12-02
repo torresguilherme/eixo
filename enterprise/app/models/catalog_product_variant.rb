@@ -5,7 +5,7 @@ class CatalogProductVariant < ApplicationRecord
   has_many :catalog_stock_movements, dependent: :nullify
 
   validates :name, presence: true, length: { maximum: 255 }
-  validates :price, :cost, :stock_quantity, numericality: true
+  validates :price, :cost, :stock_quantity, numericality: { greater_than_or_equal_to: 0 }
   validates :sku, uniqueness: { scope: :account_id, case_sensitive: false }, allow_nil: true
   validate :account_must_match_product
 
