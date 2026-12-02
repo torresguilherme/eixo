@@ -85,7 +85,7 @@ class Captain::BaseTaskService
   def build_chat(context, model:, messages:, **request)
     tools = request.fetch(:tools, [])
     options = Captain::ResponsesConfig.options(model: model, temperature: nil, feature: request[:feature])
-    chat = context.chat(model: model, **options.slice(:protocol))
+    chat = context.chat(model: model, **Llm::Models.chat_options_for(model), **options.slice(:protocol))
     chat.with_thinking(**options[:thinking]) if options[:thinking]
     system_msg = messages.find { |m| m[:role] == 'system' }
     chat.with_instructions(system_msg[:content]) if system_msg

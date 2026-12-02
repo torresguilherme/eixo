@@ -12,16 +12,24 @@ module Captain::ChatHelper
     options = Captain::ResponsesConfig.options(model: @model, temperature: temperature, feature: @llm_feature)
     @llm_protocol = options[:protocol]
     llm_chat = chat(model: @model, **options)
-    format = { type: 'json_object' }
-    # Responses JSON mode requires "json" in input, excluding system instructions.
-    if options[:protocol] == :responses
-      format = { type: 'json_schema', name: 'copilot_response', schema: { type: 'object', additionalProperties: true }, strict: false }
-    end
-    provider_options = Captain::ResponsesConfig.json_format_options(protocol: options[:protocol], format: format)
-    llm_chat = llm_chat.with_provider_options(**provider_options)
+    provider_options = json_mode_options(protocol: options[:protocol])
+    llm_chat = llm_chat.with_provider_options(**provider_options) if provider_options.any?
 
     llm_chat = setup_system_instructions(llm_chat.with_tools(*Array(@tools)))
     setup_event_handlers(llm_chat)
+  end
+
+  # A custom installation model is not in RubyLLM's registry, and gateways differ on JSON mode with tool calling:
+  # some stop calling tools and write the call into the JSON body. Those turns follow the prompt's JSON instruction.
+  def json_mode_options(protocol:)
+    return {} unless Llm::Models.registry_model?(@model)
+
+    format = { type: 'json_object' }
+    # Responses JSON mode requires "json" in input, excluding system instructions.
+    if protocol == :responses
+      format = { type: 'json_schema', name: 'copilot_response', schema: { type: 'object', additionalProperties: true }, strict: false }
+    end
+    Captain::ResponsesConfig.json_format_options(protocol: protocol, format: format)
   end
 
   def setup_system_instructions(chat)

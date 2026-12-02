@@ -135,5 +135,15 @@ RSpec.describe Llm::BaseAiService do
 
       expect(service.chat(model: 'gpt-6-luna', temperature: 0.7)).to eq(configured_chat)
     end
+
+    it 'assumes a custom installation model exists so it reaches the configured endpoint' do
+      llm_chat = instance_double(RubyLLM::Chat)
+      allow(RubyLLM).to receive(:chat)
+        .with(model: 'deepseek-ai/DeepSeek-V4.1-Flash', provider: :openai, assume_model_exists: true)
+        .and_return(llm_chat)
+      allow(llm_chat).to receive(:with_temperature).with(1.0).and_return(llm_chat)
+
+      expect(service.chat(model: 'deepseek-ai/DeepSeek-V4.1-Flash')).to eq(llm_chat)
+    end
   end
 end

@@ -21,6 +21,15 @@ RSpec.describe Captain::Copilot::TurnService do
     expect(prompt).not_to include('[Identity]')
   end
 
+  it 'keeps JSON mode for a registry model and drops it for a custom installation model' do
+    expect(service.send(:json_mode_options, protocol: nil)).to eq(response_format: { type: 'json_object' })
+
+    allow(Llm::Models).to receive(:registry_model?).with('deepseek-ai/DeepSeek-V4.1-Flash').and_return(false)
+    service.instance_variable_set(:@model, 'deepseek-ai/DeepSeek-V4.1-Flash')
+
+    expect(service.send(:json_mode_options, protocol: nil)).to eq({})
+  end
+
   it 'sends account problems to Chatwoot support only on Cloud, and to the installation administrator when self-hosted' do
     allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
     cloud = described_class.new(run, run.claim).instance_variable_get(:@messages).first[:content]
