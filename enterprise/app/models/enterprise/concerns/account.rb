@@ -38,6 +38,7 @@ module Enterprise::Concerns::Account
 
     has_many :calendar_events, dependent: :destroy_async
     has_many :calendar_connections, dependent: :destroy_async
+    has_many :consultations, dependent: :destroy_async
 
     has_many :captain_assistants, dependent: :destroy_async, class_name: 'Captain::Assistant'
     has_many :captain_assistant_responses, dependent: :destroy_async, class_name: 'Captain::AssistantResponse'

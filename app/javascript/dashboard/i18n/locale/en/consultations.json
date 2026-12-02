@@ -1,0 +1,55 @@
+{
+  "CONSULTATIONS": {
+    "NAV": {
+      "TITLE": "Consultations"
+    },
+    "COMMON": {
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "GENERIC_ERROR": "Something went wrong. Please try again."
+    },
+    "STATUSES": {
+      "SCHEDULED": "Scheduled",
+      "COMPLETED": "Completed",
+      "CANCELED": "Canceled"
+    },
+    "PAGE": {
+      "TITLE": "Consultations",
+      "SUBTITLE": "Schedule and track the consultations with your contacts.",
+      "NEW": "New consultation",
+      "SEARCH_PLACEHOLDER": "Search consultations",
+      "STATUS_ALL": "All statuses",
+      "PROFESSIONAL_ALL": "All professionals",
+      "FROM": "From",
+      "TO": "To",
+      "EMPTY": "No consultations yet",
+      "EMPTY_SUBTITLE": "Schedule your first consultation to get started.",
+      "CREATE_SUCCESS": "Consultation created",
+      "UPDATE_SUCCESS": "Consultation updated",
+      "SAVE_ERROR": "Could not save the consultation",
+      "DELETE_SUCCESS": "Consultation deleted",
+      "DELETE_ERROR": "Could not delete the consultation"
+    },
+    "COLUMNS": {
+      "CONTACT": "Contact",
+      "SCHEDULED_AT": "Date",
+      "PROFESSIONAL": "Professional",
+      "STATUS": "Status",
+      "NOTES": "Notes",
+      "ACTIONS": "Actions"
+    },
+    "FORM": {
+      "CREATE_TITLE": "New consultation",
+      "EDIT_TITLE": "Edit consultation",
+      "CONTACT": "Contact",
+      "PROFESSIONAL": "Professional",
+      "STATUS": "Status",
+      "SCHEDULED_AT": "Date",
+      "NOTES": "Notes",
+      "REQUIRED_CONTACT": "Select the contact",
+      "REQUIRED_SCHEDULED_AT": "The consultation date is required"
+    }
+  }
+}

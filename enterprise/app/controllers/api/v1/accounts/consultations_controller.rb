@@ -1,0 +1,67 @@
+class Api::V1::Accounts::ConsultationsController < Api::V1::Accounts::EnterpriseAccountsController
+  include Concerns::ConsultationsFeatureGate
+
+  RESULTS_PER_PAGE = 25
+
+  before_action -> { check_authorization(Consultation) }
+  before_action :fetch_consultation, only: [:show, :update, :destroy]
+
+  def index
+    @current_page = params[:page] || 1
+    @consultations = filtered_consultations
+    @consultations_count = @consultations.total_count
+  end
+
+  def show; end
+
+  def create
+    @consultation = Current.account.consultations.create!(permitted_params.merge(created_by: Current.user))
+  end
+
+  def update
+    @consultation.update!(permitted_params)
+  end
+
+  def destroy
+    @consultation.destroy!
+    head :ok
+  end
+
+  private
+
+  def filtered_consultations
+    consultations = base_consultations
+    consultations = consultations.where(status: params[:status]) if params[:status].present?
+    consultations = consultations.where(professional_id: params[:professional_id]) if params[:professional_id].present?
+    consultations = consultations.where(contact_id: params[:contact_id]) if params[:contact_id].present?
+    consultations = consultations.scheduled_from(params[:start_date]) if params[:start_date].present?
+    consultations = consultations.scheduled_until(params[:end_date]) if params[:end_date].present?
+    apply_search_filter(consultations).page(@current_page).per(RESULTS_PER_PAGE)
+  end
+
+  def base_consultations
+    Current.account.consultations.ordered.includes(:contact, :professional)
+  end
+
+  # Free-text search across the consultation notes and the contact name.
+  def apply_search_filter(consultations)
+    query = params[:q].to_s.strip
+    return consultations if query.blank?
+
+    pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query)}%"
+    columns = [Consultation.arel_table[:notes], Contact.arel_table[:name]]
+    conditions = columns.map { |column| Arel::Nodes::InfixOperation.new('ILIKE', column, Arel::Nodes.build_quoted(pattern)) }
+
+    consultations.left_joins(:contact).where(conditions.reduce { |node, condition| node.or(condition) })
+  end
+
+  def fetch_consultation
+    @consultation = Current.account.consultations.find(params[:id])
+  end
+
+  def permitted_params
+    params.require(:consultation).permit(
+      :contact_id, :professional_id, :status, :scheduled_at, :notes
+    )
+  end
+end

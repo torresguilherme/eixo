@@ -11,6 +11,11 @@ module Enterprise::Concerns::User
     has_many :calendar_connections, dependent: :destroy_async
     has_many :assigned_calendar_events, class_name: 'CalendarEvent', foreign_key: :assigned_to_id, dependent: :nullify,
                                         inverse_of: :assigned_to
+
+    has_many :consultations, class_name: 'Consultation', foreign_key: :professional_id, dependent: :nullify,
+                             inverse_of: :professional
+    has_many :created_consultations, class_name: 'Consultation', foreign_key: :created_by_id, dependent: :nullify,
+                                     inverse_of: :created_by
   end
 
   def saved_change_to_device_credentials?
