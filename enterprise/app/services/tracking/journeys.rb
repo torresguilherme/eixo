@@ -49,6 +49,7 @@ module Tracking
 
         times_by_conversation = Message
                                 .where(conversation_id: conversation_ids, message_type: :incoming)
+                                .reorder(nil)
                                 .group(:conversation_id)
                                 .minimum(:created_at)
         result = {}

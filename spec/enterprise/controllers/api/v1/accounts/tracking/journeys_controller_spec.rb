@@ -11,6 +11,8 @@ RSpec.describe 'Tracking Journeys API', type: :request do
       contact = create(:contact, account: account, name: 'Bruno')
       touchpoint = create(:tracking_touchpoint, account: account, contact: contact,
                                                 source: 'instagram', medium: 'social', ref: 'ZFAAAAB')
+      conversation = create(:conversation, account: account, contact: contact)
+      first_message = create(:message, account: account, conversation: conversation, message_type: :incoming)
       create(:deal, :won, account: account, contact: contact, value: 120)
 
       get "/api/v1/accounts/#{account.id}/tracking/journeys", headers: agent.create_new_auth_token
@@ -26,6 +28,7 @@ RSpec.describe 'Tracking Journeys API', type: :request do
         'revenue' => 120.0
       )
       expect(journey['click_at']).to eq(touchpoint.occurred_at.iso8601)
+      expect(journey['first_message_at']).to eq(first_message.created_at.iso8601)
     end
   end
 end
