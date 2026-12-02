@@ -1,0 +1,203 @@
+{
+  "PROPOSALS": {
+    "NAV": {
+      "TITLE": "Proposals & Documents",
+      "PROPOSALS": "Proposals",
+      "TEMPLATES": "Templates",
+      "DOCUMENTS": "Documents"
+    },
+    "COMMON": {
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "BACK": "Back",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "NONE": "None",
+      "GENERIC_ERROR": "Something went wrong. Please try again.",
+      "COPIED": "Link copied",
+      "COPY": "Copy"
+    },
+    "STATUSES": {
+      "DRAFT": "Draft",
+      "SENT": "Sent",
+      "ACCEPTED": "Accepted",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired"
+    },
+    "DISCOUNT_TYPES": {
+      "PERCENTAGE": "Percentage",
+      "FIXED": "Fixed amount"
+    },
+    "TEMPLATE_KINDS": {
+      "PROPOSAL": "Proposal",
+      "DOCUMENT": "Document"
+    },
+    "DOCUMENT_KINDS": {
+      "GENERATED": "Generated",
+      "CONTRACT": "Contract",
+      "RECEIPT": "Receipt",
+      "OTHER": "Other"
+    },
+    "LIST": {
+      "TITLE": "Proposals",
+      "SUBTITLE": "Create, send and track your commercial proposals.",
+      "NEW": "New proposal",
+      "SEARCH_PLACEHOLDER": "Search proposals",
+      "STATUS_ALL": "All statuses",
+      "EMPTY": "No proposals yet",
+      "EMPTY_SUBTITLE": "Create your first proposal to start sending quotes.",
+      "DELETE_SUCCESS": "Proposal deleted",
+      "DELETE_ERROR": "Could not delete the proposal",
+      "COLUMNS": {
+        "NUMBER": "Number",
+        "TITLE": "Title",
+        "CONTACT": "Contact",
+        "STATUS": "Status",
+        "TOTAL": "Total",
+        "VALID_UNTIL": "Valid until",
+        "UPDATED_AT": "Updated at",
+        "ACTIONS": "Actions"
+      }
+    },
+    "DETAIL": {
+      "TITLE": "Proposal",
+      "LOAD_ERROR": "Could not load the proposal",
+      "CHANGE_STATUS": "Change status",
+      "PRINT": "Open public page",
+      "OPEN_LINK": "Open public page",
+      "VALID_UNTIL": "Valid until",
+      "VALIDITY_ELAPSED": "This proposal's validity has elapsed.",
+      "CONTACT": "Contact",
+      "DEAL": "Deal",
+      "CREATED_BY": "Created by",
+      "CREATED_AT": "Created at",
+      "CURRENCY": "Currency",
+      "NOTES": "Notes",
+      "TERMS": "Terms",
+      "STATUS_UPDATE_SUCCESS": "Status updated",
+      "STATUS_UPDATE_ERROR": "Could not update the status",
+      "DELETE_SUCCESS": "Proposal deleted",
+      "DELETE_ERROR": "Could not delete the proposal",
+      "ITEMS": {
+        "NAME": "Item",
+        "QUANTITY": "Qty",
+        "UNIT_PRICE": "Unit price",
+        "DISCOUNT": "Discount",
+        "TOTAL": "Total"
+      },
+      "TOTALS": {
+        "SUBTOTAL": "Subtotal",
+        "DISCOUNT": "Discount",
+        "TOTAL": "Total"
+      }
+    },
+    "FORM": {
+      "CREATE_TITLE": "New proposal",
+      "EDIT_TITLE": "Edit proposal",
+      "TITLE": "Title",
+      "TITLE_PLACEHOLDER": "Proposal title",
+      "CURRENCY": "Currency",
+      "VALID_UNTIL": "Valid until",
+      "STATUS": "Status",
+      "CONTACT": "Contact",
+      "DEAL": "Deal",
+      "TEMPLATE": "Template",
+      "TEMPLATE_NONE": "No template",
+      "DISCOUNT_TYPE": "Discount type",
+      "DISCOUNT_VALUE": "Discount value",
+      "NOTES": "Notes",
+      "TERMS": "Terms",
+      "REQUIRED_TITLE": "Proposal title is required",
+      "CREATE_SUCCESS": "Proposal created",
+      "UPDATE_SUCCESS": "Proposal updated",
+      "SAVE_ERROR": "Could not save the proposal",
+      "ITEMS": {
+        "TITLE": "Items",
+        "ADD": "Add item",
+        "EMPTY": "No items yet. Add the first one.",
+        "PRODUCT": "Catalog product",
+        "NAME": "Name",
+        "NAME_PLACEHOLDER": "Item name",
+        "DESCRIPTION": "Description",
+        "QUANTITY": "Quantity",
+        "UNIT_PRICE": "Unit price",
+        "DISCOUNT": "Discount",
+        "TOTAL": "Total",
+        "REMOVE": "Remove item",
+        "SUBTOTAL": "Subtotal",
+        "DISCOUNT_TOTAL": "Discount",
+        "GRAND_TOTAL": "Total"
+      }
+    },
+    "TEMPLATES": {
+      "TITLE": "Proposal templates",
+      "SUBTITLE": "Reusable templates for proposals and documents.",
+      "NEW": "New template",
+      "KIND_ALL": "All kinds",
+      "FILTER_KIND": "Template kind",
+      "EMPTY": "No templates yet",
+      "EMPTY_SUBTITLE": "Create a template to reuse proposal content.",
+      "CREATE_SUCCESS": "Template created",
+      "UPDATE_SUCCESS": "Template updated",
+      "SAVE_ERROR": "Could not save the template",
+      "DELETE_SUCCESS": "Template deleted",
+      "DELETE_ERROR": "Could not delete the template",
+      "COLUMNS": {
+        "NAME": "Name",
+        "KIND": "Kind",
+        "ACTIVE": "Status",
+        "POSITION": "Position",
+        "ACTIONS": "Actions"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New template",
+        "EDIT_TITLE": "Edit template",
+        "NAME": "Name",
+        "KIND": "Kind",
+        "BODY": "Content",
+        "ACTIVE": "Active",
+        "POSITION": "Position",
+        "REQUIRED_NAME": "Template name is required"
+      }
+    },
+    "DOCUMENTS": {
+      "TITLE": "Documents",
+      "SUBTITLE": "Files and documents linked to your proposals.",
+      "NEW": "New document",
+      "KIND_ALL": "All kinds",
+      "FILTER_KIND": "Document kind",
+      "EMPTY": "No documents yet",
+      "EMPTY_SUBTITLE": "Attach a file or create a document to get started.",
+      "CREATE_SUCCESS": "Document created",
+      "UPDATE_SUCCESS": "Document updated",
+      "SAVE_ERROR": "Could not save the document",
+      "DELETE_SUCCESS": "Document deleted",
+      "DELETE_ERROR": "Could not delete the document",
+      "DOWNLOAD": "Download",
+      "NO_FILE": "No file",
+      "COLUMNS": {
+        "NAME": "Name",
+        "KIND": "Kind",
+        "FILE": "File",
+        "PROPOSAL": "Proposal",
+        "CREATED_AT": "Created at",
+        "ACTIONS": "Actions"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New document",
+        "EDIT_TITLE": "Edit document",
+        "NAME": "Name",
+        "KIND": "Kind",
+        "CONTENT": "Content",
+        "FILE": "File",
+        "FILE_HELP": "Optional. Attaching a file is not required.",
+        "CLEAR_FILE": "Remove file",
+        "PROPOSAL": "Proposal",
+        "CONTACT": "Contact",
+        "REQUIRED_NAME": "Document name is required"
+      }
+    }
+  }
+}

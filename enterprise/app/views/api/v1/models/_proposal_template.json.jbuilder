@@ -1,0 +1,9 @@
+json.id proposal_template.id
+json.account_id proposal_template.account_id
+json.name proposal_template.name
+json.kind proposal_template.kind
+json.body proposal_template.body
+json.active proposal_template.active
+json.position proposal_template.position
+json.created_at proposal_template.created_at.to_i
+json.updated_at proposal_template.updated_at.to_i

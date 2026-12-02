@@ -25,6 +25,11 @@ module Enterprise::Concerns::Account
     has_many :tracking_clicks, dependent: :destroy_async
     has_many :tracking_touchpoints, dependent: :destroy_async
 
+    has_many :proposals, dependent: :destroy_async
+    has_many :proposal_items, dependent: :destroy_async
+    has_many :proposal_templates, dependent: :destroy_async
+    has_many :proposal_documents, dependent: :destroy_async
+
     has_many :captain_assistants, dependent: :destroy_async, class_name: 'Captain::Assistant'
     has_many :captain_assistant_responses, dependent: :destroy_async, class_name: 'Captain::AssistantResponse'
     has_many :captain_faq_observations, dependent: :destroy_async, class_name: 'Captain::FaqObservation'

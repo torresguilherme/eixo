@@ -1,0 +1,67 @@
+class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::EnterpriseAccountsController
+  include Concerns::ProposalsFeatureGate
+
+  RESULTS_PER_PAGE = 25
+
+  before_action -> { check_authorization(Proposal) }
+  before_action :fetch_proposal, only: [:show, :update, :destroy]
+
+  def index
+    @current_page = params[:page] || 1
+    @proposals = filtered_proposals
+    @proposals_count = @proposals.total_count
+  end
+
+  def show; end
+
+  def create
+    @proposal = Current.account.proposals.create!(permitted_params.merge(created_by: Current.user))
+  end
+
+  def update
+    @proposal.update!(permitted_params)
+  end
+
+  def destroy
+    @proposal.destroy!
+    head :ok
+  end
+
+  private
+
+  def filtered_proposals
+    filtered = base_proposals
+    filtered = filtered.where(status: params[:status]) if params[:status].present?
+    filtered = filtered.where(contact_id: params[:contact_id]) if params[:contact_id].present?
+    filtered = filtered.where(deal_id: params[:deal_id]) if params[:deal_id].present?
+    apply_search_filter(filtered).page(@current_page).per(RESULTS_PER_PAGE)
+  end
+
+  def base_proposals
+    Current.account.proposals.ordered.includes(:contact, :deal, :created_by)
+  end
+
+  # Free-text search across the proposal title, its number and the contact name.
+  def apply_search_filter(proposals)
+    query = params[:q].to_s.strip
+    return proposals if query.blank?
+
+    pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query)}%"
+    columns = [Proposal.arel_table[:title], Proposal.arel_table[:number], Contact.arel_table[:name]]
+    conditions = columns.map { |column| Arel::Nodes::InfixOperation.new('ILIKE', column, Arel::Nodes.build_quoted(pattern)) }
+
+    proposals.left_joins(:contact).where(conditions.reduce { |node, condition| node.or(condition) })
+  end
+
+  def fetch_proposal
+    @proposal = Current.account.proposals.find(params[:id])
+  end
+
+  def permitted_params
+    params.require(:proposal).permit(
+      :title, :number, :status, :currency, :valid_until, :notes, :terms, :discount_type, :discount_value,
+      :contact_id, :deal_id, :proposal_template_id,
+      proposal_items_attributes: [:id, :name, :description, :quantity, :unit_price, :discount, :position, :catalog_product_id, :_destroy]
+    )
+  end
+end

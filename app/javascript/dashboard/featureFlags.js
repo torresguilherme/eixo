@@ -66,6 +66,7 @@ export const FEATURE_FLAGS = {
   CRM_PIPELINE: 'crm_pipeline',
   CATALOG: 'catalog',
   TRACKING: 'tracking',
+  PROPOSALS: 'proposals',
 };
 
 export const PREMIUM_FEATURES = [

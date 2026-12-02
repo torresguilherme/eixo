@@ -1,0 +1,13 @@
+json.id proposal_item.id
+json.account_id proposal_item.account_id
+json.proposal_id proposal_item.proposal_id
+json.catalog_product_id proposal_item.catalog_product_id
+json.name proposal_item.name
+json.description proposal_item.description
+json.quantity proposal_item.quantity.to_f
+json.unit_price proposal_item.unit_price.to_f
+json.discount proposal_item.discount.to_f
+json.total proposal_item.total.to_f
+json.position proposal_item.position
+json.created_at proposal_item.created_at.to_i
+json.updated_at proposal_item.updated_at.to_i

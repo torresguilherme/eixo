@@ -1,0 +1,203 @@
+{
+  "PROPOSALS": {
+    "NAV": {
+      "TITLE": "Propostas & Documentos",
+      "PROPOSALS": "Propostas",
+      "TEMPLATES": "Modelos",
+      "DOCUMENTS": "Documentos"
+    },
+    "COMMON": {
+      "CANCEL": "Cancelar",
+      "SAVE": "Salvar",
+      "EDIT": "Editar",
+      "DELETE": "Excluir",
+      "BACK": "Voltar",
+      "ACTIVE": "Ativo",
+      "INACTIVE": "Inativo",
+      "NONE": "Nenhum",
+      "GENERIC_ERROR": "Algo deu errado. Tente novamente.",
+      "COPIED": "Link copiado",
+      "COPY": "Copiar"
+    },
+    "STATUSES": {
+      "DRAFT": "Rascunho",
+      "SENT": "Enviada",
+      "ACCEPTED": "Aceita",
+      "REJECTED": "Rejeitada",
+      "EXPIRED": "Expirada"
+    },
+    "DISCOUNT_TYPES": {
+      "PERCENTAGE": "Percentual",
+      "FIXED": "Valor fixo"
+    },
+    "TEMPLATE_KINDS": {
+      "PROPOSAL": "Proposta",
+      "DOCUMENT": "Documento"
+    },
+    "DOCUMENT_KINDS": {
+      "GENERATED": "Gerado",
+      "CONTRACT": "Contrato",
+      "RECEIPT": "Recibo",
+      "OTHER": "Outro"
+    },
+    "LIST": {
+      "TITLE": "Propostas",
+      "SUBTITLE": "Crie, envie e acompanhe suas propostas comerciais.",
+      "NEW": "Nova proposta",
+      "SEARCH_PLACEHOLDER": "Buscar propostas",
+      "STATUS_ALL": "Todas as situações",
+      "EMPTY": "Nenhuma proposta ainda",
+      "EMPTY_SUBTITLE": "Crie sua primeira proposta para começar a enviar orçamentos.",
+      "DELETE_SUCCESS": "Proposta excluída",
+      "DELETE_ERROR": "Não foi possível excluir a proposta",
+      "COLUMNS": {
+        "NUMBER": "Número",
+        "TITLE": "Título",
+        "CONTACT": "Contato",
+        "STATUS": "Situação",
+        "TOTAL": "Total",
+        "VALID_UNTIL": "Válida até",
+        "UPDATED_AT": "Atualizada em",
+        "ACTIONS": "Ações"
+      }
+    },
+    "DETAIL": {
+      "TITLE": "Proposta",
+      "LOAD_ERROR": "Não foi possível carregar a proposta",
+      "CHANGE_STATUS": "Alterar situação",
+      "PRINT": "Abrir página pública",
+      "OPEN_LINK": "Abrir página pública",
+      "VALID_UNTIL": "Válida até",
+      "VALIDITY_ELAPSED": "A validade desta proposta expirou.",
+      "CONTACT": "Contato",
+      "DEAL": "Negociação",
+      "CREATED_BY": "Criada por",
+      "CREATED_AT": "Criada em",
+      "CURRENCY": "Moeda",
+      "NOTES": "Observações",
+      "TERMS": "Termos",
+      "STATUS_UPDATE_SUCCESS": "Situação atualizada",
+      "STATUS_UPDATE_ERROR": "Não foi possível atualizar a situação",
+      "DELETE_SUCCESS": "Proposta excluída",
+      "DELETE_ERROR": "Não foi possível excluir a proposta",
+      "ITEMS": {
+        "NAME": "Item",
+        "QUANTITY": "Qtd",
+        "UNIT_PRICE": "Preço unitário",
+        "DISCOUNT": "Desconto",
+        "TOTAL": "Total"
+      },
+      "TOTALS": {
+        "SUBTOTAL": "Subtotal",
+        "DISCOUNT": "Desconto",
+        "TOTAL": "Total"
+      }
+    },
+    "FORM": {
+      "CREATE_TITLE": "Nova proposta",
+      "EDIT_TITLE": "Editar proposta",
+      "TITLE": "Título",
+      "TITLE_PLACEHOLDER": "Título da proposta",
+      "CURRENCY": "Moeda",
+      "VALID_UNTIL": "Válida até",
+      "STATUS": "Situação",
+      "CONTACT": "Contato",
+      "DEAL": "Negociação",
+      "TEMPLATE": "Modelo",
+      "TEMPLATE_NONE": "Sem modelo",
+      "DISCOUNT_TYPE": "Tipo de desconto",
+      "DISCOUNT_VALUE": "Valor do desconto",
+      "NOTES": "Observações",
+      "TERMS": "Termos",
+      "REQUIRED_TITLE": "O título da proposta é obrigatório",
+      "CREATE_SUCCESS": "Proposta criada",
+      "UPDATE_SUCCESS": "Proposta atualizada",
+      "SAVE_ERROR": "Não foi possível salvar a proposta",
+      "ITEMS": {
+        "TITLE": "Itens",
+        "ADD": "Adicionar item",
+        "EMPTY": "Nenhum item ainda. Adicione o primeiro.",
+        "PRODUCT": "Produto do catálogo",
+        "NAME": "Nome",
+        "NAME_PLACEHOLDER": "Nome do item",
+        "DESCRIPTION": "Descrição",
+        "QUANTITY": "Quantidade",
+        "UNIT_PRICE": "Preço unitário",
+        "DISCOUNT": "Desconto",
+        "TOTAL": "Total",
+        "REMOVE": "Remover item",
+        "SUBTOTAL": "Subtotal",
+        "DISCOUNT_TOTAL": "Desconto",
+        "GRAND_TOTAL": "Total"
+      }
+    },
+    "TEMPLATES": {
+      "TITLE": "Modelos de proposta",
+      "SUBTITLE": "Modelos reutilizáveis para propostas e documentos.",
+      "NEW": "Novo modelo",
+      "KIND_ALL": "Todos os tipos",
+      "FILTER_KIND": "Tipo de modelo",
+      "EMPTY": "Nenhum modelo ainda",
+      "EMPTY_SUBTITLE": "Crie um modelo para reutilizar o conteúdo das propostas.",
+      "CREATE_SUCCESS": "Modelo criado",
+      "UPDATE_SUCCESS": "Modelo atualizado",
+      "SAVE_ERROR": "Não foi possível salvar o modelo",
+      "DELETE_SUCCESS": "Modelo excluído",
+      "DELETE_ERROR": "Não foi possível excluir o modelo",
+      "COLUMNS": {
+        "NAME": "Nome",
+        "KIND": "Tipo",
+        "ACTIVE": "Situação",
+        "POSITION": "Posição",
+        "ACTIONS": "Ações"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Novo modelo",
+        "EDIT_TITLE": "Editar modelo",
+        "NAME": "Nome",
+        "KIND": "Tipo",
+        "BODY": "Conteúdo",
+        "ACTIVE": "Ativo",
+        "POSITION": "Posição",
+        "REQUIRED_NAME": "O nome do modelo é obrigatório"
+      }
+    },
+    "DOCUMENTS": {
+      "TITLE": "Documentos",
+      "SUBTITLE": "Arquivos e documentos vinculados às suas propostas.",
+      "NEW": "Novo documento",
+      "KIND_ALL": "Todos os tipos",
+      "FILTER_KIND": "Tipo de documento",
+      "EMPTY": "Nenhum documento ainda",
+      "EMPTY_SUBTITLE": "Anexe um arquivo ou crie um documento para começar.",
+      "CREATE_SUCCESS": "Documento criado",
+      "UPDATE_SUCCESS": "Documento atualizado",
+      "SAVE_ERROR": "Não foi possível salvar o documento",
+      "DELETE_SUCCESS": "Documento excluído",
+      "DELETE_ERROR": "Não foi possível excluir o documento",
+      "DOWNLOAD": "Baixar",
+      "NO_FILE": "Sem arquivo",
+      "COLUMNS": {
+        "NAME": "Nome",
+        "KIND": "Tipo",
+        "FILE": "Arquivo",
+        "PROPOSAL": "Proposta",
+        "CREATED_AT": "Criado em",
+        "ACTIONS": "Ações"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Novo documento",
+        "EDIT_TITLE": "Editar documento",
+        "NAME": "Nome",
+        "KIND": "Tipo",
+        "CONTENT": "Conteúdo",
+        "FILE": "Arquivo",
+        "FILE_HELP": "Opcional. Anexar um arquivo não é obrigatório.",
+        "CLEAR_FILE": "Remover arquivo",
+        "PROPOSAL": "Proposta",
+        "CONTACT": "Contato",
+        "REQUIRED_NAME": "O nome do documento é obrigatório"
+      }
+    }
+  }
+}
