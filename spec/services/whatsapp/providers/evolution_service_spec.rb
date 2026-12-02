@@ -65,6 +65,62 @@ describe Whatsapp::Providers::EvolutionService do
 
       expect(service.send_template('+15551234567', {}, message)).to eq('EVO-999')
     end
+
+    it 'sends attachments as base64 so Evolution does not need to fetch a Chatwoot URL' do
+      message = create(:message, message_type: :outgoing, content: 'Look at this', inbox: whatsapp_channel.inbox)
+      attachment = message.attachments.new(account_id: message.account_id, file_type: :image)
+      attachment.file.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+      attachment.save!
+
+      expected_body = {
+        number: '15551234567',
+        mediatype: 'image',
+        media: attachment.file.blob.open { |file| Base64.strict_encode64(file.read) },
+        fileName: 'avatar.png',
+        caption: 'Look at this'
+      }
+
+      stub_request(:post, 'https://evolution.example.com/message/sendMedia/chatwoot-1')
+        .with(headers: { 'apikey' => 'evolution-key' }, body: expected_body)
+        .to_return(status: 201, body: { key: { id: 'EVO-MEDIA' } }.to_json, headers: json_headers)
+
+      expect(service.send_message('+15551234567', message)).to eq('EVO-MEDIA')
+    end
+
+    it 'omits the caption when an attachment has no text' do
+      message = create(:message, message_type: :outgoing, content: nil, inbox: whatsapp_channel.inbox)
+      attachment = message.attachments.new(account_id: message.account_id, file_type: :image)
+      attachment.file.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+      attachment.save!
+
+      expected_body = {
+        number: '15551234567',
+        mediatype: 'image',
+        media: attachment.file.blob.open { |file| Base64.strict_encode64(file.read) },
+        fileName: 'avatar.png'
+      }
+
+      stub_request(:post, 'https://evolution.example.com/message/sendMedia/chatwoot-1')
+        .with(headers: { 'apikey' => 'evolution-key' }, body: expected_body)
+        .to_return(status: 201, body: { key: { id: 'EVO-NOCAP' } }.to_json, headers: json_headers)
+
+      expect(service.send_message('+15551234567', message)).to eq('EVO-NOCAP')
+    end
+
+    it 'surfaces the message from the flat error body Evolution returns' do
+      message = create(:message, message_type: :outgoing, content: 'Look at this', inbox: whatsapp_channel.inbox)
+
+      stub_request(:post, 'https://evolution.example.com/message/sendText/chatwoot-1')
+        .to_return(
+          status: 400,
+          body: { status: 400, error: 'Bad Request', response: { message: ['Owned media must be a url or base64'] } }.to_json,
+          headers: json_headers
+        )
+
+      expect { service.send_message('+15551234567', message) }.not_to raise_error
+      expect(message.reload.status).to eq('failed')
+      expect(message.external_error).to eq('Owned media must be a url or base64')
+    end
   end
 
   describe '#owner_number' do

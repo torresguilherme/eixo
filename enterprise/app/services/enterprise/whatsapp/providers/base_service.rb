@@ -15,7 +15,10 @@ module Enterprise::Whatsapp::Providers::BaseService
 
   def parsed_error(response)
     parsed_response = response.parsed_response
-    error = parsed_response.is_a?(Hash) ? parsed_response['error'] || {} : {}
+    error = parsed_response['error'] if parsed_response.is_a?(Hash)
+    # Meta's Cloud API nests the error as an object, but providers such as Evolution
+    # return a plain string ("Bad Request"); treat anything else as no structured error.
+    error = {} unless error.is_a?(Hash)
     {
       code: error['code'],
       title: error['error_user_title'].presence || error['title'],

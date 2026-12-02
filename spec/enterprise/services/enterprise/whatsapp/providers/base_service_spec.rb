@@ -16,4 +16,11 @@ RSpec.describe Whatsapp::Providers::BaseService do
 
     expect(service.send(:parsed_error, response)).to include(message: 'Business eligibility check failed')
   end
+
+  it 'does not raise when a provider returns the error as a plain string' do
+    response = Struct.new(:parsed_response).new({ 'status' => 400, 'error' => 'Bad Request' })
+
+    expect { service.send(:parsed_error, response) }.not_to raise_error
+    expect(service.send(:parsed_error, response)).to be_blank
+  end
 end
