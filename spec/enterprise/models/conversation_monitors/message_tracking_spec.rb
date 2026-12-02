@@ -21,6 +21,9 @@ RSpec.describe ConversationMonitors::MessageTracking do
       account.conversations.destroy_all
       account.contacts.destroy_all
       account.inboxes.destroy_all
+      # This example runs outside the transaction rollback, so its audit rows would
+      # leak into later specs that assert on global audit counts.
+      Audited::Audit.where(associated: account).delete_all
       account.destroy!
       users.each(&:destroy!)
     end
