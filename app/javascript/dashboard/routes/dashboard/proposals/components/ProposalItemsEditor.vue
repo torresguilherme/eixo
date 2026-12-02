@@ -35,7 +35,11 @@ const subtotal = computed(() =>
 const discountAmount = computed(() => {
   const value = Number(props.discountValue) || 0;
   if (props.discountType === 'percentage') {
-    return Math.max((subtotal.value * value) / 100, 0);
+    // Mirror the backend clamp so the preview never exceeds the subtotal.
+    return Math.max(
+      Math.min((subtotal.value * value) / 100, subtotal.value),
+      0
+    );
   }
   return Math.max(Math.min(value, subtotal.value), 0);
 });
