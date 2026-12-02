@@ -123,6 +123,25 @@ RSpec.describe Webhooks::EvolutionEventsJob do
       expect(message.deleted).to be(true)
     end
 
+    it 'reads the raw top-level id shape messages.delete sends' do
+      message = create(:message, inbox: channel.inbox, message_type: :incoming, content: 'secret', source_id: 'M5')
+
+      job.perform(
+        instance_name: 'chatwoot-1',
+        event: 'messages.delete',
+        data: {
+          remoteJid: '15551234567@s.whatsapp.net',
+          remoteJidAlt: '15551234567@s.whatsapp.net',
+          fromMe: false,
+          id: 'M5',
+          status: 'DELETED'
+        }
+      )
+
+      expect(message.reload.content).to eq(I18n.t('conversations.messages.deleted'))
+      expect(message.deleted).to be(true)
+    end
+
     it 'localizes the deleted placeholder to the account locale' do
       channel.account.update!(locale: 'pt_BR')
       message = create(:message, inbox: channel.inbox, message_type: :incoming, content: 'secret', source_id: 'M4')
