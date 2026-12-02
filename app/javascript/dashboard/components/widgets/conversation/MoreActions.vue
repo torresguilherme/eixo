@@ -1,11 +1,12 @@
 <script setup>
-import { computed, onUnmounted } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { useToggle } from '@vueuse/core';
 import { useStore } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import { emitter } from 'shared/helpers/mitt';
 import EmailTranscriptModal from './EmailTranscriptModal.vue';
+import SendRecordDialog from './SendRecordDialog.vue';
 import ResolveAction from '../../buttons/ResolveAction.vue';
 import ButtonV4 from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
@@ -22,6 +23,8 @@ const { t } = useI18n();
 
 const [showEmailActionsModal, toggleEmailModal] = useToggle(false);
 const [showActionsDropdown, toggleDropdown] = useToggle(false);
+
+const sendRecordDialogRef = ref(null);
 
 const currentChat = computed(() => store.getters.getSelectedChat);
 const autoTranslate = computed(() => store.getters.getAutoTranslate);
@@ -50,6 +53,20 @@ const actionMenuItems = computed(() => {
     label: t('CONTACT_PANEL.SEND_TRANSCRIPT'),
     action: 'send_transcript',
     value: 'send_transcript',
+  });
+
+  items.push({
+    icon: 'i-lucide-file-text',
+    label: t('CONTACT_PANEL.SEND_PROPOSAL'),
+    action: 'send_proposal',
+    value: 'send_proposal',
+  });
+
+  items.push({
+    icon: 'i-lucide-qr-code',
+    label: t('CONTACT_PANEL.SEND_PIX_CHARGE'),
+    action: 'send_pix_charge',
+    value: 'send_pix_charge',
   });
 
   const { enabled, disabledInConversation, language } = autoTranslate.value;
@@ -85,10 +102,22 @@ const toggleAutoTranslate = async () => {
   }
 };
 
+const openSendRecordDialog = kind => {
+  sendRecordDialogRef.value?.open({
+    kind,
+    conversationId: currentChat.value.id,
+    contactId: currentChat.value.meta?.sender?.id,
+  });
+};
+
 const handleActionClick = ({ action }) => {
   toggleDropdown(false);
 
-  if (action === 'mute') {
+  if (action === 'send_proposal') {
+    openSendRecordDialog('proposal');
+  } else if (action === 'send_pix_charge') {
+    openSendRecordDialog('pix');
+  } else if (action === 'mute') {
     store.dispatch('muteConversation', currentChat.value.id);
     useAlert(t('CONTACT_PANEL.MUTED_SUCCESS'));
   } else if (action === 'unmute') {
@@ -166,5 +195,6 @@ onUnmounted(() => {
       :current-chat="currentChat"
       @cancel="toggleEmailModal"
     />
+    <SendRecordDialog ref="sendRecordDialogRef" />
   </div>
 </template>
