@@ -26,8 +26,10 @@ RSpec.describe Proposal, type: :model do
   end
 
   describe 'totals' do
+    let(:account) { create(:account) }
+
     it 'sums the item line totals' do
-      proposal = build(:proposal, proposal_items_attributes: [{ name: 'Instalação', quantity: 2, unit_price: 100, discount: 50 }])
+      proposal = build(:proposal, account: account, proposal_items_attributes: [{ name: 'Instalação', quantity: 2, unit_price: 100, discount: 50 }])
       proposal.save!
 
       expect(proposal.subtotal).to eq(150)
@@ -35,7 +37,7 @@ RSpec.describe Proposal, type: :model do
     end
 
     it 'applies a percentage discount' do
-      proposal = build(:proposal, discount_type: 'percentage', discount_value: 10,
+      proposal = build(:proposal, account: account, discount_type: 'percentage', discount_value: 10,
                                   proposal_items_attributes: [{ name: 'Produto', quantity: 1, unit_price: 100 }])
       proposal.save!
 
@@ -43,7 +45,7 @@ RSpec.describe Proposal, type: :model do
     end
 
     it 'applies a fixed discount' do
-      proposal = build(:proposal, discount_type: 'fixed', discount_value: 30,
+      proposal = build(:proposal, account: account, discount_type: 'fixed', discount_value: 30,
                                   proposal_items_attributes: [{ name: 'Produto', quantity: 1, unit_price: 100 }])
       proposal.save!
 
@@ -51,7 +53,7 @@ RSpec.describe Proposal, type: :model do
     end
 
     it 'never goes below zero' do
-      proposal = build(:proposal, discount_type: 'fixed', discount_value: 500,
+      proposal = build(:proposal, account: account, discount_type: 'fixed', discount_value: 500,
                                   proposal_items_attributes: [{ name: 'Produto', quantity: 1, unit_price: 100 }])
       proposal.save!
 
@@ -99,7 +101,7 @@ RSpec.describe Proposal, type: :model do
 
   describe 'validations' do
     it 'rejects a contact from another account' do
-      proposal = build(:proposal, contact: create(:contact))
+      proposal = build(:proposal, account: create(:account), contact: create(:contact))
 
       expect(proposal).not_to be_valid
       expect(proposal.errors[:base]).to be_present

@@ -11,7 +11,7 @@ RSpec.describe ProposalDocument, type: :model do
     it { is_expected.to validate_presence_of(:name) }
 
     it 'rejects a proposal from another account' do
-      document = build(:proposal_document, proposal: create(:proposal))
+      document = build(:proposal_document, account: create(:account), proposal: create(:proposal))
 
       expect(document).not_to be_valid
     end
