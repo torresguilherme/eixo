@@ -24,7 +24,9 @@ const { t } = useI18n();
 const productOptions = ref([]);
 const productPriceById = ref(new Map());
 
-const visibleItems = computed(() => items.value.filter(item => !item._destroy));
+// `removed` marks a persisted row for server-side deletion on save; new rows
+// are dropped before they ever reach the API.
+const visibleItems = computed(() => items.value.filter(item => !item.removed));
 
 const subtotal = computed(() =>
   visibleItems.value.reduce((sum, item) => sum + itemLineTotal(item), 0)
@@ -38,7 +40,9 @@ const discountAmount = computed(() => {
   return Math.max(Math.min(value, subtotal.value), 0);
 });
 
-const total = computed(() => Math.max(subtotal.value - discountAmount.value, 0));
+const total = computed(() =>
+  Math.max(subtotal.value - discountAmount.value, 0)
+);
 
 const lineTotal = item => itemLineTotal(item);
 
@@ -80,14 +84,14 @@ const addItem = () => {
       quantity: 1,
       unitPrice: '',
       discount: '',
-      _destroy: false,
+      removed: false,
     },
   ];
 };
 
 const removeItem = item => {
   if (item.id) {
-    item._destroy = true;
+    item.removed = true;
     items.value = [...items.value];
     return;
   }

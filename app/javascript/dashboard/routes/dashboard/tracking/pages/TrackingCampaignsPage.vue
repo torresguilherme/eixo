@@ -64,7 +64,7 @@ const labelFor = (options, value) => {
 const providerLabel = provider => labelFor(PROVIDER_OPTIONS, provider);
 const statusLabel = status => labelFor(STATUS_OPTIONS, status);
 const statusColor = status =>
-  ({ active: 'teal', paused: 'amber', ended: 'slate' }[status] || 'slate');
+  ({ active: 'teal', paused: 'amber', ended: 'slate' })[status] || 'slate';
 
 const moneyOrDash = (value, currency) =>
   value === undefined || value === null
