@@ -209,6 +209,16 @@ Rails.application.routes.draw do
             resources :deal_stage_changes, only: [:index], module: :deals
           end
           resources :deal_loss_reasons, only: [:index]
+          namespace :catalog do
+            resources :categories, only: [:index, :create, :show, :update, :destroy]
+            resources :suppliers, only: [:index, :create, :show, :update, :destroy]
+            resources :products, only: [:index, :create, :show, :update, :destroy] do
+              scope module: :products do
+                resources :variants, only: [:index, :create, :update, :destroy]
+                resources :stock_movements, only: [:index, :create]
+              end
+            end
+          end
           resources :campaigns, only: [:index, :create, :show, :update, :destroy] do
             if ChatwootApp.enterprise?
               get 'analytics/metrics', to: 'campaigns/analytics#metrics'

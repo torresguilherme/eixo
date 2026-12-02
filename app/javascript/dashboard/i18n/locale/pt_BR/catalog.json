@@ -1,0 +1,263 @@
+{
+  "CATALOG": {
+    "NAV": {
+      "TITLE": "Catálogo & Estoque",
+      "PRODUCTS": "Produtos",
+      "CATEGORIES": "Categorias",
+      "SUPPLIERS": "Fornecedores"
+    },
+    "COMMON": {
+      "CANCEL": "Cancelar",
+      "EDIT": "Editar",
+      "DELETE": "Excluir",
+      "BACK": "Voltar",
+      "ACTIVE": "Ativo",
+      "INACTIVE": "Inativo",
+      "YES": "Sim",
+      "NO": "Não",
+      "GENERIC_ERROR": "Algo deu errado. Tente novamente."
+    },
+    "PRODUCT_TYPES": {
+      "PRODUCT": "Produto",
+      "SERVICE": "Serviço",
+      "DIGITAL": "Digital",
+      "INPUT": "Insumo",
+      "KIT": "Kit"
+    },
+    "MOVEMENT_TYPES": {
+      "ENTRY": "Entrada",
+      "EXIT": "Saída",
+      "ADJUSTMENT": "Ajuste"
+    },
+    "PRODUCTS": {
+      "TITLE": "Produtos",
+      "SUBTITLE": "Gerencie seu catálogo, preços e estoque.",
+      "NEW": "Novo produto",
+      "SEARCH_PLACEHOLDER": "Buscar por nome ou SKU",
+      "EMPTY": "Nenhum produto encontrado",
+      "EMPTY_SUBTITLE": "Ajuste os filtros ou crie um novo produto.",
+      "KPI": {
+        "TOTAL": "Produtos",
+        "LOW_STOCK": "Estoque baixo",
+        "STOCK_VALUE": "Valor em estoque"
+      },
+      "COLUMNS": {
+        "NAME": "Produto",
+        "SKU": "SKU",
+        "TYPE": "Tipo",
+        "CATEGORY": "Categoria",
+        "SUPPLIER": "Fornecedor",
+        "PRICE": "Preço",
+        "STOCK": "Estoque",
+        "ACTIVE": "Situação"
+      },
+      "FILTERS": {
+        "CATEGORY": "Categoria",
+        "CATEGORY_ALL": "Todas as categorias",
+        "TYPE": "Tipo",
+        "TYPE_ALL": "Todos os tipos",
+        "ACTIVE": "Situação",
+        "ACTIVE_ALL": "Todas as situações",
+        "ACTIVE_YES": "Somente ativos",
+        "CLEAR": "Limpar filtros"
+      },
+      "LOW_STOCK": "Baixo",
+      "NOT_TRACKED": "Não controlado",
+      "DELETE_SUCCESS": "Produto excluído",
+      "DELETE_ERROR": "Não foi possível excluir o produto"
+    },
+    "FORM": {
+      "CREATE_TITLE": "Novo produto",
+      "EDIT_TITLE": "Editar produto",
+      "NAME": "Nome",
+      "NAME_PLACEHOLDER": "ex.: Teclado sem fio",
+      "SKU": "SKU",
+      "SKU_PLACEHOLDER": "ex.: KB-001",
+      "TYPE": "Tipo",
+      "DESCRIPTION": "Descrição",
+      "UNIT": "Unidade",
+      "UNIT_PLACEHOLDER": "ex.: un, kg, caixa",
+      "CATEGORY": "Categoria",
+      "SUPPLIER": "Fornecedor",
+      "PRICE": "Preço de venda",
+      "COST": "Custo",
+      "TRACK_INVENTORY": "Controlar estoque",
+      "STOCK_QUANTITY": "Quantidade em estoque",
+      "MINIMUM_STOCK": "Estoque mínimo",
+      "ACTIVE": "Ativo",
+      "SUBMIT": "Salvar produto",
+      "REQUIRED_NAME": "O nome do produto é obrigatório",
+      "REQUIRED_UNIT": "A unidade é obrigatória",
+      "CREATE_SUCCESS": "Produto criado",
+      "UPDATE_SUCCESS": "Produto atualizado",
+      "SAVE_ERROR": "Não foi possível salvar o produto"
+    },
+    "DETAIL": {
+      "BACK": "Voltar para produtos",
+      "EDIT": "Editar produto",
+      "DELETE": "Excluir",
+      "DELETE_SUCCESS": "Produto excluído",
+      "DELETE_ERROR": "Não foi possível excluir o produto",
+      "LOAD_ERROR": "Não foi possível carregar o produto",
+      "LOW_STOCK": "Estoque baixo",
+      "NOT_TRACKED": "Estoque não controlado",
+      "TABS": {
+        "DETAILS": "Detalhes",
+        "VARIANTS": "Variantes",
+        "COMPONENTS": "Composição",
+        "STOCK": "Estoque"
+      },
+      "FIELDS": {
+        "SKU": "SKU",
+        "UNIT": "Unidade",
+        "PRICE": "Preço de venda",
+        "COST": "Custo",
+        "CATEGORY": "Categoria",
+        "SUPPLIER": "Fornecedor",
+        "TRACK_INVENTORY": "Controlar estoque",
+        "STOCK_QUANTITY": "Quantidade em estoque",
+        "MINIMUM_STOCK": "Estoque mínimo",
+        "AVAILABLE_STOCK": "Estoque disponível",
+        "ACTIVE": "Situação",
+        "CREATED_AT": "Criado em",
+        "UPDATED_AT": "Atualizado em"
+      },
+      "COMPONENTS": {
+        "EMPTY": "Este produto não possui componentes.",
+        "COLUMNS": {
+          "NAME": "Componente",
+          "SKU": "SKU",
+          "QUANTITY": "Quantidade",
+          "STOCK": "Estoque"
+        }
+      }
+    },
+    "VARIANTS": {
+      "TITLE": "Variantes",
+      "ADD": "Nova variante",
+      "EMPTY": "Nenhuma variante ainda",
+      "EMPTY_SUBTITLE": "Adicione variantes para controlar as opções deste produto.",
+      "COLUMNS": {
+        "NAME": "Variante",
+        "SKU": "SKU",
+        "PRICE": "Preço",
+        "COST": "Custo",
+        "STOCK": "Estoque",
+        "ACTIVE": "Situação"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Nova variante",
+        "EDIT_TITLE": "Editar variante",
+        "NAME": "Nome",
+        "NAME_PLACEHOLDER": "ex.: Azul / M",
+        "SKU": "SKU",
+        "PRICE": "Preço",
+        "COST": "Custo",
+        "STOCK_QUANTITY": "Quantidade em estoque",
+        "POSITION": "Posição",
+        "ACTIVE": "Ativo",
+        "SUBMIT": "Salvar variante",
+        "REQUIRED_NAME": "O nome da variante é obrigatório"
+      },
+      "CREATE_SUCCESS": "Variante criada",
+      "UPDATE_SUCCESS": "Variante atualizada",
+      "DELETE_SUCCESS": "Variante excluída",
+      "SAVE_ERROR": "Não foi possível salvar a variante",
+      "DELETE_ERROR": "Não foi possível excluir a variante"
+    },
+    "CATEGORIES": {
+      "TITLE": "Categorias",
+      "SUBTITLE": "Organize seus produtos em categorias.",
+      "NEW": "Nova categoria",
+      "EMPTY": "Nenhuma categoria ainda",
+      "EMPTY_SUBTITLE": "Crie uma categoria para organizar seus produtos.",
+      "COLUMNS": {
+        "NAME": "Categoria",
+        "DESCRIPTION": "Descrição",
+        "POSITION": "Ordem",
+        "PRODUCTS": "Produtos",
+        "ACTIVE": "Situação"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Nova categoria",
+        "EDIT_TITLE": "Editar categoria",
+        "NAME": "Nome",
+        "NAME_PLACEHOLDER": "ex.: Acessórios",
+        "DESCRIPTION": "Descrição",
+        "POSITION": "Ordem",
+        "ACTIVE": "Ativo",
+        "SUBMIT": "Salvar categoria",
+        "REQUIRED_NAME": "O nome da categoria é obrigatório"
+      },
+      "CREATE_SUCCESS": "Categoria criada",
+      "UPDATE_SUCCESS": "Categoria atualizada",
+      "DELETE_SUCCESS": "Categoria excluída",
+      "SAVE_ERROR": "Não foi possível salvar a categoria",
+      "DELETE_ERROR": "Não foi possível excluir a categoria"
+    },
+    "SUPPLIERS": {
+      "TITLE": "Fornecedores",
+      "SUBTITLE": "Acompanhe quem fornece seus produtos.",
+      "NEW": "Novo fornecedor",
+      "EMPTY": "Nenhum fornecedor ainda",
+      "EMPTY_SUBTITLE": "Crie um fornecedor para vincular produtos a uma origem.",
+      "COLUMNS": {
+        "NAME": "Fornecedor",
+        "DOCUMENT": "Documento",
+        "EMAIL": "E-mail",
+        "PHONE": "Telefone",
+        "PRODUCTS": "Produtos",
+        "ACTIVE": "Situação"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Novo fornecedor",
+        "EDIT_TITLE": "Editar fornecedor",
+        "NAME": "Nome",
+        "NAME_PLACEHOLDER": "ex.: Fornecedora Acme",
+        "DOCUMENT": "Documento",
+        "EMAIL": "E-mail",
+        "PHONE": "Telefone",
+        "NOTES": "Observações",
+        "ACTIVE": "Ativo",
+        "SUBMIT": "Salvar fornecedor",
+        "REQUIRED_NAME": "O nome do fornecedor é obrigatório"
+      },
+      "CREATE_SUCCESS": "Fornecedor criado",
+      "UPDATE_SUCCESS": "Fornecedor atualizado",
+      "DELETE_SUCCESS": "Fornecedor excluído",
+      "SAVE_ERROR": "Não foi possível salvar o fornecedor",
+      "DELETE_ERROR": "Não foi possível excluir o fornecedor"
+    },
+    "STOCK": {
+      "TITLE": "Movimentações de estoque",
+      "REGISTER": "Registrar movimentação",
+      "EMPTY": "Nenhuma movimentação ainda",
+      "EMPTY_SUBTITLE": "Registre uma entrada, saída ou ajuste para vê-la aqui.",
+      "COLUMNS": {
+        "DATE": "Data",
+        "TYPE": "Tipo",
+        "VARIANT": "Variante",
+        "QUANTITY": "Quantidade",
+        "UNIT_COST": "Custo unitário",
+        "REASON": "Motivo",
+        "REFERENCE": "Referência",
+        "USER": "Usuário"
+      },
+      "FORM": {
+        "TITLE": "Registrar movimentação",
+        "TYPE": "Tipo de movimentação",
+        "VARIANT": "Variante",
+        "NO_VARIANT": "Sem variante",
+        "QUANTITY": "Quantidade",
+        "UNIT_COST": "Custo unitário",
+        "REASON": "Motivo",
+        "REFERENCE": "Referência",
+        "SUBMIT": "Registrar",
+        "REQUIRED_QUANTITY": "Informe uma quantidade",
+        "POSITIVE_QUANTITY": "Informe uma quantidade maior que zero"
+      },
+      "CREATE_SUCCESS": "Movimentação registrada",
+      "CREATE_ERROR": "Não foi possível registrar a movimentação"
+    }
+  }
+}

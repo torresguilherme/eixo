@@ -1,0 +1,263 @@
+{
+  "CATALOG": {
+    "NAV": {
+      "TITLE": "Catalog & Inventory",
+      "PRODUCTS": "Products",
+      "CATEGORIES": "Categories",
+      "SUPPLIERS": "Suppliers"
+    },
+    "COMMON": {
+      "CANCEL": "Cancel",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "BACK": "Back",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "YES": "Yes",
+      "NO": "No",
+      "GENERIC_ERROR": "Something went wrong. Please try again."
+    },
+    "PRODUCT_TYPES": {
+      "PRODUCT": "Product",
+      "SERVICE": "Service",
+      "DIGITAL": "Digital",
+      "INPUT": "Input",
+      "KIT": "Kit"
+    },
+    "MOVEMENT_TYPES": {
+      "ENTRY": "Entry",
+      "EXIT": "Exit",
+      "ADJUSTMENT": "Adjustment"
+    },
+    "PRODUCTS": {
+      "TITLE": "Products",
+      "SUBTITLE": "Manage your catalog, prices and stock.",
+      "NEW": "New product",
+      "SEARCH_PLACEHOLDER": "Search by name or SKU",
+      "EMPTY": "No products found",
+      "EMPTY_SUBTITLE": "Try adjusting your filters or create a new product.",
+      "KPI": {
+        "TOTAL": "Products",
+        "LOW_STOCK": "Low stock",
+        "STOCK_VALUE": "Stock value"
+      },
+      "COLUMNS": {
+        "NAME": "Product",
+        "SKU": "SKU",
+        "TYPE": "Type",
+        "CATEGORY": "Category",
+        "SUPPLIER": "Supplier",
+        "PRICE": "Price",
+        "STOCK": "Stock",
+        "ACTIVE": "Status"
+      },
+      "FILTERS": {
+        "CATEGORY": "Category",
+        "CATEGORY_ALL": "All categories",
+        "TYPE": "Type",
+        "TYPE_ALL": "All types",
+        "ACTIVE": "Status",
+        "ACTIVE_ALL": "All statuses",
+        "ACTIVE_YES": "Active only",
+        "CLEAR": "Clear filters"
+      },
+      "LOW_STOCK": "Low",
+      "NOT_TRACKED": "Not tracked",
+      "DELETE_SUCCESS": "Product deleted",
+      "DELETE_ERROR": "Could not delete the product"
+    },
+    "FORM": {
+      "CREATE_TITLE": "New product",
+      "EDIT_TITLE": "Edit product",
+      "NAME": "Name",
+      "NAME_PLACEHOLDER": "e.g. Wireless keyboard",
+      "SKU": "SKU",
+      "SKU_PLACEHOLDER": "e.g. KB-001",
+      "TYPE": "Type",
+      "DESCRIPTION": "Description",
+      "UNIT": "Unit",
+      "UNIT_PLACEHOLDER": "e.g. unit, kg, box",
+      "CATEGORY": "Category",
+      "SUPPLIER": "Supplier",
+      "PRICE": "Sale price",
+      "COST": "Cost",
+      "TRACK_INVENTORY": "Track inventory",
+      "STOCK_QUANTITY": "Stock quantity",
+      "MINIMUM_STOCK": "Minimum stock",
+      "ACTIVE": "Active",
+      "SUBMIT": "Save product",
+      "REQUIRED_NAME": "Product name is required",
+      "REQUIRED_UNIT": "Unit is required",
+      "CREATE_SUCCESS": "Product created",
+      "UPDATE_SUCCESS": "Product updated",
+      "SAVE_ERROR": "Could not save the product"
+    },
+    "DETAIL": {
+      "BACK": "Back to products",
+      "EDIT": "Edit product",
+      "DELETE": "Delete",
+      "DELETE_SUCCESS": "Product deleted",
+      "DELETE_ERROR": "Could not delete the product",
+      "LOAD_ERROR": "Could not load the product",
+      "LOW_STOCK": "Low stock",
+      "NOT_TRACKED": "Stock not tracked",
+      "TABS": {
+        "DETAILS": "Details",
+        "VARIANTS": "Variants",
+        "COMPONENTS": "Composition",
+        "STOCK": "Stock"
+      },
+      "FIELDS": {
+        "SKU": "SKU",
+        "UNIT": "Unit",
+        "PRICE": "Sale price",
+        "COST": "Cost",
+        "CATEGORY": "Category",
+        "SUPPLIER": "Supplier",
+        "TRACK_INVENTORY": "Track inventory",
+        "STOCK_QUANTITY": "Stock quantity",
+        "MINIMUM_STOCK": "Minimum stock",
+        "AVAILABLE_STOCK": "Available stock",
+        "ACTIVE": "Status",
+        "CREATED_AT": "Created",
+        "UPDATED_AT": "Updated"
+      },
+      "COMPONENTS": {
+        "EMPTY": "This product has no components.",
+        "COLUMNS": {
+          "NAME": "Component",
+          "SKU": "SKU",
+          "QUANTITY": "Quantity",
+          "STOCK": "Stock"
+        }
+      }
+    },
+    "VARIANTS": {
+      "TITLE": "Variants",
+      "ADD": "New variant",
+      "EMPTY": "No variants yet",
+      "EMPTY_SUBTITLE": "Add variants to track the options of this product.",
+      "COLUMNS": {
+        "NAME": "Variant",
+        "SKU": "SKU",
+        "PRICE": "Price",
+        "COST": "Cost",
+        "STOCK": "Stock",
+        "ACTIVE": "Status"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New variant",
+        "EDIT_TITLE": "Edit variant",
+        "NAME": "Name",
+        "NAME_PLACEHOLDER": "e.g. Blue / M",
+        "SKU": "SKU",
+        "PRICE": "Price",
+        "COST": "Cost",
+        "STOCK_QUANTITY": "Stock quantity",
+        "POSITION": "Position",
+        "ACTIVE": "Active",
+        "SUBMIT": "Save variant",
+        "REQUIRED_NAME": "Variant name is required"
+      },
+      "CREATE_SUCCESS": "Variant created",
+      "UPDATE_SUCCESS": "Variant updated",
+      "DELETE_SUCCESS": "Variant deleted",
+      "SAVE_ERROR": "Could not save the variant",
+      "DELETE_ERROR": "Could not delete the variant"
+    },
+    "CATEGORIES": {
+      "TITLE": "Categories",
+      "SUBTITLE": "Organise your products into categories.",
+      "NEW": "New category",
+      "EMPTY": "No categories yet",
+      "EMPTY_SUBTITLE": "Create a category to organise your products.",
+      "COLUMNS": {
+        "NAME": "Category",
+        "DESCRIPTION": "Description",
+        "POSITION": "Order",
+        "PRODUCTS": "Products",
+        "ACTIVE": "Status"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New category",
+        "EDIT_TITLE": "Edit category",
+        "NAME": "Name",
+        "NAME_PLACEHOLDER": "e.g. Accessories",
+        "DESCRIPTION": "Description",
+        "POSITION": "Order",
+        "ACTIVE": "Active",
+        "SUBMIT": "Save category",
+        "REQUIRED_NAME": "Category name is required"
+      },
+      "CREATE_SUCCESS": "Category created",
+      "UPDATE_SUCCESS": "Category updated",
+      "DELETE_SUCCESS": "Category deleted",
+      "SAVE_ERROR": "Could not save the category",
+      "DELETE_ERROR": "Could not delete the category"
+    },
+    "SUPPLIERS": {
+      "TITLE": "Suppliers",
+      "SUBTITLE": "Keep track of who supplies your products.",
+      "NEW": "New supplier",
+      "EMPTY": "No suppliers yet",
+      "EMPTY_SUBTITLE": "Create a supplier to link products to a source.",
+      "COLUMNS": {
+        "NAME": "Supplier",
+        "DOCUMENT": "Document",
+        "EMAIL": "Email",
+        "PHONE": "Phone",
+        "PRODUCTS": "Products",
+        "ACTIVE": "Status"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New supplier",
+        "EDIT_TITLE": "Edit supplier",
+        "NAME": "Name",
+        "NAME_PLACEHOLDER": "e.g. Acme Supplies",
+        "DOCUMENT": "Document",
+        "EMAIL": "Email",
+        "PHONE": "Phone",
+        "NOTES": "Notes",
+        "ACTIVE": "Active",
+        "SUBMIT": "Save supplier",
+        "REQUIRED_NAME": "Supplier name is required"
+      },
+      "CREATE_SUCCESS": "Supplier created",
+      "UPDATE_SUCCESS": "Supplier updated",
+      "DELETE_SUCCESS": "Supplier deleted",
+      "SAVE_ERROR": "Could not save the supplier",
+      "DELETE_ERROR": "Could not delete the supplier"
+    },
+    "STOCK": {
+      "TITLE": "Stock movements",
+      "REGISTER": "Register movement",
+      "EMPTY": "No movements yet",
+      "EMPTY_SUBTITLE": "Register an entry, exit or adjustment to see it here.",
+      "COLUMNS": {
+        "DATE": "Date",
+        "TYPE": "Type",
+        "VARIANT": "Variant",
+        "QUANTITY": "Quantity",
+        "UNIT_COST": "Unit cost",
+        "REASON": "Reason",
+        "REFERENCE": "Reference",
+        "USER": "User"
+      },
+      "FORM": {
+        "TITLE": "Register movement",
+        "TYPE": "Movement type",
+        "VARIANT": "Variant",
+        "NO_VARIANT": "No variant",
+        "QUANTITY": "Quantity",
+        "UNIT_COST": "Unit cost",
+        "REASON": "Reason",
+        "REFERENCE": "Reference",
+        "SUBMIT": "Register",
+        "REQUIRED_QUANTITY": "Enter a quantity",
+        "POSITIVE_QUANTITY": "Enter a quantity greater than zero"
+      },
+      "CREATE_SUCCESS": "Movement registered",
+      "CREATE_ERROR": "Could not register the movement"
+    }
+  }
+}
