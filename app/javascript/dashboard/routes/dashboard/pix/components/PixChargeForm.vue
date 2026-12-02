@@ -44,13 +44,50 @@ const isLoadingContacts = ref(false);
 const isLoadingDeals = ref(false);
 const isLoadingProposals = ref(false);
 
+const PIX_KEY_MAX_LENGTH = 255;
+const RECEIVER_NAME_MAX_LENGTH = 25;
+const RECEIVER_CITY_MAX_LENGTH = 15;
+const TXID_MAX_LENGTH = 25;
+// Mirrors PixCharge::TXID_FORMAT so invalid ids are rejected before the request.
+const TXID_PATTERN = /^[A-Za-z0-9]{1,25}$/;
+
 const isEdit = computed(() => Boolean(props.charge?.id));
 
-const pixKeyError = computed(() =>
-  form.pixKey.trim() ? '' : t('PIX.FORM.REQUIRED_PIX_KEY')
+const pixKeyError = computed(() => {
+  const value = form.pixKey.trim();
+  if (!value) return t('PIX.FORM.REQUIRED_PIX_KEY');
+  if (value.length > PIX_KEY_MAX_LENGTH)
+    return t('PIX.FORM.PIX_KEY_TOO_LONG', { max: PIX_KEY_MAX_LENGTH });
+  return '';
+});
+const receiverNameError = computed(() => {
+  const value = form.receiverName.trim();
+  if (!value) return t('PIX.FORM.REQUIRED_RECEIVER');
+  if (value.length > RECEIVER_NAME_MAX_LENGTH)
+    return t('PIX.FORM.RECEIVER_NAME_TOO_LONG', {
+      max: RECEIVER_NAME_MAX_LENGTH,
+    });
+  return '';
+});
+const receiverCityError = computed(() =>
+  form.receiverCity.length > RECEIVER_CITY_MAX_LENGTH
+    ? t('PIX.FORM.RECEIVER_CITY_TOO_LONG', { max: RECEIVER_CITY_MAX_LENGTH })
+    : ''
 );
-const receiverNameError = computed(() =>
-  form.receiverName.trim() ? '' : t('PIX.FORM.REQUIRED_RECEIVER')
+const txidError = computed(() => {
+  const value = form.txid.trim();
+  return value && !TXID_PATTERN.test(value)
+    ? t('PIX.FORM.INVALID_TXID', { max: TXID_MAX_LENGTH })
+    : '';
+});
+
+const hasValidationError = computed(() =>
+  Boolean(
+    pixKeyError.value ||
+      receiverNameError.value ||
+      receiverCityError.value ||
+      txidError.value
+  )
 );
 
 const statusOptions = computed(() =>
@@ -182,7 +219,7 @@ const buildPayload = () => ({
 });
 
 const handleSubmit = () => {
-  if (pixKeyError.value || receiverNameError.value) return;
+  if (hasValidationError.value) return;
   emit('submit', { payload: buildPayload(), isEdit: isEdit.value });
 };
 </script>
@@ -232,11 +269,21 @@ const handleSubmit = () => {
         :message="receiverNameError"
         :message-type="receiverNameError ? 'error' : 'info'"
       />
-      <Input v-model="form.receiverCity" :label="t('PIX.FORM.RECEIVER_CITY')" />
+      <Input
+        v-model="form.receiverCity"
+        :label="t('PIX.FORM.RECEIVER_CITY')"
+        :message="receiverCityError"
+        :message-type="receiverCityError ? 'error' : 'info'"
+      />
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Input v-model="form.txid" :label="t('PIX.FORM.TXID')" />
+      <Input
+        v-model="form.txid"
+        :label="t('PIX.FORM.TXID')"
+        :message="txidError"
+        :message-type="txidError ? 'error' : 'info'"
+      />
       <Input
         v-model="form.expiresAt"
         type="datetime-local"
@@ -308,7 +355,7 @@ const handleSubmit = () => {
         color="blue"
         :label="t('PIX.COMMON.SAVE')"
         :is-loading="isSubmitting"
-        :disabled="Boolean(pixKeyError || receiverNameError)"
+        :disabled="hasValidationError"
       />
     </div>
   </form>

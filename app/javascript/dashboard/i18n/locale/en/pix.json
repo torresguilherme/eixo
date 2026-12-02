@@ -81,7 +81,11 @@
       "DEAL": "Deal",
       "PROPOSAL": "Proposal",
       "REQUIRED_PIX_KEY": "The Pix key is required",
-      "REQUIRED_RECEIVER": "The receiver name is required"
+      "REQUIRED_RECEIVER": "The receiver name is required",
+      "PIX_KEY_TOO_LONG": "The Pix key must be at most {max} characters",
+      "RECEIVER_NAME_TOO_LONG": "The receiver name must be at most {max} characters",
+      "RECEIVER_CITY_TOO_LONG": "The receiver city must be at most {max} characters",
+      "INVALID_TXID": "Use up to {max} letters and numbers only (no spaces or symbols)"
     }
   }
 }
