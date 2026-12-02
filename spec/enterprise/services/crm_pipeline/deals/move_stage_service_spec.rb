@@ -20,6 +20,15 @@ RSpec.describe CrmPipeline::Deals::MoveStageService do
         expect(deal.probability).to eq(40)
       end
 
+      it 'clears the probability when the target stage has none' do
+        deal.update!(probability: 40)
+        stage_without_probability = create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'open', probability: nil)
+
+        described_class.new(deal: deal, stage_id: stage_without_probability.id, user: user).perform
+
+        expect(deal.reload.probability).to be_nil
+      end
+
       it 'appends history with the stage transition' do
         expect do
           described_class.new(deal: deal, stage_id: next_stage.id, user: user, note: 'advancing').perform

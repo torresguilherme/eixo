@@ -40,6 +40,23 @@ RSpec.describe CrmPipeline::Deals::SummaryService do
       expect(summary[:stage_breakdown].first).to include(count: 3, value: 350.0)
     end
 
+    it 'excludes closed deals from the weighted value even when they kept a probability' do
+      won_deal.update!(probability: 50)
+
+      summary = described_class.new(account: account, params: { currency: 'USD' }).perform
+
+      expect(summary[:weighted_value]).to eq(50.0)
+    end
+
+    it 'ignores currency-less deals when listing and counting currencies' do
+      create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, value: 999, currency: nil)
+
+      summary = described_class.new(account: account, params: { currency: 'USD' }).perform
+
+      expect(summary[:available_currencies]).to match_array(%w[USD])
+      expect(summary[:mixed_currency]).to be(false)
+    end
+
     it 'keeps currencies separate instead of summing them' do
       create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, value: 999, currency: 'BRL')
 

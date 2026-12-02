@@ -10,6 +10,7 @@ module Enterprise::Concerns::Account
     has_many :agent_capacity_policies, dependent: :destroy_async
 
     has_many :pipelines, dependent: :destroy_async
+    has_many :pipeline_stages, through: :pipelines
     has_many :deals, dependent: :destroy_async
     has_many :deal_loss_reasons, dependent: :destroy_async
 

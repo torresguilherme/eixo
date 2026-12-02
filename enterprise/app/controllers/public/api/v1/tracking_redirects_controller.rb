@@ -2,10 +2,9 @@ class Public::Api::V1::TrackingRedirectsController < PublicController
   def show
     link = TrackingLink.active.find_by(slug: params[:slug].to_s.downcase)
     return render_not_found if link.blank?
-
-    click = create_click(link)
     return render_missing_number if link.whatsapp_number.blank?
 
+    click = create_click(link)
     redirect_to whatsapp_url(link, click.ref), allow_other_host: true
   end
 
