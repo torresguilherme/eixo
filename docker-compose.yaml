@@ -110,6 +110,58 @@ services:
       - 1025:1025
       - 8025:8025
 
+  # External WhatsApp provider (non-official, Baileys engine). Chatwoot reaches
+  # it at http://evolution-api:8080 and it delivers webhooks back to
+  # #{FRONTEND_URL}/webhooks/evolution/:phone_number. It keeps its own
+  # Postgres/Redis so Evolution instance data stays isolated from Chatwoot's.
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.3.7
+    restart: always
+    depends_on:
+      - evolution-postgres
+      - evolution-redis
+    ports:
+      - '8080:8080'
+    environment:
+      - AUTHENTICATION_API_KEY=${EVOLUTION_API_KEY:-change-me-evolution-api-key}
+      - SERVER_URL=${EVOLUTION_SERVER_URL:-http://localhost:8080}
+      - LANGUAGE=${EVOLUTION_LANGUAGE:-pt-BR}
+      - DEL_INSTANCE=false
+      - DATABASE_ENABLED=true
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://evolution:${EVOLUTION_DATABASE_PASSWORD:-evolution}@evolution-postgres:5432/evolution?schema=public
+      - DATABASE_SAVE_DATA_INSTANCE=true
+      - DATABASE_SAVE_DATA_NEW_MESSAGE=true
+      - DATABASE_SAVE_MESSAGE_UPDATE=true
+      - DATABASE_SAVE_DATA_CONTACTS=true
+      - DATABASE_SAVE_DATA_CHATS=true
+      - DATABASE_SAVE_DATA_LABELS=true
+      - DATABASE_SAVE_DATA_HISTORIC=true
+      - DATABASE_CONNECTION_CLIENT_NAME=evolution
+      - CACHE_REDIS_ENABLED=true
+      - CACHE_REDIS_URI=redis://evolution-redis:6379/6
+      - CACHE_REDIS_PREFIX_KEY=evolution
+      - CACHE_LOCAL_ENABLED=false
+      - LOG_LEVEL=${EVOLUTION_LOG_LEVEL:-ERROR,WARN,INFO}
+    volumes:
+      - evolution_instances:/evolution/instances
+
+  evolution-postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      - POSTGRES_DB=evolution
+      - POSTGRES_USER=evolution
+      - POSTGRES_PASSWORD=${EVOLUTION_DATABASE_PASSWORD:-evolution}
+    volumes:
+      - evolution_postgres:/var/lib/postgresql/data
+
+  evolution-redis:
+    image: redis:alpine
+    restart: always
+    volumes:
+      - evolution_redis:/data
+
 volumes:
   postgres:
   redis:
@@ -117,3 +169,6 @@ volumes:
   node_modules:
   cache:
   bundle:
+  evolution_instances:
+  evolution_postgres:
+  evolution_redis:
