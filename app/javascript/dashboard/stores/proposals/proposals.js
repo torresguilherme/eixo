@@ -37,9 +37,7 @@ export const useProposalsStore = defineStore('proposals', {
     },
 
     upsertProposal(proposal) {
-      const index = this.records.findIndex(
-        record => record.id === proposal.id
-      );
+      const index = this.records.findIndex(record => record.id === proposal.id);
       if (index === -1) this.records.push(proposal);
       else this.records[index] = proposal;
     },

@@ -29,9 +29,7 @@ export const useProposalTemplatesStore = defineStore('proposalTemplates', {
     },
 
     upsertTemplate(template) {
-      const index = this.records.findIndex(
-        record => record.id === template.id
-      );
+      const index = this.records.findIndex(record => record.id === template.id);
       if (index === -1) this.records.push(template);
       else this.records[index] = template;
     },
@@ -81,9 +79,7 @@ export const useProposalTemplatesStore = defineStore('proposalTemplates', {
       this.setUIFlag({ deletingItem: true });
       try {
         await ProposalTemplatesAPI.delete(id);
-        this.records = this.records.filter(
-          record => record.id !== Number(id)
-        );
+        this.records = this.records.filter(record => record.id !== Number(id));
         return Number(id);
       } catch (error) {
         return throwErrorMessage(error);

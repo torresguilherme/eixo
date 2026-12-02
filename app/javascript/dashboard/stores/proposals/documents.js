@@ -29,9 +29,7 @@ export const useProposalDocumentsStore = defineStore('proposalDocuments', {
     },
 
     upsertDocument(document) {
-      const index = this.records.findIndex(
-        record => record.id === document.id
-      );
+      const index = this.records.findIndex(record => record.id === document.id);
       if (index === -1) this.records.push(document);
       else this.records[index] = document;
     },
@@ -81,9 +79,7 @@ export const useProposalDocumentsStore = defineStore('proposalDocuments', {
       this.setUIFlag({ deletingItem: true });
       try {
         await ProposalDocumentsAPI.delete(id);
-        this.records = this.records.filter(
-          record => record.id !== Number(id)
-        );
+        this.records = this.records.filter(record => record.id !== Number(id));
         return Number(id);
       } catch (error) {
         return throwErrorMessage(error);

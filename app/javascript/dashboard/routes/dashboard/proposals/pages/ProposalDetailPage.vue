@@ -35,9 +35,7 @@ const proposal = computed(() =>
   proposalsStore.getProposalById(proposalId.value)
 );
 const uiFlags = computed(() => proposalsStore.getUIFlags);
-const isLoading = computed(
-  () => uiFlags.value.fetchingItem && !proposal.value
-);
+const isLoading = computed(() => uiFlags.value.fetchingItem && !proposal.value);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 
 const items = computed(() => proposal.value?.proposalItems || []);
@@ -292,10 +290,7 @@ watch(proposalId, loadProposal);
             <tr v-for="item in items" :key="item.id">
               <td class="px-4 py-3 border-t border-n-weak">
                 <span class="text-n-slate-12">{{ item.name }}</span>
-                <p
-                  v-if="item.description"
-                  class="mb-0 text-xs text-n-slate-11"
-                >
+                <p v-if="item.description" class="mb-0 text-xs text-n-slate-11">
                   {{ item.description }}
                 </p>
               </td>

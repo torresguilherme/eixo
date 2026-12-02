@@ -171,11 +171,7 @@ onMounted(fetchDocuments);
             </tr>
           </thead>
           <tbody>
-            <tr
-              v-for="document in documents"
-              :key="document.id"
-              class="group"
-            >
+            <tr v-for="document in documents" :key="document.id" class="group">
               <td class="px-6 py-3 border-t border-n-weak">
                 <span class="font-medium text-n-slate-12 line-clamp-1">
                   {{ document.name }}
@@ -195,7 +191,9 @@ onMounted(fetchDocuments);
                   class="inline-flex items-center gap-1 text-n-blue-11 hover:underline"
                 >
                   <span class="truncate max-w-[12rem]">
-                    {{ document.fileFilename || t('PROPOSALS.DOCUMENTS.DOWNLOAD') }}
+                    {{
+                      document.fileFilename || t('PROPOSALS.DOCUMENTS.DOWNLOAD')
+                    }}
                   </span>
                 </a>
                 <span v-else class="text-n-slate-10">

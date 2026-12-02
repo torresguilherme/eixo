@@ -60,11 +60,11 @@ const cpl = computed(() => ratio(investment.value, leads.value));
 const cpa = computed(() => ratio(investment.value, sales.value));
 const roas = computed(() => ratio(revenue.value, investment.value));
 
-const formatCount = value => new Intl.NumberFormat('pt-BR').format(Number(value) || 0);
+const formatCount = value =>
+  new Intl.NumberFormat('pt-BR').format(Number(value) || 0);
 const formatMoney = (value, currency) =>
   value === null ? '—' : formatTrackingCurrency(value, currency);
-const formatRoas = value =>
-  value === null ? '—' : Number(value).toFixed(2);
+const formatRoas = value => (value === null ? '—' : Number(value).toFixed(2));
 
 const fetchOverview = async () => {
   try {
