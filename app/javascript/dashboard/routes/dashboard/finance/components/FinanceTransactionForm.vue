@@ -11,6 +11,7 @@ import CrmDealsAPI from 'dashboard/api/crm/deals';
 import { useFinanceAccountsStore } from 'dashboard/stores/finance/accounts';
 import { useFinanceCategoriesStore } from 'dashboard/stores/finance/categories';
 import {
+  FINANCE_CATEGORY_KIND_BOTH,
   FINANCE_STATUS_OPTIONS,
   FINANCE_TRANSACTION_KINDS,
 } from 'dashboard/helper/finance/constants';
@@ -68,12 +69,17 @@ const accountOptions = computed(() =>
   }))
 );
 
+// Only categories of the entry kind (or "both") can be selected, so income and
+// expense reporting is not mixed.
 const categoryOptions = computed(() => [
   { value: '', label: t('FINANCE.COMMON.NONE') },
-  ...categoriesStore.getCategories.map(category => ({
-    value: category.id,
-    label: category.name,
-  })),
+  ...categoriesStore.getCategories
+    .filter(
+      category =>
+        category.kind === form.kind ||
+        category.kind === FINANCE_CATEGORY_KIND_BOTH
+    )
+    .map(category => ({ value: category.id, label: category.name })),
 ]);
 
 const amountError = computed(() =>
@@ -153,6 +159,20 @@ const resetForm = () => {
 };
 
 watch(() => props.transaction, resetForm, { immediate: true });
+
+// Drop a category that no longer matches after the kind changes.
+watch(
+  () => form.kind,
+  () => {
+    if (
+      !categoryOptions.value.some(
+        option => option.value === form.financeCategoryId
+      )
+    ) {
+      form.financeCategoryId = '';
+    }
+  }
+);
 
 onMounted(() => {
   if (!accountsStore.getAccounts.length) accountsStore.get();

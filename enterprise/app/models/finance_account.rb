@@ -14,6 +14,16 @@ class FinanceAccount < ApplicationRecord
   validates :currency, format: { with: /\A[A-Z]{3}\z/ }, allow_blank: true
   validates :opening_balance, numericality: true
 
+  before_validation :normalize_currency
+
   scope :ordered, -> { order(:name) }
   scope :active, -> { where(active: true) }
+
+  private
+
+  # ISO 4217 codes are uppercase; lowercased input is normalized so the
+  # `[A-Z]{3}` format validation matches what users type.
+  def normalize_currency
+    self.currency = currency.presence&.strip&.upcase
+  end
 end

@@ -16,6 +16,36 @@ RSpec.describe FinanceTransaction, type: :model do
 
       expect(transaction.paid_at).to be_present
     end
+
+    it 'clears paid_at when the transaction leaves the paid status' do
+      transaction = create(:finance_transaction, status: 'paid')
+
+      transaction.update!(status: 'planned')
+
+      expect(transaction.paid_at).to be_nil
+    end
+  end
+
+  describe 'finance category kind' do
+    let(:account) { create(:account) }
+    let(:finance_account) { create(:finance_account, account: account) }
+
+    it 'rejects a category that does not match the transaction kind' do
+      category = create(:finance_category, account: account, kind: 'expense')
+      transaction = build(:finance_transaction, account: account, finance_account: finance_account,
+                                                kind: 'income', finance_category: category)
+
+      expect(transaction).not_to be_valid
+      expect(transaction.errors[:finance_category]).to be_present
+    end
+
+    it 'accepts a both-kind category for any kind' do
+      category = create(:finance_category, account: account, kind: 'both')
+      transaction = build(:finance_transaction, account: account, finance_account: finance_account,
+                                                kind: 'expense', finance_category: category)
+
+      expect(transaction).to be_valid
+    end
   end
 
   describe '#signed_amount' do
