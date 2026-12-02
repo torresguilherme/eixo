@@ -129,7 +129,7 @@ const fetchTransactions = async () => {
 
 const fetchSummary = async () => {
   try {
-    await transactionsStore.getSummary({
+    await transactionsStore.fetchSummary({
       start_date: filters.startDate || undefined,
       end_date: filters.endDate || undefined,
     });
