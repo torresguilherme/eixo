@@ -16,10 +16,13 @@ export const FINANCE_ACCOUNT_KINDS = [
   { value: 'other', labelKey: 'FINANCE.ACCOUNT_KINDS.OTHER' },
 ];
 
+// Categories flagged "both" apply to income and expense entries alike.
+export const FINANCE_CATEGORY_KIND_BOTH = 'both';
+
 export const FINANCE_CATEGORY_KINDS = [
   { value: 'income', labelKey: 'FINANCE.KINDS.INCOME' },
   { value: 'expense', labelKey: 'FINANCE.KINDS.EXPENSE' },
-  { value: 'both', labelKey: 'FINANCE.KINDS.BOTH' },
+  { value: FINANCE_CATEGORY_KIND_BOTH, labelKey: 'FINANCE.KINDS.BOTH' },
 ];
 
 // Label (badge) only accepts these design-system colors.
