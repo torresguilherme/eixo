@@ -1,5 +1,32 @@
 pt_BR:
   activerecord:
+    attributes:
+      pix_charge:
+        amount: Valor
+        description: Descrição
+        pix_key: Chave Pix
+        receiver_name: Nome do recebedor
+        receiver_city: Cidade do recebedor
+        txid: Txid
+        status: Status
+        expires_at: Expira em
+        public_token: Token público
+      proposal:
+        title: Título
+        number: Número
+        currency: Moeda
+        discount_value: Valor do desconto
+        discount_type: Tipo de desconto
+        status: Status
+        valid_until: Válido até
+      proposal_item:
+        name: Descrição do item
+        quantity: Quantidade
+        unit_price: Preço unitário
+        discount: Desconto
+      proposal_document:
+        name: Nome
+        kind: Tipo
     errors:
       messages:
         record_invalid: 'A validação falhou: %{errors}'

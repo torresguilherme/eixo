@@ -68,7 +68,7 @@ RSpec.describe PixCharge, type: :model do
 
   describe 'validations' do
     it 'rejects a contact from another account' do
-      charge = build(:pix_charge, contact: create(:contact))
+      charge = build(:pix_charge, account: create(:account), contact: create(:contact))
 
       expect(charge).not_to be_valid
       expect(charge.errors[:base]).to be_present
@@ -84,6 +84,18 @@ RSpec.describe PixCharge, type: :model do
       charge = build(:pix_charge, txid: 'pedido 42')
 
       expect(charge).not_to be_valid
+    end
+
+    it 'names the offending attributes in pt_BR' do
+      charge = build(:pix_charge, pix_key: nil)
+
+      I18n.with_locale(:pt_BR) do
+        charge.valid?
+
+        expect(charge.errors.full_messages).to include(
+          'Chave Pix não pode ficar em branco'
+        )
+      end
     end
   end
 end
