@@ -82,6 +82,18 @@ RSpec.describe Webhooks::EvolutionEventsJob do
 
       expect(message.reload.status).to eq('delivered')
     end
+
+    it 'reads the flat keyId shape Evolution v2.3.x sends' do
+      message = create(:message, inbox: channel.inbox, message_type: :outgoing, content: 'sent', source_id: 'M3', status: :sent)
+
+      job.perform(
+        instance_name: 'chatwoot-1',
+        event: 'messages.update',
+        data: { keyId: 'M3', remoteJid: '15551234567@s.whatsapp.net', fromMe: true, status: 'DELIVERY_ACK' }
+      )
+
+      expect(message.reload.status).to eq('delivered')
+    end
   end
 
   describe 'messages.delete' do
@@ -92,6 +104,19 @@ RSpec.describe Webhooks::EvolutionEventsJob do
         instance_name: 'chatwoot-1',
         event: 'messages.delete',
         data: { key: { remoteJid: '15551234567@s.whatsapp.net', fromMe: false, id: 'M1' } }
+      )
+
+      expect(message.reload.content).to eq(I18n.t('conversations.messages.deleted'))
+      expect(message.deleted).to be(true)
+    end
+
+    it 'reads the flat keyId shape Evolution v2.3.x sends' do
+      message = create(:message, inbox: channel.inbox, message_type: :incoming, content: 'secret', source_id: 'M2')
+
+      job.perform(
+        instance_name: 'chatwoot-1',
+        event: 'messages.delete',
+        data: { keyId: 'M2', remoteJid: '15551234567@s.whatsapp.net', fromMe: false, status: 'DELETED' }
       )
 
       expect(message.reload.content).to eq(I18n.t('conversations.messages.deleted'))

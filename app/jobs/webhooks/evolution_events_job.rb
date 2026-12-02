@@ -50,7 +50,7 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
     # Some releases deliver a single update, others an array.
     Array.wrap(params[:data]).each do |update|
       update = update.with_indifferent_access
-      source_id = update.dig(:key, :id).to_s
+      source_id = message_source_id(update)
       next if source_id.blank?
 
       status = map_status(update[:status])
@@ -67,8 +67,7 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
   # message key, so the stored message is emptied in place, mirroring how the
   # Instagram adapter handles unsent messages.
   def process_deleted_message(channel, params)
-    key = (params.dig(:data, :key) || {}).with_indifferent_access
-    source_id = key[:id].to_s
+    source_id = message_source_id((params[:data] || {}).with_indifferent_access)
     return if source_id.blank?
 
     message = channel.inbox.messages.find_by(source_id: source_id)
@@ -101,6 +100,12 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
     return if config['connection_state'] == state
 
     channel.update_column(:provider_config, config.merge('connection_state' => state)) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  # Status and delete events carry the message id as a flat `keyId` (Evolution
+  # v2.3.x); some payloads nest it under `key.id`. Upsert events always nest it.
+  def message_source_id(node)
+    (node.dig(:key, :id).presence || node[:keyId]).to_s
   end
 
   def map_status(status)
