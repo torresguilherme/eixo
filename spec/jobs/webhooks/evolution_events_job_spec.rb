@@ -82,11 +82,40 @@ RSpec.describe Webhooks::EvolutionEventsJob do
     end
   end
 
+  describe 'messages.delete' do
+    it 'empties the deleted message and marks it as deleted' do
+      message = create(:message, inbox: channel.inbox, message_type: :incoming, content: 'secret', source_id: 'M1')
+
+      job.perform(
+        phone_number: channel.phone_number,
+        event: 'messages.delete',
+        data: { key: { remoteJid: '15551234567@s.whatsapp.net', fromMe: false, id: 'M1' } }
+      )
+
+      expect(message.reload.content).to eq(I18n.t('conversations.messages.deleted'))
+      expect(message.deleted).to be(true)
+    end
+
+    it 'ignores a delete for an unknown message' do
+      expect do
+        job.perform(phone_number: channel.phone_number, event: 'messages.delete', data: { key: { id: 'M0' } })
+      end.not_to(change { channel.inbox.messages.count })
+    end
+  end
+
   describe 'connection.update' do
     it 'persists the connection state' do
       job.perform(phone_number: channel.phone_number, event: 'connection.update', data: { state: 'open' })
 
       expect(channel.reload.provider_config['connection_state']).to eq('open')
+    end
+  end
+
+  describe 'qrcode.updated' do
+    it 'marks the connection as still pairing' do
+      job.perform(phone_number: channel.phone_number, event: 'qrcode.updated', data: { qrcode: { base64: 'QR' } })
+
+      expect(channel.reload.provider_config['connection_state']).to eq('connecting')
     end
   end
 

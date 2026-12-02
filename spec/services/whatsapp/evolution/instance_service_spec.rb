@@ -16,11 +16,14 @@ describe Whatsapp::Evolution::InstanceService do
       expect(response.success?).to be(true)
       expect(a_request(:post, 'https://evolution.example.com/instance/create').with do |req|
         body = JSON.parse(req.body)
+        events = body.dig('webhook', 'events')
         body['instanceName'] == 'chatwoot-1' &&
           body['integration'] == 'WHATSAPP-BAILEYS' &&
           body.dig('webhook', 'base64') == true &&
           body.dig('webhook', 'byEvents') == false &&
-          body.dig('webhook', 'events').include?('MESSAGES_UPSERT')
+          events.include?('MESSAGES_UPSERT') &&
+          events.include?('MESSAGES_DELETE') &&
+          events.exclude?('SEND_MESSAGE')
       end).to have_been_made
     end
   end
