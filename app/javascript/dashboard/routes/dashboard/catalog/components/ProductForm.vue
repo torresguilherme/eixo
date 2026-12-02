@@ -77,7 +77,12 @@ const resetForm = () => {
   form.unit = product.unit || '';
   form.price = product.price ?? '';
   form.cost = product.cost ?? '';
-  form.trackInventory = Boolean(product.trackInventory);
+  // The API/DB default is `true`, so a new product starts tracking inventory
+  // unless the user opts out.
+  form.trackInventory =
+    product.trackInventory === undefined
+      ? true
+      : Boolean(product.trackInventory);
   form.stockQuantity = product.stockQuantity ?? '';
   form.minimumStock = product.minimumStock ?? '';
   form.active = product.active === undefined ? true : Boolean(product.active);

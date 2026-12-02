@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
 import { useCatalogProductsStore } from 'dashboard/stores/catalog/products';
 import { useCatalogCategoriesStore } from 'dashboard/stores/catalog/categories';
@@ -31,6 +32,7 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
+const { isAdmin } = useAdmin();
 
 const productsStore = useCatalogProductsStore();
 const categoriesStore = useCatalogCategoriesStore();
@@ -288,7 +290,7 @@ watch(productId, async () => {
 
     <template #actions>
       <Button
-        v-if="product"
+        v-if="product && isAdmin"
         color="blue"
         size="sm"
         icon="i-lucide-pencil"
@@ -296,7 +298,7 @@ watch(productId, async () => {
         @click="handleEditProduct"
       />
       <ConfirmButton
-        v-if="product"
+        v-if="product && isAdmin"
         variant="outline"
         color="slate"
         confirm-color="ruby"
@@ -343,6 +345,7 @@ watch(productId, async () => {
         :variants="product.variants"
         :is-loading="isLoading"
         :is-deleting="isVariantDeleting"
+        :can-manage="isAdmin"
         @add="handleVariantAdd"
         @edit="handleVariantEdit"
         @delete="handleVariantDelete"
