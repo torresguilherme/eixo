@@ -6,6 +6,7 @@ class ProposalItem < ApplicationRecord
   validates :name, presence: true, length: { maximum: 255 }
   validates :quantity, numericality: { greater_than: 0 }
   validates :unit_price, :discount, numericality: { greater_than_or_equal_to: 0 }
+  validate :catalog_product_must_belong_to_account
 
   before_validation :sync_account
   before_validation :compute_total
@@ -27,6 +28,12 @@ class ProposalItem < ApplicationRecord
 
   def compute_total
     self.total = line_total
+  end
+
+  def catalog_product_must_belong_to_account
+    return if catalog_product.nil? || account_id.nil? || catalog_product.account_id == account_id
+
+    errors.add(:base, "#{CatalogProduct.model_name.human} must belong to the same account")
   end
 
   def refresh_proposal_totals

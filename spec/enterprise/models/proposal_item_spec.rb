@@ -16,6 +16,14 @@ RSpec.describe ProposalItem, type: :model do
     it 'rejects a negative unit price' do
       expect(build(:proposal_item, unit_price: -1)).not_to be_valid
     end
+
+    it 'rejects a catalog product from another account' do
+      proposal = create(:proposal)
+      item = build(:proposal_item, proposal: proposal, catalog_product: create(:catalog_product))
+
+      expect(item).not_to be_valid
+      expect(item.errors[:base]).to be_present
+    end
   end
 
   describe '#line_total' do
