@@ -67,7 +67,7 @@
         <div class="muted"><%= @pix_charge.description %></div>
       <% end %>
 
-      <div class="amount"><%= number_to_currency(@pix_charge.amount, unit: 'R$ ') %></div>
+      <div class="amount"><%= number_to_currency(@pix_charge.amount, unit: 'R$ ', separator: ',', delimiter: '.') %></div>
       <div class="block">
         <span class="badge <%= 'paid' if @pix_charge.paid? %> <%= 'canceled' if @pix_charge.canceled? %>">
           <%= t("pix.statuses.#{@pix_charge.status}") %>
