@@ -5,6 +5,7 @@ import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useProposalTemplatesStore } from 'dashboard/stores/proposals/templates';
 import { TEMPLATE_KIND_OPTIONS } from 'dashboard/helper/proposals/constants';
+import { buildTemplatePayload } from 'dashboard/helper/proposals/templatePayload';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -57,20 +58,6 @@ const fetchTemplates = async () => {
 
 const handleCreate = () => formRef.value?.open();
 const handleEdit = template => formRef.value?.open({ template });
-
-// The API expects a snake_case body nested under `proposal_template`.
-const buildTemplatePayload = form => ({
-  proposal_template: {
-    name: form.name,
-    kind: form.kind,
-    body: form.body || null,
-    active: Boolean(form.active),
-    position:
-      form.position === '' || form.position === null
-        ? null
-        : Number(form.position),
-  },
-});
 
 const handleSubmit = async form => {
   try {
