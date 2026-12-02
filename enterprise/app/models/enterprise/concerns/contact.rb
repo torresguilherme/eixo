@@ -4,6 +4,9 @@ module Enterprise::Concerns::Contact
     has_many :campaign_recipients, dependent: :destroy_async
     has_many :deals, dependent: :destroy_async
 
+    has_many :tracking_clicks, dependent: :nullify
+    has_many :tracking_touchpoints, dependent: :destroy_async
+
     scope :of_conversations, ->(conversation_ids) { where(id: Conversation.where(id: conversation_ids).select(:contact_id)) }
   end
 end

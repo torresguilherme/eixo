@@ -12,6 +12,7 @@ import { routes as captainRoutes } from './captain/captain.routes';
 import { routes as copilotRoutes } from './copilot/routes';
 import { routes as crmRoutes } from './crm/crm.routes';
 import { routes as catalogRoutes } from './catalog/catalog.routes';
+import { routes as trackingRoutes } from './tracking/tracking.routes';
 import AppContainer from './Dashboard.vue';
 import Suspended from './suspended/Index.vue';
 import NoAccounts from './noAccounts/Index.vue';
@@ -34,6 +35,7 @@ export default {
         ...copilotRoutes,
         ...crmRoutes,
         ...catalogRoutes,
+        ...trackingRoutes,
         ...inboxRoutes,
         ...conversation.routes,
         ...settings.routes,

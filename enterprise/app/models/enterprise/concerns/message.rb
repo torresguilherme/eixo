@@ -12,12 +12,31 @@ module Enterprise::Concerns::Message
     scope :not_deleted, -> { where("((messages.content_attributes #>> '{}')::jsonb ->> 'deleted') IS DISTINCT FROM 'true'") }
 
     before_create :mark_for_translation, if: :translation_enabled?
+    after_create_commit :attribute_tracking_origin, if: :tracking_attribution_candidate?
   end
 
   private
 
   def mark_for_translation
     content_attributes['translation_pending'] = true
+  end
+
+  # A ZFxxxxx code in the first inbound message ties the contact back to a
+  # tracking link. Attribution runs after commit so a failure never blocks the
+  # message itself.
+  def tracking_attribution_candidate?
+    incoming? && !private? && content.present? &&
+      content.match?(Tracking::AttributionService::REF_PATTERN) &&
+      conversation.account.feature_enabled?('tracking')
+  end
+
+  def attribute_tracking_origin
+    contact = conversation.contact
+    return if contact.blank?
+
+    Tracking::AttributionService.new(contact).attribute_from_text(content)
+  rescue StandardError => e
+    Rails.logger.error "[Tracking] attribution failed for message #{id}: #{e.message}"
   end
 
   # Bots and automations already write in the contact language, except for the fixed texts they flag.
