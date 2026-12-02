@@ -16,6 +16,7 @@ class FinanceTransaction < ApplicationRecord
   validates :description, length: { maximum: 255 }, allow_blank: true
   validate :finance_account_must_belong_to_account
   validate :associations_must_belong_to_account
+  validate :category_kind_matches_transaction
 
   before_save :record_paid_at
 
@@ -30,7 +31,15 @@ class FinanceTransaction < ApplicationRecord
   private
 
   def record_paid_at
-    self.paid_at ||= Time.current if paid?
+    self.paid_at = paid? ? (paid_at || Time.current) : nil
+  end
+
+  # An entry must use a category of its own kind (or a "both" category), so
+  # income and expense reporting stays consistent.
+  def category_kind_matches_transaction
+    return if finance_category.nil? || finance_category.both? || finance_category.kind == kind
+
+    errors.add(:finance_category, 'must match the transaction type')
   end
 
   def finance_account_must_belong_to_account
