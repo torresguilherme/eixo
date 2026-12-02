@@ -1,0 +1,87 @@
+{
+  "PIX": {
+    "NAV": {
+      "TITLE": "Pix",
+      "CHARGES": "Charges"
+    },
+    "COMMON": {
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "COPY": "Copy",
+      "COPIED": "Copied",
+      "NONE": "None",
+      "GENERIC_ERROR": "Something went wrong. Please try again."
+    },
+    "STATUSES": {
+      "PENDING": "Pending",
+      "PAID": "Paid",
+      "EXPIRED": "Expired",
+      "CANCELED": "Canceled"
+    },
+    "LIST": {
+      "TITLE": "Pix charges",
+      "SUBTITLE": "Create Pix charges and share the copia-e-cola code with your customers.",
+      "NEW": "New charge",
+      "SEARCH_PLACEHOLDER": "Search charges",
+      "STATUS_ALL": "All statuses",
+      "EMPTY": "No charges yet",
+      "EMPTY_SUBTITLE": "Create your first Pix charge to start collecting payments.",
+      "CREATE_SUCCESS": "Charge created",
+      "UPDATE_SUCCESS": "Charge updated",
+      "SAVE_ERROR": "Could not save the charge",
+      "DELETE_SUCCESS": "Charge deleted",
+      "DELETE_ERROR": "Could not delete the charge",
+      "COLUMNS": {
+        "DESCRIPTION": "Description",
+        "CONTACT": "Contact",
+        "STATUS": "Status",
+        "AMOUNT": "Amount",
+        "EXPIRES_AT": "Expires at",
+        "CREATED_AT": "Created at",
+        "ACTIONS": "Actions"
+      }
+    },
+    "DETAIL": {
+      "TITLE": "Pix charge",
+      "LOAD_ERROR": "Could not load the charge",
+      "CHANGE_STATUS": "Change status",
+      "OPEN_LINK": "Open public page",
+      "OVERDUE": "Overdue",
+      "QR_ALT": "Pix QR code",
+      "QR_UNAVAILABLE": "QR code unavailable",
+      "CODE": "Pix code",
+      "COPY_CODE": "Copy code",
+      "RECEIVER": "Receiver",
+      "EXPIRES_AT": "Expires at",
+      "PAID_AT": "Paid at",
+      "CONTACT": "Contact",
+      "PROPOSAL": "Proposal",
+      "STATUS_UPDATE_SUCCESS": "Status updated",
+      "STATUS_UPDATE_ERROR": "Could not update the status",
+      "CREATE_SUCCESS": "Charge created",
+      "UPDATE_SUCCESS": "Charge updated",
+      "SAVE_ERROR": "Could not save the charge",
+      "DELETE_SUCCESS": "Charge deleted",
+      "DELETE_ERROR": "Could not delete the charge"
+    },
+    "FORM": {
+      "CREATE_TITLE": "New Pix charge",
+      "EDIT_TITLE": "Edit Pix charge",
+      "DESCRIPTION": "Description",
+      "AMOUNT": "Amount",
+      "STATUS": "Status",
+      "PIX_KEY": "Pix key",
+      "RECEIVER_NAME": "Receiver name",
+      "RECEIVER_CITY": "Receiver city",
+      "TXID": "Transaction ID",
+      "EXPIRES_AT": "Expires at",
+      "CONTACT": "Contact",
+      "DEAL": "Deal",
+      "PROPOSAL": "Proposal",
+      "REQUIRED_PIX_KEY": "The Pix key is required",
+      "REQUIRED_RECEIVER": "The receiver name is required"
+    }
+  }
+}

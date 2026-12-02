@@ -10,6 +10,8 @@ module Enterprise::Concerns::Contact
     has_many :proposals, dependent: :nullify
     has_many :proposal_documents, dependent: :nullify
 
+    has_many :pix_charges, dependent: :nullify
+
     scope :of_conversations, ->(conversation_ids) { where(id: Conversation.where(id: conversation_ids).select(:contact_id)) }
   end
 end

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= t('pix.preview.title') %> · <%= @pix_charge.account.name %></title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 16px;
+        background: #f4f5f7;
+        color: #1f2333;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .sheet {
+        max-width: 480px;
+        margin: 0 auto;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 32px;
+      }
+      .account { font-size: 16px; font-weight: 700; }
+      .muted { color: #6b7280; }
+      h1 { margin: 4px 0 0; font-size: 20px; }
+      .amount { margin-top: 24px; font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .badge { display: inline-block; border-radius: 999px; background: #eef2ff; color: #3730a3; font-size: 12px; font-weight: 600; padding: 4px 10px; text-transform: uppercase; }
+      .badge.paid { background: #dcfce7; color: #166534; }
+      .badge.canceled { background: #fee2e2; color: #991b1b; }
+      .block { margin-top: 24px; }
+      .block h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin: 0 0 6px; }
+      textarea {
+        width: 100%;
+        min-height: 96px;
+        resize: none;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        word-break: break-all;
+      }
+      button.copy {
+        margin-top: 12px;
+        width: 100%;
+        border: 0;
+        border-radius: 8px;
+        background: #1f2333;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        padding: 12px 18px;
+        cursor: pointer;
+      }
+      footer { margin-top: 28px; border-top: 1px solid #e5e7eb; padding-top: 16px; font-size: 12px; color: #9ca3af; }
+    </style>
+  </head>
+  <body>
+    <div class="sheet">
+      <div class="account"><%= @pix_charge.account.name %></div>
+      <h1><%= t('pix.preview.title') %></h1>
+      <% if @pix_charge.description.present? %>
+        <div class="muted"><%= @pix_charge.description %></div>
+      <% end %>
+
+      <div class="amount"><%= number_to_currency(@pix_charge.amount, unit: 'R$ ') %></div>
+      <div class="block">
+        <span class="badge <%= 'paid' if @pix_charge.paid? %> <%= 'canceled' if @pix_charge.canceled? %>">
+          <%= t("pix.statuses.#{@pix_charge.status}") %>
+        </span>
+      </div>
+
+      <div class="block">
+        <h2><%= t('pix.preview.receiver') %></h2>
+        <div><%= @pix_charge.receiver_name %></div>
+        <div class="muted"><%= @pix_charge.receiver_city %></div>
+        <div class="muted"><%= @pix_charge.pix_key %></div>
+      </div>
+
+      <% if @pix_charge.expires_at.present? %>
+        <div class="block">
+          <h2><%= t('pix.preview.expires_at') %></h2>
+          <div><%= l(@pix_charge.expires_at, format: :short) %></div>
+        </div>
+      <% end %>
+
+      <div class="block">
+        <h2><%= t('pix.preview.code') %></h2>
+        <textarea id="pix-code" readonly><%= @pix_charge.br_code %></textarea>
+        <button type="button" class="copy" id="copy-button"><%= t('pix.preview.copy') %></button>
+      </div>
+
+      <footer>
+        <%= t('pix.preview.footer', date: Time.current.strftime('%d/%m/%Y %H:%M')) %>
+      </footer>
+    </div>
+
+    <script>
+      document.getElementById('copy-button').addEventListener('click', function () {
+        var field = document.getElementById('pix-code');
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+        try {
+          if (navigator.clipboard) { navigator.clipboard.writeText(field.value); }
+        } catch (error) { /* clipboard is best effort */ }
+      });
+    </script>
+  </body>
+</html>

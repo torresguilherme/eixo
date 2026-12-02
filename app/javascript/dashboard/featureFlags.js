@@ -67,6 +67,7 @@ export const FEATURE_FLAGS = {
   CATALOG: 'catalog',
   TRACKING: 'tracking',
   PROPOSALS: 'proposals',
+  PIX: 'pix',
 };
 
 export const PREMIUM_FEATURES = [

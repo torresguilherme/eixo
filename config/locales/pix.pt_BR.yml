@@ -1,0 +1,14 @@
+pt_BR:
+  pix:
+    statuses:
+      pending: 'Pendente'
+      paid: 'Pago'
+      expired: 'Expirado'
+      canceled: 'Cancelado'
+    preview:
+      title: 'Cobrança Pix'
+      receiver: 'Recebedor'
+      expires_at: 'Expira em'
+      code: 'Código Pix'
+      copy: 'Copiar código'
+      footer: 'Gerado em %{date}'

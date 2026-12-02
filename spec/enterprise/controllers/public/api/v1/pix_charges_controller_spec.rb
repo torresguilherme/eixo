@@ -1,0 +1,21 @@
+require 'rails_helper'
+
+RSpec.describe 'Public Pix charge', type: :request do
+  let(:charge) { create(:pix_charge, description: 'Pedido público', amount: 99.9) }
+
+  describe 'GET /pix/:token' do
+    it 'renders the charge with its copia-e-cola code' do
+      get "/pix/#{charge.public_token}"
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include('Pedido público')
+      expect(response.body).to include('br.gov.bcb.pix')
+    end
+
+    it 'returns not found for an unknown token' do
+      get '/pix/does-not-exist'
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+end

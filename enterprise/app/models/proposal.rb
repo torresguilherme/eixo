@@ -10,6 +10,7 @@ class Proposal < ApplicationRecord
 
   has_many :proposal_items, -> { order(:position, :id) }, dependent: :destroy_async, inverse_of: :proposal
   has_many :proposal_documents, dependent: :nullify
+  has_many :pix_charges, dependent: :nullify
 
   accepts_nested_attributes_for :proposal_items, allow_destroy: true, reject_if: :all_blank
 

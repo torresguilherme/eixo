@@ -1,0 +1,89 @@
+require 'rails_helper'
+
+RSpec.describe PixCharge, type: :model do
+  describe 'associations' do
+    it { is_expected.to belong_to(:account) }
+    it { is_expected.to belong_to(:contact).optional }
+    it { is_expected.to belong_to(:deal).optional }
+    it { is_expected.to belong_to(:proposal).optional }
+  end
+
+  describe 'defaults' do
+    it 'generates a public token and builds the public path' do
+      charge = create(:pix_charge)
+
+      expect(charge.public_token).to be_present
+      expect(charge.public_path).to eq("/pix/#{charge.public_token}")
+    end
+  end
+
+  describe '#br_code' do
+    let(:charge) { create(:pix_charge, pix_key: 'financeiro@eixoot.com', amount: 123.45, description: 'Pedido 42') }
+
+    it 'builds the EMV payload with the receiver and amount' do
+      code = charge.br_code
+
+      expect(code).to start_with('000201010212')
+      expect(code).to include('br.gov.bcb.pix')
+      expect(code).to include('financeiro@eixoot.com')
+      expect(code).to include('5303986')
+      expect(code).to include('5406123.45')
+      expect(code).to include('5802BR')
+      expect(code).to match(/6304[A-F0-9]{4}\z/)
+    end
+
+    it 'falls back to the static txid when none is set' do
+      expect(charge.br_code).to include('0503***')
+    end
+
+    it 'embeds a custom txid' do
+      charge.update!(txid: 'PEDIDO42')
+
+      expect(charge.br_code).to include('0508PEDIDO42')
+    end
+  end
+
+  describe '#overdue?' do
+    it 'is true when the expiry passed on a pending charge' do
+      charge = create(:pix_charge, expires_at: 1.hour.ago)
+
+      expect(charge.overdue?).to be(true)
+    end
+
+    it 'is false once the charge is paid' do
+      charge = create(:pix_charge, status: 'paid', expires_at: 1.hour.ago)
+
+      expect(charge.overdue?).to be(false)
+    end
+  end
+
+  describe 'status timestamps' do
+    it 'stamps paid_at when the charge is paid' do
+      charge = create(:pix_charge)
+      charge.update!(status: 'paid')
+
+      expect(charge.paid_at).to be_present
+    end
+  end
+
+  describe 'validations' do
+    it 'rejects a contact from another account' do
+      charge = build(:pix_charge, contact: create(:contact))
+
+      expect(charge).not_to be_valid
+      expect(charge.errors[:base]).to be_present
+    end
+
+    it 'rejects a receiver name beyond the BR Code limit' do
+      charge = build(:pix_charge, receiver_name: 'A' * 26)
+
+      expect(charge).not_to be_valid
+    end
+
+    it 'rejects an invalid txid' do
+      charge = build(:pix_charge, txid: 'pedido 42')
+
+      expect(charge).not_to be_valid
+    end
+  end
+end

@@ -55,6 +55,7 @@ class Deal < ApplicationRecord
   has_many :conversations, through: :deal_conversations
   has_many :proposals, dependent: :nullify
   has_many :proposal_documents, dependent: :nullify
+  has_many :pix_charges, dependent: :nullify
 
   enum :status, STATUSES, validate: true
 

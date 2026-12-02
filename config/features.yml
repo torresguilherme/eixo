@@ -351,3 +351,7 @@
   display_name: Proposals & Documents
   enabled: false
   column: feature_flags_ext_1
+- name: pix
+  display_name: Pix Charges
+  enabled: false
+  column: feature_flags_ext_1
