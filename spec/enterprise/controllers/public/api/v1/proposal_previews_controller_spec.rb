@@ -15,6 +15,12 @@ RSpec.describe 'Public proposal preview', type: :request do
       expect(response.body).to include('Instalação')
     end
 
+    it 'renders the localized status label' do
+      get "/p/#{proposal.public_token}"
+
+      expect(response.body).to include(I18n.t('proposals.preview.status.draft', locale: proposal.account.locale))
+    end
+
     it 'returns not found for an unknown token' do
       get '/p/does-not-exist'
 
