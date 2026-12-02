@@ -64,6 +64,14 @@ RSpec.describe PixCharge, type: :model do
 
       expect(charge.paid_at).to be_present
     end
+
+    it 'clears paid_at when the charge leaves the paid status' do
+      charge = create(:pix_charge, status: 'paid')
+
+      charge.update!(status: 'pending')
+
+      expect(charge.paid_at).to be_nil
+    end
   end
 
   describe 'validations' do
@@ -84,6 +92,21 @@ RSpec.describe PixCharge, type: :model do
       charge = build(:pix_charge, txid: 'pedido 42')
 
       expect(charge).not_to be_valid
+    end
+
+    it 'rejects a blank or zero amount' do
+      expect(build(:pix_charge, amount: 0)).not_to be_valid
+      expect(build(:pix_charge, amount: nil)).not_to be_valid
+    end
+
+    it 'stores a blank txid as nil so repeated blank charges do not collide' do
+      account = create(:account)
+
+      first = create(:pix_charge, account: account, txid: '')
+      second = create(:pix_charge, account: account, txid: nil)
+
+      expect(first.reload.txid).to be_nil
+      expect(second).to be_persisted
     end
 
     it 'names the offending attributes in pt_BR' do
