@@ -59,10 +59,19 @@ class Whatsapp::Evolution::ChannelCreationService
     @webhook_token ||= SecureRandom.hex(16)
   end
 
+  # Evolution reaches Chatwoot over the network. In the bundled compose that is
+  # the internal `http://rails:3000`, while `FRONTEND_URL` stays browser-facing
+  # (it also drives Active Storage attachment URLs). EVOLUTION_WEBHOOK_URL lets
+  # both be correct at once and falls back to FRONTEND_URL otherwise.
+  #
   # Evolution is addressed by instance name instead of phone number so the inbox
   # can be created before the device is paired.
   def webhook_url
-    "#{ENV.fetch('FRONTEND_URL', nil)}/#{WEBHOOK_PATH}/#{instance_name}?webhook_token=#{webhook_token}"
+    "#{webhook_base_url}/#{WEBHOOK_PATH}/#{instance_name}?webhook_token=#{webhook_token}"
+  end
+
+  def webhook_base_url
+    ENV['EVOLUTION_WEBHOOK_URL'].presence || ENV.fetch('FRONTEND_URL', nil)
   end
 
   def create_channel_with_inbox

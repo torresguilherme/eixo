@@ -42,6 +42,7 @@ services:
       - RAILS_ENV=development
       - EVOLUTION_API_URL=${EVOLUTION_API_URL:-http://evolution-api:8080}
       - EVOLUTION_API_KEY=${EVOLUTION_API_KEY:-change-me-evolution-api-key}
+      - EVOLUTION_WEBHOOK_URL=${EVOLUTION_WEBHOOK_URL:-http://rails:3000}
     entrypoint: docker/entrypoints/rails.sh
     command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
 
@@ -63,6 +64,7 @@ services:
       - RAILS_ENV=development
       - EVOLUTION_API_URL=${EVOLUTION_API_URL:-http://evolution-api:8080}
       - EVOLUTION_API_KEY=${EVOLUTION_API_KEY:-change-me-evolution-api-key}
+      - EVOLUTION_WEBHOOK_URL=${EVOLUTION_WEBHOOK_URL:-http://rails:3000}
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
 
   vite:
@@ -116,8 +118,9 @@ services:
 
   # External WhatsApp provider (non-official, Baileys engine). Chatwoot reaches
   # it at http://evolution-api:8080 and it delivers webhooks back to
-  # {FRONTEND_URL}/webhooks/evolution/:instance_name. It keeps its own
-  # Postgres/Redis so Evolution instance data stays isolated from Chatwoot's.
+  # {EVOLUTION_WEBHOOK_URL}/webhooks/evolution/:instance_name, which defaults to
+  # the internal rails service so FRONTEND_URL can stay browser-facing. It keeps
+  # its own Postgres/Redis so Evolution instance data stays isolated from Chatwoot's.
   evolution-api:
     # Built from ./docker/evolution to include the Baileys device-pairing fix
     # the published image is missing (see that Dockerfile for the references).
