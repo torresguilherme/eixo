@@ -1,0 +1,12 @@
+en:
+  calendar:
+    errors:
+      not_configured: 'Google Calendar credentials are not configured'
+    statuses:
+      scheduled: 'Scheduled'
+      done: 'Done'
+      canceled: 'Canceled'
+    kinds:
+      meeting: 'Meeting'
+      task: 'Task'
+      reminder: 'Reminder'

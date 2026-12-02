@@ -16,6 +16,7 @@ import { routes as trackingRoutes } from './tracking/tracking.routes';
 import { routes as proposalsRoutes } from './proposals/proposals.routes';
 import { routes as pixRoutes } from './pix/pix.routes';
 import { routes as financeRoutes } from './finance/finance.routes';
+import { routes as calendarRoutes } from './calendar/calendar.routes';
 import AppContainer from './Dashboard.vue';
 import Suspended from './suspended/Index.vue';
 import NoAccounts from './noAccounts/Index.vue';
@@ -42,6 +43,7 @@ export default {
         ...proposalsRoutes,
         ...pixRoutes,
         ...financeRoutes,
+        ...calendarRoutes,
         ...inboxRoutes,
         ...conversation.routes,
         ...settings.routes,

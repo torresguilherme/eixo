@@ -678,6 +678,25 @@
   type: boolean
 ## ------ End of Configs added for Google OAuth ------ ##
 
+## ------ Configs added for Google Calendar ------ ##
+- name: GOOGLE_CALENDAR_CLIENT_ID
+  display_title: 'Google Calendar OAuth Client ID'
+  value:
+  locked: false
+  description: 'Google OAuth Client ID used to connect agent calendars'
+- name: GOOGLE_CALENDAR_CLIENT_SECRET
+  display_title: 'Google Calendar OAuth Client Secret'
+  value:
+  locked: false
+  description: 'Google OAuth Client Secret used to connect agent calendars'
+  type: secret
+- name: GOOGLE_CALENDAR_REDIRECT_URI
+  display_title: 'Google Calendar OAuth Redirect URI'
+  value:
+  locked: false
+  description: 'Optional override for the Google Calendar OAuth redirect URI. Defaults to <FRONTEND_URL>/google_calendar/callback'
+## ------ End of Configs added for Google Calendar ------ ##
+
 ## ------ Configs added for SAML SSO ------ ##
 - name: ENABLE_SAML_SSO_LOGIN
   display_title: 'Enable SAML SSO login'

@@ -1,0 +1,312 @@
+<script setup>
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import Button from 'dashboard/components-next/button/Button.vue';
+import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
+import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import AgentsAPI from 'dashboard/api/agents';
+import ContactAPI from 'dashboard/api/contacts';
+import CrmDealsAPI from 'dashboard/api/crm/deals';
+import {
+  CALENDAR_EVENT_KINDS,
+  CALENDAR_EVENT_STATUSES,
+  fromDateTimeInput,
+  toDateTimeInput,
+} from 'dashboard/helper/calendar/constants';
+
+const props = defineProps({
+  event: { type: Object, default: null },
+  isSubmitting: { type: Boolean, default: false },
+});
+
+const emit = defineEmits(['submit', 'cancel']);
+
+const { t } = useI18n();
+
+const form = reactive({
+  title: '',
+  kind: 'meeting',
+  status: 'scheduled',
+  location: '',
+  description: '',
+  startsAt: '',
+  endsAt: '',
+  contactId: '',
+  dealId: '',
+  assignedToId: '',
+});
+
+const contactOptions = ref([]);
+const dealOptions = ref([]);
+const agentOptions = ref([]);
+const contactLabel = ref('');
+const dealLabel = ref('');
+const agentLabel = ref('');
+const isLoadingContacts = ref(false);
+const isLoadingDeals = ref(false);
+const isLoadingAgents = ref(false);
+
+const kindOptions = computed(() =>
+  CALENDAR_EVENT_KINDS.map(option => ({
+    value: option.value,
+    label: t(option.labelKey),
+  }))
+);
+
+const statusOptions = computed(() =>
+  CALENDAR_EVENT_STATUSES.map(option => ({
+    value: option.value,
+    label: t(option.labelKey),
+  }))
+);
+
+const titleError = computed(() =>
+  form.title.trim() ? '' : t('CALENDAR.FORM.REQUIRED_TITLE')
+);
+
+const startsAtError = computed(() =>
+  form.startsAt ? '' : t('CALENDAR.FORM.REQUIRED_STARTS_AT')
+);
+
+const toContactOption = contact => ({
+  value: contact.id,
+  label: contact.email ? `${contact.name} (${contact.email})` : contact.name,
+});
+
+const toAgentOption = agent => ({
+  value: agent.id,
+  label: agent.name || agent.available_name || agent.email,
+});
+
+const searchContacts = async (query = '') => {
+  isLoadingContacts.value = true;
+  try {
+    const { data } = await ContactAPI.search(query, 1, 'name');
+    contactOptions.value = (data.payload || []).map(toContactOption);
+  } catch {
+    contactOptions.value = [];
+  } finally {
+    isLoadingContacts.value = false;
+  }
+};
+
+const searchDeals = async (query = '') => {
+  isLoadingDeals.value = true;
+  try {
+    const { data } = await CrmDealsAPI.get({ q: query, page: 1 });
+    dealOptions.value = (data.payload || []).map(deal => ({
+      value: deal.id,
+      label: deal.name,
+    }));
+  } catch {
+    dealOptions.value = [];
+  } finally {
+    isLoadingDeals.value = false;
+  }
+};
+
+const searchAgents = async () => {
+  isLoadingAgents.value = true;
+  try {
+    const { data } = await AgentsAPI.get();
+    agentOptions.value = (data.payload || data || []).map(toAgentOption);
+  } catch {
+    agentOptions.value = [];
+  } finally {
+    isLoadingAgents.value = false;
+  }
+};
+
+const handleContactChange = value => {
+  form.contactId = value;
+  const option = contactOptions.value.find(item => item.value === value);
+  contactLabel.value = option?.label || contactLabel.value;
+};
+
+const handleDealChange = value => {
+  form.dealId = value;
+  const option = dealOptions.value.find(item => item.value === value);
+  dealLabel.value = option?.label || dealLabel.value;
+};
+
+const handleAgentChange = value => {
+  form.assignedToId = value;
+  const option = agentOptions.value.find(item => item.value === value);
+  agentLabel.value = option?.label || agentLabel.value;
+};
+
+const resetForm = () => {
+  const event = props.event || {};
+  form.title = event.title || '';
+  form.kind = event.kind || 'meeting';
+  form.status = event.status || 'scheduled';
+  form.location = event.location || '';
+  form.description = event.description || '';
+  form.startsAt = toDateTimeInput(event.startsAt);
+  form.endsAt = toDateTimeInput(event.endsAt);
+  form.contactId = event.contactId ?? '';
+  form.dealId = event.dealId ?? '';
+  form.assignedToId = event.assignedToId ?? '';
+
+  contactLabel.value = event.contact?.name || '';
+  dealLabel.value = event.deal?.name || '';
+  agentLabel.value =
+    event.assignedTo?.name || event.assignedTo?.availableName || '';
+};
+
+watch(() => props.event, resetForm, { immediate: true });
+
+onMounted(() => {
+  searchAgents();
+});
+
+const buildPayload = () => ({
+  title: form.title,
+  kind: form.kind,
+  status: form.status,
+  location: form.location || null,
+  description: form.description || null,
+  starts_at: fromDateTimeInput(form.startsAt),
+  ends_at: fromDateTimeInput(form.endsAt),
+  contact_id: form.contactId || null,
+  deal_id: form.dealId || null,
+  assigned_to_id: form.assignedToId || null,
+});
+
+const handleSubmit = () => {
+  if (titleError.value || startsAtError.value) return;
+  emit('submit', { payload: buildPayload(), id: props.event?.id });
+};
+</script>
+
+<template>
+  <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
+    <Input
+      v-model="form.title"
+      :label="t('CALENDAR.FORM.TITLE')"
+      :message="titleError"
+      :message-type="titleError ? 'error' : 'info'"
+      autofocus
+    />
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <label class="flex flex-col gap-1">
+        <span class="text-sm font-medium text-n-slate-12">
+          {{ t('CALENDAR.FORM.KIND') }}
+        </span>
+        <Select
+          v-model="form.kind"
+          :options="kindOptions"
+          :aria-label="t('CALENDAR.FORM.KIND')"
+          class="w-full"
+        />
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-sm font-medium text-n-slate-12">
+          {{ t('CALENDAR.FORM.STATUS') }}
+        </span>
+        <Select
+          v-model="form.status"
+          :options="statusOptions"
+          :aria-label="t('CALENDAR.FORM.STATUS')"
+          class="w-full"
+        />
+      </label>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <Input
+        v-model="form.startsAt"
+        type="datetime-local"
+        :label="t('CALENDAR.FORM.STARTS_AT')"
+        :message="startsAtError"
+        :message-type="startsAtError ? 'error' : 'info'"
+      />
+      <Input
+        v-model="form.endsAt"
+        type="datetime-local"
+        :label="t('CALENDAR.FORM.ENDS_AT')"
+      />
+    </div>
+
+    <Input v-model="form.location" :label="t('CALENDAR.FORM.LOCATION')" />
+
+    <TextArea
+      v-model="form.description"
+      :label="t('CALENDAR.FORM.DESCRIPTION')"
+      :max-length="5000"
+      show-character-count
+      auto-height
+      resize
+    />
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="flex flex-col gap-1">
+        <span class="text-sm font-medium text-n-slate-12">
+          {{ t('CALENDAR.FORM.CONTACT') }}
+        </span>
+        <ComboBox
+          :model-value="form.contactId"
+          :options="contactOptions"
+          :display-label="contactLabel || String(form.contactId || '')"
+          :placeholder="t('CALENDAR.FORM.CONTACT')"
+          :loading="isLoadingContacts"
+          use-api-results
+          @open="searchContacts('')"
+          @search="searchContacts"
+          @update:model-value="handleContactChange"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <span class="text-sm font-medium text-n-slate-12">
+          {{ t('CALENDAR.FORM.DEAL') }}
+        </span>
+        <ComboBox
+          :model-value="form.dealId"
+          :options="dealOptions"
+          :display-label="dealLabel || String(form.dealId || '')"
+          :placeholder="t('CALENDAR.FORM.DEAL')"
+          :loading="isLoadingDeals"
+          use-api-results
+          @open="searchDeals('')"
+          @search="searchDeals"
+          @update:model-value="handleDealChange"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <span class="text-sm font-medium text-n-slate-12">
+          {{ t('CALENDAR.FORM.ASSIGNED_TO') }}
+        </span>
+        <ComboBox
+          :model-value="form.assignedToId"
+          :options="agentOptions"
+          :display-label="agentLabel || String(form.assignedToId || '')"
+          :placeholder="t('CALENDAR.FORM.ASSIGNED_TO')"
+          :loading="isLoadingAgents"
+          use-api-results
+          @open="searchAgents"
+          @update:model-value="handleAgentChange"
+        />
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        color="slate"
+        :label="t('CALENDAR.COMMON.CANCEL')"
+        @click="emit('cancel')"
+      />
+      <Button
+        type="submit"
+        color="blue"
+        :label="t('CALENDAR.COMMON.SAVE')"
+        :is-loading="isSubmitting"
+        :disabled="Boolean(titleError || startsAtError)"
+      />
+    </div>
+  </form>
+</template>

@@ -1,0 +1,102 @@
+{
+  "CALENDAR": {
+    "NAV": {
+      "TITLE": "Agenda",
+      "EVENTS": "Events",
+      "CONNECTIONS": "Google Calendar"
+    },
+    "COMMON": {
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "GENERIC_ERROR": "Something went wrong. Please try again."
+    },
+    "KINDS": {
+      "MEETING": "Meeting",
+      "TASK": "Task",
+      "REMINDER": "Reminder"
+    },
+    "STATUSES": {
+      "SCHEDULED": "Scheduled",
+      "DONE": "Done",
+      "CANCELED": "Canceled"
+    },
+    "EVENTS": {
+      "TITLE": "Events",
+      "SUBTITLE": "Schedule meetings, tasks and reminders with your contacts.",
+      "NEW": "New event",
+      "SEARCH_PLACEHOLDER": "Search events",
+      "KIND_ALL": "All types",
+      "STATUS_ALL": "All statuses",
+      "AGENT_ALL": "All agents",
+      "FILTER_KIND": "Type",
+      "FILTER_STATUS": "Status",
+      "FILTER_AGENT": "Agent",
+      "FROM": "From",
+      "TO": "To",
+      "EMPTY": "No events yet",
+      "EMPTY_SUBTITLE": "Create your first event to fill the agenda.",
+      "CREATE_SUCCESS": "Event created",
+      "UPDATE_SUCCESS": "Event updated",
+      "SAVE_ERROR": "Could not save the event",
+      "DELETE_SUCCESS": "Event deleted",
+      "DELETE_ERROR": "Could not delete the event",
+      "COLUMNS": {
+        "TITLE": "Title",
+        "KIND": "Type",
+        "STATUS": "Status",
+        "STARTS_AT": "Starts at",
+        "DURATION": "Duration",
+        "ASSIGNED_TO": "Agent",
+        "SYNC": "Google",
+        "ACTIONS": "Actions"
+      },
+      "SYNC": {
+        "SYNCED": "Synced",
+        "NOT_SYNCED": "Not synced",
+        "ERROR": "Sync failed",
+        "NOW": "Sync with Google Calendar",
+        "SUCCESS": "Event pushed to Google Calendar"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New event",
+        "EDIT_TITLE": "Edit event",
+        "TITLE": "Title",
+        "KIND": "Type",
+        "STATUS": "Status",
+        "STARTS_AT": "Starts at",
+        "ENDS_AT": "Ends at",
+        "LOCATION": "Location",
+        "DESCRIPTION": "Description",
+        "CONTACT": "Contact",
+        "DEAL": "Deal",
+        "ASSIGNED_TO": "Agent",
+        "REQUIRED_TITLE": "The event title is required",
+        "REQUIRED_STARTS_AT": "The start time is required"
+      }
+    },
+    "CONNECTIONS": {
+      "TITLE": "Google Calendar",
+      "SUBTITLE": "Connect your Google Calendar to sync the events assigned to you.",
+      "CONNECT": "Connect Google Calendar",
+      "DISCONNECT": "Disconnect",
+      "EMPTY": "No calendar connected",
+      "EMPTY_SUBTITLE": "Connect a Google account to start syncing events.",
+      "NOT_CONFIGURED": "Google Calendar credentials are not configured for this installation. Ask your administrator to set the client ID and secret.",
+      "UNKNOWN_EMAIL": "Google account",
+      "PROVIDER_GOOGLE": "Google Calendar",
+      "LAST_SYNCED_AT": "Last sync: {date}",
+      "CONNECT_SUCCESS": "Google Calendar connected",
+      "CONNECT_ERROR": "Could not connect Google Calendar",
+      "CONFIGURE_ERROR": "Google Calendar is not configured",
+      "DISCONNECT_SUCCESS": "Google Calendar disconnected",
+      "DISCONNECT_ERROR": "Could not disconnect Google Calendar",
+      "STATUS": {
+        "CONNECTED": "Connected",
+        "DISCONNECTED": "Disconnected",
+        "ERROR": "Error"
+      }
+    }
+  }
+}
