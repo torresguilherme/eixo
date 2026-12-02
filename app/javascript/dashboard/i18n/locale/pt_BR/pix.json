@@ -14,6 +14,18 @@
       "NONE": "Nenhum",
       "GENERIC_ERROR": "Algo deu errado. Tente novamente."
     },
+    "SHARE": {
+      "TITLE": "Enviar cobrança Pix",
+      "DESCRIPTION": "Escolha uma cobrança para enviar o link público nesta conversa.",
+      "SELECT_LABEL": "Cobrança",
+      "MESSAGE_LABEL": "Mensagem",
+      "EMPTY": "Este contato ainda não tem cobranças Pix. Vincule um contato a uma cobrança para enviá-la aqui.",
+      "MESSAGE": "Olá! Segue a cobrança Pix no valor de {amount}.\n\n{link}",
+      "SEND": "Enviar",
+      "SUCCESS": "Cobrança Pix enviada",
+      "SEND_ERROR": "Não foi possível enviar a cobrança Pix",
+      "LOAD_ERROR": "Não foi possível carregar as cobranças Pix"
+    },
     "STATUSES": {
       "PENDING": "Pendente",
       "PAID": "Pago",

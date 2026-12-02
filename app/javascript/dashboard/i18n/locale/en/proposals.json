@@ -19,6 +19,18 @@
       "COPIED": "Link copied",
       "COPY": "Copy"
     },
+    "SHARE": {
+      "TITLE": "Send proposal",
+      "DESCRIPTION": "Pick a proposal to send its public link in this conversation.",
+      "SELECT_LABEL": "Proposal",
+      "MESSAGE_LABEL": "Message",
+      "EMPTY": "This contact has no proposals yet. Link a contact to a proposal to send it here.",
+      "MESSAGE": "Hello! Here is proposal {number} — {title}, totaling {amount}.\n\n{link}",
+      "SEND": "Send",
+      "SUCCESS": "Proposal sent",
+      "SEND_ERROR": "Could not send the proposal",
+      "LOAD_ERROR": "Could not load the proposals"
+    },
     "STATUSES": {
       "DRAFT": "Draft",
       "SENT": "Sent",

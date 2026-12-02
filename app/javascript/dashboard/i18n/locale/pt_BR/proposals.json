@@ -19,6 +19,18 @@
       "COPIED": "Link copiado",
       "COPY": "Copiar"
     },
+    "SHARE": {
+      "TITLE": "Enviar proposta",
+      "DESCRIPTION": "Escolha uma proposta para enviar o link público nesta conversa.",
+      "SELECT_LABEL": "Proposta",
+      "MESSAGE_LABEL": "Mensagem",
+      "EMPTY": "Este contato ainda não tem propostas. Vincule um contato a uma proposta para enviá-la aqui.",
+      "MESSAGE": "Olá! Segue a proposta {number} — {title}, no valor de {amount}.\n\n{link}",
+      "SEND": "Enviar",
+      "SUCCESS": "Proposta enviada",
+      "SEND_ERROR": "Não foi possível enviar a proposta",
+      "LOAD_ERROR": "Não foi possível carregar as propostas"
+    },
     "STATUSES": {
       "DRAFT": "Rascunho",
       "SENT": "Enviada",
