@@ -10,7 +10,9 @@ class PixCharge < ApplicationRecord
 
   enum :status, STATUSES, validate: true
 
-  validates :amount, numericality: { greater_than_or_equal_to: 0 }
+  # A charge without a positive amount would generate an EMV code with no
+  # amount field, letting the payer choose any value, so it is rejected.
+  validates :amount, numericality: { greater_than: 0 }
   validates :pix_key, presence: true, length: { maximum: 255 }
   validates :receiver_name, presence: true, length: { maximum: 25 }
   validates :receiver_city, presence: true, length: { maximum: 15 }
@@ -21,6 +23,7 @@ class PixCharge < ApplicationRecord
   validate :associations_must_belong_to_account
 
   before_validation :assign_public_token, on: :create
+  before_validation :normalize_txid
   before_save :record_paid_at
 
   scope :ordered, -> { order(created_at: :desc) }
@@ -58,8 +61,14 @@ class PixCharge < ApplicationRecord
     end
   end
 
+  # Blank txids must be stored as nil so the unique index treats them as absent;
+  # an empty string would raise RecordNotUnique on the second blank charge.
+  def normalize_txid
+    self.txid = txid.presence
+  end
+
   def record_paid_at
-    self.paid_at ||= Time.current if paid?
+    self.paid_at = paid? ? (paid_at || Time.current) : nil
   end
 
   def associations_must_belong_to_account

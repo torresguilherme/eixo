@@ -69,11 +69,20 @@ const receiverNameError = computed(() => {
     });
   return '';
 });
-const receiverCityError = computed(() =>
-  form.receiverCity.length > RECEIVER_CITY_MAX_LENGTH
-    ? t('PIX.FORM.RECEIVER_CITY_TOO_LONG', { max: RECEIVER_CITY_MAX_LENGTH })
-    : ''
-);
+const receiverCityError = computed(() => {
+  const value = form.receiverCity.trim();
+  if (!value) return t('PIX.FORM.REQUIRED_RECEIVER_CITY');
+  if (value.length > RECEIVER_CITY_MAX_LENGTH)
+    return t('PIX.FORM.RECEIVER_CITY_TOO_LONG', {
+      max: RECEIVER_CITY_MAX_LENGTH,
+    });
+  return '';
+});
+const amountError = computed(() => {
+  if (form.amount === '' || form.amount === null || form.amount === undefined)
+    return t('PIX.FORM.REQUIRED_AMOUNT');
+  return Number(form.amount) > 0 ? '' : t('PIX.FORM.INVALID_AMOUNT');
+});
 const txidError = computed(() => {
   const value = form.txid.trim();
   return value && !TXID_PATTERN.test(value)
@@ -83,7 +92,8 @@ const txidError = computed(() => {
 
 const hasValidationError = computed(() =>
   Boolean(
-    pixKeyError.value ||
+    amountError.value ||
+      pixKeyError.value ||
       receiverNameError.value ||
       receiverCityError.value ||
       txidError.value
@@ -212,7 +222,9 @@ const buildPayload = () => ({
   receiver_name: form.receiverName,
   receiver_city: form.receiverCity,
   txid: form.txid || null,
-  expires_at: form.expiresAt || null,
+  // `datetime-local` yields a local wall-clock string; convert it to an ISO
+  // instant so the server stores the moment the user picked, not UTC.
+  expires_at: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
   contact_id: form.contactId || null,
   deal_id: form.dealId || null,
   proposal_id: form.proposalId || null,
@@ -241,6 +253,8 @@ const handleSubmit = () => {
         type="number"
         min="0"
         :label="t('PIX.FORM.AMOUNT')"
+        :message="amountError"
+        :message-type="amountError ? 'error' : 'info'"
       />
       <label class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
