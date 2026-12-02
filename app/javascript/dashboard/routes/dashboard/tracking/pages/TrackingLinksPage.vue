@@ -9,6 +9,7 @@ import {
   activeLabelKey,
   formatTrackingCurrency,
 } from 'dashboard/helper/tracking/constants';
+import { buildLinkPayload } from 'dashboard/helper/tracking/payload';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -54,26 +55,6 @@ const fetchLinks = async () => {
 
 const handleCreate = () => formRef.value?.open();
 const handleEdit = link => formRef.value?.open({ link });
-
-// The API expects a snake_case body nested under `tracking_link`.
-const buildLinkPayload = form => ({
-  tracking_link: {
-    name: form.name,
-    source: form.source || null,
-    medium: form.medium || null,
-    campaign: form.campaign || null,
-    content: form.content || null,
-    term: form.term || null,
-    message: form.message || null,
-    whatsapp_number: form.whatsappNumber || null,
-    investment:
-      form.investment === '' || form.investment === null
-        ? null
-        : Number(form.investment),
-    active: Boolean(form.active),
-    tracking_campaign_id: form.trackingCampaignId || null,
-  },
-});
 
 const handleSubmit = async form => {
   try {
