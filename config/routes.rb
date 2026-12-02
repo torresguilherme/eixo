@@ -243,6 +243,18 @@ Rails.application.routes.draw do
               end
             end
           end
+          namespace :calendar do
+            resources :events, only: [:index, :create, :show, :update, :destroy] do
+              member do
+                post :sync
+              end
+            end
+            resources :connections, only: [:index, :destroy] do
+              collection do
+                get :authorization
+              end
+            end
+          end
           resources :campaigns, only: [:index, :create, :show, :update, :destroy] do
             if ChatwootApp.enterprise?
               get 'analytics/metrics', to: 'campaigns/analytics#metrics'
@@ -858,6 +870,7 @@ Rails.application.routes.draw do
 
   get 'microsoft/callback', to: 'microsoft/callbacks#show'
   get 'google/callback', to: 'google/callbacks#show'
+  get 'google_calendar/callback', to: 'google_calendar/callbacks#show' if ChatwootApp.enterprise?
   get 'instagram/callback', to: 'instagram/callbacks#show'
   get 'tiktok/callback', to: 'tiktok/callbacks#show'
   get 'notion/callback', to: 'notion/callbacks#show'

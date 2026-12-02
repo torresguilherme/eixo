@@ -57,6 +57,7 @@ class Deal < ApplicationRecord
   has_many :proposal_documents, dependent: :nullify
   has_many :pix_charges, dependent: :nullify
   has_many :finance_transactions, dependent: :nullify
+  has_many :calendar_events, dependent: :nullify
 
   enum :status, STATUSES, validate: true
 
