@@ -75,6 +75,8 @@ RSpec.describe Voice::CallTranscriptionService, type: :service do
     end
 
     it 'reindexes before broadcasting so a retry after a reindex failure does not resend the update event' do
+      skip 'searchkick is not loaded (OPENSEARCH_URL is unset), so Message#reindex is unavailable' unless Message.method_defined?(:reindex)
+
       call.update!(transcript: 'Existing transcript')
       allow(ChatwootApp).to receive(:advanced_search_allowed?).and_return(true)
       allow(message).to receive(:reindex).and_raise(StandardError, 'reindex boom')
