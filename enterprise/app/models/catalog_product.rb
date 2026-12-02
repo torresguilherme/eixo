@@ -38,8 +38,11 @@ class CatalogProduct < ApplicationRecord
   def available_stock
     return stock_quantity.to_f unless kit? && components.exists?
 
-    components.includes(:component_product).map do |component|
-      component.quantity.positive? ? component.component_product.stock_quantity / component.quantity : 0
+    components.includes(:component_product).filter_map do |component|
+      product = component.component_product
+      next if product.nil? || !component.quantity.positive?
+
+      product.stock_quantity / component.quantity
     end.min.to_f.floor
   end
 

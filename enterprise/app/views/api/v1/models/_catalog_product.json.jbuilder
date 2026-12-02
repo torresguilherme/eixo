@@ -6,7 +6,11 @@ json.variants catalog_product.catalog_product_variants.sort_by { |variant| [vari
   json.partial! 'api/v1/models/catalog_product_variant', formats: [:json], catalog_product_variant: variant
 end
 
-json.components catalog_product.components do |component|
+# A component product removed in the background can briefly leave a dangling
+# line; skip it instead of raising until the destroy job clears the row.
+live_components = catalog_product.components.reject { |component| component.component_product.nil? }
+
+json.components live_components do |component|
   json.id component.id
   json.quantity component.quantity.to_f
   json.component_product_id component.component_product_id

@@ -29,5 +29,11 @@ RSpec.describe CatalogProductVariant, type: :model do
 
       expect(variant.sku).to eq('VAR-9')
     end
+
+    it 'rejects negative price, cost and stock' do
+      expect(build(:catalog_product_variant, price: -1)).not_to be_valid
+      expect(build(:catalog_product_variant, cost: -1)).not_to be_valid
+      expect(build(:catalog_product_variant, stock_quantity: -1)).not_to be_valid
+    end
   end
 end

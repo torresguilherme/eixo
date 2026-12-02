@@ -10,6 +10,7 @@ import {
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
 import { useCatalogProductsStore } from 'dashboard/stores/catalog/products';
 import { useCatalogCategoriesStore } from 'dashboard/stores/catalog/categories';
@@ -38,6 +39,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const router = useRouter();
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
+const { isAdmin } = useAdmin();
 
 const productsStore = useCatalogProductsStore();
 const categoriesStore = useCatalogCategoriesStore();
@@ -196,6 +198,7 @@ onMounted(async () => {
   >
     <template #actions>
       <Button
+        v-if="isAdmin"
         color="blue"
         icon="i-lucide-plus"
         :label="t('CATALOG.PRODUCTS.NEW')"
@@ -400,6 +403,7 @@ onMounted(async () => {
               </td>
               <td class="px-4 py-3 border-t border-n-weak">
                 <div
+                  v-if="isAdmin"
                   class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
                   @click.stop
                 >

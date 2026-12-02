@@ -6,7 +6,8 @@ RSpec.describe CatalogProductVariantPolicy, type: :policy do
   let(:account) { create(:account) }
   let(:administrator) { create(:user, :administrator, account: account) }
   let(:agent) { create(:user, account: account) }
-  let(:variant) { create(:catalog_product_variant, account: account) }
+  let(:product) { create(:catalog_product, account: account) }
+  let(:variant) { create(:catalog_product_variant, catalog_product: product) }
 
   let(:administrator_context) do
     { user: administrator, account: account, account_user: account.account_users.find_by(user: administrator) }
