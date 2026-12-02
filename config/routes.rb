@@ -234,6 +234,15 @@ Rails.application.routes.draw do
           end
           resources :proposals, only: [:index, :create, :show, :update, :destroy]
           resources :pix_charges, only: [:index, :create, :show, :update, :destroy]
+          namespace :finance do
+            resources :accounts, only: [:index, :create, :show, :update, :destroy]
+            resources :categories, only: [:index, :create, :show, :update, :destroy]
+            resources :transactions, only: [:index, :create, :show, :update, :destroy] do
+              collection do
+                get :summary
+              end
+            end
+          end
           resources :campaigns, only: [:index, :create, :show, :update, :destroy] do
             if ChatwootApp.enterprise?
               get 'analytics/metrics', to: 'campaigns/analytics#metrics'

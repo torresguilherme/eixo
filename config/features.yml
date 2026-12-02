@@ -355,3 +355,7 @@
   display_name: Pix Charges
   enabled: false
   column: feature_flags_ext_1
+- name: finance
+  display_name: Finance
+  enabled: false
+  column: feature_flags_ext_1

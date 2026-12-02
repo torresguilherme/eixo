@@ -1,0 +1,144 @@
+{
+  "FINANCE": {
+    "NAV": {
+      "TITLE": "Finance",
+      "OVERVIEW": "Overview",
+      "ACCOUNTS": "Accounts",
+      "CATEGORIES": "Categories"
+    },
+    "COMMON": {
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "NONE": "None",
+      "GENERIC_ERROR": "Something went wrong. Please try again."
+    },
+    "KINDS": {
+      "INCOME": "Income",
+      "EXPENSE": "Expense",
+      "BOTH": "Both"
+    },
+    "STATUSES": {
+      "PLANNED": "Planned",
+      "PAID": "Paid"
+    },
+    "ACCOUNT_KINDS": {
+      "BANK": "Bank",
+      "CASH": "Cash",
+      "OTHER": "Other"
+    },
+    "OVERVIEW": {
+      "TITLE": "Financial overview",
+      "SUBTITLE": "Track your income, expenses and balance by period.",
+      "INCOME": "Income",
+      "EXPENSE": "Expense",
+      "BALANCE": "Balance",
+      "PAID": "Paid",
+      "PLANNED": "Planned",
+      "PAID_PLANNED_BREAKDOWN": "Paid: {paid} · Planned: {planned}",
+      "BALANCE_BREAKDOWN": "Income: {income} · Expense: {expense}"
+    },
+    "TRANSACTIONS": {
+      "NEW": "New entry",
+      "SEARCH_PLACEHOLDER": "Search entries",
+      "KIND_ALL": "All types",
+      "STATUS_ALL": "All statuses",
+      "ACCOUNT_ALL": "All accounts",
+      "FROM": "From",
+      "TO": "To",
+      "EMPTY": "No entries yet",
+      "EMPTY_SUBTITLE": "Record your first income or expense to get started.",
+      "CREATE_SUCCESS": "Entry created",
+      "UPDATE_SUCCESS": "Entry updated",
+      "SAVE_ERROR": "Could not save the entry",
+      "DELETE_SUCCESS": "Entry deleted",
+      "DELETE_ERROR": "Could not delete the entry",
+      "COLUMNS": {
+        "DESCRIPTION": "Description",
+        "ACCOUNT": "Account",
+        "CATEGORY": "Category",
+        "KIND": "Type",
+        "STATUS": "Status",
+        "AMOUNT": "Amount",
+        "DUE_DATE": "Due date",
+        "ACTIONS": "Actions"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New entry",
+        "EDIT_TITLE": "Edit entry",
+        "KIND": "Type",
+        "STATUS": "Status",
+        "AMOUNT": "Amount",
+        "DUE_DATE": "Due date",
+        "ACCOUNT": "Account",
+        "CATEGORY": "Category",
+        "DESCRIPTION": "Description",
+        "CONTACT": "Contact",
+        "DEAL": "Deal",
+        "NOTES": "Notes",
+        "REQUIRED_ACCOUNT": "Select the financial account",
+        "INVALID_AMOUNT": "The amount must be zero or greater"
+      }
+    },
+    "ACCOUNTS": {
+      "TITLE": "Financial accounts",
+      "SUBTITLE": "Banks, cash and other places where money is held.",
+      "NEW": "New account",
+      "EMPTY": "No accounts yet",
+      "EMPTY_SUBTITLE": "Create a financial account to organize your entries.",
+      "CREATE_SUCCESS": "Account created",
+      "UPDATE_SUCCESS": "Account updated",
+      "SAVE_ERROR": "Could not save the account",
+      "DELETE_SUCCESS": "Account deleted",
+      "DELETE_ERROR": "Could not delete the account",
+      "COLUMNS": {
+        "NAME": "Name",
+        "KIND": "Type",
+        "CURRENCY": "Currency",
+        "OPENING_BALANCE": "Opening balance",
+        "STATUS": "Status",
+        "ACTIONS": "Actions"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New account",
+        "EDIT_TITLE": "Edit account",
+        "NAME": "Name",
+        "KIND": "Type",
+        "CURRENCY": "Currency",
+        "OPENING_BALANCE": "Opening balance",
+        "ACTIVE": "Active",
+        "REQUIRED_NAME": "The account name is required"
+      }
+    },
+    "CATEGORIES": {
+      "TITLE": "Categories",
+      "SUBTITLE": "Classify your income and expenses.",
+      "NEW": "New category",
+      "EMPTY": "No categories yet",
+      "EMPTY_SUBTITLE": "Create a category to classify your entries.",
+      "CREATE_SUCCESS": "Category created",
+      "UPDATE_SUCCESS": "Category updated",
+      "SAVE_ERROR": "Could not save the category",
+      "DELETE_SUCCESS": "Category deleted",
+      "DELETE_ERROR": "Could not delete the category",
+      "COLUMNS": {
+        "NAME": "Name",
+        "KIND": "Type",
+        "STATUS": "Status",
+        "ACTIONS": "Actions"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New category",
+        "EDIT_TITLE": "Edit category",
+        "NAME": "Name",
+        "KIND": "Type",
+        "COLOR": "Color",
+        "ACTIVE": "Active",
+        "REQUIRED_NAME": "The category name is required"
+      }
+    }
+  }
+}
