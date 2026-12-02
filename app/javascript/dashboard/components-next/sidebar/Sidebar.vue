@@ -875,6 +875,27 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'Calendar',
+      label: t('CALENDAR.NAV.TITLE'),
+      icon: 'i-lucide-calendar-days',
+      children: [
+        {
+          name: 'Calendar Events',
+          label: t('CALENDAR.NAV.EVENTS'),
+          icon: 'i-lucide-calendar',
+          to: accountScopedRoute('calendar_events_index'),
+          activeOn: ['calendar_events_index'],
+        },
+        {
+          name: 'Calendar Connections',
+          label: t('CALENDAR.NAV.CONNECTIONS'),
+          icon: 'i-lucide-link',
+          to: accountScopedRoute('calendar_connections_index'),
+          activeOn: ['calendar_connections_index'],
+        },
+      ],
+    },
+    {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',

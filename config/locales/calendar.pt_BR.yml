@@ -1,0 +1,12 @@
+pt_BR:
+  calendar:
+    errors:
+      not_configured: 'As credenciais do Google Agenda não estão configuradas'
+    statuses:
+      scheduled: 'Agendado'
+      done: 'Concluído'
+      canceled: 'Cancelado'
+    kinds:
+      meeting: 'Reunião'
+      task: 'Tarefa'
+      reminder: 'Lembrete'

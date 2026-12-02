@@ -12,6 +12,7 @@ module Enterprise::Concerns::Contact
 
     has_many :pix_charges, dependent: :nullify
     has_many :finance_transactions, dependent: :nullify
+    has_many :calendar_events, dependent: :nullify
 
     scope :of_conversations, ->(conversation_ids) { where(id: Conversation.where(id: conversation_ids).select(:contact_id)) }
   end

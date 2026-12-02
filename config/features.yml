@@ -359,3 +359,7 @@
   display_name: Finance
   enabled: false
   column: feature_flags_ext_1
+- name: calendar
+  display_name: Agenda & Calendar
+  enabled: false
+  column: feature_flags_ext_1

@@ -1,0 +1,13 @@
+json.id calendar_connection.id
+json.account_id calendar_connection.account_id
+json.user_id calendar_connection.user_id
+json.provider calendar_connection.provider
+json.email calendar_connection.email
+json.google_calendar_id calendar_connection.google_calendar_id
+json.status calendar_connection.status
+json.token_expires_at calendar_connection.token_expires_at&.to_i
+json.last_synced_at calendar_connection.last_synced_at&.to_i
+json.last_sync_error calendar_connection.last_sync_error
+json.configured GoogleCalendar::Configuration.configured?
+json.created_at calendar_connection.created_at.to_i
+json.updated_at calendar_connection.updated_at.to_i

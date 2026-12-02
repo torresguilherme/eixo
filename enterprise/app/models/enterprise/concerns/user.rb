@@ -7,6 +7,10 @@ module Enterprise::Concerns::User
 
     has_many :captain_responses, class_name: 'Captain::AssistantResponse', dependent: :nullify, as: :documentable
     has_many :copilot_threads, dependent: :destroy_async
+
+    has_many :calendar_connections, dependent: :destroy_async
+    has_many :assigned_calendar_events, class_name: 'CalendarEvent', foreign_key: :assigned_to_id, dependent: :nullify,
+                                        inverse_of: :assigned_to
   end
 
   def saved_change_to_device_credentials?

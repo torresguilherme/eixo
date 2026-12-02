@@ -69,6 +69,7 @@ export const FEATURE_FLAGS = {
   PROPOSALS: 'proposals',
   PIX: 'pix',
   FINANCE: 'finance',
+  CALENDAR: 'calendar',
 };
 
 export const PREMIUM_FEATURES = [

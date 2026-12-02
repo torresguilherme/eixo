@@ -1,0 +1,102 @@
+{
+  "CALENDAR": {
+    "NAV": {
+      "TITLE": "Agenda",
+      "EVENTS": "Eventos",
+      "CONNECTIONS": "Google Agenda"
+    },
+    "COMMON": {
+      "CANCEL": "Cancelar",
+      "SAVE": "Salvar",
+      "EDIT": "Editar",
+      "DELETE": "Excluir",
+      "GENERIC_ERROR": "Algo deu errado. Tente novamente."
+    },
+    "KINDS": {
+      "MEETING": "Reunião",
+      "TASK": "Tarefa",
+      "REMINDER": "Lembrete"
+    },
+    "STATUSES": {
+      "SCHEDULED": "Agendado",
+      "DONE": "Concluído",
+      "CANCELED": "Cancelado"
+    },
+    "EVENTS": {
+      "TITLE": "Eventos",
+      "SUBTITLE": "Agende reuniões, tarefas e lembretes com seus contatos.",
+      "NEW": "Novo evento",
+      "SEARCH_PLACEHOLDER": "Buscar eventos",
+      "KIND_ALL": "Todos os tipos",
+      "STATUS_ALL": "Todos os status",
+      "AGENT_ALL": "Todos os agentes",
+      "FILTER_KIND": "Tipo",
+      "FILTER_STATUS": "Status",
+      "FILTER_AGENT": "Agente",
+      "FROM": "De",
+      "TO": "Até",
+      "EMPTY": "Nenhum evento ainda",
+      "EMPTY_SUBTITLE": "Crie seu primeiro evento para preencher a agenda.",
+      "CREATE_SUCCESS": "Evento criado",
+      "UPDATE_SUCCESS": "Evento atualizado",
+      "SAVE_ERROR": "Não foi possível salvar o evento",
+      "DELETE_SUCCESS": "Evento excluído",
+      "DELETE_ERROR": "Não foi possível excluir o evento",
+      "COLUMNS": {
+        "TITLE": "Título",
+        "KIND": "Tipo",
+        "STATUS": "Status",
+        "STARTS_AT": "Início",
+        "DURATION": "Duração",
+        "ASSIGNED_TO": "Agente",
+        "SYNC": "Google",
+        "ACTIONS": "Ações"
+      },
+      "SYNC": {
+        "SYNCED": "Sincronizado",
+        "NOT_SYNCED": "Não sincronizado",
+        "ERROR": "Falha na sincronização",
+        "NOW": "Sincronizar com o Google Agenda",
+        "SUCCESS": "Evento enviado para o Google Agenda"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Novo evento",
+        "EDIT_TITLE": "Editar evento",
+        "TITLE": "Título",
+        "KIND": "Tipo",
+        "STATUS": "Status",
+        "STARTS_AT": "Início",
+        "ENDS_AT": "Término",
+        "LOCATION": "Local",
+        "DESCRIPTION": "Descrição",
+        "CONTACT": "Contato",
+        "DEAL": "Negócio",
+        "ASSIGNED_TO": "Agente",
+        "REQUIRED_TITLE": "O título do evento é obrigatório",
+        "REQUIRED_STARTS_AT": "O horário de início é obrigatório"
+      }
+    },
+    "CONNECTIONS": {
+      "TITLE": "Google Agenda",
+      "SUBTITLE": "Conecte seu Google Agenda para sincronizar os eventos atribuídos a você.",
+      "CONNECT": "Conectar Google Agenda",
+      "DISCONNECT": "Desconectar",
+      "EMPTY": "Nenhuma agenda conectada",
+      "EMPTY_SUBTITLE": "Conecte uma conta Google para começar a sincronizar eventos.",
+      "NOT_CONFIGURED": "As credenciais do Google Agenda não estão configuradas nesta instalação. Peça ao administrador para definir o client ID e o secret.",
+      "UNKNOWN_EMAIL": "Conta Google",
+      "PROVIDER_GOOGLE": "Google Agenda",
+      "LAST_SYNCED_AT": "Última sincronização: {date}",
+      "CONNECT_SUCCESS": "Google Agenda conectado",
+      "CONNECT_ERROR": "Não foi possível conectar o Google Agenda",
+      "CONFIGURE_ERROR": "O Google Agenda não está configurado",
+      "DISCONNECT_SUCCESS": "Google Agenda desconectado",
+      "DISCONNECT_ERROR": "Não foi possível desconectar o Google Agenda",
+      "STATUS": {
+        "CONNECTED": "Conectado",
+        "DISCONNECTED": "Desconectado",
+        "ERROR": "Erro"
+      }
+    }
+  }
+}
