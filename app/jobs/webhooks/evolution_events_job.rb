@@ -73,8 +73,10 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
     message = channel.inbox.messages.find_by(source_id: source_id)
     return if message.blank? || message.deleted
 
-    message.attachments.destroy_all
-    message.update!(content: I18n.t('conversations.messages.deleted'), deleted: true)
+    I18n.with_locale(channel.account.locale) do
+      message.attachments.destroy_all
+      message.update!(content: I18n.t('conversations.messages.deleted'), deleted: true)
+    end
   end
 
   def process_connection_update(channel, params)
