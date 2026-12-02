@@ -1,0 +1,394 @@
+<script setup>
+import { computed, onMounted, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
+import {
+  PROPOSAL_STATUS_OPTIONS,
+  formatProposalCurrency,
+  formatProposalDate,
+  formatProposalDateTime,
+  itemLineTotal,
+} from 'dashboard/helper/proposals/constants';
+
+import Button from 'dashboard/components-next/button/Button.vue';
+import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
+import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+
+import ProposalPageLayout from '../components/ProposalPageLayout.vue';
+import StatusBadge from '../components/StatusBadge.vue';
+
+const route = useRoute();
+const router = useRouter();
+const { t } = useI18n();
+const { accountScopedRoute } = useAccount();
+const { isAdmin } = useAdmin();
+
+const proposalsStore = useProposalsStore();
+
+const proposalId = computed(() => route.params.proposalId);
+const proposal = computed(() =>
+  proposalsStore.getProposalById(proposalId.value)
+);
+const uiFlags = computed(() => proposalsStore.getUIFlags);
+const isLoading = computed(
+  () => uiFlags.value.fetchingItem && !proposal.value
+);
+const isDeleting = computed(() => uiFlags.value.deletingItem);
+
+const items = computed(() => proposal.value?.proposalItems || []);
+
+const statusOptions = computed(() =>
+  PROPOSAL_STATUS_OPTIONS.map(option => ({
+    value: option.value,
+    label: t(option.labelKey),
+  }))
+);
+
+const publicUrl = computed(() => {
+  const path = proposal.value?.publicPath;
+  return path ? `${window.location.origin}${path}` : '';
+});
+
+const discountAmount = computed(() => {
+  const subtotal = Number(proposal.value?.subtotal) || 0;
+  const total = Number(proposal.value?.total) || 0;
+  return Math.max(subtotal - total, 0);
+});
+
+const lineTotal = item =>
+  item.total === undefined || item.total === null
+    ? itemLineTotal(item)
+    : item.total;
+
+const goToList = () => router.push(accountScopedRoute('proposals_index'));
+
+const handleEdit = () =>
+  router.push(
+    accountScopedRoute('proposal_edit_index', { proposalId: proposalId.value })
+  );
+
+const loadProposal = async () => {
+  try {
+    await proposalsStore.getById(proposalId.value);
+  } catch (error) {
+    useAlert(error.message || t('PROPOSALS.DETAIL.LOAD_ERROR'));
+  }
+};
+
+const handleStatusChange = async status => {
+  if (!proposal.value || status === proposal.value.status) return;
+  try {
+    await proposalsStore.updateStatus(proposal.value.id, status);
+    useAlert(t('PROPOSALS.DETAIL.STATUS_UPDATE_SUCCESS'));
+  } catch (error) {
+    useAlert(error.message || t('PROPOSALS.DETAIL.STATUS_UPDATE_ERROR'));
+  }
+};
+
+const handleDelete = async () => {
+  try {
+    await proposalsStore.delete(proposal.value.id);
+    useAlert(t('PROPOSALS.DETAIL.DELETE_SUCCESS'));
+    goToList();
+  } catch (error) {
+    useAlert(error.message || t('PROPOSALS.DETAIL.DELETE_ERROR'));
+  }
+};
+
+const copyPublicLink = async () => {
+  try {
+    await navigator.clipboard.writeText(publicUrl.value);
+    useAlert(t('PROPOSALS.COMMON.COPIED'));
+  } catch {
+    useAlert(t('PROPOSALS.COMMON.GENERIC_ERROR'));
+  }
+};
+
+const openPublicLink = () => {
+  if (publicUrl.value) window.open(publicUrl.value, '_blank');
+};
+
+onMounted(loadProposal);
+
+watch(proposalId, loadProposal);
+</script>
+
+<template>
+  <ProposalPageLayout
+    :overline="t('PROPOSALS.NAV.TITLE')"
+    :title="proposal?.title || t('PROPOSALS.DETAIL.TITLE')"
+    :subtitle="proposal?.number ? `#${proposal.number}` : ''"
+  >
+    <template #actions>
+      <template v-if="proposal">
+        <Select
+          :model-value="proposal.status"
+          :options="statusOptions"
+          :aria-label="t('PROPOSALS.DETAIL.CHANGE_STATUS')"
+          @update:model-value="handleStatusChange"
+        />
+        <Button
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-pencil"
+          :label="t('PROPOSALS.COMMON.EDIT')"
+          @click="handleEdit"
+        />
+        <Button
+          v-if="publicUrl"
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-copy"
+          :aria-label="t('PROPOSALS.COMMON.COPY')"
+          @click="copyPublicLink"
+        />
+        <Button
+          v-if="publicUrl"
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-printer"
+          :aria-label="t('PROPOSALS.DETAIL.PRINT')"
+          @click="openPublicLink"
+        />
+        <ConfirmButton
+          v-if="isAdmin"
+          variant="outline"
+          color="slate"
+          confirm-color="ruby"
+          size="sm"
+          icon="i-lucide-trash-2"
+          :is-loading="isDeleting"
+          :aria-label="t('PROPOSALS.COMMON.DELETE')"
+          @click="handleDelete"
+        />
+      </template>
+    </template>
+
+    <div v-if="isLoading" class="flex items-center justify-center h-full">
+      <Spinner />
+    </div>
+
+    <section
+      v-else-if="!proposal"
+      class="flex flex-col items-center justify-center w-full h-full gap-4"
+    >
+      <p class="mb-0 text-n-slate-11">
+        {{ t('PROPOSALS.DETAIL.LOAD_ERROR') }}
+      </p>
+      <Button
+        variant="faded"
+        color="slate"
+        :label="t('PROPOSALS.COMMON.BACK')"
+        @click="goToList"
+      />
+    </section>
+
+    <div v-else class="flex flex-col w-full max-w-4xl gap-4 p-6 mx-auto">
+      <div class="flex flex-wrap items-center gap-3">
+        <StatusBadge :status="proposal.status" />
+        <span class="text-sm text-n-slate-11">
+          {{ t('PROPOSALS.DETAIL.VALID_UNTIL') }}:
+          {{ formatProposalDate(proposal.validUntil) }}
+        </span>
+      </div>
+
+      <div
+        v-if="proposal.validityElapsed"
+        class="px-4 py-3 text-sm border rounded-xl border-n-amber-4 bg-n-amber-2 text-n-amber-11"
+      >
+        {{ t('PROPOSALS.DETAIL.VALIDITY_ELAPSED') }}
+      </div>
+
+      <div
+        class="grid grid-cols-1 gap-4 p-5 border sm:grid-cols-3 rounded-xl border-n-weak bg-n-solid-1"
+      >
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-n-slate-11">
+            {{ t('PROPOSALS.DETAIL.CONTACT') }}
+          </span>
+          <span class="text-sm text-n-slate-12">
+            {{ proposal.contact?.name || t('PROPOSALS.COMMON.NONE') }}
+          </span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-n-slate-11">
+            {{ t('PROPOSALS.DETAIL.DEAL') }}
+          </span>
+          <span class="text-sm text-n-slate-12">
+            {{ proposal.deal?.name || t('PROPOSALS.COMMON.NONE') }}
+          </span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-n-slate-11">
+            {{ t('PROPOSALS.DETAIL.CREATED_BY') }}
+          </span>
+          <span class="text-sm text-n-slate-12">
+            {{ proposal.createdBy?.name || t('PROPOSALS.COMMON.NONE') }}
+          </span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-n-slate-11">
+            {{ t('PROPOSALS.DETAIL.CREATED_AT') }}
+          </span>
+          <span class="text-sm text-n-slate-12">
+            {{ formatProposalDateTime(proposal.createdAt) }}
+          </span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs text-n-slate-11">
+            {{ t('PROPOSALS.DETAIL.CURRENCY') }}
+          </span>
+          <span class="text-sm text-n-slate-12">
+            {{ proposal.currency }}
+          </span>
+        </div>
+      </div>
+
+      <div
+        v-if="publicUrl"
+        class="flex items-center justify-between gap-3 px-4 py-3 border rounded-xl border-n-weak bg-n-solid-1"
+      >
+        <span class="text-sm truncate text-n-slate-11">{{ publicUrl }}</span>
+        <Button
+          variant="ghost"
+          color="slate"
+          size="xs"
+          icon="i-lucide-external-link"
+          :label="t('PROPOSALS.DETAIL.OPEN_LINK')"
+          @click="openPublicLink"
+        />
+      </div>
+
+      <div class="rounded-xl border border-n-weak bg-n-solid-1">
+        <table class="w-full text-sm border-separate border-spacing-0">
+          <thead>
+            <tr class="text-start text-n-slate-11">
+              <th class="px-4 py-3 font-medium text-start">
+                {{ t('PROPOSALS.DETAIL.ITEMS.NAME') }}
+              </th>
+              <th class="px-4 py-3 font-medium text-end">
+                {{ t('PROPOSALS.DETAIL.ITEMS.QUANTITY') }}
+              </th>
+              <th class="px-4 py-3 font-medium text-end">
+                {{ t('PROPOSALS.DETAIL.ITEMS.UNIT_PRICE') }}
+              </th>
+              <th class="px-4 py-3 font-medium text-end">
+                {{ t('PROPOSALS.DETAIL.ITEMS.DISCOUNT') }}
+              </th>
+              <th class="px-4 py-3 font-medium text-end">
+                {{ t('PROPOSALS.DETAIL.ITEMS.TOTAL') }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in items" :key="item.id">
+              <td class="px-4 py-3 border-t border-n-weak">
+                <span class="text-n-slate-12">{{ item.name }}</span>
+                <p
+                  v-if="item.description"
+                  class="mb-0 text-xs text-n-slate-11"
+                >
+                  {{ item.description }}
+                </p>
+              </td>
+              <td
+                class="px-4 py-3 border-t border-n-weak text-end tabular-nums text-n-slate-12"
+              >
+                {{ item.quantity }}
+              </td>
+              <td
+                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+              >
+                {{ formatProposalCurrency(item.unitPrice, proposal.currency) }}
+              </td>
+              <td
+                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+              >
+                {{ formatProposalCurrency(item.discount, proposal.currency) }}
+              </td>
+              <td
+                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+              >
+                {{ formatProposalCurrency(lineTotal(item), proposal.currency) }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div
+          class="flex flex-col gap-1 p-4 border-t border-n-weak ms-auto w-full max-w-xs"
+        >
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-n-slate-11">
+              {{ t('PROPOSALS.DETAIL.TOTALS.SUBTOTAL') }}
+            </span>
+            <span class="tabular-nums text-n-slate-12">
+              {{ formatProposalCurrency(proposal.subtotal, proposal.currency) }}
+            </span>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-n-slate-11">
+              {{ t('PROPOSALS.DETAIL.TOTALS.DISCOUNT') }}
+            </span>
+            <span class="tabular-nums text-n-slate-12">
+              {{ formatProposalCurrency(discountAmount, proposal.currency) }}
+            </span>
+          </div>
+          <div
+            class="flex items-center justify-between pt-2 mt-1 text-base font-medium border-t border-n-weak"
+          >
+            <span class="text-n-slate-12">
+              {{ t('PROPOSALS.DETAIL.TOTALS.TOTAL') }}
+            </span>
+            <span class="tabular-nums text-n-slate-12">
+              {{ formatProposalCurrency(proposal.total, proposal.currency) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-if="proposal.notes"
+        class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+      >
+        <span class="text-xs text-n-slate-11">
+          {{ t('PROPOSALS.DETAIL.NOTES') }}
+        </span>
+        <p class="mb-0 text-sm whitespace-pre-wrap text-n-slate-12">
+          {{ proposal.notes }}
+        </p>
+      </div>
+
+      <div
+        v-if="proposal.terms"
+        class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+      >
+        <span class="text-xs text-n-slate-11">
+          {{ t('PROPOSALS.DETAIL.TERMS') }}
+        </span>
+        <p class="mb-0 text-sm whitespace-pre-wrap text-n-slate-12">
+          {{ proposal.terms }}
+        </p>
+      </div>
+
+      <div>
+        <Button
+          variant="link"
+          color="slate"
+          size="sm"
+          icon="i-lucide-arrow-left"
+          :label="t('PROPOSALS.COMMON.BACK')"
+          @click="goToList"
+        />
+      </div>
+    </div>
+  </ProposalPageLayout>
+</template>

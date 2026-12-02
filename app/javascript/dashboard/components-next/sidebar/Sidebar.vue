@@ -800,6 +800,39 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'Proposals',
+      label: t('PROPOSALS.NAV.TITLE'),
+      icon: 'i-lucide-file-text',
+      children: [
+        {
+          name: 'Proposals List',
+          label: t('PROPOSALS.NAV.PROPOSALS'),
+          icon: 'i-lucide-file-text',
+          to: accountScopedRoute('proposals_index'),
+          activeOn: [
+            'proposals_index',
+            'proposal_new_index',
+            'proposal_detail_index',
+            'proposal_edit_index',
+          ],
+        },
+        {
+          name: 'Proposal Templates',
+          label: t('PROPOSALS.NAV.TEMPLATES'),
+          icon: 'i-lucide-layout-template',
+          to: accountScopedRoute('proposal_templates_index'),
+          activeOn: ['proposal_templates_index'],
+        },
+        {
+          name: 'Proposal Documents',
+          label: t('PROPOSALS.NAV.DOCUMENTS'),
+          icon: 'i-lucide-folder-open',
+          to: accountScopedRoute('proposal_documents_index'),
+          activeOn: ['proposal_documents_index'],
+        },
+      ],
+    },
+    {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',

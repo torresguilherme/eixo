@@ -1,0 +1,20 @@
+en:
+  proposals:
+    preview:
+      print: 'Print / Save as PDF'
+      proposal: 'Proposal %{number}'
+      valid_until: 'Valid until %{date}'
+      client: 'Client'
+      items: 'Items'
+      columns:
+        description: 'Description'
+        quantity: 'Qty.'
+        unit_price: 'Price'
+        discount: 'Discount'
+        total: 'Total'
+      subtotal: 'Subtotal'
+      discount: 'Discount'
+      total: 'Total'
+      notes: 'Notes'
+      terms: 'Terms and conditions'
+      footer: 'Generated on %{date} · Proposal %{number}'

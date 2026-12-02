@@ -1,0 +1,20 @@
+pt_BR:
+  proposals:
+    preview:
+      print: 'Imprimir / Salvar PDF'
+      proposal: 'Proposta %{number}'
+      valid_until: 'Válida até %{date}'
+      client: 'Cliente'
+      items: 'Itens'
+      columns:
+        description: 'Descrição'
+        quantity: 'Qtd.'
+        unit_price: 'Preço'
+        discount: 'Desconto'
+        total: 'Total'
+      subtotal: 'Subtotal'
+      discount: 'Desconto'
+      total: 'Total'
+      notes: 'Observações'
+      terms: 'Termos e condições'
+      footer: 'Documento gerado em %{date} · Proposta %{number}'

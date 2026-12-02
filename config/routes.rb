@@ -226,6 +226,13 @@ Rails.application.routes.draw do
             get :overview, to: 'overview#index'
             post :attribution, to: 'attribution#create'
           end
+          # Templates and documents are defined before the proposals resource so
+          # `/proposals/templates` does not match `/proposals/:id`.
+          namespace :proposals do
+            resources :templates, only: [:index, :create, :show, :update, :destroy]
+            resources :documents, only: [:index, :create, :show, :update, :destroy]
+          end
+          resources :proposals, only: [:index, :create, :show, :update, :destroy]
           resources :campaigns, only: [:index, :create, :show, :update, :destroy] do
             if ChatwootApp.enterprise?
               get 'analytics/metrics', to: 'campaigns/analytics#metrics'
@@ -764,6 +771,9 @@ Rails.application.routes.draw do
 
   # Public tracking redirects: records the click and forwards to WhatsApp.
   get 'r/:slug', to: 'public/api/v1/tracking_redirects#show', as: :tracking_redirect, format: false if ChatwootApp.enterprise?
+
+  # Public proposal preview: renders the shareable, printable proposal document.
+  get 'p/:token', to: 'public/api/v1/proposal_previews#show', as: :public_proposal, format: false if ChatwootApp.enterprise?
 
   get 'hc/:slug', to: 'public/api/v1/portals#show'
   get 'hc/:slug/sitemap.xml', to: 'public/api/v1/portals#sitemap'

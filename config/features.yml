@@ -347,3 +347,7 @@
   display_name: Tracking & Attribution
   enabled: false
   column: feature_flags_ext_1
+- name: proposals
+  display_name: Proposals & Documents
+  enabled: false
+  column: feature_flags_ext_1
