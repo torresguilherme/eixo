@@ -119,7 +119,11 @@ services:
   # {FRONTEND_URL}/webhooks/evolution/:instance_name. It keeps its own
   # Postgres/Redis so Evolution instance data stays isolated from Chatwoot's.
   evolution-api:
-    image: evoapicloud/evolution-api:v2.3.7
+    # Built from ./docker/evolution to include the Baileys device-pairing fix
+    # the published image is missing (see that Dockerfile for the references).
+    build:
+      context: ./docker/evolution
+    image: eixoot/evolution-api:2.3.7-baileys-pairing
     restart: always
     depends_on:
       - evolution-postgres

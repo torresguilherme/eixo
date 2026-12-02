@@ -68,7 +68,11 @@ services:
   # Set EVOLUTION_API_KEY (and the other EVOLUTION_* variables) in .env; the
   # defaults are development placeholders and must not be used in production.
   evolution-api:
-    image: evoapicloud/evolution-api:v2.3.7
+    # Built from ./docker/evolution to include the Baileys device-pairing fix
+    # the published image is missing (see that Dockerfile for the references).
+    build:
+      context: ./docker/evolution
+    image: eixoot/evolution-api:2.3.7-baileys-pairing
     restart: always
     depends_on:
       - evolution-postgres
