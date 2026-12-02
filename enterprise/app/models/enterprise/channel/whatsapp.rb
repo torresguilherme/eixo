@@ -37,10 +37,15 @@ module Enterprise::Channel::Whatsapp
 
   attr_reader :last_provider_error
 
+  # Records the provider error for campaign reporting. The error is only kept when
+  # the send actually failed: providers that don't reset `last_error` on success
+  # (Evolution overrides `process_response` without clearing it) would otherwise
+  # leak the previous recipient's error into the next successful send.
   def send_template(...)
+    @last_provider_error = nil
     provider = provider_service
     response = provider.send_template(...)
-    @last_provider_error = provider.last_error
+    @last_provider_error = provider.last_error if response.blank?
     response
   end
 
