@@ -491,18 +491,9 @@
         },
         "EVOLUTION": {
           "TITLE": "Evolution API",
-          "DESC": "Conecte uma instância externa da Evolution API a esta caixa de entrada.",
-          "API_URL": {
-            "LABEL": "URL da Evolution API",
-            "PLACEHOLDER": "https://evolution.exemplo.com",
-            "ERROR": "Informe uma URL válida da Evolution API."
-          },
-          "API_KEY": {
-            "LABEL": "Chave da Evolution API",
-            "PLACEHOLDER": "Sua chave global da Evolution API",
-            "ERROR": "Informe a chave da Evolution API."
-          },
-          "SUBMIT": "Criar instância e gerar QR code",
+          "DESC": "Conecte um número de WhatsApp pelo servidor Evolution API configurado nesta instalação.",
+          "WARNING": "Conexão não oficial. Ao escanear o QR code, seu número é conectado via WhatsApp Web, e não pela API oficial do WhatsApp Business. Isso pode violar os Termos de Serviço do WhatsApp e resultar no banimento do número, além de não haver suporte oficial e alguns recursos serem limitados. Use um número dedicado e prossiga por sua conta e risco.",
+          "SUBMIT": "Gerar QR code",
           "ERROR_MESSAGE": "Não foi possível criar a instância da Evolution",
           "QRCODE": {
             "TITLE": "Escaneie o QR code",
