@@ -70,7 +70,7 @@ export const useFinanceTransactionsStore = defineStore('financeTransactions', {
       }
     },
 
-    async getSummary(params = {}) {
+    async fetchSummary(params = {}) {
       this.setUIFlag({ fetchingSummary: true });
       try {
         const { data } = await FinanceTransactionsAPI.summary(params);
