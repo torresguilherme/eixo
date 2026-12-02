@@ -27,7 +27,7 @@ class Api::V1::Accounts::Catalog::Products::VariantsController < Api::V1::Accoun
   private
 
   def fetch_product
-    @catalog_product = Current.account.catalog_products.find(params[:catalog_product_id])
+    @catalog_product = Current.account.catalog_products.find(params[:product_id])
   end
 
   def fetch_variant

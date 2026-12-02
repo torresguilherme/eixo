@@ -19,7 +19,7 @@ class Api::V1::Accounts::Catalog::Products::StockMovementsController < Api::V1::
   private
 
   def fetch_product
-    @catalog_product = Current.account.catalog_products.find(params[:catalog_product_id])
+    @catalog_product = Current.account.catalog_products.find(params[:product_id])
   end
 
   def permitted_params
