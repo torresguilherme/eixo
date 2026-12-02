@@ -342,3 +342,8 @@
   display_name: Catalog & Inventory
   enabled: false
   column: feature_flags_ext_1
+
+- name: tracking
+  display_name: Tracking & Attribution
+  enabled: false
+  column: feature_flags_ext_1

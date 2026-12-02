@@ -1,0 +1,218 @@
+{
+  "TRACKING": {
+    "NAV": {
+      "TITLE": "Tracking & Attribution",
+      "OVERVIEW": "Overview",
+      "LINKS": "Links",
+      "CAMPAIGNS": "Campaigns",
+      "JOURNEYS": "Journeys"
+    },
+    "COMMON": {
+      "CANCEL": "Cancel",
+      "SAVE": "Save",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "BACK": "Back",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "GENERIC_ERROR": "Something went wrong. Please try again.",
+      "COPIED": "Link copied",
+      "COPY": "Copy",
+      "NONE": "None"
+    },
+    "CHANNELS": {
+      "GOOGLE_ADS": "Google Ads",
+      "GOOGLE_ORGANIC": "Google (organic)",
+      "META_ADS": "Meta Ads",
+      "INSTAGRAM": "Instagram",
+      "FACEBOOK": "Facebook",
+      "TIKTOK": "TikTok",
+      "YOUTUBE": "YouTube",
+      "REFERRAL": "Referral",
+      "EMAIL": "Email",
+      "SITE": "Website",
+      "OTHER": "Other",
+      "DIRECT": "Direct"
+    },
+    "PROVIDERS": {
+      "GOOGLE_ADS": "Google Ads",
+      "META_ADS": "Meta Ads",
+      "TIKTOK_ADS": "TikTok Ads",
+      "MICROSOFT_ADS": "Microsoft Ads",
+      "GA4": "Google Analytics 4",
+      "OTHER_PAID": "Other paid",
+      "MANUAL": "Manual",
+      "ORGANIC": "Organic"
+    },
+    "STATUSES": {
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "ENDED": "Ended"
+    },
+    "OBJECTIVES": {
+      "LEADS": "Leads",
+      "SALES": "Sales",
+      "WHATSAPP": "WhatsApp",
+      "BRANDING": "Branding"
+    },
+    "OVERVIEW": {
+      "TITLE": "Tracking overview",
+      "SUBTITLE": "See how your campaigns perform across channels.",
+      "WINDOW_7": "Last 7 days",
+      "WINDOW_30": "Last 30 days",
+      "WINDOW_90": "Last 90 days",
+      "EMPTY": "No tracking data yet",
+      "EMPTY_SUBTITLE": "Data appears here once your tracked links receive visits.",
+      "TOTALS": {
+        "INVESTMENT": "Investment",
+        "LEADS": "Leads",
+        "CPL": "CPL",
+        "SALES": "Sales",
+        "CPA": "CPA",
+        "REVENUE": "Revenue",
+        "ROAS": "ROAS"
+      },
+      "SERIES": {
+        "TITLE": "Daily series",
+        "DATE": "Date",
+        "CLICKS": "Clicks",
+        "LEADS": "Leads",
+        "SALES": "Sales"
+      },
+      "CHANNELS": {
+        "TITLE": "Channels",
+        "EMPTY": "No channel data",
+        "COLUMNS": {
+          "CHANNEL": "Channel",
+          "CLICKS": "Clicks",
+          "LEADS": "Leads",
+          "SALES": "Sales",
+          "REVENUE": "Revenue"
+        }
+      },
+      "CAMPAIGNS": {
+        "TITLE": "Campaigns",
+        "EMPTY": "No campaign data",
+        "COLUMNS": {
+          "NAME": "Campaign",
+          "CHANNEL": "Channel",
+          "INVESTMENT": "Investment",
+          "LEADS": "Leads",
+          "SALES": "Sales",
+          "REVENUE": "Revenue",
+          "ROAS": "ROAS"
+        }
+      },
+      "LINKS": {
+        "TITLE": "Links",
+        "EMPTY": "No link data",
+        "VIEW_ALL": "Open links",
+        "COLUMNS": {
+          "NAME": "Name",
+          "CHANNEL": "Channel",
+          "CLICKS": "Clicks",
+          "LEADS": "Leads",
+          "INVESTMENT": "Investment"
+        }
+      }
+    },
+    "LINKS": {
+      "TITLE": "Tracking links",
+      "SUBTITLE": "Create tracked links to see where your leads come from.",
+      "NEW": "New link",
+      "EMPTY": "No links yet",
+      "EMPTY_SUBTITLE": "Create a link to start capturing visit sources.",
+      "COPY_URL": "Copy public URL",
+      "COLUMNS": {
+        "NAME": "Name",
+        "CHANNEL": "Channel",
+        "UTM": "Source / Medium / Campaign",
+        "URL": "Public URL",
+        "CLICKS": "Clicks",
+        "INVESTMENT": "Investment",
+        "ACTIVE": "Status",
+        "ACTIONS": "Actions"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New link",
+        "EDIT_TITLE": "Edit link",
+        "NAME": "Name",
+        "SOURCE": "Source",
+        "MEDIUM": "Medium",
+        "CAMPAIGN": "Campaign",
+        "CONTENT": "Content",
+        "TERM": "Term",
+        "MESSAGE": "Message",
+        "WHATSAPP_NUMBER": "WhatsApp number",
+        "WHATSAPP_HELP": "The contact is redirected to this WhatsApp number.",
+        "INVESTMENT": "Investment",
+        "ACTIVE": "Active",
+        "REQUIRED_NAME": "Link name is required",
+        "CAMPAIGN_LABEL": "Tracking campaign"
+      }
+    },
+    "CAMPAIGNS": {
+      "TITLE": "Tracking campaigns",
+      "SUBTITLE": "Manage your advertising campaigns and their budgets.",
+      "NEW": "New campaign",
+      "EMPTY": "No campaigns yet",
+      "EMPTY_SUBTITLE": "Create a campaign to group links and investment.",
+      "COLUMNS": {
+        "NAME": "Campaign",
+        "PROVIDER": "Provider",
+        "CHANNEL": "Channel",
+        "STATUS": "Status",
+        "BUDGET": "Budget",
+        "SPEND": "Spend",
+        "INVESTMENT": "Investment",
+        "LEADS": "Leads",
+        "SALES": "Sales",
+        "REVENUE": "Revenue",
+        "ROAS": "ROAS",
+        "ACTIONS": "Actions"
+      },
+      "FORM": {
+        "CREATE_TITLE": "New campaign",
+        "EDIT_TITLE": "Edit campaign",
+        "NAME": "Name",
+        "PROVIDER": "Provider",
+        "OBJECTIVE": "Objective",
+        "STATUS": "Status",
+        "BUDGET": "Budget",
+        "SPEND": "Spend",
+        "CURRENCY": "Currency",
+        "START_DATE": "Start date",
+        "END_DATE": "End date",
+        "UTM_SOURCE": "UTM source",
+        "UTM_MEDIUM": "UTM medium",
+        "UTM_CAMPAIGN": "UTM campaign",
+        "IS_PAID": "Paid campaign",
+        "REQUIRED_NAME": "Campaign name is required"
+      }
+    },
+    "JOURNEYS": {
+      "TITLE": "Contact journeys",
+      "SUBTITLE": "Follow each contact from click to sale.",
+      "EMPTY": "No journeys yet",
+      "EMPTY_SUBTITLE": "Journeys appear here as visitors click your tracked links.",
+      "WON": "Won",
+      "OPEN": "Open",
+      "FILTER": {
+        "ALL": "All",
+        "WITH_SALE": "With sale",
+        "WITHOUT_SALE": "Without sale"
+      },
+      "COLUMNS": {
+        "CONTACT": "Contact",
+        "CHANNEL": "Channel",
+        "ORIGIN": "Origin",
+        "CODE": "Code",
+        "CLICKED": "Clicked at",
+        "FIRST_MESSAGE": "First message",
+        "FIRST_SALE": "First sale",
+        "REVENUE": "Revenue",
+        "STATUS": "Status"
+      }
+    }
+  }
+}

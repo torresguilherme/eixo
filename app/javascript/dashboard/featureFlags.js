@@ -65,6 +65,7 @@ export const FEATURE_FLAGS = {
   UNREAD_COUNT_FOR_FILTERS: 'unread_count_for_filters',
   CRM_PIPELINE: 'crm_pipeline',
   CATALOG: 'catalog',
+  TRACKING: 'tracking',
 };
 
 export const PREMIUM_FEATURES = [

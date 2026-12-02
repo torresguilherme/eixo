@@ -20,6 +20,11 @@ module Enterprise::Concerns::Account
     has_many :catalog_product_components, dependent: :destroy_async
     has_many :catalog_stock_movements, dependent: :destroy_async
 
+    has_many :tracking_campaigns, dependent: :destroy_async
+    has_many :tracking_links, dependent: :destroy_async
+    has_many :tracking_clicks, dependent: :destroy_async
+    has_many :tracking_touchpoints, dependent: :destroy_async
+
     has_many :captain_assistants, dependent: :destroy_async, class_name: 'Captain::Assistant'
     has_many :captain_assistant_responses, dependent: :destroy_async, class_name: 'Captain::AssistantResponse'
     has_many :captain_faq_observations, dependent: :destroy_async, class_name: 'Captain::FaqObservation'

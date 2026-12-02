@@ -1,0 +1,218 @@
+{
+  "TRACKING": {
+    "NAV": {
+      "TITLE": "Rastreamento & Atribuição",
+      "OVERVIEW": "Visão geral",
+      "LINKS": "Links",
+      "CAMPAIGNS": "Campanhas",
+      "JOURNEYS": "Jornadas"
+    },
+    "COMMON": {
+      "CANCEL": "Cancelar",
+      "SAVE": "Salvar",
+      "EDIT": "Editar",
+      "DELETE": "Excluir",
+      "BACK": "Voltar",
+      "ACTIVE": "Ativo",
+      "INACTIVE": "Inativo",
+      "GENERIC_ERROR": "Algo deu errado. Tente novamente.",
+      "COPIED": "Link copiado",
+      "COPY": "Copiar",
+      "NONE": "Nenhuma"
+    },
+    "CHANNELS": {
+      "GOOGLE_ADS": "Google Ads",
+      "GOOGLE_ORGANIC": "Google (orgânico)",
+      "META_ADS": "Meta Ads",
+      "INSTAGRAM": "Instagram",
+      "FACEBOOK": "Facebook",
+      "TIKTOK": "TikTok",
+      "YOUTUBE": "YouTube",
+      "REFERRAL": "Indicação",
+      "EMAIL": "E-mail",
+      "SITE": "Site",
+      "OTHER": "Outro",
+      "DIRECT": "Direto"
+    },
+    "PROVIDERS": {
+      "GOOGLE_ADS": "Google Ads",
+      "META_ADS": "Meta Ads",
+      "TIKTOK_ADS": "TikTok Ads",
+      "MICROSOFT_ADS": "Microsoft Ads",
+      "GA4": "Google Analytics 4",
+      "OTHER_PAID": "Outro pago",
+      "MANUAL": "Manual",
+      "ORGANIC": "Orgânico"
+    },
+    "STATUSES": {
+      "ACTIVE": "Ativa",
+      "PAUSED": "Pausada",
+      "ENDED": "Encerrada"
+    },
+    "OBJECTIVES": {
+      "LEADS": "Leads",
+      "SALES": "Vendas",
+      "WHATSAPP": "WhatsApp",
+      "BRANDING": "Branding"
+    },
+    "OVERVIEW": {
+      "TITLE": "Visão geral de rastreamento",
+      "SUBTITLE": "Veja o desempenho das suas campanhas por canal.",
+      "WINDOW_7": "Últimos 7 dias",
+      "WINDOW_30": "Últimos 30 dias",
+      "WINDOW_90": "Últimos 90 dias",
+      "EMPTY": "Nenhum dado de rastreamento ainda",
+      "EMPTY_SUBTITLE": "Os dados aparecem aqui quando seus links rastreados receberem visitas.",
+      "TOTALS": {
+        "INVESTMENT": "Investimento",
+        "LEADS": "Leads",
+        "CPL": "CPL",
+        "SALES": "Vendas",
+        "CPA": "CPA",
+        "REVENUE": "Receita",
+        "ROAS": "ROAS"
+      },
+      "SERIES": {
+        "TITLE": "Série diária",
+        "DATE": "Data",
+        "CLICKS": "Cliques",
+        "LEADS": "Leads",
+        "SALES": "Vendas"
+      },
+      "CHANNELS": {
+        "TITLE": "Canais",
+        "EMPTY": "Sem dados de canais",
+        "COLUMNS": {
+          "CHANNEL": "Canal",
+          "CLICKS": "Cliques",
+          "LEADS": "Leads",
+          "SALES": "Vendas",
+          "REVENUE": "Receita"
+        }
+      },
+      "CAMPAIGNS": {
+        "TITLE": "Campanhas",
+        "EMPTY": "Sem dados de campanhas",
+        "COLUMNS": {
+          "NAME": "Campanha",
+          "CHANNEL": "Canal",
+          "INVESTMENT": "Investimento",
+          "LEADS": "Leads",
+          "SALES": "Vendas",
+          "REVENUE": "Receita",
+          "ROAS": "ROAS"
+        }
+      },
+      "LINKS": {
+        "TITLE": "Links",
+        "EMPTY": "Sem dados de links",
+        "VIEW_ALL": "Abrir links",
+        "COLUMNS": {
+          "NAME": "Nome",
+          "CHANNEL": "Canal",
+          "CLICKS": "Cliques",
+          "LEADS": "Leads",
+          "INVESTMENT": "Investimento"
+        }
+      }
+    },
+    "LINKS": {
+      "TITLE": "Links de rastreamento",
+      "SUBTITLE": "Crie links rastreados para saber de onde vêm seus leads.",
+      "NEW": "Novo link",
+      "EMPTY": "Nenhum link ainda",
+      "EMPTY_SUBTITLE": "Crie um link para começar a capturar as origens das visitas.",
+      "COPY_URL": "Copiar URL pública",
+      "COLUMNS": {
+        "NAME": "Nome",
+        "CHANNEL": "Canal",
+        "UTM": "Origem / Mídia / Campanha",
+        "URL": "URL pública",
+        "CLICKS": "Cliques",
+        "INVESTMENT": "Investimento",
+        "ACTIVE": "Situação",
+        "ACTIONS": "Ações"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Novo link",
+        "EDIT_TITLE": "Editar link",
+        "NAME": "Nome",
+        "SOURCE": "Origem",
+        "MEDIUM": "Mídia",
+        "CAMPAIGN": "Campanha",
+        "CONTENT": "Conteúdo",
+        "TERM": "Termo",
+        "MESSAGE": "Mensagem",
+        "WHATSAPP_NUMBER": "Número do WhatsApp",
+        "WHATSAPP_HELP": "O contato é redirecionado para este número do WhatsApp.",
+        "INVESTMENT": "Investimento",
+        "ACTIVE": "Ativo",
+        "REQUIRED_NAME": "O nome do link é obrigatório",
+        "CAMPAIGN_LABEL": "Campanha de rastreamento"
+      }
+    },
+    "CAMPAIGNS": {
+      "TITLE": "Campanhas de rastreamento",
+      "SUBTITLE": "Gerencie suas campanhas de anúncios e seus orçamentos.",
+      "NEW": "Nova campanha",
+      "EMPTY": "Nenhuma campanha ainda",
+      "EMPTY_SUBTITLE": "Crie uma campanha para agrupar links e investimento.",
+      "COLUMNS": {
+        "NAME": "Campanha",
+        "PROVIDER": "Provedor",
+        "CHANNEL": "Canal",
+        "STATUS": "Situação",
+        "BUDGET": "Orçamento",
+        "SPEND": "Gasto",
+        "INVESTMENT": "Investimento",
+        "LEADS": "Leads",
+        "SALES": "Vendas",
+        "REVENUE": "Receita",
+        "ROAS": "ROAS",
+        "ACTIONS": "Ações"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Nova campanha",
+        "EDIT_TITLE": "Editar campanha",
+        "NAME": "Nome",
+        "PROVIDER": "Provedor",
+        "OBJECTIVE": "Objetivo",
+        "STATUS": "Situação",
+        "BUDGET": "Orçamento",
+        "SPEND": "Gasto",
+        "CURRENCY": "Moeda",
+        "START_DATE": "Data de início",
+        "END_DATE": "Data de término",
+        "UTM_SOURCE": "UTM source",
+        "UTM_MEDIUM": "UTM medium",
+        "UTM_CAMPAIGN": "UTM campaign",
+        "IS_PAID": "Campanha paga",
+        "REQUIRED_NAME": "O nome da campanha é obrigatório"
+      }
+    },
+    "JOURNEYS": {
+      "TITLE": "Jornadas de contato",
+      "SUBTITLE": "Acompanhe cada contato do clique até a venda.",
+      "EMPTY": "Nenhuma jornada ainda",
+      "EMPTY_SUBTITLE": "As jornadas aparecem aqui quando visitantes clicam nos seus links rastreados.",
+      "WON": "Ganha",
+      "OPEN": "Aberta",
+      "FILTER": {
+        "ALL": "Todas",
+        "WITH_SALE": "Com venda",
+        "WITHOUT_SALE": "Sem venda"
+      },
+      "COLUMNS": {
+        "CONTACT": "Contato",
+        "CHANNEL": "Canal",
+        "ORIGIN": "Origem",
+        "CODE": "Código",
+        "CLICKED": "Clique em",
+        "FIRST_MESSAGE": "Primeira mensagem",
+        "FIRST_SALE": "Primeira venda",
+        "REVENUE": "Receita",
+        "STATUS": "Situação"
+      }
+    }
+  }
+}

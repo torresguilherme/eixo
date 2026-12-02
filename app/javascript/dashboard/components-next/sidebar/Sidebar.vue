@@ -765,6 +765,41 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'Tracking',
+      label: t('TRACKING.NAV.TITLE'),
+      icon: 'i-lucide-radar',
+      children: [
+        {
+          name: 'Tracking Overview',
+          label: t('TRACKING.NAV.OVERVIEW'),
+          icon: 'i-lucide-layout-dashboard',
+          to: accountScopedRoute('tracking_overview_index'),
+          activeOn: ['tracking_overview_index'],
+        },
+        {
+          name: 'Tracking Links',
+          label: t('TRACKING.NAV.LINKS'),
+          icon: 'i-lucide-link',
+          to: accountScopedRoute('tracking_links_index'),
+          activeOn: ['tracking_links_index'],
+        },
+        {
+          name: 'Tracking Campaigns',
+          label: t('TRACKING.NAV.CAMPAIGNS'),
+          icon: 'i-lucide-megaphone',
+          to: accountScopedRoute('tracking_campaigns_index'),
+          activeOn: ['tracking_campaigns_index'],
+        },
+        {
+          name: 'Tracking Journeys',
+          label: t('TRACKING.NAV.JOURNEYS'),
+          icon: 'i-lucide-route',
+          to: accountScopedRoute('tracking_journeys_index'),
+          activeOn: ['tracking_journeys_index'],
+        },
+      ],
+    },
+    {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',
