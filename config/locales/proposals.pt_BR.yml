@@ -4,6 +4,12 @@ pt_BR:
       print: 'Imprimir / Salvar PDF'
       proposal: 'Proposta %{number}'
       valid_until: 'Válida até %{date}'
+      status:
+        draft: 'Rascunho'
+        sent: 'Enviada'
+        accepted: 'Aceita'
+        rejected: 'Rejeitada'
+        expired: 'Expirada'
       client: 'Cliente'
       items: 'Itens'
       columns:
