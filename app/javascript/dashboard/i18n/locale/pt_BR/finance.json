@@ -1,0 +1,144 @@
+{
+  "FINANCE": {
+    "NAV": {
+      "TITLE": "Financeiro",
+      "OVERVIEW": "Visão geral",
+      "ACCOUNTS": "Contas",
+      "CATEGORIES": "Categorias"
+    },
+    "COMMON": {
+      "CANCEL": "Cancelar",
+      "SAVE": "Salvar",
+      "EDIT": "Editar",
+      "DELETE": "Excluir",
+      "ACTIVE": "Ativo",
+      "INACTIVE": "Inativo",
+      "NONE": "Nenhum",
+      "GENERIC_ERROR": "Algo deu errado. Tente novamente."
+    },
+    "KINDS": {
+      "INCOME": "Receita",
+      "EXPENSE": "Despesa",
+      "BOTH": "Ambos"
+    },
+    "STATUSES": {
+      "PLANNED": "Previsto",
+      "PAID": "Pago"
+    },
+    "ACCOUNT_KINDS": {
+      "BANK": "Banco",
+      "CASH": "Caixa",
+      "OTHER": "Outro"
+    },
+    "OVERVIEW": {
+      "TITLE": "Visão financeira",
+      "SUBTITLE": "Acompanhe receitas, despesas e saldo por período.",
+      "INCOME": "Receitas",
+      "EXPENSE": "Despesas",
+      "BALANCE": "Saldo",
+      "PAID": "Pago",
+      "PLANNED": "Previsto",
+      "PAID_PLANNED_BREAKDOWN": "Pago: {paid} · Previsto: {planned}",
+      "BALANCE_BREAKDOWN": "Receitas: {income} · Despesas: {expense}"
+    },
+    "TRANSACTIONS": {
+      "NEW": "Novo lançamento",
+      "SEARCH_PLACEHOLDER": "Buscar lançamentos",
+      "KIND_ALL": "Todos os tipos",
+      "STATUS_ALL": "Todas as situações",
+      "ACCOUNT_ALL": "Todas as contas",
+      "FROM": "De",
+      "TO": "Até",
+      "EMPTY": "Nenhum lançamento ainda",
+      "EMPTY_SUBTITLE": "Registre sua primeira receita ou despesa para começar.",
+      "CREATE_SUCCESS": "Lançamento criado",
+      "UPDATE_SUCCESS": "Lançamento atualizado",
+      "SAVE_ERROR": "Não foi possível salvar o lançamento",
+      "DELETE_SUCCESS": "Lançamento excluído",
+      "DELETE_ERROR": "Não foi possível excluir o lançamento",
+      "COLUMNS": {
+        "DESCRIPTION": "Descrição",
+        "ACCOUNT": "Conta",
+        "CATEGORY": "Categoria",
+        "KIND": "Tipo",
+        "STATUS": "Situação",
+        "AMOUNT": "Valor",
+        "DUE_DATE": "Vencimento",
+        "ACTIONS": "Ações"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Novo lançamento",
+        "EDIT_TITLE": "Editar lançamento",
+        "KIND": "Tipo",
+        "STATUS": "Situação",
+        "AMOUNT": "Valor",
+        "DUE_DATE": "Vencimento",
+        "ACCOUNT": "Conta",
+        "CATEGORY": "Categoria",
+        "DESCRIPTION": "Descrição",
+        "CONTACT": "Contato",
+        "DEAL": "Negociação",
+        "NOTES": "Observações",
+        "REQUIRED_ACCOUNT": "Selecione a conta financeira",
+        "INVALID_AMOUNT": "O valor deve ser maior ou igual a zero"
+      }
+    },
+    "ACCOUNTS": {
+      "TITLE": "Contas financeiras",
+      "SUBTITLE": "Bancos, caixa e outros locais onde o dinheiro fica.",
+      "NEW": "Nova conta",
+      "EMPTY": "Nenhuma conta ainda",
+      "EMPTY_SUBTITLE": "Crie uma conta financeira para organizar seus lançamentos.",
+      "CREATE_SUCCESS": "Conta criada",
+      "UPDATE_SUCCESS": "Conta atualizada",
+      "SAVE_ERROR": "Não foi possível salvar a conta",
+      "DELETE_SUCCESS": "Conta excluída",
+      "DELETE_ERROR": "Não foi possível excluir a conta",
+      "COLUMNS": {
+        "NAME": "Nome",
+        "KIND": "Tipo",
+        "CURRENCY": "Moeda",
+        "OPENING_BALANCE": "Saldo inicial",
+        "STATUS": "Situação",
+        "ACTIONS": "Ações"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Nova conta",
+        "EDIT_TITLE": "Editar conta",
+        "NAME": "Nome",
+        "KIND": "Tipo",
+        "CURRENCY": "Moeda",
+        "OPENING_BALANCE": "Saldo inicial",
+        "ACTIVE": "Ativo",
+        "REQUIRED_NAME": "O nome da conta é obrigatório"
+      }
+    },
+    "CATEGORIES": {
+      "TITLE": "Categorias",
+      "SUBTITLE": "Classifique suas receitas e despesas.",
+      "NEW": "Nova categoria",
+      "EMPTY": "Nenhuma categoria ainda",
+      "EMPTY_SUBTITLE": "Crie uma categoria para classificar seus lançamentos.",
+      "CREATE_SUCCESS": "Categoria criada",
+      "UPDATE_SUCCESS": "Categoria atualizada",
+      "SAVE_ERROR": "Não foi possível salvar a categoria",
+      "DELETE_SUCCESS": "Categoria excluída",
+      "DELETE_ERROR": "Não foi possível excluir a categoria",
+      "COLUMNS": {
+        "NAME": "Nome",
+        "KIND": "Tipo",
+        "STATUS": "Situação",
+        "ACTIONS": "Ações"
+      },
+      "FORM": {
+        "CREATE_TITLE": "Nova categoria",
+        "EDIT_TITLE": "Editar categoria",
+        "NAME": "Nome",
+        "KIND": "Tipo",
+        "COLOR": "Cor",
+        "ACTIVE": "Ativo",
+        "REQUIRED_NAME": "O nome da categoria é obrigatório"
+      }
+    }
+  }
+}

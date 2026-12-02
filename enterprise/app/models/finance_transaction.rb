@@ -1,0 +1,49 @@
+class FinanceTransaction < ApplicationRecord
+  KINDS = { income: 0, expense: 1 }.freeze
+  STATUSES = { planned: 0, paid: 1 }.freeze
+
+  belongs_to :account
+  belongs_to :finance_account
+  belongs_to :finance_category, optional: true
+  belongs_to :contact, optional: true
+  belongs_to :deal, optional: true
+  belongs_to :created_by, class_name: 'User', optional: true
+
+  enum :kind, KINDS, validate: true
+  enum :status, STATUSES, validate: true
+
+  validates :amount, numericality: { greater_than_or_equal_to: 0 }
+  validates :description, length: { maximum: 255 }, allow_blank: true
+  validate :finance_account_must_belong_to_account
+  validate :associations_must_belong_to_account
+
+  before_save :record_paid_at
+
+  scope :ordered, -> { order(due_date: :desc, id: :desc) }
+  scope :due_from, ->(date) { where(arel_table[:due_date].gteq(date)) }
+  scope :due_until, ->(date) { where(arel_table[:due_date].lteq(date)) }
+
+  def signed_amount
+    income? ? amount : -amount
+  end
+
+  private
+
+  def record_paid_at
+    self.paid_at ||= Time.current if paid?
+  end
+
+  def finance_account_must_belong_to_account
+    return if finance_account.nil? || account_id.nil? || finance_account.account_id == account_id
+
+    errors.add(:finance_account, 'must belong to the same account')
+  end
+
+  def associations_must_belong_to_account
+    [finance_category, contact, deal].each do |record|
+      next if record.nil? || account_id.nil? || record.account_id == account_id
+
+      errors.add(record.class.model_name.param_key.to_sym, 'must belong to the same account')
+    end
+  end
+end

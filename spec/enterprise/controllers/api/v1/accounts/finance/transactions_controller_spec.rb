@@ -1,0 +1,112 @@
+require 'rails_helper'
+
+RSpec.describe 'Finance transactions API', type: :request do
+  let(:account) { create(:account) }
+  let(:agent) { create(:user, account: account) }
+  let(:finance_account) { create(:finance_account, account: account) }
+
+  before { account.enable_features!('finance') }
+
+  describe 'GET /api/v1/accounts/{account.id}/finance/transactions' do
+    let!(:transaction) { create(:finance_transaction, account: account, finance_account: finance_account, description: 'Venda A') }
+
+    it 'returns the transactions of the account' do
+      get "/api/v1/accounts/#{account.id}/finance/transactions", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload'].pluck('id')).to eq([transaction.id])
+    end
+
+    it 'filters by kind' do
+      create(:finance_transaction, account: account, finance_account: finance_account, kind: 'expense')
+
+      get "/api/v1/accounts/#{account.id}/finance/transactions", params: { kind: 'expense' },
+                                                               headers: agent.create_new_auth_token
+
+      expect(response.parsed_body['payload'].length).to eq(1)
+    end
+
+    it 'does not return transactions from another account' do
+      other = create(:finance_transaction)
+
+      get "/api/v1/accounts/#{account.id}/finance/transactions", headers: agent.create_new_auth_token
+
+      expect(response.parsed_body['payload'].pluck('id')).not_to include(other.id)
+    end
+
+    context 'when the finance feature is disabled' do
+      it 'returns unauthorized' do
+        account.disable_features!('finance')
+
+        get "/api/v1/accounts/#{account.id}/finance/transactions", headers: agent.create_new_auth_token
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when it is an unauthenticated user' do
+      it 'returns unauthorized' do
+        get "/api/v1/accounts/#{account.id}/finance/transactions"
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+  end
+
+  describe 'GET /api/v1/accounts/{account.id}/finance/transactions/summary' do
+    it 'returns the aggregated totals' do
+      create(:finance_transaction, account: account, finance_account: finance_account,
+                                   kind: 'income', status: 'paid', amount: 200)
+
+      get "/api/v1/accounts/#{account.id}/finance/transactions/summary", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload']['income']['paid']).to eq(200.0)
+    end
+  end
+
+  describe 'POST /api/v1/accounts/{account.id}/finance/transactions' do
+    it 'creates the transaction' do
+      expect do
+        post "/api/v1/accounts/#{account.id}/finance/transactions",
+             params: { finance_transaction: { kind: 'income', status: 'planned', amount: 10, finance_account_id: finance_account.id } },
+             headers: agent.create_new_auth_token, as: :json
+      end.to change(FinanceTransaction, :count).by(1)
+
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'returns unprocessable entity without a finance account' do
+      post "/api/v1/accounts/#{account.id}/finance/transactions",
+           params: { finance_transaction: { kind: 'income', amount: 10 } },
+           headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe 'PUT /api/v1/accounts/{account.id}/finance/transactions/{id}' do
+    let(:transaction) { create(:finance_transaction, account: account, finance_account: finance_account) }
+
+    it 'marks the transaction as paid and stamps paid_at' do
+      put "/api/v1/accounts/#{account.id}/finance/transactions/#{transaction.id}",
+          params: { finance_transaction: { status: 'paid' } }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(transaction.reload.status).to eq('paid')
+      expect(transaction.paid_at).to be_present
+    end
+  end
+
+  describe 'DELETE /api/v1/accounts/{account.id}/finance/transactions/{id}' do
+    let!(:transaction) { create(:finance_transaction, account: account, finance_account: finance_account) }
+
+    it 'deletes the transaction' do
+      expect do
+        delete "/api/v1/accounts/#{account.id}/finance/transactions/#{transaction.id}", headers: agent.create_new_auth_token
+      end.to change(FinanceTransaction, :count).by(-1)
+
+      expect(response).to have_http_status(:success)
+    end
+  end
+end

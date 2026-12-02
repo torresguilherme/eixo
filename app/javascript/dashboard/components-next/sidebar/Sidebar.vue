@@ -847,6 +847,34 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'Finance',
+      label: t('FINANCE.NAV.TITLE'),
+      icon: 'i-lucide-wallet',
+      children: [
+        {
+          name: 'Finance Overview',
+          label: t('FINANCE.NAV.OVERVIEW'),
+          icon: 'i-lucide-layout-dashboard',
+          to: accountScopedRoute('finance_overview_index'),
+          activeOn: ['finance_overview_index'],
+        },
+        {
+          name: 'Finance Accounts',
+          label: t('FINANCE.NAV.ACCOUNTS'),
+          icon: 'i-lucide-landmark',
+          to: accountScopedRoute('finance_accounts_index'),
+          activeOn: ['finance_accounts_index'],
+        },
+        {
+          name: 'Finance Categories',
+          label: t('FINANCE.NAV.CATEGORIES'),
+          icon: 'i-lucide-tags',
+          to: accountScopedRoute('finance_categories_index'),
+          activeOn: ['finance_categories_index'],
+        },
+      ],
+    },
+    {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',
