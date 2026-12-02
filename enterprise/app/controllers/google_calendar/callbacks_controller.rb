@@ -3,20 +3,26 @@ class GoogleCalendar::CallbacksController < ApplicationController
 
   def show
     state = GoogleCalendar::Oauth.verify_state(params[:state])
-    return redirect_to(fallback_redirect) if state.blank? || params[:code].blank?
+    return redirect_to_frontend(fallback_redirect) if state.blank? || params[:code].blank?
 
     account = Account.find_by(id: state['account_id'])
     user = account&.users&.find_by(id: state['user_id'])
-    return redirect_to(fallback_redirect) if account.nil? || user.nil?
+    return redirect_to_frontend(fallback_redirect) if account.nil? || user.nil?
 
     persist_connection(account, user)
-    redirect_to connection_redirect(account, 'connected')
+    redirect_to_frontend(connection_redirect(account, 'connected'))
   rescue StandardError => e
     ChatwootExceptionTracker.new(e).capture_exception
-    redirect_to(callback_error_redirect(account))
+    redirect_to_frontend(callback_error_redirect(account))
   end
 
   private
+
+  # Google sends the browser straight here, so every hop back to the dashboard
+  # (a different host from the API) is an external redirect and must opt in.
+  def redirect_to_frontend(url)
+    redirect_to(url, allow_other_host: true)
+  end
 
   def persist_connection(account, user)
     token = GoogleCalendar::Oauth.exchange_code(params[:code])
