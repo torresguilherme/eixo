@@ -475,4 +475,55 @@ RSpec.describe Channel::Whatsapp do
       expect(channel.inbound_calls_enabled?).to be false
     end
   end
+
+  describe '#provider_service' do
+    it 'returns the Evolution service for the evolution provider' do
+      channel = build(:channel_whatsapp, provider: 'evolution',
+                                         provider_config: { 'api_url' => 'https://evolution.example.com', 'api_key' => 'k',
+                                                            'instance_name' => 'i' })
+
+      expect(channel.provider_service).to be_a(Whatsapp::Providers::EvolutionService)
+    end
+  end
+
+  describe '#provider_config_for_display' do
+    it 'redacts the Evolution API key and webhook token' do
+      channel = build(:channel_whatsapp, provider: 'evolution',
+                                         provider_config: { 'api_url' => 'https://evolution.example.com', 'api_key' => 'secret',
+                                                            'instance_name' => 'i', 'webhook_token' => 'token' })
+
+      expect(channel.provider_config_for_display).to eq('api_url' => 'https://evolution.example.com', 'instance_name' => 'i')
+    end
+
+    it 'keeps the config of other providers unchanged' do
+      channel = build(:channel_whatsapp, provider: 'default', provider_config: { 'api_key' => 'dialog-key' })
+
+      expect(channel.provider_config_for_display).to eq('api_key' => 'dialog-key')
+    end
+  end
+
+  describe '#delete_evolution_instance' do
+    let(:account) { create(:account) }
+
+    it 'deletes the Evolution instance when the channel is destroyed' do
+      channel = create(:channel_whatsapp,
+                       account: account,
+                       provider: 'evolution',
+                       provider_config: {
+                         'api_url' => 'https://evolution.example.com',
+                         'api_key' => 'evolution-key',
+                         'instance_name' => 'chatwoot-1'
+                       },
+                       validate_provider_config: false,
+                       sync_templates: false)
+
+      request = stub_request(:delete, 'https://evolution.example.com/instance/delete/chatwoot-1')
+                .with(headers: { 'apikey' => 'evolution-key' })
+                .to_return(status: 200)
+
+      channel.destroy
+
+      expect(request).to have_been_requested
+    end
+  end
 end

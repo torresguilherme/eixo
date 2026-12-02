@@ -1,0 +1,193 @@
+# Adapter that lets a Chatwoot WhatsApp inbox talk to an external Evolution API
+# server (https://doc.evolution-api.com). Evolution owns the WhatsApp session
+# (Baileys/WhatsApp Web or the Cloud API engine), the QR pairing, the connection
+# state and the webhooks; Chatwoot only sends/receives through its REST API.
+#
+# Config lives in `Channel::Whatsapp#provider_config`:
+#   api_url       - base URL of the Evolution API server, e.g. http://evolution:8080
+#   api_key       - Evolution global API key (sent in the `apikey` header)
+#   instance_name - Evolution instance bound to this inbox
+#
+# The provider never persists the API key anywhere except the encrypted channel
+# provider_config, and never returns it to the frontend (see Channel::Whatsapp).
+class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
+  def send_message(phone_number, message)
+    @message = message
+
+    if message.attachments.present?
+      send_attachment_message(phone_number, message)
+    elsif message.content_type == 'input_select'
+      send_interactive_text_message(phone_number, message)
+    else
+      send_text_message(phone_number, message)
+    end
+  end
+
+  # Evolution exposes no server-side template registry. WhatsApp Web (Baileys)
+  # delivery is not restricted to approved templates, so the rendered template is
+  # delivered as a plain text message to keep one-off campaigns working.
+  def send_template(phone_number, _template_info, message)
+    send_text_message(phone_number, message)
+  end
+
+  # Evolution/Baileys keeps no server-side template registry, so no CSAT template
+  # can ever be reported as available. Returning the negative result keeps the
+  # CSAT eligibility check from raising a NoMethodError.
+  def get_template_status(_template_name)
+    { success: false }
+  end
+
+  def sync_templates
+    # Nothing to fetch; keep the channel timestamp fresh so schedulers stay quiet.
+    whatsapp_channel.mark_message_templates_updated
+  end
+
+  # Validates that the Evolution server is reachable and the instance exists. The
+  # connection itself (`open`/`connecting`) is driven by the QR pairing flow, so a
+  # `connecting` instance is still a valid configuration.
+  def validate_provider_config?
+    return false if api_base_path.blank? || instance_name.blank? || api_headers['apikey'].blank?
+
+    HTTParty.get("#{api_base_path}/instance/connectionState/#{instance_name}", headers: api_headers).success?
+  rescue StandardError => e
+    Rails.logger.error "[EVOLUTION] Connection state check failed: #{e.message}"
+    false
+  end
+
+  # Evolution serves media as base64 through a POST endpoint, so media downloads
+  # are handled by Whatsapp::IncomingMessageEvolutionService instead of a GET on
+  # this URL. Kept for interface parity with the other providers.
+  def media_url(_media_id)
+    "#{api_base_path}/chat/getBase64FromMediaMessage/#{instance_name}"
+  end
+
+  def api_headers
+    { 'apikey' => provider_config['api_key'], 'Content-Type' => 'application/json' }
+  end
+
+  def error_message(response)
+    parsed = response.parsed_response
+    return if parsed.blank?
+
+    extract_error_message(parsed) || parsed.to_s
+  end
+
+  private
+
+  def provider_config
+    whatsapp_channel.provider_config || {}
+  end
+
+  def api_base_path
+    provider_config['api_url'].to_s.chomp('/')
+  end
+
+  def instance_name
+    provider_config['instance_name']
+  end
+
+  def send_text_message(phone_number, message)
+    response = HTTParty.post(
+      "#{api_base_path}/message/sendText/#{instance_name}",
+      headers: api_headers,
+      body: { number: normalized_number(phone_number), text: message.outgoing_content }.to_json
+    )
+
+    process_response(response, message)
+  end
+
+  def send_attachment_message(phone_number, message)
+    attachment = message.attachments.first
+    media_type = %w[image video audio].include?(attachment.file_type) ? attachment.file_type : 'document'
+    body = {
+      number: normalized_number(phone_number),
+      mediatype: media_type,
+      media: attachment.download_url,
+      fileName: attachment.file.filename.to_s
+    }
+    body[:caption] = message.outgoing_content unless media_type == 'audio'
+
+    response = HTTParty.post(
+      "#{api_base_path}/message/sendMedia/#{instance_name}",
+      headers: api_headers,
+      body: body.to_json
+    )
+
+    process_response(response, message)
+  end
+
+  def send_interactive_text_message(phone_number, message)
+    items = message.content_attributes['items']
+
+    response = if use_list_payload?(items)
+                 send_list_message(phone_number, message, items)
+               else
+                 send_button_message(phone_number, message, items)
+               end
+
+    process_response(response, message)
+  end
+
+  def send_button_message(phone_number, message, items)
+    buttons = items.map do |item|
+      { type: 'reply', displayText: item['title'] || item[:title], id: item['value'] || item[:value] }
+    end
+
+    HTTParty.post(
+      "#{api_base_path}/message/sendButtons/#{instance_name}",
+      headers: api_headers,
+      body: {
+        number: normalized_number(phone_number),
+        title: I18n.t('conversations.messages.whatsapp.list_button_label'),
+        description: message.outgoing_content,
+        buttons: buttons
+      }.to_json
+    )
+  end
+
+  def send_list_message(phone_number, message, items)
+    rows = create_rows(items).map do |row|
+      { title: row['title'], description: row['description'], rowId: row['id'] }
+    end
+
+    HTTParty.post(
+      "#{api_base_path}/message/sendList/#{instance_name}",
+      headers: api_headers,
+      body: {
+        number: normalized_number(phone_number),
+        title: I18n.t('conversations.messages.whatsapp.list_button_label'),
+        description: message.outgoing_content,
+        buttonText: I18n.t('conversations.messages.whatsapp.list_button_label'),
+        sections: [{ title: message.outgoing_content, rows: rows }]
+      }.to_json
+    )
+  end
+
+  # Evolution returns `{ "key": { "id": "..." } }` on success; anything else is an
+  # error whose message is attached to the outgoing message so agents can see why.
+  def process_response(response, message)
+    parsed = response.parsed_response
+
+    if response.success? && parsed.is_a?(Hash) && parsed['key'].present?
+      parsed.dig('key', 'id')
+    else
+      handle_error(response, message)
+      nil
+    end
+  end
+
+  def extract_error_message(parsed)
+    return unless parsed.is_a?(Hash)
+
+    parsed.dig('response', 'message').presence ||
+      parsed['message'].presence ||
+      parsed.dig('error', 'message').presence
+  end
+
+  # Evolution expects digits with country code and no `+` or separators.
+  def normalized_number(phone_number)
+    phone_number.to_s.gsub(/\D/, '')
+  end
+end
+
+Whatsapp::Providers::EvolutionService.prepend_mod_with('Whatsapp::Providers::EvolutionService')
