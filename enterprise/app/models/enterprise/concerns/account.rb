@@ -32,6 +32,10 @@ module Enterprise::Concerns::Account
 
     has_many :pix_charges, dependent: :destroy_async
 
+    has_many :finance_accounts, dependent: :destroy_async
+    has_many :finance_categories, dependent: :destroy_async
+    has_many :finance_transactions, dependent: :destroy_async
+
     has_many :captain_assistants, dependent: :destroy_async, class_name: 'Captain::Assistant'
     has_many :captain_assistant_responses, dependent: :destroy_async, class_name: 'Captain::AssistantResponse'
     has_many :captain_faq_observations, dependent: :destroy_async, class_name: 'Captain::FaqObservation'
