@@ -53,6 +53,8 @@ class Deal < ApplicationRecord
   has_many :deal_stage_changes, dependent: :destroy_async
   has_many :deal_conversations, dependent: :destroy_async
   has_many :conversations, through: :deal_conversations
+  has_many :proposals, dependent: :nullify
+  has_many :proposal_documents, dependent: :nullify
 
   enum :status, STATUSES, validate: true
 
