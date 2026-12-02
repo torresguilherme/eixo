@@ -21,7 +21,7 @@ class Llm::BaseAiService
   def chat(model: @model, temperature: @temperature, thinking: nil, feature: @llm_feature, **)
     options = Captain::ResponsesConfig.options(model: model, temperature: temperature, feature: feature)
     thinking ||= options[:thinking]
-    llm_chat = RubyLLM.chat(model: model, **options.slice(:protocol), **)
+    llm_chat = RubyLLM.chat(model: model, **Llm::Models.chat_options_for(model), **options.slice(:protocol), **)
     llm_chat.with_thinking(**thinking) if thinking
     return llm_chat if options[:temperature].nil? || (thinking && thinking[:effort] != :none)
 

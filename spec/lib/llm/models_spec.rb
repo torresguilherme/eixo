@@ -59,6 +59,28 @@ RSpec.describe Llm::Models do
     end
   end
 
+  describe '.chat_options_for' do
+    it 'does not override the lookup for a model the registry knows' do
+      expect(described_class.chat_options_for('gpt-5.2')).to eq({})
+    end
+
+    it 'assumes an unregistered custom model exists against the OpenAI provider' do
+      expect(described_class.chat_options_for('deepseek-ai/DeepSeek-V4.1-Flash')).to eq(
+        provider: :openai, assume_model_exists: true
+      )
+    end
+  end
+
+  describe '.temperature_for' do
+    it 'keeps temperature for a model missing from the registry' do
+      expect(described_class.temperature_for('deepseek-ai/DeepSeek-V4.1-Flash', 0.5)).to eq(0.5)
+    end
+
+    it 'omits temperature when the registry marks it unsupported' do
+      expect(described_class.temperature_for('gpt-6.1-sol', 0.5)).to be_nil
+    end
+  end
+
   describe '.feature_config' do
     it 'returns model metadata for a feature' do
       config = described_class.feature_config('editor')

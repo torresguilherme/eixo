@@ -747,6 +747,8 @@
       "AVATAR_LABEL": "Captain",
       "TRY_THESE_PROMPTS": "Experimente estes comandos",
       "MORE_PROMPTS": "Mais perguntas",
+      "ASK_PLACEHOLDER": "Pergunte sobre suas conversas...",
+      "OPEN": "Abrir o Copilot",
       "DISCLAIMER": "O Copilot pode cometer erros. Confira as informações importantes.",
       "PANEL_TITLE": "Comece a usar o Copilot",
       "KICK_OFF_MESSAGE": "Precisa de um resumo rápido, quer verificar conversas passadas ou redigir uma resposta melhor? O Copilot está aqui para acelerar as coisas.",
