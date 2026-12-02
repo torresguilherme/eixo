@@ -4,6 +4,12 @@ en:
       print: 'Print / Save as PDF'
       proposal: 'Proposal %{number}'
       valid_until: 'Valid until %{date}'
+      status:
+        draft: 'Draft'
+        sent: 'Sent'
+        accepted: 'Accepted'
+        rejected: 'Rejected'
+        expired: 'Expired'
       client: 'Client'
       items: 'Items'
       columns:
