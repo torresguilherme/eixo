@@ -36,7 +36,9 @@ class CrmPipeline::Deals::MoveStageService
   def apply_stage(stage)
     deal.pipeline_stage = stage
     deal.status = stage.deal_status
-    deal.probability = stage.probability if stage.probability.present?
+    # The deal always reflects the target stage's probability, including when the
+    # stage leaves it blank, so it does not keep a value from the previous stage.
+    deal.probability = stage.probability
     # Only replace the loss reason when one is supplied; otherwise the existing
     # reason (if any) is preserved and the lost-status validation still applies.
     deal.lost_reason = lost_reason if deal.lost? && lost_reason_id.present?

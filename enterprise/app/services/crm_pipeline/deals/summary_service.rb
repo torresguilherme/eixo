@@ -80,11 +80,11 @@ class CrmPipeline::Deals::SummaryService
   end
 
   def available_currencies
-    @available_currencies ||= filtered_scope.distinct.pluck(:currency)
+    @available_currencies ||= filtered_scope.where.not(currency: nil).distinct.pluck(:currency)
   end
 
   def dominant_currency
-    available_currencies.max_by { |value| filtered_scope.where(currency: value).count }
+    filtered_scope.where.not(currency: nil).group(:currency).count.max_by { |_value, count| count }&.first
   end
 
   # Enum-backed columns come back as integers or as labels depending on the
@@ -100,8 +100,11 @@ class CrmPipeline::Deals::SummaryService
     won_count.to_f / closed_count * 100
   end
 
+  # Only open deals carry a meaningful probability; closed deals keep the
+  # probability they had while open, so including them would double-count the
+  # revenue already reported by won/lost values.
   def weighted_value(scope)
-    scope.group(:probability).sum(:value).sum do |probability, value|
+    scope.where(status: :open).group(:probability).sum(:value).sum do |probability, value|
       value.to_f * (probability.to_i / 100.0)
     end
   end

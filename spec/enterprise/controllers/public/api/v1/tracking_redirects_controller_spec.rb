@@ -45,6 +45,10 @@ RSpec.describe 'Public tracking redirects', type: :request do
 
         expect(response).to have_http_status(:service_unavailable)
       end
+
+      it 'does not record a click for a link that cannot redirect' do
+        expect { get "/r/#{link.slug}" }.not_to change(TrackingClick, :count)
+      end
     end
   end
 end

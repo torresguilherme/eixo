@@ -11,8 +11,16 @@ class CrmPipeline::Deals::ReorderService
     ordered_deals = account.deals.where(id: deal_ids, pipeline_stage_id: stage.id).index_by(&:id)
 
     account.transaction do
-      deal_ids.each_with_index do |deal_id, index|
-        ordered_deals[deal_id.to_i]&.update_column(:position, index) # rubocop:disable Rails/SkipsModelValidations
+      # Only deals that belong to the stage are written, and they get contiguous
+      # positions in the received order; ids from other stages are skipped
+      # without consuming a position.
+      position = 0
+      deal_ids.each do |deal_id|
+        deal = ordered_deals[deal_id.to_i]
+        next if deal.nil?
+
+        deal.update_column(:position, position) # rubocop:disable Rails/SkipsModelValidations
+        position += 1
       end
     end
 
