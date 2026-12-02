@@ -60,7 +60,9 @@ onMounted(fetchJourneys);
     :title="t('TRACKING.JOURNEYS.TITLE')"
     :subtitle="t('TRACKING.JOURNEYS.SUBTITLE')"
   >
-    <div class="flex flex-wrap items-center gap-3 px-6 py-4 border-b border-n-weak">
+    <div
+      class="flex flex-wrap items-center gap-3 px-6 py-4 border-b border-n-weak"
+    >
       <Select
         v-model="filter"
         :options="filterOptions"

@@ -32,7 +32,7 @@ const emptyItem = () => ({
   quantity: 1,
   unitPrice: '',
   discount: '',
-  _destroy: false,
+  removed: false,
 });
 
 const form = reactive({
@@ -150,7 +150,7 @@ const resetForm = () => {
     quantity: item.quantity ?? 1,
     unitPrice: item.unitPrice ?? '',
     discount: item.discount ?? '',
-    _destroy: false,
+    removed: false,
   }));
   if (!form.items.length) form.items = [emptyItem()];
 
@@ -168,8 +168,7 @@ const toNumber = (value, fallback = 0) => {
 
 // Untouched trailing rows are discarded so an empty form never posts an item
 // without a name (which the API rejects).
-const isBlankItem = item =>
-  !item.id && !item._destroy && !`${item.name}`.trim();
+const isBlankItem = item => !item.id && !item.removed && !`${item.name}`.trim();
 
 const buildItemsAttributes = () =>
   form.items
@@ -183,7 +182,7 @@ const buildItemsAttributes = () =>
       discount: toNumber(item.discount, 0),
       position: index,
       catalog_product_id: item.catalogProductId || null,
-      ...(item._destroy ? { _destroy: true } : {}),
+      ...(item.removed ? { _destroy: true } : {}),
     }));
 
 const buildPayload = () => ({

@@ -35,8 +35,7 @@ const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
 );
 
-const goToList = () =>
-  router.push(accountScopedRoute('proposals_index'));
+const goToList = () => router.push(accountScopedRoute('proposals_index'));
 
 const loadTemplates = async () => {
   try {
@@ -87,9 +86,7 @@ onMounted(async () => {
   <ProposalPageLayout
     :overline="t('PROPOSALS.NAV.TITLE')"
     :title="
-      isEdit
-        ? t('PROPOSALS.FORM.EDIT_TITLE')
-        : t('PROPOSALS.FORM.CREATE_TITLE')
+      isEdit ? t('PROPOSALS.FORM.EDIT_TITLE') : t('PROPOSALS.FORM.CREATE_TITLE')
     "
   >
     <div v-if="isLoading" class="flex items-center justify-center h-full">

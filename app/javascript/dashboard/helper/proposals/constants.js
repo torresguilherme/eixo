@@ -24,8 +24,7 @@ export const statusLabelKey = status => {
   return option ? option.labelKey : PROPOSAL_STATUS_OPTIONS[0].labelKey;
 };
 
-export const statusColor = status =>
-  PROPOSAL_STATUS_COLORS[status] || 'slate';
+export const statusColor = status => PROPOSAL_STATUS_COLORS[status] || 'slate';
 
 export const DISCOUNT_TYPE_OPTIONS = [
   { value: 'percentage', labelKey: 'PROPOSALS.DISCOUNT_TYPES.PERCENTAGE' },
