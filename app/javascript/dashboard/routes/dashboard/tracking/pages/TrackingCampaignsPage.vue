@@ -11,6 +11,7 @@ import {
   PROVIDER_OPTIONS,
   STATUS_OPTIONS,
 } from 'dashboard/helper/tracking/constants';
+import { buildCampaignPayload } from 'dashboard/helper/tracking/payload';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -78,25 +79,6 @@ const roasOrDash = value =>
 
 const handleCreate = () => formRef.value?.open();
 const handleEdit = campaign => formRef.value?.open({ campaign });
-
-const buildCampaignPayload = form => ({
-  tracking_campaign: {
-    name: form.name,
-    provider: form.provider || null,
-    objective: form.objective || null,
-    status: form.status || null,
-    budget:
-      form.budget === '' || form.budget === null ? null : Number(form.budget),
-    spend: form.spend === '' || form.spend === null ? null : Number(form.spend),
-    currency: form.currency || DEFAULT_TRACKING_CURRENCY,
-    start_date: form.startDate || null,
-    end_date: form.endDate || null,
-    utm_source: form.utmSource || null,
-    utm_medium: form.utmMedium || null,
-    utm_campaign: form.utmCampaign || null,
-    is_paid: Boolean(form.isPaid),
-  },
-});
 
 const handleSubmit = async form => {
   try {
