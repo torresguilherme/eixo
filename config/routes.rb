@@ -233,6 +233,7 @@ Rails.application.routes.draw do
             resources :documents, only: [:index, :create, :show, :update, :destroy]
           end
           resources :proposals, only: [:index, :create, :show, :update, :destroy]
+          resources :pix_charges, only: [:index, :create, :show, :update, :destroy]
           resources :campaigns, only: [:index, :create, :show, :update, :destroy] do
             if ChatwootApp.enterprise?
               get 'analytics/metrics', to: 'campaigns/analytics#metrics'
@@ -774,6 +775,9 @@ Rails.application.routes.draw do
 
   # Public proposal preview: renders the shareable, printable proposal document.
   get 'p/:token', to: 'public/api/v1/proposal_previews#show', as: :public_proposal, format: false if ChatwootApp.enterprise?
+
+  # Public Pix charge: shows the copia-e-cola code for the payer.
+  get 'pix/:token', to: 'public/api/v1/pix_charges#show', as: :public_pix_charge, format: false if ChatwootApp.enterprise?
 
   get 'hc/:slug', to: 'public/api/v1/portals#show'
   get 'hc/:slug/sitemap.xml', to: 'public/api/v1/portals#sitemap'

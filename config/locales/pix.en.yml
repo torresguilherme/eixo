@@ -1,0 +1,14 @@
+en:
+  pix:
+    statuses:
+      pending: 'Pending'
+      paid: 'Paid'
+      expired: 'Expired'
+      canceled: 'Canceled'
+    preview:
+      title: 'Pix charge'
+      receiver: 'Receiver'
+      expires_at: 'Expires at'
+      code: 'Pix code'
+      copy: 'Copy code'
+      footer: 'Generated on %{date}'
