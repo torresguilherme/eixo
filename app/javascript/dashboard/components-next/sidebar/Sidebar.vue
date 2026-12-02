@@ -833,6 +833,20 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'Pix',
+      label: t('PIX.NAV.TITLE'),
+      icon: 'i-lucide-qr-code',
+      children: [
+        {
+          name: 'Pix Charges',
+          label: t('PIX.NAV.CHARGES'),
+          icon: 'i-lucide-receipt',
+          to: accountScopedRoute('pix_index'),
+          activeOn: ['pix_index', 'pix_detail_index'],
+        },
+      ],
+    },
+    {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),
       icon: 'i-lucide-chart-spline',

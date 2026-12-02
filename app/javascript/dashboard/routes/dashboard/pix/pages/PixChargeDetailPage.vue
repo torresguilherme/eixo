@@ -1,0 +1,319 @@
+<script setup>
+import { computed, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
+import QRCode from 'qrcode';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { useAlert } from 'dashboard/composables';
+import { usePixChargesStore } from 'dashboard/stores/pix/charges';
+import {
+  PIX_STATUS_OPTIONS,
+  formatPixCurrency,
+  formatPixDateTime,
+} from 'dashboard/helper/pix/constants';
+
+import Button from 'dashboard/components-next/button/Button.vue';
+import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
+import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+
+import PixPageLayout from '../components/PixPageLayout.vue';
+import PixStatusBadge from '../components/PixStatusBadge.vue';
+import PixChargeFormDialog from '../components/PixChargeFormDialog.vue';
+
+const route = useRoute();
+const router = useRouter();
+const { t } = useI18n();
+const { accountScopedRoute } = useAccount();
+
+const chargesStore = usePixChargesStore();
+
+const formRef = ref(null);
+const qrDataUrl = ref('');
+
+const chargeId = computed(() => route.params.chargeId);
+const charge = computed(() => chargesStore.getChargeById(chargeId.value));
+const uiFlags = computed(() => chargesStore.getUIFlags);
+const isLoading = computed(() => uiFlags.value.fetchingItem && !charge.value);
+const isDeleting = computed(() => uiFlags.value.deletingItem);
+const isSubmitting = computed(
+  () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
+);
+
+const statusOptions = computed(() =>
+  PIX_STATUS_OPTIONS.map(option => ({
+    value: option.value,
+    label: t(option.labelKey),
+  }))
+);
+
+const publicUrl = computed(() => {
+  const path = charge.value?.publicPath;
+  return path ? `${window.location.origin}${path}` : '';
+});
+
+const goToList = () => router.push(accountScopedRoute('pix_index'));
+
+const generateQrCode = async () => {
+  if (!charge.value?.brCode) {
+    qrDataUrl.value = '';
+    return;
+  }
+  try {
+    qrDataUrl.value = await QRCode.toDataURL(charge.value.brCode, {
+      margin: 1,
+      width: 220,
+    });
+  } catch {
+    qrDataUrl.value = '';
+  }
+};
+
+const loadCharge = async () => {
+  try {
+    await chargesStore.getById(chargeId.value);
+  } catch (error) {
+    useAlert(error.message || t('PIX.DETAIL.LOAD_ERROR'));
+  }
+};
+
+const handleStatusChange = async status => {
+  if (!charge.value || status === charge.value.status) return;
+  try {
+    await chargesStore.updateStatus(charge.value.id, status);
+    useAlert(t('PIX.DETAIL.STATUS_UPDATE_SUCCESS'));
+  } catch (error) {
+    useAlert(error.message || t('PIX.DETAIL.STATUS_UPDATE_ERROR'));
+  }
+};
+
+const handleEdit = () => formRef.value?.open({ charge: charge.value });
+
+const handleSubmit = async ({ payload, isEdit, id }) => {
+  try {
+    if (isEdit) {
+      await chargesStore.update(id, { pix_charge: payload });
+      useAlert(t('PIX.DETAIL.UPDATE_SUCCESS'));
+    } else {
+      await chargesStore.create({ pix_charge: payload });
+      useAlert(t('PIX.DETAIL.CREATE_SUCCESS'));
+    }
+    formRef.value?.close();
+    loadCharge();
+  } catch (error) {
+    useAlert(error.message || t('PIX.DETAIL.SAVE_ERROR'));
+  }
+};
+
+const handleDelete = async () => {
+  try {
+    await chargesStore.delete(charge.value.id);
+    useAlert(t('PIX.DETAIL.DELETE_SUCCESS'));
+    goToList();
+  } catch (error) {
+    useAlert(error.message || t('PIX.DETAIL.DELETE_ERROR'));
+  }
+};
+
+const copyCode = async () => {
+  try {
+    await navigator.clipboard.writeText(charge.value.brCode);
+    useAlert(t('PIX.COMMON.COPIED'));
+  } catch {
+    useAlert(t('PIX.COMMON.GENERIC_ERROR'));
+  }
+};
+
+const copyPublicLink = async () => {
+  try {
+    await navigator.clipboard.writeText(publicUrl.value);
+    useAlert(t('PIX.COMMON.COPIED'));
+  } catch {
+    useAlert(t('PIX.COMMON.GENERIC_ERROR'));
+  }
+};
+
+const openPublicLink = () => {
+  if (publicUrl.value) window.open(publicUrl.value, '_blank');
+};
+
+onMounted(loadCharge);
+
+watch(chargeId, loadCharge);
+
+watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
+</script>
+
+<template>
+  <PixPageLayout
+    :overline="t('PIX.NAV.TITLE')"
+    :title="charge?.description || t('PIX.DETAIL.TITLE')"
+    :subtitle="charge ? formatPixCurrency(charge.amount) : ''"
+  >
+    <template #actions>
+      <template v-if="charge">
+        <Select
+          :model-value="charge.status"
+          :options="statusOptions"
+          :aria-label="t('PIX.DETAIL.CHANGE_STATUS')"
+          @update:model-value="handleStatusChange"
+        />
+        <Button
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-pencil"
+          :label="t('PIX.COMMON.EDIT')"
+          @click="handleEdit"
+        />
+        <Button
+          v-if="publicUrl"
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-copy"
+          :aria-label="t('PIX.COMMON.COPY')"
+          @click="copyPublicLink"
+        />
+        <Button
+          v-if="publicUrl"
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-external-link"
+          :aria-label="t('PIX.DETAIL.OPEN_LINK')"
+          @click="openPublicLink"
+        />
+        <ConfirmButton
+          variant="outline"
+          color="slate"
+          confirm-color="ruby"
+          size="sm"
+          icon="i-lucide-trash-2"
+          :is-loading="isDeleting"
+          :aria-label="t('PIX.COMMON.DELETE')"
+          @click="handleDelete"
+        />
+      </template>
+    </template>
+
+    <div v-if="isLoading" class="flex items-center justify-center h-full">
+      <Spinner />
+    </div>
+
+    <div v-else-if="charge" class="w-full max-w-4xl p-6 mx-auto">
+      <div
+        class="flex flex-col gap-6 p-6 border rounded-xl border-n-weak bg-n-solid-1"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <PixStatusBadge :status="charge.status" />
+          <span
+            v-if="charge.overdue"
+            class="text-sm font-medium text-n-ruby-11"
+          >
+            {{ t('PIX.DETAIL.OVERDUE') }}
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div class="flex flex-col items-center gap-2">
+            <img
+              v-if="qrDataUrl"
+              :src="qrDataUrl"
+              :alt="t('PIX.DETAIL.QR_ALT')"
+              class="border rounded-lg border-n-weak"
+              width="220"
+              height="220"
+            />
+            <span v-else class="text-sm text-n-slate-11">
+              {{ t('PIX.DETAIL.QR_UNAVAILABLE') }}
+            </span>
+          </div>
+
+          <div class="flex flex-col flex-1 gap-2 min-w-0">
+            <span class="text-sm font-medium text-n-slate-12">
+              {{ t('PIX.DETAIL.CODE') }}
+            </span>
+            <textarea
+              readonly
+              rows="4"
+              :value="charge.brCode"
+              class="w-full p-3 text-xs font-mono reset-base border rounded-lg border-n-weak bg-n-alpha-black2 text-n-slate-12"
+            />
+            <div class="flex items-center gap-2">
+              <Button
+                variant="outline"
+                color="slate"
+                size="sm"
+                icon="i-lucide-copy"
+                :label="t('PIX.DETAIL.COPY_CODE')"
+                @click="copyCode"
+              />
+            </div>
+          </div>
+        </div>
+
+        <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <dt class="text-xs uppercase text-n-slate-10">
+              {{ t('PIX.DETAIL.RECEIVER') }}
+            </dt>
+            <dd class="mt-1 mb-0 text-n-slate-12">
+              {{ charge.receiverName }}
+            </dd>
+            <dd class="mt-0 mb-0 text-sm text-n-slate-11">
+              {{ charge.receiverCity }}
+            </dd>
+            <dd class="mt-0 mb-0 text-sm text-n-slate-11">
+              {{ charge.pixKey }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase text-n-slate-10">
+              {{ t('PIX.DETAIL.EXPIRES_AT') }}
+            </dt>
+            <dd class="mt-1 mb-0 text-n-slate-12">
+              {{
+                charge.expiresAt
+                  ? formatPixDateTime(charge.expiresAt)
+                  : t('PIX.COMMON.NONE')
+              }}
+            </dd>
+            <dt class="mt-3 text-xs uppercase text-n-slate-10">
+              {{ t('PIX.DETAIL.PAID_AT') }}
+            </dt>
+            <dd class="mt-1 mb-0 text-n-slate-12">
+              {{
+                charge.paidAt
+                  ? formatPixDateTime(charge.paidAt)
+                  : t('PIX.COMMON.NONE')
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase text-n-slate-10">
+              {{ t('PIX.DETAIL.CONTACT') }}
+            </dt>
+            <dd class="mt-1 mb-0 text-n-slate-12">
+              {{ charge.contact?.name || t('PIX.COMMON.NONE') }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase text-n-slate-10">
+              {{ t('PIX.DETAIL.PROPOSAL') }}
+            </dt>
+            <dd class="mt-1 mb-0 text-n-slate-12">
+              {{ charge.proposal?.title || t('PIX.COMMON.NONE') }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <PixChargeFormDialog
+      ref="formRef"
+      :is-submitting="isSubmitting"
+      @submit="handleSubmit"
+    />
+  </PixPageLayout>
+</template>
