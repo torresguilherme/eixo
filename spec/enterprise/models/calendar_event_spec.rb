@@ -44,7 +44,7 @@ RSpec.describe CalendarEvent, type: :model do
 
   describe '#duration_minutes' do
     it 'returns the difference between start and end' do
-      event = build(:calendar_event, starts_at: Time.current, ends_at: Time.current + 90.minutes)
+      event = build(:calendar_event, starts_at: Time.current, ends_at: 90.minutes.from_now)
 
       expect(event.duration_minutes).to eq(90)
     end
@@ -59,8 +59,8 @@ RSpec.describe CalendarEvent, type: :model do
   describe 'scopes' do
     it 'orders by start time and filters the period' do
       account = create(:account)
-      later = create(:calendar_event, account: account, starts_at: 5.days.from_now)
-      earlier = create(:calendar_event, account: account, starts_at: 1.day.from_now)
+      later = create(:calendar_event, account: account, starts_at: 5.days.from_now, ends_at: 5.days.from_now + 1.hour)
+      earlier = create(:calendar_event, account: account, starts_at: 1.day.from_now, ends_at: 1.day.from_now + 1.hour)
 
       expect(account.calendar_events.ordered).to eq([earlier, later])
       expect(account.calendar_events.starts_from(2.days.from_now)).to contain_exactly(later)
