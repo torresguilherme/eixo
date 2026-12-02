@@ -104,10 +104,11 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
     channel.update_column(:provider_config, config.merge('connection_state' => state)) # rubocop:disable Rails/SkipsModelValidations
   end
 
-  # Status and delete events carry the message id as a flat `keyId` (Evolution
-  # v2.3.x); some payloads nest it under `key.id`. Upsert events always nest it.
+  # Evolution reports the message id differently per event and release: upsert
+  # events nest it under `key.id`, status updates flatten it to `keyId`, and
+  # `messages.delete` sends the raw key fields so the id sits at the top level.
   def message_source_id(node)
-    (node.dig(:key, :id).presence || node[:keyId]).to_s
+    (node.dig(:key, :id).presence || node[:keyId].presence || node[:id].presence).to_s
   end
 
   def map_status(status)
