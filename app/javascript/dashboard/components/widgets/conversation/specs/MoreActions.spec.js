@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { defineComponent, h, ref } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { useAlert } from 'dashboard/composables';
 import { createStore } from 'vuex';
@@ -25,6 +25,14 @@ vi.mock('dashboard/composables', () => ({
   useAlert: vi.fn(),
 }));
 
+const sendRecordOpen = vi.fn();
+const SendRecordDialogStub = defineComponent({
+  setup(_, { expose }) {
+    expose({ open: sendRecordOpen });
+    return () => h('div', { 'data-send-record-dialog': '' });
+  },
+});
+
 const DropdownMenuStub = {
   props: { menuItems: { type: Array, default: () => [] } },
   emits: ['action'],
@@ -46,7 +54,12 @@ const DropdownMenuStub = {
 const mountMoreActions = ({ autoTranslate, setAutoTranslate = vi.fn() }) => {
   const store = createStore({
     getters: {
-      getSelectedChat: () => ({ id: 1, status: 'open', muted: false }),
+      getSelectedChat: () => ({
+        id: 1,
+        status: 'open',
+        muted: false,
+        meta: { sender: { id: 2 } },
+      }),
       getAutoTranslate: () => ({
         enabled: true,
         language: 'Turkish',
@@ -65,6 +78,7 @@ const mountMoreActions = ({ autoTranslate, setAutoTranslate = vi.fn() }) => {
       stubs: {
         ResolveAction: true,
         EmailTranscriptModal: true,
+        SendRecordDialog: SendRecordDialogStub,
         ButtonV4: { template: '<button data-more />' },
         DropdownMenu: DropdownMenuStub,
       },
@@ -79,6 +93,7 @@ const openMenu = async wrapper => {
 describe('MoreActions auto-translate switch', () => {
   beforeEach(() => {
     useAlert.mockClear();
+    sendRecordOpen.mockClear();
   });
 
   it('offers to turn it off and names the language replies are sent in', async () => {
@@ -150,5 +165,48 @@ describe('MoreActions auto-translate switch', () => {
     await openMenu(wrapper);
 
     expect(wrapper.find('[data-action="auto_translate"]').exists()).toBe(false);
+  });
+});
+
+describe('MoreActions sharing actions', () => {
+  beforeEach(() => {
+    sendRecordOpen.mockClear();
+  });
+
+  it('opens the proposal dialog for the current conversation contact', async () => {
+    const wrapper = mountMoreActions({});
+    await openMenu(wrapper);
+
+    await wrapper.find('[data-action="send_proposal"]').trigger('click');
+
+    expect(sendRecordOpen).toHaveBeenCalledWith({
+      kind: 'proposal',
+      conversationId: 1,
+      contactId: 2,
+    });
+  });
+
+  it('opens the Pix charge dialog for the current conversation contact', async () => {
+    const wrapper = mountMoreActions({});
+    await openMenu(wrapper);
+
+    await wrapper.find('[data-action="send_pix_charge"]').trigger('click');
+
+    expect(sendRecordOpen).toHaveBeenCalledWith({
+      kind: 'pix',
+      conversationId: 1,
+      contactId: 2,
+    });
+  });
+
+  it('closes the actions menu after picking a sharing action', async () => {
+    const wrapper = mountMoreActions({});
+    await openMenu(wrapper);
+
+    await wrapper.find('[data-action="send_proposal"]').trigger('click');
+
+    expect(wrapper.find('[data-action="send_transcript"]').exists()).toBe(
+      false
+    );
   });
 });

@@ -14,6 +14,18 @@
       "NONE": "None",
       "GENERIC_ERROR": "Something went wrong. Please try again."
     },
+    "SHARE": {
+      "TITLE": "Send Pix charge",
+      "DESCRIPTION": "Pick a charge to send its public link in this conversation.",
+      "SELECT_LABEL": "Charge",
+      "MESSAGE_LABEL": "Message",
+      "EMPTY": "This contact has no Pix charges yet. Link a contact to a charge to send it here.",
+      "MESSAGE": "Hello! Here is the Pix charge of {amount}.\n\n{link}",
+      "SEND": "Send",
+      "SUCCESS": "Pix charge sent",
+      "SEND_ERROR": "Could not send the Pix charge",
+      "LOAD_ERROR": "Could not load the Pix charges"
+    },
     "STATUSES": {
       "PENDING": "Pending",
       "PAID": "Paid",
