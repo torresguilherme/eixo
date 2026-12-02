@@ -24,9 +24,11 @@ RSpec.describe 'Webhooks::EvolutionController', type: :request do
     }
   end
 
+  let(:instance_name) { channel.provider_config['instance_name'] }
+
   it 'accepts a payload with a valid token and enqueues the job' do
     expect do
-      post "/webhooks/evolution/#{channel.phone_number}?webhook_token=evolution-webhook-token",
+      post "/webhooks/evolution/#{instance_name}?webhook_token=evolution-webhook-token",
            params: payload.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
     end.to have_enqueued_job(Webhooks::EvolutionEventsJob)
 
@@ -34,21 +36,21 @@ RSpec.describe 'Webhooks::EvolutionController', type: :request do
   end
 
   it 'rejects a payload without a token' do
-    post "/webhooks/evolution/#{channel.phone_number}",
+    post "/webhooks/evolution/#{instance_name}",
          params: payload.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
 
     expect(response).to have_http_status(:unauthorized)
   end
 
   it 'rejects a payload with a wrong token' do
-    post "/webhooks/evolution/#{channel.phone_number}?webhook_token=wrong",
+    post "/webhooks/evolution/#{instance_name}?webhook_token=wrong",
          params: payload.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
 
     expect(response).to have_http_status(:unauthorized)
   end
 
-  it 'rejects an unknown phone number' do
-    post '/webhooks/evolution/+10000000000?webhook_token=evolution-webhook-token',
+  it 'rejects an unknown instance' do
+    post '/webhooks/evolution/unknown-instance?webhook_token=evolution-webhook-token',
          params: payload.to_json, headers: { 'CONTENT_TYPE' => 'application/json' }
 
     expect(response).to have_http_status(:unauthorized)

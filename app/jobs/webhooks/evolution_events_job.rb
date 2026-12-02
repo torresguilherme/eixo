@@ -7,7 +7,7 @@
 #   connection.update  - the WhatsApp session state (open/connecting/close)
 #   qrcode.updated     - a new pairing QR was generated for the session
 #
-# The channel is resolved from the phone number embedded in the webhook URL, so
+# The channel is resolved from the instance name embedded in the webhook URL, so
 # no Meta-style payload parsing is involved.
 class Webhooks::EvolutionEventsJob < ApplicationJob
   queue_as :low
@@ -22,8 +22,8 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
 
   def perform(raw_params = {})
     params = raw_params.with_indifferent_access
-    channel = Channel::Whatsapp.find_by(phone_number: params[:phone_number])
-    return if channel.blank? || channel.provider != 'evolution'
+    channel = Channel::Whatsapp.where(provider: 'evolution').by_instance_name(params[:instance_name]).first
+    return if channel.blank?
 
     handler = HANDLERS[normalize_event(params[:event])]
     send(handler, channel, params) if handler
@@ -83,6 +83,8 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
     return if state.blank?
 
     update_connection_state(channel, state.to_s)
+    # The number is only known after the device is paired.
+    channel.sync_evolution_phone_number! if state.to_s == 'open'
   end
 
   # A new QR means the session is still waiting to be paired. The pairing UI reads

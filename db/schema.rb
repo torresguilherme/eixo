@@ -10,12 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_02_185331) do
   # These extensions should be enabled to support this database
+  enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
   enable_extension "pgcrypto"
-  enable_extension "plpgsql"
   enable_extension "vector"
 
   create_table "access_tokens", force: :cascade do |t|
@@ -328,6 +328,53 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.index ["monitor_id"], name: "index_automation_rules_on_monitor_id"
   end
 
+  create_table "calendar_connections", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "provider", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.string "email"
+    t.string "google_calendar_id", default: "primary", null: false
+    t.text "access_token"
+    t.text "refresh_token"
+    t.datetime "token_expires_at"
+    t.datetime "last_synced_at"
+    t.string "last_sync_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "user_id", "provider"], name: "index_calendar_connections_on_account_user_provider", unique: true
+    t.index ["account_id"], name: "index_calendar_connections_on_account_id"
+    t.index ["user_id"], name: "index_calendar_connections_on_user_id"
+  end
+
+  create_table "calendar_events", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id"
+    t.bigint "deal_id"
+    t.bigint "assigned_to_id"
+    t.bigint "created_by_id"
+    t.string "title", null: false
+    t.text "description"
+    t.string "location"
+    t.integer "kind", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at"
+    t.string "google_event_id"
+    t.datetime "google_synced_at"
+    t.string "google_sync_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "assigned_to_id"], name: "index_calendar_events_on_account_id_and_assigned_to_id"
+    t.index ["account_id", "starts_at"], name: "index_calendar_events_on_account_id_and_starts_at"
+    t.index ["account_id", "status"], name: "index_calendar_events_on_account_id_and_status"
+    t.index ["account_id"], name: "index_calendar_events_on_account_id"
+    t.index ["assigned_to_id"], name: "index_calendar_events_on_assigned_to_id"
+    t.index ["contact_id"], name: "index_calendar_events_on_contact_id"
+    t.index ["created_by_id"], name: "index_calendar_events_on_created_by_id"
+    t.index ["deal_id"], name: "index_calendar_events_on_deal_id"
+  end
+
   create_table "calls", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "inbox_id", null: false
@@ -522,8 +569,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_captain_faq_suggestions_on_account_id"
     t.index ["account_id", "assistant_id", "status", "language"], name: "idx_cap_faq_suggestions_on_account_assistant_status_language"
+    t.index ["account_id"], name: "index_captain_faq_suggestions_on_account_id"
     t.index ["assistant_id"], name: "index_captain_faq_suggestions_on_assistant_id"
     t.index ["embedding"], name: "vector_idx_captain_faq_suggestions_embedding", opclass: :vector_cosine_ops, using: :ivfflat
   end
@@ -603,6 +650,116 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.index ["assistant_id", "enabled"], name: "index_captain_scenarios_on_assistant_id_and_enabled"
     t.index ["assistant_id"], name: "index_captain_scenarios_on_assistant_id"
     t.index ["enabled"], name: "index_captain_scenarios_on_enabled"
+  end
+
+  create_table "catalog_categories", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.text "description"
+    t.integer "position", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.integer "catalog_products_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_catalog_categories_on_account_id_and_name", unique: true
+    t.index ["account_id", "position"], name: "index_catalog_categories_on_account_id_and_position"
+    t.index ["account_id"], name: "index_catalog_categories_on_account_id"
+  end
+
+  create_table "catalog_product_components", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "parent_product_id", null: false
+    t.bigint "component_product_id", null: false
+    t.decimal "quantity", precision: 14, scale: 3, default: "1.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "parent_product_id"], name: "idx_on_account_id_parent_product_id_2403f4f9a1"
+    t.index ["account_id"], name: "index_catalog_product_components_on_account_id"
+    t.index ["component_product_id"], name: "index_catalog_product_components_on_component_product_id"
+    t.index ["parent_product_id", "component_product_id"], name: "index_catalog_components_on_parent_and_component", unique: true
+    t.index ["parent_product_id"], name: "index_catalog_product_components_on_parent_product_id"
+  end
+
+  create_table "catalog_product_variants", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "catalog_product_id", null: false
+    t.string "name", null: false
+    t.string "sku"
+    t.decimal "price", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "cost", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "stock_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "sku"], name: "index_catalog_product_variants_on_account_id_and_sku"
+    t.index ["account_id"], name: "index_catalog_product_variants_on_account_id"
+    t.index ["catalog_product_id", "position"], name: "idx_on_catalog_product_id_position_e3447a913d"
+    t.index ["catalog_product_id"], name: "index_catalog_product_variants_on_catalog_product_id"
+  end
+
+  create_table "catalog_products", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "catalog_category_id"
+    t.bigint "catalog_supplier_id"
+    t.string "name", null: false
+    t.string "sku"
+    t.text "description"
+    t.integer "product_type", default: 0, null: false
+    t.string "unit", default: "unit", null: false
+    t.decimal "price", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "cost", precision: 14, scale: 2, default: "0.0", null: false
+    t.boolean "track_inventory", default: true, null: false
+    t.decimal "stock_quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "minimum_stock", precision: 14, scale: 3, default: "0.0", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "active"], name: "index_catalog_products_on_account_id_and_active"
+    t.index ["account_id", "name"], name: "index_catalog_products_on_account_id_and_name"
+    t.index ["account_id", "product_type"], name: "index_catalog_products_on_account_id_and_product_type"
+    t.index ["account_id", "sku"], name: "index_catalog_products_on_account_id_and_sku"
+    t.index ["account_id"], name: "index_catalog_products_on_account_id"
+    t.index ["catalog_category_id"], name: "index_catalog_products_on_catalog_category_id"
+    t.index ["catalog_supplier_id"], name: "index_catalog_products_on_catalog_supplier_id"
+  end
+
+  create_table "catalog_stock_movements", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "catalog_product_id", null: false
+    t.bigint "catalog_product_variant_id"
+    t.bigint "user_id"
+    t.integer "movement_type", default: 0, null: false
+    t.decimal "quantity", precision: 14, scale: 3, default: "0.0", null: false
+    t.decimal "unit_cost", precision: 14, scale: 2, default: "0.0", null: false
+    t.string "reason"
+    t.string "reference"
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "catalog_product_id"], name: "idx_on_account_id_catalog_product_id_26b48f5818"
+    t.index ["account_id", "movement_type"], name: "index_catalog_stock_movements_on_account_id_and_movement_type"
+    t.index ["account_id", "occurred_at"], name: "index_catalog_stock_movements_on_account_id_and_occurred_at"
+    t.index ["account_id"], name: "index_catalog_stock_movements_on_account_id"
+    t.index ["catalog_product_id"], name: "index_catalog_stock_movements_on_catalog_product_id"
+    t.index ["catalog_product_variant_id"], name: "index_catalog_stock_movements_on_catalog_product_variant_id"
+    t.index ["user_id"], name: "index_catalog_stock_movements_on_user_id"
+  end
+
+  create_table "catalog_suppliers", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "document"
+    t.string "email"
+    t.string "phone"
+    t.text "notes"
+    t.boolean "active", default: true, null: false
+    t.integer "catalog_products_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "active"], name: "index_catalog_suppliers_on_account_id_and_active"
+    t.index ["account_id", "name"], name: "index_catalog_suppliers_on_account_id_and_name", unique: true
+    t.index ["account_id"], name: "index_catalog_suppliers_on_account_id"
   end
 
   create_table "categories", force: :cascade do |t|
@@ -796,7 +953,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
   create_table "channel_whatsapp", force: :cascade do |t|
     t.integer "account_id", null: false
     t.text "business_management_token"
-    t.string "phone_number", null: false
+    t.string "phone_number"
     t.string "provider", default: "default"
     t.jsonb "provider_config", default: {}
     t.datetime "created_at", null: false
@@ -806,8 +963,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.jsonb "phone_number_health", default: {}, null: false
     t.datetime "phone_number_health_checked_at"
     t.string "phone_number_health_error", limit: 500
-    t.index ["phone_number_health_checked_at"], name: "index_channel_whatsapp_on_phone_number_health_checked_at"
     t.index ["phone_number"], name: "index_channel_whatsapp_on_phone_number", unique: true
+    t.index ["phone_number_health_checked_at"], name: "index_channel_whatsapp_on_phone_number_health_checked_at"
   end
 
   create_table "companies", force: :cascade do |t|
@@ -826,6 +983,25 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.index ["name", "account_id"], name: "index_companies_on_name_and_account_id"
   end
 
+  create_table "consultations", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "professional_id"
+    t.bigint "created_by_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "scheduled_at", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "professional_id"], name: "index_consultations_on_account_id_and_professional_id"
+    t.index ["account_id", "scheduled_at"], name: "index_consultations_on_account_id_and_scheduled_at"
+    t.index ["account_id", "status"], name: "index_consultations_on_account_id_and_status"
+    t.index ["account_id"], name: "index_consultations_on_account_id"
+    t.index ["contact_id"], name: "index_consultations_on_contact_id"
+    t.index ["created_by_id"], name: "index_consultations_on_created_by_id"
+    t.index ["professional_id"], name: "index_consultations_on_professional_id"
+  end
+
   create_table "contact_inboxes", force: :cascade do |t|
     t.bigint "contact_id"
     t.bigint "inbox_id"
@@ -834,8 +1010,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.datetime "updated_at", null: false
     t.boolean "hmac_verified", default: false
     t.string "pubsub_token"
-    t.index ["contact_id"], name: "index_contact_inboxes_on_contact_id"
     t.index ["contact_id", "inbox_id"], name: "index_contact_inboxes_on_contact_id_and_inbox_id"
+    t.index ["contact_id"], name: "index_contact_inboxes_on_contact_id"
     t.index ["inbox_id", "source_id"], name: "index_contact_inboxes_on_inbox_id_and_source_id", unique: true
     t.index ["inbox_id"], name: "index_contact_inboxes_on_inbox_id"
     t.index ["pubsub_token"], name: "index_contact_inboxes_on_pubsub_token", unique: true
@@ -1149,7 +1325,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.index ["copilot_tool_call_id"], name: "index_copilot_runs_on_copilot_tool_call_id", unique: true
     t.index ["source_run_id"], name: "index_copilot_runs_on_source_run_id"
     t.index ["status"], name: "index_copilot_runs_awaiting_approval", where: "((status)::text = 'awaiting_approval'::text)"
-    t.index ["status"], name: "index_copilot_runs_claimable", where: "((status)::text = ANY ((ARRAY['queued'::character varying, 'running'::character varying])::text[]))"
+    t.index ["status"], name: "index_copilot_runs_claimable", where: "((status)::text = ANY (ARRAY[('queued'::character varying)::text, ('running'::character varying)::text]))"
     t.index ["user_id"], name: "index_copilot_runs_on_user_id"
   end
 
@@ -1240,6 +1416,118 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.index ["account_id"], name: "index_custom_roles_on_account_id"
   end
 
+  create_table "dashboard_apps", force: :cascade do |t|
+    t.string "title", null: false
+    t.jsonb "content", default: []
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_dashboard_apps_on_account_id"
+    t.index ["user_id"], name: "index_dashboard_apps_on_user_id"
+  end
+
+  create_table "data_exports", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "initiated_by_id"
+    t.string "name", null: false
+    t.string "data_type", default: "contacts", null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "export_options", default: {}, null: false
+    t.string "active_run_id"
+    t.integer "processed_records", default: 0, null: false
+    t.integer "total_records"
+    t.text "error_message"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "notification_sent_at"
+    t.datetime "artifacts_expired_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "id"], name: "index_data_exports_on_account_id_and_id"
+    t.index ["completed_at"], name: "index_data_exports_on_unexpired_completion", where: "(artifacts_expired_at IS NULL)"
+    t.index ["initiated_by_id"], name: "index_data_exports_on_initiated_by_id"
+  end
+
+  create_table "data_import_errors", force: :cascade do |t|
+    t.bigint "data_import_id", null: false
+    t.bigint "data_import_item_id"
+    t.string "source_object_type"
+    t.string "source_object_id"
+    t.string "error_code", null: false
+    t.text "message"
+    t.jsonb "details", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["data_import_id"], name: "index_data_import_errors_on_data_import_id"
+    t.index ["data_import_item_id"], name: "index_data_import_errors_on_data_import_item_id"
+    t.index ["source_object_type", "source_object_id"], name: "idx_data_import_errors_on_source"
+  end
+
+  create_table "data_import_items", force: :cascade do |t|
+    t.bigint "data_import_id", null: false
+    t.string "source_provider", null: false
+    t.string "source_object_type", null: false
+    t.string "source_object_id", null: false
+    t.integer "status", default: 0, null: false
+    t.string "chatwoot_record_type"
+    t.bigint "chatwoot_record_id"
+    t.integer "attempt_count", default: 0, null: false
+    t.string "last_error_code"
+    t.text "last_error_message"
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["chatwoot_record_type", "chatwoot_record_id"], name: "idx_data_import_items_on_record"
+    t.index ["data_import_id", "id"], name: "index_pending_data_import_items", where: "(status = 0)"
+    t.index ["data_import_id", "source_object_type", "source_object_id"], name: "idx_data_import_items_on_import_and_source", unique: true
+    t.index ["data_import_id"], name: "index_data_import_items_on_data_import_id"
+    t.index ["source_provider", "source_object_type", "source_object_id"], name: "idx_data_import_items_on_source"
+  end
+
+  create_table "data_import_mappings", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.bigint "data_import_id", null: false
+    t.string "source_provider", null: false
+    t.string "source_object_type", null: false
+    t.string "source_object_id", null: false
+    t.string "chatwoot_record_type", null: false
+    t.bigint "chatwoot_record_id", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "source_provider", "source_object_type", "source_object_id"], name: "idx_data_import_mappings_on_account_and_source", unique: true
+    t.index ["chatwoot_record_type", "chatwoot_record_id"], name: "idx_data_import_mappings_on_record"
+    t.index ["data_import_id"], name: "index_data_import_mappings_on_data_import_id"
+  end
+
+  create_table "data_imports", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "data_type", null: false
+    t.integer "status", default: 0, null: false
+    t.text "processing_errors"
+    t.integer "total_records"
+    t.integer "processed_records"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "name"
+    t.string "source_type"
+    t.string "source_provider"
+    t.jsonb "import_types", default: [], null: false
+    t.integer "initiated_by_id"
+    t.text "access_token"
+    t.jsonb "source_metadata", default: {}, null: false
+    t.jsonb "stats", default: {}, null: false
+    t.jsonb "cursor", default: {}, null: false
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "abandoned_at"
+    t.datetime "last_error_at"
+    t.index ["account_id"], name: "index_data_imports_on_account_id"
+    t.index ["initiated_by_id"], name: "index_data_imports_on_initiated_by_id"
+    t.index ["source_provider"], name: "index_data_imports_on_source_provider"
+  end
+
   create_table "deal_conversations", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "deal_id", null: false
@@ -1305,6 +1593,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "assignee_id"], name: "index_deals_on_account_id_and_assignee_id"
     t.index ["account_id", "contact_id"], name: "index_deals_on_account_id_and_contact_id"
+    t.index ["account_id", "created_at"], name: "index_deals_on_account_id_and_created_at"
     t.index ["account_id", "expected_close_date"], name: "index_deals_on_account_id_and_expected_close_date"
     t.index ["account_id", "pipeline_id", "pipeline_stage_id", "position"], name: "index_deals_on_account_pipeline_stage_position"
     t.index ["account_id", "status"], name: "index_deals_on_account_id_and_status"
@@ -1317,118 +1606,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.index ["pipeline_stage_id"], name: "index_deals_on_pipeline_stage_id"
   end
 
-  create_table "dashboard_apps", force: :cascade do |t|
-    t.string "title", null: false
-    t.jsonb "content", default: []
-    t.bigint "account_id", null: false
-    t.bigint "user_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_dashboard_apps_on_account_id"
-    t.index ["user_id"], name: "index_dashboard_apps_on_user_id"
-  end
-
-  create_table "data_exports", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.bigint "initiated_by_id"
-    t.string "name", null: false
-    t.string "data_type", default: "contacts", null: false
-    t.integer "status", default: 0, null: false
-    t.jsonb "export_options", default: {}, null: false
-    t.string "active_run_id"
-    t.integer "processed_records", default: 0, null: false
-    t.integer "total_records"
-    t.text "error_message"
-    t.datetime "started_at"
-    t.datetime "completed_at"
-    t.datetime "notification_sent_at"
-    t.datetime "artifacts_expired_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id", "id"], name: "index_data_exports_on_account_id_and_id"
-    t.index ["completed_at"], name: "index_data_exports_on_unexpired_completion", where: "(artifacts_expired_at IS NULL)"
-    t.index ["initiated_by_id"], name: "index_data_exports_on_initiated_by_id"
-  end
-
-  create_table "data_import_errors", force: :cascade do |t|
-    t.bigint "data_import_id", null: false
-    t.bigint "data_import_item_id"
-    t.string "source_object_type"
-    t.string "source_object_id"
-    t.string "error_code", null: false
-    t.text "message"
-    t.jsonb "details", default: {}, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["data_import_id"], name: "index_data_import_errors_on_data_import_id"
-    t.index ["data_import_item_id"], name: "index_data_import_errors_on_data_import_item_id"
-    t.index ["source_object_type", "source_object_id"], name: "idx_data_import_errors_on_source"
-  end
-
-  create_table "data_import_items", force: :cascade do |t|
-    t.bigint "data_import_id", null: false
-    t.string "source_provider", null: false
-    t.string "source_object_type", null: false
-    t.string "source_object_id", null: false
-    t.integer "status", default: 0, null: false
-    t.string "chatwoot_record_type"
-    t.bigint "chatwoot_record_id"
-    t.integer "attempt_count", default: 0, null: false
-    t.string "last_error_code"
-    t.text "last_error_message"
-    t.jsonb "metadata", default: {}, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["data_import_id", "id"], name: "index_pending_data_import_items", where: "(status = 0)"
-    t.index ["chatwoot_record_type", "chatwoot_record_id"], name: "idx_data_import_items_on_record"
-    t.index ["data_import_id", "source_object_type", "source_object_id"], name: "idx_data_import_items_on_import_and_source", unique: true
-    t.index ["data_import_id"], name: "index_data_import_items_on_data_import_id"
-    t.index ["source_provider", "source_object_type", "source_object_id"], name: "idx_data_import_items_on_source"
-  end
-
-  create_table "data_import_mappings", force: :cascade do |t|
-    t.integer "account_id", null: false
-    t.bigint "data_import_id", null: false
-    t.string "source_provider", null: false
-    t.string "source_object_type", null: false
-    t.string "source_object_id", null: false
-    t.string "chatwoot_record_type", null: false
-    t.bigint "chatwoot_record_id", null: false
-    t.jsonb "metadata", default: {}, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_id", "source_provider", "source_object_type", "source_object_id"], name: "idx_data_import_mappings_on_account_and_source", unique: true
-    t.index ["chatwoot_record_type", "chatwoot_record_id"], name: "idx_data_import_mappings_on_record"
-    t.index ["data_import_id"], name: "index_data_import_mappings_on_data_import_id"
-  end
-
-  create_table "data_imports", force: :cascade do |t|
-    t.bigint "account_id", null: false
-    t.string "data_type", null: false
-    t.integer "status", default: 0, null: false
-    t.text "processing_errors"
-    t.integer "total_records"
-    t.integer "processed_records"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "name"
-    t.string "source_type"
-    t.string "source_provider"
-    t.jsonb "import_types", default: [], null: false
-    t.integer "initiated_by_id"
-    t.text "access_token"
-    t.jsonb "source_metadata", default: {}, null: false
-    t.jsonb "stats", default: {}, null: false
-    t.jsonb "cursor", default: {}, null: false
-    t.datetime "started_at"
-    t.datetime "completed_at"
-    t.datetime "abandoned_at"
-    t.datetime "last_error_at"
-    t.index ["account_id"], name: "index_data_imports_on_account_id"
-    t.index ["initiated_by_id"], name: "index_data_imports_on_initiated_by_id"
-    t.index ["source_provider"], name: "index_data_imports_on_source_provider"
-  end
-
   create_table "email_templates", force: :cascade do |t|
     t.string "name", null: false
     t.text "body", null: false
@@ -1438,10 +1615,63 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "inbox_id"
-    t.index ["account_id", "name", "template_type", "locale"], name: "index_email_templates_on_account_scope", unique: true, where: "(account_id IS NOT NULL) AND (inbox_id IS NULL)"
+    t.index ["account_id", "name", "template_type", "locale"], name: "index_email_templates_on_account_scope", unique: true, where: "((account_id IS NOT NULL) AND (inbox_id IS NULL))"
     t.index ["inbox_id", "name", "template_type", "locale"], name: "index_email_templates_on_inbox_scope", unique: true, where: "(inbox_id IS NOT NULL)"
     t.index ["inbox_id"], name: "index_email_templates_on_inbox_id"
-    t.index ["name", "template_type", "locale"], name: "index_email_templates_on_installation_scope", unique: true, where: "(account_id IS NULL) AND (inbox_id IS NULL)"
+    t.index ["name", "template_type", "locale"], name: "index_email_templates_on_installation_scope", unique: true, where: "((account_id IS NULL) AND (inbox_id IS NULL))"
+  end
+
+  create_table "finance_accounts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "created_by_id"
+    t.string "name", null: false
+    t.integer "kind", default: 0, null: false
+    t.string "currency"
+    t.decimal "opening_balance", precision: 14, scale: 2, default: "0.0", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_finance_accounts_on_account_id_and_name", unique: true
+    t.index ["account_id"], name: "index_finance_accounts_on_account_id"
+    t.index ["created_by_id"], name: "index_finance_accounts_on_created_by_id"
+  end
+
+  create_table "finance_categories", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.integer "kind", default: 0, null: false
+    t.string "color"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_finance_categories_on_account_id_and_name", unique: true
+    t.index ["account_id"], name: "index_finance_categories_on_account_id"
+  end
+
+  create_table "finance_transactions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "finance_account_id", null: false
+    t.bigint "finance_category_id"
+    t.bigint "contact_id"
+    t.bigint "deal_id"
+    t.bigint "created_by_id"
+    t.integer "kind", default: 0, null: false
+    t.integer "status", default: 0, null: false
+    t.decimal "amount", precision: 14, scale: 2, default: "0.0", null: false
+    t.string "description"
+    t.text "notes"
+    t.date "due_date"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "due_date"], name: "index_finance_transactions_on_account_id_and_due_date"
+    t.index ["account_id", "status"], name: "index_finance_transactions_on_account_id_and_status"
+    t.index ["account_id"], name: "index_finance_transactions_on_account_id"
+    t.index ["contact_id"], name: "index_finance_transactions_on_contact_id"
+    t.index ["created_by_id"], name: "index_finance_transactions_on_created_by_id"
+    t.index ["deal_id"], name: "index_finance_transactions_on_deal_id"
+    t.index ["finance_account_id"], name: "index_finance_transactions_on_finance_account_id"
+    t.index ["finance_category_id"], name: "index_finance_transactions_on_finance_category_id"
   end
 
   create_table "folders", force: :cascade do |t|
@@ -1706,6 +1936,34 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.index ["account_id"], name: "index_pipelines_on_account_id"
   end
 
+  create_table "pix_charges", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id"
+    t.bigint "deal_id"
+    t.bigint "proposal_id"
+    t.bigint "created_by_id"
+    t.string "description"
+    t.decimal "amount", precision: 14, scale: 2, default: "0.0", null: false
+    t.integer "status", default: 0, null: false
+    t.string "pix_key", null: false
+    t.string "receiver_name", null: false
+    t.string "receiver_city", null: false
+    t.string "txid"
+    t.datetime "expires_at"
+    t.datetime "paid_at"
+    t.string "public_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status"], name: "index_pix_charges_on_account_id_and_status"
+    t.index ["account_id", "txid"], name: "index_pix_charges_on_account_id_and_txid", unique: true
+    t.index ["account_id"], name: "index_pix_charges_on_account_id"
+    t.index ["contact_id"], name: "index_pix_charges_on_contact_id"
+    t.index ["created_by_id"], name: "index_pix_charges_on_created_by_id"
+    t.index ["deal_id"], name: "index_pix_charges_on_deal_id"
+    t.index ["proposal_id"], name: "index_pix_charges_on_proposal_id"
+    t.index ["public_token"], name: "index_pix_charges_on_public_token", unique: true
+  end
+
   create_table "platform_app_permissibles", force: :cascade do |t|
     t.bigint "platform_app_id", null: false
     t.string "permissible_type", null: false
@@ -1759,6 +2017,94 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.index ["portal_id", "user_id"], name: "index_portals_members_on_portal_id_and_user_id", unique: true
     t.index ["portal_id"], name: "index_portals_members_on_portal_id"
     t.index ["user_id"], name: "index_portals_members_on_user_id"
+  end
+
+  create_table "proposal_documents", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "proposal_id"
+    t.bigint "proposal_template_id"
+    t.bigint "contact_id"
+    t.bigint "deal_id"
+    t.string "name", null: false
+    t.integer "kind", default: 0, null: false
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "kind"], name: "index_proposal_documents_on_account_id_and_kind"
+    t.index ["account_id", "proposal_id"], name: "index_proposal_documents_on_account_id_and_proposal_id"
+    t.index ["account_id"], name: "index_proposal_documents_on_account_id"
+    t.index ["contact_id"], name: "index_proposal_documents_on_contact_id"
+    t.index ["deal_id"], name: "index_proposal_documents_on_deal_id"
+    t.index ["proposal_id"], name: "index_proposal_documents_on_proposal_id"
+    t.index ["proposal_template_id"], name: "index_proposal_documents_on_proposal_template_id"
+  end
+
+  create_table "proposal_items", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "proposal_id", null: false
+    t.bigint "catalog_product_id"
+    t.string "name", null: false
+    t.text "description"
+    t.decimal "quantity", precision: 14, scale: 3, default: "1.0", null: false
+    t.decimal "unit_price", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "discount", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "total", precision: 14, scale: 2, default: "0.0", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "proposal_id"], name: "index_proposal_items_on_account_id_and_proposal_id"
+    t.index ["account_id"], name: "index_proposal_items_on_account_id"
+    t.index ["catalog_product_id"], name: "index_proposal_items_on_catalog_product_id"
+    t.index ["proposal_id", "position"], name: "index_proposal_items_on_proposal_id_and_position"
+    t.index ["proposal_id"], name: "index_proposal_items_on_proposal_id"
+  end
+
+  create_table "proposal_templates", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.integer "kind", default: 0, null: false
+    t.text "body"
+    t.boolean "active", default: true, null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "kind"], name: "index_proposal_templates_on_account_id_and_kind"
+    t.index ["account_id", "name"], name: "index_proposal_templates_on_account_id_and_name"
+    t.index ["account_id"], name: "index_proposal_templates_on_account_id"
+  end
+
+  create_table "proposals", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id"
+    t.bigint "deal_id"
+    t.bigint "proposal_template_id"
+    t.bigint "created_by_id"
+    t.string "title", null: false
+    t.string "number", null: false
+    t.integer "status", default: 0, null: false
+    t.string "currency"
+    t.date "valid_until"
+    t.integer "discount_type", default: 0, null: false
+    t.decimal "discount_value", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "subtotal", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "total", precision: 14, scale: 2, default: "0.0", null: false
+    t.string "public_token"
+    t.text "notes"
+    t.text "terms"
+    t.datetime "sent_at"
+    t.datetime "accepted_at"
+    t.datetime "rejected_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "contact_id"], name: "index_proposals_on_account_id_and_contact_id"
+    t.index ["account_id", "number"], name: "index_proposals_on_account_id_and_number", unique: true
+    t.index ["account_id", "status"], name: "index_proposals_on_account_id_and_status"
+    t.index ["account_id"], name: "index_proposals_on_account_id"
+    t.index ["contact_id"], name: "index_proposals_on_contact_id"
+    t.index ["created_by_id"], name: "index_proposals_on_created_by_id"
+    t.index ["deal_id"], name: "index_proposals_on_deal_id"
+    t.index ["proposal_template_id"], name: "index_proposals_on_proposal_template_id"
+    t.index ["public_token"], name: "index_proposals_on_public_token", unique: true
   end
 
   create_table "related_categories", force: :cascade do |t|
@@ -1903,6 +2249,106 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
     t.index ["name", "account_id"], name: "index_teams_on_name_and_account_id", unique: true
   end
 
+  create_table "tracking_campaigns", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "provider", default: "manual", null: false
+    t.string "external_id"
+    t.string "objective", default: "leads", null: false
+    t.string "status", default: "active", null: false
+    t.decimal "budget", precision: 14, scale: 2, default: "0.0", null: false
+    t.decimal "spend", precision: 14, scale: 2, default: "0.0", null: false
+    t.string "currency", default: "BRL", null: false
+    t.date "start_date"
+    t.date "end_date"
+    t.string "utm_source"
+    t.string "utm_medium"
+    t.string "utm_campaign"
+    t.string "data_source", default: "manual", null: false
+    t.boolean "is_paid", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_tracking_campaigns_on_account_id_and_name", unique: true
+    t.index ["account_id"], name: "index_tracking_campaigns_on_account_id"
+  end
+
+  create_table "tracking_clicks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "tracking_link_id"
+    t.bigint "tracking_campaign_id"
+    t.bigint "contact_id"
+    t.string "ref", null: false
+    t.string "source"
+    t.string "medium"
+    t.string "campaign"
+    t.string "content"
+    t.string "term"
+    t.string "gclid"
+    t.string "fbclid"
+    t.string "referrer"
+    t.string "landing"
+    t.string "user_agent"
+    t.datetime "attributed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "contact_id"], name: "index_tracking_clicks_on_account_id_and_contact_id"
+    t.index ["account_id", "created_at"], name: "index_tracking_clicks_on_account_id_and_created_at"
+    t.index ["account_id"], name: "index_tracking_clicks_on_account_id"
+    t.index ["contact_id"], name: "index_tracking_clicks_on_contact_id"
+    t.index ["ref"], name: "index_tracking_clicks_on_ref", unique: true
+    t.index ["tracking_campaign_id"], name: "index_tracking_clicks_on_tracking_campaign_id"
+    t.index ["tracking_link_id"], name: "index_tracking_clicks_on_tracking_link_id"
+  end
+
+  create_table "tracking_links", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "tracking_campaign_id"
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "source"
+    t.string "medium"
+    t.string "campaign"
+    t.string "content"
+    t.string "term"
+    t.string "message"
+    t.string "whatsapp_number"
+    t.decimal "investment", precision: 14, scale: 2, default: "0.0", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "tracking_clicks_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "name"], name: "index_tracking_links_on_account_id_and_name", unique: true
+    t.index ["account_id"], name: "index_tracking_links_on_account_id"
+    t.index ["slug"], name: "index_tracking_links_on_slug", unique: true
+    t.index ["tracking_campaign_id"], name: "index_tracking_links_on_tracking_campaign_id"
+  end
+
+  create_table "tracking_touchpoints", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "tracking_click_id"
+    t.bigint "tracking_campaign_id"
+    t.string "source"
+    t.string "medium"
+    t.string "campaign"
+    t.string "content"
+    t.string "term"
+    t.string "gclid"
+    t.string "fbclid"
+    t.string "ref"
+    t.string "quality", default: "declared", null: false
+    t.string "provenance", default: "whatsapp_ref", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "contact_id"], name: "index_tracking_touchpoints_on_account_id_and_contact_id"
+    t.index ["account_id", "occurred_at"], name: "index_tracking_touchpoints_on_account_id_and_occurred_at"
+    t.index ["account_id"], name: "index_tracking_touchpoints_on_account_id"
+    t.index ["contact_id"], name: "index_tracking_touchpoints_on_contact_id"
+    t.index ["tracking_campaign_id"], name: "index_tracking_touchpoints_on_tracking_campaign_id"
+    t.index ["tracking_click_id"], name: "index_tracking_touchpoints_on_tracking_click_id", unique: true
+  end
+
   create_table "user_sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "client_id", null: false
@@ -2012,6 +2458,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_30_133512) do
   add_foreign_key "data_exports", "users", column: "initiated_by_id", on_delete: :nullify
   add_foreign_key "inboxes", "portals"
   add_foreign_key "shopify_custom_apps", "accounts"
+  add_foreign_key "tracking_clicks", "tracking_campaigns"
+  add_foreign_key "tracking_links", "tracking_campaigns"
+  add_foreign_key "tracking_touchpoints", "tracking_campaigns"
+  add_foreign_key "tracking_touchpoints", "tracking_clicks"
   add_foreign_key "user_sessions", "users"
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).
       on("accounts").

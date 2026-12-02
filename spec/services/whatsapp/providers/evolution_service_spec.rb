@@ -67,6 +67,30 @@ describe Whatsapp::Providers::EvolutionService do
     end
   end
 
+  describe '#owner_number' do
+    it 'reads the paired number from fetchInstances' do
+      stub_request(:get, 'https://evolution.example.com/instance/fetchInstances?instanceName=chatwoot-1')
+        .with(headers: { 'apikey' => 'evolution-key' })
+        .to_return(status: 200, body: [{ number: '15551234567' }].to_json, headers: json_headers)
+
+      expect(service.owner_number).to eq('15551234567')
+    end
+
+    it 'falls back to the JID owner when number is blank' do
+      stub_request(:get, 'https://evolution.example.com/instance/fetchInstances?instanceName=chatwoot-1')
+        .to_return(status: 200, body: [{ ownerJid: '15551234567@s.whatsapp.net' }].to_json, headers: json_headers)
+
+      expect(service.owner_number).to eq('15551234567')
+    end
+
+    it 'returns nil while the instance is not paired' do
+      stub_request(:get, 'https://evolution.example.com/instance/fetchInstances?instanceName=chatwoot-1')
+        .to_return(status: 200, body: [].to_json, headers: json_headers)
+
+      expect(service.owner_number).to be_nil
+    end
+  end
+
   describe '#sync_templates' do
     it 'only refreshes the channel timestamp' do
       expect { service.sync_templates }.to(change { whatsapp_channel.reload.message_templates_last_updated })

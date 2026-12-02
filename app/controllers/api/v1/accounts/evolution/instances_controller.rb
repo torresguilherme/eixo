@@ -4,8 +4,9 @@
 #   GET  /api/v1/accounts/:account_id/evolution/instances/qrcode   -> refresh the QR for an inbox
 #   GET  /api/v1/accounts/:account_id/evolution/instances/state    -> current WhatsApp connection state
 #
-# The Evolution API key is received here, handed to the channel's provider_config
-# and never echoed back (see Channel::Whatsapp#provider_config_for_display).
+# The Evolution server address and key come from EVOLUTION_API_URL /
+# EVOLUTION_API_KEY; they are stored on the channel's provider_config and never
+# echoed back (see Channel::Whatsapp#provider_config_for_display).
 class Api::V1::Accounts::Evolution::InstancesController < Api::V1::Accounts::BaseController
   before_action :check_admin_authorization?
   before_action :fetch_channel, only: [:qrcode, :state]
@@ -13,10 +14,7 @@ class Api::V1::Accounts::Evolution::InstancesController < Api::V1::Accounts::Bas
   def create
     result = Whatsapp::Evolution::ChannelCreationService.new(
       Current.account,
-      inbox_name: params[:inbox_name],
-      phone_number: params[:phone_number],
-      api_url: params[:api_url],
-      api_key: params[:api_key]
+      inbox_name: params[:inbox_name]
     ).perform
 
     render json: {
@@ -65,7 +63,9 @@ class Api::V1::Accounts::Evolution::InstancesController < Api::V1::Accounts::Bas
     response = instance_service.connection_state
     return unless response.success?
 
-    response.parsed_response.dig('instance', 'state')
+    state = response.parsed_response.dig('instance', 'state')
+    whatsapp_channel.sync_evolution_phone_number! if state == 'open'
+    state
   end
 
   def extract_qrcode(response)

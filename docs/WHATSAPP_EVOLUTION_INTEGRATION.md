@@ -18,7 +18,7 @@ Agent reply ──▶ SendReplyJob ──▶ Whatsapp::SendOnWhatsappService
                                   Evolution API ──▶ WhatsApp
                                         │ webhook (base64 media)
                                         ▼
-      POST /webhooks/evolution/:phone_number
+      POST /webhooks/evolution/:instance_name
                                         │
                         Webhooks::EvolutionEventsJob
                                         ▼
@@ -29,8 +29,8 @@ Agent reply ──▶ SendReplyJob ──▶ Whatsapp::SendOnWhatsappService
 
 ## Prerequisites
 
-- A reachable Evolution API instance (v2.3.x is the tested contract).
-- Its global `AUTHENTICATION_API_KEY`.
+- A reachable Evolution API instance (v2.3.x is the tested contract), configured
+  server-side through `EVOLUTION_API_URL` and `EVOLUTION_API_KEY`.
 - A URL Evolution can reach for `/webhooks/evolution/...`, exposed to Evolution
   as `FRONTEND_URL` (the same variable the other WhatsApp providers use to build
   their webhook URLs).
@@ -61,10 +61,14 @@ Never expose the API key to the browser.
 
 1. Go to **Settings → Inboxes → Add Inbox → WhatsApp**.
 2. Pick **Evolution API**.
-3. Fill in the inbox name, the WhatsApp phone number (E.164, with `+`), the
-   Evolution **API URL** and the Evolution **API key**.
+3. Enter only the inbox name. The Evolution **API URL** and **API key** come from
+   the deployment (`EVOLUTION_API_URL` / `EVOLUTION_API_KEY`), so the pairing flow
+   never asks for them and the dashboard shows a warning about the risks of the
+   unofficial connection.
 4. Submit. Chatwoot creates the Evolution instance, registers the webhook and
-   returns a QR code.
+   returns a QR code. The WhatsApp phone number is not requested: Evolution only
+   reports the paired number once the session is `open`, so Chatwoot captures it
+   automatically (`Channel::Whatsapp#sync_evolution_phone_number!`).
 5. Scan the QR code from the phone: **WhatsApp → Linked devices → Link a
    device**. The screen polls the instance state and redirects to agent
    assignment once WhatsApp reports the session as `open`.
@@ -79,8 +83,8 @@ removes `api_key` and `webhook_token`).
 
 | Key              | Meaning                                                        |
 | ---------------- | -------------------------------------------------------------- |
-| `api_url`        | Base URL of the Evolution API instance                         |
-| `api_key`        | Evolution global API key (sent in the `apikey` header)         |
+| `api_url`        | Base URL of the Evolution API instance (from `EVOLUTION_API_URL`) |
+| `api_key`        | Evolution global API key (from `EVOLUTION_API_KEY`)            |
 | `instance_name`  | Evolution instance name (`chatwoot-<account_id>-<random>`)     |
 | `webhook_token`  | Shared secret Chatwoot requires on inbound webhook requests    |
 | `connection_state` | Last connection state observed (`open`/`connecting`/`close`) |
@@ -108,12 +112,15 @@ names in Evolution's `InstanceDto.webhook` (the API echoes them back as
 arrive inline, and Evolution pushes events to
 
 ```
-POST {FRONTEND_URL}/webhooks/evolution/{phone_number}?webhook_token={token}
+POST {FRONTEND_URL}/webhooks/evolution/{instance_name}?webhook_token={token}
 ```
+
+Because Evolution inboxes are created before the number is known, the channel is
+addressed by its instance name rather than the phone number.
 
 `Webhooks::EvolutionController`:
 
-1. resolves the channel by phone number and requires `provider == 'evolution'`;
+1. resolves the channel by instance name and requires `provider == 'evolution'`;
 2. compares `webhook_token` with `ActiveSupport::SecurityUtils.secure_compare`
    (constant time) and rejects missing/blank tokens with `401`;
 3. enqueues `Webhooks::EvolutionEventsJob` and returns `200`.
@@ -124,7 +131,9 @@ The job routes:
 | ------------------- | ---------------------------------------------------------- |
 | `messages.upsert`   | inbound message (skipped when `key.fromMe`)                |
 | `messages.update`   | delivery/read status → `Messages::StatusUpdateService`     |
-| `connection.update` | persists `connection_state` on the channel                 |
+| `messages.delete`   | deleted "for everyone" → empties the stored message        |
+| `connection.update` | persists `connection_state` (captures number when `open`)  |
+| `qrcode.updated`    | keeps `connection_state` at `connecting`                   |
 
 `Whatsapp::IncomingMessageEvolutionService` adapts the Evolution payload to the
 Meta-style shape the shared pipeline expects and decodes inline base64 media into
@@ -137,7 +146,7 @@ sync are identical to the other WhatsApp providers.
   API responses (`provider_config_for_display`).
 - Inbound webhooks are authenticated by a per-channel random token compared in
   constant time; there is no unauthenticated webhook path.
-- Channels are resolved within their own phone number/account, and the
+- Inbound channels are resolved by their unique Evolution instance name, and the
   instance-creation endpoint is admin-only and account-scoped
   (`Api::V1::Accounts::Evolution::InstancesController`).
 - The Evolution API key is never written to logs.

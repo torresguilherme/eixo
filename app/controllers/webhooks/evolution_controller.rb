@@ -1,13 +1,15 @@
 # Ingress for Evolution API webhooks. The instance is configured (by
 # `Whatsapp::Evolution::ChannelCreationService`) to POST every subscribed event to
-# `/webhooks/evolution/<phone_number>?webhook_token=<token>`.
+# `/webhooks/evolution/<instance_name>?webhook_token=<token>`.
 #
-# The token is compared in constant time and a missing/blank token is rejected, so
-# an unauthenticated caller can never create messages or move message statuses.
+# Evolution inboxes are created before the WhatsApp number is known, so the
+# channel is resolved by the instance name. The token is compared in constant time
+# and a missing/blank token is rejected, so an unauthenticated caller can never
+# create messages or move message statuses.
 class Webhooks::EvolutionController < ActionController::API
   def process_payload
-    channel = Channel::Whatsapp.find_by(phone_number: params[:phone_number])
-    return head :unauthorized if channel.blank? || channel.provider != 'evolution'
+    channel = Channel::Whatsapp.where(provider: 'evolution').by_instance_name(params[:instance_name]).first
+    return head :unauthorized if channel.blank?
     return head :unauthorized unless valid_token?(channel)
 
     Webhooks::EvolutionEventsJob.perform_later(payload)

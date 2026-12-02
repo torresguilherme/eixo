@@ -40,6 +40,8 @@ services:
       - VITE_DEV_SERVER_HOST=vite
       - NODE_ENV=development
       - RAILS_ENV=development
+      - EVOLUTION_API_URL=${EVOLUTION_API_URL:-http://evolution-api:8080}
+      - EVOLUTION_API_KEY=${EVOLUTION_API_KEY:-change-me-evolution-api-key}
     entrypoint: docker/entrypoints/rails.sh
     command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
 
@@ -59,6 +61,8 @@ services:
     environment:
       - NODE_ENV=development
       - RAILS_ENV=development
+      - EVOLUTION_API_URL=${EVOLUTION_API_URL:-http://evolution-api:8080}
+      - EVOLUTION_API_KEY=${EVOLUTION_API_KEY:-change-me-evolution-api-key}
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
 
   vite:
@@ -112,7 +116,7 @@ services:
 
   # External WhatsApp provider (non-official, Baileys engine). Chatwoot reaches
   # it at http://evolution-api:8080 and it delivers webhooks back to
-  # #{FRONTEND_URL}/webhooks/evolution/:phone_number. It keeps its own
+  # {FRONTEND_URL}/webhooks/evolution/:instance_name. It keeps its own
   # Postgres/Redis so Evolution instance data stays isolated from Chatwoot's.
   evolution-api:
     image: evoapicloud/evolution-api:v2.3.7
