@@ -36,6 +36,22 @@ class WhatsappChannel extends ApiClient {
       `${this.baseUrl()}/whatsapp/manual/${inboxId}/setup_webhook`
     );
   }
+
+  createEvolutionInstance(params) {
+    return axios.post(`${this.baseUrl()}/evolution/instances`, params);
+  }
+
+  getEvolutionQrcode(inboxId) {
+    return axios.get(`${this.baseUrl()}/evolution/instances/qrcode`, {
+      params: { inbox_id: inboxId },
+    });
+  }
+
+  getEvolutionState(inboxId) {
+    return axios.get(`${this.baseUrl()}/evolution/instances/state`, {
+      params: { inbox_id: inboxId },
+    });
+  }
 }
 
 export default new WhatsappChannel();

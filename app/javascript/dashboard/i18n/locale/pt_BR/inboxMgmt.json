@@ -290,7 +290,9 @@
           "WHATSAPP_CLOUD_DESC": "Configuração rápida via Meta",
           "WHATSAPP_CLOUD_MANUAL_SETUP_DESC": "Configuração manual com credenciais da Cloud API",
           "TWILIO_DESC": "Conectar através de credenciais Twilio",
-          "360_DIALOG": "360Dialog"
+          "360_DIALOG": "360Dialog",
+          "EVOLUTION": "Evolution API",
+          "EVOLUTION_DESC": "Conecte uma instância externa da Evolution API"
         },
         "SELECT_PROVIDER": {
           "TITLE": "Selecione seu provedor de API",
@@ -486,6 +488,31 @@
           "ERROR_MESSAGE": "Não foi possível salvar o canal do WhatsApp",
           "MANUAL_RESTRICTION_WARNING": "O cadastro integrado do WhatsApp está temporariamente indisponível devido a um problema na API da Meta, e não por uma falha no Chatwoot. A configuração manual funciona apenas para números que já estão conectados à WhatsApp Cloud API. Números que utilizam a coexistência com o aplicativo WhatsApp Business ainda não são compatíveis com esse fluxo. Estamos trabalhando em conjunto com a Meta para resolver o problema o mais rápido possível. Agradecemos pela sua paciência.",
           "STATUS_LINK": "Ver atualizações de status"
+        },
+        "EVOLUTION": {
+          "TITLE": "Evolution API",
+          "DESC": "Conecte uma instância externa da Evolution API a esta caixa de entrada.",
+          "API_URL": {
+            "LABEL": "URL da Evolution API",
+            "PLACEHOLDER": "https://evolution.exemplo.com",
+            "ERROR": "Informe uma URL válida da Evolution API."
+          },
+          "API_KEY": {
+            "LABEL": "Chave da Evolution API",
+            "PLACEHOLDER": "Sua chave global da Evolution API",
+            "ERROR": "Informe a chave da Evolution API."
+          },
+          "SUBMIT": "Criar instância e gerar QR code",
+          "ERROR_MESSAGE": "Não foi possível criar a instância da Evolution",
+          "QRCODE": {
+            "TITLE": "Escaneie o QR code",
+            "DESC": "Abra o WhatsApp no celular, acesse Dispositivos conectados e escaneie o código abaixo.",
+            "WAITING": "Aguardando a conexão…",
+            "CONNECTED": "WhatsApp conectado.",
+            "REFRESH": "Atualizar QR code",
+            "CONTINUE": "Continuar",
+            "ERROR": "Não foi possível gerar o QR code."
+          }
         }
       },
       "VOICE": {

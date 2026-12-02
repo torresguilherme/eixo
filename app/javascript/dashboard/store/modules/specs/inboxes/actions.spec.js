@@ -62,6 +62,40 @@ describe('#actions', () => {
     });
   });
 
+  describe('#createEvolutionChannel', () => {
+    const params = {
+      inbox_name: 'Sales WhatsApp',
+      phone_number: '+15550001111',
+      api_url: 'https://evolution.example.com',
+      api_key: 'evolution-key',
+    };
+    const response = { inbox_id: 1, channel_id: 2, qrcode: { base64: 'QR' } };
+
+    it('returns the QR payload and toggles the creating flag', async () => {
+      axios.post.mockResolvedValue({ data: response });
+      const result = await actions.createEvolutionChannel({ commit }, params);
+      expect(result).toEqual(response);
+      expect(axios.post).toHaveBeenCalledWith(
+        '/api/v1/evolution/instances',
+        params
+      );
+      expect(commit.mock.calls).toEqual([
+        [types.default.SET_INBOXES_UI_FLAG, { isCreating: true }],
+        [types.default.SET_INBOXES_UI_FLAG, { isCreating: false }],
+      ]);
+    });
+    it('resets the flag and throws on error', async () => {
+      axios.post.mockRejectedValue({ response: { data: { error: 'boom' } } });
+      await expect(
+        actions.createEvolutionChannel({ commit }, params)
+      ).rejects.toThrow('boom');
+      expect(commit.mock.calls).toEqual([
+        [types.default.SET_INBOXES_UI_FLAG, { isCreating: true }],
+        [types.default.SET_INBOXES_UI_FLAG, { isCreating: false }],
+      ]);
+    });
+  });
+
   describe('#createVoiceChannel', () => {
     it('sends correct actions if API is success', async () => {
       axios.post.mockResolvedValue({ data: inboxList[0] });
