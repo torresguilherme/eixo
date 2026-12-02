@@ -1,5 +1,10 @@
 # Provisions an Evolution API instance and the matching Chatwoot WhatsApp inbox.
 #
+# The Evolution server address and key come from the deployment
+# (EVOLUTION_API_URL / EVOLUTION_API_KEY), so the pairing flow only asks for an
+# inbox name: the WhatsApp number is filled in by
+# `Channel::Whatsapp#sync_evolution_phone_number!` after the QR is scanned.
+#
 # Flow:
 #   1. create the instance on Evolution (which also registers the webhook),
 #   2. build + persist the `Channel::Whatsapp` with `provider: 'evolution'`,
@@ -12,19 +17,15 @@
 class Whatsapp::Evolution::ChannelCreationService
   WEBHOOK_PATH = 'webhooks/evolution'.freeze
 
-  def initialize(account, inbox_name:, phone_number:, api_url:, api_key:)
+  def initialize(account, inbox_name:, api_url: nil, api_key: nil)
     @account = account
     @inbox_name = inbox_name
-    @phone_number = phone_number.to_s
-    @api_url = api_url
-    @api_key = api_key
+    @api_url = api_url.presence || ENV.fetch('EVOLUTION_API_URL', nil)
+    @api_key = api_key.presence || ENV.fetch('EVOLUTION_API_KEY', nil)
   end
 
   def perform
     validate_parameters!
-
-    existing_channel = Channel::Whatsapp.find_by(phone_number: @phone_number)
-    raise I18n.t('errors.whatsapp.phone_number_already_exists', phone_number: existing_channel.phone_number) if existing_channel
 
     instance_response = instance_service.create(webhook_url: webhook_url)
     raise 'Failed to create the Evolution API instance' unless instance_response.success?
@@ -38,9 +39,8 @@ class Whatsapp::Evolution::ChannelCreationService
   def validate_parameters!
     raise ArgumentError, 'Account is required' if @account.blank?
     raise ArgumentError, 'Inbox name is required' if @inbox_name.blank?
-    raise ArgumentError, 'Phone number is required' if @phone_number.blank?
-    raise ArgumentError, 'Evolution API URL is required' if @api_url.blank?
-    raise ArgumentError, 'Evolution API key is required' if @api_key.blank?
+    raise ArgumentError, 'Evolution API URL is not configured' if @api_url.blank?
+    raise ArgumentError, 'Evolution API key is not configured' if @api_key.blank?
   end
 
   def instance_service
@@ -59,15 +59,16 @@ class Whatsapp::Evolution::ChannelCreationService
     @webhook_token ||= SecureRandom.hex(16)
   end
 
+  # Evolution is addressed by instance name instead of phone number so the inbox
+  # can be created before the device is paired.
   def webhook_url
-    "#{ENV.fetch('FRONTEND_URL', nil)}/#{WEBHOOK_PATH}/#{@phone_number}?webhook_token=#{webhook_token}"
+    "#{ENV.fetch('FRONTEND_URL', nil)}/#{WEBHOOK_PATH}/#{instance_name}?webhook_token=#{webhook_token}"
   end
 
   def create_channel_with_inbox
     ActiveRecord::Base.transaction do
       channel = Channel::Whatsapp.create!(
         account: @account,
-        phone_number: @phone_number,
         provider: 'evolution',
         provider_config: {
           api_url: @api_url,

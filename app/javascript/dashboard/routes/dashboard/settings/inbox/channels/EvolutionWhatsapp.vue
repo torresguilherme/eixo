@@ -6,8 +6,8 @@ import { required } from '@vuelidate/validators';
 import { useStore } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import whatsappChannel from 'dashboard/api/channel/whatsappChannel';
-import { isPhoneE164OrEmpty, shouldBeUrl } from 'shared/helpers/Validators';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import Banner from 'dashboard/components-next/banner/Banner.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import router from '../../../../index';
 
@@ -15,9 +15,6 @@ const { t } = useI18n();
 const store = useStore();
 
 const inboxName = ref('');
-const phoneNumber = ref('');
-const apiUrl = ref('');
-const apiKey = ref('');
 
 const inboxId = ref(null);
 const qrcode = ref('');
@@ -27,14 +24,9 @@ let pollTimer = null;
 
 const rules = {
   inboxName: { required },
-  phoneNumber: { required, isPhoneE164OrEmpty },
-  // Accepts any http(s) URL, including Docker service names like
-  // `http://evolution-api:8080` that the stricter `url` validator rejects.
-  apiUrl: { required, shouldBeUrl },
-  apiKey: { required },
 };
 
-const v$ = useVuelidate(rules, { inboxName, phoneNumber, apiUrl, apiKey });
+const v$ = useVuelidate(rules, { inboxName });
 
 const uiFlags = computed(() => store.getters['inboxes/getUIFlags']);
 
@@ -104,9 +96,6 @@ const createChannel = async () => {
   try {
     const response = await store.dispatch('inboxes/createEvolutionChannel', {
       inbox_name: inboxName.value?.trim(),
-      phone_number: phoneNumber.value,
-      api_url: apiUrl.value,
-      api_key: apiKey.value,
     });
 
     inboxId.value = response.inbox_id;
@@ -125,6 +114,16 @@ onBeforeUnmount(stopPolling);
 <template>
   <form class="flex flex-wrap flex-col mx-0" @submit.prevent="createChannel()">
     <template v-if="!showQrcode">
+      <Banner color="amber" class="mb-6">
+        <div class="flex items-start gap-3 text-start">
+          <Icon
+            icon="i-lucide-triangle-alert"
+            class="flex-shrink-0 size-4 mt-0.5"
+          />
+          <span>{{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.WARNING') }}</span>
+        </div>
+      </Banner>
+
       <div class="flex-shrink-0 flex-grow-0">
         <label :class="{ error: v$.inboxName.$error }">
           {{ $t('INBOX_MGMT.ADD.WHATSAPP.INBOX_NAME.LABEL') }}
@@ -136,57 +135,6 @@ onBeforeUnmount(stopPolling);
           />
           <span v-if="v$.inboxName.$error" class="message">
             {{ $t('INBOX_MGMT.ADD.WHATSAPP.INBOX_NAME.ERROR') }}
-          </span>
-        </label>
-      </div>
-
-      <div class="flex-shrink-0 flex-grow-0">
-        <label :class="{ error: v$.phoneNumber.$error }">
-          {{ $t('INBOX_MGMT.ADD.WHATSAPP.PHONE_NUMBER.LABEL') }}
-          <input
-            v-model="phoneNumber"
-            type="text"
-            :placeholder="
-              $t('INBOX_MGMT.ADD.WHATSAPP.PHONE_NUMBER.PLACEHOLDER')
-            "
-            @blur="v$.phoneNumber.$touch"
-          />
-          <span v-if="v$.phoneNumber.$error" class="message">
-            {{ $t('INBOX_MGMT.ADD.WHATSAPP.PHONE_NUMBER.ERROR') }}
-          </span>
-        </label>
-      </div>
-
-      <div class="flex-shrink-0 flex-grow-0">
-        <label :class="{ error: v$.apiUrl.$error }">
-          {{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.API_URL.LABEL') }}
-          <input
-            v-model="apiUrl"
-            type="text"
-            :placeholder="
-              $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.API_URL.PLACEHOLDER')
-            "
-            @blur="v$.apiUrl.$touch"
-          />
-          <span v-if="v$.apiUrl.$error" class="message">
-            {{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.API_URL.ERROR') }}
-          </span>
-        </label>
-      </div>
-
-      <div class="flex-shrink-0 flex-grow-0">
-        <label :class="{ error: v$.apiKey.$error }">
-          {{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.API_KEY.LABEL') }}
-          <input
-            v-model="apiKey"
-            type="text"
-            :placeholder="
-              $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.API_KEY.PLACEHOLDER')
-            "
-            @blur="v$.apiKey.$touch"
-          />
-          <span v-if="v$.apiKey.$error" class="message">
-            {{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.API_KEY.ERROR') }}
           </span>
         </label>
       </div>

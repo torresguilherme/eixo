@@ -61,6 +61,18 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
     "#{api_base_path}/chat/getBase64FromMediaMessage/#{instance_name}"
   end
 
+  # Reads the number paired with the instance. Evolution only returns it on
+  # `/instance/fetchInstances` once the connection is `open`.
+  def owner_number
+    response = HTTParty.get("#{api_base_path}/instance/fetchInstances?instanceName=#{instance_name}", headers: api_headers)
+    return unless response.success?
+
+    instance = Array.wrap(response.parsed_response).first
+    return if instance.blank?
+
+    (instance['number'] || instance['ownerJid'].to_s.split('@').first).presence
+  end
+
   def api_headers
     { 'apikey' => provider_config['api_key'], 'Content-Type' => 'application/json' }
   end
