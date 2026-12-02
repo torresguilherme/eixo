@@ -21,6 +21,7 @@ const inputByLabel = (wrapper, label) => {
 };
 
 const fillRequiredFields = async wrapper => {
+  await inputByLabel(wrapper, 'Amount').setValue('150');
   await inputByLabel(wrapper, 'Pix key').setValue('qa@acme.inc');
   await inputByLabel(wrapper, 'Receiver name').setValue('Aurora Ambientes');
   await inputByLabel(wrapper, 'Receiver city').setValue('SAO PAULO');
@@ -33,6 +34,31 @@ describe('PixChargeForm', () => {
     await wrapper.find('form').trigger('submit');
 
     expect(wrapper.emitted('submit')).toBeUndefined();
+  });
+
+  it('does not submit without a positive amount', async () => {
+    const wrapper = mountForm();
+    await inputByLabel(wrapper, 'Pix key').setValue('qa@acme.inc');
+    await inputByLabel(wrapper, 'Receiver name').setValue('Aurora Ambientes');
+    await inputByLabel(wrapper, 'Receiver city').setValue('SAO PAULO');
+
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('submit')).toBeUndefined();
+    expect(wrapper.text()).toContain('amount is required');
+  });
+
+  it('sends expires_at as an ISO instant', async () => {
+    const wrapper = mountForm();
+    await fillRequiredFields(wrapper);
+    await inputByLabel(wrapper, 'Expires at').setValue('2026-12-02T10:30');
+
+    await wrapper.find('form').trigger('submit');
+
+    const [event] = wrapper.emitted('submit')[0];
+    expect(event.payload.expires_at).toBe(
+      new Date('2026-12-02T10:30').toISOString()
+    );
   });
 
   it('rejects a transaction id with non-alphanumeric characters', async () => {
