@@ -41,6 +41,26 @@ describe Whatsapp::Evolution::ChannelCreationService do
     end).to have_been_made
   end
 
+  it 'uses EVOLUTION_WEBHOOK_URL as the callback base when it is set' do
+    with_modified_env EVOLUTION_WEBHOOK_URL: 'http://rails:3000', FRONTEND_URL: 'https://crm.example.com' do
+      service.perform
+
+      expect(a_request(:post, 'https://evolution.example.com/instance/create').with do |req|
+        JSON.parse(req.body).dig('webhook', 'url').start_with?('http://rails:3000/webhooks/evolution/')
+      end).to have_been_made
+    end
+  end
+
+  it 'falls back to FRONTEND_URL when EVOLUTION_WEBHOOK_URL is unset' do
+    with_modified_env EVOLUTION_WEBHOOK_URL: nil, FRONTEND_URL: 'https://crm.example.com' do
+      service.perform
+
+      expect(a_request(:post, 'https://evolution.example.com/instance/create').with do |req|
+        JSON.parse(req.body).dig('webhook', 'url').start_with?('https://crm.example.com/webhooks/evolution/')
+      end).to have_been_made
+    end
+  end
+
   it 'returns the QR code from the instance creation response' do
     expect(service.perform[:qrcode]).to eq('base64' => 'QR')
   end
