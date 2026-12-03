@@ -328,6 +328,8 @@ en:
       no_payment_method: No payment methods found. Please add a payment method before making a purchase.
     reports:
       date_range_too_long: Date range cannot exceed 6 months
+    date_range:
+      invalid: 'Invalid date range'
     crm_pipeline:
       pipeline_has_deals: 'Cannot delete a pipeline that still has deals'
       stage_has_deals: 'Cannot delete a stage that still has deals'

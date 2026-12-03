@@ -1,5 +1,6 @@
 class Api::V1::Accounts::Calendar::EventsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::CalendarFeatureGate
+  include Concerns::DateRangeParams
 
   RESULTS_PER_PAGE = 25
 
@@ -7,6 +8,8 @@ class Api::V1::Accounts::Calendar::EventsController < Api::V1::Accounts::Enterpr
   before_action :fetch_calendar_event, only: [:show, :update, :destroy, :sync]
 
   def index
+    return render_invalid_date_range if invalid_date_range?
+
     @current_page = params[:page] || 1
     @calendar_events = filtered_events
     @calendar_events_count = @calendar_events.total_count
@@ -42,8 +45,8 @@ class Api::V1::Accounts::Calendar::EventsController < Api::V1::Accounts::Enterpr
     events = events.where(assigned_to_id: params[:assigned_to_id]) if params[:assigned_to_id].present?
     events = events.where(contact_id: params[:contact_id]) if params[:contact_id].present?
     events = events.where(deal_id: params[:deal_id]) if params[:deal_id].present?
-    events = events.starts_from(params[:start_date]) if params[:start_date].present?
-    events = events.starts_until(params[:end_date]) if params[:end_date].present?
+    events = events.starts_from(parsed_date_param(:start_date)) if params[:start_date].present?
+    events = events.starts_until(parsed_date_param(:end_date)) if params[:end_date].present?
     apply_search_filter(events).page(@current_page).per(RESULTS_PER_PAGE)
   end
 

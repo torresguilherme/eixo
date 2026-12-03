@@ -26,6 +26,13 @@ RSpec.describe 'Consultations API', type: :request do
       expect(response.parsed_body['payload'].length).to eq(1)
     end
 
+    it 'returns unprocessable entity for a malformed start date' do
+      get "/api/v1/accounts/#{account.id}/consultations", params: { start_date: 'not-a-date' }, headers: headers
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.date_range.invalid'))
+    end
+
     it 'does not return consultations from another account' do
       other = create(:consultation)
 

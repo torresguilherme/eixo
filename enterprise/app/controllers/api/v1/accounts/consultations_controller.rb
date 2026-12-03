@@ -1,5 +1,6 @@
 class Api::V1::Accounts::ConsultationsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::ConsultationsFeatureGate
+  include Concerns::DateRangeParams
 
   RESULTS_PER_PAGE = 25
 
@@ -7,6 +8,8 @@ class Api::V1::Accounts::ConsultationsController < Api::V1::Accounts::Enterprise
   before_action :fetch_consultation, only: [:show, :update, :destroy]
 
   def index
+    return render_invalid_date_range if invalid_date_range?
+
     @current_page = params[:page] || 1
     @consultations = filtered_consultations
     @consultations_count = @consultations.total_count
@@ -34,8 +37,8 @@ class Api::V1::Accounts::ConsultationsController < Api::V1::Accounts::Enterprise
     consultations = consultations.where(status: params[:status]) if params[:status].present?
     consultations = consultations.where(professional_id: params[:professional_id]) if params[:professional_id].present?
     consultations = consultations.where(contact_id: params[:contact_id]) if params[:contact_id].present?
-    consultations = consultations.scheduled_from(params[:start_date]) if params[:start_date].present?
-    consultations = consultations.scheduled_until(params[:end_date]) if params[:end_date].present?
+    consultations = consultations.scheduled_from(parsed_date_param(:start_date)) if params[:start_date].present?
+    consultations = consultations.scheduled_until(parsed_date_param(:end_date)) if params[:end_date].present?
     apply_search_filter(consultations).page(@current_page).per(RESULTS_PER_PAGE)
   end
 
