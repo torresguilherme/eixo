@@ -8,10 +8,7 @@ import { useCrmRefreshOnFocus } from 'dashboard/composables/crm/useCrmRefreshOnF
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
 import { useCrmDealLossReasonsStore } from 'dashboard/stores/crm/dealLossReasons';
-import {
-  CRM_STAGE_TYPES,
-  DEFAULT_DEAL_CURRENCY,
-} from 'dashboard/helper/crm/constants';
+import { CRM_STAGE_TYPES } from 'dashboard/helper/crm/constants';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -46,9 +43,6 @@ const activePipeline = computed(
 );
 const stages = computed(() => activePipeline.value?.pipelineStages || []);
 const deals = computed(() => dealsStore.getDeals);
-const currency = computed(
-  () => deals.value.find(deal => deal.currency)?.currency || DEFAULT_DEAL_CURRENCY
-);
 
 const pipelineOptions = computed(() =>
   pipelines.value.map(pipeline => ({
@@ -62,8 +56,7 @@ const isInitialLoading = computed(
 );
 const isBoardLoading = computed(() => dealsStore.getUIFlags.fetchingList);
 const isSubmitting = computed(
-  () =>
-    dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
+  () => dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
 );
 const hasPipelines = computed(() => pipelines.value.length > 0);
 const lossReasons = computed(() => lossReasonsStore.getLossReasons);
@@ -89,7 +82,8 @@ const initialize = async () => {
     useAlert(error.message || t('CRM.COMMON.GENERIC_ERROR'));
     return;
   }
-  const pipelineId = selectedPipelineId.value || pipelinesStore.getDefaultPipeline?.id;
+  const pipelineId =
+    selectedPipelineId.value || pipelinesStore.getDefaultPipeline?.id;
   selectedPipelineId.value = pipelineId || null;
   if (pipelineId) {
     pipelinesStore.setActivePipelineId(pipelineId);
@@ -189,7 +183,10 @@ onMounted(initialize);
 </script>
 
 <template>
-  <CrmPageLayout :title="t('CRM.PIPELINE.TITLE')" :subtitle="t('CRM.PIPELINE.SUBTITLE')">
+  <CrmPageLayout
+    :title="t('CRM.PIPELINE.TITLE')"
+    :subtitle="t('CRM.PIPELINE.SUBTITLE')"
+  >
     <template #actions>
       <Select
         v-if="pipelineOptions.length"
@@ -207,7 +204,10 @@ onMounted(initialize);
       />
     </template>
 
-    <div v-if="isInitialLoading" class="flex items-center justify-center h-full">
+    <div
+      v-if="isInitialLoading"
+      class="flex items-center justify-center h-full"
+    >
       <Spinner />
     </div>
 
@@ -237,7 +237,6 @@ onMounted(initialize);
         ref="boardRef"
         :stages="stages"
         :deals="deals"
-        :currency="currency"
         @move="handleMove"
         @reorder="handleReorder"
         @add-deal="handleAddDeal"
