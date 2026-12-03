@@ -1,0 +1,251 @@
+{
+  "CRM": {
+    "NAV": {
+      "TITLE": "CRM",
+      "OVERVIEW": "Visão geral",
+      "PIPELINE": "Funil de vendas",
+      "DEALS": "Negociações",
+      "SETTINGS": "Configurações do funil"
+    },
+    "COMMON": {
+      "CANCEL": "Cancelar",
+      "EDIT": "Editar",
+      "DELETE": "Excluir",
+      "BACK": "Voltar",
+      "UNASSIGNED": "Sem responsável",
+      "SELECT": "Selecionar",
+      "REQUIRED": "Obrigatório",
+      "GENERIC_ERROR": "Algo deu errado. Tente novamente."
+    },
+    "DEAL_STATUS": {
+      "OPEN": "Aberta",
+      "WON": "Ganha",
+      "LOST": "Perdida"
+    },
+    "STAGE_TYPES": {
+      "OPEN": "Aberta",
+      "WON": "Ganha",
+      "LOST": "Perdida"
+    },
+    "OVERVIEW": {
+      "TITLE": "Visão geral",
+      "SUBTITLE": "Um panorama do seu desempenho comercial.",
+      "PIPELINE": "Funil",
+      "CURRENCY": "Moeda",
+      "PERIOD_FROM": "De",
+      "PERIOD_TO": "Até",
+      "KPI": {
+        "TOTAL_DEALS": "Negociações",
+        "OPEN_COUNT": "Negociações abertas",
+        "WON_COUNT": "Negociações ganhas",
+        "LOST_COUNT": "Negociações perdidas",
+        "OPEN_VALUE": "Valor em aberto",
+        "WON_VALUE": "Valor ganho",
+        "LOST_VALUE": "Valor perdido",
+        "WEIGHTED_VALUE": "Previsão ponderada",
+        "AVERAGE_VALUE": "Ticket médio",
+        "WIN_RATE": "Taxa de conversão"
+      },
+      "STAGE_BREAKDOWN": "Negociações por etapa",
+      "ASSIGNEE_BREAKDOWN": "Negociações por responsável",
+      "NO_DATA": "Nenhuma negociação ainda",
+      "NO_DATA_SUBTITLE": "Crie sua primeira negociação para ver as métricas aqui."
+    },
+    "PIPELINE": {
+      "TITLE": "Funil de vendas",
+      "SUBTITLE": "Arraste as negociações entre as etapas para atualizar o progresso.",
+      "ADD_DEAL": "Adicionar negociação",
+      "NO_DEALS": "Nenhuma negociação",
+      "SELECTOR_LABEL": "Funil",
+      "NO_PIPELINES": "Nenhum funil configurado",
+      "NO_PIPELINES_SUBTITLE": "Crie um funil nas configurações para começar a acompanhar negociações.",
+      "GO_TO_SETTINGS": "Ir para configurações",
+      "MOVE_SUCCESS": "Negociação movida",
+      "MOVE_ERROR": "Não foi possível mover a negociação",
+      "REORDER_ERROR": "Não foi possível reordenar as negociações"
+    },
+    "DEALS": {
+      "TITLE": "Negociações",
+      "SUBTITLE": "Todas as negociações dos seus funis.",
+      "SEARCH_PLACEHOLDER": "Buscar pelo nome da negociação",
+      "NEW_DEAL": "Nova negociação",
+      "EMPTY": "Nenhuma negociação encontrada",
+      "EMPTY_SUBTITLE": "Ajuste os filtros ou crie uma nova negociação.",
+      "COLUMNS": {
+        "NAME": "Negociação",
+        "CONTACT": "Contato",
+        "COMPANY": "Empresa",
+        "VALUE": "Valor",
+        "STAGE": "Etapa",
+        "OWNER": "Responsável",
+        "STATUS": "Situação",
+        "UPDATED_AT": "Atualizado"
+      },
+      "DELETE_SUCCESS": "Negociação excluída",
+      "DELETE_ERROR": "Não foi possível excluir a negociação"
+    },
+    "DEAL_DETAIL": {
+      "BACK": "Voltar para negociações",
+      "TABS": {
+        "DETAILS": "Detalhes",
+        "CONVERSATIONS": "Conversas",
+        "HISTORY": "Histórico",
+        "ACTIONS": "Ações"
+      },
+      "FIELDS": {
+        "NAME": "Nome",
+        "VALUE": "Valor",
+        "CURRENCY": "Moeda",
+        "PROBABILITY": "Probabilidade",
+        "EXPECTED_CLOSE_DATE": "Previsão de fechamento",
+        "SOURCE": "Origem",
+        "PIPELINE": "Funil",
+        "STAGE": "Etapa",
+        "CONTACT": "Contato",
+        "COMPANY": "Empresa",
+        "OWNER": "Responsável",
+        "LOSS_REASON": "Motivo da perda",
+        "LOSS_NOTE": "Observação da perda",
+        "CREATED_AT": "Criada em",
+        "UPDATED_AT": "Atualizada em",
+        "LAST_ACTIVITY_AT": "Última atividade",
+        "CUSTOM_ATTRIBUTES": "Atributos adicionais"
+      },
+      "EDIT": "Editar negociação",
+      "CONVERSATIONS": {
+        "TITLE": "Conversas vinculadas",
+        "EMPTY": "Nenhuma conversa vinculada",
+        "CONVERSATION_ID": "ID da conversa",
+        "ASSOCIATE": "Vincular",
+        "REMOVE": "Remover",
+        "OPEN": "Abrir conversa",
+        "ADD_SUCCESS": "Conversa vinculada",
+        "ADD_ERROR": "Não foi possível vincular a conversa",
+        "REMOVE_SUCCESS": "Conversa desvinculada",
+        "REMOVE_ERROR": "Não foi possível desvincular a conversa",
+        "INVALID_ID": "Informe um ID de conversa válido"
+      },
+      "HISTORY": {
+        "TITLE": "Atividades",
+        "EMPTY": "Nenhuma atividade registrada",
+        "LOAD_ERROR": "Não foi possível carregar as atividades",
+        "STAGE_CHANGED": "Etapa alterada",
+        "WON": "Negociação ganha",
+        "LOST": "Negociação perdida",
+        "REOPENED": "Negociação reaberta",
+        "BY": "por {name}"
+      },
+      "ACTIONS": {
+        "EDIT": "Editar",
+        "EDIT_HINT": "Atualize os dados da negociação.",
+        "WON": "Marcar como ganha",
+        "WON_HINT": "Feche esta negociação como ganha.",
+        "LOST": "Marcar como perdida",
+        "LOST_HINT": "Feche esta negociação como perdida e registre o motivo.",
+        "REOPEN": "Reabrir",
+        "REOPEN_HINT": "Mova esta negociação de volta para uma etapa aberta.",
+        "DELETE": "Excluir",
+        "DELETE_HINT": "Remover esta negociação permanentemente.",
+        "CLOSED_HINT": "Esta negociação está fechada. Reabra para fazer alterações.",
+        "OPEN_HINT": "Feche ou edite esta negociação."
+      },
+      "LOSE_DIALOG": {
+        "TITLE": "Marcar negociação como perdida",
+        "DESCRIPTION": "Registre o motivo pelo qual esta negociação foi perdida.",
+        "REASON": "Motivo da perda",
+        "REASON_REQUIRED": "Selecione um motivo da perda",
+        "NO_REASONS": "Nenhum motivo de perda está configurado para esta conta.",
+        "NOTE": "Observação",
+        "SUBMIT": "Marcar como perdida"
+      },
+      "REOPEN_DIALOG": {
+        "TITLE": "Reabrir negociação",
+        "DESCRIPTION": "Escolha a etapa para reabrir esta negociação.",
+        "STAGE": "Etapa",
+        "NOTE": "Observação",
+        "SUBMIT": "Reabrir"
+      },
+      "WON_SUCCESS": "Negociação marcada como ganha",
+      "LOST_SUCCESS": "Negociação marcada como perdida",
+      "REOPEN_SUCCESS": "Negociação reaberta",
+      "UPDATE_SUCCESS": "Negociação atualizada",
+      "ACTION_ERROR": "Não foi possível atualizar a negociação",
+      "DELETE_SUCCESS": "Negociação excluída",
+      "DELETE_ERROR": "Não foi possível excluir a negociação",
+      "LOAD_ERROR": "Não foi possível carregar a negociação"
+    },
+    "FORM": {
+      "NAME": "Nome da negociação",
+      "NAME_PLACEHOLDER": "ex.: Renovação Aurora",
+      "VALUE": "Valor",
+      "CURRENCY": "Moeda",
+      "PROBABILITY": "Probabilidade (%)",
+      "EXPECTED_CLOSE_DATE": "Previsão de fechamento",
+      "SOURCE": "Origem",
+      "PIPELINE": "Funil",
+      "STAGE": "Etapa",
+      "CONTACT": "Contato",
+      "COMPANY": "Empresa",
+      "OWNER": "Responsável",
+      "SUBMIT": "Salvar negociação",
+      "CREATE_TITLE": "Nova negociação",
+      "EDIT_TITLE": "Editar negociação",
+      "REQUIRED": "O nome da negociação é obrigatório",
+      "CREATE_SUCCESS": "Negociação criada",
+      "UPDATE_SUCCESS": "Negociação atualizada",
+      "SAVE_ERROR": "Não foi possível salvar a negociação"
+    },
+    "FILTERS": {
+      "PIPELINE": "Funil",
+      "STAGE": "Etapa",
+      "STATUS": "Situação",
+      "ASSIGNEE": "Responsável",
+      "CONTACT": "Contato",
+      "FROM": "De",
+      "TO": "Até",
+      "CLEAR": "Limpar filtros"
+    },
+    "SETTINGS": {
+      "TITLE": "Configurações do funil",
+      "SUBTITLE": "Gerencie seus funis e suas etapas.",
+      "ADD_PIPELINE": "Novo funil",
+      "PIPELINES": "Funis",
+      "EMPTY_PIPELINES": "Nenhum funil ainda",
+      "EMPTY_PIPELINES_SUBTITLE": "Crie seu primeiro funil para organizar as negociações.",
+      "ADD_STAGE": "Nova etapa",
+      "EMPTY_STAGES": "Nenhuma etapa ainda",
+      "NO_PIPELINE_SELECTED": "Selecione um funil para gerenciar suas etapas.",
+      "DEFAULT": "Padrão",
+      "PIPELINE_FORM": {
+        "CREATE_TITLE": "Novo funil",
+        "EDIT_TITLE": "Editar funil",
+        "NAME": "Nome",
+        "NAME_PLACEHOLDER": "ex.: Vendas",
+        "DESCRIPTION": "Descrição",
+        "IS_DEFAULT": "Definir como funil padrão",
+        "SUBMIT": "Salvar funil"
+      },
+      "STAGE_FORM": {
+        "CREATE_TITLE": "Nova etapa",
+        "EDIT_TITLE": "Editar etapa",
+        "NAME": "Nome",
+        "NAME_PLACEHOLDER": "ex.: Qualificação",
+        "TYPE": "Tipo",
+        "PROBABILITY": "Probabilidade (%)",
+        "COLOR": "Cor",
+        "POSITION": "Posição",
+        "SUBMIT": "Salvar etapa"
+      },
+      "PIPELINE_CREATED": "Funil criado",
+      "PIPELINE_UPDATED": "Funil atualizado",
+      "PIPELINE_DELETED": "Funil excluído",
+      "STAGE_CREATED": "Etapa criada",
+      "STAGE_UPDATED": "Etapa atualizada",
+      "STAGE_DELETED": "Etapa excluída",
+      "SAVE_ERROR": "Não foi possível salvar as alterações",
+      "DELETE_ERROR": "Não foi possível excluir",
+      "REORDER_SUCCESS": "Etapas reordenadas",
+      "REORDER_ERROR": "Não foi possível reordenar as etapas"
+    }
+  }
+}

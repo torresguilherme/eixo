@@ -302,6 +302,24 @@ pt_BR:
       no_payment_method: Nenhum método de pagamento encontrado. Por favor, adicione um método de pagamento antes de realizar uma compra.
     reports:
       date_range_too_long: O intervalo de datas não pode exceder 6 meses
+    date_range:
+      invalid: 'Período inválido'
+    filter:
+      invalid: 'Valor de filtro inválido'
+    crm_pipeline:
+      pipeline_has_deals: 'Não é possível excluir um funil que ainda tem negociações'
+      stage_has_deals: 'Não é possível excluir uma etapa que ainda tem negociações'
+      pipeline_stage_id_required: 'pipeline_stage_id é obrigatório'
+      deal_ids_required: 'deal_ids é obrigatório'
+      invalid_date_range: 'Período inválido'
+      status_must_be_won_or_lost: 'a situação deve ser won ou lost'
+      conversation_id_required: 'conversation_id é obrigatório'
+      deal:
+        already_open: 'A negociação já está aberta.'
+        already_closed: 'A negociação já está fechada; reabra antes de fechá-la novamente.'
+        move_closed_deal: 'A negociação está fechada; reabra antes de movê-la.'
+        reopen_requires_open_stage: 'A negociação só pode ser reaberta em uma etapa aberta.'
+        pipeline_has_no_open_stage: 'O funil não tem etapa aberta para reabrir a negociação.'
   profile:
     mfa:
       enabled: MFA habilitado com sucesso
