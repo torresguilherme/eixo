@@ -350,6 +350,8 @@
   },
   "COMMON": {
     "OR": "Ou",
-    "CLICK_HERE": "clique aqui"
+    "CLICK_HERE": "clique aqui",
+    "SHOW_PASSWORD": "Mostrar senha",
+    "HIDE_PASSWORD": "Ocultar senha"
   }
 }
