@@ -4,7 +4,7 @@ Documento de apoio (não é código de produto). Reúne a revisão de bugs dos m
 novos, o que foi corrigido nesta rodada e as melhorias de fluxo pensando em como
 uma **secretaria** usaria o sistema no dia a dia.
 
-Data: 2026-12-02 · Branch: `feat/catalog-module`
+Data: 2026-12-02 (rodada 1) / 2026-12-03 (rodada 2) · Branch: `feat/catalog-module`
 
 ---
 
@@ -82,6 +82,31 @@ sem retrabalho e sem erro humano**.
 - **[corrigido]** Desconto por percentual > 100 estourava o subtotal no preview;
   agora é limitado como no backend.
 
+### Rodada 2 — permissões, moedas e Google Calendar (2026-12-03)
+- **[corrigido]** Excluir registros de negócio/financeiros era liberado a **agentes**.
+  Agora `destroy?` exige **administrador** em `PixCharge`, `FinanceTransaction`,
+  `CalendarEvent`, `Consultation`, `FinanceAccount`, `FinanceCategory` e
+  `ProposalDocument`; criar/editar continua liberado ao agente e a UI esconde só o
+  botão de exclusão.
+- **[corrigido]** Filtros de `status`/`kind` inválidos chegavam ao banco e devolviam
+  **200 com lista vazia**; agora são validados na borda e retornam **422** com
+  mensagem clara (conceito `Concerns::FilterValues`).
+- **[corrigido]** O **Pix** (BR Code) emitia `POINT_OF_INITIATION=12` (uso único)
+  mesmo sem `txid`, num payload estático reutilizável — o app do pagador podia
+  recusar a 2ª leitura. O marcador só é emitido quando existe `txid` real.
+- **[corrigido]** O **saldo do Financeiro** somava todas as moedas e rotulava como
+  BRL. Os totais/`by_account` agora são escopados a **uma moeda** (dominante por
+  padrão), a API expõe `available_currencies`/`mixed_currency` e a tela oferece um
+  seletor de moeda quando há mais de uma. Cada lançamento usa a moeda da sua conta.
+- **[corrigido]** Os totais do **Kanban do CRM** somavam negócios de moedas
+  diferentes sob o símbolo do primeiro. Agora cada coluna mostra **um total por
+  moeda**.
+- **[corrigido]** **Google Calendar**: reatribuir um evento fazia `PATCH` no
+  `google_event_id` da agenda antiga (404, deixando a cópia presa) e excluir com
+  responsável **sem conexão** orfanava o evento remoto. O evento agora guarda a
+  **conexão dona** da cópia remota, é movido entre agendas na reatribuição e
+  removido pela conexão de origem.
+
 ---
 
 ## 3. Backlog priorizado (encontrado, ainda não alterado)
@@ -90,16 +115,14 @@ Decisões de produto ou mudanças maiores — convém alinhar antes de mexer.
 
 | Prioridade | Item | Onde | Observação |
 |---|---|---|---|
-| Alta | Permissões inconsistentes de exclusão | `PixChargePolicy`, `FinanceTransactionPolicy`, `CalendarEventPolicy` liberam **agente** para excluir; `Proposal`/`Deal`/`CatalogProduct` exigem admin | Decidir padrão único. Um agente apagando lançamento financeiro é risco. |
-| Alta | Sincronização Google Calendar | `google_calendar/event_sync.rb` | Reatribuir evento deixa cópia no calendário antigo; excluir com responsável desconectado **orfana** o evento remoto. |
-| Média | Menu lateral sem *gating* por feature flag/papel | `components-next/sidebar/Sidebar.vue` + `routeHelpers.js` | Módulo com feature desligada aparece no menu e só falha (401) ao clicar. |
-| Média | Saldo do Financeiro soma moedas diferentes | `finance/summary.rb` | Totais misturam BRL+USD e rotulam como BRL. |
-| Média | Link do Pix público com `POINT_OF_INITIATION=12` ("uso único") em código estático reutilizável | `pix/br_code.rb` | Pode fazer o app do pagador recusar a 2ª leitura. |
-| Média | Resumo financeiro/proposta: descontos e totais por moeda | serviços de resumo | Conferir com o financeiro da secretaria. |
-| Baixa | Filtros de status inválidos retornam lista vazia (200) | controllers de propostas/pix/finance | Poderia ser 422. |
+| — | Menu lateral sem *gating* por feature flag/papel | `components-next/sidebar/*` | **Não reproduz.** Todas as rotas dos módulos já trazem `meta.featureFlag` + `installationTypes`; o `SidebarGroup` filtra cada filho por `isAllowed`→`shouldShow` (que, em instância *custom branded* como a EIXOOT, honra a feature flag). Com a flag desligada o grupo some do menu. Nenhuma mudança necessária. (Verificação via GUI ficou inconclusiva: o input do teclado não chegou ao navegador neste ambiente.) |
+| Média | Resumo de **propostas** por moeda | serviços de resumo de propostas | O Financeiro já separa moedas; falta conferir propostas/documentos. |
 | Baixa | `available_currencies`/peso de jornada sem limite | `tracking/*` | Performance em base grande. |
 | Baixa | Colisão de slug sob concorrência | `tracking_link.rb` | 500 raro. |
-| Baixa | Totais do Kanban somam moedas diferentes | `KanbanBoard.vue` | Igual ao saldo do financeiro. |
+
+Resolvidos na rodada 2: permissões de exclusão (admin), sincronização do Google
+Calendar, saldo multi-moeda do Financeiro, totais multi-moeda do Kanban,
+`POINT_OF_INITIATION` do Pix e filtros de status inválidos (422).
 
 ---
 
@@ -156,8 +179,9 @@ Decisões de produto ou mudanças maiores — convém alinhar antes de mexer.
 
 ## 6. Resultado da validação (2026-12-02)
 
-- `spec/enterprise`: **5001 exemplos, 0 falhas, 8 pending** (7 de MFA já existentes
-  no ambiente e 1 que exige `OPENSEARCH_URL`).
+- `spec/enterprise` (rodada 2, após todas as correções): **5040 exemplos, 0 falhas,
+  8 pending** (7 de MFA já existentes no ambiente e 1 que exige `OPENSEARCH_URL`).
+  A rodada 1 (após os commits de data-filtros/Pix) fechou em 5001 exemplos, 0 falhas.
 - Focados: 167 exemplos verdes; `PixChargeForm.spec.js` 6/6.
 - ESLint: sem erros (só avisos de i18n já existentes). RuboCop: nenhuma ofensa nova
   (as 13 apontadas já existiam no HEAD).
@@ -173,7 +197,17 @@ Commits desta rodada (branch `feat/catalog-module`):
 - `5acc9a2` test(voice): skip the reindex example when searchkick is unavailable
 - `ee50d03` fix(date-filters): reject malformed range filters with a 422
 - `8a6c9a7` fix(pix): hide the payment code once a charge is no longer pending
+- `a8ce61c` docs(e2e): version the EIXOOT module test evidence
+- `3395f24` fix(filters): reject unknown status/kind filter values with a 422
+- `1a9f961` fix(pix): only mark a BR Code single-use when it carries a txid
+- `9201109` fix(policies): require an administrator to delete business records
+- `1f8b282` fix(calendar): move and remove the synced Google event reliably
+- `2049583` fix(finance): keep currencies separate in the summary totals
+- `15a6659` fix(crm): show per-currency totals on the pipeline board
 
-Nota: os dois últimos commits foram validados com 38 exemplos focados verdes
-(Calendário, Financeiro, Consultas e página pública do Pix) e a suíte
-`spec/enterprise` completa foi reexecutada depois deles (5001 exemplos, 0 falhas).
+Nota: os commits de data-filtros/Pix público foram validados com 38 exemplos
+focados verdes (Calendário, Financeiro, Consultas e página pública do Pix) e a
+suíte `spec/enterprise` completa foi reexecutada depois deles (5001 exemplos, 0
+falhas). Os commits da rodada 2 foram validados com exemplos focados
+(Financeiro, Calendário/Google Calendar, filtros, Pix/BR Code e políticas) além
+de `pnpm test` nos componentes de Kanban do CRM.
