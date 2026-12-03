@@ -23,7 +23,7 @@ module Pix
     def payload
       body = [
         field('00', PAYLOAD_FORMAT),
-        field('01', POINT_OF_INITIATION),
+        point_of_initiation_field,
         merchant_account_information,
         field('52', MERCHANT_CATEGORY_CODE),
         field('53', TRANSACTION_CURRENCY),
@@ -38,6 +38,16 @@ module Pix
     end
 
     private
+
+    # A real txid identifies one specific charge, so the code is marked
+    # single-use ("12"). Without a txid the payload falls back to the static
+    # "***" identifier, which denotes a reusable code; emitting "12" there is
+    # contradictory and makes some wallets refuse a second read.
+    def point_of_initiation_field
+      return '' if @txid.blank?
+
+      field('01', POINT_OF_INITIATION)
+    end
 
     def merchant_account_information
       fields = field('00', GUI) + field('01', @key)

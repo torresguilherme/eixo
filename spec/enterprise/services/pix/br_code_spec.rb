@@ -16,6 +16,13 @@ RSpec.describe Pix::BrCode do
     expect(code).to start_with('000201010212')
   end
 
+  it 'only marks the code as single-use when a txid identifies the charge' do
+    reusable = described_class.new(key: 'a@b.com', name: 'Loja', city: 'Recife', amount: 10).payload
+
+    expect(reusable).to start_with('00020126')
+    expect(reusable).not_to start_with('0002010102')
+  end
+
   it 'embeds the merchant account information with the Pix key' do
     expect(code).to include('br.gov.bcb.pix')
     expect(code).to include('0121financeiro@eixoot.com')
