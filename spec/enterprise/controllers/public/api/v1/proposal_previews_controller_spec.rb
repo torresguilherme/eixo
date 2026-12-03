@@ -27,4 +27,37 @@ RSpec.describe 'Public proposal preview', type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe 'POST /p/:token/accept' do
+    it 'records the client acceptance and redirects back to the proposal' do
+      post "/p/#{proposal.public_token}/accept"
+
+      expect(response).to have_http_status(:see_other)
+      expect(response).to redirect_to("/p/#{proposal.public_token}")
+      expect(proposal.reload).to be_accepted
+    end
+
+    it 'returns not found for an unknown token' do
+      post '/p/does-not-exist/accept'
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'POST /p/:token/reject' do
+    it 'records the client rejection' do
+      post "/p/#{proposal.public_token}/reject"
+
+      expect(response).to have_http_status(:see_other)
+      expect(proposal.reload).to be_rejected
+    end
+
+    it 'keeps an already decided proposal unchanged' do
+      proposal.update!(status: :accepted)
+
+      post "/p/#{proposal.public_token}/reject"
+
+      expect(proposal.reload).to be_accepted
+    end
+  end
 end

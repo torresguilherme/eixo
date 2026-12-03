@@ -16,6 +16,10 @@ Rails.application.routes.draw do
   else
     root to: 'dashboard#index'
 
+    # Static EIXOOT landing page shipped in public/landing. The explicit
+    # redirect lets /landing resolve without the trailing slash.
+    get '/landing', to: redirect('/landing/')
+
     get '/app', to: 'dashboard#index'
     # Shareable install link for the Captain tools catalog; the dashboard picks the account and assistant
     get '/captain/toolsets/install', to: redirect(status: 302) { |_params, request|
@@ -803,6 +807,9 @@ Rails.application.routes.draw do
 
   # Public proposal preview: renders the shareable, printable proposal document.
   get 'p/:token', to: 'public/api/v1/proposal_previews#show', as: :public_proposal, format: false if ChatwootApp.enterprise?
+  # The client decides on the proposal straight from the public link.
+  post 'p/:token/accept', to: 'public/api/v1/proposal_previews#accept', as: :accept_public_proposal, format: false if ChatwootApp.enterprise?
+  post 'p/:token/reject', to: 'public/api/v1/proposal_previews#reject', as: :reject_public_proposal, format: false if ChatwootApp.enterprise?
 
   # Public Pix charge: shows the copia-e-cola code for the payer.
   get 'pix/:token', to: 'public/api/v1/pix_charges#show', as: :public_pix_charge, format: false if ChatwootApp.enterprise?

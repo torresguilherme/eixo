@@ -28,7 +28,7 @@
       .toolbar button {
         border: 0;
         border-radius: 8px;
-        background: #1f2333;
+        background: #172A3B;
         color: #fff;
         font: inherit;
         font-weight: 600;
@@ -51,6 +51,19 @@
       .totals .row { display: flex; justify-content: space-between; padding: 6px 0; }
       .totals .row.total { border-top: 1px solid #e5e7eb; margin-top: 6px; padding-top: 12px; font-size: 16px; font-weight: 700; }
       .notes { white-space: pre-wrap; color: #374151; }
+      .decision { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+      .decision form { margin: 0; }
+      .decision button {
+        border: 0;
+        border-radius: 8px;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        padding: 12px 22px;
+        cursor: pointer;
+      }
+      .decision .accept { background: #15803d; }
+      .decision .reject { background: #b91c1c; }
       footer { margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px; font-size: 12px; color: #9ca3af; }
       @media print {
         body { background: #fff; padding: 0; }
@@ -108,9 +121,9 @@
                   <% if item.description.present? %><div class="muted"><%= item.description %></div><% end %>
                 </td>
                 <td class="num"><%= item.quantity.to_f %></td>
-                <td class="num"><%= number_to_currency(item.unit_price, unit: "#{@proposal.currency} ") %></td>
-                <td class="num"><%= number_to_currency(item.discount, unit: "#{@proposal.currency} ") %></td>
-                <td class="num"><%= number_to_currency(item.total, unit: "#{@proposal.currency} ") %></td>
+                <td class="num"><%= number_to_currency(item.unit_price, unit: currency_unit_for(@proposal.currency)) %></td>
+                <td class="num"><%= number_to_currency(item.discount, unit: currency_unit_for(@proposal.currency)) %></td>
+                <td class="num"><%= number_to_currency(item.total, unit: currency_unit_for(@proposal.currency)) %></td>
               </tr>
             <% end %>
           </tbody>
@@ -119,17 +132,17 @@
         <div class="totals">
           <div class="row">
             <span><%= t('proposals.preview.subtotal') %></span>
-            <span class="num"><%= number_to_currency(@proposal.subtotal, unit: "#{@proposal.currency} ") %></span>
+            <span class="num"><%= number_to_currency(@proposal.subtotal, unit: currency_unit_for(@proposal.currency)) %></span>
           </div>
           <% if @proposal.discount_amount.positive? %>
             <div class="row">
               <span><%= t('proposals.preview.discount') %></span>
-              <span class="num">- <%= number_to_currency(@proposal.discount_amount, unit: "#{@proposal.currency} ") %></span>
+              <span class="num">- <%= number_to_currency(@proposal.discount_amount, unit: currency_unit_for(@proposal.currency)) %></span>
             </div>
           <% end %>
           <div class="row total">
             <span><%= t('proposals.preview.total') %></span>
-            <span class="num"><%= number_to_currency(@proposal.total, unit: "#{@proposal.currency} ") %></span>
+            <span class="num"><%= number_to_currency(@proposal.total, unit: currency_unit_for(@proposal.currency)) %></span>
           </div>
         </div>
       </div>
@@ -145,6 +158,13 @@
         <div class="block">
           <h2><%= t('proposals.preview.terms') %></h2>
           <div class="notes"><%= @proposal.terms %></div>
+        </div>
+      <% end %>
+
+      <% if @proposal.draft? || @proposal.sent? %>
+        <div class="decision">
+          <%= button_to t('proposals.preview.accept'), accept_public_proposal_path(@proposal.public_token), method: :post, class: 'accept' %>
+          <%= button_to t('proposals.preview.reject'), reject_public_proposal_path(@proposal.public_token), method: :post, class: 'reject' %>
         </div>
       <% end %>
 
