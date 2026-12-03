@@ -8,9 +8,9 @@
 - name: LOGO_DARK
   value: '/brand-assets/logo_dark.svg'
 - name: BRAND_URL
-  value: 'https://www.chatwoot.com'
+  value: 'https://github.com/torresguilherme/eixoot'
 - name: WIDGET_BRAND_URL
-  value: 'https://www.chatwoot.com'
+  value: 'https://github.com/torresguilherme/eixoot'
 - name: BRAND_NAME
   value: 'EIXO CRM'
 - name: TERMS_URL
