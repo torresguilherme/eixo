@@ -44,14 +44,14 @@ RSpec.describe PixCharge, type: :model do
   end
 
   describe '#br_code' do
-    let(:charge) { create(:pix_charge, pix_key: 'financeiro@eixoot.com', amount: 123.45, description: 'Pedido 42') }
+    let(:charge) { create(:pix_charge, pix_key: 'financeiro@eixo.com', amount: 123.45, description: 'Pedido 42') }
 
     it 'builds the EMV payload with the receiver and amount' do
       code = charge.br_code
 
       expect(code).to start_with('000201')
       expect(code).to include('br.gov.bcb.pix')
-      expect(code).to include('financeiro@eixoot.com')
+      expect(code).to include('financeiro@eixo.com')
       expect(code).to include('5303986')
       expect(code).to include('5406123.45')
       expect(code).to include('5802BR')

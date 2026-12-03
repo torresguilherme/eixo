@@ -1,7 +1,7 @@
 /*
- * Landing do Eixo CRM. Paleta: laranja #F2A65A / #B5722A, noite (navy) #172A3B,
+ * Landing do EIXO. Paleta: laranja #F2A65A / #B5722A, noite (navy) #172A3B,
  * areia #EFE6D6, nuvem #F7F4EE. Layout inspirado na landing do Pipa CRM e
- * adaptado para a marca Eixo CRM, com as fontes Sora e Public Sans.
+ * adaptado para a marca EIXO, com as fontes Sora e Public Sans.
  * Tudo fica sob .ex / .ex-topo / .ex-rodape para não herdar o estilo do sistema.
  */
 body { background: #FFFFFF; color: #172A3B; font-family: 'Public Sans', system-ui, sans-serif; }
@@ -301,7 +301,7 @@ body { background: #FFFFFF; color: #172A3B; font-family: 'Public Sans', system-u
     .ex-topo-acoes { width: 100%; justify-content: space-between; margin-left: 0; }
 }
 
-/* ---------- Eixo CRM additions ---------- */
+/* ---------- EIXO additions ---------- */
 .skip-link { position: absolute; left: -9999px; top: 0; background: #172A3B; color: #fff; padding: 10px 16px; border-radius: 0 0 10px 0; z-index: 90; }
 .skip-link:focus { left: 0; }
 .ex-quem-autor { display: flex; align-items: center; gap: 14px; color: #172A3B; }

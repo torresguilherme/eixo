@@ -1,4 +1,4 @@
-# EIXO CRM — Filme de lançamento (storyboard + roteiro de produção)
+# EIXO — Filme de lançamento (storyboard + roteiro de produção)
 
 **Formato:** 9:16 vertical · **Duração:** 20s · **Som:** trilha cinematográfica + locução pt-BR
 **Assinatura:** "TODAS AS CONEXÕES PASSAM POR AQUI."
@@ -9,7 +9,7 @@
 
 | Item | Definição |
 |---|---|
-| Cliente | EIXO CRM |
+| Cliente | EIXO |
 | Peça | Filme manifesto de lançamento |
 | Duração | 20s (versão principal) |
 | Proporção | 9:16 vertical (1080×1920) |
@@ -82,12 +82,12 @@ Sequência de **capturas reais** do produto (UI areia + azul + laranja), cada m�
 ### ATO 5 — ASSINATURA · 0:16–0:20
 | | |
 |---|---|
-| **Imagem** | Tudo converge novamente para o **X**. O X resolve no **logotipo EIXO CRM** sobre azul profundo. |
+| **Imagem** | Tudo converge novamente para o **X**. O X resolve no **logotipo EIXO** sobre azul profundo. |
 | **Ação** | End-card limpo; entra a assinatura. |
 | **Câmera** | Estabiliza, respira, para. |
-| **VO** | "EIXO CRM. Todas as conexões passam por aqui." |
+| **VO** | "EIXO. Todas as conexões passam por aqui." |
 | **Música** | Resolução ascendente, final limpo no logo. |
-| **Texto** | **EIXO CRM** · **TODAS AS CONEXÕES PASSAM POR AQUI.** |
+| **Texto** | **EIXO** · **TODAS AS CONEXÕES PASSAM POR AQUI.** |
 
 ---
 
@@ -98,7 +98,7 @@ O X é o motivo condutor. Ele nasce das ruas de Brasília (eixo), reaparece como
 
 ## 4. Capturas reais necessárias
 
-**Já disponíveis (tema EIXO CRM):**
+**Já disponíveis (tema EIXO):**
 - `brand-dashboard.png` — dashboard/inbox (claro)
 - `brand-crm-light.png` / `brand-crm-dark.png` — pipeline comercial
 - `brand-superadmin-dashboard.png` — visão administrativa
@@ -118,10 +118,10 @@ Diretrizes de captura: 1920×1080 (o enquadramento vertical recorta o centro), d
 
 ## 5. Prompt pronto para o gerador de vídeo (EN)
 
-> Cinematic 20-second vertical launch film for EIXO CRM, a Brazilian business platform (CRM, customer service, automation and AI). Premium enterprise-tech commercial. NO sci-fi: no robots, no artificial brains, no holograms.
+> Cinematic 20-second vertical launch film for EIXO, a Brazilian business platform (CRM, customer service, automation and AI). Premium enterprise-tech commercial. NO sci-fi: no robots, no artificial brains, no holograms.
 > PALETTE: deep navy #172A3B, warm orange #F2A65A, champagne sand #E9E5DC, off-white.
-> 0–4s aerial cinematic reveal of Brasília (Eixo Monumental, Congress towers, Cathedral) at golden hour; thin luminous orange lines draw over the city connecting buildings. 4–7s abstract void with disconnected chat bubbles, contacts, spreadsheets and tasks drifting apart. 7–9s orange lines converge and assemble into a geometric letter X. 9–16s real modern SaaS interfaces (CRM kanban pipeline, WhatsApp-style inbox, contacts, AI assistant panel, automation workflow nodes, analytics dashboards) with smooth zooms, parallax and orange lines linking modules. 16–20s everything converges to the X, resolving into the EIXO CRM logo on deep navy with the tagline "TODAS AS CONEXÕES PASSAM POR AQUI."
-> VOICE-OVER (Brazilian Portuguese, calm and confident): "Brasília nasceu de eixos. Linhas que conectam tudo." / "Os negócios também precisam de conexão." / "CRM, atendimento, automação e inteligência artificial em um só lugar." / "EIXO CRM. Todas as conexões passam por aqui."
+> 0–4s aerial cinematic reveal of Brasília (Eixo Monumental, Congress towers, Cathedral) at golden hour; thin luminous orange lines draw over the city connecting buildings. 4–7s abstract void with disconnected chat bubbles, contacts, spreadsheets and tasks drifting apart. 7–9s orange lines converge and assemble into a geometric letter X. 9–16s real modern SaaS interfaces (CRM kanban pipeline, WhatsApp-style inbox, contacts, AI assistant panel, automation workflow nodes, analytics dashboards) with smooth zooms, parallax and orange lines linking modules. 16–20s everything converges to the X, resolving into the EIXO logo on deep navy with the tagline "TODAS AS CONEXÕES PASSAM POR AQUI."
+> VOICE-OVER (Brazilian Portuguese, calm and confident): "Brasília nasceu de eixos. Linhas que conectam tudo." / "Os negócios também precisam de conexão." / "CRM, atendimento, automação e inteligência artificial em um só lugar." / "EIXO. Todas as conexões passam por aqui."
 > MUSIC: premium cinematic tech score, warm synth pad building to an uplifting resolution, clean ending at the logo reveal.
 
 ---

@@ -79,8 +79,8 @@ RSpec.describe 'Pix charges API', type: :request do
         pix_charge: {
           description: 'Pedido 42',
           amount: 150.5,
-          pix_key: 'financeiro@eixoot.com',
-          receiver_name: 'EIXOOT LTDA',
+          pix_key: 'financeiro@eixo.com',
+          receiver_name: 'EIXO LTDA',
           receiver_city: 'SAO PAULO'
         }
       }

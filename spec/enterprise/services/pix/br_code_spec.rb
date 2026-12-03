@@ -3,8 +3,8 @@ require 'rails_helper'
 RSpec.describe Pix::BrCode do
   subject(:code) do
     described_class.new(
-      key: 'financeiro@eixoot.com',
-      name: 'Eixoot Ltda',
+      key: 'financeiro@eixo.com',
+      name: 'Eixo Ltda',
       city: 'São Paulo',
       amount: 123.45,
       txid: 'PEDIDO42',
@@ -25,11 +25,11 @@ RSpec.describe Pix::BrCode do
 
   it 'embeds the merchant account information with the Pix key' do
     expect(code).to include('br.gov.bcb.pix')
-    expect(code).to include('0121financeiro@eixoot.com')
+    expect(code).to include('0119financeiro@eixo.com')
   end
 
   it 'transliterates and uppercases the receiver name and city' do
-    expect(code).to include('5911EIXOOT LTDA')
+    expect(code).to include('5909EIXO LTDA')
     expect(code).to include('6009SAO PAULO')
   end
 

@@ -1,4 +1,4 @@
-# EIXOOT — Análise de lacunas (o que ainda falta)
+# EIXO — Análise de lacunas (o que ainda falta)
 
 Levantamento read-only dos módulos da fork (Propostas, Pix, CRM, Catálogo,
 Financeiro, Rastreamento, Agenda, Consultas) e da integração de mensageria.
@@ -71,7 +71,7 @@ O envio **não** é um endpoint dedicado: usa o compositor de conversa.
   resolve com `I18n.with_locale(channel.account.locale)`.
 
 ### Marca (rodada 7)
-- Produto renomeado para **EIXO CRM** (`INSTALLATION_NAME`/`BRAND_NAME`) e nova
+- Produto renomeado para **EIXO** (`INSTALLATION_NAME`/`BRAND_NAME`) e nova
   logo aplicada em `public/brand-assets/*` + 30 PNGs de ícone regenerados.
 - Pendências: `BRAND_URL`/`WIDGET_BRAND_URL` ainda em `chatwoot.com` (domínio
   oficial a definir) e re-render do filme/animático em `brand/` com o novo símbolo.

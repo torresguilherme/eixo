@@ -1,4 +1,4 @@
-# EIXOOT — análise de melhorias para secretarias
+# EIXO — análise de melhorias para secretarias
 
 Documento de apoio (não é código de produto). Reúne a revisão de bugs dos módulos
 novos, o que foi corrigido nesta rodada e as melhorias de fluxo pensando em como
@@ -115,7 +115,7 @@ Decisões de produto ou mudanças maiores — convém alinhar antes de mexer.
 
 | Prioridade | Item | Onde | Observação |
 |---|---|---|---|
-| — | Menu lateral sem *gating* por feature flag/papel | `components-next/sidebar/*` | **Não reproduz.** Todas as rotas dos módulos já trazem `meta.featureFlag` + `installationTypes`; o `SidebarGroup` filtra cada filho por `isAllowed`→`shouldShow` (que, em instância *custom branded* como a EIXOOT, honra a feature flag). Com a flag desligada o grupo some do menu. Nenhuma mudança necessária. (Verificação via GUI ficou inconclusiva: o input do teclado não chegou ao navegador neste ambiente.) |
+| — | Menu lateral sem *gating* por feature flag/papel | `components-next/sidebar/*` | **Não reproduz.** Todas as rotas dos módulos já trazem `meta.featureFlag` + `installationTypes`; o `SidebarGroup` filtra cada filho por `isAllowed`→`shouldShow` (que, em instância *custom branded* como a EIXO, honra a feature flag). Com a flag desligada o grupo some do menu. Nenhuma mudança necessária. (Verificação via GUI ficou inconclusiva: o input do teclado não chegou ao navegador neste ambiente.) |
 | Média | Resumo de **propostas** por moeda | serviços de resumo de propostas | O Financeiro já separa moedas; falta conferir propostas/documentos. |
 | Baixa | `available_currencies`/peso de jornada sem limite | `tracking/*` | Performance em base grande. |
 | Baixa | Colisão de slug sob concorrência | `tracking_link.rb` | 500 raro. |
@@ -197,7 +197,7 @@ Commits desta rodada (branch `feat/catalog-module`):
 - `5acc9a2` test(voice): skip the reindex example when searchkick is unavailable
 - `ee50d03` fix(date-filters): reject malformed range filters with a 422
 - `8a6c9a7` fix(pix): hide the payment code once a charge is no longer pending
-- `a8ce61c` docs(e2e): version the EIXOOT module test evidence
+- `a8ce61c` docs(e2e): version the EIXO module test evidence
 - `3395f24` fix(filters): reject unknown status/kind filter values with a 422
 - `1a9f961` fix(pix): only mark a BR Code single-use when it carries a txid
 - `9201109` fix(policies): require an administrator to delete business records
@@ -245,7 +245,7 @@ Varredura das 20 rotas dos módulos (CRM Overview/Pipeline/Deals/Settings,
 Catálogo, Rastreamento, Propostas, Pix, Financeiro, Agenda, Consultas): **0
 erros de console** em todas e nenhuma string visível em inglês. O `Cancel`
 detectado pelo heurístico era, na verdade, o rótulo `Cancelado` (pt). A tela de
-login renderizou 100% em pt: "Entrar no EIXOOT", "E-mail", "Senha",
+login renderizou 100% em pt: "Entrar no EIXO", "E-mail", "Senha",
 "Esqueceu-se da sua senha?", "Mostrar senha".
 
 ### Comandos de validação desta rodada
@@ -257,7 +257,7 @@ login renderizou 100% em pt: "Entrar no EIXOOT", "E-mail", "Senha",
 Observação de paridade: o gap restante entre `en` e `pt_BR` é apenas o de
 arquivos upstream sincronizados pelo Crowdin, fora do escopo da fork.
 
-## Rodada 4 — Tema EIXOOT (paleta do logo) + redesign do login
+## Rodada 4 — Tema EIXO (paleta do logo) + redesign do login
 
 ### Paleta adotada (extraída do `logo.svg` da fork)
 
@@ -277,7 +277,7 @@ brand: 'rgb(var(--brand) / <alpha-value>)',
 `--brand` é definida em cada bloco de tokens (claro/escuro) de
 `_next-colors.scss` (dashboard/portal/survey/v3), `super_admin/index.scss` e
 `widget/assets/scss/woot.scss`. Assim `bg-n-brand`, `text-n-brand` e o foco
-anteriormente `#2781F6` agora resolvem para a paleta EIXOOT em todos os pacotes.
+anteriormente `#2781F6` agora resolvem para a paleta EIXO em todos os pacotes.
 Também alinhados: `--border-blue`, o botão `blue` do `Button.vue` (faded/
 outline/ghost/link), `theme-color`/`msapplication-TileColor` do layout, o
 `Logo.vue` padrão e os e-mails transacionais (base do mailer, confirmação e
@@ -291,7 +291,7 @@ Layout de duas colunas em telas grandes:
   quatro destaques (Conversas/CRM/Financeiro/Agenda) com ícones em laranja, e
   rodapé. O painel é ocultado no mobile, permanecendo logo + formulário
   centralizados.
-- **Formulário** em card `rounded-2xl`, título `Entrar no EIXOOT`, campos e
+- **Formulário** em card `rounded-2xl`, título `Entrar no EIXO`, campos e
   botão "Entrar" na cor de marca.
 
 Novas chaves i18n `LOGIN.BRAND.*` (TAGLINE, FOOTER e 4 `FEATURE_*`) em `en` e
@@ -428,38 +428,38 @@ acesso direto. Medida objetiva: `documentElement.scrollWidth > clientWidth`.
 - GUI: proposta pública em 390 e 820 (`overflowX=false`) e "não encontrada"
   localizada/marcada.
 
-## Rodada 7 — rebrand para **EIXO CRM** (2026-12-03)
+## Rodada 7 — rebrand para **EIXO** (2026-12-03)
 
-O produto deixou de se chamar EIXOOT e passou a **EIXO CRM**, com a nova logo
+O produto deixou de se chamar EIXO e passou a **EIXO**, com a nova logo
 (o feixe de linhas que converge para um eixo) colocada pelo usuário em `logo/`.
 
 ### Nome
 
 - `config/installation_config.yml`: `INSTALLATION_NAME` e `BRAND_NAME` →
-  `EIXO CRM`; espelhado em `enterprise/config/premium_installation_config.yml`.
-- `public/manifest.json`, `app.json`, `package.json` (`eixo-crm`), `.env.example`,
+  `EIXO`; espelhado em `enterprise/config/premium_installation_config.yml`.
+- `public/manifest.json`, `app.json`, `package.json` (`eixo`), `.env.example`,
   `README.md` e comentários de tema (`_next-colors.scss`, `super_admin/index.scss`,
   `woot.scss`, `theme/colors.js`, `commandbar`, `CreatePortalDialog`, `useForkModules`).
-- Alt da marca no Super Admin (`_standalone.html.erb`) → `EIXO CRM`.
+- Alt da marca no Super Admin (`_standalone.html.erb`) → `EIXO`.
 - Na instância em execução, `InstallationConfig` (`INSTALLATION_NAME`,
   `BRAND_NAME`) foi atualizado e o cache do `GlobalConfig` limpo — o título, o
-  login, o widget e os e-mails passam a exibir **EIXO CRM** sem rebuild.
+  login, o widget e os e-mails passam a exibir **EIXO** sem rebuild.
 
 ### Logo
 
-- `public/brand-assets/logo.svg` ← versão preta (`logo/eixo-crm-logo-preto.svg`).
-- `public/brand-assets/logo_dark.svg` ← versão branca (`logo/eixo-crm-logo-branco.svg`).
+- `public/brand-assets/logo.svg` ← versão preta (`logo/eixo-logo-preto.svg`).
+- `public/brand-assets/logo_dark.svg` ← versão branca (`logo/eixo-logo-branco.svg`).
 - `public/brand-assets/logo_thumbnail.svg` ← símbolo em quadrado navy
-  (`public/landing/assets/eixo-crm-simbolo.svg`).
+  (`public/landing/assets/eixo-simbolo.svg`).
 - **30 PNGs** (favicon 16/32/96/512, `apple-icon-*`, `android-icon-*`,
   `ms-icon-*` e `favicon-badge-*`) regenerados a partir do novo símbolo; os
   `badge` mantêm o ponto vermelho de notificação.
-- Material de marca (`brand/`): arquivos renomeados `EIXOOT-*` → `EIXO-CRM-*` e
-  textos atualizados; `brand/README.md` descreve o novo símbolo.
+- Material de marca (`brand/`): arquivos renomeados e textos atualizados;
+  `brand/README.md` descreve o novo símbolo.
 
 ### Validação
 
-- GUI: login (`Entrar no EIXO CRM`, logo claro/escuro) e landing (`Eixo CRM ·
+- GUI: login (`Entrar no EIXO`, logo claro/escuro) e landing (`EIXO ·
   atendimento, vendas e IA num só lugar`) com a marca nova; `/brand-assets/*` e
   os PNGs respondem **200**.
 - RSpec `reconcile_plan_config` + `installation_config`: **11 exemplos, 0 falhas**;
@@ -467,9 +467,44 @@ O produto deixou de se chamar EIXOOT e passou a **EIXO CRM**, com a nova logo
 
 ### Pendências do rebrand
 
-- `BRAND_URL`/`WIDGET_BRAND_URL` ainda apontam para `chatwoot.com` — dependem do
-  domínio oficial.
+- `BRAND_URL`/`WIDGET_BRAND_URL` resolvidos na rodada 8 (apontam para o
+  repositório do projeto).
 - O filme/animático em `brand/` ainda ilustra o **X** antigo: precisa de
   re-render com o novo símbolo.
 - "Aurora Ambientes" é o **nome da conta de teste** (dado), não a marca —
   mantido.
+
+## Rodada 8 — renome para **EIXO** e versão **0.2.0** (2026-12-03)
+
+O produto passa de **EIXO CRM** para **EIXO**, com a logo "sem CRM" que o usuário
+preparou em `logo/sem crm/`.
+
+### Nome e arquivos
+
+- `INSTALLATION_NAME`/`BRAND_NAME` → `EIXO` (instância e cache atualizados);
+  `BRAND_URL`/`WIDGET_BRAND_URL` → `https://github.com/torresguilherme/eixoot`.
+- Logo: `public/brand-assets/logo.svg`/`logo_dark.svg` agora usam
+  `logo/eixo-logo-preto.svg`/`logo/eixo-logo-branco.svg` (viewBox sem a palavra
+  CRM); a landing usa `assets/eixo-logo.svg`, `eixo-logo-branco.svg`,
+  `eixo-simbolo.svg` e `eixo-og.png`.
+- Pastas e arquivos renomeados: `brand/EIXO-CRM-*` → `brand/EIXO-*`,
+  `eixo-crm-*` → `eixo-*`, `eixoot-e2e-evidence/` → `eixo-e2e-evidence/` e a pasta
+  `logo/sem crm/` promovida para `logo/`.
+- Mantidos por serem identificadores externos: a imagem Docker
+  `eixoot/evolution-api`, a URL do repositório no GitHub e o nome da stack de
+  teste (`eixoot_modtest`).
+
+### Versão e changelog
+
+- `config/app.yml` e `package.json` → **0.2.0** (`name` = `eixo`).
+- Criado `CHANGELOG.md` com o detalhamento de **0.2.0 vs 0.1.0** (módulos de
+  negócio, Evolution API, pt-BR, marca) e o resumo no `README.md`.
+
+### Validação
+
+- RSpec focado (Pix BR Code/modelo/controller, `reconcile_plan_config`,
+  `installation_config`): **53 exemplos, 0 falhas**; RuboCop e ESLint limpos.
+- GUI: login (logo/`Entrar no EIXO`, dark e light) e `/landing/` com a nova
+  marca; `/brand-assets/*` e `/manifest.json` respondem **200** com o novo
+  conteúdo.
+- Commits publicados na `feat/catalog-module` e tag **`v0.2.0`**.
