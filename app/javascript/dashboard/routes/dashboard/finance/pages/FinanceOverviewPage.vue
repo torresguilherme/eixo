@@ -9,6 +9,7 @@ import {
 } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useFinanceAccountsStore } from 'dashboard/stores/finance/accounts';
 import { useFinanceTransactionsStore } from 'dashboard/stores/finance/transactions';
 import {
@@ -36,6 +37,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const TRANSACTIONS_PER_PAGE = 25;
 
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
 
 const accountsStore = useFinanceAccountsStore();
 const transactionsStore = useFinanceTransactionsStore();
@@ -402,6 +404,7 @@ onMounted(() => {
                     @click="handleEdit(transaction)"
                   />
                   <ConfirmButton
+                    v-if="isAdmin"
                     variant="ghost"
                     color="slate"
                     confirm-color="ruby"

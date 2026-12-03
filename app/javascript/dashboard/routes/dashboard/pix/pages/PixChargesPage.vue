@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import {
   PIX_STATUS_OPTIONS,
@@ -37,6 +38,7 @@ const CHARGES_PER_PAGE = 25;
 const router = useRouter();
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
+const { isAdmin } = useAdmin();
 
 const chargesStore = usePixChargesStore();
 
@@ -273,6 +275,7 @@ onMounted(fetchCharges);
                     @click="handleEdit(charge)"
                   />
                   <ConfirmButton
+                    v-if="isAdmin"
                     variant="ghost"
                     color="slate"
                     confirm-color="ruby"

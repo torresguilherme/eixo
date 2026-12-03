@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useFinanceCategoriesStore } from 'dashboard/stores/finance/categories';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -13,6 +14,7 @@ import FinancePageLayout from '../components/FinancePageLayout.vue';
 import FinanceCategoryFormDialog from '../components/FinanceCategoryFormDialog.vue';
 
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
 
 const categoriesStore = useFinanceCategoriesStore();
 
@@ -159,6 +161,7 @@ onMounted(fetchCategories);
                     @click="handleEdit(category)"
                   />
                   <ConfirmButton
+                    v-if="isAdmin"
                     variant="ghost"
                     color="slate"
                     confirm-color="ruby"
