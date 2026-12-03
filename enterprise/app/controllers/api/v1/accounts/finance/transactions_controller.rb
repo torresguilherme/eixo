@@ -26,7 +26,8 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::En
     @summary = Finance::Summary.new(
       Current.account,
       start_date: parsed_date_param(:start_date),
-      end_date: parsed_date_param(:end_date)
+      end_date: parsed_date_param(:end_date),
+      currency: params[:currency]
     ).as_json
   end
 

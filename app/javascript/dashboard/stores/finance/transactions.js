@@ -12,6 +12,9 @@ const normalizeMeta = meta => ({
 
 const EMPTY_SUMMARY = {
   period: { startDate: null, endDate: null },
+  currency: '',
+  mixedCurrency: false,
+  availableCurrencies: [],
   income: { planned: 0, paid: 0, total: 0 },
   expense: { planned: 0, paid: 0, total: 0 },
   balance: { income: 0, expense: 0, total: 0 },

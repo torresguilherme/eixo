@@ -81,6 +81,18 @@ RSpec.describe 'Finance transactions API', type: :request do
       expect(response.parsed_body['payload']['income']['paid']).to eq(200.0)
     end
 
+    it 'scopes the totals to the requested currency' do
+      usd_account = create(:finance_account, account: account, currency: 'USD')
+      create(:finance_transaction, account: account, finance_account: usd_account,
+                                   kind: 'income', status: 'paid', amount: 42)
+
+      get "/api/v1/accounts/#{account.id}/finance/transactions/summary",
+          params: { currency: 'USD' }, headers: agent.create_new_auth_token
+
+      expect(response.parsed_body['payload']['currency']).to eq('USD')
+      expect(response.parsed_body['payload']['income']['paid']).to eq(42.0)
+    end
+
     it 'accepts a valid date range' do
       get "/api/v1/accounts/#{account.id}/finance/transactions/summary",
           params: { start_date: '2026-01-01', end_date: '2026-01-31' }, headers: agent.create_new_auth_token

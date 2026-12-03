@@ -36,6 +36,7 @@
       "INCOME": "Income",
       "EXPENSE": "Expense",
       "BALANCE": "Balance",
+      "CURRENCY": "Currency",
       "PAID": "Paid",
       "PLANNED": "Planned",
       "PAID_PLANNED_BREAKDOWN": "Paid: {paid} · Planned: {planned}",
