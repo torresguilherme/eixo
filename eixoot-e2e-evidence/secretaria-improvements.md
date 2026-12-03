@@ -312,3 +312,59 @@ Páginas estáticas de erro (`public/404.html`, `422.html`, `500.html`) ainda
 usam o azul antigo e textos em inglês; o preview de widget (`Widget.vue`),
 `commandbar.vue`, o gráfico do Super Admin e o fallback de cor do widget
 (`ChatInputWrap.vue`) mantêm o azul. São cosméticos e não bloqueiam a marca.
+
+## Rodada 5 — fechamento das lacunas priorizadas (2026-12-03)
+
+Continuação do backlog de lacunas (`gap-analysis.md`), um item por vez e cada um
+validado na GUI (Playwright) na stack `eixoot_modtest` (`http://localhost:3100`).
+
+### P1 — Gating do menu lateral por feature flag (`c327f20`)
+
+Novo `useForkModules.js` espelha as rotas (`featureFlag` + `installationTypes` +
+permissões) e o `Sidebar.vue` filtra os 8 grupos da fork; `MoreActions.vue` esconde
+"Enviar Proposta/Pix" quando a flag está desligada. Spec atualizado (9 exemplos
+verdes). No ambiente de teste (conta 1, todos os flags ligados) nada fica oculto.
+
+### P1b — QR na página pública do Pix (`8008838`)
+
+Novo entrypoint Vite `pix_public.js` renderiza o QR client-side com a lib `qrcode`
+já existente (sem dependência nova) e a página `pix/:token` passou a exibir o QR e
+o código copia-e-cola só enquanto a cobrança está **pendente**. Spec do controller
+público reforçado (4 exemplos verdes).
+
+### P2 — PDF + aceitar/recusar da proposta pública (`95ab86e`, `44bc82b`)
+
+- A proposta pública (`/p/:token`) ganhou **Aceitar/Recusar** (idempotente: uma
+  decisão já registrada não é sobrescrita) e o aceite foi validado na GUI.
+- **PDF server-side** com **Prawn** (gem pura Ruby, sem binário de sistema; a gem
+  `matrix` entrou porque o Prawn ainda a exige no Ruby 3.1+). O entrypoint já roda
+  `bundle install`, então restarts/recreates não quebram. Botão "Baixar PDF" na
+  página pública; `application/pdf` validado (`%PDF-1.3`, 5,2 KB, texto com acentos).
+- Formatação **pt-BR**: novo `config/locales/pt_BR.locale_formats.yml` (separadores,
+  símbolo `R$` e nomes de meses/dias) — a página agora mostra **R$ 2.490,00** em vez
+  de "BRL 2,490.00". Arquivo separado para o Crowdin não sobrescrever.
+
+### P2 — Confirmação automática do Pix (`f0114ce`)
+
+- Coluna `webhook_token` por cobrança (migração + backfill) e endpoint público
+  **`POST /webhooks/pix/:webhook_token`** que marca a cobrança como paga de forma
+  **idempotente** (o banco/automação chama a URL ao receber). O token é aleatório e
+  distinto do link do pagador, então quem tem o link público **não** confirma.
+- Job agendado **`Pix::ExpireOverdueChargesJob`** (`config/schedule.yml`, a cada
+  5 min) expira cobranças pendentes vencidas (lote limitado a 500).
+- A tela de detalhe da cobrança mostra a seção **"Confirmação automática"** com a
+  URL para copiar.
+- E2E: cobrança nova — webhook válido → **200** e status `paid`; repetição → **200**
+  (mantém `paid_at`); token inválido → **404**. Job: vencida → `expired`, ainda
+  válida → `pending`. Tela exibiu "Pago" + URL correta.
+
+### Validação desta rodada
+
+- RSpec focado: proposta pública 9, Pix (modelo/controller/job/webhook) + agenda do
+  schedule = 44 exemplos, **0 falhas**.
+- RuboCop e ESLint limpos nos arquivos alterados (só o aviso de i18n dinâmico
+  pré-existente em `PixChargeDetailPage.vue`).
+- GUI: proposta pública (aceite + PDF), detalhe do Pix (Pago + confirmação
+  automática). Instância `eixoot_modtest`; dados de teste preservados.
+- Pendência conhecida (fora do escopo): verdadeira conciliação com um **PSP** exige
+  credenciais do provedor; o webhook já é o ponto de entrada para essa integração.
