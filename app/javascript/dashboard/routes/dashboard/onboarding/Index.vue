@@ -36,6 +36,9 @@ const { accountId, currentAccount, finishOnboarding } = useAccount();
 const STEP_ROUTES = { inbox_setup: 'onboarding_inbox_setup' };
 const { enabledLanguages } = useConfig();
 const currentUser = useMapGetter('getCurrentUser');
+// Self-hosted installs don't get the cloud inbox-setup step, so we hand them to
+// the guided setup checklist the first time instead of the bare dashboard.
+const isOnChatwootCloud = useMapGetter('globalConfig/isOnChatwootCloud');
 
 const userRole = ref('');
 const website = ref('');
@@ -194,7 +197,8 @@ const handleSubmit = async () => {
       });
     } else {
       await store.dispatch('setUser');
-      router.push({ name: 'home', params: { accountId: accountId.value } });
+      const target = isOnChatwootCloud.value ? 'home' : 'setup_guide_index';
+      router.push({ name: target, params: { accountId: accountId.value } });
     }
   } catch {
     useAlert(t('ONBOARDING_NEXT.ERROR'));

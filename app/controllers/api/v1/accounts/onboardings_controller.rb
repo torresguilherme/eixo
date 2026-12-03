@@ -6,6 +6,11 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
   STEP_INBOX_SETUP = 'inbox_setup'.freeze
   ONBOARDING_STEPS = [STEP_ACCOUNT_DETAILS, STEP_INBOX_SETUP].freeze
 
+  # The setup-guide checklist is UI-driven; the backend only records which
+  # resources the admin says are configured or chose to skip.
+  SETUP_GUIDE_STATUSES = %w[configured skipped pending].freeze
+  SETUP_GUIDE_STEP_ID = /\A[a-z0-9_]+\z/
+
   def update
     return render json: { error: 'Invalid onboarding step' }, status: :unprocessable_entity unless ONBOARDING_STEPS.include?(params[:onboarding_step])
 
@@ -15,6 +20,17 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
     # client value from `send`-ing an arbitrary method.
     send("complete_#{params[:onboarding_step]}")
 
+    render 'api/v1/accounts/update', format: :json
+  end
+
+  def setup_guide
+    @account = Current.account
+    step_id = params[:step_id].to_s
+    status = params[:status].to_s
+    return render json: { error: 'Invalid setup guide update' }, status: :unprocessable_entity unless valid_setup_guide_update?(step_id, status)
+
+    merge_setup_guide_state(step_id, status)
+    @account.save!
     render 'api/v1/accounts/update', format: :json
   end
 
@@ -33,7 +49,9 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
     @account.custom_attributes.merge!(custom_attributes_params)
 
     # inbox_setup is a cloud-only step (DEPLOYMENT_ENV config, not a hardcoded
-    # environment check); self-hosted finishes onboarding here.
+    # environment check); self-hosted finishes onboarding here. Self-hosted
+    # admins are then dropped into the guided /getting-started checklist by the
+    # client, which is revisitable and never blocks navigation.
     if ChatwootApp.chatwoot_cloud?
       move_to_step(STEP_INBOX_SETUP)
       create_onboarding_inboxes
@@ -48,6 +66,23 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
     return unless current_step == STEP_INBOX_SETUP
 
     finish_onboarding
+  end
+
+  def valid_setup_guide_update?(step_id, status)
+    SETUP_GUIDE_STATUSES.include?(status) && step_id.match?(SETUP_GUIDE_STEP_ID)
+  end
+
+  def merge_setup_guide_state(step_id, status)
+    state = @account.custom_attributes['setup_guide'] || {}
+    configured = Array(state['configured']) - [step_id]
+    skipped = Array(state['skipped']) - [step_id]
+    configured << step_id if status == 'configured'
+    skipped << step_id if status == 'skipped'
+
+    @account.custom_attributes['setup_guide'] = {
+      'configured' => configured,
+      'skipped' => skipped
+    }
   end
 
   def current_step

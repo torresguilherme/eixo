@@ -24,6 +24,7 @@ import NoAccounts from './noAccounts/Index.vue';
 import ShopifySelectAccount from './shopify/SelectAccount.vue';
 import OnboardingAccountDetails from './onboarding/Index.vue';
 import OnboardingInboxSetup from './onboarding/InboxSetup.vue';
+import SetupGuide from './gettingStarted/Index.vue';
 
 export default {
   routes: [
@@ -36,6 +37,14 @@ export default {
       path: frontendURL('accounts/:accountId'),
       component: AppContainer,
       children: [
+        {
+          path: frontendURL('accounts/:accountId/getting-started'),
+          name: 'setup_guide_index',
+          meta: {
+            permissions: ['administrator'],
+          },
+          component: SetupGuide,
+        },
         ...captainRoutes,
         ...copilotRoutes,
         ...crmRoutes,

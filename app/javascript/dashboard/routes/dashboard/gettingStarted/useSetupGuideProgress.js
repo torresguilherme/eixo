@@ -1,0 +1,97 @@
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useAlert } from 'dashboard/composables';
+import { useStore } from 'dashboard/composables/store';
+import { SETUP_GUIDE_SECTIONS } from './setupGuideSteps';
+
+// Auto-detection reads from stores the dashboard already loads elsewhere. It is
+// best-effort: a step that can't be detected simply stays pending and the admin
+// can mark it done or skip it.
+const DETECTORS = {
+  account: account => Boolean(account?.custom_attributes?.website),
+  inboxes: (_account, store) =>
+    Boolean(store.getters['inboxes/getInboxes']?.length),
+  agents: (_account, store) =>
+    (store.getters['agents/getAgents']?.length || 0) > 1,
+  teams: (_account, store) => Boolean(store.getters['teams/getTeams']?.length),
+  labels: (_account, store) =>
+    Boolean(store.getters['labels/getLabels']?.length),
+  portals: (_account, store) => (store.getters['portals/count'] || 0) > 0,
+};
+
+export function useSetupGuideProgress(
+  account,
+  sections = SETUP_GUIDE_SECTIONS
+) {
+  const store = useStore();
+  const { t } = useI18n();
+  const isRefreshing = ref(false);
+
+  const allSteps = computed(() => sections.flatMap(section => section.steps));
+
+  const guideState = computed(
+    () => account.value?.custom_attributes?.setup_guide || {}
+  );
+  const configured = computed(() => guideState.value.configured || []);
+  const skipped = computed(() => guideState.value.skipped || []);
+
+  const isDetected = id => {
+    const step = allSteps.value.find(item => item.id === id);
+    const detector = step?.detect && DETECTORS[step.detect];
+    return detector ? detector(account.value, store) : false;
+  };
+
+  const statusFor = id => {
+    if (configured.value.includes(id) || isDetected(id)) return 'done';
+    if (skipped.value.includes(id)) return 'skipped';
+    return 'pending';
+  };
+
+  const progress = computed(() => {
+    const done = allSteps.value.filter(step => statusFor(step.id) === 'done');
+    return { done: done.length, total: allSteps.value.length };
+  });
+
+  const refreshDetection = async () => {
+    isRefreshing.value = true;
+    try {
+      await Promise.allSettled([
+        store.dispatch('inboxes/get'),
+        store.dispatch('agents/get'),
+        store.dispatch('teams/get'),
+        store.dispatch('labels/get'),
+        store.dispatch('portals/index'),
+      ]);
+    } finally {
+      isRefreshing.value = false;
+    }
+  };
+
+  const setStatus = async (id, status) => {
+    try {
+      await store.dispatch('accounts/updateSetupGuide', {
+        step_id: id,
+        status,
+      });
+    } catch {
+      useAlert(t('SETUP_GUIDE.ERROR'));
+    }
+  };
+
+  const toggleStep = id =>
+    setStatus(id, statusFor(id) === 'skipped' ? 'pending' : 'skipped');
+
+  const markConfigured = id =>
+    setStatus(id, statusFor(id) === 'done' ? 'pending' : 'configured');
+
+  return {
+    sections,
+    isRefreshing,
+    statusFor,
+    isDetected,
+    progress,
+    refreshDetection,
+    toggleStep,
+    markConfigured,
+  };
+}

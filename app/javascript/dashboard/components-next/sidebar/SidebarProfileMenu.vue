@@ -31,6 +31,7 @@ const { t } = useI18n();
 
 const currentUser = useMapGetter('getCurrentUser');
 const currentUserAvailability = useMapGetter('getCurrentUserAvailability');
+const currentRole = useMapGetter('getCurrentRole');
 const inboxes = useMapGetter('inboxes/getInboxes');
 const accountId = useMapGetter('getCurrentAccountId');
 const globalConfig = useMapGetter('globalConfig/get');
@@ -71,6 +72,16 @@ const menuItems = computed(() => {
       icon: 'i-lucide-keyboard',
       click: () => {
         emit('openKeyShortcutModal');
+      },
+    },
+    {
+      show: currentRole.value === 'administrator',
+      showOnCustomBrandedInstance: true,
+      label: t('SIDEBAR_ITEMS.SETUP_GUIDE'),
+      icon: 'i-lucide-list-checks',
+      link: {
+        name: 'setup_guide_index',
+        params: { accountId: accountId.value },
       },
     },
     {

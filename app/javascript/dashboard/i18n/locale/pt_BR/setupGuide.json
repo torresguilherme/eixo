@@ -1,0 +1,87 @@
+{
+  "SETUP_GUIDE": {
+    "TITLE": "Primeiros passos",
+    "SUBTITLE": "Siga este roteiro para deixar o seu espaço pronto para o negócio. Faça as etapas na ordem que quiser e pule o que não for usar agora.",
+    "PROGRESS": "{done} de {total} etapas concluídas",
+    "REFRESH": "Verificar de novo",
+    "GO_TO_DASHBOARD": "Ir para o painel",
+    "ERROR": "Não foi possível salvar o seu progresso. Tente novamente.",
+    "BADGES": {
+      "AUTO": "Detectado",
+      "DONE": "Concluído",
+      "SKIPPED": "Pulado"
+    },
+    "ACTIONS": {
+      "CONFIGURE": "Configurar",
+      "OPEN": "Abrir",
+      "DONE": "Concluir",
+      "SKIP": "Pular",
+      "RESUME": "Retomar",
+      "REOPEN": "Reabrir"
+    },
+    "SECTIONS": {
+      "WORKSPACE": {
+        "TITLE": "Seu espaço de trabalho",
+        "DESCRIPTION": "O básico para o sistema representar a sua empresa."
+      },
+      "SERVICE": {
+        "TITLE": "Atendimento no dia a dia",
+        "DESCRIPTION": "Recursos que aceleram e organizam o time de atendimento."
+      },
+      "BUSINESS": {
+        "TITLE": "Para o seu negócio",
+        "DESCRIPTION": "Módulos para vender, organizar e acompanhar resultados."
+      }
+    },
+    "STEPS": {
+      "ACCOUNT": {
+        "TITLE": "Perfil da empresa",
+        "DESCRIPTION": "Confirme nome, logotipo, idioma e fuso horário da conta."
+      },
+      "INBOX": {
+        "TITLE": "Canais de atendimento",
+        "DESCRIPTION": "Conecte WhatsApp, e-mail, site ou Instagram para começar a receber conversas."
+      },
+      "AGENTS": {
+        "TITLE": "Equipe de atendimento",
+        "DESCRIPTION": "Convide os agentes que vão responder os clientes."
+      },
+      "TEAMS": {
+        "TITLE": "Equipes",
+        "DESCRIPTION": "Agrupe agentes por setor para distribuir o atendimento."
+      },
+      "CANNED": {
+        "TITLE": "Respostas prontas",
+        "DESCRIPTION": "Crie atalhos com as respostas mais usadas pela equipe."
+      },
+      "LABELS": {
+        "TITLE": "Etiquetas",
+        "DESCRIPTION": "Organize as conversas com etiquetas para filtrar e relatar."
+      },
+      "AUTOMATION": {
+        "TITLE": "Automações",
+        "DESCRIPTION": "Automatize ações e atribuições para ganhar tempo."
+      },
+      "HELPCENTER": {
+        "TITLE": "Central de ajuda",
+        "DESCRIPTION": "Publique artigos de ajuda para os seus clientes."
+      },
+      "CRM": {
+        "TITLE": "CRM (funil de vendas)",
+        "DESCRIPTION": "Configure o funil e os estágios para acompanhar negociações."
+      },
+      "CATALOG": {
+        "TITLE": "Catálogo & estoque",
+        "DESCRIPTION": "Cadastre produtos, categorias e fornecedores."
+      },
+      "FINANCE": {
+        "TITLE": "Financeiro",
+        "DESCRIPTION": "Cadastre contas e categorias para acompanhar o caixa."
+      },
+      "CALENDAR": {
+        "TITLE": "Agenda",
+        "DESCRIPTION": "Agende compromissos e conecte o seu Google Agenda."
+      }
+    }
+  }
+}
