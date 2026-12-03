@@ -1,0 +1,179 @@
+# EIXOOT — análise de melhorias para secretarias
+
+Documento de apoio (não é código de produto). Reúne a revisão de bugs dos módulos
+novos, o que foi corrigido nesta rodada e as melhorias de fluxo pensando em como
+uma **secretaria** usaria o sistema no dia a dia.
+
+Data: 2026-12-02 · Branch: `feat/catalog-module`
+
+---
+
+## 1. Fluxo real de uma secretaria (o que ela faz o dia inteiro)
+
+1. Chega uma mensagem no WhatsApp (Evolution) → cai na conversa.
+2. A atendente identifica/atualiza o **contato** e, se for orçamento, cria/usa um
+   **negócio (Deal)** no CRM.
+3. Monta uma **proposta** (itens, desconto, validade) e envia o link pelo WhatsApp.
+4. Cliente aceita; a secretaria cobra com **Pix** (QR/copia-e-cola ou link).
+5. Registra o recebimento no **Financeiro** (conta/categoria) e dá baixa.
+6. Consulta o **Catálogo**/estoque para saber o que pode vender.
+7. Agenda retornos/visitas no **Calendário** e acompanha campanhas de **Rastreamento**.
+
+O gargalo não é o cadastro — é **levar o contato até a cobrança e o recebimento
+sem retrabalho e sem erro humano**.
+
+---
+
+## 2. Bugs corrigidos nesta rodada (com regressão)
+
+### Pix / Financeiro
+- **[corrigido]** Cobrança Pix com valor em branco gerava um QR **sem valor**
+  (o pagador escolhia quanto pagar) e o registro aparecia como R$ 0,00.
+  Agora o valor é obrigatório e **maior que zero** (modelo + formulário).
+- **[corrigido]** `txid` em branco era `''` e colidia no índice único → 500 na
+  segunda cobrança sem txid. Agora é normalizado para `NULL`.
+- **[corrigido]** `paid_at` não era limpo ao sair de "pago"; agora reflete o status.
+- **[corrigido]** Lançamento financeiro aceitava **categoria de tipo incompatível**
+  (despesa com categoria de receita), corrompendo os totais. Agora há validação no
+  modelo e o seletor só oferece categorias do tipo (ou "ambos").
+- **[corrigido]** Moeda da conta financeira não era normalizada (`brl` → 422).
+- **[corrigido]** `expires_at` do Pix (input `datetime-local`) era lido como UTC e
+  exibia/prazo deslocados; agora vai como instante ISO.
+- **[corrigido]** Cidade do recebedor obrigatória no backend mas não validada na tela.
+- **[corrigido]** A página pública da cobrança continuava exibindo o **código
+  pagável** (copia-e-cola) depois de paga, cancelada ou expirada; agora o código
+  só aparece enquanto a cobrança está **pendente**.
+
+### Filtros e datas (Calendário, Financeiro, Consultas)
+- **[corrigido]** Filtro de período com data inválida (`start_date`/`end_date`)
+  chegava cru ao banco e gerava **500**. Agora é validado na borda da requisição e
+  retorna **422** com mensagem clara; o resumo financeiro também passou a receber
+  datas reais em vez de strings (evitava erro latente ao filtrar).
+
+### Catálogo / Composição / Estoque
+- **[corrigido]** Excluir um produto usado como **insumo de um kit** deixava a
+  listagem/estoque disponível quebrando com 500 até a fila apagar a linha. Agora
+  linhas órfãs são ignoradas com segurança.
+- **[corrigido]** Movimentos de estoque concorrentes causavam **perda de atualização
+  (oversell)**; a escrita agora trava a linha do produto.
+- **[corrigido]** Preço/custo/estoque de **variante** aceitavam valores negativos.
+- **[corrigido]** Ações de administrador (criar/editar/excluir produto e variantes)
+  apareciam para **agentes** e só falhavam com 401; agora a UI respeita o papel.
+- **[corrigido]** "Controlar estoque" vinha **desmarcado** na tela, mas o padrão do
+  banco/API é `true` — um produto físico era criado sem rastreio sem a pessoa notar.
+
+### CRM / Rastreamento
+- **[corrigido]** `weighted_value` (valor ponderado) somava negócios **fechados**.
+- **[corrigido]** Ao mover para um estágio **sem probabilidade**, o negócio mantinha
+  a probabilidade do estágio anterior.
+- **[corrigido]** Clique de rastreamento era registrado para link **sem número** de
+  WhatsApp (não redirecionável), inflando a métrica.
+- **[corrigido]** Moedas nulas entravam na lista de moedas e podiam marcar "misto"
+  indevidamente.
+- **[corrigido]** Reordenar cards de um estágio do funil retornava **500**: faltava
+  a associação `Account#pipeline_stages` (usada pelo `ReorderService`); além disso
+  ids de outros estágios consumiam a posição e deslocavam a ordem.
+- **[corrigido]** Volta do OAuth do **Google Calendar** retornava **500**: o redirecionamento
+  para o dashboard é um host diferente e exige `allow_other_host: true`.
+
+### Propostas
+- **[corrigido]** `ProposalItem` aceitava `catalog_product_id` de **outra conta**
+  (falha de isolamento entre contas; o campo é permitido no controller).
+- **[corrigido]** Desconto por percentual > 100 estourava o subtotal no preview;
+  agora é limitado como no backend.
+
+---
+
+## 3. Backlog priorizado (encontrado, ainda não alterado)
+
+Decisões de produto ou mudanças maiores — convém alinhar antes de mexer.
+
+| Prioridade | Item | Onde | Observação |
+|---|---|---|---|
+| Alta | Permissões inconsistentes de exclusão | `PixChargePolicy`, `FinanceTransactionPolicy`, `CalendarEventPolicy` liberam **agente** para excluir; `Proposal`/`Deal`/`CatalogProduct` exigem admin | Decidir padrão único. Um agente apagando lançamento financeiro é risco. |
+| Alta | Sincronização Google Calendar | `google_calendar/event_sync.rb` | Reatribuir evento deixa cópia no calendário antigo; excluir com responsável desconectado **orfana** o evento remoto. |
+| Média | Menu lateral sem *gating* por feature flag/papel | `components-next/sidebar/Sidebar.vue` + `routeHelpers.js` | Módulo com feature desligada aparece no menu e só falha (401) ao clicar. |
+| Média | Saldo do Financeiro soma moedas diferentes | `finance/summary.rb` | Totais misturam BRL+USD e rotulam como BRL. |
+| Média | Link do Pix público com `POINT_OF_INITIATION=12` ("uso único") em código estático reutilizável | `pix/br_code.rb` | Pode fazer o app do pagador recusar a 2ª leitura. |
+| Média | Resumo financeiro/proposta: descontos e totais por moeda | serviços de resumo | Conferir com o financeiro da secretaria. |
+| Baixa | Filtros de status inválidos retornam lista vazia (200) | controllers de propostas/pix/finance | Poderia ser 422. |
+| Baixa | `available_currencies`/peso de jornada sem limite | `tracking/*` | Performance em base grande. |
+| Baixa | Colisão de slug sob concorrência | `tracking_link.rb` | 500 raro. |
+| Baixa | Totais do Kanban somam moedas diferentes | `KanbanBoard.vue` | Igual ao saldo do financeiro. |
+
+---
+
+## 4. Melhorias de produto para secretarias (priorizadas)
+
+### 4.1 Ganhos rápidos (alto impacto, baixo esforço)
+- **Enviar Proposta/Pix direto da conversa** — já implementado nesta rodada
+  (`SendRecordDialog`). É o maior ganho: acaba o "copiar link e colar".
+- **Cobrar a partir da proposta aceita**: botão "Gerar Pix desta proposta" que
+  pré-preenche valor/contato/negócio e já abre o envio no WhatsApp. Hoje é manual.
+- **Baixa do Pix → lançamento financeiro automático** (status `paid` cria/atualiza
+  o recebimento na conta padrão). Elimina a digitação dupla.
+- **Validade e lembrete**: alertar proposta vencendo e Pix vencendo na lista de
+  conversas (filtro "a vencer hoje").
+- **Recibo/comprovante**: gerar comprovante simples (PDF/imagem) do Pix pago para
+  enviar ao cliente.
+
+### 4.2 Fluxo da secretaria (médio esforço)
+- **Exportação CSV/PDF** do financeiro (fechamento mensal) e da lista de propostas.
+  Hoje não há exportação — a secretaria redigita em planilha.
+- **Importação de catálogo/clientes** (CSV) para carga inicial.
+- **Recorrência**: lançamentos fixos (aluguel, mensalidade) e Pix recorrente.
+- **Modelos de mensagem** já preenchidos com proposta/pix e dados do cliente
+  (variáveis), para acelerar o atendimento.
+- **Relatório de conversão**: proposta → aceite → Pix pago → recebido, por período
+  e por atendente.
+
+### 4.3 Estrutura organizacional (maior esforço)
+- **Papéis claros**: atendente cria/envia; **financeiro/admin** dá baixa e exclui.
+  (Ver backlog de permissões.)
+- **Gateways de pagamento reais** (PSP) para conciliação automática, em vez de
+  dependender só do status manual.
+- **Calendário confiável** para agendamentos de visita (ver bug de reatribuição).
+- **App/tela única "Meu dia"** para a secretaria: conversas aguardando, propostas
+  abertas, Pix pendentes, retornos agendados.
+
+### 4.4 Confiabilidade e avisos
+- Deixar explícito na UI o aviso de que **Evolution/Baileys é API não oficial** e
+  pode banir o número (risco já conhecido).
+- **Instagram** permanece adiado até existir app Meta + URL HTTPS pública (túnel).
+- **Testes de carga/corrida**: reprocessar os cenários de oversell e de calendário
+  após as correções.
+
+---
+
+## 5. Como validar o que foi corrigido
+
+- Modelos/controllers enterprise: `bundle exec rspec spec/enterprise/models spec/enterprise/services/crm_pipeline spec/enterprise/controllers/public/api/v1/tracking_redirects_controller_spec.rb …`
+- Frontend: `pnpm test` nos componentes de Pix/Finance/Proposals.
+- Lint: `bundle exec rubocop <arquivos>` e `pnpm exec eslint <arquivos>`.
+- E2E manual (computer/Playwright): Pix sem valor (bloquear), despesa com categoria
+  de receita (sumir da lista), excluir insumo de kit (abrir kit sem erro),
+  agente sem botões de edição/exclusão no Catálogo.
+
+## 6. Resultado da validação (2026-12-02)
+
+- `spec/enterprise`: **5001 exemplos, 0 falhas, 8 pending** (7 de MFA já existentes
+  no ambiente e 1 que exige `OPENSEARCH_URL`).
+- Focados: 167 exemplos verdes; `PixChargeForm.spec.js` 6/6.
+- ESLint: sem erros (só avisos de i18n já existentes). RuboCop: nenhuma ofensa nova
+  (as 13 apontadas já existiam no HEAD).
+
+Commits desta rodada (branch `feat/catalog-module`):
+
+- `4aeae3c` fix(pix): require a positive amount and stop blank txids from colliding
+- `04c784b` fix(finance): keep category, currency and paid_at consistent
+- `46a38ce` fix(catalog): serialize stock writes and tolerate orphan components
+- `d66c07c` fix(crm): repair deal reorder and summary metrics, skip dead tracking clicks
+- `f1753bb` fix(calendar): allow the OAuth callback to redirect to the dashboard
+- `82ec0cd` fix(proposals): reject cross-account catalog products and clamp the discount preview
+- `5acc9a2` test(voice): skip the reindex example when searchkick is unavailable
+- `ee50d03` fix(date-filters): reject malformed range filters with a 422
+- `8a6c9a7` fix(pix): hide the payment code once a charge is no longer pending
+
+Nota: os dois últimos commits foram validados com 38 exemplos focados verdes
+(Calendário, Financeiro, Consultas e página pública do Pix) e a suíte
+`spec/enterprise` completa foi reexecutada depois deles (5001 exemplos, 0 falhas).
