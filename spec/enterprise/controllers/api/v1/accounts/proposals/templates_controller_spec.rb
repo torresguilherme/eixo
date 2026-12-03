@@ -16,6 +16,14 @@ RSpec.describe 'Proposal Templates API', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload'].pluck('id')).to eq([template.id])
     end
+
+    it 'returns unprocessable entity for an unknown kind' do
+      get "/api/v1/accounts/#{account.id}/proposals/templates",
+          params: { kind: 'nope' }, headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.filter.invalid'))
+    end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/proposals/templates' do

@@ -34,6 +34,14 @@ RSpec.describe 'Finance transactions API', type: :request do
       expect(response.parsed_body['error']).to eq(I18n.t('errors.date_range.invalid'))
     end
 
+    it 'returns unprocessable entity for an unknown status' do
+      get "/api/v1/accounts/#{account.id}/finance/transactions",
+          params: { status: 'nope' }, headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.filter.invalid'))
+    end
+
     it 'does not return transactions from another account' do
       other = create(:finance_transaction)
 

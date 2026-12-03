@@ -1,12 +1,17 @@
 class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::PixFeatureGate
+  include Concerns::FilterValues
 
   RESULTS_PER_PAGE = 25
+
+  filter_values :status, PixCharge::STATUSES.keys
 
   before_action -> { check_authorization(PixCharge) }
   before_action :fetch_charge, only: [:show, :update, :destroy]
 
   def index
+    return render_invalid_filter_value if invalid_filter_value?
+
     @current_page = params[:page] || 1
     @pix_charges = filtered_charges
     @pix_charges_count = @pix_charges.total_count

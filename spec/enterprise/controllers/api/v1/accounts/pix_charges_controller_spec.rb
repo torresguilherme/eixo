@@ -26,6 +26,14 @@ RSpec.describe 'Pix charges API', type: :request do
       expect(response.parsed_body['payload'].length).to eq(1)
     end
 
+    it 'returns unprocessable entity for an unknown status' do
+      get "/api/v1/accounts/#{account.id}/pix_charges",
+          params: { status: 'nope' }, headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.filter.invalid'))
+    end
+
     it 'does not return charges from another account' do
       other_charge = create(:pix_charge)
 

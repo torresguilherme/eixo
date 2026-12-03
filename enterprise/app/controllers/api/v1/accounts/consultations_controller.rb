@@ -1,13 +1,17 @@
 class Api::V1::Accounts::ConsultationsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::ConsultationsFeatureGate
   include Concerns::DateRangeParams
+  include Concerns::FilterValues
 
   RESULTS_PER_PAGE = 25
+
+  filter_values :status, Consultation::STATUSES.keys
 
   before_action -> { check_authorization(Consultation) }
   before_action :fetch_consultation, only: [:show, :update, :destroy]
 
   def index
+    return render_invalid_filter_value if invalid_filter_value?
     return render_invalid_date_range if invalid_date_range?
 
     @current_page = params[:page] || 1

@@ -1,15 +1,19 @@
 class Api::V1::Accounts::DealsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::CrmPipelineFeatureGate
   include Concerns::CrmPipelineErrorHandler
+  include Concerns::FilterValues
 
   RESULTS_PER_PAGE = 25
   FILTERABLE_PARAMS = %i[pipeline_id pipeline_stage_id status assignee_id contact_id].freeze
   PERIOD_PARAMS = %i[from to].freeze
 
+  filter_values :status, Deal::STATUSES.keys
+
   before_action :check_authorization
   before_action :fetch_deal, only: [:show, :update, :destroy, :move, :close, :reopen]
 
   def index
+    return render_invalid_filter_value if invalid_filter_value?
     return render_invalid_period_error if invalid_period?
 
     @current_page = params[:page] || 1
