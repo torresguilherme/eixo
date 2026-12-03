@@ -70,6 +70,8 @@ export default {
     const { replaceInstallationName } = useBranding();
     return {
       replaceInstallationName,
+      // Church-only mark used as a faint brand watermark on the login panel.
+      brandMarkDark: '/brand-assets/logo_mark_dark.svg',
       v$: useVuelidate(),
     };
   },
@@ -441,12 +443,18 @@ export default {
         class="pointer-events-none absolute -left-32 bottom-[-8rem] rounded-full size-[30rem] bg-[#F2A65A]/5 blur-3xl"
       />
       <img
+        aria-hidden="true"
+        :src="brandMarkDark"
+        alt=""
+        class="pointer-events-none absolute bottom-14 right-[-4rem] w-[26rem] opacity-[0.05]"
+      />
+      <img
         :src="brandLogo"
         :alt="globalConfig.installationName"
-        class="relative w-auto h-10"
+        class="relative w-auto h-16 xl:h-20"
       />
       <div class="relative max-w-md">
-        <h1 class="text-4xl font-semibold leading-tight text-white">
+        <h1 class="text-5xl font-semibold leading-tight text-white">
           {{ globalConfig.installationName }}
         </h1>
         <p class="mt-4 text-lg text-[#E9E5DC]/80">
@@ -481,13 +489,13 @@ export default {
         <img
           :src="globalConfig.logo"
           :alt="globalConfig.installationName"
-          class="block w-auto h-8 mx-auto dark:hidden lg:hidden"
+          class="block w-auto h-12 mx-auto dark:hidden lg:hidden"
         />
         <img
           v-if="globalConfig.logoDark"
           :src="globalConfig.logoDark"
           :alt="globalConfig.installationName"
-          class="hidden w-auto h-8 mx-auto dark:block lg:hidden"
+          class="hidden w-auto h-12 mx-auto dark:block lg:hidden"
         />
         <h2 class="mt-6 text-3xl font-medium text-center text-n-slate-12">
           {{ replaceInstallationName($t('LOGIN.TITLE')) }}
