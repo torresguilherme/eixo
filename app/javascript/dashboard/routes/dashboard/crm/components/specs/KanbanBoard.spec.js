@@ -54,7 +54,7 @@ const deals = [
 
 const mountBoard = (props = {}) =>
   mount(KanbanBoard, {
-    props: { stages, deals, currency: 'USD', ...props },
+    props: { stages, deals, ...props },
     global: { stubs: { Draggable: DraggableStub } },
   });
 
@@ -71,9 +71,29 @@ describe('KanbanBoard', () => {
     const columns = wrapper.findAllComponents(KanbanColumn);
 
     expect(columns[0].props('count')).toBe(2);
-    expect(columns[0].props('total')).toBe(150);
+    expect(columns[0].props('totals')).toEqual([
+      { currency: 'USD', amount: 150 },
+    ]);
     expect(columns[1].props('count')).toBe(1);
-    expect(columns[1].props('total')).toBe(25);
+    expect(columns[1].props('totals')).toEqual([
+      { currency: 'USD', amount: 25 },
+    ]);
+  });
+
+  it('keeps a separate total per currency in a column', () => {
+    const wrapper = mountBoard({
+      deals: [
+        { id: 10, pipelineStageId: 1, value: 100, currency: 'USD' },
+        { id: 11, pipelineStageId: 1, value: 200, currency: 'BRL' },
+        { id: 12, pipelineStageId: 1, value: 50, currency: 'BRL' },
+      ],
+    });
+    const columns = wrapper.findAllComponents(KanbanColumn);
+
+    expect(columns[0].props('totals')).toEqual([
+      { currency: 'BRL', amount: 250 },
+      { currency: 'USD', amount: 100 },
+    ]);
   });
 
   it('re-groups when the deals prop changes after a move', async () => {
