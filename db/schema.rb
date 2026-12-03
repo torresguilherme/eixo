@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_02_185331) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_03_025329) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -365,6 +365,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_185331) do
     t.string "google_sync_error"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "google_calendar_connection_id"
     t.index ["account_id", "assigned_to_id"], name: "index_calendar_events_on_account_id_and_assigned_to_id"
     t.index ["account_id", "starts_at"], name: "index_calendar_events_on_account_id_and_starts_at"
     t.index ["account_id", "status"], name: "index_calendar_events_on_account_id_and_status"
@@ -373,6 +374,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_02_185331) do
     t.index ["contact_id"], name: "index_calendar_events_on_contact_id"
     t.index ["created_by_id"], name: "index_calendar_events_on_created_by_id"
     t.index ["deal_id"], name: "index_calendar_events_on_deal_id"
+    t.index ["google_calendar_connection_id"], name: "index_calendar_events_on_google_calendar_connection_id"
   end
 
   create_table "calls", force: :cascade do |t|

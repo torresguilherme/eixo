@@ -7,6 +7,7 @@ RSpec.describe CalendarEvent, type: :model do
     it { is_expected.to belong_to(:deal).optional }
     it { is_expected.to belong_to(:assigned_to).optional }
     it { is_expected.to belong_to(:created_by).optional }
+    it { is_expected.to belong_to(:google_calendar_connection).optional }
   end
 
   describe 'validations' do
@@ -78,5 +79,12 @@ RSpec.describe CalendarEvent, type: :model do
     account = create(:account)
 
     expect { create(:calendar_event, account: account) }.not_to have_enqueued_job(CalendarEventSyncJob)
+  end
+
+  it 'enqueues a sync to drop a stale remote copy when there is no connected calendar' do
+    account = create(:account)
+    event = create(:calendar_event, account: account, google_event_id: 'remote-1')
+
+    expect { event.update!(title: 'Remarcada') }.to have_enqueued_job(CalendarEventSyncJob)
   end
 end
