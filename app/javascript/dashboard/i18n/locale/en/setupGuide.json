@@ -1,0 +1,87 @@
+{
+  "SETUP_GUIDE": {
+    "TITLE": "Getting started",
+    "SUBTITLE": "Follow this roadmap to get your workspace ready. Complete the steps in any order and skip what you don't need right now.",
+    "PROGRESS": "{done} of {total} steps completed",
+    "REFRESH": "Check again",
+    "GO_TO_DASHBOARD": "Go to dashboard",
+    "ERROR": "Couldn't save your progress. Please try again.",
+    "BADGES": {
+      "AUTO": "Detected",
+      "DONE": "Completed",
+      "SKIPPED": "Skipped"
+    },
+    "ACTIONS": {
+      "CONFIGURE": "Set up",
+      "OPEN": "Open",
+      "DONE": "Mark as done",
+      "SKIP": "Skip",
+      "RESUME": "Resume",
+      "REOPEN": "Reopen"
+    },
+    "SECTIONS": {
+      "WORKSPACE": {
+        "TITLE": "Your workspace",
+        "DESCRIPTION": "The basics so the workspace represents your company."
+      },
+      "SERVICE": {
+        "TITLE": "Day-to-day support",
+        "DESCRIPTION": "Resources that speed up and organize the support team."
+      },
+      "BUSINESS": {
+        "TITLE": "For your business",
+        "DESCRIPTION": "Modules to sell, organize and track results."
+      }
+    },
+    "STEPS": {
+      "ACCOUNT": {
+        "TITLE": "Company profile",
+        "DESCRIPTION": "Confirm the account name, logo, language and time zone."
+      },
+      "INBOX": {
+        "TITLE": "Support channels",
+        "DESCRIPTION": "Connect WhatsApp, email, website or Instagram to start receiving conversations."
+      },
+      "AGENTS": {
+        "TITLE": "Support team",
+        "DESCRIPTION": "Invite the agents who will reply to customers."
+      },
+      "TEAMS": {
+        "TITLE": "Teams",
+        "DESCRIPTION": "Group agents by department to route conversations."
+      },
+      "CANNED": {
+        "TITLE": "Canned responses",
+        "DESCRIPTION": "Create shortcuts for the replies the team uses most."
+      },
+      "LABELS": {
+        "TITLE": "Labels",
+        "DESCRIPTION": "Organize conversations with labels to filter and report."
+      },
+      "AUTOMATION": {
+        "TITLE": "Automations",
+        "DESCRIPTION": "Automate actions and assignments to save time."
+      },
+      "HELPCENTER": {
+        "TITLE": "Help center",
+        "DESCRIPTION": "Publish help articles for your customers."
+      },
+      "CRM": {
+        "TITLE": "CRM (sales pipeline)",
+        "DESCRIPTION": "Set up the pipeline and stages to track deals."
+      },
+      "CATALOG": {
+        "TITLE": "Catalog & inventory",
+        "DESCRIPTION": "Add products, categories and suppliers."
+      },
+      "FINANCE": {
+        "TITLE": "Finance",
+        "DESCRIPTION": "Add accounts and categories to track your cash flow."
+      },
+      "CALENDAR": {
+        "TITLE": "Calendar",
+        "DESCRIPTION": "Schedule appointments and connect your Google Calendar."
+      }
+    }
+  }
+}

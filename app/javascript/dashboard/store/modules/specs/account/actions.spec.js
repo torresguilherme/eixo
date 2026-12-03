@@ -166,4 +166,41 @@ describe('#actions', () => {
       ]);
     });
   });
+
+  describe('#updateSetupGuide', () => {
+    it('patches the setup guide progress and edits the account', async () => {
+      axios.patch.mockResolvedValue({
+        data: {
+          id: 1,
+          custom_attributes: {
+            setup_guide: { configured: ['inbox'], skipped: [] },
+          },
+        },
+      });
+
+      const response = await actions.updateSetupGuide(
+        { commit },
+        { step_id: 'inbox', status: 'configured' }
+      );
+
+      expect(axios.patch.mock.calls[0][1]).toEqual({
+        step_id: 'inbox',
+        status: 'configured',
+      });
+      expect(commit.mock.calls).toEqual([
+        [
+          types.default.EDIT_ACCOUNT,
+          {
+            id: 1,
+            custom_attributes: {
+              setup_guide: { configured: ['inbox'], skipped: [] },
+            },
+          },
+        ],
+      ]);
+      expect(response.custom_attributes.setup_guide.configured).toEqual([
+        'inbox',
+      ]);
+    });
+  });
 });

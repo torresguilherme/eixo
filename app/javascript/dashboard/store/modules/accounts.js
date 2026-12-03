@@ -93,6 +93,11 @@ export const actions = {
       commit(types.default.SET_ACCOUNT_UI_FLAG, { isUpdating: false });
     }
   },
+  updateSetupGuide: async ({ commit }, payload) => {
+    const response = await OnboardingAPI.updateSetupGuide(payload);
+    commit(types.default.EDIT_ACCOUNT, response.data);
+    return response.data;
+  },
   delete: async ({ commit }, { id }) => {
     commit(types.default.SET_ACCOUNT_UI_FLAG, { isUpdating: true });
     try {

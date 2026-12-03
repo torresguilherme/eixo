@@ -234,4 +234,82 @@ RSpec.describe 'Onboarding API', type: :request do
       end
     end
   end
+
+  describe 'PATCH /api/v1/accounts/{account.id}/onboarding/setup_guide' do
+    context 'when unauthenticated' do
+      it 'returns unauthorized' do
+        patch "/api/v1/accounts/#{account.id}/onboarding/setup_guide",
+              params: { step_id: 'inbox', status: 'configured' }, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when authenticated as an agent (non-admin)' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      it 'returns unauthorized and does not record progress' do
+        patch "/api/v1/accounts/#{account.id}/onboarding/setup_guide",
+              params: { step_id: 'inbox', status: 'configured' },
+              headers: agent.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(account.reload.custom_attributes['setup_guide']).to be_nil
+      end
+    end
+
+    context 'when authenticated as an administrator' do
+      it 'records a configured step and returns it in the account payload' do
+        patch "/api/v1/accounts/#{account.id}/onboarding/setup_guide",
+              params: { step_id: 'inbox', status: 'configured' },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['setup_guide']['configured']).to include('inbox')
+        expect(account.reload.custom_attributes.dig('setup_guide', 'configured')).to eq(['inbox'])
+      end
+
+      it 'moves a step between configured and skipped without duplicating it' do
+        account.update!(custom_attributes: { 'setup_guide' => { 'configured' => ['crm'], 'skipped' => [] } })
+
+        patch "/api/v1/accounts/#{account.id}/onboarding/setup_guide",
+              params: { step_id: 'crm', status: 'skipped' },
+              headers: admin.create_new_auth_token, as: :json
+
+        state = account.reload.custom_attributes['setup_guide']
+        expect(state['configured']).to be_empty
+        expect(state['skipped']).to eq(['crm'])
+      end
+
+      it 'clears a step when the status is pending' do
+        account.update!(custom_attributes: { 'setup_guide' => { 'configured' => ['crm'], 'skipped' => ['finance'] } })
+
+        patch "/api/v1/accounts/#{account.id}/onboarding/setup_guide",
+              params: { step_id: 'crm', status: 'pending' },
+              headers: admin.create_new_auth_token, as: :json
+
+        state = account.reload.custom_attributes['setup_guide']
+        expect(state['configured']).to be_empty
+        expect(state['skipped']).to eq(['finance'])
+      end
+
+      it 'rejects an unknown status without changing anything' do
+        patch "/api/v1/accounts/#{account.id}/onboarding/setup_guide",
+              params: { step_id: 'inbox', status: 'archived' },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.reload.custom_attributes['setup_guide']).to be_nil
+      end
+
+      it 'rejects an invalid step id without changing anything' do
+        patch "/api/v1/accounts/#{account.id}/onboarding/setup_guide",
+              params: { step_id: 'inbox/../delete', status: 'configured' },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.reload.custom_attributes['setup_guide']).to be_nil
+      end
+    end
+  end
 end
