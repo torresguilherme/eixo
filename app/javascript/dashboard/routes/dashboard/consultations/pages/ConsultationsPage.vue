@@ -9,6 +9,7 @@ import {
 } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import AgentsAPI from 'dashboard/api/agents';
 import { useConsultationsStore } from 'dashboard/stores/consultations';
 import {
@@ -33,6 +34,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const CONSULTATIONS_PER_PAGE = 25;
 
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
 
 const consultationsStore = useConsultationsStore();
 
@@ -307,6 +309,7 @@ onMounted(() => {
                     @click="handleEdit(consultation)"
                   />
                   <ConfirmButton
+                    v-if="isAdmin"
                     variant="ghost"
                     color="slate"
                     confirm-color="ruby"

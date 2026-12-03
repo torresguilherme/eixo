@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'Consultations API', type: :request do
   let(:account) { create(:account) }
+  let(:administrator) { create(:user, :administrator, account: account) }
   let(:agent) { create(:user, account: account) }
   let(:contact) { create(:contact, account: account) }
   let(:headers) { agent.create_new_auth_token }
@@ -104,10 +105,17 @@ RSpec.describe 'Consultations API', type: :request do
 
     it 'deletes the consultation' do
       expect do
-        delete "/api/v1/accounts/#{account.id}/consultations/#{consultation.id}", headers: headers
+        delete "/api/v1/accounts/#{account.id}/consultations/#{consultation.id}",
+               headers: administrator.create_new_auth_token
       end.to change(Consultation, :count).by(-1)
 
       expect(response).to have_http_status(:success)
+    end
+
+    it 'forbids agents' do
+      delete "/api/v1/accounts/#{account.id}/consultations/#{consultation.id}", headers: headers
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 end

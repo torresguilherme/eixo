@@ -20,7 +20,7 @@ class FinanceTransactionPolicy < ApplicationPolicy
   end
 
   def destroy?
-    member?
+    @account_user.administrator?
   end
 
   private

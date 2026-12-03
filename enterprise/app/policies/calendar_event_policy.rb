@@ -16,7 +16,7 @@ class CalendarEventPolicy < ApplicationPolicy
   end
 
   def destroy?
-    member?
+    @account_user.administrator?
   end
 
   def sync?

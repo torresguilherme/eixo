@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'Finance accounts API', type: :request do
   let(:account) { create(:account) }
+  let(:administrator) { create(:user, :administrator, account: account) }
   let(:agent) { create(:user, account: account) }
 
   before { account.enable_features!('finance') }
@@ -61,7 +62,8 @@ RSpec.describe 'Finance accounts API', type: :request do
 
     it 'deletes the financial account' do
       expect do
-        delete "/api/v1/accounts/#{account.id}/finance/accounts/#{finance_account.id}", headers: agent.create_new_auth_token
+        delete "/api/v1/accounts/#{account.id}/finance/accounts/#{finance_account.id}",
+               headers: administrator.create_new_auth_token
       end.to change(FinanceAccount, :count).by(-1)
 
       expect(response).to have_http_status(:success)
@@ -71,10 +73,17 @@ RSpec.describe 'Finance accounts API', type: :request do
       create(:finance_transaction, account: account, finance_account: finance_account)
 
       expect do
-        delete "/api/v1/accounts/#{account.id}/finance/accounts/#{finance_account.id}", headers: agent.create_new_auth_token
+        delete "/api/v1/accounts/#{account.id}/finance/accounts/#{finance_account.id}",
+               headers: administrator.create_new_auth_token
       end.not_to change(FinanceAccount, :count)
 
       expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it 'forbids agents' do
+      delete "/api/v1/accounts/#{account.id}/finance/accounts/#{finance_account.id}", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 end

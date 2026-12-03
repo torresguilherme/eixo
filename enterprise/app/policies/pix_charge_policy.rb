@@ -16,7 +16,7 @@ class PixChargePolicy < ApplicationPolicy
   end
 
   def destroy?
-    member?
+    @account_user.administrator?
   end
 
   private

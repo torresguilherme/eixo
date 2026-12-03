@@ -15,8 +15,23 @@ RSpec.describe PixChargePolicy, type: :policy do
     { user: agent, account: account, account_user: account.account_users.find_by(user: agent) }
   end
 
-  permissions :index?, :show?, :create?, :update?, :destroy? do
-    it { expect(policy).to permit(administrator_context, charge) }
-    it { expect(policy).to permit(agent_context, charge) }
+  permissions :index?, :show?, :create?, :update? do
+    context 'when administrator' do
+      it { expect(policy).to permit(administrator_context, charge) }
+    end
+
+    context 'when agent' do
+      it { expect(policy).to permit(agent_context, charge) }
+    end
+  end
+
+  permissions :destroy? do
+    context 'when administrator' do
+      it { expect(policy).to permit(administrator_context, charge) }
+    end
+
+    context 'when agent' do
+      it { expect(policy).not_to permit(agent_context, charge) }
+    end
   end
 end

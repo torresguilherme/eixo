@@ -79,10 +79,17 @@ RSpec.describe 'Proposal Documents API', type: :request do
     it 'deletes the document' do
       expect do
         delete "/api/v1/accounts/#{account.id}/proposals/documents/#{document.id}",
-               headers: agent.create_new_auth_token
+               headers: administrator.create_new_auth_token
       end.to change(ProposalDocument, :count).by(-1)
 
       expect(response).to have_http_status(:success)
+    end
+
+    it 'forbids agents' do
+      delete "/api/v1/accounts/#{account.id}/proposals/documents/#{document.id}",
+             headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 end
