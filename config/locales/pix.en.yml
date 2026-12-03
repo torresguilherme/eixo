@@ -10,6 +10,7 @@ en:
       title: 'Pix charge'
       receiver: 'Receiver'
       expires_at: 'Expires at'
+      qr_code: 'Pix QR code'
       code: 'Pix code'
       copy: 'Copy code'
       unavailable: 'This Pix charge is no longer available.'
