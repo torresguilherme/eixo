@@ -60,10 +60,16 @@ O envio **não** é um endpoint dedicado: usa o compositor de conversa.
 ## 3. Recomendações priorizadas
 
 1. **(P1) Gating do menu lateral** por feature flag/instalação, alinhado às rotas.
+   → **Feito** (`c327f20`): `useForkModules.js` + `Sidebar.vue` + `MoreActions.vue`.
 2. **(P1) QR na página pública do Pix** (reusar a lib `qrcode` no servidor ou
    renderizar no HTML público) e indicador de status.
+   → **Feito** (`8008838`): entrypoint `pix_public.js` (QR client-side) + status.
 3. **(P2) PDF da proposta** (dependência nova — avaliar `wicked_pdf`/`Grover`) e
    aceitar/recusar na página pública.
+   → **Feito** (`95ab86e`, `44bc82b`): aceitar/recusar idempotente + PDF com
+   **Prawn** (sem binário de sistema) + formatação pt-BR (`R$ 2.490,00`).
 4. **(P2) Confirmação automática do Pix** (PSP/webhook + job de expiração).
+   → **Feito** (`f0114ce`): `POST /webhooks/pix/:webhook_token` idempotente,
+   `Pix::ExpireOverdueChargesJob` agendado e URL de confirmação na tela.
 5. **(P3) Specs de frontend** para Catálogo, Financeiro, Rastreamento, Agenda e
-   Consultas.
+   Consultas. → **Pendente.**
