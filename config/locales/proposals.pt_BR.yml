@@ -3,6 +3,8 @@ pt_BR:
     not_found: 'Proposta não encontrada.'
     preview:
       print: 'Imprimir / Salvar PDF'
+      accept: 'Aceitar proposta'
+      reject: 'Recusar proposta'
       proposal: 'Proposta %{number}'
       valid_until: 'Válida até %{date}'
       status:
