@@ -1,18 +1,29 @@
 <script setup>
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
-import { dealStageColor, formatDealValue } from 'dashboard/helper/crm/dealFormatters';
+import {
+  dealStageColor,
+  formatDealValue,
+} from 'dashboard/helper/crm/dealFormatters';
 
-defineProps({
+const props = defineProps({
   stage: { type: Object, required: true },
   count: { type: Number, default: 0 },
-  total: { type: Number, default: 0 },
-  currency: { type: String, default: '' },
+  totals: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits(['add']);
 
 const { t } = useI18n();
+
+// One formatted figure per currency, so amounts in different currencies are
+// shown side by side instead of added together.
+const totalsText = computed(() =>
+  props.totals
+    .map(item => formatDealValue(item.amount, item.currency))
+    .join(' · ')
+);
 </script>
 
 <template>
@@ -30,7 +41,7 @@ const { t } = useI18n();
       <span class="text-xs text-n-slate-11">{{ count }}</span>
     </header>
     <div class="px-3 py-1 text-xs text-n-slate-10">
-      {{ formatDealValue(total, currency) }}
+      {{ totalsText }}
     </div>
     <div class="flex-1 min-h-0 p-2 overflow-y-auto">
       <slot />

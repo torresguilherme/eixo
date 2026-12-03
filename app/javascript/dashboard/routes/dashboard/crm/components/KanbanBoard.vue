@@ -4,11 +4,11 @@ import { useI18n } from 'vue-i18n';
 import Draggable from 'vuedraggable';
 import KanbanColumn from './KanbanColumn.vue';
 import DealCard from './DealCard.vue';
+import { DEFAULT_DEAL_CURRENCY } from 'dashboard/helper/crm/constants';
 
 const props = defineProps({
   stages: { type: Array, default: () => [] },
   deals: { type: Array, default: () => [] },
-  currency: { type: String, default: '' },
 });
 
 const emit = defineEmits(['move', 'reorder', 'add-deal', 'deal-click']);
@@ -17,8 +17,20 @@ const { t } = useI18n();
 
 const columns = ref([]);
 
-const columnTotal = deals =>
-  deals.reduce((total, deal) => total + (Number(deal.value) || 0), 0);
+// Deals in a column can carry different currencies, so each column keeps one
+// total per currency instead of summing them into a single misleading figure.
+const columnTotals = deals => {
+  const totals = new Map();
+  deals.forEach(deal => {
+    const currency = deal.currency || DEFAULT_DEAL_CURRENCY;
+    const current = totals.get(currency) || 0;
+    totals.set(currency, current + (Number(deal.value) || 0));
+  });
+
+  return [...totals.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([currency, amount]) => ({ currency, amount }));
+};
 
 const buildColumns = () => {
   columns.value = props.stages.map(stage => ({
@@ -63,8 +75,7 @@ defineExpose({ rebuild: buildColumns });
       :key="column.stage.id"
       :stage="column.stage"
       :count="column.deals.length"
-      :total="columnTotal(column.deals)"
-      :currency="currency"
+      :totals="columnTotals(column.deals)"
       @add="stage => emit('add-deal', stage)"
     >
       <Draggable
@@ -78,10 +89,7 @@ defineExpose({ rebuild: buildColumns });
         @change="change => handleChange(change, column)"
       >
         <template #item="{ element }">
-          <DealCard
-            :deal="element"
-            @click="deal => emit('deal-click', deal)"
-          />
+          <DealCard :deal="element" @click="deal => emit('deal-click', deal)" />
         </template>
         <template #footer>
           <p
