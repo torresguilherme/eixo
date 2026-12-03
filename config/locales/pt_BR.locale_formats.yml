@@ -1,0 +1,78 @@
+# Brazilian Portuguese number and date/time formats. Chatwoot ships the pt_BR
+# strings but not these locale rules, so number_to_currency and l() fall back to
+# the English conventions. Kept in its own file so Crowdin does not overwrite it.
+pt_BR:
+  number:
+    format:
+      delimiter: '.'
+      separator: ','
+      precision: 2
+    currency:
+      format:
+        delimiter: '.'
+        separator: ','
+        precision: 2
+        format: '%u %n'
+        unit: 'R$'
+    percentage:
+      format:
+        delimiter: '.'
+        format: '%n%'
+    human:
+      format:
+        delimiter: ''
+        precision: 2
+  date:
+    formats:
+      default: '%d/%m/%Y'
+      short: '%d de %b'
+      long: '%d de %B de %Y'
+    day_names:
+      - domingo
+      - segunda-feira
+      - terça-feira
+      - quarta-feira
+      - quinta-feira
+      - sexta-feira
+      - sábado
+    abbr_day_names:
+      - dom
+      - seg
+      - ter
+      - qua
+      - qui
+      - sex
+      - sáb
+    month_names:
+      - ~
+      - janeiro
+      - fevereiro
+      - março
+      - abril
+      - maio
+      - junho
+      - julho
+      - agosto
+      - setembro
+      - outubro
+      - novembro
+      - dezembro
+    abbr_month_names:
+      - ~
+      - jan
+      - fev
+      - mar
+      - abr
+      - mai
+      - jun
+      - jul
+      - ago
+      - set
+      - out
+      - nov
+      - dez
+  time:
+    formats:
+      default: '%a, %d de %B de %Y, %H:%M:%S'
+      short: '%d de %b, %H:%M'
+      long: '%d de %B de %Y, %H:%M'
