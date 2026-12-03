@@ -6,7 +6,6 @@ import {
   findNextDay,
   setHoursToNine,
   snoozedReopenTimeToTimestamp,
-  shortenSnoozeTime,
   generateSnoozeSuggestions,
 } from '../snoozeHelpers';
 
@@ -133,36 +132,6 @@ describe('#Snooze Helpers', () => {
     });
     it('should return nil if snoozedUntil is nil', () => {
       expect(snoozedReopenTimeToTimestamp(null)).toEqual(null);
-    });
-  });
-
-  describe('shortenSnoozeTime', () => {
-    it('should return shortened time if snoozedUntil is not nil and day is passed', () => {
-      expect(shortenSnoozeTime('1 day')).toEqual('1d');
-    });
-
-    it('should return shortened time if snoozedUntil is not nil and month is passed', () => {
-      expect(shortenSnoozeTime('1 month')).toEqual('1mo');
-    });
-
-    it('should return shortened time if snoozedUntil is not nil and year is passed', () => {
-      expect(shortenSnoozeTime('1 year')).toEqual('1y');
-    });
-
-    it('should return shortened time if snoozedUntil is not nil and hour is passed', () => {
-      expect(shortenSnoozeTime('1 hour')).toEqual('1h');
-    });
-
-    it('should return shortened time if snoozedUntil is not nil and minutes is passed', () => {
-      expect(shortenSnoozeTime('1 minutes')).toEqual('1m');
-    });
-
-    it('should return shortened time if snoozedUntil is not nil and in is passed', () => {
-      expect(shortenSnoozeTime('in 1 hour')).toEqual('1h');
-    });
-
-    it('should return nil if snoozedUntil is nil', () => {
-      expect(shortenSnoozeTime(null)).toEqual(null);
     });
   });
 

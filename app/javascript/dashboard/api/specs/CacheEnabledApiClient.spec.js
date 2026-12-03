@@ -3,7 +3,9 @@
 /* eslint-disable max-classes-per-file */
 import axios from 'axios';
 import { deleteDB } from 'idb';
-import CacheEnabledApiClient from '../CacheEnabledApiClient';
+import CacheEnabledApiClient, {
+  CACHE_READ_TIMEOUT_MS,
+} from '../CacheEnabledApiClient';
 
 global.axios = axios;
 vi.mock('axios');
@@ -78,6 +80,7 @@ describe('CacheEnabledApiClient', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     openClients.forEach(client => client.dataManager.db?.close());
   });
 
@@ -217,6 +220,24 @@ describe('CacheEnabledApiClient', () => {
     );
 
     const response = await client.get(true);
+
+    expect(response.data.payload).toEqual(inboxes);
+  });
+
+  it('falls back to the network when the cache read stalls', async () => {
+    vi.useFakeTimers();
+    stubEndpoints({
+      cacheKeys: { inbox: 'key-1' },
+      payload: { payload: inboxes },
+    });
+    const client = buildClient(WrappedClient);
+    vi.spyOn(client.dataManager, 'initDb').mockImplementation(
+      () => new Promise(() => {})
+    );
+
+    const responsePromise = client.get(true);
+    await vi.advanceTimersByTimeAsync(CACHE_READ_TIMEOUT_MS);
+    const response = await responsePromise;
 
     expect(response.data.payload).toEqual(inboxes);
   });
