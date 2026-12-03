@@ -1,16 +1,16 @@
-<img src="./.github/screenshots/header.png#gh-light-mode-only" width="100%" alt="EIXOOT"/>
-<img src="./.github/screenshots/header-dark.png#gh-dark-mode-only" width="100%" alt="EIXOOT"/>
+<img src="./.github/screenshots/header.png#gh-light-mode-only" width="100%" alt="EIXO CRM"/>
+<img src="./.github/screenshots/header-dark.png#gh-dark-mode-only" width="100%" alt="EIXO CRM"/>
 
 ___
 
-# EIXOOT
+# EIXO CRM
 
 **Todas as conexões passam por aqui.**
 
-O EIXOOT reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
+O EIXO CRM reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
 
-<img src="./.github/screenshots/dashboard.png#gh-light-mode-only" width="100%" alt="Painel do EIXOOT"/>
-<img src="./.github/screenshots/dashboard-dark.png#gh-dark-mode-only" width="100%" alt="Painel do EIXOOT"/>
+<img src="./.github/screenshots/dashboard.png#gh-light-mode-only" width="100%" alt="Painel do EIXO CRM"/>
+<img src="./.github/screenshots/dashboard-dark.png#gh-dark-mode-only" width="100%" alt="Painel do EIXO CRM"/>
 
 ---
 
@@ -75,10 +75,10 @@ Encontrou uma vulnerabilidade? Consulte o arquivo [SECURITY.md](./SECURITY.md).
 
 ## Baseado no Chatwoot
 
-O EIXOOT é construído sobre o [Chatwoot](https://github.com/chatwoot/chatwoot), uma plataforma de atendimento ao cliente de código aberto, e distribui o trabalho original sob a licença MIT. Obrigado à equipe e à comunidade do Chatwoot.
+O EIXO CRM é construído sobre o [Chatwoot](https://github.com/chatwoot/chatwoot), uma plataforma de atendimento ao cliente de código aberto, e distribui o trabalho original sob a licença MIT. Obrigado à equipe e à comunidade do Chatwoot.
 
 ## Licença
 
 Este projeto é distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](./LICENSE) para os termos completos.
 
-*Chatwoot* &copy; 2017-2026, Chatwoot Inc. *EIXOOT* &copy; 2026.
+*Chatwoot* &copy; 2017-2026, Chatwoot Inc. *EIXO CRM* &copy; 2026.

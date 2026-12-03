@@ -427,3 +427,49 @@ acesso direto. Medida objetiva: `documentElement.scrollWidth > clientWidth`.
 - RuboCop limpo nos 4 arquivos Ruby alterados.
 - GUI: proposta pública em 390 e 820 (`overflowX=false`) e "não encontrada"
   localizada/marcada.
+
+## Rodada 7 — rebrand para **EIXO CRM** (2026-12-03)
+
+O produto deixou de se chamar EIXOOT e passou a **EIXO CRM**, com a nova logo
+(o feixe de linhas que converge para um eixo) colocada pelo usuário em `logo/`.
+
+### Nome
+
+- `config/installation_config.yml`: `INSTALLATION_NAME` e `BRAND_NAME` →
+  `EIXO CRM`; espelhado em `enterprise/config/premium_installation_config.yml`.
+- `public/manifest.json`, `app.json`, `package.json` (`eixo-crm`), `.env.example`,
+  `README.md` e comentários de tema (`_next-colors.scss`, `super_admin/index.scss`,
+  `woot.scss`, `theme/colors.js`, `commandbar`, `CreatePortalDialog`, `useForkModules`).
+- Alt da marca no Super Admin (`_standalone.html.erb`) → `EIXO CRM`.
+- Na instância em execução, `InstallationConfig` (`INSTALLATION_NAME`,
+  `BRAND_NAME`) foi atualizado e o cache do `GlobalConfig` limpo — o título, o
+  login, o widget e os e-mails passam a exibir **EIXO CRM** sem rebuild.
+
+### Logo
+
+- `public/brand-assets/logo.svg` ← versão preta (`logo/eixo-crm-logo-preto.svg`).
+- `public/brand-assets/logo_dark.svg` ← versão branca (`logo/eixo-crm-logo-branco.svg`).
+- `public/brand-assets/logo_thumbnail.svg` ← símbolo em quadrado navy
+  (`public/landing/assets/eixo-crm-simbolo.svg`).
+- **30 PNGs** (favicon 16/32/96/512, `apple-icon-*`, `android-icon-*`,
+  `ms-icon-*` e `favicon-badge-*`) regenerados a partir do novo símbolo; os
+  `badge` mantêm o ponto vermelho de notificação.
+- Material de marca (`brand/`): arquivos renomeados `EIXOOT-*` → `EIXO-CRM-*` e
+  textos atualizados; `brand/README.md` descreve o novo símbolo.
+
+### Validação
+
+- GUI: login (`Entrar no EIXO CRM`, logo claro/escuro) e landing (`Eixo CRM ·
+  atendimento, vendas e IA num só lugar`) com a marca nova; `/brand-assets/*` e
+  os PNGs respondem **200**.
+- RSpec `reconcile_plan_config` + `installation_config`: **11 exemplos, 0 falhas**;
+  RuboCop limpo; YAMLs válidos.
+
+### Pendências do rebrand
+
+- `BRAND_URL`/`WIDGET_BRAND_URL` ainda apontam para `chatwoot.com` — dependem do
+  domínio oficial.
+- O filme/animático em `brand/` ainda ilustra o **X** antigo: precisa de
+  re-render com o novo símbolo.
+- "Aurora Ambientes" é o **nome da conta de teste** (dado), não a marca —
+  mantido.

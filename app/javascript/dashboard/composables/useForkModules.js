@@ -2,7 +2,7 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { INSTALLATION_TYPES } from 'dashboard/constants/installationTypes';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 
-// EIXOOT fork navigation groups mapped to the feature flag that guards their
+// EIXO CRM fork navigation groups mapped to the feature flag that guards their
 // routes. Keep this in sync with the `meta.featureFlag` of each routes file.
 export const FORK_MODULE_FLAGS = {
   CRM: FEATURE_FLAGS.CRM_PIPELINE,

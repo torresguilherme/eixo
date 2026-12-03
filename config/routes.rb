@@ -16,7 +16,7 @@ Rails.application.routes.draw do
   else
     root to: 'dashboard#index'
 
-    # Static EIXOOT landing page shipped in public/landing. The explicit
+    # Static Eixo CRM landing page shipped in public/landing. The explicit
     # redirect lets /landing resolve without the trailing slash.
     get '/landing', to: redirect('/landing/')
 
