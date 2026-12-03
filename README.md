@@ -44,11 +44,21 @@ O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um
 
 ## Versões
 
-A versão atual é a **0.2.0**. Em relação à 0.1.0, ela acrescenta os módulos de
-negócio próprios (Catálogo, CRM/Rastreamento, Propostas, Pix, Financeiro, Agenda
-e Consultas), a integração com a **Evolution API** para WhatsApp, o produto
-**100% em português** e a **nova identidade EIXO**. O histórico completo de
-melhorias está no [CHANGELOG](./CHANGELOG.md).
+A versão atual é a **0.2.0**. O histórico completo de melhorias está no
+[CHANGELOG](./CHANGELOG.md) e nas
+[Releases](https://github.com/torresguilherme/eixo/releases).
+
+- **0.1.0** — versão inicial do fork sobre o Chatwoot: atendimento omnichannel com
+  caixa de entrada unificada, relatórios e Help Center, além da primeira
+  configuração de marca e idioma.
+- **0.2.0** — primeiro grande salto de produto: o EIXO deixa de ser só uma
+  plataforma de atendimento e passa a reunir **CRM, atendimento, automação e IA**.
+  Acrescenta os módulos de negócio próprios (Catálogo e estoque, Rastreamento,
+  Propostas com aprovação pública e PDF, Pix com QR Code, webhook e expiração,
+  Financeiro, Agenda com Google Calendar e Consultas), a integração com a
+  **Evolution API** para WhatsApp (QR Code, mídia, status e exclusão de mensagem),
+  o produto **100% em português (pt-BR)** e a **nova identidade EIXO** (logotipo,
+  landing e tela de login).
 
 ## Início rápido (desenvolvimento)
 
