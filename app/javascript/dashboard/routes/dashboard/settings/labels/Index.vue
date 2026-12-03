@@ -1,5 +1,6 @@
 <script setup>
 import { useAlert } from 'dashboard/composables';
+import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
 import { computed, onBeforeMount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
@@ -51,6 +52,8 @@ const openAddPopup = () => {
 const hideAddPopup = () => {
   showAddPopup.value = false;
 };
+
+useOpenNewFromQuery(openAddPopup);
 
 const openEditPopup = response => {
   showEditPopup.value = true;

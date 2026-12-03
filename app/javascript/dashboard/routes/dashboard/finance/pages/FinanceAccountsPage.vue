@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useFinanceAccountsStore } from 'dashboard/stores/finance/accounts';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -44,6 +45,8 @@ const fetchAccounts = async () => {
 
 const handleCreate = () => formRef.value?.open();
 const handleEdit = financeAccount => formRef.value?.open({ financeAccount });
+
+useOpenNewFromQuery(handleCreate);
 
 const handleSubmit = async ({ payload, id }) => {
   try {
