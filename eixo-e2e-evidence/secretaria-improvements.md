@@ -634,7 +634,9 @@ Detalhe completo em
   **desembrulhar contêineres** (`ephemeralMessage`, `viewOnceMessage`,
   `viewOnceMessageV2{,Extension}`, `documentWithCaptionMessage`). `ptvMessage`
   (vídeo-nota) entra como mídia. A mensagem 116 (fatura Claro) saiu de vazia para
-  o texto do template.
+  o texto do template (reparada em lugar a partir do payload real do Evolution,
+  já que o pipeline ignora um `source_id` repetido; a correção do código vale
+  para mensagens novas).
 - **Regressão**: 2 exemplos novos no spec do adapter (template + view-once);
   limpeza do lock de dedup do Redis no `after` para o spec ser idempotente.
   **5 exemplos, 0 falhas**.

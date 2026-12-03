@@ -39,12 +39,22 @@ Arquivo `app/services/whatsapp/incoming_message_evolution_service.rb`:
 
 ### Prova no payload real
 
-Transformação ao vivo do webhook real (mensagem 116): antes `content=""`;
-agora `type=text`,
-`text.body="*Olá, esse é o nosso canal oficial da Claro no Whatsapp!*"`.
+O payload real da mensagem 116 foi lido do Postgres do Evolution
+(`eixoot_modtest-evolution-postgres-1`, tabela `Message`, `key->>'id'`). É um
+`templateMessage` com `hydratedTemplate.documentMessage` (o PDF da fatura, ainda
+cifrado no CDN) e `hydratedTemplate.hydratedContentText` com o corpo. Passado
+pelo adapter corrigido: antes `content=""`; agora `type=text` e
+`text.body="*Olá, esse é o nosso canal oficial da Claro no Whatsapp!* ✅ ..."`.
 
-As mensagens 104/105/109/110 eram mídia com anexo (sem gap). A 116 era o único
-caso realmente vazio.
+### Mensagem já existente (reparo único)
+
+Em toda a inbox 180 havia **5** mensagens recebidas com conteúdo em branco: 104,
+105, 109 e 110 são **mídia com anexo** (normal); a **116** era a única realmente
+vazia. O pipeline **não reprocessa** um `source_id` já visto
+(`return if find_message_by_source_id`), então a correção vale para **mensagens
+novas**; a 116 (o artefato que o usuário reportou) foi reparada em lugar com o
+texto extraído do payload real do Evolution. Na GUI a conversa #19 (id interno
+77) passou a exibir o corpo completo do template.
 
 ### Regressão
 
