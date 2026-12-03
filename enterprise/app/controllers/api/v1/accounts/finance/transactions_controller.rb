@@ -1,5 +1,6 @@
 class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::FinanceFeatureGate
+  include Concerns::DateRangeParams
 
   RESULTS_PER_PAGE = 25
 
@@ -7,16 +8,20 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::En
   before_action :fetch_finance_transaction, only: [:show, :update, :destroy]
 
   def index
+    return render_invalid_date_range if invalid_date_range?
+
     @current_page = params[:page] || 1
     @finance_transactions = filtered_transactions
     @finance_transactions_count = @finance_transactions.total_count
   end
 
   def summary
+    return render_invalid_date_range if invalid_date_range?
+
     @summary = Finance::Summary.new(
       Current.account,
-      start_date: params[:start_date],
-      end_date: params[:end_date]
+      start_date: parsed_date_param(:start_date),
+      end_date: parsed_date_param(:end_date)
     ).as_json
   end
 
@@ -45,8 +50,8 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::En
     transactions = transactions.where(finance_category_id: params[:finance_category_id]) if params[:finance_category_id].present?
     transactions = transactions.where(contact_id: params[:contact_id]) if params[:contact_id].present?
     transactions = transactions.where(deal_id: params[:deal_id]) if params[:deal_id].present?
-    transactions = transactions.due_from(params[:start_date]) if params[:start_date].present?
-    transactions = transactions.due_until(params[:end_date]) if params[:end_date].present?
+    transactions = transactions.due_from(parsed_date_param(:start_date)) if params[:start_date].present?
+    transactions = transactions.due_until(parsed_date_param(:end_date)) if params[:end_date].present?
     apply_search_filter(transactions).page(@current_page).per(RESULTS_PER_PAGE)
   end
 

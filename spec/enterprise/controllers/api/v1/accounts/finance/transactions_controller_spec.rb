@@ -26,6 +26,14 @@ RSpec.describe 'Finance transactions API', type: :request do
       expect(response.parsed_body['payload'].length).to eq(1)
     end
 
+    it 'returns unprocessable entity for a malformed start date' do
+      get "/api/v1/accounts/#{account.id}/finance/transactions",
+          params: { start_date: 'not-a-date' }, headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.date_range.invalid'))
+    end
+
     it 'does not return transactions from another account' do
       other = create(:finance_transaction)
 
@@ -62,6 +70,21 @@ RSpec.describe 'Finance transactions API', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload']['income']['paid']).to eq(200.0)
+    end
+
+    it 'accepts a valid date range' do
+      get "/api/v1/accounts/#{account.id}/finance/transactions/summary",
+          params: { start_date: '2026-01-01', end_date: '2026-01-31' }, headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload']['period']['start_date']).to be_present
+    end
+
+    it 'returns unprocessable entity for a malformed end date' do
+      get "/api/v1/accounts/#{account.id}/finance/transactions/summary",
+          params: { end_date: 'not-a-date' }, headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unprocessable_entity)
     end
   end
 
