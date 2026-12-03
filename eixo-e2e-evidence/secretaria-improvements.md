@@ -571,3 +571,22 @@ Detalhe completo em [`round11-dashboard-fixes.md`](round11-dashboard-fixes.md).
   `/limits` em self-hosted.
 - **Conteúdo de exemplo** dos estados vazios (Campanhas e Central de Ajuda)
   traduzido para pt-BR, sem referências a Chatwoot.
+
+---
+
+## Rodada 12 (2026-12-03) — roadmap de instalação guiado ("Primeiros passos")
+
+Detalhe completo em [`round12-setup-guide.md`](round12-setup-guide.md).
+
+- **Página do guia** (`/getting-started`, item "Primeiros passos" no menu do
+  perfil, só admin): 12 etapas em 3 seções, cada uma abrindo uma tela existente,
+  com progresso, "Verificar de novo" e marcação de concluído/pulado.
+- **Detecção automática** de perfil, canais, equipe, equipes, etiquetas e
+  central de ajuda a partir dos stores do dashboard.
+- **Persistência** em `account.custom_attributes.setup_guide` via novo
+  `PATCH /onboarding/setup_guide` (admin).
+- **Handoff self-hosted**: ao concluir os detalhes da conta, o administrador cai
+  direto na página do guia (a nuvem segue para o passo de inbox).
+- **Testado na GUI**: pular/concluir persistem após recarregar, navegação abre as
+  rotas certas, transferência do onboarding confirmada; console sem erros.
+  Conta 1 restaurada (inbox 179/180 preservados).
