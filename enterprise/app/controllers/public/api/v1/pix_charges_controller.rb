@@ -15,7 +15,8 @@ class Public::Api::V1::PixChargesController < PublicController
   def render_not_found
     locale = validate_and_get_locale(params[:locale].presence || ENV.fetch('DEFAULT_LOCALE', nil))
     I18n.with_locale(locale) do
-      render html: "<p>#{I18n.t('pix.not_found')}</p>".html_safe, status: :not_found
+      render template: 'public/api/v1/shared/not_found', layout: false,
+             locals: { message: I18n.t('pix.not_found') }, status: :not_found
     end
   end
 end

@@ -1,0 +1,4 @@
+pt_BR:
+  public:
+    not_found:
+      title: 'Página não encontrada'

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title><%= t('public.not_found.title') %></title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 16px;
+        background: #f4f5f7;
+        color: #1f2333;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      .sheet {
+        max-width: 480px;
+        margin: 0 auto;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 40px 32px;
+        text-align: center;
+      }
+      .glyph { font-size: 40px; line-height: 1; }
+      h1 { margin: 16px 0 8px; font-size: 20px; }
+      p { margin: 0; color: #6b7280; }
+      a.home {
+        display: inline-block;
+        margin-top: 24px;
+        border-radius: 8px;
+        background: #172A3B;
+        color: #fff;
+        font-weight: 600;
+        padding: 10px 18px;
+        text-decoration: none;
+      }
+      @media (max-width: 640px) {
+        body { padding: 16px 10px; }
+        .sheet { padding: 28px 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sheet">
+      <div class="glyph" aria-hidden="true">🔎</div>
+      <h1><%= t('public.not_found.title') %></h1>
+      <p><%= message %></p>
+    </div>
+  </body>
+</html>
