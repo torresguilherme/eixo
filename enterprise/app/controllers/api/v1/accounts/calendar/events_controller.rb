@@ -1,13 +1,18 @@
 class Api::V1::Accounts::Calendar::EventsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::CalendarFeatureGate
   include Concerns::DateRangeParams
+  include Concerns::FilterValues
 
   RESULTS_PER_PAGE = 25
+
+  filter_values :status, CalendarEvent::STATUSES.keys
+  filter_values :kind, CalendarEvent::KINDS.keys
 
   before_action -> { check_authorization(CalendarEvent) }
   before_action :fetch_calendar_event, only: [:show, :update, :destroy, :sync]
 
   def index
+    return render_invalid_filter_value if invalid_filter_value?
     return render_invalid_date_range if invalid_date_range?
 
     @current_page = params[:page] || 1

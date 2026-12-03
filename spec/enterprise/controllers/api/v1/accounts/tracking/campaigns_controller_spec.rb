@@ -16,6 +16,14 @@ RSpec.describe 'Tracking Campaigns API', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload'].pluck('name')).to eq(['Black Friday'])
     end
+
+    it 'returns unprocessable entity for an unknown status' do
+      get "/api/v1/accounts/#{account.id}/tracking/campaigns",
+          params: { status: 'nope' }, headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.filter.invalid'))
+    end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/tracking/campaigns' do

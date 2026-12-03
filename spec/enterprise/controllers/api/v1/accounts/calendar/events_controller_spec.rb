@@ -32,6 +32,14 @@ RSpec.describe 'Calendar events API', type: :request do
       expect(response.parsed_body['error']).to eq(I18n.t('errors.date_range.invalid'))
     end
 
+    it 'returns unprocessable entity for an unknown status' do
+      get "/api/v1/accounts/#{account.id}/calendar/events",
+          params: { status: 'nope' }, headers: headers
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.filter.invalid'))
+    end
+
     it 'does not return events from another account' do
       other = create(:calendar_event)
 

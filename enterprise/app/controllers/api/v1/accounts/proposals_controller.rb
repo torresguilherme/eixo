@@ -1,12 +1,17 @@
 class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::ProposalsFeatureGate
+  include Concerns::FilterValues
 
   RESULTS_PER_PAGE = 25
+
+  filter_values :status, Proposal::STATUSES.keys
 
   before_action -> { check_authorization(Proposal) }
   before_action :fetch_proposal, only: [:show, :update, :destroy]
 
   def index
+    return render_invalid_filter_value if invalid_filter_value?
+
     @current_page = params[:page] || 1
     @proposals = filtered_proposals
     @proposals_count = @proposals.total_count

@@ -1,10 +1,15 @@
 class Api::V1::Accounts::Tracking::CampaignsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::TrackingFeatureGate
+  include Concerns::FilterValues
+
+  filter_values :status, TrackingCampaign::STATUSES
 
   before_action -> { check_authorization(TrackingCampaign) }
   before_action :fetch_campaign, only: [:show, :update, :destroy]
 
   def index
+    return render_invalid_filter_value if invalid_filter_value?
+
     @tracking_campaigns = filtered_campaigns
   end
 

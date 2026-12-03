@@ -1,13 +1,18 @@
 class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::FinanceFeatureGate
   include Concerns::DateRangeParams
+  include Concerns::FilterValues
 
   RESULTS_PER_PAGE = 25
+
+  filter_values :status, FinanceTransaction::STATUSES.keys
+  filter_values :kind, FinanceTransaction::KINDS.keys
 
   before_action -> { check_authorization(FinanceTransaction) }
   before_action :fetch_finance_transaction, only: [:show, :update, :destroy]
 
   def index
+    return render_invalid_filter_value if invalid_filter_value?
     return render_invalid_date_range if invalid_date_range?
 
     @current_page = params[:page] || 1

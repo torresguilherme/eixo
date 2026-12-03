@@ -1,10 +1,15 @@
 class Api::V1::Accounts::Proposals::TemplatesController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::ProposalsFeatureGate
+  include Concerns::FilterValues
+
+  filter_values :kind, ProposalTemplate::KINDS.keys
 
   before_action -> { check_authorization(ProposalTemplate) }
   before_action :fetch_template, only: [:show, :update, :destroy]
 
   def index
+    return render_invalid_filter_value if invalid_filter_value?
+
     @proposal_templates = filtered_templates
   end
 

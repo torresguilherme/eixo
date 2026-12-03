@@ -1,10 +1,15 @@
 class Api::V1::Accounts::Proposals::DocumentsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::ProposalsFeatureGate
+  include Concerns::FilterValues
+
+  filter_values :kind, ProposalDocument::KINDS.keys
 
   before_action -> { check_authorization(ProposalDocument) }
   before_action :fetch_document, only: [:show, :update, :destroy]
 
   def index
+    return render_invalid_filter_value if invalid_filter_value?
+
     @proposal_documents = filtered_documents
   end
 
