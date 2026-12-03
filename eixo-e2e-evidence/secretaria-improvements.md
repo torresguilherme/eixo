@@ -554,3 +554,20 @@ preparou em `logo/sem crm/`.
 - Rodar `impeccable init` (`PRODUCT.md`) e `document` (`DESIGN.md`) para ancorar
   as melhorias; decidir se a skill é versionada no repositório.
 - `TERMS_URL`/`PRIVACY_URL` ainda apontam para `chatwoot.com`.
+
+---
+
+## Rodada 3 (2026-12-03) — correções da revisão do dashboard
+
+Detalhe completo em [`round11-dashboard-fixes.md`](round11-dashboard-fixes.md).
+
+- **Painel travado**: leitura de IndexedDB agora tem timeout (3s) e cai para a
+  rede; não trava mais em `cw-store` bloqueado. (Inbox 179/180 preservados.)
+- **Datas em pt-BR**: `dynamicTime` e o formato compacto usam `Intl` com locale
+  reativo; "há 3 dias" / "há 2 anos" no lugar de "3 days ago".
+- **Versão/commit**: cópia de execução sincronizada; app passa a exibir
+  `0.2.0` e o commit `8bb22ac11`.
+- **`limits` (404)**: guard trocado de `isEnterprise` para cloud; sem chamadas a
+  `/limits` em self-hosted.
+- **Conteúdo de exemplo** dos estados vazios (Campanhas e Central de Ajuda)
+  traduzido para pt-BR, sem referências a Chatwoot.
