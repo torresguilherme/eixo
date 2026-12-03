@@ -1,5 +1,6 @@
 en:
   proposals:
+    not_found: 'Proposal not found.'
     preview:
       print: 'Print / Save as PDF'
       proposal: 'Proposal %{number}'
