@@ -7,6 +7,10 @@ class CalendarEvent < ApplicationRecord
   belongs_to :deal, optional: true
   belongs_to :assigned_to, class_name: 'User', optional: true
   belongs_to :created_by, class_name: 'User', optional: true
+  # The connection whose Google Calendar currently holds the synced copy. It is
+  # kept even after the event is reassigned so the remote copy can be moved or
+  # removed reliably.
+  belongs_to :google_calendar_connection, class_name: 'CalendarConnection', optional: true
 
   enum :kind, KINDS, validate: true
   enum :status, STATUSES, validate: true
@@ -60,7 +64,10 @@ class CalendarEvent < ApplicationRecord
   end
 
   def enqueue_google_sync
-    return unless account.calendar_connections.connected.exists?
+    # Sync when the account can reach Google, and also when this event still
+    # has a remote copy to move or remove (e.g. reassigned to an agent without a
+    # connected calendar).
+    return unless account.calendar_connections.exists? || google_event_id.present?
 
     CalendarEventSyncJob.perform_later(id)
   end

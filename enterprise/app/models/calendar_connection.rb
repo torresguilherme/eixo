@@ -8,6 +8,10 @@ class CalendarConnection < ApplicationRecord
   belongs_to :account
   belongs_to :user
 
+  # Keep the synced events pointing at a live connection; a deleted connection
+  # leaves them ownerless instead of dangling.
+  has_many :calendar_events, foreign_key: :google_calendar_connection_id, dependent: :nullify, inverse_of: false
+
   enum :provider, PROVIDERS, validate: true
   enum :status, STATUSES, validate: true
 
