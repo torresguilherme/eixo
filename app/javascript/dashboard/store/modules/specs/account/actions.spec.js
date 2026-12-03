@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { actions, getters } from '../../accounts';
+import EnterpriseAccountAPI from '../../../../api/enterprise/account';
 import * as types from '../../../mutation-types';
 
 const accountData = {
@@ -92,6 +93,39 @@ describe('#actions', () => {
       expect(commit.mock.calls).toEqual([
         [types.default.SET_ACCOUNT_UI_FLAG, { isCreating: true }],
         [types.default.SET_ACCOUNT_UI_FLAG, { isCreating: false }],
+      ]);
+    });
+  });
+
+  describe('#limits', () => {
+    it('does not request limits on self-hosted installs', async () => {
+      const getLimits = vi.spyOn(EnterpriseAccountAPI, 'getLimits');
+
+      await actions.limits({
+        commit,
+        rootGetters: { 'globalConfig/isOnChatwootCloud': false },
+      });
+
+      expect(getLimits).not.toHaveBeenCalled();
+      expect(commit).not.toHaveBeenCalled();
+    });
+
+    it('fetches and stores limits on Chatwoot Cloud', async () => {
+      const limits = { captain: { documents: {} } };
+      vi.spyOn(EnterpriseAccountAPI, 'getLimits').mockResolvedValue({
+        data: limits,
+      });
+
+      await actions.limits({
+        commit,
+        rootGetters: { 'globalConfig/isOnChatwootCloud': true },
+      });
+
+      expect(EnterpriseAccountAPI.getLimits).toHaveBeenCalledTimes(1);
+      expect(commit.mock.calls).toEqual([
+        [types.default.SET_ACCOUNT_UI_FLAG, { isFetchingLimits: true }],
+        [types.default.SET_ACCOUNT_LIMITS, limits],
+        [types.default.SET_ACCOUNT_UI_FLAG, { isFetchingLimits: false }],
       ]);
     });
   });

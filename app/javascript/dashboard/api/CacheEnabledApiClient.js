@@ -2,6 +2,32 @@
 import { DataManager } from '../helper/CacheHelper/DataManager';
 import ApiClient from './ApiClient';
 
+// IndexedDB reads can stall — for example when a leftover connection blocks a
+// version upgrade. The network is the source of truth, so bound the IDB calls
+// and fall back rather than leave the UI waiting on a promise that may never
+// settle. Network calls stay unbounded: they have their own timeout and must
+// not be retried as a side effect of an IDB stall.
+export const CACHE_READ_TIMEOUT_MS = 3000;
+
+const withTimeout = (promise, timeoutMs) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error('Cache read timed out')),
+      timeoutMs
+    );
+
+    promise.then(
+      value => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      error => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
+
 class CacheEnabledApiClient extends ApiClient {
   constructor(resource, options = {}) {
     super(resource, options);
@@ -52,23 +78,31 @@ class CacheEnabledApiClient extends ApiClient {
 
   async getFromCache() {
     try {
-      // IDB is not supported in Firefox private mode: https://bugzilla.mozilla.org/show_bug.cgi?id=781982
-      await this.dataManager.initDb();
+      return await this.readFromCache();
     } catch {
       return this.getFromNetwork();
     }
+  }
+
+  async readFromCache() {
+    // IDB is not supported in Firefox private mode: https://bugzilla.mozilla.org/show_bug.cgi?id=781982
+    await withTimeout(this.dataManager.initDb(), CACHE_READ_TIMEOUT_MS);
 
     const { data } = await axios.get(
       `/api/v1/accounts/${this.accountIdFromRoute}/cache_keys`
     );
     const cacheKeyFromApi = data.cache_keys[this.cacheModelName];
-    const isCacheValid = await this.validateCacheKey(cacheKeyFromApi);
+    const isCacheValid = await withTimeout(
+      this.validateCacheKey(cacheKeyFromApi),
+      CACHE_READ_TIMEOUT_MS
+    );
 
     let localData = [];
     if (isCacheValid) {
-      localData = await this.dataManager.get({
-        modelName: this.cacheModelName,
-      });
+      localData = await withTimeout(
+        this.dataManager.get({ modelName: this.cacheModelName }),
+        CACHE_READ_TIMEOUT_MS
+      );
     }
 
     if (localData.length === 0) {

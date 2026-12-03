@@ -165,7 +165,12 @@ export const actions = {
     }
   },
 
-  limits: async ({ commit }) => {
+  limits: async ({ commit, rootGetters }) => {
+    // The limits endpoint is Cloud-only. Self-hosted installs ship the
+    // enterprise folder, so `isEnterprise` alone requests it and logs a 404 on
+    // every page that renders Captain.
+    if (!rootGetters['globalConfig/isOnChatwootCloud']) return;
+
     commit(types.default.SET_ACCOUNT_UI_FLAG, { isFetchingLimits: true });
     try {
       const response = await EnterpriseAccountAPI.getLimits();
