@@ -25,6 +25,14 @@ vi.mock('dashboard/composables', () => ({
   useAlert: vi.fn(),
 }));
 
+const { isForkModuleEnabled } = vi.hoisted(() => ({
+  isForkModuleEnabled: vi.fn(() => true),
+}));
+
+vi.mock('dashboard/composables/useForkModules', () => ({
+  useForkModules: () => ({ isForkModuleEnabled }),
+}));
+
 const sendRecordOpen = vi.fn();
 const SendRecordDialogStub = defineComponent({
   setup(_, { expose }) {
@@ -89,6 +97,10 @@ const mountMoreActions = ({ autoTranslate, setAutoTranslate = vi.fn() }) => {
 const openMenu = async wrapper => {
   await wrapper.find('[data-more]').trigger('click');
 };
+
+beforeEach(() => {
+  isForkModuleEnabled.mockReturnValue(true);
+});
 
 describe('MoreActions auto-translate switch', () => {
   beforeEach(() => {
@@ -206,6 +218,17 @@ describe('MoreActions sharing actions', () => {
     await wrapper.find('[data-action="send_proposal"]').trigger('click');
 
     expect(wrapper.find('[data-action="send_transcript"]').exists()).toBe(
+      false
+    );
+  });
+
+  it('hides the sharing actions while the fork modules are disabled', async () => {
+    isForkModuleEnabled.mockReturnValue(false);
+    const wrapper = mountMoreActions({});
+    await openMenu(wrapper);
+
+    expect(wrapper.find('[data-action="send_proposal"]').exists()).toBe(false);
+    expect(wrapper.find('[data-action="send_pix_charge"]').exists()).toBe(
       false
     );
   });
