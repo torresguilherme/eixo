@@ -45,7 +45,9 @@ O envio **não** é um endpoint dedicado: usa o compositor de conversa.
 - CRM tem specs (7 componentes + 3 stores).
 - Pix: 1 spec (`PixChargeForm`).
 - Propostas: helpers + `SendRecordDialog`.
-- **Catálogo, Financeiro, Rastreamento, Agenda, Consultas: sem specs de frontend.**
+- **Catálogo, Financeiro, Rastreamento, Agenda, Consultas**: cobertos na rodada 5
+  (badges + formulário principal de cada módulo; 13 arquivos, 50 exemplos). Antes
+  da rodada, esses módulos não tinham spec de frontend.
 - Backend: specs enterprise presentes para os módulos.
 
 ### i18n
@@ -72,4 +74,5 @@ O envio **não** é um endpoint dedicado: usa o compositor de conversa.
    → **Feito** (`f0114ce`): `POST /webhooks/pix/:webhook_token` idempotente,
    `Pix::ExpireOverdueChargesJob` agendado e URL de confirmação na tela.
 5. **(P3) Specs de frontend** para Catálogo, Financeiro, Rastreamento, Agenda e
-   Consultas. → **Pendente.**
+   Consultas. → **Feito** (`7bfae55`): badges (tipo/situação/canal) + formulário
+   principal de cada módulo; 50 exemplos verdes.

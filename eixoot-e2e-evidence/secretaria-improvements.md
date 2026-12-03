@@ -358,10 +358,27 @@ público reforçado (4 exemplos verdes).
   (mantém `paid_at`); token inválido → **404**. Job: vencida → `expired`, ainda
   válida → `pending`. Tela exibiu "Pago" + URL correta.
 
+### P3 — Specs de frontend dos módulos restantes (`7bfae55`)
+
+Catálogo, Financeiro, Rastreamento, Agenda e Consultas não tinham spec de
+frontend. Foram cobertos:
+
+- **Badges** (rótulo i18n + cor do design system + fallback para valor
+  desconhecido): `ProductTypeBadge`; `FinanceStatusBadge`/`FinanceKindBadge`;
+  `ChannelBadge`; `CalendarEventStatusBadge`/`CalendarEventKindBadge`/
+  `CalendarSyncBadge`; `ConsultationStatusBadge`.
+- **Formulário principal** de cada módulo: `ProductForm`,
+  `FinanceTransactionForm`, `CampaignForm`, `CalendarEventForm`,
+  `ConsultationForm` — submit de criação (id indefinido), validação dos campos
+  obrigatórios, rejeição de valor inválido e pré-preenchimento/edição com id.
+
+13 arquivos, **50 exemplos verdes** (`pnpm test`); ESLint limpo.
+
 ### Validação desta rodada
 
 - RSpec focado: proposta pública 9, Pix (modelo/controller/job/webhook) + agenda do
   schedule = 44 exemplos, **0 falhas**.
+- Vitest: 13 arquivos / 50 exemplos dos módulos de P3, **0 falhas**.
 - RuboCop e ESLint limpos nos arquivos alterados (só o aviso de i18n dinâmico
   pré-existente em `PixChargeDetailPage.vue`).
 - GUI: proposta pública (aceite + PDF), detalhe do Pix (Pago + confirmação
