@@ -33,6 +33,7 @@
       .badge.canceled { background: #fee2e2; color: #991b1b; }
       .block { margin-top: 24px; }
       .block h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin: 0 0 6px; }
+      .qr { display: block; width: 220px; height: 220px; margin: 0 auto; }
       textarea {
         width: 100%;
         min-height: 96px;
@@ -49,7 +50,7 @@
         width: 100%;
         border: 0;
         border-radius: 8px;
-        background: #1f2333;
+        background: #172A3B;
         color: #fff;
         font: inherit;
         font-weight: 600;
@@ -90,6 +91,16 @@
 
       <% if @pix_charge.pending? %>
         <div class="block">
+          <h2><%= t('pix.preview.qr_code') %></h2>
+          <img
+            id="pix-qr-code"
+            class="qr"
+            alt="<%= t('pix.preview.qr_code') %>"
+            data-pix-code="<%= @pix_charge.br_code %>"
+            hidden
+          />
+        </div>
+        <div class="block">
           <h2><%= t('pix.preview.code') %></h2>
           <textarea id="pix-code" readonly><%= @pix_charge.br_code %></textarea>
           <button type="button" class="copy" id="copy-button"><%= t('pix.preview.copy') %></button>
@@ -105,6 +116,8 @@
       </footer>
     </div>
 
+    <%= vite_client_tag %>
+    <%= vite_javascript_tag 'pix_public' %>
     <script>
       var copyButton = document.getElementById('copy-button');
       if (copyButton) {

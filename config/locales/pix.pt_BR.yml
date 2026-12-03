@@ -10,6 +10,7 @@ pt_BR:
       title: 'Cobrança Pix'
       receiver: 'Recebedor'
       expires_at: 'Expira em'
+      qr_code: 'QR Code Pix'
       code: 'Código Pix'
       copy: 'Copiar código'
       unavailable: 'Esta cobrança Pix não está mais disponível.'

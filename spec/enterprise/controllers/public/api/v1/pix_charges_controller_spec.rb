@@ -4,12 +4,14 @@ RSpec.describe 'Public Pix charge', type: :request do
   let(:charge) { create(:pix_charge, description: 'Pedido público', amount: 99.9) }
 
   describe 'GET /pix/:token' do
-    it 'renders the charge with its copia-e-cola code' do
+    it 'renders the charge with its copia-e-cola code and QR target' do
       get "/pix/#{charge.public_token}"
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include('Pedido público')
       expect(response.body).to include('br.gov.bcb.pix')
+      expect(response.body).to include('id="pix-qr-code"')
+      expect(response.body).to include('data-pix-code="')
     end
 
     it 'does not expose a payable code once the charge is paid' do
