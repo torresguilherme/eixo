@@ -9,14 +9,43 @@
 # overridden to decode that payload into a Tempfile.
 class Whatsapp::IncomingMessageEvolutionService < Whatsapp::IncomingMessageService
   # Evolution keys its media under `<type>Message`; map them to the message types
-  # the base pipeline switches on.
+  # the base pipeline switches on. `ptvMessage` is WhatsApp's round video note.
   MEDIA_MESSAGE_KEYS = {
     'imageMessage' => 'image',
     'videoMessage' => 'video',
     'audioMessage' => 'audio',
     'documentMessage' => 'document',
-    'stickerMessage' => 'sticker'
+    'stickerMessage' => 'sticker',
+    'ptvMessage' => 'video'
   }.freeze
+
+  # Baileys nests some messages in a container whose real payload sits under
+  # `message` (view-once media, disappearing messages, documents with a caption).
+  # Unwrapping it lets the detection below see the underlying node instead of
+  # producing an empty "text" message.
+  CONTAINER_MESSAGE_KEYS = %w[
+    ephemeralMessage
+    viewOnceMessage
+    viewOnceMessageV2
+    viewOnceMessageV2Extension
+    documentWithCaptionMessage
+  ].freeze
+
+  # Human-readable text carried by non-plain messages (business templates,
+  # button/list replies). Picked in order so the first non-blank wins.
+  TEXT_SOURCES = [
+    [:conversation],
+    %i[extendedTextMessage text],
+    %i[templateMessage hydratedTemplate hydratedContentText],
+    %i[buttonsMessage contentText],
+    %i[buttonsMessage headerText],
+    %i[interactiveMessage body text],
+    %i[listMessage description],
+    %i[listMessage title],
+    %i[buttonsResponseMessage selectedDisplayText],
+    %i[templateButtonReplyMessage selectedDisplayText],
+    %i[listResponseMessage title]
+  ].freeze
 
   private
 
@@ -37,6 +66,7 @@ class Whatsapp::IncomingMessageEvolutionService < Whatsapp::IncomingMessageServi
   end
 
   def build_message(data, key, message_node, from)
+    message_node = unwrap_message(message_node)
     message = { id: key[:id].to_s, from: from, timestamp: data[:messageTimestamp].to_s }
     media_type, media_node = detect_media(message_node)
 
@@ -61,7 +91,22 @@ class Whatsapp::IncomingMessageEvolutionService < Whatsapp::IncomingMessageServi
   end
 
   def extract_text(message_node)
-    message_node[:conversation] || message_node.dig(:extendedTextMessage, :text) || ''
+    TEXT_SOURCES.each do |path|
+      value = message_node.dig(*path)
+      return value if value.present?
+    end
+    ''
+  end
+
+  def unwrap_message(message_node)
+    CONTAINER_MESSAGE_KEYS.each do |container_key|
+      container = message_node[container_key]
+      next if container.blank?
+
+      inner = container[:message] || container
+      return unwrap_message(inner.with_indifferent_access)
+    end
+    message_node
   end
 
   # Depending on the Evolution release the base64 sits on the media node or on
