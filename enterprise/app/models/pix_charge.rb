@@ -23,6 +23,7 @@ class PixCharge < ApplicationRecord
   validate :associations_must_belong_to_account
 
   before_validation :assign_public_token, on: :create
+  before_validation :assign_webhook_token, on: :create
   before_validation :normalize_txid
   before_save :record_paid_at
 
@@ -30,6 +31,20 @@ class PixCharge < ApplicationRecord
 
   def public_path
     "/pix/#{public_token}"
+  end
+
+  # Endpoint a payment provider (or an account automation) calls to confirm the
+  # charge without exposing the payer-facing public link.
+  def webhook_path
+    "/webhooks/pix/#{webhook_token}"
+  end
+
+  # Idempotently records the payment. An already paid charge is left untouched so
+  # retried callbacks keep the original paid_at.
+  def confirm_payment!
+    return if paid?
+
+    update!(status: :paid)
   end
 
   # EMV BR Code (Pix copia-e-cola) built from the stored receiver and amount.
@@ -61,6 +76,17 @@ class PixCharge < ApplicationRecord
     end
   end
 
+  def assign_webhook_token
+    self.webhook_token = generate_unique_webhook_token if webhook_token.blank?
+  end
+
+  def generate_unique_webhook_token
+    loop do
+      candidate = SecureRandom.urlsafe_base64(16)
+      return candidate unless self.class.exists?(webhook_token: candidate)
+    end
+  end
+
   # Blank txids must be stored as nil so the unique index treats them as absent;
   # an empty string would raise RecordNotUnique on the second blank charge.
   def normalize_txid
@@ -72,12 +98,17 @@ class PixCharge < ApplicationRecord
   end
 
   def associations_must_belong_to_account
-    [contact, deal, proposal].each do |record|
-      next if record.nil? || account_id.nil? || record.account_id == account_id
+    [contact, deal, proposal].each { |record| validate_belongs_to_account(record) }
+    validate_creator_belongs_to_account
+  end
 
-      errors.add(:base, "#{record.class.model_name.human} must belong to the same account")
-    end
+  def validate_belongs_to_account(record)
+    return if record.nil? || account_id.nil? || record.account_id == account_id
 
+    errors.add(:base, "#{record.class.model_name.human} must belong to the same account")
+  end
+
+  def validate_creator_belongs_to_account
     return if created_by.nil? || account.nil? || account.users.exists?(id: created_by.id)
 
     errors.add(:created_by, 'must belong to the same account')

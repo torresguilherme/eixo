@@ -92,3 +92,10 @@ remove_orphan_conversations_job:
   cron: '0 */12 * * *'
   class: 'Internal::RemoveOrphanConversationsJob'
   queue: housekeeping
+
+# executed At every 5th minute..
+# marks pending Pix charges past their expiry as expired
+pix_expire_overdue_charges_job:
+  cron: '*/5 * * * *'
+  class: 'Pix::ExpireOverdueChargesJob'
+  queue: scheduled_jobs

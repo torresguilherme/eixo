@@ -15,6 +15,32 @@ RSpec.describe PixCharge, type: :model do
       expect(charge.public_token).to be_present
       expect(charge.public_path).to eq("/pix/#{charge.public_token}")
     end
+
+    it 'generates a webhook token and builds the webhook path' do
+      charge = create(:pix_charge)
+
+      expect(charge.webhook_token).to be_present
+      expect(charge.webhook_path).to eq("/webhooks/pix/#{charge.webhook_token}")
+    end
+  end
+
+  describe '#confirm_payment!' do
+    it 'marks a pending charge as paid and stamps paid_at' do
+      charge = create(:pix_charge)
+
+      charge.confirm_payment!
+
+      expect(charge).to be_paid
+      expect(charge.paid_at).to be_present
+    end
+
+    it 'keeps the original paid_at on a repeated confirmation' do
+      charge = create(:pix_charge, status: 'paid', paid_at: 1.hour.ago)
+
+      charge.confirm_payment!
+
+      expect(charge.paid_at).to be_within(1.second).of(1.hour.ago)
+    end
   end
 
   describe '#br_code' do

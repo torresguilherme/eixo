@@ -15,6 +15,8 @@ json.expires_at pix_charge.expires_at&.to_i
 json.paid_at pix_charge.paid_at&.to_i
 json.public_token pix_charge.public_token
 json.public_path pix_charge.public_path
+json.webhook_token pix_charge.webhook_token
+json.webhook_path pix_charge.webhook_path
 json.br_code pix_charge.br_code
 json.overdue pix_charge.overdue?
 json.created_at pix_charge.created_at.to_i
