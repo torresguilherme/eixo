@@ -1,6 +1,6 @@
 {
-  "name": "eixo-crm",
-  "version": "0.1.0",
+  "name": "eixo",
+  "version": "0.2.0",
   "license": "MIT",
   "scripts": {
     "eslint": "eslint app/**/*.{js,vue}",
