@@ -807,6 +807,8 @@ Rails.application.routes.draw do
 
   # Public proposal preview: renders the shareable, printable proposal document.
   get 'p/:token', to: 'public/api/v1/proposal_previews#show', as: :public_proposal, format: false if ChatwootApp.enterprise?
+  # Server-generated PDF of the proposal, so the client can keep a document.
+  get 'p/:token/pdf', to: 'public/api/v1/proposal_previews#pdf', as: :public_proposal_pdf, format: false if ChatwootApp.enterprise?
   # The client decides on the proposal straight from the public link.
   post 'p/:token/accept', to: 'public/api/v1/proposal_previews#accept', as: :accept_public_proposal, format: false if ChatwootApp.enterprise?
   post 'p/:token/reject', to: 'public/api/v1/proposal_previews#reject', as: :reject_public_proposal, format: false if ChatwootApp.enterprise?

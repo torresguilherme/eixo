@@ -1,16 +1,24 @@
 class Public::Api::V1::ProposalPreviewsController < PublicController
   include SwitchLocale
 
-  CURRENCY_UNITS = { 'BRL' => 'R$', 'USD' => 'US$', 'EUR' => '€' }.freeze
-
-  before_action :set_proposal, only: [:show, :accept, :reject]
-  helper_method :currency_unit_for
+  before_action :set_proposal, only: [:show, :pdf, :accept, :reject]
 
   def show
     return render_not_found if @proposal.blank?
 
     I18n.with_locale(validate_and_get_locale(@proposal.account.locale)) do
       render :show, layout: false
+    end
+  end
+
+  def pdf
+    return render_not_found if @proposal.blank?
+
+    I18n.with_locale(validate_and_get_locale(@proposal.account.locale)) do
+      send_data Proposals::PdfGenerator.new(@proposal).render,
+                filename: "#{@proposal.number}.pdf",
+                type: 'application/pdf',
+                disposition: 'inline'
     end
   end
 
@@ -25,13 +33,7 @@ class Public::Api::V1::ProposalPreviewsController < PublicController
   private
 
   def set_proposal
-    @proposal = Proposal.includes(:account, :contact, proposal_items: :catalog_product).find_by(public_token: params[:token])
-  end
-
-  # Renders the currency as a localized symbol (R$ 500,00) instead of the ISO
-  # code with an English decimal point (BRL 500.00).
-  def currency_unit_for(currency)
-    CURRENCY_UNITS.fetch(currency.to_s.upcase, currency.to_s)
+    @proposal = Proposal.includes(:account, :contact, :proposal_items).find_by(public_token: params[:token])
   end
 
   # Anyone holding the public link can record a decision once. An already

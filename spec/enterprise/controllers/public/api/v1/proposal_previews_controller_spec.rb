@@ -28,6 +28,24 @@ RSpec.describe 'Public proposal preview', type: :request do
     end
   end
 
+  describe 'GET /p/:token/pdf' do
+    it 'returns the proposal as a PDF document' do
+      create(:proposal_item, proposal: proposal, name: 'Instalação')
+
+      get "/p/#{proposal.public_token}/pdf"
+
+      expect(response).to have_http_status(:success)
+      expect(response.media_type).to eq('application/pdf')
+      expect(response.body).to start_with('%PDF')
+    end
+
+    it 'returns not found for an unknown token' do
+      get '/p/does-not-exist/pdf'
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe 'POST /p/:token/accept' do
     it 'records the client acceptance and redirects back to the proposal' do
       post "/p/#{proposal.public_token}/accept"
