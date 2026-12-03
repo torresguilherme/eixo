@@ -23,7 +23,7 @@ RSpec.describe PixCharge, type: :model do
     it 'builds the EMV payload with the receiver and amount' do
       code = charge.br_code
 
-      expect(code).to start_with('000201010212')
+      expect(code).to start_with('000201')
       expect(code).to include('br.gov.bcb.pix')
       expect(code).to include('financeiro@eixoot.com')
       expect(code).to include('5303986')
@@ -32,14 +32,19 @@ RSpec.describe PixCharge, type: :model do
       expect(code).to match(/6304[A-F0-9]{4}\z/)
     end
 
-    it 'falls back to the static txid when none is set' do
-      expect(charge.br_code).to include('0503***')
+    it 'does not mark a charge without a real txid as single-use' do
+      code = charge.br_code
+
+      expect(code).to include('0503***')
+      expect(code).not_to start_with('0002010102')
     end
 
-    it 'embeds a custom txid' do
+    it 'embeds a custom txid and marks the code single-use' do
       charge.update!(txid: 'PEDIDO42')
+      code = charge.br_code
 
-      expect(charge.br_code).to include('0508PEDIDO42')
+      expect(code).to include('0508PEDIDO42')
+      expect(code).to start_with('000201010212')
     end
   end
 
