@@ -11,4 +11,5 @@ en:
       expires_at: 'Expires at'
       code: 'Pix code'
       copy: 'Copy code'
+      unavailable: 'This Pix charge is no longer available.'
       footer: 'Generated on %{date}'
