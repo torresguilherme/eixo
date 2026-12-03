@@ -15,8 +15,23 @@ RSpec.describe CalendarEventPolicy, type: :policy do
     { user: agent, account: account, account_user: account.account_users.find_by(user: agent) }
   end
 
-  permissions :index?, :show?, :create?, :update?, :destroy?, :sync? do
-    it { expect(policy).to permit(administrator_context, event) }
-    it { expect(policy).to permit(agent_context, event) }
+  permissions :index?, :show?, :create?, :update?, :sync? do
+    context 'when administrator' do
+      it { expect(policy).to permit(administrator_context, event) }
+    end
+
+    context 'when agent' do
+      it { expect(policy).to permit(agent_context, event) }
+    end
+  end
+
+  permissions :destroy? do
+    context 'when administrator' do
+      it { expect(policy).to permit(administrator_context, event) }
+    end
+
+    context 'when agent' do
+      it { expect(policy).not_to permit(agent_context, event) }
+    end
   end
 end

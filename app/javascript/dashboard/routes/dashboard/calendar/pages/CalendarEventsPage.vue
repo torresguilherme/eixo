@@ -9,6 +9,7 @@ import {
 } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import AgentsAPI from 'dashboard/api/agents';
 import { useCalendarEventsStore } from 'dashboard/stores/calendar/events';
 import {
@@ -37,6 +38,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const EVENTS_PER_PAGE = 25;
 
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
 
 const eventsStore = useCalendarEventsStore();
 
@@ -362,6 +364,7 @@ onMounted(() => {
                     @click="handleEdit(event)"
                   />
                   <ConfirmButton
+                    v-if="isAdmin"
                     variant="ghost"
                     color="slate"
                     confirm-color="ruby"

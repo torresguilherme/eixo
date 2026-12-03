@@ -15,8 +15,23 @@ RSpec.describe FinanceTransactionPolicy, type: :policy do
     { user: agent, account: account, account_user: account.account_users.find_by(user: agent) }
   end
 
-  permissions :index?, :show?, :summary?, :create?, :update?, :destroy? do
-    it { expect(policy).to permit(administrator_context, transaction) }
-    it { expect(policy).to permit(agent_context, transaction) }
+  permissions :index?, :show?, :summary?, :create?, :update? do
+    context 'when administrator' do
+      it { expect(policy).to permit(administrator_context, transaction) }
+    end
+
+    context 'when agent' do
+      it { expect(policy).to permit(agent_context, transaction) }
+    end
+  end
+
+  permissions :destroy? do
+    context 'when administrator' do
+      it { expect(policy).to permit(administrator_context, transaction) }
+    end
+
+    context 'when agent' do
+      it { expect(policy).not_to permit(agent_context, transaction) }
+    end
   end
 end

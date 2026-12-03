@@ -119,12 +119,19 @@ RSpec.describe 'Pix charges API', type: :request do
   describe 'DELETE /api/v1/accounts/{account.id}/pix_charges/{id}' do
     let!(:charge) { create(:pix_charge, account: account) }
 
-    it 'allows members to delete' do
+    it 'allows administrators to delete' do
       expect do
-        delete "/api/v1/accounts/#{account.id}/pix_charges/#{charge.id}", headers: agent.create_new_auth_token
+        delete "/api/v1/accounts/#{account.id}/pix_charges/#{charge.id}",
+               headers: administrator.create_new_auth_token
       end.to change(PixCharge, :count).by(-1)
 
       expect(response).to have_http_status(:success)
+    end
+
+    it 'forbids agents' do
+      delete "/api/v1/accounts/#{account.id}/pix_charges/#{charge.id}", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 end

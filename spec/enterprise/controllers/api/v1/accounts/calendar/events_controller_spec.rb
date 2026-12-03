@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'Calendar events API', type: :request do
   let(:account) { create(:account) }
+  let(:administrator) { create(:user, :administrator, account: account) }
   let(:agent) { create(:user, account: account) }
   let(:headers) { agent.create_new_auth_token }
 
@@ -121,11 +122,18 @@ RSpec.describe 'Calendar events API', type: :request do
       allow(GoogleCalendar::EventSync).to receive(:new).and_return(service)
 
       expect do
-        delete "/api/v1/accounts/#{account.id}/calendar/events/#{event.id}", headers: headers
+        delete "/api/v1/accounts/#{account.id}/calendar/events/#{event.id}",
+               headers: administrator.create_new_auth_token
       end.to change(CalendarEvent, :count).by(-1)
 
       expect(response).to have_http_status(:success)
       expect(service).to have_received(:delete)
+    end
+
+    it 'forbids agents' do
+      delete "/api/v1/accounts/#{account.id}/calendar/events/#{event.id}", headers: headers
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 end

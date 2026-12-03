@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import QRCode from 'qrcode';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import {
   PIX_STATUS_OPTIONS,
@@ -25,6 +26,7 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
+const { isAdmin } = useAdmin();
 
 const chargesStore = usePixChargesStore();
 
@@ -185,6 +187,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
           @click="openPublicLink"
         />
         <ConfirmButton
+          v-if="isAdmin"
           variant="outline"
           color="slate"
           confirm-color="ruby"

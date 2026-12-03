@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useProposalDocumentsStore } from 'dashboard/stores/proposals/documents';
 import {
   DOCUMENT_KIND_OPTIONS,
@@ -18,6 +19,7 @@ import ProposalPageLayout from '../components/ProposalPageLayout.vue';
 import DocumentFormDialog from '../components/DocumentFormDialog.vue';
 
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
 
 const documentsStore = useProposalDocumentsStore();
 
@@ -221,6 +223,7 @@ onMounted(fetchDocuments);
                     @click="handleEdit(document)"
                   />
                   <ConfirmButton
+                    v-if="isAdmin"
                     variant="ghost"
                     color="slate"
                     confirm-color="ruby"
