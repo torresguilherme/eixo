@@ -508,3 +508,49 @@ preparou em `logo/sem crm/`.
   marca; `/brand-assets/*` e `/manifest.json` respondem **200** com o novo
   conteúdo.
 - Commits publicados na `feat/catalog-module` e tag **`v0.2.0`**.
+
+## Rodada 9 — favicon/ícones do site e skill **impeccable** (2026-12-03)
+
+### Marca
+
+- O símbolo do EIXO é exatamente o ícone que o usuário enviou em `logo/igreja/`
+  (mesmas *paths* de `public/brand-assets/logo_thumbnail.svg` e
+  `public/landing/assets/eixo-simbolo.svg`); confirmado por comparação de
+  renderização — a diferença é só antialias de redimensionamento.
+
+### Favicon
+
+- **Causa raiz**: `/favicon.ico` **não existia** (respondia 404 → HTML). Os
+  navegadores pediam essa URL e mantinham o favicon antigo do Chatwoot em cache;
+  além disso os PNGs de ícone nunca mudaram de nome desde o rebrand.
+- Criado `public/favicon.ico` (16/32/48/64 px) a partir do símbolo.
+- **Cache-bust**: os `<link>` de ícone em `app/views/layouts/vueapp.html.erb` e as
+  `src` de `public/manifest.json` levam `?v=0.2.0`; `faviconHelper.js` mantém o
+  mesmo token ao alternar para o badge de notificação (o badge não regride para o
+  cache antigo).
+- A **meta description** (antes em inglês, texto do Chatwoot) foi reescrita em
+  pt-BR com o nome de instalação.
+
+### Validação
+
+- `/favicon.ico`, `/favicon-*.png` e `/manifest.json` → **200**; o `<head>` do
+  login renderiza todos os ícones com `?v=0.2.0`; a landing serve
+  `assets/eixo-simbolo.svg` e `assets/eixo-logo.svg` (alt "EIXO", carregados).
+- ESLint limpo em `faviconHelper.js`.
+
+### Skill **impeccable**
+
+- `npx impeccable install --providers=opencode --scope=project` → instala
+  `.opencode/skills/impeccable/` + `.opencode/commands/impeccable.md`
+  (engine v0.1.35).
+- `impeccable detect` na landing: o único achado renderizado é
+  `span.profiler-reqs` (overlay do Vue DevTools, ~10px) — **não é defeito do
+  site**. A varredura de *fonte* apontou contraste/glow que, em contexto (o
+  `.ex-grifo` fica no hero escuro e `.ex-sobre-laranja` está morto no CSS), são
+  **falsos positivos**.
+
+### Pendências
+
+- Rodar `impeccable init` (`PRODUCT.md`) e `document` (`DESIGN.md`) para ancorar
+  as melhorias; decidir se a skill é versionada no repositório.
+- `TERMS_URL`/`PRIVACY_URL` ainda apontam para `chatwoot.com`.
