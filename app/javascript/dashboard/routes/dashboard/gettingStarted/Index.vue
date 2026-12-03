@@ -31,8 +31,20 @@ const progressPercent = computed(() =>
     : 0
 );
 
-const openStep = step =>
-  router.push({ name: step.routeName, params: { accountId: accountId.value } });
+// A finished step just opens the screen where the admin works. A pending step
+// lands on its create flow instead, so "Configurar" doesn't drop the admin on an
+// empty list with one more click to reach the form.
+const openStep = step => {
+  const isDone = statusFor(step.id) === 'done';
+  const shouldCreate = !isDone && (step.openRouteName || step.openQuery);
+
+  router.push({
+    name:
+      shouldCreate && step.openRouteName ? step.openRouteName : step.routeName,
+    params: { accountId: accountId.value },
+    query: shouldCreate && step.openQuery ? step.openQuery : {},
+  });
+};
 
 const goToDashboard = () =>
   router.push({ name: 'home', params: { accountId: accountId.value } });

@@ -9,6 +9,7 @@ import {
 } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import AgentsAPI from 'dashboard/api/agents';
 import { useCalendarEventsStore } from 'dashboard/stores/calendar/events';
@@ -138,6 +139,8 @@ const handlePageChange = newPage => {
 
 const handleCreate = () => formRef.value?.open();
 const handleEdit = event => formRef.value?.open({ event });
+
+useOpenNewFromQuery(handleCreate);
 
 const handleSubmit = async ({ payload, id }) => {
   try {

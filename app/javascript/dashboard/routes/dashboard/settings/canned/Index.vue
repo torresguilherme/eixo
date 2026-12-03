@@ -1,5 +1,6 @@
 <script setup>
 import { useAlert } from 'dashboard/composables';
+import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
 import AddCanned from './AddCanned.vue';
 import EditCanned from './EditCanned.vue';
 import SettingsLayout from '../SettingsLayout.vue';
@@ -99,6 +100,8 @@ const openAddPopup = () => {
 const hideAddPopup = () => {
   showAddPopup.value = false;
 };
+
+useOpenNewFromQuery(openAddPopup);
 
 const openEditPopup = response => {
   showEditPopup.value = true;

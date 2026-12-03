@@ -1,5 +1,6 @@
 <script setup>
 import { useAlert } from 'dashboard/composables';
+import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
 import {
   usePageCommands,
   recordCommands,
@@ -116,6 +117,8 @@ const openAddPopup = () => {
 const hideAddPopup = () => {
   showAddPopup.value = false;
 };
+
+useOpenNewFromQuery(openAddPopup);
 
 const openEditPopup = agent => {
   showEditPopup.value = true;

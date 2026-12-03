@@ -12,6 +12,7 @@ import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
+import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
 import { useCatalogProductsStore } from 'dashboard/stores/catalog/products';
 import { useCatalogCategoriesStore } from 'dashboard/stores/catalog/categories';
 import { useCatalogSuppliersStore } from 'dashboard/stores/catalog/suppliers';
@@ -134,6 +135,8 @@ const handleClear = () => {
 
 const handleCreate = () => formRef.value?.open();
 const handleEdit = product => formRef.value?.open({ product });
+
+useOpenNewFromQuery(handleCreate);
 
 const handleDelete = async product => {
   try {
