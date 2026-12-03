@@ -10,6 +10,8 @@ import SendRecordDialog from './SendRecordDialog.vue';
 import ResolveAction from '../../buttons/ResolveAction.vue';
 import ButtonV4 from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { useForkModules } from 'dashboard/composables/useForkModules';
 
 import {
   CMD_MUTE_CONVERSATION,
@@ -20,6 +22,7 @@ import {
 // No props needed as we're getting currentChat from the store directly
 const store = useStore();
 const { t } = useI18n();
+const { isForkModuleEnabled } = useForkModules();
 
 const [showEmailActionsModal, toggleEmailModal] = useToggle(false);
 const [showActionsDropdown, toggleDropdown] = useToggle(false);
@@ -55,19 +58,23 @@ const actionMenuItems = computed(() => {
     value: 'send_transcript',
   });
 
-  items.push({
-    icon: 'i-lucide-file-text',
-    label: t('CONTACT_PANEL.SEND_PROPOSAL'),
-    action: 'send_proposal',
-    value: 'send_proposal',
-  });
+  if (isForkModuleEnabled(FEATURE_FLAGS.PROPOSALS)) {
+    items.push({
+      icon: 'i-lucide-file-text',
+      label: t('CONTACT_PANEL.SEND_PROPOSAL'),
+      action: 'send_proposal',
+      value: 'send_proposal',
+    });
+  }
 
-  items.push({
-    icon: 'i-lucide-qr-code',
-    label: t('CONTACT_PANEL.SEND_PIX_CHARGE'),
-    action: 'send_pix_charge',
-    value: 'send_pix_charge',
-  });
+  if (isForkModuleEnabled(FEATURE_FLAGS.PIX)) {
+    items.push({
+      icon: 'i-lucide-qr-code',
+      label: t('CONTACT_PANEL.SEND_PIX_CHARGE'),
+      action: 'send_pix_charge',
+      value: 'send_pix_charge',
+    });
+  }
 
   const { enabled, disabledInConversation, language } = autoTranslate.value;
   if (enabled) {

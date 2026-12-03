@@ -12,6 +12,10 @@ import { useI18n } from 'vue-i18n';
 import { useSidebarKeyboardShortcuts } from './useSidebarKeyboardShortcuts';
 import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import {
+  FORK_MODULE_FLAGS,
+  useForkModules,
+} from 'dashboard/composables/useForkModules';
 import { useWindowSize, useEventListener } from '@vueuse/core';
 
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -49,6 +53,7 @@ const emit = defineEmits([
 const { accountScopedRoute, isOnChatwootCloud } = useAccount();
 const { isEnterprise } = useConfig();
 const store = useStore();
+const { isForkModuleEnabled } = useForkModules();
 
 // Calls run on the enterprise-only API (cloud runs enterprise); hide the entry
 // on community so it doesn't lead to a dashboard/CTA the backend can't serve.
@@ -377,7 +382,7 @@ const newReportRoutes = () => [
 const reportRoutes = computed(() => newReportRoutes());
 
 const menuItems = computed(() => {
-  return [
+  const items = [
     {
       name: 'Inbox',
       label: t('SIDEBAR.INBOX'),
@@ -1186,6 +1191,13 @@ const menuItems = computed(() => {
       ],
     },
   ];
+
+  // Hide the fork modules whose feature flag is off, mirroring the route gate
+  // so the sidebar never links to a route the router would reject.
+  return items.filter(item => {
+    const featureFlag = FORK_MODULE_FLAGS[item.name];
+    return !featureFlag || isForkModuleEnabled(featureFlag);
+  });
 });
 </script>
 
