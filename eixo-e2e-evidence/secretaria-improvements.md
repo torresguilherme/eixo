@@ -620,3 +620,31 @@ Detalhe completo em
   do guia confirmado; simulação do `AccountBuilder` da instalação gera
   `SuperAdmin` + **8/8** módulos, em transação revertida. Console 0 erros; dados
   de teste preservados.
+
+---
+
+## Rodada 14 (2026-12-03) — WhatsApp "sem conteúdo", marca na barra lateral e login
+
+Detalhe completo em
+[`round14-branding-login-whatsapp.md`](round14-branding-login-whatsapp.md).
+
+- **WhatsApp "sem conteúdo" corrigido**: o adapter Evolution só lia
+  `conversation`/`extendedTextMessage.text`. Passa a extrair texto de
+  **templates de empresa** (`hydratedTemplate`), botões, listas e respostas, e a
+  **desembrulhar contêineres** (`ephemeralMessage`, `viewOnceMessage`,
+  `viewOnceMessageV2{,Extension}`, `documentWithCaptionMessage`). `ptvMessage`
+  (vídeo-nota) entra como mídia. A mensagem 116 (fatura Claro) saiu de vazia para
+  o texto do template.
+- **Regressão**: 2 exemplos novos no spec do adapter (template + view-once);
+  limpeza do lock de dedup do Redis no `after` para o spec ser idempotente.
+  **5 exemplos, 0 falhas**.
+- **Auditoria da marca**: logo nova já presente em logo/logo_dark/thumbnail,
+  favicons/PNGs, manifesto, landing e Super Admin. Ajuste em `browserconfig.xml`
+  (`TileColor` → `#172A3B`).
+- **Barra lateral "só a igreja"**: `Logo.vue` renderiza o glifo da igreja puro,
+  theme-aware (`logo_mark.svg` / `logo_mark_dark.svg`, cópias exatas de
+  `logo/igreja/`), `size-4` → `size-5`.
+- **Login**: logo maior (`h-16 xl:h-20`), título `text-5xl`, marca d'água da
+  igreja e logo mobile `h-12`.
+- **Testado na GUI**: sidebar em tema escuro, login e guia sem erros no console;
+  ESLint/Prettier limpos; dados de teste preservados.
