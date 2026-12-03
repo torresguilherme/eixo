@@ -35,6 +35,17 @@ const IMPERSONATION_URL_SEARCH_KEY = 'impersonation';
 const USER_NOT_CONFIRMED_ERROR_CODE = 'user_not_confirmed';
 const AUTH_ERROR_TOAST_DURATION = 6000;
 
+// Highlights shown on the branded login panel.
+const BRAND_FEATURES = [
+  {
+    icon: 'i-lucide-messages-square',
+    label: 'LOGIN.BRAND.FEATURE_CONVERSATIONS',
+  },
+  { icon: 'i-lucide-target', label: 'LOGIN.BRAND.FEATURE_CRM' },
+  { icon: 'i-lucide-receipt', label: 'LOGIN.BRAND.FEATURE_FINANCE' },
+  { icon: 'i-lucide-calendar-clock', label: 'LOGIN.BRAND.FEATURE_SCHEDULE' },
+];
+
 export default {
   components: {
     FormInput,
@@ -102,6 +113,12 @@ export default {
   },
   computed: {
     ...mapGetters({ globalConfig: 'globalConfig/get' }),
+    brandLogo() {
+      return this.globalConfig.logoDark || this.globalConfig.logo;
+    },
+    brandFeatures() {
+      return BRAND_FEATURES;
+    },
     allowedLoginMethods() {
       return window.chatwootConfig.allowedLoginMethods || ['email'];
     },
@@ -187,6 +204,20 @@ export default {
         case 'LOGIN.API.UNAUTH':
         default:
           return this.$t('LOGIN.API.UNAUTH');
+      }
+    },
+    getBrandFeatureLabel(key) {
+      // Avoid dynamic key warning by handling each case explicitly
+      switch (key) {
+        case 'LOGIN.BRAND.FEATURE_CONVERSATIONS':
+          return this.$t('LOGIN.BRAND.FEATURE_CONVERSATIONS');
+        case 'LOGIN.BRAND.FEATURE_CRM':
+          return this.$t('LOGIN.BRAND.FEATURE_CRM');
+        case 'LOGIN.BRAND.FEATURE_FINANCE':
+          return this.$t('LOGIN.BRAND.FEATURE_FINANCE');
+        case 'LOGIN.BRAND.FEATURE_SCHEDULE':
+        default:
+          return this.$t('LOGIN.BRAND.FEATURE_SCHEDULE');
       }
     },
     // TODO: Remove this when Safari gets wider support
@@ -397,150 +428,203 @@ export default {
 </script>
 
 <template>
-  <main
-    class="flex flex-col w-full min-h-screen py-20 bg-n-brand/5 dark:bg-n-background sm:px-6 lg:px-8"
-  >
-    <section class="max-w-5xl mx-auto">
-      <img
-        :src="globalConfig.logo"
-        :alt="globalConfig.installationName"
-        class="block w-auto h-8 mx-auto dark:hidden"
-      />
-      <img
-        v-if="globalConfig.logoDark"
-        :src="globalConfig.logoDark"
-        :alt="globalConfig.installationName"
-        class="hidden w-auto h-8 mx-auto dark:block"
-      />
-      <h2 class="mt-6 text-3xl font-medium text-center text-n-slate-12">
-        {{ replaceInstallationName($t('LOGIN.TITLE')) }}
-      </h2>
-      <p v-if="showSignupLink" class="mt-3 text-sm text-center text-n-slate-11">
-        {{ $t('COMMON.OR') }}
-        <router-link :to="signupRoute" class="lowercase text-link text-n-brand">
-          {{ $t('LOGIN.CREATE_NEW_ACCOUNT') }}
-        </router-link>
-      </p>
-    </section>
-
-    <!-- Session Limit Section -->
-    <section v-if="sessionsLimitReached" class="mt-11">
-      <SessionLimitOverlay
-        :sessions="limitedSessions"
-        @revoke="handleSessionRevoke"
-        @revoke-all="handleSessionRevokeAll"
-        @cancel="handleSessionLimitCancel"
-      />
-    </section>
-
-    <!-- MFA Verification Section -->
-    <section v-else-if="mfaRequired" class="mt-11">
-      <MfaVerification
-        :mfa-token="mfaToken"
-        :verification-channel="verificationChannel"
-        @verified="handleMfaVerified"
-        @setup-required="handleMfaSetupRequired"
-        @cancel="handleMfaCancel"
-      />
-    </section>
-
-    <!-- Enforced MFA Setup Section -->
-    <section v-else-if="mfaSetupRequired" class="mt-11">
-      <MfaEnforcedSetup
-        :mfa-setup-token="mfaSetupToken"
-        :provisioning-url="mfaProvisioningUrl"
-        :secret="mfaSecret"
-        @verified="handleMfaSetupVerified"
-        @cancel="handleMfaSetupCancel"
-      />
-    </section>
-
-    <!-- Regular Login Section -->
-    <section
-      v-else
-      class="bg-white shadow sm:mx-auto mt-11 sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-11 sm:shadow-lg sm:rounded-lg"
-      :class="{
-        'mb-8 mt-15': !showGoogleOAuth,
-        'animate-wiggle': loginApi.hasErrored,
-      }"
+  <div class="flex w-full min-h-screen bg-n-background">
+    <aside
+      class="relative hidden w-1/2 flex-col justify-between p-14 overflow-hidden bg-[#172A3B] lg:flex xl:w-[55%]"
     >
-      <div v-if="!email">
-        <div class="flex flex-col gap-4">
-          <GoogleOAuthButton
-            v-if="showGoogleOAuth"
-            :redirect-url="redirectUrl"
-            :sso-account-id="ssoAccountId"
-          />
-          <div v-if="showSamlLogin" class="text-center">
-            <router-link
-              :to="samlLoginRoute"
-              class="inline-flex justify-center w-full px-4 py-3 items-center bg-n-background dark:bg-n-solid-3 rounded-md shadow-sm ring-1 ring-inset ring-n-container dark:ring-n-container focus:outline-offset-0 hover:bg-n-alpha-2 dark:hover:bg-n-alpha-2"
-            >
-              <Icon
-                icon="i-lucide-lock-keyhole"
-                class="size-5 text-n-slate-11"
-              />
-              <span class="ml-2 text-base font-medium text-n-slate-12">
-                {{ $t('LOGIN.SAML.LABEL') }}
-              </span>
-            </router-link>
-          </div>
-          <SimpleDivider
-            v-if="showGoogleOAuth || showSamlLogin"
-            :label="$t('COMMON.OR')"
-            class="uppercase"
-          />
-        </div>
-        <form class="space-y-5" @submit.prevent="submitFormLogin">
-          <FormInput
-            v-model="credentials.email"
-            name="email_address"
-            type="text"
-            data-testid="email_input"
-            :tabindex="1"
-            required
-            :label="$t('LOGIN.EMAIL.LABEL')"
-            :placeholder="$t('LOGIN.EMAIL.PLACEHOLDER')"
-            :has-error="v$.credentials.email.$error"
-            @input="v$.credentials.email.$touch"
-          />
-          <FormInput
-            v-model="credentials.password"
-            type="password"
-            name="password"
-            data-testid="password_input"
-            required
-            :tabindex="2"
-            :label="$t('LOGIN.PASSWORD.LABEL')"
-            :placeholder="$t('LOGIN.PASSWORD.PLACEHOLDER')"
-            :has-error="v$.credentials.password.$error"
-            @input="v$.credentials.password.$touch"
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -top-24 -right-24 rounded-full size-96 bg-[#F2A65A]/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -left-32 bottom-[-8rem] rounded-full size-[30rem] bg-[#F2A65A]/5 blur-3xl"
+      />
+      <img
+        :src="brandLogo"
+        :alt="globalConfig.installationName"
+        class="relative w-auto h-10"
+      />
+      <div class="relative max-w-md">
+        <h1 class="text-4xl font-semibold leading-tight text-white">
+          {{ globalConfig.installationName }}
+        </h1>
+        <p class="mt-4 text-lg text-[#E9E5DC]/80">
+          {{ $t('LOGIN.BRAND.TAGLINE') }}
+        </p>
+        <ul class="mt-10 space-y-5">
+          <li
+            v-for="feature in brandFeatures"
+            :key="feature.label"
+            class="flex items-start gap-3"
           >
-            <p v-if="!globalConfig.disableUserProfileUpdate">
+            <span
+              class="grid mt-0.5 rounded-lg size-9 shrink-0 place-items-center bg-[#F2A65A]/15 text-[#F2A65A]"
+            >
+              <Icon :icon="feature.icon" class="size-5" />
+            </span>
+            <span class="text-base leading-snug text-[#E9E5DC]/90">
+              {{ getBrandFeatureLabel(feature.label) }}
+            </span>
+          </li>
+        </ul>
+      </div>
+      <p class="relative text-sm text-[#E9E5DC]/50">
+        {{ $t('LOGIN.BRAND.FOOTER') }}
+      </p>
+    </aside>
+
+    <main
+      class="flex flex-col justify-center flex-1 w-full px-6 py-12 sm:px-10 lg:px-16"
+    >
+      <section class="w-full max-w-md mx-auto mb-6">
+        <img
+          :src="globalConfig.logo"
+          :alt="globalConfig.installationName"
+          class="block w-auto h-8 mx-auto dark:hidden lg:hidden"
+        />
+        <img
+          v-if="globalConfig.logoDark"
+          :src="globalConfig.logoDark"
+          :alt="globalConfig.installationName"
+          class="hidden w-auto h-8 mx-auto dark:block lg:hidden"
+        />
+        <h2 class="mt-6 text-3xl font-medium text-center text-n-slate-12">
+          {{ replaceInstallationName($t('LOGIN.TITLE')) }}
+        </h2>
+        <p
+          v-if="showSignupLink"
+          class="mt-3 text-sm text-center text-n-slate-11"
+        >
+          {{ $t('COMMON.OR') }}
+          <router-link
+            :to="signupRoute"
+            class="lowercase text-link text-n-brand"
+          >
+            {{ $t('LOGIN.CREATE_NEW_ACCOUNT') }}
+          </router-link>
+        </p>
+      </section>
+
+      <!-- Session Limit Section -->
+      <section v-if="sessionsLimitReached" class="w-full max-w-md mx-auto">
+        <SessionLimitOverlay
+          :sessions="limitedSessions"
+          @revoke="handleSessionRevoke"
+          @revoke-all="handleSessionRevokeAll"
+          @cancel="handleSessionLimitCancel"
+        />
+      </section>
+
+      <!-- MFA Verification Section -->
+      <section v-else-if="mfaRequired" class="w-full max-w-md mx-auto">
+        <MfaVerification
+          :mfa-token="mfaToken"
+          :verification-channel="verificationChannel"
+          @verified="handleMfaVerified"
+          @setup-required="handleMfaSetupRequired"
+          @cancel="handleMfaCancel"
+        />
+      </section>
+
+      <!-- Enforced MFA Setup Section -->
+      <section v-else-if="mfaSetupRequired" class="w-full max-w-md mx-auto">
+        <MfaEnforcedSetup
+          :mfa-setup-token="mfaSetupToken"
+          :provisioning-url="mfaProvisioningUrl"
+          :secret="mfaSecret"
+          @verified="handleMfaSetupVerified"
+          @cancel="handleMfaSetupCancel"
+        />
+      </section>
+
+      <!-- Regular Login Section -->
+      <section
+        v-else
+        class="w-full p-8 mx-auto bg-white shadow sm:p-10 sm:max-w-md dark:bg-n-solid-2 rounded-2xl sm:shadow-lg"
+        :class="{
+          'mb-8': !showGoogleOAuth,
+          'animate-wiggle': loginApi.hasErrored,
+        }"
+      >
+        <div v-if="!email">
+          <div class="flex flex-col gap-4">
+            <GoogleOAuthButton
+              v-if="showGoogleOAuth"
+              :redirect-url="redirectUrl"
+              :sso-account-id="ssoAccountId"
+            />
+            <div v-if="showSamlLogin" class="text-center">
               <router-link
-                :to="resetPasswordRoute"
-                class="text-sm text-link"
-                tabindex="4"
+                :to="samlLoginRoute"
+                class="inline-flex justify-center w-full px-4 py-3 items-center bg-n-background dark:bg-n-solid-3 rounded-md shadow-sm ring-1 ring-inset ring-n-container dark:ring-n-container focus:outline-offset-0 hover:bg-n-alpha-2 dark:hover:bg-n-alpha-2"
               >
-                {{ $t('LOGIN.FORGOT_PASSWORD') }}
+                <Icon
+                  icon="i-lucide-lock-keyhole"
+                  class="size-5 text-n-slate-11"
+                />
+                <span class="ml-2 text-base font-medium text-n-slate-12">
+                  {{ $t('LOGIN.SAML.LABEL') }}
+                </span>
               </router-link>
-            </p>
-          </FormInput>
-          <NextButton
-            lg
-            type="submit"
-            data-testid="submit_button"
-            class="w-full"
-            :tabindex="3"
-            :label="$t('LOGIN.SUBMIT')"
-            :disabled="loginApi.showLoading"
-            :is-loading="loginApi.showLoading"
-          />
-        </form>
-      </div>
-      <div v-else class="flex items-center justify-center">
-        <Spinner color-scheme="primary" size="" />
-      </div>
-    </section>
-  </main>
+            </div>
+            <SimpleDivider
+              v-if="showGoogleOAuth || showSamlLogin"
+              :label="$t('COMMON.OR')"
+              class="uppercase"
+            />
+          </div>
+          <form class="space-y-5" @submit.prevent="submitFormLogin">
+            <FormInput
+              v-model="credentials.email"
+              name="email_address"
+              type="text"
+              data-testid="email_input"
+              :tabindex="1"
+              required
+              :label="$t('LOGIN.EMAIL.LABEL')"
+              :placeholder="$t('LOGIN.EMAIL.PLACEHOLDER')"
+              :has-error="v$.credentials.email.$error"
+              @input="v$.credentials.email.$touch"
+            />
+            <FormInput
+              v-model="credentials.password"
+              type="password"
+              name="password"
+              data-testid="password_input"
+              required
+              :tabindex="2"
+              :label="$t('LOGIN.PASSWORD.LABEL')"
+              :placeholder="$t('LOGIN.PASSWORD.PLACEHOLDER')"
+              :has-error="v$.credentials.password.$error"
+              @input="v$.credentials.password.$touch"
+            >
+              <p v-if="!globalConfig.disableUserProfileUpdate">
+                <router-link
+                  :to="resetPasswordRoute"
+                  class="text-sm text-link"
+                  tabindex="4"
+                >
+                  {{ $t('LOGIN.FORGOT_PASSWORD') }}
+                </router-link>
+              </p>
+            </FormInput>
+            <NextButton
+              lg
+              type="submit"
+              data-testid="submit_button"
+              class="w-full"
+              :tabindex="3"
+              :label="$t('LOGIN.SUBMIT')"
+              :disabled="loginApi.showLoading"
+              :is-loading="loginApi.showLoading"
+            />
+          </form>
+        </div>
+        <div v-else class="flex items-center justify-center">
+          <Spinner color-scheme="primary" size="" />
+        </div>
+      </section>
+    </main>
+  </div>
 </template>

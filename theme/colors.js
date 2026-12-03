@@ -226,7 +226,9 @@ export const colors = {
     },
 
     black: '#000000',
-    brand: '#2781F6',
+    // EIXOOT brand palette: navy #172A3B in light mode and a lighter steel
+    // navy in dark mode so primary buttons keep enough contrast on both.
+    brand: 'rgb(var(--brand) / <alpha-value>)',
     portal: 'var(--dynamic-portal-color)',
     'portal-soft': 'var(--dynamic-portal-color-soft)',
     'portal-faint': 'var(--dynamic-portal-color-faint)',
