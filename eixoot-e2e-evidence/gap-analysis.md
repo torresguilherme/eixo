@@ -70,6 +70,12 @@ O envio **não** é um endpoint dedicado: usa o compositor de conversa.
   histórico (excluídas antes do locale pt_BR); `Webhooks::EvolutionEventsJob` já
   resolve com `I18n.with_locale(channel.account.locale)`.
 
+### Marca (rodada 7)
+- Produto renomeado para **EIXO CRM** (`INSTALLATION_NAME`/`BRAND_NAME`) e nova
+  logo aplicada em `public/brand-assets/*` + 30 PNGs de ícone regenerados.
+- Pendências: `BRAND_URL`/`WIDGET_BRAND_URL` ainda em `chatwoot.com` (domínio
+  oficial a definir) e re-render do filme/animático em `brand/` com o novo símbolo.
+
 ## 3. Recomendações priorizadas
 
 1. **(P1) Gating do menu lateral** por feature flag/instalação, alinhado às rotas.

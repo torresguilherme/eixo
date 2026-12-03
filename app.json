@@ -1,9 +1,7 @@
 {
-  "name": "EIXOOT",
-  "description": "EIXOOT is a customer support and CRM platform for instant messaging channels",
-  "website": "https://github.com/eixoot",
-  "repository": "https://github.com/eixoot/eixoot",
-  "logo": "https://raw.githubusercontent.com/eixoot/eixoot/develop/public/brand-assets/logo_thumbnail.svg",
+  "name": "EIXO CRM",
+  "description": "EIXO CRM is a customer support and CRM platform for instant messaging channels",
+  "logo": "/brand-assets/logo_thumbnail.svg",
   "keywords": [
     "live chat",
     "crm",
