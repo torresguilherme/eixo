@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_03_025329) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_03_144709) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1956,6 +1956,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_025329) do
     t.string "public_token"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "webhook_token"
     t.index ["account_id", "status"], name: "index_pix_charges_on_account_id_and_status"
     t.index ["account_id", "txid"], name: "index_pix_charges_on_account_id_and_txid", unique: true
     t.index ["account_id"], name: "index_pix_charges_on_account_id"
@@ -1964,6 +1965,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_025329) do
     t.index ["deal_id"], name: "index_pix_charges_on_deal_id"
     t.index ["proposal_id"], name: "index_pix_charges_on_proposal_id"
     t.index ["public_token"], name: "index_pix_charges_on_public_token", unique: true
+    t.index ["webhook_token"], name: "index_pix_charges_on_webhook_token", unique: true
   end
 
   create_table "platform_app_permissibles", force: :cascade do |t|

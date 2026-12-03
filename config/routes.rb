@@ -816,6 +816,9 @@ Rails.application.routes.draw do
   # Public Pix charge: shows the copia-e-cola code for the payer.
   get 'pix/:token', to: 'public/api/v1/pix_charges#show', as: :public_pix_charge, format: false if ChatwootApp.enterprise?
 
+  # Payment providers (or account automations) confirm Pix charges here.
+  post 'webhooks/pix/:webhook_token', to: 'webhooks/pix#process_payload', as: :pix_webhook, format: false if ChatwootApp.enterprise?
+
   get 'hc/:slug', to: 'public/api/v1/portals#show'
   get 'hc/:slug/sitemap.xml', to: 'public/api/v1/portals#sitemap'
   get 'hc/:slug/:locale', to: 'public/api/v1/portals#show', as: :public_portal_locale
