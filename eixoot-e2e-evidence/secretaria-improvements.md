@@ -211,3 +211,48 @@ suíte `spec/enterprise` completa foi reexecutada depois deles (5001 exemplos, 0
 falhas). Os commits da rodada 2 foram validados com exemplos focados
 (Financeiro, Calendário/Google Calendar, filtros, Pix/BR Code e políticas) além
 de `pnpm test` nos componentes de Kanban do CRM.
+
+## 7. Rodada 3 — i18n completo e verificação de design (2026-12-03)
+
+Objetivo: garantir o site **inteiro** em português (sem telas metade pt / metade
+en) e confirmar que o design dos módulos está funcional, com o app rodando na
+stack isolada (`eixoot_modtest`, `http://localhost:3100`).
+
+### i18n que faltava
+
+- Frontend: `app/javascript/dashboard/i18n/locale/pt_BR/crm.json` estava
+  **ausente por completo** (203 chaves) — o funil/negociações caía no inglês de
+  fallback. Criado com as 203 chaves (0 faltando / 0 sobrando vs. `en`).
+- Frontend: `pt_BR/pix.json` recebeu `REQUIRED_AMOUNT`, `INVALID_AMOUNT`,
+  `REQUIRED_RECEIVER_CITY`; `pt_BR/finance.json` recebeu `OVERVIEW.CURRENCY`.
+- Frontend: `Input.vue` (v3, tela de login) tinha o `aria-label` do botão de
+  senha fixo em inglês (`Show password` / `Hide password`). Movido para
+  `COMMON.SHOW_PASSWORD` / `COMMON.HIDE_PASSWORD` em `en` e `pt_BR`.
+- Backend: `config/locales/pt_BR.yml` não tinha 14 chaves `errors.*` da fork
+  (`crm_pipeline.*` ×12, `date_range.invalid`, `filter.invalid`); inseridas para
+  os 422 da API responderem em pt_BR (via `switch_locale_using_account_locale`).
+
+### Locale pré-login
+
+A tela de login (não autenticada) usa `DEFAULT_LOCALE` e não o locale da conta;
+como a variável não estava definida, ela caía em `en`. Definido
+`DEFAULT_LOCALE=pt_BR` no `.env.example` da fork (também define o idioma padrão
+de novas contas). Confirmado no HTML do servidor: `selectedLocale: 'pt_BR'`.
+
+### Verificação de design/UI (Playwright MCP + skill `ui-ux-review`)
+
+Varredura das 20 rotas dos módulos (CRM Overview/Pipeline/Deals/Settings,
+Catálogo, Rastreamento, Propostas, Pix, Financeiro, Agenda, Consultas): **0
+erros de console** em todas e nenhuma string visível em inglês. O `Cancel`
+detectado pelo heurístico era, na verdade, o rótulo `Cancelado` (pt). A tela de
+login renderizou 100% em pt: "Entrar no EIXOOT", "E-mail", "Senha",
+"Esqueceu-se da sua senha?", "Mostrar senha".
+
+### Comandos de validação desta rodada
+
+- `selectedLocale` no HTML: `docker exec ... curl -s http://localhost:3000/app/login`.
+- Transform do Vite confirmando o `t('COMMON.SHOW_PASSWORD')` em `Input.vue`.
+- Navegação Playwright módulo a módulo (snapshot + `browser_console_messages`).
+
+Observação de paridade: o gap restante entre `en` e `pt_BR` é apenas o de
+arquivos upstream sincronizados pelo Crowdin, fora do escopo da fork.

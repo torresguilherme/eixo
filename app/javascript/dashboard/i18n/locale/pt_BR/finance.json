@@ -36,6 +36,7 @@
       "INCOME": "Receitas",
       "EXPENSE": "Despesas",
       "BALANCE": "Saldo",
+      "CURRENCY": "Moeda",
       "PAID": "Pago",
       "PLANNED": "Previsto",
       "PAID_PLANNED_BREAKDOWN": "Pago: {paid} · Previsto: {planned}",
