@@ -54,6 +54,11 @@ const publicUrl = computed(() => {
   return path ? `${window.location.origin}${path}` : '';
 });
 
+const webhookUrl = computed(() => {
+  const path = charge.value?.webhookPath;
+  return path ? `${window.location.origin}${path}` : '';
+});
+
 const goToList = () => router.push(accountScopedRoute('pix_index'));
 
 const generateQrCode = async () => {
@@ -129,6 +134,15 @@ const copyCode = async () => {
 const copyPublicLink = async () => {
   try {
     await navigator.clipboard.writeText(publicUrl.value);
+    useAlert(t('PIX.COMMON.COPIED'));
+  } catch {
+    useAlert(t('PIX.COMMON.GENERIC_ERROR'));
+  }
+};
+
+const copyWebhookUrl = async () => {
+  try {
+    await navigator.clipboard.writeText(webhookUrl.value);
     useAlert(t('PIX.COMMON.COPIED'));
   } catch {
     useAlert(t('PIX.COMMON.GENERIC_ERROR'));
@@ -310,6 +324,33 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
             </dd>
           </div>
         </dl>
+
+        <div
+          v-if="webhookUrl"
+          class="flex flex-col gap-2 pt-4 border-t border-n-weak"
+        >
+          <span class="text-sm font-medium text-n-slate-12">
+            {{ t('PIX.DETAIL.WEBHOOK_TITLE') }}
+          </span>
+          <span class="text-sm text-n-slate-11">
+            {{ t('PIX.DETAIL.WEBHOOK_DESCRIPTION') }}
+          </span>
+          <div class="flex items-center gap-2">
+            <input
+              readonly
+              :value="webhookUrl"
+              class="flex-1 p-2 text-xs reset-base border rounded-lg border-n-weak bg-n-alpha-black2 text-n-slate-12"
+            />
+            <Button
+              variant="outline"
+              color="slate"
+              size="sm"
+              icon="i-lucide-copy"
+              :label="t('PIX.DETAIL.COPY_WEBHOOK')"
+              @click="copyWebhookUrl"
+            />
+          </div>
+        </div>
       </div>
     </div>
 

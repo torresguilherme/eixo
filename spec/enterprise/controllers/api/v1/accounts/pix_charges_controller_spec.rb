@@ -69,6 +69,7 @@ RSpec.describe 'Pix charges API', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload']['br_code']).to start_with('000201')
+      expect(response.parsed_body['payload']['webhook_path']).to eq("/webhooks/pix/#{charge.webhook_token}")
     end
   end
 
@@ -88,7 +89,7 @@ RSpec.describe 'Pix charges API', type: :request do
     it 'creates the charge' do
       expect do
         post "/api/v1/accounts/#{account.id}/pix_charges", params: valid_params,
-             headers: agent.create_new_auth_token, as: :json
+                                                           headers: agent.create_new_auth_token, as: :json
       end.to change(PixCharge, :count).by(1)
 
       expect(response).to have_http_status(:success)
@@ -97,7 +98,7 @@ RSpec.describe 'Pix charges API', type: :request do
 
     it 'returns unprocessable entity without a pix key' do
       post "/api/v1/accounts/#{account.id}/pix_charges", params: { pix_charge: { amount: 10 } },
-           headers: agent.create_new_auth_token, as: :json
+                                                         headers: agent.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
