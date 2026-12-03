@@ -650,3 +650,30 @@ Detalhe completo em
   igreja e logo mobile `h-12`.
 - **Testado na GUI**: sidebar em tema escuro, login e guia sem erros no console;
   ESLint/Prettier limpos; dados de teste preservados.
+
+---
+
+## Rodada 15 (2026-12-03) — dia real de secretaria ponta a ponta + prontidão
+
+Detalhe completo em [`round15-real-day-e2e.md`](round15-real-day-e2e.md).
+
+- **Dia simulado pela GUI**: contato → negócio → proposta → link público (aceite) →
+  Pix → página pública (QR) → lançamento financeiro → agenda → consulta →
+  catálogo → link de rastreamento. **Todos os registros persistidos** no banco
+  (conferidos por `rails runner`) e o link de rastreamento redirecionou a `wa.me`
+  com o código, registrando o clique.
+- **Bug corrigido** (rodada): a página de erro do link de rastreamento era HTML cru
+  **em inglês** (`WhatsApp destination is not configured for this link.`,
+  `Link not found.`). Passou a usar o shell de marca localizado
+  (`public/api/v1/shared/not_found` + `SwitchLocale`), com chaves
+  `tracking.not_found` / `tracking.missing_whatsapp_number` em `en` e `pt_BR`.
+  2 exemplos novos de regressão (**7/7 verdes**); RuboCop limpo.
+- **Smoke pass**: 13 rotas restantes dos módulos → **0 erros de console**,
+  cabeçalhos em pt-BR.
+- **Auditoria estática**: 103 arquivos dos módulos — sem strings fixas em inglês,
+  sem TODOs/handlers vazios, sem rotas quebradas e sem chaves pt_BR faltando
+  (paridade exata en×pt_BR por módulo).
+- **Observações não-fork**: `/contacts/new` cru cai na rota `:contactId` (404
+  esperado; criação é por modal) e o título do modal de novo contato é fixo em
+  upstream. A lentidão de carregamento é do Vite em dev (bundles sem minificação),
+  não de dado — recomenda-se um teste em build de produção antes do go-live.
