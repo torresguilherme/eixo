@@ -49,6 +49,25 @@ RSpec.describe 'Public tracking redirects', type: :request do
       it 'does not record a click for a link that cannot redirect' do
         expect { get "/r/#{link.slug}" }.not_to change(TrackingClick, :count)
       end
+
+      it 'renders the localized error page in the account locale' do
+        account.update!(locale: 'pt_BR')
+
+        get "/r/#{link.slug}"
+
+        expect(response.body).to include(I18n.t('tracking.missing_whatsapp_number', locale: :pt_BR))
+        expect(response.body).to include(I18n.t('public.not_found.title', locale: :pt_BR))
+      end
+    end
+
+    context 'when the link does not exist' do
+      it 'renders the localized not found page for the requested locale' do
+        get '/r/does-not-exist', params: { locale: 'pt_BR' }
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.body).to include(I18n.t('tracking.not_found', locale: :pt_BR))
+        expect(response.body).to include(I18n.t('public.not_found.title', locale: :pt_BR))
+      end
     end
   end
 end

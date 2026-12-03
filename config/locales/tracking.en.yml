@@ -1,0 +1,4 @@
+en:
+  tracking:
+    not_found: 'Tracking link not found.'
+    missing_whatsapp_number: 'This tracking link does not have a WhatsApp destination configured.'
