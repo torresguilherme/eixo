@@ -76,5 +76,5 @@ automação e IA** com os módulos de negócio próprios, tudo em português.
   caixa de entrada unificada, relatórios e Help Center, com a primeira
   configuração de marca e idioma.
 
-[0.2.0]: https://github.com/torresguilherme/eixoot/releases/tag/v0.2.0
-[0.1.0]: https://github.com/torresguilherme/eixoot/releases/tag/v0.1.0
+[0.2.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.0
+[0.1.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.1.0
