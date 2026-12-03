@@ -3,6 +3,7 @@ en:
     not_found: 'Proposal not found.'
     preview:
       print: 'Print / Save as PDF'
+      download_pdf: 'Download PDF'
       accept: 'Accept proposal'
       reject: 'Reject proposal'
       proposal: 'Proposal %{number}'
