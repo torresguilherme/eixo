@@ -166,6 +166,12 @@ gem 'email_reply_trimmer'
 
 gem 'html2text'
 
+# Render the shareable proposal as a PDF without a system PDF binary.
+# `matrix` stopped being a default gem in Ruby 3.1 and prawn still requires it.
+gem 'matrix'
+gem 'prawn'
+gem 'prawn-table'
+
 # to calculate working hours
 gem 'working_hours'
 

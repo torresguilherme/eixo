@@ -1,6 +1,7 @@
 class Proposal < ApplicationRecord
   STATUSES = { draft: 0, sent: 1, accepted: 2, rejected: 3, expired: 4 }.freeze
   DISCOUNT_TYPES = { percentage: 0, fixed: 1 }.freeze
+  CURRENCY_UNITS = { 'BRL' => 'R$', 'USD' => 'US$', 'EUR' => '€' }.freeze
 
   belongs_to :account
   belongs_to :contact, optional: true
@@ -41,6 +42,11 @@ class Proposal < ApplicationRecord
     "/p/#{public_token}"
   end
 
+  # Localized currency symbol used on the public page and in the PDF.
+  def currency_unit
+    CURRENCY_UNITS.fetch(currency.to_s.upcase, currency.to_s)
+  end
+
   def validity_elapsed?
     valid_until.present? && valid_until < Date.current && !accepted? && !rejected?
   end
@@ -56,7 +62,7 @@ class Proposal < ApplicationRecord
   # numbers, including items added or removed through nested attributes.
   def recalculate_totals
     live_items = proposal_items.reject(&:marked_for_destruction?)
-    self.subtotal = live_items.sum { |item| item.line_total }.to_d
+    self.subtotal = live_items.sum(&:line_total).to_d
     self.total = [subtotal - discount_amount, 0.to_d].max
   end
 
@@ -105,12 +111,17 @@ class Proposal < ApplicationRecord
   end
 
   def associations_must_belong_to_account
-    [contact, deal, proposal_template].each do |record|
-      next if record.nil? || account_id.nil? || record.account_id == account_id
+    [contact, deal, proposal_template].each { |record| validate_belongs_to_account(record) }
+    validate_creator_belongs_to_account
+  end
 
-      errors.add(:base, "#{record.class.model_name.human} must belong to the same account")
-    end
+  def validate_belongs_to_account(record)
+    return if record.nil? || account_id.nil? || record.account_id == account_id
 
+    errors.add(:base, "#{record.class.model_name.human} must belong to the same account")
+  end
+
+  def validate_creator_belongs_to_account
     return if created_by.nil? || account.nil? || account.users.exists?(id: created_by.id)
 
     errors.add(:created_by, 'must belong to the same account')
