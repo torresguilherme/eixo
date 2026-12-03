@@ -55,6 +55,17 @@ O envio **não** é um endpoint dedicado: usa o compositor de conversa.
 - Gaps fechados nesta rodada: strings de "não encontrado" das páginas públicas
   (`proposal_previews_controller.rb`, `pix_charges_controller.rb`) agora usam
   `I18n.t('proposals.not_found')` / `I18n.t('pix.not_found')` (en + pt_BR).
+  Na rodada 6, o "não encontrado" passou a usar um **shell de marca** compartilhado
+  (`public/api/v1/shared/not_found.html.erb`) com título `public.not_found.title`
+  (en + pt_BR), em vez de `<p>` cru.
+
+### Responsividade (rodada 6)
+- Dashboard, conversa e os 8 módulos da fork renderizam **sem rolagem horizontal**
+  em celular (390×844) e tablet (820×1180); tabelas largas rolam dentro do
+  contêiner; diálogos caem dentro do viewport.
+- **Corrigido**: a página pública da proposta (`/p/:token`) estourava a largura no
+  celular por causa da tabela de itens; agora a tabela rola em `.table-wrap` e há
+  `@media (max-width: 640px)` para paddings/cabeçalho/toolbar/totais.
 - Observação: mensagens "This message was deleted" legadas em inglês são **dado**
   histórico (excluídas antes do locale pt_BR); `Webhooks::EvolutionEventsJob` já
   resolve com `I18n.with_locale(channel.account.locale)`.

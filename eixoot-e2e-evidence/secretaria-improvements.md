@@ -385,3 +385,43 @@ frontend. Foram cobertos:
   automática). Instância `eixoot_modtest`; dados de teste preservados.
 - Pendência conhecida (fora do escopo): verdadeira conciliação com um **PSP** exige
   credenciais do provedor; o webhook já é o ponto de entrada para essa integração.
+
+## Rodada 6 — responsividade em celular e tablet (2026-12-03)
+
+Validação pela GUI (Playwright) em viewport de celular (390×844) e tablet
+(820×1180), seguindo o fluxo real (lista → conversa → módulos) e depois por
+acesso direto. Medida objetiva: `documentElement.scrollWidth > clientWidth`.
+
+- **Painel interno**: dashboard, conversa (inbox de teste 180) e os 8 módulos da
+  fork (CRM, Catálogo, Rastreamento, Propostas, Pix, Financeiro, Agenda,
+  Consultas) renderizam sem rolagem horizontal em 390 e 820; nenhum erro novo de
+  console além do 404 conhecido de `/enterprise/.../limits` (edição OSS).
+- **Diálogos**: o formulário de criação cabe no viewport (ex.: "Novo produto"
+  366×820 em 390×844), campos empilhados e mensagens de validação em pt-BR.
+- **Tabelas largas** (produtos, cobranças, lançamentos) rolam dentro do próprio
+  contêiner, sem estourar a página.
+- **Detalhe da cobrança Pix**: QR, copia-e-cola e metadados sem overflow.
+
+### Correções no site público (cliente final)
+
+- **Proposta (`/p/:token`)**: em celular a página estourava a largura
+  (`scrollWidth` > viewport) por causa da tabela de itens de 5 colunas e do
+  cabeçalho em linha. Em `proposal_previews/show.html.erb`:
+  - contêiner `.table-wrap { overflow-x: auto }` com `min-width` na tabela —
+    rola apenas a tabela, não o documento;
+  - `@media (max-width: 640px)`: paddings menores, cabeçalho empilhado, toolbar
+    com botões flexíveis e de largura total, `.totals { width: min(280px, 100%) }`.
+  - Verificado em 390 e 820: `overflowX=false`, tabela rolando internamente.
+- **Páginas "não encontrada"** de proposta e Pix eram HTML cru sem estilo
+  (`<p>…</p>`). Agora usam o shell de marca compartilhado
+  `public/api/v1/shared/not_found.html.erb`, com título localizado
+  (`public.not_found.title`, en + pt_BR) e layout responsivo; `?locale=` continua
+  respeitado.
+
+### Validação desta rodada
+
+- RSpec focado nas páginas públicas: **16 exemplos, 0 falhas** (novos: "não
+  encontrado" com marca para proposta e Pix, e `table-wrap` da proposta).
+- RuboCop limpo nos 4 arquivos Ruby alterados.
+- GUI: proposta pública em 390 e 820 (`overflowX=false`) e "não encontrada"
+  localizada/marcada.

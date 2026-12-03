@@ -24,7 +24,9 @@
         border-radius: 12px;
         padding: 40px;
       }
-      .toolbar { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
+      .toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .table-wrap table { min-width: 520px; }
       .toolbar button {
         border: 0;
         border-radius: 8px;
@@ -57,7 +59,7 @@
       th, td { padding: 10px 8px; border-bottom: 1px solid #eef0f3; text-align: left; }
       th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #6b7280; }
       .num { text-align: right; font-variant-numeric: tabular-nums; }
-      .totals { margin-top: 16px; margin-left: auto; width: 280px; }
+      .totals { margin-top: 16px; margin-left: auto; width: min(280px, 100%); }
       .totals .row { display: flex; justify-content: space-between; padding: 6px 0; }
       .totals .row.total { border-top: 1px solid #e5e7eb; margin-top: 6px; padding-top: 12px; font-size: 16px; font-weight: 700; }
       .notes { white-space: pre-wrap; color: #374151; }
@@ -75,6 +77,15 @@
       .decision .accept { background: #15803d; }
       .decision .reject { background: #b91c1c; }
       footer { margin-top: 32px; border-top: 1px solid #e5e7eb; padding-top: 16px; font-size: 12px; color: #9ca3af; }
+      @media (max-width: 640px) {
+        body { padding: 16px 10px; }
+        .sheet { padding: 20px 16px; border-radius: 10px; }
+        header { flex-direction: column; gap: 12px; }
+        .meta { text-align: left; }
+        .toolbar { justify-content: stretch; }
+        .toolbar a, .toolbar button { flex: 1 1 auto; text-align: center; }
+        .decision button { width: 100%; }
+      }
       @media print {
         body { background: #fff; padding: 0; }
         .sheet { border: 0; border-radius: 0; padding: 0; max-width: none; }
@@ -114,31 +125,33 @@
 
       <div class="block">
         <h2><%= t('proposals.preview.items') %></h2>
-        <table>
-          <thead>
-            <tr>
-              <th><%= t('proposals.preview.columns.description') %></th>
-              <th class="num"><%= t('proposals.preview.columns.quantity') %></th>
-              <th class="num"><%= t('proposals.preview.columns.unit_price') %></th>
-              <th class="num"><%= t('proposals.preview.columns.discount') %></th>
-              <th class="num"><%= t('proposals.preview.columns.total') %></th>
-            </tr>
-          </thead>
-          <tbody>
-            <% @proposal.proposal_items.each do |item| %>
+        <div class="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <td>
-                  <%= item.name %>
-                  <% if item.description.present? %><div class="muted"><%= item.description %></div><% end %>
-                </td>
-                <td class="num"><%= item.quantity.to_f %></td>
-                <td class="num"><%= number_to_currency(item.unit_price, unit: @proposal.currency_unit) %></td>
-                <td class="num"><%= number_to_currency(item.discount, unit: @proposal.currency_unit) %></td>
-                <td class="num"><%= number_to_currency(item.total, unit: @proposal.currency_unit) %></td>
+                <th><%= t('proposals.preview.columns.description') %></th>
+                <th class="num"><%= t('proposals.preview.columns.quantity') %></th>
+                <th class="num"><%= t('proposals.preview.columns.unit_price') %></th>
+                <th class="num"><%= t('proposals.preview.columns.discount') %></th>
+                <th class="num"><%= t('proposals.preview.columns.total') %></th>
               </tr>
-            <% end %>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              <% @proposal.proposal_items.each do |item| %>
+                <tr>
+                  <td>
+                    <%= item.name %>
+                    <% if item.description.present? %><div class="muted"><%= item.description %></div><% end %>
+                  </td>
+                  <td class="num"><%= item.quantity.to_f %></td>
+                  <td class="num"><%= number_to_currency(item.unit_price, unit: @proposal.currency_unit) %></td>
+                  <td class="num"><%= number_to_currency(item.discount, unit: @proposal.currency_unit) %></td>
+                  <td class="num"><%= number_to_currency(item.total, unit: @proposal.currency_unit) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
 
         <div class="totals">
           <div class="row">

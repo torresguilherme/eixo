@@ -21,10 +21,24 @@ RSpec.describe 'Public proposal preview', type: :request do
       expect(response.body).to include(I18n.t('proposals.preview.status.draft', locale: proposal.account.locale))
     end
 
+    it 'wraps the items table so it scrolls on small screens' do
+      get "/p/#{proposal.public_token}"
+
+      expect(response.body).to include('class="table-wrap"')
+    end
+
     it 'returns not found for an unknown token' do
       get '/p/does-not-exist'
 
       expect(response).to have_http_status(:not_found)
+    end
+
+    it 'renders a branded not-found page for an unknown token' do
+      get '/p/does-not-exist', params: { locale: 'en' }
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).to include(I18n.t('public.not_found.title', locale: :en))
+      expect(response.body).to include(I18n.t('proposals.not_found', locale: :en))
     end
   end
 

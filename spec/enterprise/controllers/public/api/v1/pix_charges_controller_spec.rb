@@ -37,5 +37,13 @@ RSpec.describe 'Public Pix charge', type: :request do
 
       expect(response).to have_http_status(:not_found)
     end
+
+    it 'renders a branded not-found page for an unknown token' do
+      get '/pix/does-not-exist', params: { locale: 'en' }
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).to include(I18n.t('public.not_found.title', locale: :en))
+      expect(response.body).to include(I18n.t('pix.not_found', locale: :en))
+    end
   end
 end
