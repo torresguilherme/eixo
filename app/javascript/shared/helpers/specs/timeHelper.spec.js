@@ -6,7 +6,8 @@ import {
   messageStamp,
   messageTimestamp,
   relativeDayTimestamp,
-  shortTimestamp,
+  setRelativeTimeLocale,
+  shortTimeAgo,
 } from 'shared/helpers/timeHelper';
 
 beforeEach(() => {
@@ -14,10 +15,12 @@ beforeEach(() => {
   vi.useFakeTimers('modern');
   const mockDate = new Date(Date.UTC(2023, 4, 5));
   vi.setSystemTime(mockDate);
+  setRelativeTimeLocale('en');
 });
 
 afterEach(() => {
   vi.useRealTimers();
+  setRelativeTimeLocale('en');
 });
 
 describe('#messageStamp', () => {
@@ -66,9 +69,19 @@ describe('#relativeDayTimestamp', () => {
 });
 
 describe('#dynamicTime', () => {
-  it('returns correct value', () => {
+  it('returns the relative time in English by default', () => {
     Date.now = vi.fn(() => new Date(Date.UTC(2023, 1, 14)).valueOf());
-    expect(dynamicTime(1612971343)).toEqual('about 2 years ago');
+    expect(dynamicTime(1612971343)).toEqual('2 years ago');
+  });
+
+  it('returns the relative time in the active locale', () => {
+    setRelativeTimeLocale('pt_BR');
+    Date.now = vi.fn(() => new Date(Date.UTC(2023, 1, 14)).valueOf());
+    expect(dynamicTime(1612971343)).toEqual('há 2 anos');
+  });
+
+  it('returns an empty string for missing input', () => {
+    expect(dynamicTime(null)).toEqual('');
   });
 });
 
@@ -79,46 +92,35 @@ describe('#dateFormat', () => {
   });
 });
 
-describe('#shortTimestamp', () => {
-  // Test cases when withAgo is false or not provided
-  it('returns correct value without ago', () => {
-    expect(shortTimestamp('in less than a minute')).toEqual('now');
-    expect(shortTimestamp('less than a minute ago')).toEqual('now');
-    expect(shortTimestamp('1 minute ago')).toEqual('1m');
-    expect(shortTimestamp('12 minutes ago')).toEqual('12m');
-    expect(shortTimestamp('a minute ago')).toEqual('1m');
-    expect(shortTimestamp('an hour ago')).toEqual('1h');
-    expect(shortTimestamp('1 hour ago')).toEqual('1h');
-    expect(shortTimestamp('2 hours ago')).toEqual('2h');
-    expect(shortTimestamp('1 day ago')).toEqual('1d');
-    expect(shortTimestamp('a day ago')).toEqual('1d');
-    expect(shortTimestamp('3 days ago')).toEqual('3d');
-    expect(shortTimestamp('a month ago')).toEqual('1mo');
-    expect(shortTimestamp('1 month ago')).toEqual('1mo');
-    expect(shortTimestamp('2 months ago')).toEqual('2mo');
-    expect(shortTimestamp('a year ago')).toEqual('1y');
-    expect(shortTimestamp('1 year ago')).toEqual('1y');
-    expect(shortTimestamp('4 years ago')).toEqual('4y');
+describe('#shortTimeAgo', () => {
+  // System time is mocked to May 5, 2023 00:00 UTC.
+  const NOW = Date.UTC(2023, 4, 5) / 1000;
+  const days = n => n * 24 * 60 * 60;
+
+  it('returns now for timestamps under a minute', () => {
+    expect(shortTimeAgo(NOW - 30)).toEqual('now');
   });
 
-  // Test cases when withAgo is true
-  it('returns correct value with ago', () => {
-    expect(shortTimestamp('less than a minute ago', true)).toEqual('now');
-    expect(shortTimestamp('1 minute ago', true)).toEqual('1m ago');
-    expect(shortTimestamp('12 minutes ago', true)).toEqual('12m ago');
-    expect(shortTimestamp('a minute ago', true)).toEqual('1m ago');
-    expect(shortTimestamp('an hour ago', true)).toEqual('1h ago');
-    expect(shortTimestamp('1 hour ago', true)).toEqual('1h ago');
-    expect(shortTimestamp('2 hours ago', true)).toEqual('2h ago');
-    expect(shortTimestamp('1 day ago', true)).toEqual('1d ago');
-    expect(shortTimestamp('a day ago', true)).toEqual('1d ago');
-    expect(shortTimestamp('3 days ago', true)).toEqual('3d ago');
-    expect(shortTimestamp('a month ago', true)).toEqual('1mo ago');
-    expect(shortTimestamp('1 month ago', true)).toEqual('1mo ago');
-    expect(shortTimestamp('2 months ago', true)).toEqual('2mo ago');
-    expect(shortTimestamp('a year ago', true)).toEqual('1y ago');
-    expect(shortTimestamp('1 year ago', true)).toEqual('1y ago');
-    expect(shortTimestamp('4 years ago', true)).toEqual('4y ago');
+  it('returns compact minutes, hours, days, months and years', () => {
+    expect(shortTimeAgo(NOW - 12 * 60)).toEqual('12m');
+    expect(shortTimeAgo(NOW - 2 * 60 * 60)).toEqual('2h');
+    expect(shortTimeAgo(NOW - days(3))).toEqual('3d');
+    expect(shortTimeAgo(NOW - days(60))).toEqual('2mo');
+    expect(shortTimeAgo(NOW - days(4 * 365))).toEqual('4y');
+  });
+
+  it('spells out the relative sense when asked', () => {
+    expect(shortTimeAgo(NOW - days(3), true)).toEqual('3d ago');
+  });
+
+  it('localizes the compact form and the now label', () => {
+    setRelativeTimeLocale('pt_BR');
+    expect(shortTimeAgo(NOW - 30)).toEqual('agora');
+    expect(shortTimeAgo(NOW - days(3), true)).toEqual('há 3d');
+  });
+
+  it('returns an empty string for missing input', () => {
+    expect(shortTimeAgo(null)).toEqual('');
   });
 });
 

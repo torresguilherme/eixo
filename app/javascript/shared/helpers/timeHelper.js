@@ -1,3 +1,4 @@
+import { ref } from 'vue';
 import {
   format,
   isSameYear,
@@ -5,9 +6,60 @@ import {
   isToday,
   isYesterday,
   fromUnixTime,
-  formatDistanceToNow,
   differenceInDays,
 } from 'date-fns';
+
+// Relative times ("3 days ago", "há 3 dias") are rendered through Intl so they
+// follow the dashboard language. The locale is reactive and boots from the
+// server-rendered locale, so the first paint is already localized and a
+// language change re-renders every timestamp without a full reload.
+const DEFAULT_RELATIVE_LOCALE = 'en';
+
+const normalizeLocale = locale => String(locale || '').replace(/_/g, '-');
+
+export const relativeTimeLocale = ref(
+  normalizeLocale(window.chatwootConfig?.selectedLocale) ||
+    DEFAULT_RELATIVE_LOCALE
+);
+
+export const setRelativeTimeLocale = locale => {
+  const normalized = normalizeLocale(locale);
+  if (normalized) relativeTimeLocale.value = normalized;
+};
+
+const isPortuguese = () => relativeTimeLocale.value.startsWith('pt');
+
+const relativeTimeFormatters = new Map();
+
+const relativeTimeFormatter = locale => {
+  if (!relativeTimeFormatters.has(locale)) {
+    relativeTimeFormatters.set(
+      locale,
+      new Intl.RelativeTimeFormat(locale, { numeric: 'always' })
+    );
+  }
+  return relativeTimeFormatters.get(locale);
+};
+
+// Largest unit first so a distance reads as "3 days" rather than 72 hours.
+const RELATIVE_TIME_UNITS = [
+  { unit: 'year', seconds: 60 * 60 * 24 * 365 },
+  { unit: 'month', seconds: 60 * 60 * 24 * 30 },
+  { unit: 'week', seconds: 60 * 60 * 24 * 7 },
+  { unit: 'day', seconds: 60 * 60 * 24 },
+  { unit: 'hour', seconds: 60 * 60 },
+  { unit: 'minute', seconds: 60 },
+  { unit: 'second', seconds: 1 },
+];
+
+// Compact variants used where the full phrase does not fit (lists, cards).
+const COMPACT_TIME_UNITS = [
+  { seconds: 60 * 60 * 24 * 365, suffix: 'y' },
+  { seconds: 60 * 60 * 24 * 30, suffix: 'mo' },
+  { seconds: 60 * 60 * 24, suffix: 'd' },
+  { seconds: 60 * 60, suffix: 'h' },
+  { seconds: 60, suffix: 'm' },
+];
 
 /**
  * Formats a Unix timestamp into a human-readable time format.
@@ -53,13 +105,25 @@ export const relativeDayTimestamp = (time, yesterdayLabel) => {
 };
 
 /**
- * Converts a Unix timestamp to a relative time string (e.g., 3 hours ago).
+ * Converts a Unix timestamp to a relative time string in the active locale
+ * (e.g., "3 hours ago", "há 3 horas").
  * @param {number} time - Unix timestamp.
- * @returns {string} Relative time string.
+ * @returns {string} Relative time string; empty string for missing input.
  */
 export const dynamicTime = time => {
-  const unixTime = fromUnixTime(time);
-  return formatDistanceToNow(unixTime, { addSuffix: true });
+  const date = time ? fromUnixTime(Number(time)) : null;
+  if (!date || Number.isNaN(date.getTime())) return '';
+
+  const diffInSeconds = (date.getTime() - Date.now()) / 1000;
+  const { unit, seconds } =
+    RELATIVE_TIME_UNITS.find(
+      relativeUnit => Math.abs(diffInSeconds) >= relativeUnit.seconds
+    ) || RELATIVE_TIME_UNITS[RELATIVE_TIME_UNITS.length - 1];
+
+  return relativeTimeFormatter(relativeTimeLocale.value).format(
+    Math.round(diffInSeconds / seconds),
+    unit
+  );
 };
 
 /**
@@ -74,43 +138,29 @@ export const dateFormat = (time, df = 'MMM d, yyyy') => {
 };
 
 /**
- * Converts a detailed time description into a shorter format, optionally appending 'ago'.
- * @param {string} time - Detailed time description (e.g., 'a minute ago').
- * @param {boolean} [withAgo=false] - Whether to append 'ago' to the result.
- * @returns {string} Shortened time description.
+ * Converts a Unix timestamp to a compact relative time string (e.g., "3d"),
+ * optionally spelling out the relative sense ("3d ago", "há 3d").
+ * @param {number} time - Unix timestamp.
+ * @param {boolean} [withAgo=false] - Whether to spell out the relative sense.
+ * @returns {string} Compact time string; empty string for missing input.
  */
-export const shortTimestamp = (time, withAgo = false) => {
-  // This function takes a time string and converts it to a short time string
-  // with the following format: 1m, 1h, 1d, 1mo, 1y
-  // The function also takes an optional boolean parameter withAgo
-  // which will add the word "ago" to the end of the time string
-  const suffix = withAgo ? ' ago' : '';
-  const timeMappings = {
-    'less than a minute ago': 'now',
-    'in less than a minute': 'now',
-    'a minute ago': `1m${suffix}`,
-    'an hour ago': `1h${suffix}`,
-    'a day ago': `1d${suffix}`,
-    'a month ago': `1mo${suffix}`,
-    'a year ago': `1y${suffix}`,
-  };
-  // Check if the time string is one of the specific cases
-  if (timeMappings[time]) {
-    return timeMappings[time];
+export const shortTimeAgo = (time, withAgo = false) => {
+  const date = time ? fromUnixTime(Number(time)) : null;
+  if (!date || Number.isNaN(date.getTime())) return '';
+
+  const elapsedSeconds = Math.abs((Date.now() - date.getTime()) / 1000);
+  if (elapsedSeconds < 60) {
+    return isPortuguese() ? 'agora' : 'now';
   }
-  const convertToShortTime = time
-    .replace(/about|over|almost|/g, '')
-    .replace(' minute ago', `m${suffix}`)
-    .replace(' minutes ago', `m${suffix}`)
-    .replace(' hour ago', `h${suffix}`)
-    .replace(' hours ago', `h${suffix}`)
-    .replace(' day ago', `d${suffix}`)
-    .replace(' days ago', `d${suffix}`)
-    .replace(' month ago', `mo${suffix}`)
-    .replace(' months ago', `mo${suffix}`)
-    .replace(' year ago', `y${suffix}`)
-    .replace(' years ago', `y${suffix}`);
-  return convertToShortTime;
+
+  const { seconds, suffix } = COMPACT_TIME_UNITS.find(
+    compactUnit => elapsedSeconds >= compactUnit.seconds
+  );
+  const compact = `${Math.floor(elapsedSeconds / seconds)}${suffix}`;
+
+  if (!withAgo) return compact;
+
+  return isPortuguese() ? `há ${compact}` : `${compact} ago`;
 };
 
 /**

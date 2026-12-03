@@ -2,12 +2,9 @@
 import { computed, ref, onBeforeMount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { getInboxIconByType } from 'dashboard/helper/inbox';
-import { dynamicTime, shortTimestamp } from 'shared/helpers/timeHelper';
+import { shortTimeAgo } from 'shared/helpers/timeHelper';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
-import {
-  snoozedReopenTimeToTimestamp,
-  shortenSnoozeTime,
-} from 'dashboard/helper/snoozeHelpers';
+import { snoozedReopenTimeToTimestamp } from 'dashboard/helper/snoozeHelpers';
 import { NOTIFICATION_TYPES_MAPPING } from 'dashboard/routes/dashboard/inbox/helpers/InboxViewHelpers';
 
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -62,7 +59,7 @@ const hasSlaThreshold = computed(() => {
 
 const lastActivityAt = computed(() => {
   const timestamp = props.inboxItem?.lastActivityAt;
-  return timestamp ? shortTimestamp(dynamicTime(timestamp)) : '';
+  return timestamp ? shortTimeAgo(timestamp) : '';
 });
 
 const menuItems = computed(() => [
@@ -104,9 +101,7 @@ const notificationDetails = computed(() => {
 const snoozedUntilTime = computed(() => {
   const { snoozedUntil } = props.inboxItem;
   if (!snoozedUntil) return null;
-  return shortenSnoozeTime(
-    dynamicTime(snoozedReopenTimeToTimestamp(snoozedUntil))
-  );
+  return shortTimeAgo(snoozedReopenTimeToTimestamp(snoozedUntil));
 });
 
 const hasLastSnoozed = computed(() => props.inboxItem?.meta?.lastSnoozedAt);
@@ -114,7 +109,7 @@ const hasLastSnoozed = computed(() => props.inboxItem?.meta?.lastSnoozedAt);
 const snoozedText = computed(() => {
   return !hasLastSnoozed.value
     ? t('INBOX.TYPES_NEXT.SNOOZED_UNTIL', {
-        time: shortTimestamp(snoozedUntilTime.value),
+        time: snoozedUntilTime.value,
       })
     : t('INBOX.TYPES_NEXT.SNOOZED_ENDS');
 });

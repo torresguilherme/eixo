@@ -31,23 +31,15 @@ vi.mock('vue-i18n', () => ({
 }));
 
 vi.mock('shared/helpers/timeHelper', () => ({
-  dynamicTime: timestamp => {
+  shortTimeAgo: timestamp => {
     const timestamps = {
-      1621103500: '2 minutes ago',
-      1621103400: '4 days ago',
-      1621103700: '4 days ago',
+      1621103500: '2m',
+      1621103400: '4d',
+      1621103700: '4d',
     };
-    return timestamps[timestamp] || 'less than a minute ago';
-  },
-  shortTimestamp: time => {
-    const timestamps = {
-      '2 minutes ago': '2m',
-      '4 days ago': '4d',
-    };
-    return timestamps[time] || 'now';
+    return timestamps[timestamp] || 'now';
   },
   dateFormat: timestamp => `date-${timestamp}`,
-  exactTimestamp: timestamp => `exact-${timestamp}`,
 }));
 
 describe('ReportDrilldownCard.vue', () => {

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { formatBytes } from 'shared/helpers/FileHelper';
-import { dynamicTime, shortTimestamp } from 'shared/helpers/timeHelper';
+import { shortTimeAgo } from 'shared/helpers/timeHelper';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 import { downloadFile } from '@chatwoot/utils';
 import {
@@ -65,7 +65,7 @@ const displaySize = attachment => {
 
 const displayTime = attachment => {
   if (!attachment.created_at) return '';
-  return shortTimestamp(dynamicTime(attachment.created_at), true);
+  return shortTimeAgo(attachment.created_at, true);
 };
 
 const onActivate = attachment => emit('select', attachment);

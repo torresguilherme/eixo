@@ -126,26 +126,3 @@ export const generateSnoozeSuggestions = (
     resolve: () => parseDateFromText(s.query)?.unix ?? s.unix,
   }));
 };
-
-const UNIT_SHORT = {
-  minute: 'm',
-  minutes: 'm',
-  hour: 'h',
-  hours: 'h',
-  day: 'd',
-  days: 'd',
-  month: 'mo',
-  months: 'mo',
-  year: 'y',
-  years: 'y',
-};
-
-export const shortenSnoozeTime = snoozedUntil => {
-  if (!snoozedUntil) return null;
-  return snoozedUntil
-    .replace(/^in\s+/i, '')
-    .replace(
-      /\s(minute|hour|day|month|year)s?\b/gi,
-      (match, unit) => UNIT_SHORT[unit.toLowerCase()] || match
-    );
-};

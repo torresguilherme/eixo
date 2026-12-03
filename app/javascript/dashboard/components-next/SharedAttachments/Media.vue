@@ -2,11 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
-import {
-  dynamicTime,
-  formatDuration,
-  shortTimestamp,
-} from 'shared/helpers/timeHelper';
+import { formatDuration, shortTimeAgo } from 'shared/helpers/timeHelper';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 import { downloadFile } from '@chatwoot/utils';
 import {
@@ -122,7 +118,7 @@ const displayDuration = attachment => {
 
 const displayTime = attachment => {
   if (!attachment.created_at) return '';
-  return shortTimestamp(dynamicTime(attachment.created_at), true);
+  return shortTimeAgo(attachment.created_at, true);
 };
 
 const isOverflowTile = index =>
