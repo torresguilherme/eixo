@@ -24,6 +24,14 @@
     "FORGOT_PASSWORD": "Forgot your password?",
     "CREATE_NEW_ACCOUNT": "Create a new account",
     "SUBMIT": "Login",
+    "BRAND": {
+      "TAGLINE": "Every customer conversation, deal and payment in one single place.",
+      "FOOTER": "Customer service, CRM and financial management in one platform.",
+      "FEATURE_CONVERSATIONS": "Omnichannel conversations on WhatsApp and more",
+      "FEATURE_CRM": "CRM with pipelines and deals",
+      "FEATURE_FINANCE": "Proposals, Pix charges and financial follow-up",
+      "FEATURE_SCHEDULE": "Calendar, schedules and appointments"
+    },
     "SAML": {
       "LABEL": "Login via SSO",
       "TITLE": "Initiate Single Sign-on (SSO)",
