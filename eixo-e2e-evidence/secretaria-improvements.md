@@ -593,3 +593,30 @@ Detalhe completo em [`round12-setup-guide.md`](round12-setup-guide.md).
 - **Instalação limpa (conta nova)**: ao concluir os detalhes da conta, o admin
   cai automaticamente na página do guia; pular uma etapa persiste após
   recarregar. Console sem erros, interface 100% em pt-BR.
+
+---
+
+## Rodada 13 (2026-12-03) — "Configurar" direto no formulário + instalação com acesso total
+
+Detalhe completo em
+[`round13-guided-setup-deeplinks.md`](round13-guided-setup-deeplinks.md).
+
+- **"Configurar" com menos cliques**: etapas **pendentes** do guia abrem o
+  **formulário de criação** do recurso (rota dedicada ou `?new=1` no modal da
+  listagem); etapas concluídas continuam abrindo a tela de trabalho. Vale para as
+  12 etapas.
+- **Composable `useOpenNewFromQuery`**: lê `?new=1`, abre o diálogo e limpa o
+  parâmetro da URL. Ligado em agents, automações, respostas prontas, etiquetas,
+  CRM, catálogo, financeiro e agenda.
+- **Correção de remount**: `SettingsWrapper` mantinha a chave do `router-view` em
+  `fullPath`; ao limpar `?new=1` a página remontava e fechava o modal. Rotas
+  `canned_list`, `labels_list` e `agent_list` passaram a declarar
+  `meta.reuseOnQueryChange`.
+- **Instalação com acesso total**: `config/features.yml` liga por padrão os 8
+  módulos da fork (`crm_pipeline`, `catalog`, `tracking`, `proposals`, `pix`,
+  `finance`, `calendar`, `consultations`). Conta nova nasce com todos habilitados
+  — o admin criado na VPS já tem acesso total e só cadastra a equipe.
+- **Testado na GUI**: todos os "Configurar" abrem o formulário certo; fluxo real
+  do guia confirmado; simulação do `AccountBuilder` da instalação gera
+  `SuperAdmin` + **8/8** módulos, em transação revertida. Console 0 erros; dados
+  de teste preservados.
