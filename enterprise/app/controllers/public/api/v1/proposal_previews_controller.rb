@@ -13,6 +13,9 @@ class Public::Api::V1::ProposalPreviewsController < PublicController
   private
 
   def render_not_found
-    render html: '<p>Proposal not found.</p>'.html_safe, status: :not_found
+    locale = validate_and_get_locale(params[:locale].presence || ENV.fetch('DEFAULT_LOCALE', nil))
+    I18n.with_locale(locale) do
+      render html: "<p>#{I18n.t('proposals.not_found')}</p>".html_safe, status: :not_found
+    end
   end
 end

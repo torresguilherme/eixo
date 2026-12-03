@@ -1,5 +1,6 @@
 pt_BR:
   pix:
+    not_found: 'Cobrança Pix não encontrada.'
     statuses:
       pending: 'Pendente'
       paid: 'Pago'
