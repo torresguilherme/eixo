@@ -12,6 +12,24 @@ RSpec.describe 'Public Pix charge', type: :request do
       expect(response.body).to include('br.gov.bcb.pix')
     end
 
+    it 'does not expose a payable code once the charge is paid' do
+      charge.update!(status: 'paid')
+
+      get "/pix/#{charge.public_token}"
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).not_to include('br.gov.bcb.pix')
+      expect(response.body).to include(I18n.t('pix.preview.unavailable'))
+    end
+
+    it 'does not expose a payable code once the charge is canceled' do
+      charge.update!(status: 'canceled')
+
+      get "/pix/#{charge.public_token}"
+
+      expect(response.body).not_to include('br.gov.bcb.pix')
+    end
+
     it 'returns not found for an unknown token' do
       get '/pix/does-not-exist'
 

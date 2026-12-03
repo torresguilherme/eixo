@@ -88,11 +88,17 @@
         </div>
       <% end %>
 
-      <div class="block">
-        <h2><%= t('pix.preview.code') %></h2>
-        <textarea id="pix-code" readonly><%= @pix_charge.br_code %></textarea>
-        <button type="button" class="copy" id="copy-button"><%= t('pix.preview.copy') %></button>
-      </div>
+      <% if @pix_charge.pending? %>
+        <div class="block">
+          <h2><%= t('pix.preview.code') %></h2>
+          <textarea id="pix-code" readonly><%= @pix_charge.br_code %></textarea>
+          <button type="button" class="copy" id="copy-button"><%= t('pix.preview.copy') %></button>
+        </div>
+      <% else %>
+        <div class="block">
+          <div class="muted"><%= t('pix.preview.unavailable') %></div>
+        </div>
+      <% end %>
 
       <footer>
         <%= t('pix.preview.footer', date: Time.current.strftime('%d/%m/%Y %H:%M')) %>
@@ -100,14 +106,17 @@
     </div>
 
     <script>
-      document.getElementById('copy-button').addEventListener('click', function () {
-        var field = document.getElementById('pix-code');
-        field.select();
-        field.setSelectionRange(0, field.value.length);
-        try {
-          if (navigator.clipboard) { navigator.clipboard.writeText(field.value); }
-        } catch (error) { /* clipboard is best effort */ }
-      });
+      var copyButton = document.getElementById('copy-button');
+      if (copyButton) {
+        copyButton.addEventListener('click', function () {
+          var field = document.getElementById('pix-code');
+          field.select();
+          field.setSelectionRange(0, field.value.length);
+          try {
+            if (navigator.clipboard) { navigator.clipboard.writeText(field.value); }
+          } catch (error) { /* clipboard is best effort */ }
+        });
+      }
     </script>
   </body>
 </html>
