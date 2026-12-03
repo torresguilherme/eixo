@@ -100,6 +100,21 @@ RSpec.describe Account do
     end
   end
 
+  describe 'EIXO module defaults for new accounts' do
+    it 'enables the fork modules so a fresh admin has full access' do
+      InstallationConfig.find_or_initialize_by(name: 'ACCOUNT_LEVEL_FEATURE_DEFAULTS').update!(
+        value: Featurable::FEATURE_LIST,
+        locked: true
+      )
+
+      account = create(:account)
+
+      %w[crm_pipeline catalog tracking proposals pix finance calendar consultations].each do |feature|
+        expect(account).to be_feature_enabled(feature)
+      end
+    end
+  end
+
   describe 'conversation unread counts feature flag' do
     let(:account) { create(:account) }
     let(:inbox) { create(:inbox, account: account) }
@@ -189,7 +204,15 @@ RSpec.describe Account do
         feature_copilot_workflows: 1 << 14,
         feature_shopify_custom_apps: 1 << 15,
         feature_captain_mcp_servers: 1 << 16,
-        feature_last_message_sort: 1 << 17
+        feature_last_message_sort: 1 << 17,
+        feature_crm_pipeline: 1 << 18,
+        feature_catalog: 1 << 19,
+        feature_tracking: 1 << 20,
+        feature_proposals: 1 << 21,
+        feature_pix: 1 << 22,
+        feature_finance: 1 << 23,
+        feature_calendar: 1 << 24,
+        feature_consultations: 1 << 25
       )
       expect(described_class.flag_mapping['feature_flags_ext_1'][:feature_whatsapp_manual_transfer]).to eq(1)
       expect(described_class.flag_mapping['feature_flags_ext_1'][:feature_data_import]).to eq(2)
