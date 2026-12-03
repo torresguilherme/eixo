@@ -80,6 +80,7 @@ Rails.application.routes.draw do
           resource :bulk_actions, only: [:create]
           resource :onboarding, only: [:update] do
             get :help_center_generation
+            patch :setup_guide
           end
           resources :agents, only: [:index, :create, :update, :destroy] do
             post :bulk_create, on: :collection
