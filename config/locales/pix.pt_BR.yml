@@ -11,4 +11,5 @@ pt_BR:
       expires_at: 'Expira em'
       code: 'Código Pix'
       copy: 'Copiar código'
+      unavailable: 'Esta cobrança Pix não está mais disponível.'
       footer: 'Gerado em %{date}'
