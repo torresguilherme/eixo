@@ -335,35 +335,35 @@
   column: feature_flags_ext_1
 - name: crm_pipeline
   display_name: CRM Pipeline
-  enabled: false
+  enabled: true
   premium: true
   column: feature_flags_ext_1
 - name: catalog
   display_name: Catalog & Inventory
-  enabled: false
+  enabled: true
   column: feature_flags_ext_1
 
 - name: tracking
   display_name: Tracking & Attribution
-  enabled: false
+  enabled: true
   column: feature_flags_ext_1
 - name: proposals
   display_name: Proposals & Documents
-  enabled: false
+  enabled: true
   column: feature_flags_ext_1
 - name: pix
   display_name: Pix Charges
-  enabled: false
+  enabled: true
   column: feature_flags_ext_1
 - name: finance
   display_name: Finance
-  enabled: false
+  enabled: true
   column: feature_flags_ext_1
 - name: calendar
   display_name: Agenda & Calendar
-  enabled: false
+  enabled: true
   column: feature_flags_ext_1
 - name: consultations
   display_name: Consultations
-  enabled: false
+  enabled: true
   column: feature_flags_ext_1
