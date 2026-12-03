@@ -1,6 +1,6 @@
 ---
 name: UI/UX Review
-description: Review the EIXOOT (Chatwoot fork) dashboard UI/UX across modules and confirm the design and localization are functional. Use for design audits, visual/UX checks, per-module walkthroughs, and browser testing via the Playwright or computer MCP.
+description: Review the EIXO (Chatwoot fork) dashboard UI/UX across modules and confirm the design and localization are functional. Use for design audits, visual/UX checks, per-module walkthroughs, and browser testing via the Playwright or computer MCP.
 ---
 
 # UI/UX Review
@@ -11,9 +11,9 @@ browser.
 
 ## Preconditions
 
-- The EIXOOT test stack is served at `http://localhost:3100` (isolated test
+- The EIXO test stack is served at `http://localhost:3100` (isolated test
   instance; the production stack is left untouched).
-- Log in with the E2E test account documented in `eixoot-e2e-evidence/`. Do not
+- Log in with the E2E test account documented in `eixo-e2e-evidence/`. Do not
   hardcode credentials in reports or skill files.
 - The dashboard language follows the account locale. Confirm the account is in
   the expected language before judging translations.

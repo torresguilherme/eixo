@@ -1,16 +1,16 @@
-<img src="./.github/screenshots/header.png#gh-light-mode-only" width="100%" alt="EIXO CRM"/>
-<img src="./.github/screenshots/header-dark.png#gh-dark-mode-only" width="100%" alt="EIXO CRM"/>
+<img src="./.github/screenshots/header.png#gh-light-mode-only" width="100%" alt="EIXO"/>
+<img src="./.github/screenshots/header-dark.png#gh-dark-mode-only" width="100%" alt="EIXO"/>
 
 ___
 
-# EIXO CRM
+# EIXO
 
 **Todas as conexões passam por aqui.**
 
-O EIXO CRM reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
+O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
 
-<img src="./.github/screenshots/dashboard.png#gh-light-mode-only" width="100%" alt="Painel do EIXO CRM"/>
-<img src="./.github/screenshots/dashboard-dark.png#gh-dark-mode-only" width="100%" alt="Painel do EIXO CRM"/>
+<img src="./.github/screenshots/dashboard.png#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard-dark.png#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
 
 ---
 
@@ -41,6 +41,14 @@ O EIXO CRM reúne **CRM, atendimento, automação e inteligência artificial** e
 - Automações e fluxos para padronizar o atendimento.
 - Central de ajuda (Help Center) integrada para artigos e perguntas frequentes.
 - Integrações com Slack, Shopify, Linear e aplicativos internos.
+
+## Versões
+
+A versão atual é a **0.2.0**. Em relação à 0.1.0, ela acrescenta os módulos de
+negócio próprios (Catálogo, CRM/Rastreamento, Propostas, Pix, Financeiro, Agenda
+e Consultas), a integração com a **Evolution API** para WhatsApp, o produto
+**100% em português** e a **nova identidade EIXO**. O histórico completo de
+melhorias está no [CHANGELOG](./CHANGELOG.md).
 
 ## Início rápido (desenvolvimento)
 
@@ -75,10 +83,10 @@ Encontrou uma vulnerabilidade? Consulte o arquivo [SECURITY.md](./SECURITY.md).
 
 ## Baseado no Chatwoot
 
-O EIXO CRM é construído sobre o [Chatwoot](https://github.com/chatwoot/chatwoot), uma plataforma de atendimento ao cliente de código aberto, e distribui o trabalho original sob a licença MIT. Obrigado à equipe e à comunidade do Chatwoot.
+O EIXO é construído sobre o [Chatwoot](https://github.com/chatwoot/chatwoot), uma plataforma de atendimento ao cliente de código aberto, e distribui o trabalho original sob a licença MIT. Obrigado à equipe e à comunidade do Chatwoot.
 
 ## Licença
 
 Este projeto é distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](./LICENSE) para os termos completos.
 
-*Chatwoot* &copy; 2017-2026, Chatwoot Inc. *EIXO CRM* &copy; 2026.
+*Chatwoot* &copy; 2017-2026, Chatwoot Inc. *EIXO* &copy; 2026.
