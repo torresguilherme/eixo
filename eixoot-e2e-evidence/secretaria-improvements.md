@@ -306,12 +306,14 @@ explícito) para não acionar o aviso `@intlify/vue-i18n/no-dynamic-keys`.
   `/enterprise/api/v1/accounts/1/limits`, inerente à edição OSS).
 - ESLint/Prettier limpos em `Index.vue`, `App.vue` e `Button.vue`.
 
-### Pendências de marca (baixa prioridade)
+### Pendências de marca (resolvidas na rodada 6)
 
-Páginas estáticas de erro (`public/404.html`, `422.html`, `500.html`) ainda
-usam o azul antigo e textos em inglês; o preview de widget (`Widget.vue`),
-`commandbar.vue`, o gráfico do Super Admin e o fallback de cor do widget
-(`ChatInputWrap.vue`) mantêm o azul. São cosméticos e não bloqueiam a marca.
+As páginas estáticas de erro (`public/404.html`, `422.html`, `500.html`) usavam o
+azul antigo e textos em inglês — passaram para o azul-marinho da marca (`#172A3B`)
+e pt-BR. Também alinhados ao tema: o preview de widget (`Widget.vue`),
+`commandbar.vue`, o gráfico do Super Admin (`Index.vue`), as bordas do tema do
+Super Admin (`index.scss`), o fallback de cor do widget (`ChatInputWrap.vue`), o
+ícone da chamada Dyte e a cor padrão de novos portais de ajuda.
 
 ## Rodada 5 — fechamento das lacunas priorizadas (2026-12-03)
 
