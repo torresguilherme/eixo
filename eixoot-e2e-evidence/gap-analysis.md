@@ -1,0 +1,69 @@
+# EIXOOT — Análise de lacunas (o que ainda falta)
+
+Levantamento read-only dos módulos da fork (Propostas, Pix, CRM, Catálogo,
+Financeiro, Rastreamento, Agenda, Consultas) e da integração de mensageria.
+Data: rodada 4/5 do plano de E2E.
+
+## 1. Envio de Proposta/Pix por WhatsApp — já existe (validado)
+
+O envio **não** é um endpoint dedicado: usa o compositor de conversa.
+
+- Menu: `app/javascript/dashboard/components/widgets/conversation/MoreActions.vue`
+  (`send_proposal`, `send_pix_charge`) → `SendRecordDialog.vue`.
+- Monta a mensagem com o link público (`helper/sharing/linkMessages.js`,
+  `window.location.origin` + `public_path`) e dispara
+  `sendMessageWithData` (mensagem `content_type: text` comum).
+- Templates: `i18n/.../proposals.json` → `"Olá! Segue a proposta … {link}"`;
+  `pix.json` → `"Olá! Segue a cobrança Pix … {link}"`.
+
+**Validação E2E (Playwright + banco):** conversa 76 (Guilherme Torres, inbox 180
+"Teste 1", Evolution). Enviadas proposta e cobrança Pix pela GUI; mensagens
+`MSG 114` e `MSG 115` gravadas como `outgoing` e **`status=delivered`**.
+
+## 2. Lacunas por módulo
+
+### Propostas
+- Sem geração de PDF (nenhum Prawn/wkhtmltopdf/wicked_pdf/Grover no Gemfile).
+- Página pública (`/p/:token`) só imprime (`window.print()`); **sem aceitar/recusar**.
+- `ProposalDocument#file` (upload) **nunca é compartilhado** — sem rota/UI de envio.
+
+### Pix
+- **Sem integração com PSP/banco**: status é **manual** (via `update`).
+- `br_code` é EMV estático (`Pix::BrCode`, `STATIC_TXID = '***'`), single-use/reusable.
+- Sem webhook de pagamento e sem confirmação automática.
+- Sem job de expiração (apesar de `overdue?`/`expires_at`).
+- Página pública do pagador **não mostra QR**, só o copia-e-cola (o QR é gerado
+  no cliente da tela interna com a lib `qrcode`).
+
+### UI / gating
+- `Sidebar.vue` (`menuItems`) e `MoreActions.vue` adicionam os 8 grupos/itens da
+  fork **sem checar feature flag nem tipo de instalação**, embora as rotas
+  (`meta.featureFlag`, `installationTypes`) sejam gated. Em instalações com o
+  flag desligado, o item aparece e a rota é rejeitada.
+
+### Cobertura de testes (frontend)
+- CRM tem specs (7 componentes + 3 stores).
+- Pix: 1 spec (`PixChargeForm`).
+- Propostas: helpers + `SendRecordDialog`.
+- **Catálogo, Financeiro, Rastreamento, Agenda, Consultas: sem specs de frontend.**
+- Backend: specs enterprise presentes para os módulos.
+
+### i18n
+- Módulos da fork **limpos** (sem strings/aria-label em inglês).
+- Gaps fechados nesta rodada: strings de "não encontrado" das páginas públicas
+  (`proposal_previews_controller.rb`, `pix_charges_controller.rb`) agora usam
+  `I18n.t('proposals.not_found')` / `I18n.t('pix.not_found')` (en + pt_BR).
+- Observação: mensagens "This message was deleted" legadas em inglês são **dado**
+  histórico (excluídas antes do locale pt_BR); `Webhooks::EvolutionEventsJob` já
+  resolve com `I18n.with_locale(channel.account.locale)`.
+
+## 3. Recomendações priorizadas
+
+1. **(P1) Gating do menu lateral** por feature flag/instalação, alinhado às rotas.
+2. **(P1) QR na página pública do Pix** (reusar a lib `qrcode` no servidor ou
+   renderizar no HTML público) e indicador de status.
+3. **(P2) PDF da proposta** (dependência nova — avaliar `wicked_pdf`/`Grover`) e
+   aceitar/recusar na página pública.
+4. **(P2) Confirmação automática do Pix** (PSP/webhook + job de expiração).
+5. **(P3) Specs de frontend** para Catálogo, Financeiro, Rastreamento, Agenda e
+   Consultas.

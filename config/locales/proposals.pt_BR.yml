@@ -1,5 +1,6 @@
 pt_BR:
   proposals:
+    not_found: 'Proposta não encontrada.'
     preview:
       print: 'Imprimir / Salvar PDF'
       proposal: 'Proposta %{number}'
