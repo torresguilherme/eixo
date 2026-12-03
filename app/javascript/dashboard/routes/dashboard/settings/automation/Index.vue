@@ -1,5 +1,6 @@
 <script setup>
 import { useAlert, useTrack } from 'dashboard/composables';
+import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { AUTOMATION_QUERY } from 'dashboard/composables/useAutomationRoute';
 import {
@@ -183,6 +184,8 @@ const openAddPopup = async (seed = null) => {
 const hideAddPopup = () => {
   addDialogRef.value?.close();
 };
+
+useOpenNewFromQuery(openAddPopup);
 
 const openEditPopup = async response => {
   selectedAutomation.value = { ...response };

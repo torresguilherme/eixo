@@ -1,8 +1,18 @@
+import { OPEN_NEW_QUERY_KEY } from 'dashboard/composables/useOpenNewFromQuery';
+
 // The guided setup roadmap. Each step points at an existing dashboard/settings
 // screen; the guide only orchestrates the walkthrough and records progress.
 //
+// `routeName` is the screen the admin works on once the step is done.
+// `openRouteName` (optional) is where "Configurar" should land while the step is
+// pending — usually the create flow for that resource. `openQuery` (optional)
+// is added to the link so the target screen opens its create dialog directly,
+// which saves the "open list, click New" detour.
+//
 // `detect` names an entry in the detector map (see useSetupGuideProgress.js).
 // Steps without a detector rely on the admin marking them done or skipping.
+const OPEN_NEW_QUERY = { [OPEN_NEW_QUERY_KEY]: '1' };
+
 export const SETUP_GUIDE_SECTIONS = [
   {
     id: 'workspace',
@@ -22,6 +32,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'inbox',
         icon: 'i-lucide-inbox',
         routeName: 'settings_inbox_list',
+        openRouteName: 'settings_inbox_new',
         detect: 'inboxes',
         titleKey: 'SETUP_GUIDE.STEPS.INBOX.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.INBOX.DESCRIPTION',
@@ -30,6 +41,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'agents',
         icon: 'i-lucide-users',
         routeName: 'agent_list',
+        openQuery: OPEN_NEW_QUERY,
         detect: 'agents',
         titleKey: 'SETUP_GUIDE.STEPS.AGENTS.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.AGENTS.DESCRIPTION',
@@ -38,6 +50,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'teams',
         icon: 'i-lucide-users-round',
         routeName: 'settings_teams_list',
+        openRouteName: 'settings_teams_new',
         detect: 'teams',
         titleKey: 'SETUP_GUIDE.STEPS.TEAMS.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.TEAMS.DESCRIPTION',
@@ -54,6 +67,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'canned',
         icon: 'i-lucide-message-square-quote',
         routeName: 'canned_list',
+        openQuery: OPEN_NEW_QUERY,
         titleKey: 'SETUP_GUIDE.STEPS.CANNED.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.CANNED.DESCRIPTION',
       },
@@ -61,6 +75,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'labels',
         icon: 'i-lucide-tags',
         routeName: 'labels_list',
+        openQuery: OPEN_NEW_QUERY,
         detect: 'labels',
         titleKey: 'SETUP_GUIDE.STEPS.LABELS.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.LABELS.DESCRIPTION',
@@ -69,6 +84,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'automation',
         icon: 'i-lucide-bolt',
         routeName: 'automation_list',
+        openQuery: OPEN_NEW_QUERY,
         titleKey: 'SETUP_GUIDE.STEPS.AUTOMATION.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.AUTOMATION.DESCRIPTION',
       },
@@ -76,6 +92,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'helpcenter',
         icon: 'i-lucide-book-open',
         routeName: 'portals_index',
+        openRouteName: 'portals_new',
         detect: 'portals',
         titleKey: 'SETUP_GUIDE.STEPS.HELPCENTER.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.HELPCENTER.DESCRIPTION',
@@ -92,6 +109,8 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'crm',
         icon: 'i-lucide-target',
         routeName: 'crm_pipeline_index',
+        openRouteName: 'crm_settings_index',
+        openQuery: OPEN_NEW_QUERY,
         titleKey: 'SETUP_GUIDE.STEPS.CRM.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.CRM.DESCRIPTION',
       },
@@ -99,6 +118,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'catalog',
         icon: 'i-lucide-package',
         routeName: 'catalog_products_index',
+        openQuery: OPEN_NEW_QUERY,
         titleKey: 'SETUP_GUIDE.STEPS.CATALOG.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.CATALOG.DESCRIPTION',
       },
@@ -106,6 +126,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'finance',
         icon: 'i-lucide-wallet',
         routeName: 'finance_accounts_index',
+        openQuery: OPEN_NEW_QUERY,
         titleKey: 'SETUP_GUIDE.STEPS.FINANCE.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.FINANCE.DESCRIPTION',
       },
@@ -113,6 +134,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'calendar',
         icon: 'i-lucide-calendar-days',
         routeName: 'calendar_events_index',
+        openQuery: OPEN_NEW_QUERY,
         titleKey: 'SETUP_GUIDE.STEPS.CALENDAR.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.CALENDAR.DESCRIPTION',
       },

@@ -20,6 +20,7 @@ export default {
           name: 'agent_list',
           component: AgentHome,
           meta: {
+            reuseOnQueryChange: true,
             featureFlag: FEATURE_FLAGS.AGENT_MANAGEMENT,
             permissions: ['administrator'],
           },

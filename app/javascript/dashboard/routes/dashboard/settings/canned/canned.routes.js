@@ -23,6 +23,7 @@ export default {
           path: 'list',
           name: 'canned_list',
           meta: {
+            reuseOnQueryChange: true,
             featureFlag: FEATURE_FLAGS.CANNED_RESPONSES,
             permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
           },

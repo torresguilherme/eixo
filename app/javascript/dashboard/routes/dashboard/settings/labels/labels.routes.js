@@ -24,6 +24,7 @@ export default {
           path: 'list',
           name: 'labels_list',
           meta: {
+            reuseOnQueryChange: true,
             featureFlag: FEATURE_FLAGS.LABELS,
             permissions: ['administrator'],
           },

@@ -3,8 +3,12 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Draggable from 'vuedraggable';
 import { useAlert } from 'dashboard/composables';
+import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
-import { STAGE_COLOR_FALLBACK, STAGE_TYPE_I18N_KEYS } from 'dashboard/helper/crm/constants';
+import {
+  STAGE_COLOR_FALLBACK,
+  STAGE_TYPE_I18N_KEYS,
+} from 'dashboard/helper/crm/constants';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -23,6 +27,10 @@ const pipelineDialogRef = ref(null);
 const stageDialogRef = ref(null);
 const selectedPipelineId = ref(null);
 const localStages = ref([]);
+
+const openPipelineDialog = () => pipelineDialogRef.value?.open();
+
+useOpenNewFromQuery(openPipelineDialog);
 
 const pipelines = computed(() => pipelinesStore.getPipelines);
 const selectedPipeline = computed(
@@ -179,10 +187,7 @@ onMounted(initialize);
               <span class="text-sm truncate text-n-slate-12">
                 {{ pipeline.name }}
               </span>
-              <span
-                v-if="pipeline.isDefault"
-                class="text-xs text-n-slate-10"
-              >
+              <span v-if="pipeline.isDefault" class="text-xs text-n-slate-10">
                 {{ t('CRM.SETTINGS.DEFAULT') }}
               </span>
             </div>
@@ -273,7 +278,12 @@ onMounted(initialize);
                 </div>
                 <Label
                   compact
-                  :label="t(STAGE_TYPE_I18N_KEYS[element.stageType] || 'CRM.STAGE_TYPES.OPEN')"
+                  :label="
+                    t(
+                      STAGE_TYPE_I18N_KEYS[element.stageType] ||
+                        'CRM.STAGE_TYPES.OPEN'
+                    )
+                  "
                 />
                 <Button
                   variant="ghost"
