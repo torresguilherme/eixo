@@ -256,3 +256,59 @@ login renderizou 100% em pt: "Entrar no EIXOOT", "E-mail", "Senha",
 
 Observação de paridade: o gap restante entre `en` e `pt_BR` é apenas o de
 arquivos upstream sincronizados pelo Crowdin, fora do escopo da fork.
+
+## Rodada 4 — Tema EIXOOT (paleta do logo) + redesign do login
+
+### Paleta adotada (extraída do `logo.svg` da fork)
+
+- Navy **`#172A3B`** (primária em modo claro).
+- Aço **`#4C7FB0`** (primária em modo escuro, para contraste).
+- Laranja **`#F2A65A`** (destaque).
+- Creme **`#E9E5DC`** (neutro claro).
+
+### Cor de marca global
+
+A marca passou a ser um token única vez em `theme/colors.js`:
+
+```js
+brand: 'rgb(var(--brand) / <alpha-value>)',
+```
+
+`--brand` é definida em cada bloco de tokens (claro/escuro) de
+`_next-colors.scss` (dashboard/portal/survey/v3), `super_admin/index.scss` e
+`widget/assets/scss/woot.scss`. Assim `bg-n-brand`, `text-n-brand` e o foco
+anteriormente `#2781F6` agora resolvem para a paleta EIXOOT em todos os pacotes.
+Também alinhados: `--border-blue`, o botão `blue` do `Button.vue` (faded/
+outline/ghost/link), `theme-color`/`msapplication-TileColor` do layout, o
+`Logo.vue` padrão e os e-mails transacionais (base do mailer, confirmação e
+verificação de dispositivo enterprise).
+
+### Redesign da tela de login (`v3/views/login/Index.vue`)
+
+Layout de duas colunas em telas grandes:
+
+- **Painel de marca** (navy `#172A3B`): logo, nome da instalação, tagline e
+  quatro destaques (Conversas/CRM/Financeiro/Agenda) com ícones em laranja, e
+  rodapé. O painel é ocultado no mobile, permanecendo logo + formulário
+  centralizados.
+- **Formulário** em card `rounded-2xl`, título `Entrar no EIXOOT`, campos e
+  botão "Entrar" na cor de marca.
+
+Novas chaves i18n `LOGIN.BRAND.*` (TAGLINE, FOOTER e 4 `FEATURE_*`) em `en` e
+`pt_BR`. Os rótulos são resolvidos por `getBrandFeatureLabel()` (switch
+explícito) para não acionar o aviso `@intlify/vue-i18n/no-dynamic-keys`.
+
+### Validação (Playwright MCP)
+
+- Login desktop claro: painel navy + formulário pt, **0 erros de console**.
+- Login mobile claro e escuro: painel oculto, logo visível, botão de marca.
+- Dashboard (claro/escuro) + CRM: pt_BR, sem erros novos (só o 404 conhecido de
+  `/enterprise/api/v1/accounts/1/limits`, inerente à edição OSS).
+- ESLint/Prettier limpos em `Index.vue`, `App.vue` e `Button.vue`.
+
+### Pendências de marca (baixa prioridade)
+
+Páginas estáticas de erro (`public/404.html`, `422.html`, `500.html`) ainda
+usam o azul antigo e textos em inglês; o preview de widget (`Widget.vue`),
+`commandbar.vue`, o gráfico do Super Admin e o fallback de cor do widget
+(`ChatInputWrap.vue`) mantêm o azul. São cosméticos e não bloqueiam a marca.

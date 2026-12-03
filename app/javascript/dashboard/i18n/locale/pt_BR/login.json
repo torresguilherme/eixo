@@ -24,6 +24,14 @@
     "FORGOT_PASSWORD": "Esqueceu-se da sua senha?",
     "CREATE_NEW_ACCOUNT": "Criar nova conta",
     "SUBMIT": "Entrar",
+    "BRAND": {
+      "TAGLINE": "Toda conversa, negociação e pagamento dos seus clientes em um só lugar.",
+      "FOOTER": "Atendimento, CRM e gestão financeira em uma única plataforma.",
+      "FEATURE_CONVERSATIONS": "Conversas omnichannel no WhatsApp e muito mais",
+      "FEATURE_CRM": "CRM com pipelines e negociações",
+      "FEATURE_FINANCE": "Propostas, cobranças Pix e acompanhamento financeiro",
+      "FEATURE_SCHEDULE": "Calendário, agendamentos e consultas"
+    },
     "SAML": {
       "LABEL": "Login via SSO",
       "TITLE": "Iniciar Single Sign-on (SSO)",
