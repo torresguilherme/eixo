@@ -482,7 +482,7 @@ preparou em `logo/sem crm/`.
 ### Nome e arquivos
 
 - `INSTALLATION_NAME`/`BRAND_NAME` → `EIXO` (instância e cache atualizados);
-  `BRAND_URL`/`WIDGET_BRAND_URL` → `https://github.com/torresguilherme/eixoot`.
+  `BRAND_URL`/`WIDGET_BRAND_URL` → `https://github.com/torresguilherme/eixo`.
 - Logo: `public/brand-assets/logo.svg`/`logo_dark.svg` agora usam
   `logo/eixo-logo-preto.svg`/`logo/eixo-logo-branco.svg` (viewBox sem a palavra
   CRM); a landing usa `assets/eixo-logo.svg`, `eixo-logo-branco.svg`,
