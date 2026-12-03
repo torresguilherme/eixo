@@ -590,3 +590,6 @@ Detalhe completo em [`round12-setup-guide.md`](round12-setup-guide.md).
 - **Testado na GUI**: pular/concluir persistem após recarregar, navegação abre as
   rotas certas, transferência do onboarding confirmada; console sem erros.
   Conta 1 restaurada (inbox 179/180 preservados).
+- **Instalação limpa (conta nova)**: ao concluir os detalhes da conta, o admin
+  cai automaticamente na página do guia; pular uma etapa persiste após
+  recarregar. Console sem erros, interface 100% em pt-BR.

@@ -106,6 +106,30 @@ Limpeza: ao final, `setup_guide = { configured: ["crm"], skipped: ["teams"] }`
 foi mantido como estado de demonstração. Nenhum dado de teste apagado
 (inboxes 179/180 preservados).
 
+### Instalação limpa (conta nova)
+
+Teste de primeira instalação, sem forçar estado. Como o auto-cadastro está
+desabilitado (`ENABLE_ACCOUNT_SIGNUP=false`), a conta foi criada pelo mesmo
+`AccountBuilder` do fluxo de cadastro (admin confirmado, locale `pt_BR`):
+
+- Conta **736** "Instalacao Limpa EIXO", admin `instalacao.eixo@gmail.com`.
+- Primeiro login cai no onboarding (`account_details`); ao concluir os
+  detalhes da conta, o app **finaliza o onboarding e abre direto
+  `/app/accounts/736/getting-started`** — sem nenhum redirecionamento manual.
+- Progresso inicial coerente: **"1 de 12"** (só "Perfil da empresa" detectado,
+  porque o site foi informado); canais, equipe e etiquetas pendentes.
+- "Pular" em "Canais de atendimento" dispara
+  `PATCH /api/v1/accounts/736/onboarding/setup_guide` → **200**; após recarregar,
+  a etapa continua **Pulado** (botão "Retomar") e o progresso segue "1 de 12".
+  Backend: `setup_guide = { skipped: ["inbox"], configured: [] }`,
+  `onboarding_step` nulo.
+- Menu do perfil mostra **"Primeiros passos"** e navega para
+  `/app/accounts/736/getting-started`.
+- Console **0 erros** durante todo o fluxo; interface 100% em pt-BR.
+
+A conta 736 foi mantida no ambiente de teste (dados de teste não são apagados).
+Nenhuma imagem Docker foi reconstruída — apenas restart dos containers.
+
 ---
 
 ## Validação automatizada
