@@ -36,4 +36,48 @@ RSpec.describe Finance::Summary do
     expect(summary[:income][:total]).to eq(0.0)
     expect(summary[:expense][:total]).to eq(0.0)
   end
+
+  describe 'multi-currency' do
+    let!(:usd_account) { create(:finance_account, account: account, currency: 'USD') }
+
+    before do
+      create(:finance_transaction, account: account, finance_account: usd_account,
+                                   kind: 'income', status: 'paid', amount: 999, due_date: Time.zone.today)
+    end
+
+    it 'lists every currency without summing them together' do
+      summary = described_class.new(account, currency: 'BRL').as_json
+
+      expect(summary[:currency]).to eq('BRL')
+      expect(summary[:income][:paid]).to eq(100.0)
+      expect(summary[:available_currencies]).to match_array(%w[BRL USD])
+      expect(summary[:mixed_currency]).to be(true)
+    end
+
+    it 'scopes the totals and breakdown to the requested currency' do
+      summary = described_class.new(account, currency: 'usd').as_json
+
+      expect(summary[:currency]).to eq('USD')
+      expect(summary[:income][:paid]).to eq(999.0)
+      expect(summary[:by_account].pluck(:id)).to eq([usd_account.id])
+    end
+
+    it 'defaults to the currency with the most entries' do
+      summary = described_class.new(account).as_json
+
+      expect(summary[:currency]).to eq('BRL')
+      expect(summary[:income][:paid]).to eq(100.0)
+    end
+
+    it 'treats a blank account currency as the default' do
+      blank_account = create(:finance_account, account: account, currency: nil)
+      create(:finance_transaction, account: account, finance_account: blank_account,
+                                   kind: 'income', status: 'paid', amount: 7, due_date: Time.zone.today)
+
+      summary = described_class.new(account, currency: 'BRL').as_json
+
+      expect(summary[:income][:paid]).to eq(107.0)
+      expect(summary[:available_currencies]).to include('BRL')
+    end
+  end
 end

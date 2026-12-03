@@ -13,6 +13,7 @@ import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useFinanceAccountsStore } from 'dashboard/stores/finance/accounts';
 import { useFinanceTransactionsStore } from 'dashboard/stores/finance/transactions';
 import {
+  DEFAULT_FINANCE_CURRENCY,
   FINANCE_STATUS_OPTIONS,
   FINANCE_TRANSACTION_KINDS,
   formatFinanceCurrency,
@@ -45,6 +46,7 @@ const transactionsStore = useFinanceTransactionsStore();
 const formRef = ref(null);
 let searchTimer = null;
 const page = ref(1);
+const selectedCurrency = ref('');
 
 const filters = reactive({
   search: '',
@@ -91,24 +93,46 @@ const accountOptions = computed(() => [
   })),
 ]);
 
+const currencyOptions = computed(() =>
+  (summary.value.availableCurrencies || [])
+    .filter(Boolean)
+    .map(item => ({ value: item, label: item }))
+);
+
+// The totals belong to a single currency; otherwise amounts in different
+// currencies would be summed together and shown as one misleading figure.
+const currency = computed(
+  () =>
+    summary.value.currency || selectedCurrency.value || DEFAULT_FINANCE_CURRENCY
+);
+
 const incomeBreakdown = computed(() =>
   t('FINANCE.OVERVIEW.PAID_PLANNED_BREAKDOWN', {
-    paid: formatFinanceCurrency(summary.value.income.paid),
-    planned: formatFinanceCurrency(summary.value.income.planned),
+    paid: formatFinanceCurrency(summary.value.income.paid, currency.value),
+    planned: formatFinanceCurrency(
+      summary.value.income.planned,
+      currency.value
+    ),
   })
 );
 
 const expenseBreakdown = computed(() =>
   t('FINANCE.OVERVIEW.PAID_PLANNED_BREAKDOWN', {
-    paid: formatFinanceCurrency(summary.value.expense.paid),
-    planned: formatFinanceCurrency(summary.value.expense.planned),
+    paid: formatFinanceCurrency(summary.value.expense.paid, currency.value),
+    planned: formatFinanceCurrency(
+      summary.value.expense.planned,
+      currency.value
+    ),
   })
 );
 
 const balanceBreakdown = computed(() =>
   t('FINANCE.OVERVIEW.BALANCE_BREAKDOWN', {
-    income: formatFinanceCurrency(summary.value.balance.income),
-    expense: formatFinanceCurrency(summary.value.balance.expense),
+    income: formatFinanceCurrency(summary.value.balance.income, currency.value),
+    expense: formatFinanceCurrency(
+      summary.value.balance.expense,
+      currency.value
+    ),
   })
 );
 
@@ -134,10 +158,20 @@ const fetchSummary = async () => {
     await transactionsStore.fetchSummary({
       start_date: filters.startDate || undefined,
       end_date: filters.endDate || undefined,
+      currency: selectedCurrency.value || undefined,
     });
+    const loaded = transactionsStore.getSummary;
+    if (!selectedCurrency.value && loaded.currency) {
+      selectedCurrency.value = loaded.currency;
+    }
   } catch (error) {
     useAlert(error.message || t('FINANCE.COMMON.GENERIC_ERROR'));
   }
+};
+
+const handleCurrencyChange = value => {
+  selectedCurrency.value = value;
+  fetchSummary();
 };
 
 const refresh = () => {
@@ -208,6 +242,13 @@ onMounted(() => {
     :subtitle="t('FINANCE.OVERVIEW.SUBTITLE')"
   >
     <template #actions>
+      <Select
+        v-if="currencyOptions.length > 1"
+        :model-value="currency"
+        :options="currencyOptions"
+        :aria-label="t('FINANCE.OVERVIEW.CURRENCY')"
+        @update:model-value="handleCurrencyChange"
+      />
       <Button
         color="blue"
         icon="i-lucide-plus"
@@ -223,7 +264,7 @@ onMounted(() => {
             {{ t('FINANCE.OVERVIEW.INCOME') }}
           </span>
           <span class="text-2xl font-semibold tabular-nums text-n-teal-11">
-            {{ formatFinanceCurrency(summary.income.total) }}
+            {{ formatFinanceCurrency(summary.income.total, currency) }}
           </span>
           <span class="text-xs text-n-slate-11">{{ incomeBreakdown }}</span>
         </div>
@@ -233,7 +274,7 @@ onMounted(() => {
             {{ t('FINANCE.OVERVIEW.EXPENSE') }}
           </span>
           <span class="text-2xl font-semibold tabular-nums text-n-ruby-11">
-            {{ formatFinanceCurrency(summary.expense.total) }}
+            {{ formatFinanceCurrency(summary.expense.total, currency) }}
           </span>
           <span class="text-xs text-n-slate-11">{{ expenseBreakdown }}</span>
         </div>
@@ -243,7 +284,7 @@ onMounted(() => {
             {{ t('FINANCE.OVERVIEW.BALANCE') }}
           </span>
           <span class="text-2xl font-semibold tabular-nums text-n-slate-12">
-            {{ formatFinanceCurrency(summary.balance.total) }}
+            {{ formatFinanceCurrency(summary.balance.total, currency) }}
           </span>
           <span class="text-xs text-n-slate-11">{{ balanceBreakdown }}</span>
         </div>
@@ -384,7 +425,12 @@ onMounted(() => {
                     : 'text-n-teal-11'
                 "
               >
-                {{ formatFinanceCurrency(transaction.amount) }}
+                {{
+                  formatFinanceCurrency(
+                    transaction.amount,
+                    transaction.financeAccount?.currency
+                  )
+                }}
               </td>
               <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
                 <span class="text-n-slate-11">
