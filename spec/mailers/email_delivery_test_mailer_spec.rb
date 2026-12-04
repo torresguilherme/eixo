@@ -5,13 +5,14 @@ RSpec.describe EmailDeliveryTestMailer do
   include_context 'with smtp config'
 
   let(:mail) { described_class.delivery_test('agent@example.com', 'Jane Agent').message }
+  let(:brand_name) { GlobalConfig.get_value('BRAND_NAME').presence || 'EIXO' }
 
   it 'sends a branded test email to the user' do
     expect(mail.to).to eq(['agent@example.com'])
     expect(mail.from).to eq([Mail::Address.new(ApplicationMailer.default[:from]).address])
-    expect(mail.subject).to eq('Test email from Chatwoot support')
+    expect(mail.subject).to eq("Test email from #{brand_name} support")
     expect(mail.body.encoded).to include('Hi Jane Agent,')
-    expect(mail.body.encoded).to include('check that emails from Chatwoot reach your inbox')
+    expect(mail.body.encoded).to include("check that emails from #{brand_name} reach your inbox")
   end
 
   it 'uses the installation brand name' do

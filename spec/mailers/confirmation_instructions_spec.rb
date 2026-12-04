@@ -9,7 +9,7 @@ RSpec.describe 'Devise::Mailer' do
     let(:inviter_val) { nil }
     let(:mail) { Devise::Mailer.confirmation_instructions(confirmable_user.reload, nil, {}) }
     let(:mail_body) { CGI.unescapeHTML(mail.body.to_s) }
-    let(:brand_name) { GlobalConfig.get_value('BRAND_NAME') || 'Chatwoot' }
+    let(:brand_name) { GlobalConfig.get_value('BRAND_NAME') || 'EIXO' }
 
     before do
       # to verify the token in email
