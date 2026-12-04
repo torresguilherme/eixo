@@ -677,3 +677,22 @@ Detalhe completo em [`round15-real-day-e2e.md`](round15-real-day-e2e.md).
   esperado; criação é por modal) e o título do modal de novo contato é fixo em
   upstream. A lentidão de carregamento é do Vite em dev (bundles sem minificação),
   não de dado — recomenda-se um teste em build de produção antes do go-live.
+
+---
+
+## Rodada 16 (2026-12-03) — Pix da proposta + baixa automática no financeiro
+
+Detalhe completo em [`round16-proposal-pix-autopay.md`](round16-proposal-pix-autopay.md).
+
+- **"Gerar Pix desta proposta"**: proposta **aceita** ganha o botão que abre a
+  cobrança **pré-preenchida** (descrição, valor, contato, negociação e vínculo da
+  proposta); a secretaria só informa a chave Pix do recebedor.
+- **Baixa automática**: marcar a cobrança como **paga** (tela ou webhook do banco)
+  lança a **receita paga** no financeiro, vinculada por
+  `finance_transactions.pix_charge_id` (índice único). Idempotente, com a conta
+  financeira escolhida pela moeda e **pulado em silêncio** se o Financeiro ainda
+  não tem conta.
+- **Validado na GUI**: proposta aceita → Pix → Pago → lançamento
+  `Proposta E2E - Validação Real` (Receita/Pago/R$ 2.490) na Visão financeira;
+  confirmado no banco (`PixCharge#84`, `FinanceTransaction#87`). 53 exemplos
+  focados verdes; RuboCop limpo (`c9a3c044d`).
