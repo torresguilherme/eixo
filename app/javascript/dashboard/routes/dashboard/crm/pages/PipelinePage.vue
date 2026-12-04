@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
 import { useCrmRefreshOnFocus } from 'dashboard/composables/crm/useCrmRefreshOnFocus';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
@@ -24,6 +25,7 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
+const { isAdmin } = useAdmin();
 
 const pipelinesStore = useCrmPipelinesStore();
 const dealsStore = useCrmDealsStore();
@@ -219,6 +221,7 @@ onMounted(initialize);
     >
       <template #actions>
         <Button
+          v-if="isAdmin"
           color="blue"
           :label="t('CRM.PIPELINE.GO_TO_SETTINGS')"
           @click="router.push(accountScopedRoute('crm_settings_index'))"

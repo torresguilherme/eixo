@@ -300,6 +300,7 @@ onMounted(async () => {
         >
           <template #actions>
             <Button
+              v-if="isAdmin"
               color="blue"
               :label="t('CATALOG.PRODUCTS.NEW')"
               @click="handleCreate"
