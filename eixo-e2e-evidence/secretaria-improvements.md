@@ -554,7 +554,8 @@ preparou em `logo/sem crm/`.
 
 - Rodar `impeccable init` (`PRODUCT.md`) e `document` (`DESIGN.md`) para ancorar
   as melhorias; decidir se a skill é versionada no repositório.
-- `TERMS_URL`/`PRIVACY_URL` ainda apontam para `chatwoot.com`.
+- ~~`TERMS_URL`/`PRIVACY_URL` ainda apontam para `chatwoot.com`.~~ Resolvido na
+  rodada 16: apontam para `https://github.com/torresguilherme/eixo`.
 
 ---
 
