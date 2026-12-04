@@ -14,6 +14,35 @@ describe ChatwootHub do
     expect(described_class.installation_identifier).to eq installation_identifier
   end
 
+  describe '.pricing_plan_quantity' do
+    context 'when the installation is enterprise' do
+      before { allow(ChatwootApp).to receive(:enterprise?).and_return(true) }
+
+      it 'returns the configured quantity as an integer' do
+        config = instance_double(InstallationConfig, value: '100')
+        allow(InstallationConfig).to receive(:find_by)
+          .with(name: 'INSTALLATION_PRICING_PLAN_QUANTITY').and_return(config)
+
+        expect(described_class.pricing_plan_quantity).to eq(100)
+      end
+
+      it 'returns 0 when no quantity is configured' do
+        allow(InstallationConfig).to receive(:find_by)
+          .with(name: 'INSTALLATION_PRICING_PLAN_QUANTITY').and_return(nil)
+
+        expect(described_class.pricing_plan_quantity).to eq(0)
+      end
+    end
+
+    context 'when the installation is not enterprise' do
+      it 'returns 0' do
+        allow(ChatwootApp).to receive(:enterprise?).and_return(false)
+
+        expect(described_class.pricing_plan_quantity).to eq(0)
+      end
+    end
+  end
+
   context 'when fetching sync_with_hub' do
     it 'get latest version from chatwoot hub' do
       version = '1.1.1'

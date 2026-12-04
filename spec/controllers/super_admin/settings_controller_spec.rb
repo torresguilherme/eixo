@@ -25,4 +25,32 @@ RSpec.describe 'Super Admin settings API', type: :request do
       expect(flash[:notice]).to be_nil
     end
   end
+
+  describe 'GET /super_admin/settings' do
+    before do
+      sign_in(super_admin, scope: :super_admin)
+      set_installation_config('INSTALLATION_PRICING_PLAN', 'enterprise')
+      set_installation_config('INSTALLATION_PRICING_PLAN_QUANTITY', '100')
+    end
+
+    it 'renders the settings hub when the plan quantity is stored as a string' do
+      get '/super_admin/settings'
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'brands the page title with the installation name' do
+      get '/super_admin/settings'
+
+      expect(response.body).to include('- EIXO</title>')
+      expect(response.body).not_to include('- Chatwoot</title>')
+    end
+  end
+
+  def set_installation_config(name, value)
+    config = InstallationConfig.find_or_initialize_by(name: name)
+    config.value = value
+    config.locked = true
+    config.save!
+  end
 end

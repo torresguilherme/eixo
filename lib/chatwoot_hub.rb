@@ -42,10 +42,13 @@ class ChatwootHub
     InstallationConfig.find_by(name: 'INSTALLATION_PRICING_PLAN')&.value || 'community'
   end
 
+  # The plan quantity is compared against integer counts (licensed users, page
+  # limits), and the Hub may return it as a numeric string. Normalise here so
+  # every caller gets an Integer.
   def self.pricing_plan_quantity
     return 0 unless ChatwootApp.enterprise?
 
-    InstallationConfig.find_by(name: 'INSTALLATION_PRICING_PLAN_QUANTITY')&.value || 0
+    InstallationConfig.find_by(name: 'INSTALLATION_PRICING_PLAN_QUANTITY')&.value.to_i
   end
 
   def self.support_config
