@@ -6,6 +6,16 @@ class ChatwootHub
     DEFAULT_BASE_URL
   end
 
+  # Telemetry is opt-in for this fork: nothing is sent to the upstream hub
+  # unless the operator sets ENABLE_CHATWOOT_TELEMETRY. DISABLE_TELEMETRY still
+  # forces it off for installations that already rely on it.
+  def self.telemetry_enabled?
+    return false unless ActiveModel::Type::Boolean.new.cast(ENV.fetch('ENABLE_CHATWOOT_TELEMETRY', false))
+    return false if ActiveModel::Type::Boolean.new.cast(ENV.fetch('DISABLE_TELEMETRY', false))
+
+    true
+  end
+
   def self.ping_url
     "#{base_url}/ping"
   end
@@ -86,10 +96,14 @@ class ChatwootHub
   end
 
   def self.sync_with_hub(refresh_billing: false)
+    # The daily check is automatic telemetry; an explicit billing refresh from
+    # the Super Admin is a user action and always goes through.
+    return unless refresh_billing || telemetry_enabled?
+
     begin
       info = instance_config
       info[:refresh_billing] = true if refresh_billing
-      info = info.merge(instance_metrics) unless ENV['DISABLE_TELEMETRY']
+      info = info.merge(instance_metrics) if telemetry_enabled?
       response = RestClient.post(ping_url, info.to_json, { content_type: :json, accept: :json })
       parsed_response = JSON.parse(response)
     rescue *ExceptionList::REST_CLIENT_EXCEPTIONS => e
@@ -101,6 +115,8 @@ class ChatwootHub
   end
 
   def self.register_instance(company_name, owner_name, owner_email)
+    return unless telemetry_enabled?
+
     info = { company_name: company_name, owner_name: owner_name, owner_email: owner_email, subscribed_to_mailers: true }
     RestClient.post(registration_url, info.merge(instance_config).to_json, { content_type: :json, accept: :json })
   rescue *ExceptionList::REST_CLIENT_EXCEPTIONS => e
@@ -123,7 +139,7 @@ class ChatwootHub
   end
 
   def self.emit_event(event_name, event_data)
-    return if ENV['DISABLE_TELEMETRY']
+    return unless telemetry_enabled?
 
     info = { event_name: event_name, event_data: event_data }
     RestClient.post(events_url, info.merge(instance_config).to_json, { content_type: :json, accept: :json })
