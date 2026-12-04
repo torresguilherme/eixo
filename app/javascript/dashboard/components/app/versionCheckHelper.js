@@ -6,7 +6,7 @@ export const hasAnUpdateAvailable = (latestVersion, currentVersion) => {
   }
   // EIXO ships its own release line, while the version published by the
   // upstream update feed belongs to a different product and is not comparable
-  // (e.g. EIXO 0.2.1 against Chatwoot 4.x). Only surface an update when both
+  // (e.g. EIXO 0.2.2 against Chatwoot 4.x). Only surface an update when both
   // versions share the same major line.
   if (semver.major(latestVersion) !== semver.major(currentVersion)) {
     return false;

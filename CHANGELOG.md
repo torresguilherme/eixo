@@ -4,6 +4,30 @@ Todas as mudanças relevantes do **EIXO** são registradas aqui.
 O projeto mantém o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento semântico.
 
+## [0.2.2] — 2026-12-04
+
+Fechamento das pendências abertas no 0.2.1: a instância deixa de enviar telemetria
+e consultas de versão ao hub do Chatwoot por padrão, e o SDK do widget passa a ser
+gerado também no ambiente de desenvolvimento.
+
+### Alterado
+
+- **Telemetria:** o envio de métricas, registro e eventos ao hub do Chatwoot passa
+  a ser **opt-in** (`ENABLE_CHATWOOT_TELEMETRY`); `DISABLE_TELEMETRY` continua
+  forçando o desligamento. Sem telemetria, a checagem diária de versão, o registro
+  da instância e os eventos de instância não são enviados; uma atualização de
+  cobrança explícita no Super Administrador segue disponível, sem as métricas.
+- **Desenvolvimento:** o `Procfile.dev` passou a reconstruir o SDK do widget
+  (`/packs/js/sdk.js`) em modo watch, evitando o 404 do snippet de instalação em
+  desenvolvimento.
+
+### Notas
+
+- Com a telemetria desligada, o plano e o status de assinatura deixam de ser
+  sincronizados automaticamente pelo hub. Em instalações self-hosted o plano é
+  definido localmente (`INSTALLATION_PRICING_PLAN`), e o botão de atualização do
+  Super Administrador segue disponível para sincronizar sob demanda.
+
 ## [0.2.1] — 2026-12-04
 
 Rodada de acabamento e confiabilidade do console e dos módulos: o console de
@@ -127,6 +151,7 @@ automação e IA** com os módulos de negócio próprios, tudo em português.
   caixa de entrada unificada, relatórios e Help Center, com a primeira
   configuração de marca e idioma.
 
+[0.2.2]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.2
 [0.2.1]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.1
 [0.2.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.0
 [0.1.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.1.0
