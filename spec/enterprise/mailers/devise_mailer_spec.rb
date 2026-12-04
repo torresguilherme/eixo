@@ -9,6 +9,7 @@ RSpec.describe 'Devise::Mailer' do
     let(:inviter_val) { nil }
     let(:mail) { Devise::Mailer.confirmation_instructions(confirmable_user.reload, nil, {}) }
     let(:mail_body) { CGI.unescapeHTML(mail.body.to_s) }
+    let(:brand_name) { GlobalConfig.get_value('BRAND_NAME').presence || 'Chatwoot' }
 
     before do
       confirmable_user.update!(confirmed_at: nil)
@@ -17,8 +18,11 @@ RSpec.describe 'Devise::Mailer' do
 
     context 'when brand name is intentionally blank' do
       before do
-        create(:installation_config, name: 'BRAND_NAME', value: '')
+        InstallationConfig.find_or_initialize_by(name: 'BRAND_NAME').update!(value: '')
+        GlobalConfig.clear_cache
       end
+
+      after { GlobalConfig.clear_cache }
 
       it 'preserves the blank brand override' do
         expect(mail_body).not_to include('Chatwoot')
@@ -51,7 +55,7 @@ RSpec.describe 'Devise::Mailer' do
 
         it 'mentions SSO invitation' do
           expect(mail_body).to include("You're invited to join #{account.name}")
-          expect(mail_body).to include("#{inviter_val.name} invited you to access the #{account.name} workspace on Chatwoot.")
+          expect(mail_body).to include("#{inviter_val.name} invited you to access the #{account.name} workspace on #{brand_name}.")
         end
 
         it 'explains SSO authentication' do
