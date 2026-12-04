@@ -29,12 +29,12 @@ português. Ainda é possível ajustar:
 Console de Super Administrador em português, página "Sobre" com destaque ao autor
 e configuração guiada.
 
-### Próximo — em andamento
+### Próximo — concluído
 
-Primeiros passos entregues em `/super_admin/getting_started` (checklist
-verificado contra o estado real da instalação e atalhos de configuração). Falta
-a verificação automática dos recursos Premium (um indicador no checklist que
-confirme, sem intervenção manual, que os recursos Enterprise estão ativos).
+Primeiros passos em `/super_admin/getting_started` (checklist verificado contra o
+estado real da instalação e atalhos de configuração) e **verificação automática
+dos recursos Premium**: a própria página confere, contra a edição da instalação,
+quais recursos Enterprise estão ativos, sem o operador abrir cada tela.
 
 ### Depois — futuro
 
@@ -73,6 +73,11 @@ Painel de status da instância com alertas, gestão multi-conta e auditoria.
 - [x] Telas de detalhe de **Agentes de bot** e **Aplicativos de plataforma**
       abertas com dados reais em pt-BR (evidências em
       `eixo-e2e-evidence/round25-bot-app-detail.md`).
+- [x] **Verificação automática dos recursos Premium** na página de primeiros
+      passos: a edição da instalação e a disponibilidade de cada recurso
+      Enterprise são conferidas na própria página, com resumo e atalho de
+      configuração (evidências em
+      `eixo-e2e-evidence/round26-premium-verification.md`).
 
 ## Verificação dos recursos Premium
 
