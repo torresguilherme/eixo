@@ -9,7 +9,7 @@ RSpec.describe 'Devise::Mailer' do
     let(:inviter_val) { nil }
     let(:mail) { Devise::Mailer.confirmation_instructions(confirmable_user.reload, nil, {}) }
     let(:mail_body) { CGI.unescapeHTML(mail.body.to_s) }
-    let(:brand_name) { GlobalConfig.get_value('BRAND_NAME').presence || 'Chatwoot' }
+    let(:brand_name) { GlobalConfig.get_value('BRAND_NAME').presence || 'EIXO' }
 
     before do
       confirmable_user.update!(confirmed_at: nil)
@@ -26,6 +26,7 @@ RSpec.describe 'Devise::Mailer' do
 
       it 'preserves the blank brand override' do
         expect(mail_body).not_to include('Chatwoot')
+        expect(mail_body).not_to include('EIXO')
       end
     end
 

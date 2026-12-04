@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="robots" content="noindex">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SuperAdmin | Chatwoot</title>
+    <title>SuperAdmin | <%= GlobalConfig.get_value("INSTALLATION_NAME").presence || "EIXO" %></title>
     <%= render "super_admin/application/theme" %>
     <%= render "super_admin/application/font_preload", file: "Inter/InterVariable.woff2" %>
     <%= render "super_admin/application/font_preload", file: "InterDisplay/InterDisplay-SemiBold.woff2" %>
