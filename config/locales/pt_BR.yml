@@ -885,6 +885,7 @@ pt_BR:
       custom_attributes: 'Atributos personalizados'
       manually_managed_features: 'Recursos gerenciados manualmente'
       captain_models: 'Modelos do Captain'
+      support_email_hint: 'Define o endereço de remetente dos e-mails do sistema enviados a partir de caixas que não são de e-mail. Em branco, usa o padrão da instalação.'
       add_user: 'Adicionar um usuário a esta conta'
       seed_data: 'Gerar dados iniciais'
       reset_cache: 'Limpar cache do frontend'

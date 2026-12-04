@@ -1,0 +1,4 @@
+<%= render "field", f: f, field: field do %>
+  <%= f.text_field field.attribute, class: ui(:input), value: field.resource.read_attribute(field.attribute) %>
+  <p class="mt-1 text-label-small text-n-slate-11"><%= t('super_admin.accounts.support_email_hint') %></p>
+<% end %>

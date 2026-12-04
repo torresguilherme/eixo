@@ -49,6 +49,7 @@ pt_BR:
         created_at: 'Criado em'
         updated_at: 'Atualizado em'
         locale: 'Idioma'
+        support_email: 'E-mail de suporte'
         users: 'Usuários'
         conversations: 'Conversas'
         status: 'Status'
@@ -132,6 +133,9 @@ pt_BR:
         created_at: 'Criado em'
         updated_at: 'Atualizado em'
   helpers:
+    submit:
+      create: 'Criar %{model}'
+      update: 'Salvar %{model}'
     label:
       account:
         id: 'ID'
@@ -139,6 +143,7 @@ pt_BR:
         created_at: 'Criado em'
         updated_at: 'Atualizado em'
         locale: 'Idioma'
+        support_email: 'E-mail de suporte'
         users: 'Usuários'
         conversations: 'Conversas'
         status: 'Status'
