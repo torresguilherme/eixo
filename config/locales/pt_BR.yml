@@ -1314,6 +1314,7 @@ pt_BR:
         light: 'Claro'
         dark: 'Escuro'
       about: 'Sobre'
+      getting_started: 'Primeiros passos'
     about:
       title: 'Sobre'
       heading: 'Sobre o EIXO'
@@ -1366,10 +1367,47 @@ pt_BR:
         title: 'Instalação e primeiros passos'
         body: 'Depois de instalar o EIXO, revise as configurações da instância e siga o guia de primeiros passos para cadastrar canais, equipe e módulos.'
         settings: 'Revisar configurações'
-        guide: 'Abrir o painel'
+        guide: 'Primeiros passos'
       credits:
         title: 'Créditos e licença'
         body: 'O EIXO é construído sobre o Chatwoot, um projeto de código aberto sob licença MIT, e distribui o trabalho original sob a mesma licença. Obrigado à equipe e à comunidade do Chatwoot.'
+    getting_started:
+      title: 'Primeiros passos'
+      description: 'Checklist curta para deixar esta instalação pronta para uso.'
+      progress: '%{done} de %{total} concluídos'
+      stats:
+        accounts: 'Contas'
+        users: 'Usuários'
+        inboxes: 'Caixas de entrada'
+        agents: 'Agentes'
+      status:
+        done: 'Concluído'
+        pending: 'Pendente'
+      steps:
+        account:
+          title: 'Crie a primeira conta'
+          description: 'Uma conta é o espaço de uma equipe, com seus contatos e conversas.'
+          action: 'Gerenciar contas'
+        branding:
+          title: 'Defina a marca e o idioma'
+          description: 'Configure o nome da instalação, o logotipo e o idioma padrão.'
+          action: 'Revisar marca'
+        smtp:
+          title: 'Configure o e-mail de saída'
+          description: 'Conecte um servidor SMTP para a instalação enviar notificações e respostas.'
+          action: 'Configurar SMTP'
+        channel:
+          title: 'Conecte um canal'
+          description: 'Adicione ao menos uma caixa de entrada — WhatsApp, e-mail, site e mais — no painel do agente.'
+          action: 'Abrir painel do agente'
+        team:
+          title: 'Convide a equipe'
+          description: 'Cadastre agentes para que as conversas possam ser distribuídas e respondidas.'
+          action: 'Gerenciar usuários'
+      premium:
+        title: 'Recursos premium'
+        body: 'Os recursos Enterprise (SAML, marca personalizada, registros de auditoria e outros) aparecem em Configurações quando a edição da instalação os habilita.'
+        action: 'Revisar recursos'
     footer:
       credit: 'Desenvolvido por Guilherme Torres'
     user_diagnostics:

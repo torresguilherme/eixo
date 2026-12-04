@@ -57,6 +57,8 @@ module SuperAdmin::NavigationHelper
     [
       { label: t('super_admin.navigation.dashboard'), url: super_admin_root_path, icon: 'i-lucide-layout-dashboard',
         active: current_page?(super_admin_root_path), pinned: true },
+      { label: t('super_admin.navigation.getting_started'), url: super_admin_getting_started_path, icon: 'i-lucide-rocket',
+        active: current_page?(super_admin_getting_started_path) },
       *resource_nav_items,
       { label: t('super_admin.navigation.settings'), url: super_admin_settings_path, icon: 'i-lucide-settings', active: settings_open?,
         pinned: true, group: instance },

@@ -1,0 +1,57 @@
+<% content_for(:title) { t("super_admin.getting_started.title") } %>
+<%
+  scope = "super_admin.getting_started"
+  steps = getting_started_steps
+  progress = getting_started_progress
+  all_done = progress[:done] == progress[:total]
+%>
+
+<div class="space-y-6 pt-6 lg:pt-8">
+  <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <div class="min-w-0">
+      <h1 class="text-heading-1 text-n-slate-12"><%= t("#{scope}.title") %></h1>
+      <p class="mt-1 max-w-2xl text-body-main text-n-slate-11"><%= t("#{scope}.description") %></p>
+    </div>
+    <%= render "badge", label: t("#{scope}.progress", done: progress[:done], total: progress[:total]), tone: (all_done ? :success : :info) %>
+  </header>
+
+  <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <% getting_started_stats.each do |stat| %>
+      <div class="rounded-xl border border-n-weak bg-n-solid-1 p-4">
+        <dt class="text-label-small uppercase tracking-wider text-n-slate-10"><%= stat[:label] %></dt>
+        <dd class="mt-1 font-interDisplay text-heading-2 tabular-nums text-n-slate-12"><%= number_with_delimiter(stat[:value]) %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <ol class="space-y-3">
+    <% steps.each_with_index do |step, index| %>
+      <li class="flex flex-wrap items-center gap-4 rounded-xl border border-n-weak bg-n-solid-1 p-4">
+        <span class="grid size-8 shrink-0 place-items-center rounded-full text-label-small font-medium tabular-nums <%= step[:done] ? 'bg-n-teal-3 text-n-teal-11' : 'border border-n-weak text-n-slate-11' %>">
+          <% if step[:done] %>
+            <span class="i-lucide-check size-4"></span>
+          <% else %>
+            <%= index + 1 %>
+          <% end %>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="flex flex-wrap items-center gap-2 text-heading-3 text-n-slate-12">
+            <%= t("#{scope}.steps.#{step[:key]}.title") %>
+            <%= render "badge", label: t("#{scope}.status.#{step[:done] ? 'done' : 'pending'}"), tone: step[:done] ? :success : :warning %>
+          </p>
+          <p class="text-body-main text-n-slate-11"><%= t("#{scope}.steps.#{step[:key]}.description") %></p>
+        </div>
+        <%= render "button", label: t("#{scope}.steps.#{step[:key]}.action"), variant: :secondary,
+                             icon_end: "i-lucide-arrow-right size-4", url: step[:url] %>
+      </li>
+    <% end %>
+  </ol>
+
+  <%= render "card", title: t("#{scope}.premium.title") do %>
+    <div class="space-y-3 p-4">
+      <p class="text-body-main text-n-slate-11"><%= t("#{scope}.premium.body") %></p>
+      <%= render "button", label: t("#{scope}.premium.action"), variant: :secondary,
+                           icon: "i-lucide-sparkles size-4", url: super_admin_settings_path %>
+    </div>
+  <% end %>
+</div>
