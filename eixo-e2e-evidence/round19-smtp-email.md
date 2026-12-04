@@ -1,0 +1,174 @@
+# Rodada 19 — SMTP e envio de e-mail no EIXO
+
+Data: 2026-12-04 · Stack de teste `eixoot_modtest` · `http://localhost:3100`
+
+Pergunta do usuário: **o sistema aceita configurar um e-mail SMTP para envios
+(propostas, agendas, mensagens etc.)?**
+
+Resposta curta: **aceita envio por SMTP, mas não existe tela de admin para o SMTP
+global** — ele vem de variáveis de ambiente. Existe tela de SMTP por caixa de
+entrada, mas ela só aparece para **canais de e-mail** e serve para responder
+conversas de e-mail. **Propostas e Agenda não enviam e-mail** hoje.
+
+---
+
+## 1. Como o envio de e-mail funciona
+
+### 1.1 SMTP global (notificações do sistema) — só por variáveis de ambiente
+
+`config/initializers/mailer.rb` monta o SMTP inteiro a partir de `ENV`:
+
+| Variável | Papel |
+| --- | --- |
+| `SMTP_ADDRESS` | host do SMTP. **Se ficar vazio, cai em `sendmail`** (`postfix`), que não existe na imagem → envio falha. |
+| `SMTP_PORT` | porta (default 587) |
+| `SMTP_USERNAME` / `SMTP_PASSWORD` | credenciais |
+| `SMTP_AUTHENTICATION` | `plain`/`login`/`cram_md5` |
+| `SMTP_DOMAIN` | domínio HELO |
+| `SMTP_ENABLE_STARTTLS_AUTO` / `SMTP_SSL` / `SMTP_TLS` | criptografia |
+| `SMTP_OPENSSL_VERIFY_MODE` | verificação do certificado |
+| `SMTP_OPEN_TIMEOUT` / `SMTP_READ_TIMEOUT` | timeouts |
+| `MAILER_SENDER_EMAIL` | remetente (`Nome <email>`), default de código `EIXO <no-reply@example.com>` |
+
+Não há página no Super Admin para esses campos. A tela **Super Admin → Configurações
+→ E-mail** (`/super_admin/app_config?config=email`) só gerencia **entrada** e
+**limites**, não o SMTP (`app/controllers/super_admin/app_configs_controller.rb`,
+chave `email` = `MAILER_INBOUND_EMAIL_DOMAIN`, `ACCOUNT_EMAILS_LIMIT`,
+`ACCOUNT_EMAILS_PLAN_LIMITS`).
+
+### 1.2 SMTP por caixa de entrada (canais de e-mail)
+
+`Channel::Email` guarda `smtp_enabled`/`smtp_address`/`smtp_port`/`smtp_login`/
+`smtp_password`/`smtp_domain`/criptografia/`smtp_authentication`
+(`app/models/channel/email.rb`) e o `ConversationReplyMailerHelper#set_delivery_method`
+usa essas credenciais para enviar a resposta da conversa. A tela só é renderizada
+quando o inbox é de e-mail (`ConfigurationPage.vue`, `v-else-if="isAnEmailChannel"`):
+`app/javascript/dashboard/routes/dashboard/settings/inbox/SmtpSettings.vue`
+(evidência: `round19-smtp-inbox-config.png`).
+
+### 1.3 Quais recursos enviam e-mail
+
+Enviam e-mail hoje (mailers): resposta de conversa de e-mail, transcrição de
+conversa, notificações para agentes (nova conversa/atribuição), notificações para
+administradores (integrações/canais/conta), verificação de dispositivo (Enterprise),
+verificação de e-mail do Captain, conclusão de importação/exportação, e o
+"e-mail de teste" do Super Admin.
+
+**Não enviam e-mail:**
+- **Propostas** (`enterprise/app/controllers/api/v1/accounts/proposals_controller.rb`)
+  — não há mailer; a proposta vira PDF + link público e é compartilhada pelo
+  WhatsApp (`SendRecordDialog.vue`).
+- **Agenda** (`CalendarEvent`) — sincroniza com o Google Calendar (quando conectado)
+  e notifica no app; não dispara e-mail.
+- **Mensagens de WhatsApp** — saem pela Evolution API, não por SMTP.
+
+## 2. Prova de runtime (SMTP → MailHog)
+
+Há um MailHog na stack (`eixoot_modtest-mailhog-1`, SMTP `mailhog:1025`, UI `:8125`).
+O container Rails está com `SMTP_ADDRESS=` **vazio** → `delivery_method=:sendmail`,
+e o envio falha por não existir `/usr/sbin/sendmail`.
+
+Execução dentro do container (`rails runner`):
+
+```
+delivery_method=:sendmail
+--- attempt 1: current config ---
+RESULT: error Mail::Sendmail::DeliveryError: Delivery failed with exitstatus 1
+--- attempt 2: SMTP -> mailhog:1025 ---
+RESULT: delivered (mailhog)
+```
+
+Consulta ao MailHog do stack (`http://mailhog:8025/api/v2/messages`):
+`total=1`, mensagem com `From: Chatwoot <accounts@chatwoot.com>` e assunto
+`Test email from EIXO support`. Ou seja, **quando o SMTP é apontado corretamente, o
+e-mail sai**; o remetente e o assunto ainda carregam resíduo de marca/idioma (ver §4).
+
+> No `.env` de teste, `MAILER_SENDER_EMAIL=Chatwoot <accounts@chatwoot.com>` (default
+> antigo). O default de **código** já é `EIXO <no-reply@example.com>`; como o `.env`
+> tem precedência, o remetente em execução fica "Chatwoot". Trocar a variável e
+> recriar o container resolve.
+
+## 3. Como configurar (produção)
+
+```env
+SMTP_ADDRESS=smtp.seuprovedor.com
+SMTP_PORT=587
+SMTP_USERNAME=seu-usuario
+SMTP_PASSWORD=sua-senha
+SMTP_AUTHENTICATION=login
+SMTP_DOMAIN=seu-dominio.com
+SMTP_ENABLE_STARTTLS_AUTO=true
+MAILER_SENDER_EMAIL=EIXO <nao-responder@seu-dominio.com>
+```
+
+Depois do `.env`, é preciso **recriar** os containers web/worker (as variáveis são
+lidas no boot) — `docker compose up -d --force-recreate rails sidekiq`. Para e-mail
+por canal (caixa de entrada), basta configurar o SMTP no próprio inbox, sem recriar.
+
+## 4. Defeitos encontrados e corrigidos
+
+### 4.1 Super Admin → Configurações dava erro 500
+
+`app/views/super_admin/settings/show.html.erb` comparava
+`user_count > ChatwootHub.pricing_plan_quantity`. O Hub pode devolver a quantidade
+como **string** (`INSTALLATION_PRICING_PLAN_QUANTITY = "100"`), e
+`Integer > String` levanta `ArgumentError` — derrubando a página inteira (que é a
+porta de entrada para configurar o E-mail no Super Admin).
+
+Correção (`lib/chatwoot_hub.rb`): normalizar `pricing_plan_quantity` para Integer.
+
+```ruby
+def self.pricing_plan_quantity
+  return 0 unless ChatwootApp.enterprise?
+
+  InstallationConfig.find_by(name: 'INSTALLATION_PRICING_PLAN_QUANTITY')&.value.to_i
+end
+```
+
+Regressão: `spec/controllers/super_admin/settings_controller_spec.rb`
+(`GET /super_admin/settings` com plano enterprise e quantidade `"100"`).
+Verificação negativa: com a implementação antiga, as 2 especificações **falham**
+(500); com o fix, passam. O mesmo método alimenta
+`Enterprise::Concerns::User#ensure_installation_pricing_plan_quantity`.
+
+### 4.2 Título da aba do Super Admin com "Chatwoot"
+
+`app/views/layouts/super_admin/application.html.erb` usava `application_title`
+(helper do Administrate = `Rails.application.class.module_parent_name.titlecase` →
+`Chatwoot`), então as abas apareciam como `Dashboard - Chatwoot` e
+`Configure Settings - Email - Chatwoot`. A página de login já usava o nome da
+instalação; o layout interno não.
+
+Correção: usar o mesmo padrão localizado de `_brand.html.erb`/`_standalone.html.erb`:
+
+```erb
+<title><%= content_for(:title) %> - <%= GlobalConfig.get_value("INSTALLATION_NAME").presence || "EIXO" %></title>
+```
+
+Coberto pelo segundo exemplo novo da spec de settings (não contém `- Chatwoot</title>`).
+
+## 5. Validação
+
+- `spec/lib/chatwoot_hub_spec.rb` + `spec/controllers/super_admin/settings_controller_spec.rb`
+  → **16 exemplos, 0 falhas** (5 novos).
+- Verificação negativa: sem o fix de `pricing_plan_quantity`, os 2 exemplos de
+  `GET /super_admin/settings` **falham** (página de exceção 500).
+- RuboCop nos 3 arquivos Ruby: **sem ofensas**.
+- SMTP→MailHog: mensagem entregue (`total=1`).
+- Nenhum rebuild de imagem; apenas restart/recreate dos containers.
+
+## 6. Observações (não corrigidas nesta rodada)
+
+- **Sem tela de admin para SMTP global** (é env-only, por design herdado). Se
+  quiser, dá para expor uma tela em Super Admin.
+- **Propostas/Agenda não enviam e-mail** (compartilham por WhatsApp / notificam no
+  app / sincronizam com Google Calendar).
+- **Assunto do e-mail de teste ainda em inglês** (`Test email from EIXO support`) —
+  item de i18n pendente já registrado na rodada 16.
+
+## 7. Commits
+
+- `fix(super-admin): normalize plan quantity to avoid settings crash`
+- `fix(super-admin): brand the console page title with the installation name`
+- `test(super-admin): cover plan quantity and branded title`
+- `docs(e2e): record round 19 SMTP findings`
