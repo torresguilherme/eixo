@@ -10,3 +10,14 @@ pt_BR:
       meeting: 'Reunião'
       task: 'Tarefa'
       reminder: 'Lembrete'
+    datetime_format: '%d/%m/%Y %H:%M'
+    mailer:
+      reminder:
+        subject: 'Lembrete de agendamento: %{title}'
+        heading: 'Lembrete de agendamento'
+        greeting: 'Olá,'
+        intro: 'Este é um lembrete do seu próximo agendamento.'
+        title_label: 'Compromisso'
+        when_label: 'Quando'
+        location_label: 'Local'
+        closing: 'Até logo!'

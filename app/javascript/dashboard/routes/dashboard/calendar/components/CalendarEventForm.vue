@@ -12,6 +12,7 @@ import CrmDealsAPI from 'dashboard/api/crm/deals';
 import {
   CALENDAR_EVENT_KINDS,
   CALENDAR_EVENT_STATUSES,
+  CALENDAR_REMINDER_OPTIONS,
   fromDateTimeInput,
   toDateTimeInput,
 } from 'dashboard/helper/calendar/constants';
@@ -36,6 +37,7 @@ const form = reactive({
   contactId: '',
   dealId: '',
   assignedToId: '',
+  reminderMinutesBefore: '',
 });
 
 const contactOptions = ref([]);
@@ -57,6 +59,13 @@ const kindOptions = computed(() =>
 
 const statusOptions = computed(() =>
   CALENDAR_EVENT_STATUSES.map(option => ({
+    value: option.value,
+    label: t(option.labelKey),
+  }))
+);
+
+const reminderOptions = computed(() =>
+  CALENDAR_REMINDER_OPTIONS.map(option => ({
     value: option.value,
     label: t(option.labelKey),
   }))
@@ -149,6 +158,10 @@ const resetForm = () => {
   form.contactId = event.contactId ?? '';
   form.dealId = event.dealId ?? '';
   form.assignedToId = event.assignedToId ?? '';
+  form.reminderMinutesBefore =
+    event.reminderMinutesBefore != null
+      ? String(event.reminderMinutesBefore)
+      : '';
 
   contactLabel.value = event.contact?.name || '';
   dealLabel.value = event.deal?.name || '';
@@ -173,6 +186,10 @@ const buildPayload = () => ({
   contact_id: form.contactId || null,
   deal_id: form.dealId || null,
   assigned_to_id: form.assignedToId || null,
+  reminder_minutes_before:
+    form.reminderMinutesBefore === ''
+      ? null
+      : Number(form.reminderMinutesBefore),
 });
 
 const handleSubmit = () => {
@@ -230,6 +247,21 @@ const handleSubmit = () => {
         :label="t('CALENDAR.EVENTS.FORM.ENDS_AT')"
       />
     </div>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium text-n-slate-12">
+        {{ t('CALENDAR.EVENTS.FORM.REMINDER') }}
+      </span>
+      <Select
+        v-model="form.reminderMinutesBefore"
+        :options="reminderOptions"
+        :aria-label="t('CALENDAR.EVENTS.FORM.REMINDER')"
+        class="w-full"
+      />
+      <p class="mb-0 text-xs text-n-slate-11">
+        {{ t('CALENDAR.EVENTS.FORM.REMINDER_HELP') }}
+      </p>
+    </label>
 
     <Input
       v-model="form.location"

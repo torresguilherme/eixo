@@ -10,3 +10,14 @@ en:
       meeting: 'Meeting'
       task: 'Task'
       reminder: 'Reminder'
+    datetime_format: '%m/%d/%Y %H:%M'
+    mailer:
+      reminder:
+        subject: 'Appointment reminder: %{title}'
+        heading: 'Appointment reminder'
+        greeting: 'Hello,'
+        intro: 'This is a friendly reminder of your upcoming appointment.'
+        title_label: 'Appointment'
+        when_label: 'When'
+        location_label: 'Where'
+        closing: 'See you soon!'
