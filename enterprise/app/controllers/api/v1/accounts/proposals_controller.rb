@@ -7,7 +7,7 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::EnterpriseAcco
   filter_values :status, Proposal::STATUSES.keys
 
   before_action -> { check_authorization(Proposal) }
-  before_action :fetch_proposal, only: [:show, :update, :destroy]
+  before_action :fetch_proposal, only: [:show, :update, :destroy, :email]
 
   def index
     return render_invalid_filter_value if invalid_filter_value?
@@ -32,7 +32,23 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::EnterpriseAcco
     head :ok
   end
 
+  # Emails the proposal to the contact. Accepts an optional recipient override,
+  # custom subject and custom message; the PDF is generated and attached.
+  def email
+    recipient = params[:email].presence || @proposal.contact&.email
+    return render_email_error if recipient.blank?
+
+    ProposalMailer.with(account: Current.account)
+                  .proposal_email(@proposal, recipient, params[:message], params[:subject])
+                  .deliver_later
+    head :ok
+  end
+
   private
+
+  def render_email_error
+    render json: { error: I18n.t('proposals.email.recipient_required') }, status: :unprocessable_entity
+  end
 
   def filtered_proposals
     filtered = base_proposals

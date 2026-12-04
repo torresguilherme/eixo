@@ -237,7 +237,11 @@ Rails.application.routes.draw do
             resources :templates, only: [:index, :create, :show, :update, :destroy]
             resources :documents, only: [:index, :create, :show, :update, :destroy]
           end
-          resources :proposals, only: [:index, :create, :show, :update, :destroy]
+          resources :proposals, only: [:index, :create, :show, :update, :destroy] do
+            member do
+              post :email
+            end
+          end
           resources :pix_charges, only: [:index, :create, :show, :update, :destroy]
           resources :consultations, only: [:index, :create, :show, :update, :destroy]
           namespace :finance do

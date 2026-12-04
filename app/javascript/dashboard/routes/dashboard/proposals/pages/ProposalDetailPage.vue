@@ -22,6 +22,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
 import ProposalPageLayout from '../components/ProposalPageLayout.vue';
 import StatusBadge from '../components/StatusBadge.vue';
+import ProposalEmailDialog from '../components/ProposalEmailDialog.vue';
 import PixChargeFormDialog from '../../pix/components/PixChargeFormDialog.vue';
 
 const route = useRoute();
@@ -34,6 +35,7 @@ const proposalsStore = useProposalsStore();
 const pixChargesStore = usePixChargesStore();
 
 const pixFormRef = ref(null);
+const emailFormRef = ref(null);
 
 const proposalId = computed(() => route.params.proposalId);
 const proposal = computed(() =>
@@ -42,6 +44,7 @@ const proposal = computed(() =>
 const uiFlags = computed(() => proposalsStore.getUIFlags);
 const isLoading = computed(() => uiFlags.value.fetchingItem && !proposal.value);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
+const isEmailSubmitting = computed(() => uiFlags.value.sendingEmail);
 const isPixSubmitting = computed(() => pixChargesStore.getUIFlags.creatingItem);
 
 // A Pix is only meaningful once the client accepted the proposal.
@@ -149,6 +152,23 @@ const handlePixSubmit = async ({ payload }) => {
   }
 };
 
+const openEmailForm = () =>
+  emailFormRef.value?.open({ proposal: proposal.value });
+
+const handleEmailSubmit = async ({ email, subject, message }) => {
+  try {
+    await proposalsStore.sendEmail(proposal.value.id, {
+      email,
+      subject,
+      message,
+    });
+    useAlert(t('PROPOSALS.DETAIL.EMAIL.SUCCESS'));
+    emailFormRef.value?.close();
+  } catch (error) {
+    useAlert(error.message || t('PROPOSALS.DETAIL.EMAIL.ERROR'));
+  }
+};
+
 onMounted(loadProposal);
 
 watch(proposalId, loadProposal);
@@ -176,6 +196,14 @@ watch(proposalId, loadProposal);
           icon="i-lucide-qr-code"
           :label="t('PROPOSALS.DETAIL.GENERATE_PIX')"
           @click="openPixForm"
+        />
+        <Button
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-mail"
+          :label="t('PROPOSALS.DETAIL.SEND_EMAIL')"
+          @click="openEmailForm"
         />
         <Button
           variant="outline"
@@ -437,6 +465,12 @@ watch(proposalId, loadProposal);
       ref="pixFormRef"
       :is-submitting="isPixSubmitting"
       @submit="handlePixSubmit"
+    />
+
+    <ProposalEmailDialog
+      ref="emailFormRef"
+      :is-submitting="isEmailSubmitting"
+      @submit="handleEmailSubmit"
     />
   </ProposalPageLayout>
 </template>

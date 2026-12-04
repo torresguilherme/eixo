@@ -87,8 +87,7 @@ RSpec.describe 'Proposals API', type: :request do
 
     it 'creates the proposal and computes the totals' do
       expect do
-        post "/api/v1/accounts/#{account.id}/proposals", params: valid_params,
-             headers: agent.create_new_auth_token, as: :json
+        post "/api/v1/accounts/#{account.id}/proposals", params: valid_params, headers: agent.create_new_auth_token, as: :json
       end.to change(Proposal, :count).by(1)
 
       expect(response).to have_http_status(:success)
@@ -97,8 +96,7 @@ RSpec.describe 'Proposals API', type: :request do
     end
 
     it 'returns unprocessable entity without a title' do
-      post "/api/v1/accounts/#{account.id}/proposals", params: { proposal: { title: '' } },
-           headers: agent.create_new_auth_token, as: :json
+      post "/api/v1/accounts/#{account.id}/proposals", params: { proposal: { title: '' } }, headers: agent.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
@@ -132,6 +130,46 @@ RSpec.describe 'Proposals API', type: :request do
       end.to change(Proposal, :count).by(-1)
 
       expect(response).to have_http_status(:success)
+    end
+  end
+
+  describe 'POST /api/v1/accounts/{account.id}/proposals/{id}/email' do
+    let(:contact) { create(:contact, account: account, email: 'cliente@example.com') }
+    let(:proposal) { create(:proposal, account: account, contact: contact) }
+    let(:path) { "/api/v1/accounts/#{account.id}/proposals/#{proposal.id}/email" }
+
+    it 'enqueues the proposal email' do
+      expect do
+        post path, headers: agent.create_new_auth_token, as: :json
+      end.to have_enqueued_job(ActionMailer::MailDeliveryJob)
+
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'accepts a recipient override with subject and message' do
+      expect do
+        post path, params: { email: 'outro@example.com', subject: 'Oi', message: 'Segue a proposta' },
+                   headers: agent.create_new_auth_token, as: :json
+      end.to have_enqueued_job(ActionMailer::MailDeliveryJob)
+
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'returns unprocessable entity without a recipient' do
+      proposal.update!(contact: nil)
+
+      post path, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('proposals.email.recipient_required'))
+    end
+
+    it 'forbids when the proposals feature is disabled' do
+      account.disable_features!('proposals')
+
+      post path, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 end

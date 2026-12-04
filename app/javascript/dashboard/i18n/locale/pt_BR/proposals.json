@@ -95,6 +95,22 @@
       "GENERATE_PIX": "Gerar Pix desta proposta",
       "GENERATE_PIX_SUCCESS": "Pix gerado a partir da proposta",
       "GENERATE_PIX_ERROR": "Não foi possível gerar o Pix",
+      "SEND_EMAIL": "Enviar por e-mail",
+      "EMAIL": {
+        "TITLE": "Enviar proposta por e-mail",
+        "RECIPIENT": "Destinatário",
+        "RECIPIENT_PLACEHOLDER": "cliente@exemplo.com",
+        "REQUIRED_RECIPIENT": "Informe um e-mail de destinatário",
+        "INVALID_RECIPIENT": "Informe um e-mail válido",
+        "SUBJECT": "Assunto",
+        "SUBJECT_PLACEHOLDER": "Assunto da proposta (opcional)",
+        "MESSAGE": "Mensagem",
+        "MESSAGE_PLACEHOLDER": "Mensagem que aparecerá no e-mail (opcional)",
+        "HELP": "O PDF da proposta e o link público são anexados automaticamente.",
+        "SEND": "Enviar e-mail",
+        "SUCCESS": "E-mail da proposta enviado",
+        "ERROR": "Não foi possível enviar o e-mail da proposta"
+      },
       "ITEMS": {
         "NAME": "Item",
         "QUANTITY": "Qtd",

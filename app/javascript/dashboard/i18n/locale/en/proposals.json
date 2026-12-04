@@ -95,6 +95,22 @@
       "GENERATE_PIX": "Generate Pix for this proposal",
       "GENERATE_PIX_SUCCESS": "Pix generated from the proposal",
       "GENERATE_PIX_ERROR": "Could not generate the Pix",
+      "SEND_EMAIL": "Send by email",
+      "EMAIL": {
+        "TITLE": "Send proposal by email",
+        "RECIPIENT": "Recipient",
+        "RECIPIENT_PLACEHOLDER": "client@example.com",
+        "REQUIRED_RECIPIENT": "Enter a recipient email",
+        "INVALID_RECIPIENT": "Enter a valid email address",
+        "SUBJECT": "Subject",
+        "SUBJECT_PLACEHOLDER": "Proposal subject (optional)",
+        "MESSAGE": "Message",
+        "MESSAGE_PLACEHOLDER": "Message that will appear in the email (optional)",
+        "HELP": "The proposal PDF and the public link are attached automatically.",
+        "SEND": "Send email",
+        "SUCCESS": "Proposal email queued",
+        "ERROR": "Could not send the proposal email"
+      },
       "ITEMS": {
         "NAME": "Item",
         "QUANTITY": "Qty",
