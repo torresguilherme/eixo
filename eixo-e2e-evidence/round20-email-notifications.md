@@ -174,6 +174,12 @@ Commit: `5dd4cf119` (`feat(proposals): send proposal by email with PDF`).
 
 4. **Idempotência**: segunda execução não reenviou (total continuou **7**) e o
    carimbo `reminder_sent_at` ficou gravado (`due_now=false`).
+5. **Caminho real de produção**: com o evento rearmado, o tick agendado
+   `TriggerScheduledItemsJob` enfileirou `Calendar::SendEventRemindersJob` (visto
+   no log do Sidekiq) → `CalendarEventMailer` → **MailHog 8**.
+
+Evidência: [`round20-calendar-reminder.png`](round20-calendar-reminder.png)
+(formulário de edição com o lembrete "1 hora antes" selecionado).
 
 ### C.3 Testes automatizados
 
