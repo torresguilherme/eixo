@@ -552,8 +552,11 @@ preparou em `logo/sem crm/`.
 
 ### Pendências
 
-- Rodar `impeccable init` (`PRODUCT.md`) e `document` (`DESIGN.md`) para ancorar
-  as melhorias; decidir se a skill é versionada no repositório.
+- ~~Rodar `impeccable init` (`PRODUCT.md`) e `document` (`DESIGN.md`) para
+  ancorar as melhorias; decidir se a skill é versionada no repositório.~~
+  Resolvido na rodada 25: `PRODUCT.md` (produto) e `DESIGN.md` (sistema visual
+  atual) criados na raiz e reconhecidos pelo `impeccable context`; a skill
+  (`.opencode/skills/impeccable/`, 66 arquivos) já é versionada no repositório.
 - ~~`TERMS_URL`/`PRIVACY_URL` ainda apontam para `chatwoot.com`.~~ Resolvido na
   rodada 16: apontam para `https://github.com/torresguilherme/eixo`.
 

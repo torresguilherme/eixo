@@ -3,6 +3,19 @@
 **Ambiente:** `eixoot_modtest-rails-1` (`RAILS_ENV=development`, `DEFAULT_LOCALE=pt_BR`) ·
 conta 1 "Aurora Ambientes" · instalação **Enterprise**.
 
+Além da lacuna das telas de detalhe, esta rodada fechou a pendência de
+documentação de design (rodada 9): `PRODUCT.md` e `DESIGN.md` na raiz.
+
+## 0. Documentação de produto e design
+
+- **`PRODUCT.md`** — registro de produto (usuários, propósito, posicionamento,
+  contexto, capacidades/limitações, compromissos de marca, evidências e
+  princípios), com os fatos confirmados com o autor.
+- **`DESIGN.md`** — sistema visual atual (`theme/colors.js` + `_next-colors.scss`)
+  documentado: paleta, tipografia Inter, layout, elevação, formas e componentes.
+- Ambos são reconhecidos pelo `impeccable context`. A skill
+  (`.opencode/skills/impeccable/`) já é versionada no repositório.
+
 O único item em aberto da [rodada 23](round23-superadmin-full-validation.md) §7 era o banco de
 teste não ter registros de **Agentes de bot** nem de **Aplicativos de plataforma**, de modo que as
 telas de detalhe nunca tinham sido abertas com dados reais. Esta rodada cria um registro de cada e
