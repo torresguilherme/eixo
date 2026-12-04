@@ -1,5 +1,5 @@
-<img src="./.github/screenshots/header.png?v=0.2.0#gh-light-mode-only" width="100%" alt="EIXO"/>
-<img src="./.github/screenshots/header-dark.png?v=0.2.0#gh-dark-mode-only" width="100%" alt="EIXO"/>
+<img src="./.github/screenshots/header.png?v=0.2.1#gh-light-mode-only" width="100%" alt="EIXO"/>
+<img src="./.github/screenshots/header-dark.png?v=0.2.1#gh-dark-mode-only" width="100%" alt="EIXO"/>
 
 ___
 
@@ -9,8 +9,8 @@ ___
 
 O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
 
-<img src="./.github/screenshots/dashboard.png?v=0.2.0#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
-<img src="./.github/screenshots/dashboard-dark.png?v=0.2.0#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard.png?v=0.2.1#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard-dark.png?v=0.2.1#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
 
 ---
 
@@ -54,7 +54,7 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão atual é a **0.2.0**. O histórico completo de melhorias está no
+A versão atual é a **0.2.1**. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
@@ -69,6 +69,11 @@ A versão atual é a **0.2.0**. O histórico completo de melhorias está no
   **Evolution API** para WhatsApp (QR Code, mídia, status e exclusão de mensagem),
   o produto **100% em português (pt-BR)** e a **nova identidade EIXO** (logotipo,
   landing e tela de login).
+- **0.2.1** — rodada de acabamento: console de Super Administrador 100% em
+  português, com página "Sobre", guia de **Primeiros passos** e verificação dos
+  recursos Premium; configuração de remetente por conta e SMTP global; agenda e
+  propostas por e-mail; e o WhatsApp (Evolution) passando a preencher o **nome
+  salvo e a foto** do contato.
 
 ## Início rápido (desenvolvimento)
 
