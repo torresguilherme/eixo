@@ -164,7 +164,8 @@ Calendar, saldo multi-moeda do Financeiro, totais multi-moeda do Kanban,
   pode banir o número (risco já conhecido).
 - **Instagram** permanece adiado até existir app Meta + URL HTTPS pública (túnel).
 - **Testes de carga/corrida**: reprocessar os cenários de oversell e de calendário
-  após as correções.
+  após as correções — **feito na Rodada 18** (ver `round18-concurrency-races.md`;
+  o cenário de calendário revelou e corrigiu um bug de evento remoto duplicado).
 
 ---
 
@@ -737,3 +738,24 @@ Detalhe completo em
   e `connection_state` (`open`), sem expor segredos. 4/4 specs verdes.
 - **Build de produção** do frontend (`NODE_ENV=production vite build`):
   **✓ built in 47.87s**, sem erros (inclui os 8 módulos da fork).
+
+---
+
+## Rodada 18 (2026-12-04) — prontidão (Frente 4): carga e corrida
+
+Detalhe completo em
+[`round18-concurrency-races.md`](round18-concurrency-races.md).
+
+- **Oversell de estoque**: teste de carga com **20 saídas simultâneas** contra
+  estoque 10 → exatamente 10 committed, saldo 0, nunca negativo. Sem o lock do
+  produto, os 20 passam (oversell). Também coberto no caminho de **variante**.
+- **Calendário — bug real corrigido** (`ad303ce3a`): duas sincronizações
+  concorrentes do mesmo evento criavam **dois eventos remotos** no Google
+  Calendar (um órfão). O `GoogleCalendar::EventSync#upsert` agora trava a linha do
+  evento e faz `PATCH` na segunda execução → 1 create + 1 patch.
+- **Verificação negativa**: com os locks removidos no checkout de teste, as duas
+  specs de corrida falham (20 > 10 no estoque; 2 eventos remotos) — regressões de
+  verdade. Regressão focada: 55 exemplos, 0 falhas; RuboCop sem ofensa nova.
+- **Observação de produto**: `Consultation`/`CalendarEvent` não bloqueiam
+  double-booking do mesmo profissional/horário (não é corrida; é decisão de
+  produto). Não alterado.
