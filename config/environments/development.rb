@@ -36,9 +36,12 @@ Rails.application.configure do
 
   Rails.application.routes.default_url_options = { host: ENV['FRONTEND_URL'] }
 
-  # EIXO is a Brazilian product: the app and the Super Admin console default to
-  # Brazilian Portuguese. Set DEFAULT_LOCALE to override, or pass ?locale=.
-  config.i18n.default_locale = :pt_BR
+  # EIXO is a Brazilian product: the app, the Super Admin console and the
+  # background mailers/jobs default to Brazilian Portuguese. DEFAULT_LOCALE
+  # overrides it (or pass ?locale= for a single request); keeping the process
+  # default in sync is what makes locale-less background deliveries follow the
+  # installation language instead of falling back to English.
+  config.i18n.default_locale = ENV.fetch('DEFAULT_LOCALE', '').presence&.to_sym || :pt_BR
 
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
