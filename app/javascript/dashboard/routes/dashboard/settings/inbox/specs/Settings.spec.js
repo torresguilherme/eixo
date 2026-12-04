@@ -3,6 +3,27 @@ import Settings from '../Settings.vue';
 const computeWhatsappUnauthorized = context =>
   Settings.computed.whatsappUnauthorized.call(context);
 
+const computeTabs = context => Settings.computed.tabs.call(context);
+
+const tabContext = overrides => ({
+  $t: key => key,
+  accountId: 1,
+  isAWebWidgetInbox: false,
+  isATwilioWhatsAppChannel: false,
+  isBandwidthInbox: false,
+  isALineChannel: false,
+  isAPIInbox: false,
+  isAnEmailChannel: false,
+  isEvolutionWhatsAppChannel: false,
+  isATwilioChannel: false,
+  isAWhatsAppCloudChannel: false,
+  shouldShowWhatsAppConfiguration: false,
+  shouldShowTwilioHealth: false,
+  isFeatureEnabledonAccount: () => false,
+  inbox: {},
+  ...overrides,
+});
+
 describe('Inbox Settings', () => {
   it('shows WhatsApp reauthorization for embedded signup inboxes without checking account feature flags', () => {
     const isFeatureEnabledonAccount = vi.fn(() => false);
@@ -32,5 +53,19 @@ describe('Inbox Settings', () => {
     });
 
     expect(result).toBe(false);
+  });
+
+  it('exposes the configuration tab for Evolution WhatsApp inboxes', () => {
+    const tabs = computeTabs(
+      tabContext({ isEvolutionWhatsAppChannel: true, isAWebWidgetInbox: false })
+    );
+
+    expect(tabs.map(tab => tab.key)).toContain('configuration');
+  });
+
+  it('hides the configuration tab for inboxes that have nothing to configure', () => {
+    const tabs = computeTabs(tabContext({}));
+
+    expect(tabs.map(tab => tab.key)).not.toContain('configuration');
   });
 });
