@@ -155,6 +155,12 @@ Coberto pelo segundo exemplo novo da spec de settings (não contém `- Chatwoot<
   `GET /super_admin/settings` **falham** (página de exceção 500).
 - RuboCop nos 3 arquivos Ruby: **sem ofensas**.
 - SMTP→MailHog: mensagem entregue (`total=1`).
+- GUI após restart (container Rails em `afdf8520`): **Super Admin → Configurações
+  carrega (200)** com título de aba `Settings - EIXO`, `Dashboard - EIXO` e o card
+  **Email** acessível; nenhum `- Chatwoot` no título. (Único erro de console:
+  `/packs/js/sdk.js` 404, pré-existente e fora do escopo.)
+- Inbox de e-mail de teste criado para a verificação: `E-mail Secretaria (teste SMTP)`
+  (id 452, `secretaria@aurora.exemplo.com.br`) — mantido.
 - Nenhum rebuild de imagem; apenas restart/recreate dos containers.
 
 ## 6. Observações (não corrigidas nesta rodada)
@@ -168,7 +174,6 @@ Coberto pelo segundo exemplo novo da spec de settings (não contém `- Chatwoot<
 
 ## 7. Commits
 
-- `fix(super-admin): normalize plan quantity to avoid settings crash`
-- `fix(super-admin): brand the console page title with the installation name`
-- `test(super-admin): cover plan quantity and branded title`
-- `docs(e2e): record round 19 SMTP findings`
+- `c8514738a` fix(super-admin): normalize plan quantity and brand console title
+- `afdf8520c` docs(e2e): record round 19 SMTP findings
+- `docs(e2e): record round 19 SMTP GUI validation`
