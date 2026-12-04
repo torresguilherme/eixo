@@ -19,10 +19,31 @@ class ApplicationMailer < ActionMailer::Base
   rescue_from(*ExceptionList::SMTP_EXCEPTIONS, with: :handle_smtp_exceptions)
 
   def smtp_config_set_or_development?
-    ENV.fetch('SMTP_ADDRESS', nil).present? || Rails.env.development?
+    GlobalSmtpConfig.configured? || Rails.env.development?
+  end
+
+  # Applies the SMTP configuration saved from Super Admin to every mail, keeping
+  # the ENV-based default from the initializer as a fallback. The test environment
+  # keeps ActionMailer's in-memory delivery so specs stay isolated.
+  def mail(headers = {}, &)
+    super(global_mail_overrides.merge(headers), &)
   end
 
   private
+
+  def global_mail_overrides
+    return {} if Rails.env.test?
+
+    overrides = {}
+    if GlobalSmtpConfig.database_configured?
+      overrides[:delivery_method] = :smtp
+      overrides[:delivery_method_options] = GlobalSmtpConfig.delivery_options
+    end
+
+    sender = GlobalSmtpConfig.sender_email
+    overrides[:from] = sender if sender.present?
+    overrides
+  end
 
   def handle_smtp_exceptions(message)
     Rails.logger.warn 'Failed to send Email'
