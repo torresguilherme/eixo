@@ -67,6 +67,27 @@ semeados). Isso quebra specs que fazem asserções globais herdadas
 (`Contact.count`, `Contact.all.first`), sem relação com esta mudança. Os specs
 acima são escopados ao inbox/contato do exemplo e passam integralmente.
 
+## Verificação ao vivo (conta conectada)
+
+Ambiente de teste com uma inbox Evolution real pareada — `Teste 1` (conta 1),
+número `556191870277`, instância `chatwoot-1-719f001c`, estado `open`.
+
+- Em **04/12 17:23:25** chegou a mensagem "Teste" (mensagem 728, conversa 76
+  exibida como #18). O `Webhooks::EvolutionEventsJob` processou o inbound e, em
+  `set_contact`, o adapter chamou `fetchProfile`; o Evolution respondeu com a foto
+  `https://pps.whatsapp.net/.../454232405_...jpg`.
+- Às **17:23:29** o `Avatar::AvatarFromUrlJob` baixou e anexou a foto (blob 162);
+  `additional_attributes` recebeu `evolution_profile_synced_at` (17:23:25) e
+  `last_avatar_sync_at` (17:23:29).
+- A conversa passou a exibir **nome + foto** do contato (evidência:
+  `round28-conversation.png`).
+
+O outro contato do inbox (`+5511999910621`, conta business da Claro) ainda aparece
+sem foto porque **não recebeu mensagem depois do deploy** — o backfill é
+preguiçoso (só na chegada de mensagem). O `fetchProfile` desse número retorna foto,
+então ele será preenchido na próxima mensagem; o `name` retornado é `null`
+(business), então o nome permanece o telefone, como esperado.
+
 ## Limitação
 
 Não há como validar contra uma sessão Evolution real em CI (exige QR autenticado).
