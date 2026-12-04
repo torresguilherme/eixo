@@ -92,6 +92,9 @@
       "STATUS_UPDATE_ERROR": "Could not update the status",
       "DELETE_SUCCESS": "Proposal deleted",
       "DELETE_ERROR": "Could not delete the proposal",
+      "GENERATE_PIX": "Generate Pix for this proposal",
+      "GENERATE_PIX_SUCCESS": "Pix generated from the proposal",
+      "GENERATE_PIX_ERROR": "Could not generate the Pix",
       "ITEMS": {
         "NAME": "Item",
         "QUANTITY": "Qty",
