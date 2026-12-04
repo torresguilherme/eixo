@@ -13,7 +13,7 @@ class Api::V1::Accounts::Tracking::LinksController < Api::V1::Accounts::Enterpri
   end
 
   def create
-    @tracking_link = Current.account.tracking_links.create!(permitted_params)
+    @tracking_link = TrackingLink.create_with_unique_slug!(permitted_params.to_h.merge(account: Current.account))
   end
 
   def update

@@ -23,6 +23,34 @@ RSpec.describe TrackingLink, type: :model do
     end
   end
 
+  describe '.create_with_unique_slug!' do
+    let(:account) { create(:account) }
+
+    it 'retries with a fresh slug when a concurrent request takes the generated slug' do
+      attempts = 0
+      allow(described_class).to receive(:create!).and_wrap_original do |original, attributes|
+        attempts += 1
+        raise ActiveRecord::RecordNotUnique if attempts == 1
+
+        original.call(attributes)
+      end
+
+      link = described_class.create_with_unique_slug!(name: 'Campanha', account: account)
+
+      expect(link).to be_persisted
+      expect(link.slug).to eq('campanha')
+      expect(attempts).to eq(2)
+    end
+
+    it 'does not retry when the client supplied an explicit slug' do
+      allow(described_class).to receive(:create!).and_raise(ActiveRecord::RecordNotUnique)
+
+      expect do
+        described_class.create_with_unique_slug!(name: 'Campanha', slug: 'meu-slug', account: account)
+      end.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+  end
+
   describe 'validations' do
     it 'rejects a campaign from another account' do
       account = create(:account)
