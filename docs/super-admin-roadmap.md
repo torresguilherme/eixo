@@ -87,6 +87,13 @@ Painel de status da instância com alertas, gestão multi-conta e auditoria.
 - [x] **Exportação CSV do financeiro e das propostas** respeitando os filtros da
       tela (fechamento mensal), com limites de segurança e cabeçalhos em pt-BR
       (evidências em `eixo-e2e-evidence/round27-backend-polish.md`).
+- [x] **Nome salvo e foto do contato no WhatsApp (Evolution)**: o webhook do
+      Baileys só traz o `pushName` (nome que o próprio contato define no perfil),
+      então contatos não salvos chegavam com o telefone no lugar do nome e sem
+      foto. O adapter passou a consultar `POST /chat/fetchProfile/{instance}` e a
+      preencher o nome (apenas enquanto ainda for o telefone) e a foto via
+      `Avatar::AvatarFromUrlJob`, com throttle por contato (evidência em
+      `eixo-e2e-evidence/round28-whatsapp-profile.md`).
 
 ## Verificação dos recursos Premium
 
