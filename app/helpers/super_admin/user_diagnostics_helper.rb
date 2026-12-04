@@ -54,6 +54,22 @@ module SuperAdmin::UserDiagnosticsHelper
     t("super_admin.user_diagnostics.push_types.#{type}", default: type.to_s.humanize)
   end
 
+  # Subscription types are stored tokens (browser_push, fcm, apns_voip); the
+  # results list also carries fcm_via_hub for deliveries routed through the hub.
+  def subscription_type_label(type)
+    t("super_admin.user_diagnostics.subscription_types.#{type}", default: type.to_s.titleize)
+  end
+
+  def push_result_status_label(status)
+    t("super_admin.user_diagnostics.push.result_status.#{status}", default: status.to_s.titleize)
+  end
+
+  # Device attributes arrive as camelCase keys from the app; the console shows
+  # a translated label while the value stays as sent.
+  def device_detail_label(key)
+    t("super_admin.user_diagnostics.devices.detail_keys.#{key}", default: key.to_s)
+  end
+
   def account_label(setting)
     setting.account&.name || t('super_admin.user_diagnostics.push_settings.unnamed_account', id: setting.account_id)
   end

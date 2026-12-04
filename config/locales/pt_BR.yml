@@ -1469,6 +1469,12 @@ pt_BR:
           details: 'Detalhes do dispositivo'
           registered: 'Registrado'
           last_updated: 'Última atualização'
+        detail_keys:
+          devicePlatform: 'Plataforma do dispositivo'
+          deviceName: 'Nome do dispositivo'
+          brandName: 'Marca'
+          apiLevel: 'Nível da API'
+          buildNumber: 'Número do build'
       push_settings:
         heading: 'Configurações de notificações push'
         description: 'Definidas por conta e verificadas uma vez antes de qualquer tentativa de envio para uma assinatura. Com todos os tipos desativados, o usuário não recebe notificações push em nenhum dispositivo, mesmo que os registros abaixo pareçam íntegros.'
@@ -1556,6 +1562,15 @@ pt_BR:
           token: 'Token push'
           status: 'Status'
           details: 'Detalhes'
+        result_status:
+          success: 'Sucesso'
+          failure: 'Falha'
+          skipped: 'Ignorado'
+      subscription_types:
+        browser_push: 'Push do navegador'
+        fcm: 'Push do Android (FCM)'
+        apns_voip: 'Push do iPhone (APNs VoIP)'
+        fcm_via_hub: 'Push do Android (FCM via Hub)'
     record:
       overview: 'Visão geral'
       profile: 'Perfil'
@@ -1646,3 +1661,8 @@ pt_BR:
         test_email:
           queued: 'O e-mail de teste está a caminho de %{email}. Peça ao usuário que verifique a caixa de entrada e a pasta de spam.'
           subject: 'E-mail de teste do suporte de %{brand_name}'
+          body:
+            heading: 'E-mail de teste enviado por %{brand_name}'
+            greeting: 'Olá %{recipient_name},'
+            message: 'Nossa equipe de suporte enviou este e-mail para verificar se as mensagens de %{brand_name} chegam à sua caixa de entrada. Ele chegou, então está tudo certo. Nenhuma ação é necessária.'
+            footer: 'Você recebeu este e-mail porque alguém da equipe de %{brand_name} enviou um e-mail de teste para este endereço.'
