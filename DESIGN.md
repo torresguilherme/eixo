@@ -1,0 +1,222 @@
+---
+name: EIXO
+description: Atendimento, CRM, financeiro e Pix num só lugar, em português.
+colors:
+  brand-navy: "#172A3B"
+  brand-steel: "#4C7FB0"
+  brand-orange: "#F2A65A"
+  brand-sand: "#E9E5DC"
+  brand-ink: "#0A121B"
+  brand-red: "#E5484D"
+  canvas: "#F7F7F7"
+  surface: "#FFFFFF"
+  slate-12: "#1C2024"
+  slate-11: "#60646C"
+  slate-9: "#8B8D98"
+  slate-7: "#CDCED6"
+  slate-3: "#F0F0F3"
+typography:
+  display:
+    fontFamily: InterDisplay, Inter, system-ui, sans-serif
+    fontWeight: "620"
+  headline:
+    fontFamily: InterDisplay, Inter, system-ui, sans-serif
+    fontWeight: "520"
+  title:
+    fontFamily: Inter, system-ui, sans-serif
+    fontWeight: "460"
+  body:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: "0.875rem"
+    fontWeight: "420"
+    lineHeight: "1.6"
+  label:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: "0.75rem"
+    fontWeight: "520"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  xl: "12px"
+  2xl: "16px"
+  full: "9999px"
+spacing:
+  1: "4px"
+  2: "8px"
+  3: "12px"
+  4: "16px"
+  5: "20px"
+  6: "24px"
+components:
+  button-primary:
+    backgroundColor: "{colors.brand-navy}"
+    textColor: "#FFFFFF"
+    rounded: "{rounded.lg}"
+    height: "40px"
+    padding: "0 16px"
+  button-primary-faded:
+    backgroundColor: "rgba(23, 42, 59, 0.1)"
+    textColor: "{colors.brand-navy}"
+    rounded: "{rounded.lg}"
+    height: "40px"
+    padding: "0 16px"
+  button-danger:
+    backgroundColor: "#E5484D"
+    textColor: "#FFFFFF"
+    rounded: "{rounded.lg}"
+    height: "40px"
+    padding: "0 16px"
+  card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.xl}"
+  badge:
+    rounded: "{rounded.md}"
+    height: "20px"
+    padding: "0 8px"
+---
+
+# Design System: EIXO
+
+## Overview
+
+**Creative North Star: "O Feixe que Encontra o Eixo"**
+
+Convenções gráficas que dispersam (bolhas de conversa, cartões, planilhas,
+tarefas) são puxadas por linhas laranja até um eixo central: é literalmente o
+símbolo da marca e a metáfora do produto — integrar o que estava espalhado em
+um só lugar. O sistema visual é o espaço onde esse feixe encontra seu eixo:
+superfícies claras e calmas, um só acento quente e nada de ruído.
+
+A interface é uma ferramenta de trabalho, não um folheto. O ritmo é denso e
+funcional, com hierarquia clara e pouca decoração: o conteúdo (conversas,
+cartões, valores) é o protagonista. A marca aparece em três lugares e só neles
+— navy como cor primária, laranja como destaque e o símbolo no feixe de
+conexões. A cor de marca é aplicada por um token único (`--brand`), então todo
+o produto (dashboard, portal, widget, Super Admin, e-mails) muda junto.
+
+**Key Characteristics:**
+- Base neutra clara (Radix slate) com um único acento de marca quente.
+- Navy `#172A3B` em modo claro; Aço `#4C7FB0` em modo escuro para contraste.
+- Laranja `#F2A65A` reservado para destaque e foco; nunca como cor de fundo de
+  grandes áreas.
+- Cantos suaves (8–16px) e bordas de 1px sobre sombras.
+- Tipografia Inter/InterDisplay, com pesos finos (420–620) para leitura densa.
+
+## Colors
+
+A paleta combina uma base neutra fria (Radix slate) com a identidade quente do
+EIXO: navy, aço, laranja e areia.
+
+### Primary
+- **Navy (`#172A3B`)**: cor de marca em modo claro. Botão primário "solid",
+  ícones de destaque, links e foco. Definido em `--brand`.
+- **Aço (`#4C7FB0`)**: `--brand` em modo escuro, para manter contraste de
+  botões primários sobre fundo escuro.
+
+### Secondary
+- **Laranja (`#F2A65A`)**: acento da marca. Linhas de conexão, realces e
+  elementos de destaque; usado com parcimônia.
+
+### Neutral
+- **Areia (`#E9E5DC`)**: traço claro e texto sobre navy.
+- **Tinta (`#0A121B`)**: fundo escuro mais profundo.
+- **Vermelho (`#E5484D`)**: erro, perigo e exclusão.
+- **Canvas (`#F7F7F7`)** `--background-color`: fundo do app em modo claro.
+- **Superfície (`#FFFFFF`)** `--surface-1/2`: cartões, painéis e listas.
+- **Slate (Radix 1–12)**: texto e bordas. Texto principal `slate-12`
+  (`#1C2024`), secundário `slate-11` (`#60646C`), bordas `slate-3/7`.
+
+### Named Rules
+**A Regra do Acento Único.** O laranja e a marca ocupam menos de 10% de
+qualquer tela. A raridade é o ponto: se tudo é destaque, nada é.
+
+**A Regra do Token de Marca.** Cor de marca nunca é escrita direto num
+componente; usa-se `bg-n-brand` / `text-n-brand` (token `--brand`), que resolve
+para navy no claro e aço no escuro.
+
+## Typography
+
+**Display Font:** InterDisplay (fallback Inter, system-ui, sans-serif)
+**Body Font:** Inter (fallback system-ui, sans-serif)
+
+**Character:** Neutra e funcional. Os pesos não convencionais (420, 440, 460,
+520, 620) dão à leitura densa um meio-tom entre regular e semibold, o que
+mantém a interface sóbria sem parecer sem vida.
+
+### Hierarchy
+- **Display** (620, tamanhos grandes/clamp): títulos de marca na landing e no
+  login ("Entrar no EIXO").
+- **Headline** (520): títulos de página e seções.
+- **Title** (460): títulos de cartão e cabeçalhos de painel.
+- **Body** (420, `0.875rem`, `1.6`): texto padrão do app; largura de leitura
+  confortável em painéis e mensagens.
+- **Label** (520, `0.75rem`, frequentemente maiúsculo com `letter-spacing`):
+  metadados, cabeçalhos de tabela e badges.
+
+## Layout
+
+Aplicação web em três colunas: barra lateral de navegação, lista e painel de
+conteúdo — densidade alta, pensada para desktop, com colapso para uma coluna no
+mobile (a barra vira gaveta e o painel ocupa a tela). O espaçamento segue a
+escala de 4px do Tailwind (`p-4` = 16px, `gap-2` = 8px). Breakpoints:
+`sm 640`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`. Tabelas largas rolam
+dentro do próprio contêiner, nunca estourando o documento.
+
+## Elevation & Depth
+
+Sistema híbrido: a profundidade vem principalmente de **camadas tonais** —
+superfícies `--surface-1/2` sobre o canvas `--background-color`, separadas por
+bordas de 1px (`--border-weak`/`--border-container`). Sombras são discretas e
+funcionais, não decorativas: popovers, menus e diálogos ganham sombra para se
+destacar da página, enquanto cartões e listas ficam apoiados na borda. O
+`modal-backdrop` (`rgba(0,0,0,0.4)` no claro, `0.6` no escuro) afasta o
+conteúdo de fundo quando um diálogo abre.
+
+### Named Rules
+**A Regra do Plano por Padrão.** Cartões e listas são planos em repouso. A
+sombra aparece só como resposta a estado (elevação, hover, foco).
+
+## Shapes
+
+Cantos suaves e previsíveis: controles (botões, inputs, badges) em `rounded-lg`
+(8px); cartões e painéis em `rounded-xl`/`rounded-2xl` (12–16px); chips e
+avatares em `rounded-full`. As bordas são sempre de 1px, na cor de borda do
+tema, nunca preta pura. Nada de recortes diagonais ou cantos retos duros — a
+geometria é a do feixe que se resolve numa linha central: calma e contínua.
+
+## Components
+
+**Botões.** `Button.vue` (`components-next/button`) é a base: `inline-flex`,
+`rounded-lg`, `outline-1`, transição de 100ms e leve `scale` no clique. Cinco
+variantes — `solid` (padrão), `faded`, `outline`, `ghost`, `link` — combinadas
+com as cores `blue` (= marca), `ruby` (perigo), `amber`, `slate` e `teal`.
+Tamanhos `xs` (24px), `sm` (32px), `md` (40px, padrão), `lg` (48px). A cor
+`blue` resolve o token `--brand`, então o primário é navy no claro e aço no
+escuro.
+
+**Cartões e painéis.** Superfície branca (`--surface-2`) sobre o canvas, borda
+de 1px e raio `xl`/`2xl`. Título com peso 460–520 e meta-informação em slate.
+
+**Inputs.** Fundo sutil (`--background-input-box`, ~3% de preto), borda de 1px
+e raio de 8px; estado de foco pela cor de marca (`--brand`), sem "glow".
+
+**Badges e status.** Raio `md` (6px), altura enxuta e rótulo em caixa alta ou
+peso 520. Status usa cor semântica (verde/âmbar/vermelho) do tema; a marca não
+é usada para status.
+
+**Diálogos.** Cartão centralizado com `rounded-2xl`, fundo de superfície e
+backdrop `rgba(0,0,0,.4/.6)`. Uma ação primária por diálogo, na cor de marca.
+
+## Do's and Don'ts
+
+- **Faça** aplicar a marca via `n-brand` / `--brand`; **não** escreva `#172A3B`
+  dentro de componentes.
+- **Faça** usar laranja e marca com parcimônia (destaque e foco); **não**
+  pinte áreas grandes nem use a marca para status.
+- **Faça** separar superfícies com borda de 1px e camadas tonais; **não**
+  empilhe sombras para criar hierarquia.
+- **Faça** manter o texto em pt-BR e o tom direto; **não** reintroduza a marca
+  original nem strings em inglês na interface.
+- **Faça** respeitar a escala de 4px e os raios 8–16px; **não** invente cantos
+  retos duros nem raios muito grandes fora dos chips/avatares.
