@@ -30,3 +30,10 @@ lugar. O logotipo oficial (símbolo + palavra **EIXO**) fica em
 - `EIXO-frame-*.png` — frames-chave do filme.
 - `brand-*.png` — telas do produto.
 - `animatic-*.png` — frames intermediários do animático.
+
+## Pendências
+
+- **Re-renderizar o MP4 e os frames-chave** com o símbolo atual (o feixe): o
+  animático HTML já usa o símbolo oficial, mas `EIXO-filme-lancamento-9x16.mp4`
+  e `EIXO-frame-3-convergencia-X.png` ainda são do símbolo "X" provisório. Requer
+  um encoder (ffmpeg) e a trilha/locução finais.

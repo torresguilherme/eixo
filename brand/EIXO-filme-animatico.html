@@ -77,8 +77,10 @@
   .conv{stroke:var(--orange);stroke-width:1.4;fill:none;stroke-linecap:round;opacity:0;
     animation:conv var(--t) var(--ease) infinite}
   @keyframes conv{0%,33%{opacity:0;stroke-dashoffset:200}36%{opacity:.9}42%{opacity:.9;stroke-dashoffset:0}46%{opacity:0}100%{opacity:0}}
-  .a3 .xmark{opacity:0;animation:xin var(--t) var(--ease) infinite}
-  @keyframes xin{0%,38%{opacity:0;transform:scale(.6)}41%{opacity:1;transform:scale(1)}45%{opacity:1}47%{opacity:0}100%{opacity:0}}
+  .a3 .xmark{position:absolute;left:50%;top:50%;width:34%;max-width:200px;transform:translate(-50%,-50%);
+    opacity:0;animation:xin var(--t) var(--ease) infinite}
+  .a3 .xmark img{display:block;width:100%;height:auto}
+  @keyframes xin{0%,38%{opacity:0;transform:translate(-50%,-50%) scale(.6)}41%{opacity:1;transform:translate(-50%,-50%) scale(1)}45%{opacity:1}47%{opacity:0;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
   .a3 .shock{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);
     border:2px solid var(--orange);opacity:0;animation:shock var(--t) var(--ease) infinite}
   @keyframes shock{0%,39%{opacity:0;width:10px;height:10px}41%{opacity:.8}45%{opacity:0;width:min(70%,340px);height:min(70%,340px)}100%{opacity:0}}
@@ -109,7 +111,7 @@
   .a5{animation-name:a5}
   @keyframes a5{0%,80%{opacity:0}84%{opacity:1}100%{opacity:1}}
   .a5 .core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:0 8%}
-  .a5 .xg{width:38%;max-width:220px;opacity:0;animation:xlogo var(--t) var(--ease) infinite}
+  .a5 .xg{width:38%;max-width:220px;height:auto;opacity:0;animation:xlogo var(--t) var(--ease) infinite}
   @keyframes xlogo{0%,80%{opacity:0;transform:scale(.82)}88%{opacity:1;transform:scale(1)}100%{opacity:1}}
   .a5 .word{font-size:clamp(30px,7.4vh,56px);font-weight:700;letter-spacing:.44em;text-indent:.44em;color:var(--white);
     opacity:0;animation:wordIn var(--t) var(--ease) infinite}
@@ -205,17 +207,7 @@
         <path class="conv" style="stroke-dasharray:200;stroke-dashoffset:200" d="M180 900 C420 700 480 900 720 900"/>
       </svg>
       <div class="shock"></div>
-      <svg class="xmark" viewBox="0 0 900 1600" style="position:absolute;inset:0">
-        <g stroke="url(#gx)" stroke-width="6" stroke-linecap="round" fill="none">
-          <path d="M300 620 L600 980"/>
-          <path d="M600 620 L300 980"/>
-        </g>
-        <defs>
-          <linearGradient id="gx" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#F2A65A"/><stop offset="1" stop-color="#E9E5DC"/>
-          </linearGradient>
-        </defs>
-      </svg>
+      <div class="xmark"><img src="../public/brand-assets/logo_mark_dark.svg" alt="Símbolo EIXO"></div>
     </section>
 
     <!-- ================= ATO 4 : PRODUTO (capturas reais) ================= -->
@@ -231,10 +223,7 @@
     <!-- ================= ATO 5 ================= -->
     <section class="act a5">
       <div class="core">
-        <svg class="xg" viewBox="0 0 200 200" fill="none">
-          <path d="M40 40 L160 160" stroke="#F2A65A" stroke-width="9" stroke-linecap="round"/>
-          <path d="M160 40 L40 160" stroke="#E9E5DC" stroke-width="9" stroke-linecap="round"/>
-        </svg>
+        <img class="xg" src="../public/brand-assets/logo_mark_dark.svg" alt="EIXO">
         <div class="word">EIXO</div>
         <div class="rule"></div>
         <div class="tag">Todas as conexões passam por aqui.</div>
@@ -260,8 +249,8 @@
   <span>Roteiro: 4 atos + assinatura · capturas reais do produto · paleta #172A3B / #F2A65A / #E9E5DC</span>
 </div>
 <div class="note">
-  <b>Animático de direção.</b> O ato 1 (Brasília) e o símbolo X são arte geométrica provisória — no filme final entram imagens licenciadas da cidade.
-  O ato 4 usa <b>capturas reais do EIXO</b>. Para MP4 com trilha e locução, renderize com um encoder (ffmpeg) ou grave esta peça em tela cheia.
+  <b>Animático de direção.</b> O ato 1 (Brasília) é arte geométrica provisória — no filme final entram imagens licenciadas da cidade.
+  O símbolo já é o feixe oficial do EIXO. O ato 4 usa <b>capturas reais do EIXO</b>. Para MP4 com trilha e locução, renderize com um encoder (ffmpeg) ou grave esta peça em tela cheia.
 </div>
 
 <script>
