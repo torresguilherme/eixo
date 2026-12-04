@@ -163,17 +163,110 @@ Coberto pelo segundo exemplo novo da spec de settings (não contém `- Chatwoot<
   (id 452, `secretaria@aurora.exemplo.com.br`) — mantido.
 - Nenhum rebuild de imagem; apenas restart/recreate dos containers.
 
-## 6. Observações (não corrigidas nesta rodada)
+## 6. Testes de ponta a ponta executados (rodada 19b)
 
-- **Sem tela de admin para SMTP global** (é env-only, por design herdado). Se
-  quiser, dá para expor uma tela em Super Admin.
+A prova da §2 foi só um `rails runner`. Nesta rodada o SMTP do stack de teste foi
+**de fato configurado** e o envio foi exercitado **pela GUI**, com entrega
+confirmada no MailHog.
+
+### 6.1 Configuração aplicada no stack de teste
+
+No `.env` (untracked, ambiente de teste):
+
+```env
+SMTP_ADDRESS=mailhog
+SMTP_PORT=1025
+MAILER_SENDER_EMAIL=EIXO <no-reply@aurora.exemplo.com.br>
+```
+
+`rails` e `sidekiq` foram **recriados** (`docker compose up -d --force-recreate`)
+para reler as variáveis. Confirmado no container:
+
+```
+delivery_method=:smtp
+smtp_address="mailhog"
+from="EIXO <no-reply@aurora.exemplo.com.br>"
+```
+
+### 6.2 Defeito bloqueante: Sidekiq subia com gems faltando
+
+O envio da transcrição pela GUI enfileirou `ActionMailer::MailDeliveryJob`, mas o
+job nunca rodava: o container `sidekiq` morria no boot.
+
+```
+bundler: failed to load command: sidekiq
+Could not find matrix-0.4.3, prawn-2.4.0, prawn-table-0.2.2,
+pdf-core-0.9.0, ttfunk-1.7.0 in locally installed gems (Bundler::GemNotFound)
+```
+
+As gems `prawn/pdf` (usadas pelo módulo de **Propostas**) não estão na imagem-base:
+o entrypoint do Rails roda `bundle install`, o do Sidekiq **não**. Correção no
+`docker-compose.modtest.yaml` (arquivo local do ambiente de teste, não versionado):
+
+```yaml
+command: ["sh", "-c", "bundle check || bundle install; exec bundle exec sidekiq -C config/sidekiq.yml"]
+```
+
+Depois disso o Sidekiq sobe e processa a fila (jobs agendados, IMAP, monitores
+etc.). **Sem sidekiq, nenhum e-mail assíncrono (transcrição, notificações) sai** —
+e os webhooks da Evolution também param.
+
+### 6.3 Teste 1 — mailer do sistema (`rails runner`)
+
+`EmailDeliveryTestMailer.delivery_test('secretaria@aurora.exemplo.com.br', ...)`:
+entregue no MailHog com `From: EIXO <no-reply@aurora.exemplo.com.br>`.
+
+### 6.4 Teste 2 — transcrição pela GUI
+
+Fluxo real: conversa `#18` → **Mais ações → Enviar Transcrição → outro endereço →
+`secretaria@aurora.exemplo.com.br` → Enviar**. O modal é pt-BR
+(`round19-transcript-modal.png`), envia `POST /conversations/18/transcript`,
+enfileira `ActionMailer::MailDeliveryJob` e o Sidekiq entrega. Resultado no
+MailHog: `Subject = [#18] Transcrição da conversa` (pt-BR).
+
+Antes da correção, o `From` era `Agente E2E de Teste 1 <accounts@chatwoot.com>`:
+para **caixas não-email**, o `Email::FromBuilder` usa o `support_email` **da
+conta**. A conta 1 ("Aurora Ambientes", usada pelo E2E) tinha esse campo gravado
+como `Chatwoot <accounts@chatwoot.com>` — resíduo de marca que a Frente 1 (rodada
+16) não pegou, porque as contas 2 e 736 caem no fallback do env (`EIXO ...`).
+
+Correção (dado da conta 1, ambiente de teste): `support_email` →
+`EIXO <no-reply@aurora.exemplo.com.br>`. Reenvio confirmou o novo `From` no MailHog.
+
+### 6.5 Total de mensagens no MailHog ao final
+
+```
+total=4
+- From=Agente E2E de Teste 1 <no-reply@aurora.exemplo.com.br>  To=secretaria@...  [#18] Transcrição da conversa
+- From=Agente E2E de Teste 1 <accounts@chatwoot.com>           To=secretaria@...  [#18] Transcrição da conversa   (antes do ajuste)
+- From=EIXO <no-reply@aurora.exemplo.com.br>                    To=secretaria@...  Test email from EIXO support
+- From=Chatwoot <accounts@chatwoot.com>                         To=eixo-smtp-test@example.com  Test email from EIXO support
+```
+
+## 7. Observações e achados (avaliar correção)
+
+- **Sem tela de admin para SMTP global** (env-only, herdado). Dá para expor uma
+  tela em Super Admin, se desejado.
 - **Propostas/Agenda não enviam e-mail** (compartilham por WhatsApp / notificam no
   app / sincronizam com Google Calendar).
-- **Assunto do e-mail de teste ainda em inglês** (`Test email from EIXO support`) —
-  item de i18n pendente já registrado na rodada 16.
+- **`support_email` da conta não é editável na GUI** nesta configuração: o campo
+  "E-mail de Suporte" em *Configurações → Conta* só aparece com o recurso de
+  inbound/custom reply e-mail habilitado, e o Super Admin não expõe o campo. É ele
+  que define o `From` dos e-mails do sistema para caixas não-email. Hoje só dá para
+  ajustar por API/baixo nível. **Candidato a tela no Super Admin.**
+- **`DEFAULT_LOCALE=pt_BR` não vira `I18n.default_locale`.** O env é aplicado
+  **por requisição** (`SwitchLocale`); mailers em background sem locale explícito
+  caem em `:en`. Por isso o e-mail de teste do Super Admin sai em inglês
+  (`Test email from EIXO support`); o de transcrição sai em pt-BR porque o mailer
+  usa o locale da conta/contato. O super admin também não tem campo `locale`.
+  O e-mail de teste, porém, só existe com o recurso SES (`Email::SesSuppressionService`),
+  indisponível em SMTP simples — impacto real baixo.
+- **Resíduo de marca em dados legados** (ex.: conta 1 `support_email`) não é coberto
+  por correções de código; vale um seed/onboarding que já crie com EIXO.
 
-## 7. Commits
+## 8. Commits
 
 - `c8514738a` fix(super-admin): normalize plan quantity and brand console title
 - `afdf8520c` docs(e2e): record round 19 SMTP findings
-- `docs(e2e): record round 19 SMTP GUI validation`
+- `db62fbbe2` docs(e2e): record round 19 SMTP GUI validation
+- `docs(e2e): record round 19 SMTP end-to-end send tests`
