@@ -66,6 +66,12 @@ email:
   enabled: true
   icon: 'i-lucide-mail'
   config_key: 'email'
+smtp:
+  name: 'SMTP'
+  description: 'Configure the SMTP server used to send outgoing emails.'
+  enabled: true
+  icon: 'i-lucide-send'
+  config_key: 'smtp'
 sms:
   name: 'SMS'
   description: 'Manage your SMS customer interactions from Chatwoot.'

@@ -132,6 +132,68 @@
   type: code
 # ------- End of Email Related Config ------- #
 
+# ------- Outgoing SMTP Config ------- #
+# Values here are saved from Super Admin → Settings → SMTP and take precedence
+# over the equivalent environment variables. Blank values fall back to the ENV
+# variables read by config/initializers/mailer.rb.
+- name: SMTP_ADDRESS
+  display_title: 'SMTP Address'
+  value:
+  description: 'Hostname of the SMTP server used to send outgoing email. Leave blank to use the SMTP_ADDRESS environment variable.'
+  locked: false
+- name: SMTP_PORT
+  display_title: 'SMTP Port'
+  value:
+  description: 'Port of the SMTP server. Defaults to 587.'
+  locked: false
+- name: SMTP_DOMAIN
+  display_title: 'SMTP Domain'
+  value:
+  description: 'HELO domain used when talking to the SMTP server.'
+  locked: false
+- name: SMTP_USERNAME
+  display_title: 'SMTP Username'
+  value:
+  description: 'Username for SMTP authentication. Leave blank when the server does not require authentication.'
+  locked: false
+- name: SMTP_PASSWORD
+  display_title: 'SMTP Password'
+  value:
+  description: 'Password for SMTP authentication.'
+  locked: false
+  type: secret
+- name: SMTP_AUTHENTICATION
+  display_title: 'SMTP Authentication'
+  value:
+  description: 'Authentication method used by the SMTP server.'
+  locked: false
+  type: select
+  options:
+    login: 'Login'
+    plain: 'Plain'
+    cram_md5: 'CRAM-MD5'
+- name: SMTP_ENABLE_STARTTLS_AUTO
+  display_title: 'Enable STARTTLS'
+  value: true
+  description: 'Upgrade the connection to TLS using STARTTLS. Keep enabled for port 587.'
+  locked: false
+  type: boolean
+- name: SMTP_OPENSSL_VERIFY_MODE
+  display_title: 'OpenSSL Verify Mode'
+  value:
+  description: 'TLS certificate verification. Use "none" only for self-signed servers.'
+  locked: false
+  type: select
+  options:
+    peer: 'Peer (verify certificate)'
+    none: 'None (accept any certificate)'
+- name: MAILER_SENDER_EMAIL
+  display_title: 'Sender Email'
+  value:
+  description: 'Default sender for outgoing email, in the format "Name <email@domain.com>".'
+  locked: false
+# ------- End of Outgoing SMTP Config ------- #
+
 # ------- Facebook Channel Related Config ------- #
 - name: FB_APP_ID
   display_title: 'Facebook App ID'
