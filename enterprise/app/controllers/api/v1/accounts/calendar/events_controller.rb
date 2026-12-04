@@ -4,6 +4,9 @@ class Api::V1::Accounts::Calendar::EventsController < Api::V1::Accounts::Enterpr
   include Concerns::FilterValues
 
   RESULTS_PER_PAGE = 25
+  # Relation columns a request can narrow the agenda by. Keeping them in a list
+  # avoids a growing chain of `if params[...].present?` branches.
+  FILTERABLE_COLUMNS = %i[status kind assigned_to_id contact_id deal_id].freeze
 
   filter_values :status, CalendarEvent::STATUSES.keys
   filter_values :kind, CalendarEvent::KINDS.keys
@@ -44,12 +47,9 @@ class Api::V1::Accounts::Calendar::EventsController < Api::V1::Accounts::Enterpr
   private
 
   def filtered_events
-    events = base_events
-    events = events.where(status: params[:status]) if params[:status].present?
-    events = events.where(kind: params[:kind]) if params[:kind].present?
-    events = events.where(assigned_to_id: params[:assigned_to_id]) if params[:assigned_to_id].present?
-    events = events.where(contact_id: params[:contact_id]) if params[:contact_id].present?
-    events = events.where(deal_id: params[:deal_id]) if params[:deal_id].present?
+    events = FILTERABLE_COLUMNS.reduce(base_events) do |relation, column|
+      params[column].present? ? relation.where(column => params[column]) : relation
+    end
     events = events.starts_from(parsed_date_param(:start_date)) if params[:start_date].present?
     events = events.starts_until(parsed_date_param(:end_date)) if params[:end_date].present?
     apply_search_filter(events).page(@current_page).per(RESULTS_PER_PAGE)
@@ -78,7 +78,7 @@ class Api::V1::Accounts::Calendar::EventsController < Api::V1::Accounts::Enterpr
   def permitted_params
     params.require(:calendar_event).permit(
       :title, :description, :location, :kind, :status, :starts_at, :ends_at,
-      :contact_id, :deal_id, :assigned_to_id
+      :contact_id, :deal_id, :assigned_to_id, :reminder_minutes_before
     )
   end
 end

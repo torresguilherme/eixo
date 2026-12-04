@@ -86,6 +86,25 @@ RSpec.describe 'Calendar events API', type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
+
+    it 'stores the email reminder lead time' do
+      post "/api/v1/accounts/#{account.id}/calendar/events",
+           params: { calendar_event: { title: 'Retorno', starts_at: 1.day.from_now.iso8601,
+                                       reminder_minutes_before: 60 } },
+           headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload']['reminder_minutes_before']).to eq(60)
+    end
+
+    it 'returns unprocessable entity for an unsupported reminder lead time' do
+      post "/api/v1/accounts/#{account.id}/calendar/events",
+           params: { calendar_event: { title: 'Retorno', starts_at: 1.day.from_now.iso8601,
+                                       reminder_minutes_before: 7 } },
+           headers: headers, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
   end
 
   describe 'PUT /api/v1/accounts/{account.id}/calendar/events/{id}' do
@@ -97,6 +116,14 @@ RSpec.describe 'Calendar events API', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(event.reload.status).to eq('done')
+    end
+
+    it 'updates the email reminder lead time' do
+      put "/api/v1/accounts/#{account.id}/calendar/events/#{event.id}",
+          params: { calendar_event: { reminder_minutes_before: 30 } }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(event.reload.reminder_minutes_before).to eq(30)
     end
   end
 

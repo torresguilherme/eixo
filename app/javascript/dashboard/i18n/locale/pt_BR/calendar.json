@@ -22,6 +22,14 @@
       "DONE": "Concluído",
       "CANCELED": "Cancelado"
     },
+    "REMINDERS": {
+      "NONE": "Sem lembrete",
+      "MINUTES_15": "15 minutos antes",
+      "MINUTES_30": "30 minutos antes",
+      "HOUR_1": "1 hora antes",
+      "HOURS_2": "2 horas antes",
+      "DAY_1": "1 dia antes"
+    },
     "EVENTS": {
       "TITLE": "Eventos",
       "SUBTITLE": "Agende reuniões, tarefas e lembretes com seus contatos.",
@@ -73,7 +81,9 @@
         "DEAL": "Negócio",
         "ASSIGNED_TO": "Agente",
         "REQUIRED_TITLE": "O título do evento é obrigatório",
-        "REQUIRED_STARTS_AT": "O horário de início é obrigatório"
+        "REQUIRED_STARTS_AT": "O horário de início é obrigatório",
+        "REMINDER": "Lembrete por e-mail",
+        "REMINDER_HELP": "Envia um e-mail ao contato antes do evento."
       }
     },
     "CONNECTIONS": {

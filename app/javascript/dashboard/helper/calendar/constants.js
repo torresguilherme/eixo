@@ -10,6 +10,16 @@ export const CALENDAR_EVENT_STATUSES = [
   { value: 'canceled', labelKey: 'CALENDAR.STATUSES.CANCELED' },
 ];
 
+// Lead times offered for the email reminder, in minutes ('' disables it).
+export const CALENDAR_REMINDER_OPTIONS = [
+  { value: '', labelKey: 'CALENDAR.REMINDERS.NONE' },
+  { value: '15', labelKey: 'CALENDAR.REMINDERS.MINUTES_15' },
+  { value: '30', labelKey: 'CALENDAR.REMINDERS.MINUTES_30' },
+  { value: '60', labelKey: 'CALENDAR.REMINDERS.HOUR_1' },
+  { value: '120', labelKey: 'CALENDAR.REMINDERS.HOURS_2' },
+  { value: '1440', labelKey: 'CALENDAR.REMINDERS.DAY_1' },
+];
+
 // Label (badge) only accepts these design-system colors.
 export const CALENDAR_KIND_COLORS = {
   meeting: 'blue',

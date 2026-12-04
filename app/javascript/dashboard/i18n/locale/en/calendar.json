@@ -22,6 +22,14 @@
       "DONE": "Done",
       "CANCELED": "Canceled"
     },
+    "REMINDERS": {
+      "NONE": "No reminder",
+      "MINUTES_15": "15 minutes before",
+      "MINUTES_30": "30 minutes before",
+      "HOUR_1": "1 hour before",
+      "HOURS_2": "2 hours before",
+      "DAY_1": "1 day before"
+    },
     "EVENTS": {
       "TITLE": "Events",
       "SUBTITLE": "Schedule meetings, tasks and reminders with your contacts.",
@@ -73,7 +81,9 @@
         "DEAL": "Deal",
         "ASSIGNED_TO": "Agent",
         "REQUIRED_TITLE": "The event title is required",
-        "REQUIRED_STARTS_AT": "The start time is required"
+        "REQUIRED_STARTS_AT": "The start time is required",
+        "REMINDER": "Email reminder",
+        "REMINDER_HELP": "Sends an email to the contact before the event."
       }
     },
     "CONNECTIONS": {
