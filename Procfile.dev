@@ -2,3 +2,6 @@ backend: bin/rails s -p 3000
 # https://github.com/mperham/sidekiq/issues/3090#issuecomment-389748695
 worker: dotenv bundle exec sidekiq -C config/sidekiq.yml
 vite: bin/vite dev
+# The widget SDK is a separate library build; watch it so /packs/js/sdk.js is
+# served in development. Production builds it during assets:precompile.
+sdk: pnpm build:sdk:watch
