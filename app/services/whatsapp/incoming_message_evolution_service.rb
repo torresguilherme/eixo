@@ -47,7 +47,46 @@ class Whatsapp::IncomingMessageEvolutionService < Whatsapp::IncomingMessageServi
     %i[listResponseMessage title]
   ].freeze
 
+  # The webhook carries the contact's own `pushName` only, so unsaved contacts
+  # arrive titled with the phone number and without a picture. Name and avatar
+  # are backfilled from Evolution's profile API, but not on every message.
+  PROFILE_SYNC_WINDOW = 10.minutes
+
   private
+
+  # Runs after the shared pipeline resolved the contact and before the message
+  # transaction, so the profile lookup never holds a database transaction open.
+  def set_contact
+    super
+    sync_contact_profile if @contact.present?
+  end
+
+  def sync_contact_profile
+    return if recently_synced_profile?
+
+    profile = inbox.channel.provider_service.fetch_contact_profile(@contact.phone_number)
+    apply_contact_profile(profile) if profile.present?
+    mark_profile_synced
+  end
+
+  def apply_contact_profile(profile)
+    # Only replaces a name that is still the phone number, so an operator set or
+    # pushName name is never clobbered by the address book entry.
+    update_contact_with_profile_name({ profile: { name: profile[:name] } }.with_indifferent_access) if profile[:name].present?
+    return if profile[:picture].blank? || @contact.avatar.attached?
+
+    Avatar::AvatarFromUrlJob.perform_later(@contact, profile[:picture])
+  end
+
+  def recently_synced_profile?
+    synced_at = @contact.additional_attributes['evolution_profile_synced_at']
+    synced_at.present? && Time.zone.parse(synced_at) > PROFILE_SYNC_WINDOW.ago
+  end
+
+  def mark_profile_synced
+    attributes = @contact.additional_attributes.merge('evolution_profile_synced_at' => Time.current.iso8601)
+    @contact.update_columns(additional_attributes: attributes) # rubocop:disable Rails/SkipsModelValidations
+  end
 
   def processed_params
     @processed_params ||= transformed_params

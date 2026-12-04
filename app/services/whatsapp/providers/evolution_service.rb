@@ -73,6 +73,30 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
     (instance['number'] || instance['ownerJid'].to_s.split('@').first).presence
   end
 
+  # Reads a contact's WhatsApp profile from Evolution. The message webhook only
+  # carries the contact's own `pushName`, so the name saved in the address book
+  # and the profile picture have to be looked up here. Returns `{ name:, picture: }`
+  # with blank values dropped, or nil when Evolution has no profile for the number.
+  def fetch_contact_profile(phone_number)
+    number = normalized_number(phone_number)
+    return if number.blank?
+
+    response = HTTParty.post(
+      "#{api_base_path}/chat/fetchProfile/#{instance_name}",
+      headers: api_headers,
+      body: { number: number }.to_json
+    )
+    return unless response.success?
+
+    parsed = response.parsed_response
+    return unless parsed.is_a?(Hash)
+
+    { name: parsed['name'].presence, picture: parsed['picture'].presence || parsed['profilePictureUrl'].presence }.compact.presence
+  rescue StandardError => e
+    Rails.logger.error "[EVOLUTION] Could not fetch the contact profile for #{number}: #{e.message}"
+    nil
+  end
+
   def api_headers
     { 'apikey' => provider_config['api_key'], 'Content-Type' => 'application/json' }
   end
