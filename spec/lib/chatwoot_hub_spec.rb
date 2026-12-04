@@ -43,35 +43,70 @@ describe ChatwootHub do
     end
   end
 
-  context 'when fetching sync_with_hub' do
-    it 'get latest version from chatwoot hub' do
-      version = '1.1.1'
-      allow(RestClient).to receive(:post).and_return({ version: version }.to_json)
-      expect(described_class.sync_with_hub['version']).to eq version
-      expect(RestClient).to have_received(:post).with(described_class.ping_url, described_class.instance_config
-        .merge(described_class.instance_metrics).to_json, { content_type: :json, accept: :json })
+  describe '.telemetry_enabled?' do
+    it 'is disabled by default' do
+      expect(described_class.telemetry_enabled?).to be(false)
     end
 
-    it 'will not send instance metrics when telemetry is disabled' do
-      version = '1.1.1'
-      with_modified_env DISABLE_TELEMETRY: 'true' do
-        allow(RestClient).to receive(:post).and_return({ version: version }.to_json)
-        expect(described_class.sync_with_hub['version']).to eq version
-        expect(RestClient).to have_received(:post).with(described_class.ping_url,
-                                                        described_class.instance_config.to_json, { content_type: :json, accept: :json })
+    it 'is enabled when ENABLE_CHATWOOT_TELEMETRY is set' do
+      with_modified_env ENABLE_CHATWOOT_TELEMETRY: 'true' do
+        expect(described_class.telemetry_enabled?).to be(true)
       end
     end
 
-    it 'asks hub to refresh billing when requested' do
+    it 'is disabled when DISABLE_TELEMETRY is set, even if enabled' do
+      with_modified_env ENABLE_CHATWOOT_TELEMETRY: 'true', DISABLE_TELEMETRY: 'true' do
+        expect(described_class.telemetry_enabled?).to be(false)
+      end
+    end
+  end
+
+  context 'when fetching sync_with_hub' do
+    it 'does not contact the hub by default' do
+      allow(RestClient).to receive(:post)
+
+      expect(described_class.sync_with_hub).to be_nil
+      expect(RestClient).not_to have_received(:post)
+    end
+
+    it 'gets the latest version when telemetry is enabled' do
+      version = '1.1.1'
+      with_modified_env ENABLE_CHATWOOT_TELEMETRY: 'true' do
+        allow(RestClient).to receive(:post).and_return({ version: version }.to_json)
+
+        expect(described_class.sync_with_hub['version']).to eq version
+        expect(RestClient).to have_received(:post).with(described_class.ping_url, described_class.instance_config
+          .merge(described_class.instance_metrics).to_json, { content_type: :json, accept: :json })
+      end
+    end
+
+    it 'refreshes billing when requested without instance metrics while telemetry is disabled' do
       allow(RestClient).to receive(:post).and_return({ version: '1.1.1' }.to_json)
+
       described_class.sync_with_hub(refresh_billing: true)
-      expect(RestClient).to have_received(:post).with(described_class.ping_url, described_class.instance_config
-        .merge(refresh_billing: true).merge(described_class.instance_metrics).to_json, { content_type: :json, accept: :json })
+
+      expect(RestClient).to have_received(:post).with(described_class.ping_url,
+                                                      described_class.instance_config.merge(refresh_billing: true).to_json,
+                                                      { content_type: :json, accept: :json })
+    end
+
+    it 'includes instance metrics on an explicit refresh when telemetry is enabled' do
+      with_modified_env ENABLE_CHATWOOT_TELEMETRY: 'true' do
+        allow(RestClient).to receive(:post).and_return({ version: '1.1.1' }.to_json)
+
+        described_class.sync_with_hub(refresh_billing: true)
+
+        expect(RestClient).to have_received(:post).with(described_class.ping_url, described_class.instance_config
+          .merge(refresh_billing: true).merge(described_class.instance_metrics).to_json, { content_type: :json, accept: :json })
+      end
     end
 
     it 'returns nil when chatwoot hub is down' do
-      allow(RestClient).to receive(:post).and_raise(ExceptionList::REST_CLIENT_EXCEPTIONS.sample)
-      expect(described_class.sync_with_hub).to be_nil
+      with_modified_env ENABLE_CHATWOOT_TELEMETRY: 'true' do
+        allow(RestClient).to receive(:post).and_raise(ExceptionList::REST_CLIENT_EXCEPTIONS.sample)
+
+        expect(described_class.sync_with_hub).to be_nil
+      end
     end
   end
 
@@ -80,12 +115,24 @@ describe ChatwootHub do
     let(:owner_name) { 'test' }
     let(:owner_email) { 'test@test.com' }
 
-    it 'sends info of registration' do
-      info = { company_name: company_name, owner_name: owner_name, owner_email: owner_email, subscribed_to_mailers: true }
+    it 'does not register with the hub by default' do
       allow(RestClient).to receive(:post)
+
       described_class.register_instance(company_name, owner_name, owner_email)
-      expect(RestClient).to have_received(:post).with(described_class.registration_url,
-                                                      info.merge(described_class.instance_config).to_json, { content_type: :json, accept: :json })
+
+      expect(RestClient).not_to have_received(:post)
+    end
+
+    it 'sends info of registration when telemetry is enabled' do
+      info = { company_name: company_name, owner_name: owner_name, owner_email: owner_email, subscribed_to_mailers: true }
+      with_modified_env ENABLE_CHATWOOT_TELEMETRY: 'true' do
+        allow(RestClient).to receive(:post)
+
+        described_class.register_instance(company_name, owner_name, owner_email)
+
+        expect(RestClient).to have_received(:post).with(described_class.registration_url,
+                                                        info.merge(described_class.instance_config).to_json, { content_type: :json, accept: :json })
+      end
     end
   end
 
@@ -93,22 +140,23 @@ describe ChatwootHub do
     let(:event_name) { 'sample_event' }
     let(:event_data) { { 'sample_data' => 'sample_data' } }
 
-    it 'will send instance events' do
-      info = { event_name: event_name, event_data: event_data }
+    it 'does not send instance events by default' do
       allow(RestClient).to receive(:post)
+
       described_class.emit_event(event_name, event_data)
-      expect(RestClient).to have_received(:post).with(described_class.events_url,
-                                                      info.merge(described_class.instance_config).to_json, { content_type: :json, accept: :json })
+
+      expect(RestClient).not_to have_received(:post)
     end
 
-    it 'will not send instance events when telemetry is disabled' do
-      with_modified_env DISABLE_TELEMETRY: 'true' do
-        info = { event_name: event_name, event_data: event_data }
+    it 'will send instance events when telemetry is enabled' do
+      info = { event_name: event_name, event_data: event_data }
+      with_modified_env ENABLE_CHATWOOT_TELEMETRY: 'true' do
         allow(RestClient).to receive(:post)
+
         described_class.emit_event(event_name, event_data)
-        expect(RestClient).not_to have_received(:post)
-          .with(described_class.events_url,
-                info.merge(described_class.instance_config).to_json, { content_type: :json, accept: :json })
+
+        expect(RestClient).to have_received(:post).with(described_class.events_url,
+                                                        info.merge(described_class.instance_config).to_json, { content_type: :json, accept: :json })
       end
     end
   end
