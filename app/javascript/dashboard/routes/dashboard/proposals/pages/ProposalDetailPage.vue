@@ -1,11 +1,12 @@
 <script setup>
-import { computed, onMounted, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
+import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import {
   PROPOSAL_STATUS_OPTIONS,
   formatProposalCurrency,
@@ -21,6 +22,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
 import ProposalPageLayout from '../components/ProposalPageLayout.vue';
 import StatusBadge from '../components/StatusBadge.vue';
+import PixChargeFormDialog from '../../pix/components/PixChargeFormDialog.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -29,6 +31,9 @@ const { accountScopedRoute } = useAccount();
 const { isAdmin } = useAdmin();
 
 const proposalsStore = useProposalsStore();
+const pixChargesStore = usePixChargesStore();
+
+const pixFormRef = ref(null);
 
 const proposalId = computed(() => route.params.proposalId);
 const proposal = computed(() =>
@@ -37,6 +42,10 @@ const proposal = computed(() =>
 const uiFlags = computed(() => proposalsStore.getUIFlags);
 const isLoading = computed(() => uiFlags.value.fetchingItem && !proposal.value);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
+const isPixSubmitting = computed(() => pixChargesStore.getUIFlags.creatingItem);
+
+// A Pix is only meaningful once the client accepted the proposal.
+const canGeneratePix = computed(() => proposal.value?.status === 'accepted');
 
 const items = computed(() => proposal.value?.proposalItems || []);
 
@@ -111,6 +120,35 @@ const openPublicLink = () => {
   if (publicUrl.value) window.open(publicUrl.value, '_blank');
 };
 
+// Only the fields the form reads are filled; the rest comes from the empty
+// charge the dialog starts from.
+const pixPrefill = computed(() => {
+  const record = proposal.value;
+  if (!record) return null;
+  return {
+    description: record.title,
+    amount: record.total,
+    contactId: record.contactId,
+    dealId: record.dealId,
+    proposalId: record.id,
+    contact: record.contact,
+    deal: record.deal,
+    proposal: record,
+  };
+});
+
+const openPixForm = () => pixFormRef.value?.open({ charge: pixPrefill.value });
+
+const handlePixSubmit = async ({ payload }) => {
+  try {
+    await pixChargesStore.create({ pix_charge: payload });
+    useAlert(t('PROPOSALS.DETAIL.GENERATE_PIX_SUCCESS'));
+    pixFormRef.value?.close();
+  } catch (error) {
+    useAlert(error.message || t('PROPOSALS.DETAIL.GENERATE_PIX_ERROR'));
+  }
+};
+
 onMounted(loadProposal);
 
 watch(proposalId, loadProposal);
@@ -129,6 +167,15 @@ watch(proposalId, loadProposal);
           :options="statusOptions"
           :aria-label="t('PROPOSALS.DETAIL.CHANGE_STATUS')"
           @update:model-value="handleStatusChange"
+        />
+        <Button
+          v-if="canGeneratePix"
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-qr-code"
+          :label="t('PROPOSALS.DETAIL.GENERATE_PIX')"
+          @click="openPixForm"
         />
         <Button
           variant="outline"
@@ -385,5 +432,11 @@ watch(proposalId, loadProposal);
         />
       </div>
     </div>
+
+    <PixChargeFormDialog
+      ref="pixFormRef"
+      :is-submitting="isPixSubmitting"
+      @submit="handlePixSubmit"
+    />
   </ProposalPageLayout>
 </template>

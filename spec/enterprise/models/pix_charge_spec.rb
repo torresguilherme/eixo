@@ -43,6 +43,43 @@ RSpec.describe PixCharge, type: :model do
     end
   end
 
+  describe 'automatic finance income' do
+    let(:account) { create(:account) }
+
+    before { create(:finance_account, account: account) }
+
+    it 'records an income transaction when the charge becomes paid' do
+      charge = create(:pix_charge, account: account, amount: 250)
+
+      expect { charge.update!(status: 'paid') }
+        .to change { account.finance_transactions.count }.by(1)
+
+      transaction = charge.reload.finance_transaction
+      expect(transaction).to be_income
+      expect(transaction).to be_paid
+      expect(transaction.amount).to eq(250)
+    end
+
+    it 'records an income transaction for a charge created already paid' do
+      expect { create(:pix_charge, account: account, status: 'paid') }
+        .to change { account.finance_transactions.count }.by(1)
+    end
+
+    it 'does not record a second entry when the paid charge is edited' do
+      charge = create(:pix_charge, account: account, status: 'paid')
+
+      expect { charge.update!(description: 'Nova descrição') }
+        .not_to(change { account.finance_transactions.count })
+    end
+
+    it 'does not record when the charge leaves the paid status' do
+      charge = create(:pix_charge, account: account, status: 'paid')
+
+      expect { charge.update!(status: 'pending') }
+        .not_to(change { account.finance_transactions.count })
+    end
+  end
+
   describe '#br_code' do
     let(:charge) { create(:pix_charge, pix_key: 'financeiro@eixo.com', amount: 123.45, description: 'Pedido 42') }
 

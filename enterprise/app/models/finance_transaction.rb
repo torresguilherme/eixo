@@ -7,6 +7,7 @@ class FinanceTransaction < ApplicationRecord
   belongs_to :finance_category, optional: true
   belongs_to :contact, optional: true
   belongs_to :deal, optional: true
+  belongs_to :pix_charge, optional: true
   belongs_to :created_by, class_name: 'User', optional: true
 
   enum :kind, KINDS, validate: true
@@ -49,7 +50,7 @@ class FinanceTransaction < ApplicationRecord
   end
 
   def associations_must_belong_to_account
-    [finance_category, contact, deal].each do |record|
+    [finance_category, contact, deal, pix_charge].each do |record|
       next if record.nil? || account_id.nil? || record.account_id == account_id
 
       errors.add(record.class.model_name.param_key.to_sym, 'must belong to the same account')

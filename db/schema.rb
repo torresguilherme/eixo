@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_03_144709) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_03_160000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1657,6 +1657,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_144709) do
     t.bigint "contact_id"
     t.bigint "deal_id"
     t.bigint "created_by_id"
+    t.bigint "pix_charge_id"
     t.integer "kind", default: 0, null: false
     t.integer "status", default: 0, null: false
     t.decimal "amount", precision: 14, scale: 2, default: "0.0", null: false
@@ -1674,6 +1675,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_144709) do
     t.index ["deal_id"], name: "index_finance_transactions_on_deal_id"
     t.index ["finance_account_id"], name: "index_finance_transactions_on_finance_account_id"
     t.index ["finance_category_id"], name: "index_finance_transactions_on_finance_category_id"
+    t.index ["pix_charge_id"], name: "index_finance_transactions_on_pix_charge_id", unique: true
   end
 
   create_table "folders", force: :cascade do |t|
