@@ -92,6 +92,9 @@
       "STATUS_UPDATE_ERROR": "Não foi possível atualizar a situação",
       "DELETE_SUCCESS": "Proposta excluída",
       "DELETE_ERROR": "Não foi possível excluir a proposta",
+      "GENERATE_PIX": "Gerar Pix desta proposta",
+      "GENERATE_PIX_SUCCESS": "Pix gerado a partir da proposta",
+      "GENERATE_PIX_ERROR": "Não foi possível gerar o Pix",
       "ITEMS": {
         "NAME": "Item",
         "QUANTITY": "Qtd",
