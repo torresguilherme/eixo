@@ -918,6 +918,7 @@ Rails.application.routes.draw do
     get 'super_admin/logout', to: 'super_admin/devise/sessions#destroy'
     namespace :super_admin do
       root to: 'dashboard#index'
+      resource :about, only: [:show]
 
       resource :app_config, only: [:show, :create]
       resource :user_diagnostics, only: [:show, :create] do

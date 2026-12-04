@@ -61,6 +61,8 @@ module SuperAdmin::NavigationHelper
       { label: t('super_admin.navigation.settings'), url: super_admin_settings_path, icon: 'i-lucide-settings', active: settings_open?,
         pinned: true, group: instance },
       { label: t('super_admin.navigation.monitor'), url: super_admin_instance_status_path, icon: 'i-lucide-activity', active: monitor_open?,
+        group: instance },
+      { label: t('super_admin.navigation.about'), url: super_admin_about_path, icon: 'i-lucide-info', active: current_page?(super_admin_about_path),
         group: instance }
     ]
   end

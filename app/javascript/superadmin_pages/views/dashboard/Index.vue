@@ -35,40 +35,72 @@ onMounted(async () => {
   }
 });
 
+// The server sends the labels in the console language; the English values keep
+// the page readable if it is ever mounted without them.
+const DEFAULT_LABELS = {
+  metrics: {
+    accounts: 'Accounts',
+    users: 'Users',
+    inboxes: 'Inboxes',
+    conversations: 'Conversations',
+  },
+  chart: {
+    title: 'Conversations',
+    caption: 'Created per day over the last 30 days',
+    aria: 'Conversations created by day',
+    series: 'Conversations',
+    total: 'Total',
+    dailyAverage: 'Daily average',
+    busiestDay: 'Busiest day',
+    loadError:
+      'Could not load the dashboard stats. Reload the page to try again.',
+  },
+};
+
+const labels = computed(() => ({
+  metrics: {
+    ...DEFAULT_LABELS.metrics,
+    ...(props.componentData.labels?.metrics || {}),
+  },
+  chart: {
+    ...DEFAULT_LABELS.chart,
+    ...(props.componentData.labels?.chart || {}),
+  },
+}));
+
 const metrics = computed(() => [
   {
-    label: 'Accounts',
+    label: labels.value.metrics.accounts,
     value: stats.value?.accountsCount,
     icon: 'i-lucide-building-2',
     tone: 'bg-n-blue-3 text-n-blue-11',
     href: props.componentData.accountsPath,
   },
   {
-    label: 'Users',
+    label: labels.value.metrics.users,
     value: stats.value?.usersCount,
     icon: 'i-lucide-users',
     tone: 'bg-n-iris-3 text-n-iris-11',
     href: props.componentData.usersPath,
   },
   {
-    label: 'Inboxes',
+    label: labels.value.metrics.inboxes,
     value: stats.value?.inboxesCount,
     icon: 'i-lucide-inbox',
     tone: 'bg-n-teal-3 text-n-teal-11',
   },
   {
-    label: 'Conversations',
+    label: labels.value.metrics.conversations,
     value: stats.value?.conversationsCount,
     icon: 'i-lucide-messages-square',
     tone: 'bg-n-amber-3 text-n-amber-11',
   },
 ]);
 
-const chartTitle = 'Conversations';
-const chartCaption = 'Created per day over the last 30 days';
-const chartAriaLabel = 'Conversations created by day';
-const loadError =
-  'Could not load the dashboard stats. Reload the page to try again.';
+const chartTitle = computed(() => labels.value.chart.title);
+const chartCaption = computed(() => labels.value.chart.caption);
+const chartAriaLabel = computed(() => labels.value.chart.aria);
+const loadError = computed(() => labels.value.chart.loadError);
 
 const chartData = computed(() => {
   const sourceData = stats.value?.chartData || [];
@@ -79,7 +111,7 @@ const chartData = computed(() => {
     series: [
       {
         id: 'conversations',
-        label: 'Conversations',
+        label: labels.value.chart.series,
         color: CHART_COLOR,
         data: sourceData.map(([, value]) => value),
       },
@@ -103,13 +135,13 @@ const chartSummary = computed(() => {
   );
 
   return [
-    { label: 'Total', value: total.toLocaleString() },
+    { label: labels.value.chart.total, value: total.toLocaleString() },
     {
-      label: 'Daily average',
+      label: labels.value.chart.dailyAverage,
       value: Math.round(total / sourceData.length).toLocaleString(),
     },
     {
-      label: 'Busiest day',
+      label: labels.value.chart.busiestDay,
       value: format(parseISO(busiestDay), AXIS_DATE_FORMAT),
     },
   ];

@@ -18,10 +18,16 @@ module SuperAdmin::AccountFeaturesHelper
     icons.freeze
   end
 
-  # Returns a hash mapping feature names to their display names
+  # Returns a hash mapping feature names to their display names. config/features.yml
+  # keeps the structural attributes (name, premium, column); the user-facing label
+  # is localized so the account Features tab follows the console language instead of
+  # always showing the English display_name.
   def self.feature_display_names
     account_features.each_with_object({}) do |feature, hash|
-      hash[feature['name']] = feature['display_name']
+      hash[feature['name']] = I18n.t(
+        "super_admin.features.items.#{feature['name']}.name",
+        default: feature['display_name']
+      )
     end
   end
 

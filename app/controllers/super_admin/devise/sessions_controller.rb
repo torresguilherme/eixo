@@ -1,9 +1,14 @@
 # frozen_string_literal: true
 
 class SuperAdmin::Devise::SessionsController < Devise::SessionsController
+  include SwitchLocale
+
   MFA_CHALLENGE_EXPIRY = 5.minutes
   MFA_MAX_FAILED_ATTEMPTS = 5
   MFA_FAILED_ATTEMPTS_WINDOW = 15.minutes
+
+  # The sign-in screen follows the installation default language like the console.
+  around_action :switch_locale
 
   def new
     @mfa_challenge = pending_mfa_super_admin.present?
@@ -34,7 +39,7 @@ class SuperAdmin::Devise::SessionsController < Devise::SessionsController
     true
   rescue StandardError => e
     Rails.logger.error e.message
-    @error_message = 'Invalid credentials. Please try again.'
+    @error_message = I18n.t('super_admin.login.invalid_credentials')
     false
   end
 

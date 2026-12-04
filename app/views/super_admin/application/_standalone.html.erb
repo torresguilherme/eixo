@@ -26,6 +26,9 @@
         <% end %>
         <%= yield %>
       </div>
+      <p class="mt-6 text-center text-label-small text-n-slate-10">
+        <%= GlobalConfig.get_value("INSTALLATION_NAME").presence || "EIXO" %> · <%= t("super_admin.footer.credit") %>
+      </p>
     </main>
   </body>
 </html>
