@@ -63,9 +63,12 @@ Rails.application.configure do
   # the I18n.default_locale when a translation cannot be found).
   config.i18n.fallbacks = [I18n.default_locale]
 
-  # EIXO is a Brazilian product: the app and the Super Admin console default to
-  # Brazilian Portuguese. Set DEFAULT_LOCALE to override, or pass ?locale=.
-  config.i18n.default_locale = :pt_BR
+  # EIXO is a Brazilian product: the app, the Super Admin console and the
+  # background mailers/jobs default to Brazilian Portuguese. DEFAULT_LOCALE
+  # overrides it (or pass ?locale= for a single request); keeping the process
+  # default in sync is what makes locale-less background deliveries follow the
+  # installation language instead of falling back to English.
+  config.i18n.default_locale = ENV.fetch('DEFAULT_LOCALE', '').presence&.to_sym || :pt_BR
 
   # Send deprecation notices to registered listeners.
   config.active_support.deprecation = :notify
