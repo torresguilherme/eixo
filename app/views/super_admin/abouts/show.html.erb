@@ -113,7 +113,7 @@
           <p class="text-body-main text-n-slate-11"><%= t("super_admin.about.install.body") %></p>
           <div class="flex flex-wrap gap-2">
             <%= render "button", label: t("super_admin.about.install.settings"), icon: "i-lucide-settings size-4", url: super_admin_settings_path, variant: :secondary %>
-            <%= render "button", label: t("super_admin.about.install.guide"), icon: "i-lucide-layout-dashboard size-4", url: "/", variant: :secondary %>
+            <%= render "button", label: t("super_admin.about.install.guide"), icon: "i-lucide-rocket size-4", url: super_admin_getting_started_path, variant: :secondary %>
           </div>
         </div>
       <% end %>

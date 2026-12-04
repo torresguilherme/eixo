@@ -1189,6 +1189,7 @@ en:
         light: 'Light'
         dark: 'Dark'
       about: 'About'
+      getting_started: 'Getting started'
     about:
       title: 'About'
       heading: 'About EIXO'
@@ -1241,10 +1242,47 @@ en:
         title: 'Installation and first steps'
         body: 'After installing EIXO, review the instance settings and follow the first-steps guide to set up channels, team and modules.'
         settings: 'Review settings'
-        guide: 'Open the dashboard'
+        guide: 'First steps'
       credits:
         title: 'Credits and license'
         body: 'EIXO is built on Chatwoot, an open-source project under the MIT license, and distributes the original work under the same license. Thanks to the Chatwoot team and community.'
+    getting_started:
+      title: 'Getting started'
+      description: 'A short checklist to get this installation ready to use.'
+      progress: '%{done} of %{total} done'
+      stats:
+        accounts: 'Accounts'
+        users: 'Users'
+        inboxes: 'Inboxes'
+        agents: 'Agents'
+      status:
+        done: 'Done'
+        pending: 'Pending'
+      steps:
+        account:
+          title: 'Create your first account'
+          description: 'An account is a workspace for a team, with its contacts and conversations.'
+          action: 'Manage accounts'
+        branding:
+          title: 'Set the brand and language'
+          description: 'Define the installation name, logo and default language.'
+          action: 'Review branding'
+        smtp:
+          title: 'Configure outgoing e-mail'
+          description: 'Connect an SMTP server so the installation can send notifications and replies.'
+          action: 'Configure SMTP'
+        channel:
+          title: 'Connect a channel'
+          description: 'Add at least one inbox — WhatsApp, e-mail, website and more — on the agent dashboard.'
+          action: 'Open agent dashboard'
+        team:
+          title: 'Invite your team'
+          description: 'Add agents so conversations can be assigned and answered.'
+          action: 'Manage users'
+      premium:
+        title: 'Premium features'
+        body: 'Enterprise features (SAML, custom branding, audit logs and more) appear under Settings when the installation edition enables them.'
+        action: 'Review features'
     footer:
       credit: 'Built by Guilherme Torres'
     user_diagnostics:

@@ -919,6 +919,7 @@ Rails.application.routes.draw do
     namespace :super_admin do
       root to: 'dashboard#index'
       resource :about, only: [:show]
+      resource :getting_started, only: [:show], controller: 'getting_started'
 
       resource :app_config, only: [:show, :create]
       resource :user_diagnostics, only: [:show, :create] do
