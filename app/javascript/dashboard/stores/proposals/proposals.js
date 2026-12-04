@@ -20,6 +20,7 @@ export const useProposalsStore = defineStore('proposals', {
       creatingItem: false,
       updatingItem: false,
       deletingItem: false,
+      sendingEmail: false,
     },
   }),
 
@@ -116,6 +117,18 @@ export const useProposalsStore = defineStore('proposals', {
         return throwErrorMessage(error);
       } finally {
         this.setUIFlag({ deletingItem: false });
+      }
+    },
+
+    async sendEmail(id, payload) {
+      this.setUIFlag({ sendingEmail: true });
+      try {
+        await ProposalsAPI.sendEmail(id, payload);
+        return true;
+      } catch (error) {
+        return throwErrorMessage(error);
+      } finally {
+        this.setUIFlag({ sendingEmail: false });
       }
     },
   },
