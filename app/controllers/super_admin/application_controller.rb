@@ -7,11 +7,15 @@
 class SuperAdmin::ApplicationController < Administrate::ApplicationController
   include ActionView::Helpers::TagHelper
   include ActionView::Context
+  include SwitchLocale
 
   helper SuperAdmin::NavigationHelper, SuperAdmin::CommandBarHelper, SuperAdmin::UiHelper
   helper_method :render_vue_component
   # authenticiation done via devise : SuperAdmin Model
   before_action :authenticate_super_admin!
+  # The console follows the installation default language (DEFAULT_LOCALE) and
+  # honors ?locale= for support links, instead of always rendering in English.
+  around_action :switch_locale
 
   # Override this value to specify the number of elements to display at a time
   # on index pages. Defaults to 20.
@@ -40,9 +44,7 @@ class SuperAdmin::ApplicationController < Administrate::ApplicationController
   end
 
   def invalid_action_perfomed
-    # rubocop:disable Rails/I18nLocaleTexts
-    flash[:error] = 'Invalid action performed'
-    # rubocop:enable Rails/I18nLocaleTexts
+    flash[:error] = t('super_admin.errors.invalid_action')
     redirect_back(fallback_location: root_path)
   end
 end
