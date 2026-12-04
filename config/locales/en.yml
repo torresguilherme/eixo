@@ -1220,10 +1220,10 @@ en:
         phases:
           - name: 'Now'
             status: 'In progress'
-            description: 'Super Admin console in Portuguese, diagnostics page and guided configuration.'
+            description: 'Super Admin console in Portuguese, About page, diagnostics and guided configuration.'
           - name: 'Next'
-            status: 'Planned'
-            description: 'Assisted installation flow, automatic premium feature checks and first-steps shortcuts.'
+            status: 'Done'
+            description: 'First-steps guide and automatic premium feature checks.'
           - name: 'Later'
             status: 'Future'
             description: 'Instance status dashboard with alerts, multi-account management and auditing.'
@@ -1281,7 +1281,15 @@ en:
           action: 'Manage users'
       premium:
         title: 'Premium features'
-        body: 'Enterprise features (SAML, custom branding, audit logs and more) appear under Settings when the installation edition enables them.'
+        body: 'These Enterprise features are checked against the installation edition, so you can confirm what is active without opening each screen.'
+        edition:
+          enterprise: 'Enterprise edition'
+          community: 'Community edition'
+        summary: '%{available} of %{total} available'
+        status:
+          available: 'Available'
+          unavailable: 'Not available'
+        configure: 'Configure'
         action: 'Review features'
     footer:
       credit: 'Built by Guilherme Torres'

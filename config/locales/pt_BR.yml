@@ -1345,10 +1345,10 @@ pt_BR:
         phases:
           - name: 'Agora'
             status: 'Em andamento'
-            description: 'Console de Super Administrador em português, página de diagnóstico e configuração guiada.'
+            description: 'Console de Super Administrador em português, página Sobre, diagnóstico e configuração guiada.'
           - name: 'Próximo'
-            status: 'Planejado'
-            description: 'Fluxo de instalação assistido, verificação automática de recursos premium e atalhos de primeiros passos.'
+            status: 'Concluído'
+            description: 'Guia de primeiros passos e verificação automática dos recursos premium.'
           - name: 'Depois'
             status: 'Futuro'
             description: 'Painel de status da instância com alertas, gestão multi-conta e auditoria.'
@@ -1406,7 +1406,15 @@ pt_BR:
           action: 'Gerenciar usuários'
       premium:
         title: 'Recursos premium'
-        body: 'Os recursos Enterprise (SAML, marca personalizada, registros de auditoria e outros) aparecem em Configurações quando a edição da instalação os habilita.'
+        body: 'Estes recursos Enterprise são verificados conforme a edição da instalação, então você confirma o que está ativo sem abrir cada tela.'
+        edition:
+          enterprise: 'Edição Enterprise'
+          community: 'Edição Community'
+        summary: '%{available} de %{total} disponíveis'
+        status:
+          available: 'Disponível'
+          unavailable: 'Indisponível'
+        configure: 'Configurar'
         action: 'Revisar recursos'
     footer:
       credit: 'Desenvolvido por Guilherme Torres'
