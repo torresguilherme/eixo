@@ -29,10 +29,11 @@ português. Ainda é possível ajustar:
 Console de Super Administrador em português, página "Sobre" com destaque ao autor
 e configuração guiada.
 
-### Próximo — planejado
+### Próximo — em andamento
 
-Fluxo de instalação assistido, verificação automática dos recursos Premium e
-atalhos de primeiros passos.
+Primeiros passos entregues em `/super_admin/getting_started` (checklist
+verificado contra o estado real da instalação e atalhos de configuração). Falta
+a verificação automática dos recursos Premium.
 
 ### Depois — futuro
 
@@ -60,6 +61,9 @@ Painel de status da instância com alertas, gestão multi-conta e auditoria.
       `eixo-e2e-evidence/round23-superadmin-full-validation.md`).
 - [x] Roadmap publicado em `docs/super-admin-roadmap.md`; o link "Ver o roadmap
       no GitHub" na página **Sobre** está ativo.
+- [x] Página **Primeiros passos** (`/super_admin/getting_started`) com checklist
+      verificado contra o estado real da instalação e atalhos de configuração
+      (evidências em `eixo-e2e-evidence/round24-getting-started.md`).
 
 ## Verificação dos recursos Premium
 
