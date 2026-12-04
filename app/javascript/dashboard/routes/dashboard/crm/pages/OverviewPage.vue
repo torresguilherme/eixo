@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
 import { useCrmRefreshOnFocus } from 'dashboard/composables/crm/useCrmRefreshOnFocus';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
@@ -25,6 +26,7 @@ import MetricCard from '../components/MetricCard.vue';
 const router = useRouter();
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
+const { isAdmin } = useAdmin();
 
 const pipelinesStore = useCrmPipelinesStore();
 const dealsStore = useCrmDealsStore();
@@ -79,7 +81,8 @@ const hasPipelines = computed(() => pipelines.value.length > 0);
 
 const summary = computed(() => dealsStore.getSummary || EMPTY_SUMMARY);
 const currency = computed(
-  () => summary.value.currency || selectedCurrency.value || DEFAULT_DEAL_CURRENCY
+  () =>
+    summary.value.currency || selectedCurrency.value || DEFAULT_DEAL_CURRENCY
 );
 
 // The API returns stages by id; reuse the pipeline's stage order so the bar
@@ -152,7 +155,10 @@ onMounted(initialize);
 </script>
 
 <template>
-  <CrmPageLayout :title="t('CRM.OVERVIEW.TITLE')" :subtitle="t('CRM.OVERVIEW.SUBTITLE')">
+  <CrmPageLayout
+    :title="t('CRM.OVERVIEW.TITLE')"
+    :subtitle="t('CRM.OVERVIEW.SUBTITLE')"
+  >
     <template #actions>
       <Select
         v-if="currencyOptions.length > 1"
@@ -182,6 +188,7 @@ onMounted(initialize);
     >
       <template #actions>
         <Button
+          v-if="isAdmin"
           color="blue"
           :label="t('CRM.PIPELINE.GO_TO_SETTINGS')"
           @click="router.push(accountScopedRoute('crm_settings_index'))"
@@ -282,7 +289,9 @@ onMounted(initialize);
                 <span class="flex items-center gap-2 text-n-slate-12">
                   <span
                     class="rounded-full size-2 shrink-0"
-                    :style="{ background: row.stage.color || STAGE_COLOR_FALLBACK }"
+                    :style="{
+                      background: row.stage.color || STAGE_COLOR_FALLBACK,
+                    }"
                   />
                   {{ row.stage.name }}
                 </span>
