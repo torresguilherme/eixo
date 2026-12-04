@@ -144,7 +144,9 @@ instalação tem a edição correspondente. A disponibilidade depende de
 
 ### Dívida técnica herdada (não bloqueia o console)
 
-- Upgrade do Rails (7.1 → 8.1) — avaliação em `docs/rails_upgrade_assessment.md`.
+- Upgrade do Rails (7.1 → 8.1) — **runtime em 8.1.4.1** (defaults ainda em 7.0);
+  guia de rollout em `docs/rails_upgrades/8_1.md` e avaliação em
+  `docs/rails_upgrade_assessment.md`.
 - Replay de migrations do zero bloqueado por
   `20231211010807_add_cached_labels_list.rb` (arquivo do upstream).
 - **Captain V1 → V2** — ver `docs/captain_v1_sunset.md`.
