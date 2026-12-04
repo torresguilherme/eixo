@@ -13,6 +13,13 @@ class FinanceTransactionsAPI extends ApiClient {
   summary(params = {}) {
     return axios.get(`${this.url}/summary`, { params });
   }
+
+  export(params = {}) {
+    return axios.get(`${this.url}/export`, {
+      params,
+      responseType: 'blob',
+    });
+  }
 }
 
 export default new FinanceTransactionsAPI();

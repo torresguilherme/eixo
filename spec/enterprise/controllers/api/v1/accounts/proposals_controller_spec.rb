@@ -60,6 +60,29 @@ RSpec.describe 'Proposals API', type: :request do
     end
   end
 
+  describe 'GET /api/v1/accounts/{account.id}/proposals/export' do
+    let!(:proposal) { create(:proposal, account: account, title: 'Orçamento Export') }
+
+    it 'returns the matching proposals as a CSV attachment' do
+      get "/api/v1/accounts/#{account.id}/proposals/export", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.content_type).to include('text/csv')
+      expect(response.headers['Content-Disposition']).to include('proposals-')
+      expect(response.body).to include(proposal.title)
+    end
+
+    it 'applies the same status filter as the list' do
+      create(:proposal, account: account, status: 'sent', title: 'Enviada Export')
+
+      get "/api/v1/accounts/#{account.id}/proposals/export",
+          params: { status: 'sent' }, headers: agent.create_new_auth_token
+
+      expect(response.body).to include('Enviada Export')
+      expect(response.body).not_to include('Orçamento Export')
+    end
+  end
+
   describe 'GET /api/v1/accounts/{account.id}/proposals/{id}' do
     let(:proposal) { create(:proposal, account: account) }
 

@@ -62,6 +62,9 @@
       "EMPTY_SUBTITLE": "Crie sua primeira proposta para começar a enviar orçamentos.",
       "DELETE_SUCCESS": "Proposta excluída",
       "DELETE_ERROR": "Não foi possível excluir a proposta",
+      "EXPORT": "Exportar CSV",
+      "EXPORT_SUCCESS": "Exportação pronta",
+      "EXPORT_ERROR": "Não foi possível exportar as propostas",
       "COLUMNS": {
         "NUMBER": "Número",
         "TITLE": "Título",

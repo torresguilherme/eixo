@@ -1,8 +1,10 @@
 class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::ProposalsFeatureGate
   include Concerns::FilterValues
+  include Concerns::CsvExport
 
   RESULTS_PER_PAGE = 25
+  EXPORT_LIMIT = 5_000
 
   filter_values :status, Proposal::STATUSES.keys
 
@@ -13,8 +15,18 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::EnterpriseAcco
     return render_invalid_filter_value if invalid_filter_value?
 
     @current_page = params[:page] || 1
-    @proposals = filtered_proposals
+    @proposals = filtered_proposals.page(@current_page).per(RESULTS_PER_PAGE)
     @proposals_count = @proposals.total_count
+  end
+
+  # Exports every proposal that matches the current filters (not just the
+  # visible page), so a commercial closing can be produced from the same
+  # filters the operator sees on screen.
+  def export
+    return render_invalid_filter_value if invalid_filter_value?
+
+    @proposals = filtered_proposals.limit(EXPORT_LIMIT)
+    generate_csv("proposals-#{Date.current.iso8601}", 'api/v1/accounts/proposals/export')
   end
 
   def show; end
@@ -55,7 +67,7 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::EnterpriseAcco
     filtered = filtered.where(status: params[:status]) if params[:status].present?
     filtered = filtered.where(contact_id: params[:contact_id]) if params[:contact_id].present?
     filtered = filtered.where(deal_id: params[:deal_id]) if params[:deal_id].present?
-    apply_search_filter(filtered).page(@current_page).per(RESULTS_PER_PAGE)
+    apply_search_filter(filtered)
   end
 
   def base_proposals

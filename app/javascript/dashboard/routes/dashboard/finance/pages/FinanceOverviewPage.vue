@@ -10,6 +10,7 @@ import {
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
+import { downloadBlobFile } from 'dashboard/helper/downloadHelper';
 import { useFinanceAccountsStore } from 'dashboard/stores/finance/accounts';
 import { useFinanceTransactionsStore } from 'dashboard/stores/finance/transactions';
 import {
@@ -68,6 +69,7 @@ const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
 );
+const isExporting = computed(() => uiFlags.value.exporting);
 
 const kindOptions = computed(() => [
   { value: '', label: t('FINANCE.TRANSACTIONS.KIND_ALL') },
@@ -224,6 +226,20 @@ const handleDelete = async transaction => {
   }
 };
 
+// Exports all entries that match the current filters, for a monthly closing.
+const handleExport = async () => {
+  try {
+    const blob = await transactionsStore.exportCsv(filterParams());
+    downloadBlobFile(
+      `financeiro-${new Date().toISOString().slice(0, 10)}.csv`,
+      blob
+    );
+    useAlert(t('FINANCE.TRANSACTIONS.EXPORT_SUCCESS'));
+  } catch (error) {
+    useAlert(error.message || t('FINANCE.TRANSACTIONS.EXPORT_ERROR'));
+  }
+};
+
 watch(() => filters.search, scheduleSearch);
 watch(() => [filters.startDate, filters.endDate], handleFilterChange);
 
@@ -248,6 +264,14 @@ onMounted(() => {
         :options="currencyOptions"
         :aria-label="t('FINANCE.OVERVIEW.CURRENCY')"
         @update:model-value="handleCurrencyChange"
+      />
+      <Button
+        color="slate"
+        variant="outline"
+        icon="i-lucide-download"
+        :label="t('FINANCE.TRANSACTIONS.EXPORT')"
+        :is-loading="isExporting"
+        @click="handleExport"
       />
       <Button
         color="blue"

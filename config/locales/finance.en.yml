@@ -1,0 +1,19 @@
+en:
+  finance:
+    csv:
+      due_date: 'Due date'
+      description: 'Description'
+      kind: 'Type'
+      status: 'Status'
+      account: 'Account'
+      category: 'Category'
+      amount: 'Amount'
+      currency: 'Currency'
+      paid_at: 'Paid at'
+      contact: 'Contact'
+    kinds:
+      income: 'Income'
+      expense: 'Expense'
+    statuses:
+      planned: 'Planned'
+      paid: 'Paid'
