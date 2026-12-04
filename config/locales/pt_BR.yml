@@ -834,7 +834,7 @@ pt_BR:
       default_locale: 'O idioma padrão não pode ser removido'
   installation:
     onboarding:
-      heading: 'Olá, boas-vindas ao Chatwoot 👋'
+      heading: 'Olá, boas-vindas ao %{installation_name} 👋'
       name: 'Nome'
       name_placeholder: 'Digite seu nome completo. Ex.: Bruce Wayne'
       company: 'Nome da empresa'
