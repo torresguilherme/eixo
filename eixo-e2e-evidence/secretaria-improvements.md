@@ -759,3 +759,32 @@ Detalhe completo em
 - **Observação de produto**: `Consultation`/`CalendarEvent` não bloqueiam
   double-booking do mesmo profissional/horário (não é corrida; é decisão de
   produto). Não alterado.
+
+---
+
+## Rodada 19 (2026-12-04) — prontidão: SMTP e envio de e-mail
+
+Detalhe completo em [`round19-smtp-email.md`](round19-smtp-email.md).
+
+- **Como se configura SMTP hoje**: global só por **variáveis de ambiente**
+  (`SMTP_ADDRESS`/`PORT`/`USERNAME`/`PASSWORD`/... + `MAILER_SENDER_EMAIL`), sem
+  tela de admin; por **caixa de entrada** há tela, mas só para **canais de e-mail**.
+- **O que envia e-mail**: respostas e transcrição de conversa, notificações para
+  agentes/admins, verificação de dispositivo/Captain, import/export. **Propostas e
+  Agenda não enviam e-mail** (WhatsApp / Google Calendar).
+- **Envio validado pela GUI**: com o SMTP apontado para o MailHog, a **transcrição**
+  da conversa `#18` foi entregue (`To secretaria@aurora.exemplo.com.br`,
+  `Subject [#18] Transcrição da conversa`, pt-BR).
+- **Defeitos corrigidos**:
+  - **Super Admin → Configurações dava 500** (`Integer > String` na quantidade do
+    plano) — normalizado para Integer (`c8514738a`).
+  - **Título da aba do Super Admin** ainda com "Chatwoot" — agora usa o nome da
+    instalação.
+  - **Sidekiq quebrado** no ambiente de teste (gems `prawn/pdf` ausentes, usadas
+    pelo módulo de Propostas) — passou a instalar gems no boot, como o Rails.
+  - **Resíduo de marca no `From`**: e-mails de caixas não-email usam o
+    `support_email` da conta; a conta de teste tinha `Chatwoot <accounts@chatwoot.com>`
+    gravado — ajustado para `EIXO <no-reply@aurora.exemplo.com.br>`.
+- **Achados em aberto**: `support_email` não é editável na GUI sem o recurso de
+  inbound; `DEFAULT_LOCALE=pt_BR` não vira `I18n.default_locale` (e-mails de
+  background sem locale explícito caem em inglês).
