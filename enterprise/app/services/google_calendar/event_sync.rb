@@ -19,11 +19,18 @@ module GoogleCalendar
     def upsert
       return unless Configuration.configured?
 
-      detach_from_previous_calendar
-      return if target_connection.blank?
+      # Serialize syncs for the same event. Two jobs can overlap (e.g. a create
+      # followed right away by an update), and without the lock both would see a
+      # blank `google_event_id` and create two remote copies, orphaning one. The
+      # row lock also reloads the event so `synced_in_target?` observes whatever
+      # the previous sync committed.
+      event.with_lock do
+        detach_from_previous_calendar
+        return if target_connection.blank?
 
-      response = synced_in_target? ? patch_event : create_event
-      apply_response(response)
+        response = synced_in_target? ? patch_event : create_event
+        apply_response(response)
+      end
     rescue StandardError => e
       record_failure(e)
     end
