@@ -115,8 +115,8 @@ Mantidos de propósito ou fora do caminho da secretaria:
 | Links Docs/Changelog do menu de perfil | `SidebarProfileMenu.vue` | `showOnCustomBrandedInstance: false` → **ocultos** na EIXO. |
 | SDK Shopify (`baseUrl='https://app.chatwoot.com'`) e `ENABLE_IN_SHOPIFY` | `shopify/extensions/...` / `integrations.json` | Só relevantes para a integração Shopify; **pendência** se a loja Shopify for usada. |
 | `helpCenter` en "pointing to chatwoot.help" (CNAME) | `i18n/locale/en/helpCenter.json` | Dica de domínio personalizado; en só aparece em conta en. |
-| `support@chatwoot.com` | `app/controllers/public_controller.rb` | Erro de domínio não registrado no portal de ajuda; caminho raro. |
-| Corpo do e-mail de teste de SMTP (en) | `mailers/email_delivery_test_mailer/delivery_test.liquid` | Diagnóstico do Super Admin; **pendência** de i18n. |
+| `support@chatwoot.com` | `app/controllers/public_controller.rb` | **Corrigido depois**: erro de domínio não registrado agora é neutro, sem e-mail da Chatwoot. |
+| Corpo do e-mail de teste de SMTP | `mailers/email_delivery_test_mailer/delivery_test.liquid` | **Corrigido depois**: corpo por i18n (`en` + `pt_BR`). |
 | Identificadores internos `ChatwootApp`/`ChatwootHub`/`Chatwoot.config` | views/rotas | Nomes de módulo (não renderizam texto de marca). |
 
 ---
