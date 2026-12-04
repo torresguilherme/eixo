@@ -78,6 +78,15 @@ Painel de status da instância com alertas, gestão multi-conta e auditoria.
       Enterprise são conferidas na própria página, com resumo e atalho de
       configuração (evidências em
       `eixo-e2e-evidence/round26-premium-verification.md`).
+- [x] **`support_email` editável por conta** no formulário do Super Admin. O
+      campo lê o valor **armazenado** na conta (não o padrão da instalação), para
+      que salvar a conta não fixe o remetente padrão em todas as contas.
+- [x] **`DEFAULT_LOCALE` passa a definir `I18n.default_locale` de fato**:
+      e-mails e jobs em segundo plano sem locale explícito seguem o idioma da
+      instalação em vez de cair em inglês.
+- [x] **Exportação CSV do financeiro e das propostas** respeitando os filtros da
+      tela (fechamento mensal), com limites de segurança e cabeçalhos em pt-BR
+      (evidências em `eixo-e2e-evidence/round27-backend-polish.md`).
 
 ## Verificação dos recursos Premium
 
@@ -114,12 +123,6 @@ instalação tem a edição correspondente. A disponibilidade depende de
 4. Registre as evidências em `eixo-e2e-evidence/`.
 
 ## Pendências conhecidas
-
-### Eixo do console (acionáveis)
-
-- **Verificação automática dos recursos Premium** (fase "Próximo"): um indicador
-  no checklist de primeiros passos que confirme a edição/plano sem conferência
-  manual.
 
 ### Dependentes de terceiros (sem ação até haver credencial/serviço)
 
