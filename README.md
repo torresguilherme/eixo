@@ -42,6 +42,16 @@ O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um
 - Central de ajuda (Help Center) integrada para artigos e perguntas frequentes.
 - Integrações com Slack, Shopify, Linear e aplicativos internos.
 
+## Sobre o projeto
+
+O EIXO é um projeto em desenvolvimento ativo, criado e mantido por **Guilherme Torres**. Ele nasceu da vontade de reunir, em um só lugar, tudo o que uma equipe comercial e de atendimento precisa no dia a dia — sem depender de ferramentas desconectadas.
+
+O projeto está em **melhoria contínua**: cada versão corrige problemas reais encontrados em uso e acrescenta melhorias pensadas para o dia a dia. As prioridades e o andamento ficam públicos no [roadmap do console de Super Administrador](./docs/super-admin-roadmap.md).
+
+- **Autor:** Guilherme Torres
+- **GitHub:** [@torresguilherme](https://github.com/torresguilherme)
+- **Repositório:** [torresguilherme/eixo](https://github.com/torresguilherme/eixo)
+
 ## Versões
 
 A versão atual é a **0.2.0**. O histórico completo de melhorias está no
