@@ -6,7 +6,11 @@
   rescue Redis::BaseConnectionError
     nil
   end
-  update_available = latest_version && Gem::Version.new(latest_version) > Gem::Version.new(version)
+  # The upstream feed reports a different product's version line, so only treat
+  # it as an update when it shares EIXO's major release line.
+  latest = latest_version && Gem::Version.new(latest_version)
+  current = Gem::Version.new(version)
+  update_available = latest.present? && latest.segments.first == current.segments.first && latest > current
 %>
 <div class="flex h-14 shrink-0 items-center gap-3">
   <%= link_to image_tag("/brand-assets/logo_thumbnail.svg", alt: "", class: "size-8"), super_admin_root_path, class: "shrink-0", tabindex: -1, aria: { hidden: true } %>
