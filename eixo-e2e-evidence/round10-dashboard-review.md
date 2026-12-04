@@ -108,6 +108,7 @@ Direção: localizar/substituir o seed ou não exibi-lo em produção.
 
 ## Pendências herdadas (não re-testadas nesta rodada)
 
-- `TERMS_URL`/`PRIVACY_URL` ainda apontando para `chatwoot.com`.
+- ~~`TERMS_URL`/`PRIVACY_URL` ainda apontando para `chatwoot.com`.~~ Resolvido na
+  rodada 16 (repositório do EIXO).
 - Animático em `brand/` com o "X" antigo.
 - Rodar `impeccable init` (PRODUCT.md) e `document` (DESIGN.md).
