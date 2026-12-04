@@ -25,12 +25,39 @@ module SuperAdmin::GettingStartedHelper
     ]
   end
 
+  # Premium features carry `enterprise: true` in features.yml. `enabled` is
+  # evaluated from the installation edition, so this reflects the real state
+  # without the operator opening each screen.
+  def getting_started_premium_features
+    getting_started_features.filter_map do |key, attrs|
+      next unless attrs['enterprise']
+
+      {
+        key: key,
+        name: attrs['name'],
+        description: attrs['description'],
+        enabled: attrs['enabled'],
+        url: getting_started_config_path(attrs['config_key'])
+      }
+    end
+  end
+
+  def getting_started_edition
+    ChatwootApp.enterprise? ? 'enterprise' : 'community'
+  end
+
   private
+
+  # features.yml is read once per render and shared by the config links and the
+  # premium availability list.
+  def getting_started_features
+    @getting_started_features ||= SuperAdmin::FeaturesHelper.available_features
+  end
 
   # Links straight to the config screen when the installation exposes it, and
   # falls back to the Settings overview otherwise.
   def getting_started_config_path(config_key)
-    enabled = SuperAdmin::FeaturesHelper.available_features.any? do |_feature, attrs|
+    enabled = getting_started_features.any? do |_feature, attrs|
       attrs['config_key'] == config_key && attrs['enabled']
     end
     enabled ? super_admin_app_config_path(config: config_key) : super_admin_settings_path
