@@ -1,8 +1,6 @@
 # Emails a proposal to a contact: a short message, the public link and the
 # generated PDF. Triggered by Api::V1::Accounts::ProposalsController#email.
 class ProposalMailer < ApplicationMailer
-  include EmailAddressParseable
-
   def proposal_email(proposal, recipient_email, message = nil, subject = nil)
     return unless smtp_config_set_or_development?
 
@@ -16,7 +14,7 @@ class ProposalMailer < ApplicationMailer
 
     send_mail_with_liquid(
       to: recipient_email,
-      from: from_address,
+      from: branded_from_address(@account.name),
       subject: subject.presence || I18n.t('proposals.email.subject', number: proposal.number)
     )
   end
@@ -32,14 +30,6 @@ class ProposalMailer < ApplicationMailer
 
   def public_url(proposal)
     "#{ENV.fetch('FRONTEND_URL', '')}#{proposal.public_path}"
-  end
-
-  # Shows the account name as the sender, using the email configured globally
-  # (Super Admin SMTP screen or MAILER_SENDER_EMAIL) so the brand is consistent.
-  def from_address
-    sender = GlobalSmtpConfig.sender_email
-    email = sender.present? ? parse_email(sender) : default_sender_email_address
-    format_email_with_name(@account.name, email)
   end
 
   def liquid_locals

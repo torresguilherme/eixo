@@ -788,3 +788,23 @@ Detalhe completo em [`round19-smtp-email.md`](round19-smtp-email.md).
 - **Achados em aberto**: `support_email` não é editável na GUI sem o recurso de
   inbound; `DEFAULT_LOCALE=pt_BR` não vira `I18n.default_locale` (e-mails de
   background sem locale explícito caem em inglês).
+
+---
+
+## Rodada 20 (2026-12-04) — envio de e-mail: SMTP, Proposta e lembrete de Agenda
+
+Detalhe completo em
+[`round20-email-notifications.md`](round20-email-notifications.md).
+
+- **Tela de SMTP global no Super Admin** (`d6e7738e8`): servidor SMTP
+  configurável pela interface (`Super Admin → Canais → SMTP`), com prioridade
+  **banco > variável de ambiente** e aplicação imediata (sem recriar contêineres).
+  SMTP por caixa de entrada/OAuth continua vencendo.
+- **Enviar Proposta por e-mail** (`5dd4cf119`): botão no detalhe da proposta abre
+  diálogo pré-preenchido com o e-mail do contato; o e-mail leva **PDF** e link
+  público, saindo com o nome da conta. Validado no MailHog.
+- **Lembrete de Agenda por e-mail**: nova antelação por evento
+  (`15 min` a `1 dia`), job agendado no tick de 5 min e e-mail ao contato
+  (**idempotente**, sem reenvio). Ajuste de fuso pelo `reporting_timezone` da
+  conta. Focados: **59 + 16 exemplos, 0 falhas**; RuboCop/ESLint limpos.
+- **Estado de teste preservado**: dados da conta 1 e caixas 179/180 mantidos.

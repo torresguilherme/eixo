@@ -12,5 +12,8 @@ module Enterprise::TriggerScheduledItemsJob
 
     # Continues Copilot runs whose next job was lost
     Captain::Copilot::RecoverRunsJob.perform_later
+
+    # Emails upcoming calendar events to the contacts who asked for a reminder
+    Calendar::SendEventRemindersJob.perform_later
   end
 end

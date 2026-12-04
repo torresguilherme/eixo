@@ -1,5 +1,6 @@
 class ApplicationMailer < ActionMailer::Base
   include ActionView::Helpers::SanitizeHelper
+  include EmailAddressParseable
 
   default from: ENV.fetch('MAILER_SENDER_EMAIL', 'EIXO <no-reply@example.com>')
   before_action { ensure_current_account(params.try(:[], :account)) }
@@ -30,6 +31,14 @@ class ApplicationMailer < ActionMailer::Base
   end
 
   private
+
+  # Uses the globally configured sender address (Super Admin SMTP screen or
+  # MAILER_SENDER_EMAIL) with the account name shown as the friendly sender.
+  def branded_from_address(account_name)
+    sender = GlobalSmtpConfig.sender_email
+    email = sender.present? ? parse_email(sender) : default_sender_email_address
+    format_email_with_name(account_name, email)
+  end
 
   def global_mail_overrides
     return {} if Rails.env.test?

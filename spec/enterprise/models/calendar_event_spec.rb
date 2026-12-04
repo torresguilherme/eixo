@@ -41,6 +41,19 @@ RSpec.describe CalendarEvent, type: :model do
       expect(event).not_to be_valid
       expect(event.errors[:assigned_to]).to be_present
     end
+
+    it 'rejects a reminder lead time that is not offered' do
+      event = build(:calendar_event, reminder_minutes_before: 7)
+
+      expect(event).not_to be_valid
+      expect(event.errors[:reminder_minutes_before]).to be_present
+    end
+
+    it 'accepts a supported reminder lead time' do
+      event = build(:calendar_event, reminder_minutes_before: 60)
+
+      expect(event).to be_valid
+    end
   end
 
   describe '#duration_minutes' do
@@ -66,6 +79,55 @@ RSpec.describe CalendarEvent, type: :model do
       expect(account.calendar_events.ordered).to eq([earlier, later])
       expect(account.calendar_events.starts_from(2.days.from_now)).to contain_exactly(later)
     end
+  end
+
+  describe '.pending_reminders' do
+    it 'returns only scheduled events with a contact and a lead time' do
+      account = create(:account)
+      contact = create(:contact, account: account, email: 'a@example.com')
+      ready = create(:calendar_event, account: account, contact: contact, reminder_minutes_before: 30)
+      create(:calendar_event, account: account, contact: contact)
+      create(:calendar_event, account: account, reminder_minutes_before: 30)
+      create(:calendar_event, account: account, contact: contact, reminder_minutes_before: 30, status: 'done')
+
+      expect(account.calendar_events.pending_reminders).to contain_exactly(ready)
+    end
+  end
+
+  describe '#reminder_due?' do
+    let(:account) { create(:account) }
+    let(:contact) { create(:contact, account: account, email: 'a@example.com') }
+    let(:now) { Time.current }
+
+    it 'is true once the lead time has arrived' do
+      event = build(:calendar_event, account: account, contact: contact,
+                                     starts_at: now + 30.minutes, reminder_minutes_before: 60)
+
+      expect(event.reminder_due?(now)).to be(true)
+    end
+
+    it 'is false before the lead time' do
+      event = build(:calendar_event, account: account, contact: contact,
+                                     starts_at: now + 2.hours, reminder_minutes_before: 30)
+
+      expect(event.reminder_due?(now)).to be(false)
+    end
+
+    it 'is false once the reminder was sent' do
+      event = build(:calendar_event, account: account, contact: contact,
+                                     starts_at: now + 30.minutes, reminder_minutes_before: 60, reminder_sent_at: now)
+
+      expect(event.reminder_due?(now)).to be(false)
+    end
+  end
+
+  it 'clears the reminder send stamp when the event is rescheduled' do
+    event = create(:calendar_event, reminder_minutes_before: 30)
+    event.update!(reminder_sent_at: 1.hour.ago)
+
+    event.update!(starts_at: 2.days.from_now, ends_at: 2.days.from_now + 1.hour)
+
+    expect(event.reload.reminder_sent_at).to be_nil
   end
 
   it 'enqueues a Google Calendar sync when the account has a connected calendar' do

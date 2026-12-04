@@ -12,6 +12,8 @@ json.status calendar_event.status
 json.starts_at calendar_event.starts_at&.iso8601
 json.ends_at calendar_event.ends_at&.iso8601
 json.duration_minutes calendar_event.duration_minutes
+json.reminder_minutes_before calendar_event.reminder_minutes_before
+json.reminder_sent_at calendar_event.reminder_sent_at&.to_i
 json.google_event_id calendar_event.google_event_id
 json.google_synced_at calendar_event.google_synced_at&.to_i
 json.google_sync_error calendar_event.google_sync_error
