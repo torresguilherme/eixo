@@ -58,6 +58,8 @@ Painel de status da instância com alertas, gestão multi-conta e auditoria.
 - [x] Paginação, barra de comandos ("Criar …"), erros de validação e títulos de
       detalhe localizados (evidências em
       `eixo-e2e-evidence/round23-superadmin-full-validation.md`).
+- [x] Roadmap publicado em `docs/super-admin-roadmap.md`; o link "Ver o roadmap
+      no GitHub" na página **Sobre** está ativo.
 
 ## Verificação dos recursos Premium
 
@@ -100,7 +102,3 @@ instalação tem a edição correspondente. A disponibilidade depende de
   do Usuário.
 - Asserções de spec ainda fixadas em inglês para telas do console (o CI roda em
   `en`, então não bloqueiam; ver `eixo-e2e-evidence/round22-premium-features-e2e.md`).
-- O link "Ver o roadmap no GitHub" na página **Sobre** depende de
-  `docs/super-admin-roadmap.md` estar publicado no `main` do repositório; responde
-  404 até o `push` desse arquivo (ver
-  `eixo-e2e-evidence/round23-superadmin-full-validation.md`).
