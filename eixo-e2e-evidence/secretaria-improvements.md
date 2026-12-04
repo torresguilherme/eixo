@@ -680,9 +680,29 @@ Detalhe completo em [`round15-real-day-e2e.md`](round15-real-day-e2e.md).
 
 ---
 
-## Rodada 16 (2026-12-03) — Pix da proposta + baixa automática no financeiro
+## Rodada 16 (2026-12-03/04) — marca residual + Pix da proposta + baixa automática
 
-Detalhe completo em [`round16-proposal-pix-autopay.md`](round16-proposal-pix-autopay.md).
+Detalhes completos em [`round16-residual-branding.md`](round16-residual-branding.md)
+e [`round16-proposal-pix-autopay.md`](round16-proposal-pix-autopay.md).
+
+### Frente 1 — marca residual + aviso Evolution
+
+- **E-mails** deixaram de sair como `Chatwoot <accounts@chatwoot.com>`: remetente
+  padrão `EIXO <no-reply@example.com>`, templates de exclusão de conta sem marca e
+  e-mail de confirmação usando o nome da instalação como fallback.
+- **Links legais** (`TERMS_URL`/`PRIVACY_URL`) → repositório do EIXO; cadastro
+  monta os links por parâmetros de i18n.
+- **Console Super Admin**: nome/marca e link de versão pelo nome da instalação,
+  título de aba e alerta de suporte sem `sales@chatwoot.com`.
+- **Descrições de integração** (Cloudflare/Slack/Webhooks) e i18n de backend
+  Super Admin sem "Chatwoot" (`en` + `pt_BR`).
+- **Aviso Evolution/Baileys** confirmado na UI (pt-BR): conexão não oficial,
+  risco de banimento, sem suporte oficial.
+- Validado: RuboCop/YAML limpos; **59 exemplos focados, 1 falha pré-existente de
+  ambiente** (SMTP em `development`). Resíduos aceitos (atribuição MIT da landing,
+  SDK Shopify, changelog hub oculto) documentados no arquivo da frente.
+
+### Frente 2 — Pix da proposta + baixa automática
 
 - **"Gerar Pix desta proposta"**: proposta **aceita** ganha o botão que abre a
   cobrança **pré-preenchida** (descrição, valor, contato, negociação e vínculo da
