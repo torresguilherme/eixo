@@ -109,7 +109,9 @@ Também verificados: o logotipo/marca → `/super_admin`, a versão `v0.2.0` →
 
 - O link do roadmap foi publicado e responde **200**; a página **Sobre** aponta para
   ele corretamente.
-- O banco de teste não tem registros de **Agentes de bot** nem de **Aplicativos de
+- ~~O banco de teste não tem registros de **Agentes de bot** nem de **Aplicativos de
   plataforma**, então as telas de detalhe desses recursos não foram abertas com dados
   reais (a correção de título foi verificada por código e em configuração/token de
-  acesso, que têm registro).
+  acesso, que têm registro).~~ **Fechado na [rodada 25](round25-bot-app-detail.md)**:
+  registros criados e telas de detalhe abertas com dados reais, em pt-BR, sem chaves
+  de tradução ausentes.

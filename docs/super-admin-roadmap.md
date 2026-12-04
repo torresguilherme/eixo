@@ -33,7 +33,8 @@ e configuração guiada.
 
 Primeiros passos entregues em `/super_admin/getting_started` (checklist
 verificado contra o estado real da instalação e atalhos de configuração). Falta
-a verificação automática dos recursos Premium.
+a verificação automática dos recursos Premium (um indicador no checklist que
+confirme, sem intervenção manual, que os recursos Enterprise estão ativos).
 
 ### Depois — futuro
 
@@ -64,6 +65,14 @@ Painel de status da instância com alertas, gestão multi-conta e auditoria.
 - [x] Página **Primeiros passos** (`/super_admin/getting_started`) com checklist
       verificado contra o estado real da instalação e atalhos de configuração
       (evidências em `eixo-e2e-evidence/round24-getting-started.md`).
+- [x] Diagnóstico do Usuário e Monitor traduzidos por completo (tipos de
+      assinatura, status do teste de push, chaves de detalhe de dispositivo) e
+      corpo do e-mail de teste de SMTP em i18n.
+- [x] Removido o último endereço da marca original
+      (`support@chatwoot.com`) do erro de domínio não registrado do portal.
+- [x] Telas de detalhe de **Agentes de bot** e **Aplicativos de plataforma**
+      abertas com dados reais em pt-BR (evidências em
+      `eixo-e2e-evidence/round25-bot-app-detail.md`).
 
 ## Verificação dos recursos Premium
 
@@ -101,8 +110,29 @@ instalação tem a edição correspondente. A disponibilidade depende de
 
 ## Pendências conhecidas
 
-- Fluxo de instalação assistido (primeiros passos) para novas instalações.
-- Revisão de eventuais textos técnicos remanescentes no Monitor e no Diagnóstico
-  do Usuário.
+### Eixo do console (acionáveis)
+
+- **Verificação automática dos recursos Premium** (fase "Próximo"): um indicador
+  no checklist de primeiros passos que confirme a edição/plano sem conferência
+  manual.
+
+### Dependentes de terceiros (sem ação até haver credencial/serviço)
+
+- **Pix / PSP**: a baixa de cobrança é automática, mas ainda **sem provedor** — o
+  webhook (`POST /webhooks/pix/:webhook_token`) é o ponto de integração; a
+  conciliação real exige **credenciais de um PSP**.
+- **WhatsApp Cloud API**: a integração entrega apenas o motor **Baileys** (API
+  não oficial); a API oficial da Meta (`WHATSAPP-BUSINESS`), templates HSM e
+  chamada de voz são **Meta-only** e não estão suportados (ver
+  `docs/WHATSAPP_EVOLUTION_INTEGRATION.md`).
+- **Instagram**: adiado até existir app Meta + URL HTTPS pública.
+
+### Dívida técnica herdada (não bloqueia o console)
+
+- Upgrade do Rails (7.1 → 8.1) — avaliação em `docs/rails_upgrade_assessment.md`.
+- Replay de migrations do zero bloqueado por
+  `20231211010807_add_cached_labels_list.rb` (arquivo do upstream).
+- **Captain V1 → V2** — ver `docs/captain_v1_sunset.md`.
 - Asserções de spec ainda fixadas em inglês para telas do console (o CI roda em
-  `en`, então não bloqueiam; ver `eixo-e2e-evidence/round22-premium-features-e2e.md`).
+  `en`, então não bloqueiam; ver
+  `eixo-e2e-evidence/round22-premium-features-e2e.md`).
