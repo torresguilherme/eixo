@@ -72,7 +72,7 @@ const resizeContainers = () => {
                 isShopifySignup
                   ? replaceInstallationName($t('REGISTER.SHOPIFY.TITLE'))
                   : isAChatwootInstance
-                    ? $t('REGISTER.GET_STARTED')
+                    ? replaceInstallationName($t('REGISTER.GET_STARTED'))
                     : $t('REGISTER.TRY_WOOT')
               }}
             </h2>
