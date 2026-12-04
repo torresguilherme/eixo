@@ -1344,6 +1344,12 @@ en:
           details: 'Device details'
           registered: 'Registered'
           last_updated: 'Last updated'
+        detail_keys:
+          devicePlatform: 'Device platform'
+          deviceName: 'Device name'
+          brandName: 'Brand'
+          apiLevel: 'API level'
+          buildNumber: 'Build number'
       push_settings:
         heading: 'Push notification settings'
         description: 'Set per account, and checked once before any subscription is tried. With every type switched off the user receives no push on any device, however healthy the registrations below look.'
@@ -1431,6 +1437,15 @@ en:
           token: 'Push token'
           status: 'Status'
           details: 'Details'
+        result_status:
+          success: 'Success'
+          failure: 'Failure'
+          skipped: 'Skipped'
+      subscription_types:
+        browser_push: 'Browser push'
+        fcm: 'Android push (FCM)'
+        apns_voip: 'iPhone push (APNs VoIP)'
+        fcm_via_hub: 'Android push (FCM via Hub)'
     record:
       overview: 'Overview'
       profile: 'Profile'
@@ -1521,3 +1536,8 @@ en:
         test_email:
           queued: 'Test email on its way to %{email}. Ask the user to check their inbox and spam folder.'
           subject: 'Test email from %{brand_name} support'
+          body:
+            heading: 'Test email from %{brand_name}'
+            greeting: 'Hi %{recipient_name},'
+            message: "Our support team sent this to check that emails from %{brand_name} reach your inbox. It arrived, so you're all set. No action is needed."
+            footer: "You're receiving this because someone at %{brand_name} sent a test email to this address."

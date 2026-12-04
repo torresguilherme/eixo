@@ -132,7 +132,7 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
       json_response = response.parsed_body
 
       expect(json_response['error']).to eql "Domain: www.example.com is not registered with us. \
-      Please send us an email at support@chatwoot.com with the custom domain name and account API key"
+      Contact the installation administrator to register the custom domain."
     end
 
     context 'when portal has a logo' do
