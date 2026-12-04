@@ -62,6 +62,9 @@
       "EMPTY_SUBTITLE": "Create your first proposal to start sending quotes.",
       "DELETE_SUCCESS": "Proposal deleted",
       "DELETE_ERROR": "Could not delete the proposal",
+      "EXPORT": "Export CSV",
+      "EXPORT_SUCCESS": "Export ready",
+      "EXPORT_ERROR": "Could not export the proposals",
       "COLUMNS": {
         "NUMBER": "Number",
         "TITLE": "Title",

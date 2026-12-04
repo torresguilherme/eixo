@@ -34,3 +34,13 @@ en:
       view_proposal: 'View proposal online'
       attachment_note: 'The proposal is also attached to this email as a PDF.'
       recipient_required: 'Provide an email address to send the proposal.'
+    csv:
+      number: 'Number'
+      title: 'Title'
+      contact: 'Contact'
+      status: 'Status'
+      currency: 'Currency'
+      total: 'Total'
+      valid_until: 'Valid until'
+      created_at: 'Created at'
+      updated_at: 'Updated at'

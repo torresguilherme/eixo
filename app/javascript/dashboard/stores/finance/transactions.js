@@ -32,6 +32,7 @@ export const useFinanceTransactionsStore = defineStore('financeTransactions', {
       creatingItem: false,
       updatingItem: false,
       deletingItem: false,
+      exporting: false,
     },
   }),
 
@@ -116,6 +117,18 @@ export const useFinanceTransactionsStore = defineStore('financeTransactions', {
 
     async updateStatus(id, status) {
       return this.update(id, { finance_transaction: { status } });
+    },
+
+    async exportCsv(params = {}) {
+      this.setUIFlag({ exporting: true });
+      try {
+        const { data } = await FinanceTransactionsAPI.export(params);
+        return data;
+      } catch (error) {
+        return throwErrorMessage(error);
+      } finally {
+        this.setUIFlag({ exporting: false });
+      }
     },
 
     async delete(id) {
