@@ -14,9 +14,9 @@
 - name: BRAND_NAME
   value: 'EIXO'
 - name: TERMS_URL
-  value: 'https://www.chatwoot.com/terms-of-service'
+  value: 'https://github.com/torresguilherme/eixo'
 - name: PRIVACY_URL
-  value: 'https://www.chatwoot.com/privacy-policy'
+  value: 'https://github.com/torresguilherme/eixo'
 - name: DISPLAY_MANIFEST
   value: true
 # ------- End of Branding Related Config ------- #

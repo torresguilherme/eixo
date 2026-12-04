@@ -60,13 +60,13 @@ const v$ = useVuelidate(rules, { credentials });
 
 const globalConfig = computed(() => store.getters['globalConfig/get']);
 
+// The legal links come from the installation config, so the signup copy only
+// carries placeholders for them.
 const termsLink = computed(() =>
-  t('REGISTER.TERMS_ACCEPT')
-    .replace('https://www.chatwoot.com/terms', globalConfig.value.termsURL)
-    .replace(
-      'https://www.chatwoot.com/privacy-policy',
-      globalConfig.value.privacyURL
-    )
+  t('REGISTER.TERMS_ACCEPT', {
+    termsUrl: globalConfig.value.termsURL || '#',
+    privacyUrl: globalConfig.value.privacyURL || '#',
+  })
 );
 
 const sanitizedTermsLink = computed(() => DOMPurify.sanitize(termsLink.value));
