@@ -71,7 +71,7 @@ Todos os links de conteúdo de `/super_admin/about` foram conferidos:
 | Link | Destino | Situação |
 | --- | --- | --- |
 | Perfil no GitHub | `https://github.com/torresguilherme` | **200** (abre em nova aba) |
-| Ver o roadmap no GitHub | `…/eixo/blob/main/docs/super-admin-roadmap.md` | **404 no GitHub** — ver observação |
+| Ver o roadmap no GitHub | `…/eixo/blob/main/docs/super-admin-roadmap.md` | **200** (roadmap publicado) |
 | Revisar configurações | `/super_admin/settings` | **200** (Configurações) |
 | Abrir o painel | `/` → `/app/accounts/1/dashboard` | **200** (Painel do Agente) |
 | Desenvolvido por Guilherme Torres | `/super_admin/about` | **200** |
@@ -79,11 +79,10 @@ Todos os links de conteúdo de `/super_admin/about` foram conferidos:
 Também verificados: o logotipo/marca → `/super_admin`, a versão `v0.2.0` →
 `…/eixo/releases/tag/v0.2.0` (**200**) e os links de navegação/rodapé.
 
-> **Observação sobre o roadmap:** o destino do link é exatamente o arquivo deste
-> repositório (`docs/super-admin-roadmap.md`), que **já existe localmente** mas ainda
-> **não foi enviado ao `main` do GitHub** — por isso responde 404 na verificação de
-> hoje. O link passa a funcionar assim que a alteração for commitada e enviada (push);
-> nenhuma correção de código é necessária.
+> **Observação sobre o roadmap:** o destino do link é o arquivo
+> `docs/super-admin-roadmap.md` deste repositório. Na primeira verificação ele
+> respondia 404 por ainda não estar publicado; após o `push` para o `main`, o link
+> responde **200** e está ativo na página **Sobre**.
 
 ## 5. Interações exercitadas
 
@@ -108,7 +107,8 @@ Também verificados: o logotipo/marca → `/super_admin`, a versão `v0.2.0` →
 
 ## 7. Pendências / lacunas de validação
 
-- O link do roadmap só responde 200 após o `push` de `docs/super-admin-roadmap.md`.
+- O link do roadmap foi publicado e responde **200**; a página **Sobre** aponta para
+  ele corretamente.
 - O banco de teste não tem registros de **Agentes de bot** nem de **Aplicativos de
   plataforma**, então as telas de detalhe desses recursos não foram abertas com dados
   reais (a correção de título foi verificada por código e em configuração/token de
