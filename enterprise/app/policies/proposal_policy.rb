@@ -19,6 +19,10 @@ class ProposalPolicy < ApplicationPolicy
     member?
   end
 
+  def export?
+    member?
+  end
+
   def destroy?
     @account_user.administrator?
   end

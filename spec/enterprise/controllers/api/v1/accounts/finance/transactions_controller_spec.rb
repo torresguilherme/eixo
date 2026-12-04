@@ -21,8 +21,8 @@ RSpec.describe 'Finance transactions API', type: :request do
     it 'filters by kind' do
       create(:finance_transaction, account: account, finance_account: finance_account, kind: 'expense')
 
-      get "/api/v1/accounts/#{account.id}/finance/transactions", params: { kind: 'expense' },
-                                                               headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/transactions",
+          params: { kind: 'expense' }, headers: agent.create_new_auth_token
 
       expect(response.parsed_body['payload'].length).to eq(1)
     end
@@ -106,6 +106,32 @@ RSpec.describe 'Finance transactions API', type: :request do
           params: { end_date: 'not-a-date' }, headers: agent.create_new_auth_token
 
       expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe 'GET /api/v1/accounts/{account.id}/finance/transactions/export' do
+    let!(:transaction) do
+      create(:finance_transaction, account: account, finance_account: finance_account, description: 'Venda Export')
+    end
+
+    it 'returns the matching entries as a CSV attachment' do
+      get "/api/v1/accounts/#{account.id}/finance/transactions/export", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.content_type).to include('text/csv')
+      expect(response.headers['Content-Disposition']).to include('finance-transactions-')
+      expect(response.body).to include(transaction.description)
+    end
+
+    it 'applies the same filters as the list' do
+      create(:finance_transaction, account: account, finance_account: finance_account,
+                                   kind: 'expense', description: 'Compra Export')
+
+      get "/api/v1/accounts/#{account.id}/finance/transactions/export",
+          params: { kind: 'expense' }, headers: agent.create_new_auth_token
+
+      expect(response.body).to include('Compra Export')
+      expect(response.body).not_to include('Venda Export')
     end
   end
 

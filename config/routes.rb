@@ -238,6 +238,9 @@ Rails.application.routes.draw do
             resources :documents, only: [:index, :create, :show, :update, :destroy]
           end
           resources :proposals, only: [:index, :create, :show, :update, :destroy] do
+            collection do
+              get :export
+            end
             member do
               post :email
             end
@@ -250,6 +253,7 @@ Rails.application.routes.draw do
             resources :transactions, only: [:index, :create, :show, :update, :destroy] do
               collection do
                 get :summary
+                get :export
               end
             end
           end

@@ -2,8 +2,21 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::En
   include Concerns::FinanceFeatureGate
   include Concerns::DateRangeParams
   include Concerns::FilterValues
+  include Concerns::CsvExport
 
   RESULTS_PER_PAGE = 25
+  EXPORT_LIMIT = 5_000
+
+  # Every list filter maps a query-string parameter to the column it narrows.
+  # Keeping them in one place makes the apply loop below a single expression.
+  FILTER_COLUMNS = {
+    status: :status,
+    kind: :kind,
+    finance_account_id: :finance_account_id,
+    finance_category_id: :finance_category_id,
+    contact_id: :contact_id,
+    deal_id: :deal_id
+  }.freeze
 
   filter_values :status, FinanceTransaction::STATUSES.keys
   filter_values :kind, FinanceTransaction::KINDS.keys
@@ -16,8 +29,19 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::En
     return render_invalid_date_range if invalid_date_range?
 
     @current_page = params[:page] || 1
-    @finance_transactions = filtered_transactions
+    @finance_transactions = filtered_transactions.page(@current_page).per(RESULTS_PER_PAGE)
     @finance_transactions_count = @finance_transactions.total_count
+  end
+
+  # Exports every entry that matches the current filters (not just the visible
+  # page), so a monthly closing can be produced from the same filters the
+  # operator sees on screen.
+  def export
+    return render_invalid_filter_value if invalid_filter_value?
+    return render_invalid_date_range if invalid_date_range?
+
+    @finance_transactions = filtered_transactions.limit(EXPORT_LIMIT)
+    generate_csv("finance-transactions-#{Date.current.iso8601}", 'api/v1/accounts/finance/transactions/export')
   end
 
   def summary
@@ -49,16 +73,12 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::En
   private
 
   def filtered_transactions
-    transactions = base_transactions
-    transactions = transactions.where(status: params[:status]) if params[:status].present?
-    transactions = transactions.where(kind: params[:kind]) if params[:kind].present?
-    transactions = transactions.where(finance_account_id: params[:finance_account_id]) if params[:finance_account_id].present?
-    transactions = transactions.where(finance_category_id: params[:finance_category_id]) if params[:finance_category_id].present?
-    transactions = transactions.where(contact_id: params[:contact_id]) if params[:contact_id].present?
-    transactions = transactions.where(deal_id: params[:deal_id]) if params[:deal_id].present?
+    transactions = FILTER_COLUMNS.reduce(base_transactions) do |relation, (param, column)|
+      params[param].present? ? relation.where(column => params[param]) : relation
+    end
     transactions = transactions.due_from(parsed_date_param(:start_date)) if params[:start_date].present?
     transactions = transactions.due_until(parsed_date_param(:end_date)) if params[:end_date].present?
-    apply_search_filter(transactions).page(@current_page).per(RESULTS_PER_PAGE)
+    apply_search_filter(transactions)
   end
 
   def base_transactions
