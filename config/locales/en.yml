@@ -895,6 +895,7 @@ en:
       custom_attributes: 'Custom attributes'
       manually_managed_features: 'Manually managed features'
       captain_models: 'Captain models'
+      support_email_hint: 'Defines the sender address of system e-mails sent from non-email inboxes. Leave blank to use the installation default.'
       add_user: 'Add a user to this account'
       seed_data: 'Generate seed data'
       reset_cache: 'Reset frontend cache'
