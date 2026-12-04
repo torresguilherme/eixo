@@ -1,5 +1,5 @@
 // Cache-bust token shared with the favicon <link> tags in vueapp.html.erb.
-const FAVICON_VERSION = '?v=0.2.0';
+const FAVICON_VERSION = '?v=0.2.1';
 
 export const showBadgeOnFavicon = () => {
   const favicons = document.querySelectorAll('.favicon');

@@ -4,6 +4,57 @@ Todas as mudanças relevantes do **EIXO** são registradas aqui.
 O projeto mantém o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento semântico.
 
+## [0.2.1] — 2026-12-04
+
+Rodada de acabamento e confiabilidade do console e dos módulos: o console de
+Super Administrador fica **integralmente em português**, ganha a página
+**Primeiros passos** (com verificação automática dos recursos Premium) e afina a
+configuração da instalação; o WhatsApp (Evolution) passa a preencher o **nome
+salvo e a foto** do contato; e entram envio por e-mail de propostas e lembretes
+de agenda, além de uma rodada de correções de marca e idioma.
+
+### Adicionado — Super Administrador
+
+- Console de Super Administrador (e tela de login) **integralmente em pt-BR**,
+  com página **Sobre** e destaque ao autor Guilherme Torres.
+- Página **Primeiros passos** (`/super_admin/getting_started`) com checklist
+  conferido contra o estado real da instalação e atalhos de configuração.
+- **Verificação automática dos recursos Premium** (Enterprise) na página de
+  primeiros passos, com resumo e atalho de configuração.
+- Campo **`support_email` editável por conta** no formulário do Super Admin,
+  lendo o valor **armazenado** da conta.
+- Tela global de **SMTP** no Super Admin.
+- Guia de configuração dos módulos do EIXO para instalações novas, com os passos
+  pendentes levando direto ao fluxo de criação.
+
+### Adicionado — negócio e atendimento
+
+- **Envio de proposta por e-mail** com PDF anexo.
+- **Lembretes de eventos da agenda** por e-mail para os contatos.
+- **Pix da proposta** e lançamento automático do recebimento quando o Pix é pago.
+- Módulos do EIXO **habilitados por padrão** para contas novas.
+
+### Corrigido
+
+- **WhatsApp (Evolution):** o adapter passou a consultar
+  `POST /chat/fetchProfile/{instance}` e a preencher o **nome salvo** (apenas
+  enquanto ainda for o telefone) e a **foto** do contato via
+  `Avatar::AvatarFromUrlJob`, com limite de uma consulta por contato a cada
+  10 minutos.
+- **Idioma:** `DEFAULT_LOCALE` passa a definir o `I18n.default_locale` de fato;
+  e-mails e jobs em segundo plano seguem o idioma da instalação.
+- **WhatsApp:** leitura do texto de mensagens de template e de container do
+  Evolution.
+- **Agenda:** sincronização de eventos serializada, evitando cópias duplicadas no
+  Google Calendar.
+- **Dashboard:** cache, datas, limites e textos de demonstração revisados.
+- **Inbox:** aba de configuração do **Evolution WhatsApp** exposta.
+- **Permissões:** ações de estado vazio restritas a administradores em CRM e
+  Catálogo.
+- **Marca:** remoção dos resíduos do nome Chatwoot na interface, mailers e avisos
+  de integração; favicons e ícones de app regerados com cache atualizado.
+- **Rastreamento:** páginas de erro do redirecionamento público localizadas.
+
 ## [0.2.0] — 2026-12-03
 
 Segunda versão do fork e o primeiro grande salto de produto: o EIXO deixa de ser
@@ -76,5 +127,6 @@ automação e IA** com os módulos de negócio próprios, tudo em português.
   caixa de entrada unificada, relatórios e Help Center, com a primeira
   configuração de marca e idioma.
 
+[0.2.1]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.1
 [0.2.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.0
 [0.1.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.1.0
