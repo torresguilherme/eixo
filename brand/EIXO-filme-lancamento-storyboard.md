@@ -61,7 +61,7 @@ Robôs, cérebros artificiais, hologramas, "glow" de ficção científica, engre
 | | |
 |---|---|
 | **Imagem** | As linhas laranja voltam e **convergem**. Os elementos dispersos são "puxados" e se encaixam. |
-| **Ação** | Forma-se um símbolo geométrico em **X** (duas barras diagonais que se cruzam), montado como arquitetura que se encaixa. |
+| **Ação** | Forma-se o **símbolo do EIXO** — o feixe de linhas curvas que converge para o eixo central — montado como arquitetura que se encaixa. |
 | **Câmera** | Snap de foco, push-in rápido e preciso no cruzamento. |
 | **VO** | — |
 | **SFX** | "Clique" limpo de encaixe; a trilha ganha resolução harmônica. |
@@ -82,7 +82,7 @@ Sequência de **capturas reais** do produto (UI areia + azul + laranja), cada m�
 ### ATO 5 — ASSINATURA · 0:16–0:20
 | | |
 |---|---|
-| **Imagem** | Tudo converge novamente para o **X**. O X resolve no **logotipo EIXO** sobre azul profundo. |
+| **Imagem** | Tudo converge novamente para o **feixe**. As linhas se resolvem no **símbolo EIXO** sobre azul profundo. |
 | **Ação** | End-card limpo; entra a assinatura. |
 | **Câmera** | Estabiliza, respira, para. |
 | **VO** | "EIXO. Todas as conexões passam por aqui." |
@@ -92,7 +92,7 @@ Sequência de **capturas reais** do produto (UI areia + azul + laranja), cada m�
 ---
 
 ## 3. Mapa de conexões (o "eixo" visual)
-O X é o motivo condutor. Ele nasce das ruas de Brasília (eixo), reaparece como nó de rede no ato 2→3, vira conector entre os módulos no ato 4 e se resolve como logo no ato 5. Toda transição é um **alinhamento de linhas**, nunca um corte.
+O feixe é o motivo condutor. Ele nasce das ruas de Brasília (eixo), reaparece como nó de rede no ato 2→3, vira conector entre os módulos no ato 4 e se resolve como símbolo no ato 5. Toda transição é um **alinhamento de linhas**, nunca um corte.
 
 ---
 
@@ -120,7 +120,7 @@ Diretrizes de captura: 1920×1080 (o enquadramento vertical recorta o centro), d
 
 > Cinematic 20-second vertical launch film for EIXO, a Brazilian business platform (CRM, customer service, automation and AI). Premium enterprise-tech commercial. NO sci-fi: no robots, no artificial brains, no holograms.
 > PALETTE: deep navy #172A3B, warm orange #F2A65A, champagne sand #E9E5DC, off-white.
-> 0–4s aerial cinematic reveal of Brasília (Eixo Monumental, Congress towers, Cathedral) at golden hour; thin luminous orange lines draw over the city connecting buildings. 4–7s abstract void with disconnected chat bubbles, contacts, spreadsheets and tasks drifting apart. 7–9s orange lines converge and assemble into a geometric letter X. 9–16s real modern SaaS interfaces (CRM kanban pipeline, WhatsApp-style inbox, contacts, AI assistant panel, automation workflow nodes, analytics dashboards) with smooth zooms, parallax and orange lines linking modules. 16–20s everything converges to the X, resolving into the EIXO logo on deep navy with the tagline "TODAS AS CONEXÕES PASSAM POR AQUI."
+> 0–4s aerial cinematic reveal of Brasília (Eixo Monumental, Congress towers, Cathedral) at golden hour; thin luminous orange lines draw over the city connecting buildings. 4–7s abstract void with disconnected chat bubbles, contacts, spreadsheets and tasks drifting apart. 7–9s orange lines converge and assemble into the EIXO symbol (curved lines converging on a central axis). 9–16s real modern SaaS interfaces (CRM kanban pipeline, WhatsApp-style inbox, contacts, AI assistant panel, automation workflow nodes, analytics dashboards) with smooth zooms, parallax and orange lines linking modules. 16–20s everything converges to the symbol, resolving into the EIXO logo on deep navy with the tagline "TODAS AS CONEXÕES PASSAM POR AQUI."
 > VOICE-OVER (Brazilian Portuguese, calm and confident): "Brasília nasceu de eixos. Linhas que conectam tudo." / "Os negócios também precisam de conexão." / "CRM, atendimento, automação e inteligência artificial em um só lugar." / "EIXO. Todas as conexões passam por aqui."
 > MUSIC: premium cinematic tech score, warm synth pad building to an uplifting resolution, clean ending at the logo reveal.
 
