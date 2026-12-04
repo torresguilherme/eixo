@@ -716,3 +716,24 @@ e [`round16-proposal-pix-autopay.md`](round16-proposal-pix-autopay.md).
   `Proposta E2E - Validação Real` (Receita/Pago/R$ 2.490) na Visão financeira;
   confirmado no banco (`PixCharge#84`, `FinanceTransaction#87`). 53 exemplos
   focados verdes; RuboCop limpo (`c9a3c044d`).
+
+---
+
+## Rodada 17 (2026-12-04) — prontidão (Frente 3): permissões → WhatsApp → produção
+
+Detalhe completo em
+[`round17-agent-permissions-whatsapp.md`](round17-agent-permissions-whatsapp.md).
+
+- **Gating de agente** (`87217c5c9`): estados vazios de Catálogo e CRM
+  ("Novo produto", "Ir para configurações") deixam de aparecer para agentes.
+  A matriz de policies (admin × agente) foi conferida; a sidebar já filtra as
+  rotas admin-only.
+- **WhatsApp/Evolution ponta a ponta**: o agente **responde** pela GUI na conversa
+  do inbox de teste (mensagem aceita pela Evolution, `source_id` retornado, sem
+  `external_error`). A janela de **24h** do `Channel::Whatsapp` vale também para o
+  Evolution (herança do upstream) — reaberta com um evento real no webhook do EIXO.
+- **Config/estado do Evolution visível ao admin** (`467eaa314`): a aba
+  "Configuração" não era criada para inboxes Evolution; agora exibe URL, instância
+  e `connection_state` (`open`), sem expor segredos. 4/4 specs verdes.
+- **Build de produção** do frontend (`NODE_ENV=production vite build`):
+  **✓ built in 47.87s**, sem erros (inclui os 8 módulos da fork).
