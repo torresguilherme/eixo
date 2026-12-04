@@ -140,6 +140,16 @@ Meta-style shape the shared pipeline expects and decodes inline base64 media int
 a `Tempfile`, so contact/conversation resolution, dedup locking and identifier
 sync are identical to the other WhatsApp providers.
 
+The Evolution message webhook carries only the contact's own `pushName`, so a
+contact that is not saved on the operator's phone arrives titled with its phone
+number and without a picture. After resolving a contact, the adapter looks the
+number up through `POST /chat/fetchProfile/{instance}` and backfills the saved
+name (only while the contact still shows the phone number, so an operator-set
+name is never overwritten) and the profile picture through the shared
+`Avatar::AvatarFromUrlJob`. The lookup is throttled to one per contact per
+`PROFILE_SYNC_WINDOW` (10 minutes), tracked in `contact.additional_attributes`, so
+message throughput does not turn into one profile request per message.
+
 ## Security and multi-tenancy
 
 - The Evolution API key and webhook token are stored server-side and removed from
