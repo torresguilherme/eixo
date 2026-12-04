@@ -4,6 +4,40 @@ Todas as mudanças relevantes do **EIXO** são registradas aqui.
 O projeto mantém o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento semântico.
 
+## [0.3.0] — 2026-12-04
+
+O runtime do EIXO passa do Rails 8.0.5.2 para o **Rails 8.1.4.1**, uma série com
+suporte de segurança até outubro de 2027. As dependências acompanham o novo
+framework, a reconfirmação de e-mail volta a funcionar e nada dos formatos
+persistidos, das integrações ou dos defaults de framework (seguem em 7.0) muda.
+
+### Alterado
+
+- **Rails:** `rails` e os gems do framework passam para **8.1.4.1**. As
+  dependências acompanham: `acts-as-taggable-on` 13, `bullet` 8.3.1 (dev),
+  `devise-two-factor` 6.4.1, `devise_token_auth` 1.3.0, `rails-i18n` 8.1.2,
+  `responders` 3.2.1 e `action_text-trix` 2.1.19. O `sidekiq` permanece em 7.3.10
+  (`~> 7.3.10`) com `connection_pool` 2.5.5 (`< 3`), e o `administrate` continua
+  em 1.0.0.
+- **Schema:** o dump passa a se declarar `ActiveRecord::Schema[8.1]`; nenhuma
+  tabela, coluna, índice ou dado é alterado.
+
+### Corrigido
+
+- **Reconfirmação de e-mail:** o `devise_token_auth` 1.3.0 renomeou o gancho que
+  força a checagem de mudança de e-mail para `devise_will_save_change_to_email?`.
+  Sem tratá-lo, a troca de e-mail passava a ser gravada na hora, sem preencher
+  `unconfirmed_email` nem enviar o link de confirmação. O modelo `User` volta a
+  reportar a mudança real nos dois nomes.
+
+### Notas
+
+- Os defaults de framework continuam em `config.load_defaults 7.0`; a ativação
+  acumulada dos defaults 7.1, 7.2, 8.0 e 8.1 permanece um trabalho separado.
+- Rollback é apenas de código para a versão anterior (Rails 8.0.5.2); os formatos
+  persistidos são compatíveis.
+- Guia de migração: `docs/rails_upgrades/8_1.md`.
+
 ## [0.2.2] — 2026-12-04
 
 Fechamento das pendências abertas no 0.2.1: a instância deixa de enviar telemetria
@@ -151,6 +185,7 @@ automação e IA** com os módulos de negócio próprios, tudo em português.
   caixa de entrada unificada, relatórios e Help Center, com a primeira
   configuração de marca e idioma.
 
+[0.3.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.3.0
 [0.2.2]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.2
 [0.2.1]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.1
 [0.2.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.0
