@@ -1,0 +1,299 @@
+# Brazilian Portuguese copy for the Super Admin configuration screens.
+# config/installation_config.yml keeps the English source strings and acts as the
+# fallback; SuperAdmin::UiHelper#config_title/config_description overlay these keys.
+pt_BR:
+  super_admin:
+    app_configs:
+      ENABLE_ACCOUNT_SIGNUP:
+        title: 'Permitir cadastro de contas'
+        description: 'Permitir que os usuários se cadastrem e criem novas contas'
+      FIREBASE_PROJECT_ID:
+        title: 'ID do projeto Firebase'
+        description: 'ID do projeto Firebase'
+      FIREBASE_CREDENTIALS:
+        title: 'Credenciais do Firebase'
+        description: 'Conteúdo do arquivo JSON de credenciais do Firebase'
+      WEBHOOK_TIMEOUT:
+        title: 'Tempo limite do webhook (segundos)'
+        description: 'Tempo máximo que o EIXO aguarda a resposta de um webhook antes de falhar a solicitação'
+      MAXIMUM_FILE_UPLOAD_SIZE:
+        title: 'Limite de tamanho de anexo (MB)'
+        description: 'Tamanho máximo de anexo permitido para upload, em MB'
+      WIDGET_TOKEN_EXPIRY:
+        title: 'Expiração do token do widget'
+        description: 'Expiração do token em dias'
+      MOBILE_APP_MIN_IOS_VERSION:
+        title: 'Versão mínima do app iOS'
+        description: 'Versão mínima do app iOS do EIXO que pode usar esta instalação, ex.: 4.10.0. Apps mais antigos precisam atualizar para continuar. Defina apenas depois que essa versão estiver publicada na loja. Deixe em branco para permitir todas as versões.'
+      MOBILE_APP_MIN_ANDROID_VERSION:
+        title: 'Versão mínima do app Android'
+        description: 'Versão mínima do app Android do EIXO que pode usar esta instalação, ex.: 4.10.0. Apps mais antigos precisam atualizar para continuar. Defina apenas depois que essa versão estiver publicada na loja. Deixe em branco para permitir todas as versões.'
+      DISABLE_META_INBOX_CREATION:
+        title: 'Desativar criação de caixas da Meta'
+        description: 'Desativa a criação de caixas de entrada do Facebook, Instagram e WhatsApp Embedded Signup durante incidentes da Meta'
+      DISABLE_META_MESSAGE_SENDING:
+        title: 'Desativar envio de mensagens da Meta'
+        description: 'Desativa o envio de mensagens do Instagram durante incidentes da Meta'
+      SMTP_ADDRESS:
+        title: 'Endereço SMTP'
+        description: 'Hostname do servidor SMTP usado para enviar e-mails. Deixe em branco para usar a variável de ambiente SMTP_ADDRESS.'
+      SMTP_PORT:
+        title: 'Porta SMTP'
+        description: 'Porta do servidor SMTP. Padrão: 587.'
+      SMTP_DOMAIN:
+        title: 'Domínio SMTP'
+        description: 'Domínio HELO usado ao conversar com o servidor SMTP.'
+      SMTP_USERNAME:
+        title: 'Usuário SMTP'
+        description: 'Usuário para autenticação SMTP. Deixe em branco quando o servidor não exigir autenticação.'
+      SMTP_PASSWORD:
+        title: 'Senha SMTP'
+        description: 'Senha para autenticação SMTP.'
+      SMTP_AUTHENTICATION:
+        title: 'Autenticação SMTP'
+        description: 'Método de autenticação usado pelo servidor SMTP.'
+        options:
+          login: 'Login'
+          plain: 'Simples'
+          cram_md5: 'CRAM-MD5'
+      SMTP_ENABLE_STARTTLS_AUTO:
+        title: 'Ativar STARTTLS'
+        description: 'Atualiza a conexão para TLS usando STARTTLS. Mantenha ativado para a porta 587.'
+      SMTP_OPENSSL_VERIFY_MODE:
+        title: 'Modo de verificação OpenSSL'
+        description: 'Verificação do certificado TLS. Use "none" apenas para servidores com certificado autoassinado.'
+        options:
+          peer: 'Peer (verificar certificado)'
+          none: 'Nenhum (aceitar qualquer certificado)'
+      MAILER_SENDER_EMAIL:
+        title: 'E-mail do remetente'
+        description: 'Remetente padrão dos e-mails enviados, no formato "Nome <email@dominio.com>".'
+      MAILER_INBOUND_EMAIL_DOMAIN:
+        title: 'Domínio de e-mail de entrada'
+        description: 'Nome de domínio usado para gerar os e-mails de continuidade de conversa (resposta+id@dominio.com)'
+      ACCOUNT_EMAILS_LIMIT:
+        title: 'Limite diário de e-mails da conta'
+        description: 'Número máximo de e-mails (fora dos canais) que uma conta pode enviar por dia'
+      ACCOUNT_EMAILS_PLAN_LIMITS:
+        title: 'Limites de e-mail por plano (diário)'
+        description: 'Limites diários de envio de e-mail por plano, em JSON'
+      FB_APP_ID:
+        title: 'ID do app Facebook'
+      FB_VERIFY_TOKEN:
+        title: 'Token de verificação do Facebook'
+        description: 'Token de verificação usado pelo webhook do Messenger'
+      FB_APP_SECRET:
+        title: 'Segredo do app Facebook'
+      IG_VERIFY_TOKEN:
+        title: 'Token de verificação do Instagram'
+        description: 'Token de verificação usado pelo webhook do Instagram'
+      FACEBOOK_API_VERSION:
+        title: 'Versão da API do Facebook'
+        description: 'Configure se quiser usar uma versão diferente da API do Facebook. O valor precisa começar com `v`.'
+      ENABLE_MESSENGER_CHANNEL_HUMAN_AGENT:
+        title: 'Ativar agente humano'
+        description: 'Ativa o agente humano no canal Messenger para estender o prazo de resposta. Exige aprovação adicional do app: https://developers.facebook.com/docs/features-reference/human-agent/'
+      ENABLE_SHOPIFY_INTEGRATION:
+        title: 'Ativar integração com Shopify'
+        description: 'Ativa OAuth, APIs de integração de conta, webhooks e telas da Shopify no painel'
+      SHOPIFY_CLIENT_ID:
+        title: 'Shopify Client ID'
+        description: 'O Client ID (API Key) da sua conta de parceiro Shopify'
+      SHOPIFY_CLIENT_SECRET:
+        title: 'Shopify Client Secret'
+        description: 'O Client Secret (API Secret Key) da sua conta de parceiro Shopify'
+      SHOPIFY_APP_STORE_URL:
+        title: 'URL da App Store Shopify'
+        description: 'A URL da listagem na App Store da Shopify (ex.: https://apps.shopify.com/seu-app)'
+      SHOPIFY_PARTNER_ORGANIZATION_ID:
+        title: 'ID da organização de parceiro Shopify'
+        description: 'O ID numérico da organização usado para acessar a Partner API da Shopify'
+      SHOPIFY_PARTNER_APP_ID:
+        title: 'ID do app de parceiro Shopify'
+        description: 'O GID do app Shopify usado para consultar assinaturas de preço gerenciado'
+      SHOPIFY_PARTNER_ACCESS_TOKEN:
+        title: 'Token de acesso de parceiro Shopify'
+        description: 'O token da Partner API com permissão Manage apps'
+      SHOPIFY_PARTNER_API_VERSION:
+        title: 'Versão da Partner API Shopify'
+        description: 'A versão fixada da Partner API usada para preço gerenciado'
+      AZURE_APP_ID:
+        title: 'ID do app Azure'
+        description: 'O App ID usado para autenticar com as contas Microsoft dos clientes. Saiba mais em: https://chwt.app/dev/ms'
+      AZURE_APP_SECRET:
+        title: 'Segredo do app Azure'
+      LINEAR_CLIENT_ID:
+        title: 'Linear Client ID'
+        description: 'Client ID do Linear'
+      LINEAR_CLIENT_SECRET:
+        title: 'Linear Client Secret'
+        description: 'Client secret do Linear'
+      STRIPE_APP_AUTHORIZE_URL:
+        title: 'URL de autorização do app Stripe'
+        description: 'Use o link de OAuth do app Stripe para esta instalação: modo Live em produção ou Sandbox para testes. O link e a chave secreta precisam usar o mesmo ambiente.'
+      STRIPE_APP_SECRET_KEY:
+        title: 'Chave secreta do app Stripe'
+        description: 'Use a chave secreta live do desenvolvedor no modo Live, ou a chave secreta sandbox gerenciada pelo app no Sandbox. É necessário Active Record encryption. Trocar de ambiente exige reconectar as contas existentes.'
+      STRIPE_APP_WEBHOOK_SECRET:
+        title: 'Segredo de assinatura do webhook do app Stripe'
+        description: 'Segredo de assinatura do endpoint de webhook da conta conectada do app Stripe em /webhooks/stripe_app. Assine account.application.deauthorized para desconectar contas desinstaladas.'
+      SLACK_CLIENT_ID:
+        title: 'Slack Client ID'
+        description: 'Client ID do Slack'
+      SLACK_CLIENT_SECRET:
+        title: 'Slack Client Secret'
+        description: 'Client secret do Slack'
+      SLACK_SIGNING_SECRET:
+        title: 'Slack Signing Secret'
+        description: 'Segredo de assinatura do Slack usado para validar assinaturas de webhooks de entrada'
+      INSTAGRAM_LOGIN_METHOD:
+        title: 'Método de login para novas conexões'
+        description: 'Aplica-se ao criar ou reconectar uma caixa do Instagram. Caixas existentes mantêm a conexão atual.'
+        options:
+          instagram_login: 'Login do Instagram'
+          unified_login: 'Login unificado (recomendado para novos apps Meta)'
+      INSTAGRAM_APP_NAME:
+        title: 'Nome do app Instagram (opcional)'
+        description: 'Um rótulo para ajudar a identificar este app. Não afeta a conexão.'
+      INSTAGRAM_APP_ID:
+        title: 'ID do app Instagram'
+      INSTAGRAM_APP_SECRET:
+        title: 'Segredo do app Instagram'
+        description: 'O App Secret usado para autenticação do Instagram'
+      INSTAGRAM_UNIFIED_APP_NAME:
+        title: 'Nome do app Meta de login unificado do Instagram (opcional)'
+        description: 'Um rótulo para ajudar a identificar este app. Não afeta a conexão.'
+      INSTAGRAM_UNIFIED_APP_ID:
+        title: 'ID do app Meta de login unificado do Instagram'
+        description: 'O app ID da Meta para a API do Instagram com Login unificado.'
+      INSTAGRAM_UNIFIED_APP_SECRET:
+        title: 'Segredo do app Meta de login unificado do Instagram'
+        description: 'O app secret da Meta para a API do Instagram com Login unificado.'
+      INSTAGRAM_CONFIGURATION_ID:
+        title: 'ID de configuração do login unificado do Instagram'
+        description: 'O configuration ID do Facebook Login for Business do seu app Meta.'
+      INSTAGRAM_VERIFY_TOKEN:
+        title: 'Token de verificação do Instagram'
+        description: 'Token de verificação usado pelo webhook do Instagram'
+      ENABLE_INSTAGRAM_CHANNEL_HUMAN_AGENT:
+        title: 'Ativar agente humano no canal Instagram'
+        description: 'Ativa o agente humano no canal Instagram para estender o prazo de resposta. Exige aprovação adicional do app: https://developers.facebook.com/docs/features-reference/human-agent/'
+      INSTAGRAM_API_VERSION:
+        title: 'Versão da API do Instagram'
+        description: 'Configure se quiser usar uma versão diferente da API do Instagram. O valor precisa começar com `v`.'
+      TIKTOK_APP_ID:
+        title: 'ID do app TikTok'
+      TIKTOK_APP_SECRET:
+        title: 'Segredo do app TikTok'
+      TIKTOK_API_VERSION:
+        title: 'Versão da API do TikTok'
+        description: 'Configure se quiser usar uma versão diferente da API do TikTok. O valor precisa começar com `v`.'
+      WHATSAPP_APP_ID:
+        title: 'ID do app WhatsApp'
+        description: 'O App ID do Facebook para a integração com a API do WhatsApp Business'
+      WHATSAPP_CONFIGURATION_ID:
+        title: 'ID de configuração do WhatsApp'
+        description: 'O configuration ID do fluxo de cadastro incorporado do WhatsApp (obrigatório para o cadastro incorporado)'
+      WHATSAPP_APP_SECRET:
+        title: 'Segredo do app WhatsApp'
+        description: 'O App Secret do fluxo de cadastro incorporado do WhatsApp (obrigatório para o cadastro incorporado)'
+      WHATSAPP_API_VERSION:
+        title: 'Versão da API do WhatsApp'
+        description: 'Configure se quiser usar uma versão diferente da API do WhatsApp. O valor precisa começar com `v`.'
+      NOTION_CLIENT_ID:
+        title: 'Notion Client ID'
+        description: 'Client ID do Notion'
+      NOTION_CLIENT_SECRET:
+        title: 'Notion Client Secret'
+        description: 'Client secret do Notion'
+      GOOGLE_OAUTH_CLIENT_ID:
+        title: 'Google OAuth Client ID'
+        description: 'Client ID do Google OAuth para autenticação por e-mail'
+      GOOGLE_OAUTH_CLIENT_SECRET:
+        title: 'Google OAuth Client Secret'
+        description: 'Client secret do Google OAuth para autenticação por e-mail'
+      GOOGLE_OAUTH_REDIRECT_URI:
+        title: 'URI de redirecionamento do Google OAuth'
+        description: 'A URI de redirecionamento configurada no seu app Google OAuth'
+      ENABLE_GOOGLE_OAUTH_LOGIN:
+        title: 'Ativar login com Google OAuth'
+        description: 'Mostra o Google OAuth como opção de login quando as credenciais estão configuradas'
+      GOOGLE_CALENDAR_CLIENT_ID:
+        title: 'Google Calendar OAuth Client ID'
+        description: 'Client ID do Google OAuth usado para conectar as agendas dos agentes'
+      GOOGLE_CALENDAR_CLIENT_SECRET:
+        title: 'Google Calendar OAuth Client Secret'
+        description: 'Client secret do Google OAuth usado para conectar as agendas dos agentes'
+      GOOGLE_CALENDAR_REDIRECT_URI:
+        title: 'URI de redirecionamento do Google Calendar OAuth'
+        description: 'Substituição opcional da URI de redirecionamento do Google Calendar OAuth. Padrão: <FRONTEND_URL>/google_calendar/callback'
+      CAPTAIN_OPEN_AI_API_KEY:
+        title: 'Chave de API da OpenAI'
+        description: 'A chave de API usada para autenticar as solicitações aos serviços da OpenAI no Captain (IA).'
+      CAPTAIN_OPEN_AI_MODEL:
+        title: 'Modelo OpenAI'
+        description: 'O modelo OpenAI configurado para uso no Captain (IA). Padrão: gpt-6-luna'
+      CAPTAIN_OPEN_AI_ENDPOINT:
+        title: 'Endpoint da API OpenAI (opcional)'
+        description: 'O endpoint OpenAI configurado para uso no Captain (IA). Padrão: https://api.openai.com/'
+      CAPTAIN_OPENROUTER_API_KEY:
+        title: 'Chave de API do OpenRouter'
+        description: 'A chave de API do OpenRouter usada pelo Classificador do Captain e pelos monitores de conversa.'
+      CAPTAIN_OPENROUTER_DECISION_MODEL_ENDPOINT:
+        title: 'Endpoint do modelo de decisão do OpenRouter'
+        description: 'A URL base da API do OpenRouter para o Classificador do Captain e os monitores de conversa. Exemplo: https://openrouter.ai/api'
+      ENABLE_SAML_SSO_LOGIN:
+        title: 'Ativar login SAML SSO'
+        description: 'Mostra o SAML SSO como opção de login. Não pode ser desativado se houver usuários usando autenticação SAML.'
+      INSTALLATION_NAME:
+        title: 'Nome da instalação'
+        description: 'Nome da instalação usado no painel, no título e em outros lugares.'
+      LOGO_THUMBNAIL:
+        title: 'Miniatura do logo'
+        description: 'Miniatura usada como favicon (512px X 512px)'
+      LOGO:
+        title: 'Logo'
+        description: 'Logo usado no painel, na tela de login etc.'
+      LOGO_DARK:
+        title: 'Logo (modo escuro)'
+        description: 'Logo usado no painel, na tela de login etc. no modo escuro'
+      BRAND_NAME:
+        title: 'Nome da marca'
+        description: 'Nome usado nos e-mails e no widget'
+      BRAND_URL:
+        title: 'URL da marca'
+        description: 'URL usada nos e-mails na seção “Desenvolvido por”'
+      WIDGET_BRAND_URL:
+        title: 'URL da marca no widget'
+        description: 'URL usada no widget na seção “Desenvolvido por”'
+      TERMS_URL:
+        title: 'URL dos termos'
+        description: 'URL dos termos de serviço exibida na página de cadastro'
+      PRIVACY_URL:
+        title: 'URL da privacidade'
+        description: 'URL da política de privacidade exibida no aplicativo'
+      DISPLAY_MANIFEST:
+        title: 'Metadados'
+        description: 'Exibe metadados padrão, como favicons e avisos de atualização'
+      CAPTAIN_TOOLS_MANIFEST_ENABLED:
+        title: 'Manifesto de ferramentas do Captain'
+        description: 'Mostra a opção de instalar conjuntos de ferramentas do Captain a partir de manifestos do GitHub.'
+      CAPTAIN_TOOLS_CATALOG_URL:
+        title: 'URL do catálogo de ferramentas do Captain'
+        description: 'URL base do catálogo de ferramentas do Captain. O painel anexa .json a esta URL para listar os conjuntos, então ela precisa permitir requisições entre origens.'
+      CAPTAIN_CHATWOOT_DOCS_URL:
+        title: 'URL da documentação do Chatwoot'
+        description: 'URL base do portal de ajuda do Chatwoot que o Copilot consulta para responder dúvidas sobre o uso do Chatwoot, como https://www.chatwoot.com/hc/user-guide. O Copilot envia as buscas para este endereço. Deixe em branco para desativar a busca de documentação.'
+      CAPTAIN_EMBEDDING_MODEL:
+        title: 'Modelo de embeddings (opcional)'
+        description: 'Modelo de embeddings configurado para uso no Captain (IA). Padrão: text-embedding-3-small'
+      CAPTAIN_FIRECRAWL_API_KEY:
+        title: 'Chave de API do FireCrawl (opcional)'
+        description: 'Chave de API do FireCrawl para o serviço Captain (IA)'
+      SHOPIFY_APP_HANDLE:
+        title: 'Handle do app Shopify'
+        description: 'Handle do app usado nas URLs de preço do Shopify Admin App'
+      updated: 'Configurações de %{config} atualizadas com sucesso.'
+      restart_required: 'Reinicie os processos web e worker do EIXO para aplicar esta alteração em todos os lugares.'
+      boolean_true: 'Sim'
+      boolean_false: 'Não'

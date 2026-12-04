@@ -1,5 +1,5 @@
-<% content_for(:title) { t("super_admin.settings.configure_title", config: @config.titleize) } %>
 <% settings_page = settings_pages.map(&:last).find { |attrs| attrs['config_key'] == @config } || {} %>
+<% content_for(:title) { settings_page['name'] || @config.titleize } %>
 
 <%= render "section",
            title: settings_page['name'] || @config.titleize,
@@ -13,19 +13,21 @@
         <% field_id = "app_config_#{key}" %>
         <% login_method = config['instagram_login_method'] %>
         <% visible = login_method.blank? || login_method == @app_config['INSTAGRAM_LOGIN_METHOD'] %>
+        <% title = config_title(key, config) %>
+        <% description = config_description(key, config) %>
         <div data-instagram-login-method="<%= login_method %>"
              class="<%= class_names("gap-x-8 gap-y-1.5 px-5 py-4", "grid" => visible, "hidden" => !visible,
                                     "sm:grid-cols-2" => config['type'] != 'code') %>">
           <div class="text-label text-n-slate-12">
-            <%= form.label "app_config[#{key}]", config['display_title'] || key, for: field_id %>
-            <% if config['description'].present? %>
-              <p class="mt-0.5 max-w-xl text-label-small text-n-slate-11"><%= config['description'] %></p>
+            <%= form.label "app_config[#{key}]", title, for: field_id %>
+            <% if description.present? %>
+              <p class="mt-0.5 max-w-xl text-label-small text-n-slate-11"><%= description %></p>
             <% end %>
           </div>
           <fieldset class="min-w-0" <%= 'disabled' unless visible %>>
             <% if config['type'] == 'boolean' %>
               <%= form.select "app_config[#{key}]",
-                              [["True", true], ["False", false]],
+                              [[t("super_admin.app_configs.boolean_true"), true], [t("super_admin.app_configs.boolean_false"), false]],
                               { selected: ActiveModel::Type::Boolean.new.cast(@app_config[key]) },
                               id: field_id, class: ui(:select) %>
             <% elsif config['type'] == 'code' %>
@@ -49,7 +51,7 @@
               </div>
             <% elsif config['type'] == 'select' && config['options'].present? %>
               <%= form.select "app_config[#{key}]",
-                              config['options'].map { |val, label| [label, val] },
+                              config_options(key, config),
                               { selected: @app_config[key] },
                               id: field_id, class: ui(:select) %>
             <% else %>

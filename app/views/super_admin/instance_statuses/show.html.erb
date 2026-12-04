@@ -14,8 +14,8 @@
     <% @metrics.slice(*status_icons.keys).each do |key, value| %>
       <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-4">
         <%= render "icon_tile", icon: status_icons[key] %>
-        <h2 class="text-heading-3"><%= key %></h2>
-        <%= render "badge", label: value.to_s.titleize, tone: (value.to_s.in?(%w[true completed]) ? :success : :danger) %>
+        <h2 class="text-heading-3"><%= metric_label(key) %></h2>
+        <%= render "badge", label: metric_value(value), tone: (value.to_s.in?(%w[true completed]) ? :success : :danger) %>
       </div>
     <% end %>
   </div>
@@ -24,7 +24,7 @@
     <dl class="-mb-px grid grid-cols-1 overflow-hidden rounded-b-xl sm:grid-cols-2">
       <% @metrics.except(*status_icons.keys).each do |key, value| %>
         <div class="flex min-w-0 items-baseline justify-between gap-4 border-b border-n-weak px-5 py-3 sm:odd:border-e">
-          <dt class="text-body-main text-n-slate-11"><%= key %></dt>
+          <dt class="text-body-main text-n-slate-11"><%= metric_label(key) %></dt>
           <dd class="min-w-0 break-all text-end font-mono text-xs text-n-slate-12"><%= value %></dd>
         </div>
       <% end %>

@@ -1,0 +1,223 @@
+# Brazilian Portuguese copy for the Administrate-based Super Admin screens.
+#
+# Administrate ships its locales under the `pt-BR` key, while the application
+# runs in `pt_BR`; without an overlay every built-in string (and the field
+# labels the console views look up as `helpers.label.*`) falls back to English.
+# Keeping them here gives the console a single Portuguese source.
+#
+# The console views look field labels up through `page.resource_name`, which
+# Administrate derives from the dashboard name and is singular ("account",
+# "user", ...), so the keys below are singular too.
+pt_BR:
+  administrate:
+    actions:
+      confirm: 'Você tem certeza?'
+      destroy: 'Excluir'
+      edit: 'Editar'
+      edit_resource: 'Editar %{name}'
+      show_resource: 'Visualizar %{name}'
+      new_resource: 'Criar %{name}'
+      back: 'Voltar'
+    controller:
+      create:
+        success: '%{resource} criado com sucesso.'
+      destroy:
+        success: '%{resource} excluído com sucesso.'
+      update:
+        success: '%{resource} atualizado com sucesso.'
+    fields:
+      has_many:
+        more: 'Exibindo %{count} de %{total_count}'
+        none: 'Nenhum'
+    form:
+      error: erro
+      errors: '%{pluralized_errors} impediram que %{resource_name} fosse salvo:'
+    navigation:
+      back_to_app: 'Voltar ao aplicativo'
+    search:
+      clear: 'Limpar pesquisa'
+      label: 'Pesquisar %{resource}'
+  # Administrate renders validation errors through `errors.full_messages`, which
+  # resolves field names via `human_attribute_name` (the `activerecord.attributes`
+  # namespace) rather than `helpers.label`. Mirror the labels here so errors read
+  # as "Nome não pode ficar em branco" instead of "Name não pode ficar em branco".
+  activerecord:
+    attributes:
+      account:
+        id: 'ID'
+        name: 'Nome'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+        locale: 'Idioma'
+        users: 'Usuários'
+        conversations: 'Conversas'
+        status: 'Status'
+        suspension_history: 'Histórico de suspensão'
+        account_users: 'Membros'
+        custom_attributes: 'Atributos personalizados'
+        limits: 'Limites'
+        all_features: 'Recursos'
+        manually_managed_features: 'Recursos gerenciados manualmente'
+        captain_models: 'Modelos de IA'
+      user:
+        id: 'ID'
+        avatar: 'Avatar'
+        avatar_url: 'Avatar'
+        name: 'Nome'
+        type: 'Tipo'
+        display_name: 'Nome de exibição'
+        email: 'E-mail'
+        unconfirmed_email: 'E-mail não confirmado'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+        confirmed_at: 'Confirmado em'
+        confirmation_sent_at: 'Confirmação enviada em'
+        accounts: 'Contas'
+        account_users: 'Contas'
+        password: 'Senha'
+        provider: 'Provedor'
+        uid: 'UID'
+        sign_in_count: 'Nº de acessos'
+        current_sign_in_at: 'Acesso atual'
+        last_sign_in_at: 'Acesso anterior'
+        current_sign_in_ip: 'IP do acesso atual'
+        last_sign_in_ip: 'IP do acesso anterior'
+        confirmation_token: 'Token de confirmação'
+        tokens: 'Tokens'
+        pubsub_token: 'Token PubSub'
+      agent_bot:
+        id: 'ID'
+        avatar: 'Avatar'
+        avatar_url: 'Avatar'
+        account: 'Conta'
+        name: 'Nome'
+        description: 'Descrição'
+        outgoing_url: 'URL de saída'
+        access_token: 'Token de acesso'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+      platform_app:
+        id: 'ID'
+        name: 'Nome'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+        access_token: 'Token de acesso'
+      installation_config:
+        id: 'ID'
+        name: 'Nome'
+        value: 'Valor'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+      access_token:
+        id: 'ID'
+        token: 'Token'
+        owner: 'Proprietário'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+      platform_banner:
+        id: 'ID'
+        banner_type: 'Tipo'
+        title: 'Título'
+        banner_message: 'Mensagem'
+        video_url: 'URL do vídeo'
+        active: 'Ativo'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+      account_user:
+        id: 'ID'
+        account: 'Conta'
+        user: 'Usuário'
+        inviter: 'Convidador'
+        role: 'Papel'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+  helpers:
+    label:
+      account:
+        id: 'ID'
+        name: 'Nome'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+        locale: 'Idioma'
+        users: 'Usuários'
+        conversations: 'Conversas'
+        status: 'Status'
+        suspension_history: 'Histórico de suspensão'
+        account_users: 'Membros'
+        custom_attributes: 'Atributos personalizados'
+        limits: 'Limites'
+        all_features: 'Recursos'
+        manually_managed_features: 'Recursos gerenciados manualmente'
+        captain_models: 'Modelos de IA'
+      user:
+        id: 'ID'
+        avatar: 'Avatar'
+        avatar_url: 'Avatar'
+        name: 'Nome'
+        type: 'Tipo'
+        display_name: 'Nome de exibição'
+        email: 'E-mail'
+        unconfirmed_email: 'E-mail não confirmado'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+        confirmed_at: 'Confirmado em'
+        confirmation_sent_at: 'Confirmação enviada em'
+        accounts: 'Contas'
+        account_users: 'Contas'
+        password: 'Senha'
+        provider: 'Provedor'
+        uid: 'UID'
+        sign_in_count: 'Nº de acessos'
+        current_sign_in_at: 'Acesso atual'
+        last_sign_in_at: 'Acesso anterior'
+        current_sign_in_ip: 'IP do acesso atual'
+        last_sign_in_ip: 'IP do acesso anterior'
+        confirmation_token: 'Token de confirmação'
+        tokens: 'Tokens'
+        pubsub_token: 'Token PubSub'
+      agent_bot:
+        id: 'ID'
+        avatar: 'Avatar'
+        avatar_url: 'Avatar'
+        account: 'Conta'
+        name: 'Nome'
+        description: 'Descrição'
+        outgoing_url: 'URL de saída'
+        access_token: 'Token de acesso'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+      platform_app:
+        id: 'ID'
+        name: 'Nome'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+        access_token: 'Token de acesso'
+      installation_config:
+        id: 'ID'
+        name: 'Nome'
+        value: 'Valor'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+      access_token:
+        id: 'ID'
+        token: 'Token'
+        owner: 'Proprietário'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+      platform_banner:
+        id: 'ID'
+        banner_type: 'Tipo'
+        title: 'Título'
+        banner_message: 'Mensagem'
+        video_url: 'URL do vídeo'
+        active: 'Ativo'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
+      account_user:
+        id: 'ID'
+        account: 'Conta'
+        user: 'Usuário'
+        inviter: 'Convidador'
+        role: 'Papel'
+        created_at: 'Criado em'
+        updated_at: 'Atualizado em'
