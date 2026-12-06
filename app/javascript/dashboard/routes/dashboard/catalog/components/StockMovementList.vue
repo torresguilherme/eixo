@@ -1,5 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import { useLocale } from 'shared/composables/useLocale';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import WootLabel from 'dashboard/components-next/label/Label.vue';
 import EmptyState from './EmptyState.vue';
@@ -17,6 +18,12 @@ defineProps({
 });
 
 const { t } = useI18n();
+const { resolvedLocale } = useLocale();
+
+const formatCurrency = value =>
+  formatCatalogCurrency(value, undefined, resolvedLocale.value);
+const formatDateTime = value =>
+  formatCatalogDateTime(value, resolvedLocale.value);
 
 const typeLabel = type =>
   t(MOVEMENT_TYPE_I18N_KEYS[type] || MOVEMENT_TYPE_I18N_KEYS.entry);
@@ -79,7 +86,7 @@ const movementDate = movement =>
       <tr v-for="movement in movements" :key="movement.id">
         <td class="px-4 py-3 border-t border-n-weak">
           <span class="text-n-slate-11">
-            {{ formatCatalogDateTime(movementDate(movement)) }}
+            {{ formatDateTime(movementDate(movement)) }}
           </span>
         </td>
         <td class="px-4 py-3 border-t border-n-weak">
@@ -105,7 +112,7 @@ const movementDate = movement =>
           {{
             movement.unitCost === null || movement.unitCost === undefined
               ? '—'
-              : formatCatalogCurrency(movement.unitCost)
+              : formatCurrency(movement.unitCost)
           }}
         </td>
         <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
