@@ -224,6 +224,29 @@ RSpec.describe 'Proposals API', type: :request do
       expect(response.parsed_body['error']).to eq(I18n.t('proposals.email.recipient_required'))
     end
 
+    it 'rejects a malformed recipient' do
+      post path, params: { email: 'not-an-email' }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('proposals.email.invalid_recipient'))
+    end
+
+    it 'rejects an oversized subject' do
+      post path, params: { email: 'cliente@example.com', subject: 'a' * 256 },
+                 headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('proposals.email.subject_too_long'))
+    end
+
+    it 'rejects an oversized message' do
+      post path, params: { email: 'cliente@example.com', message: 'a' * 5_001 },
+                 headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('proposals.email.message_too_long'))
+    end
+
     it 'forbids when the proposals feature is disabled' do
       account.disable_features!('proposals')
 

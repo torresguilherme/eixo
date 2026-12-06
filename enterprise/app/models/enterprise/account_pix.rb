@@ -1,15 +1,29 @@
 module Enterprise::AccountPix
   extend ActiveSupport::Concern
 
+  # The webhook signing secret is a server-only value: the account settings hash
+  # is serialized to every member of the account, so the secret is kept in
+  # +internal_attributes+, which is never rendered by the API. The receiver
+  # fields, on the other hand, are not secret and may be read by members.
+  WEBHOOK_SECRET_KEY = 'pix_webhook_secret'.freeze
+
   # Account-level Pix receiver and webhook signing secret. Only administrators
   # may change them, so new charges inherit a trusted payment destination and
   # webhook confirmations can be authenticated (see PixCharge and
   # Webhooks::PixController).
   included do
-    store_accessor :settings, :pix_key, :pix_receiver_name, :pix_receiver_city, :pix_webhook_secret
+    store_accessor :settings, :pix_key, :pix_receiver_name, :pix_receiver_city
     validates :pix_key, length: { maximum: 255 }, allow_blank: true
     validates :pix_receiver_name, length: { maximum: 25 }, allow_blank: true
     validates :pix_receiver_city, length: { maximum: 15 }, allow_blank: true
+  end
+
+  def pix_webhook_secret
+    (internal_attributes || {})[WEBHOOK_SECRET_KEY]
+  end
+
+  def pix_webhook_secret=(value)
+    self.internal_attributes = (internal_attributes || {}).merge(WEBHOOK_SECRET_KEY => value)
   end
 
   # Creates the account-wide Pix webhook signing secret on first use, so an

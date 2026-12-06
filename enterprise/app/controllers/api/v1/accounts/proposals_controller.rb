@@ -5,6 +5,8 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::EnterpriseAcco
 
   RESULTS_PER_PAGE = 25
   EXPORT_LIMIT = 5_000
+  SUBJECT_MAX_LENGTH = 255
+  MESSAGE_MAX_LENGTH = 5_000
 
   # A member may only move a proposal along to "sent"; recording the customer's
   # decision (accepted/rejected) or expiring it is left to the public decision
@@ -53,19 +55,36 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::EnterpriseAcco
   # Emails the proposal to the contact. Accepts an optional recipient override,
   # custom subject and custom message; the PDF is generated and attached.
   def email
-    recipient = params[:email].presence || @proposal.contact&.email
-    return render_email_error if recipient.blank?
+    error = email_error
+    return render_email_error(error) if error
 
     ProposalMailer.with(account: Current.account)
-                  .proposal_email(@proposal, recipient, params[:message], params[:subject])
+                  .proposal_email(@proposal, email_recipient, params[:message], params[:subject])
                   .deliver_later
     head :ok
   end
 
   private
 
-  def render_email_error
-    render json: { error: I18n.t('proposals.email.recipient_required') }, status: :unprocessable_entity
+  def email_recipient
+    params[:email].presence || @proposal.contact&.email
+  end
+
+  # The recipient is free-form (a member may send to a prospect, not only to a
+  # saved contact), so the address shape and the note size are validated here
+  # rather than trusting the dashboard to do it.
+  def email_error
+    recipient = email_recipient
+    return :recipient_required if recipient.blank?
+    return :invalid_recipient unless recipient.to_s.match?(URI::MailTo::EMAIL_REGEXP)
+    return :subject_too_long if params[:subject].to_s.length > SUBJECT_MAX_LENGTH
+    return :message_too_long if params[:message].to_s.length > MESSAGE_MAX_LENGTH
+
+    nil
+  end
+
+  def render_email_error(key)
+    render json: { error: I18n.t("proposals.email.#{key}") }, status: :unprocessable_entity
   end
 
   def filtered_proposals

@@ -247,6 +247,25 @@ RSpec.describe 'Pix charges API', type: :request do
     end
   end
 
+  describe 'GET /api/v1/accounts/{account.id}' do
+    it 'keeps the Pix webhook secret out of the settings serialized to members' do
+      account.update!(pix_webhook_secret: 'super-secret')
+
+      get "/api/v1/accounts/#{account.id}", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['settings']).not_to have_key('pix_webhook_secret')
+      expect(response.parsed_body.to_json).not_to include('super-secret')
+    end
+
+    it 'stores the webhook secret outside the serialized settings' do
+      account.update!(pix_webhook_secret: 'super-secret')
+
+      expect(account.reload.settings).not_to have_key('pix_webhook_secret')
+      expect(account.internal_attributes['pix_webhook_secret']).to eq('super-secret')
+    end
+  end
+
   describe 'POST /api/v1/accounts/{account.id}/pix_charges/webhook/rotate' do
     it 'forbids members' do
       post "/api/v1/accounts/#{account.id}/pix_charges/webhook/rotate", headers: agent.create_new_auth_token
