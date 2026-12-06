@@ -9,7 +9,7 @@ ___
 
 O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
 
-<img src="./.github/screenshots/dashboard.png?v=0.3.0b#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard.png?v=0.3.0c#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
 <img src="./.github/screenshots/dashboard-dark.png?v=0.3.0c#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
 
 ---
