@@ -34,6 +34,9 @@ en:
       view_proposal: 'View proposal online'
       attachment_note: 'The proposal is also attached to this email as a PDF.'
       recipient_required: 'Provide an email address to send the proposal.'
+      invalid_recipient: 'Provide a valid email address to send the proposal.'
+      subject_too_long: 'The subject is too long.'
+      message_too_long: 'The message is too long.'
     csv:
       number: 'Number'
       title: 'Title'
