@@ -85,10 +85,7 @@ watch(() => props.deal.id, fetchChanges);
       <Spinner />
     </div>
 
-    <p
-      v-else-if="!hasChanges"
-      class="py-6 mb-0 text-sm text-n-slate-11"
-    >
+    <p v-else-if="!hasChanges" class="py-6 mb-0 text-sm text-n-slate-11">
       {{ t('CRM.DEAL_DETAIL.HISTORY.EMPTY') }}
     </p>
 

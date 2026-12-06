@@ -1,5 +1,12 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -50,8 +57,7 @@ const meta = computed(() => dealsStore.getMeta);
 const isLoading = computed(() => dealsStore.getUIFlags.fetchingList);
 const isDeleting = computed(() => dealsStore.getUIFlags.deletingItem);
 const isSubmitting = computed(
-  () =>
-    dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
+  () => dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
 );
 
 const activePipeline = computed(
@@ -188,7 +194,10 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 </script>
 
 <template>
-  <CrmPageLayout :title="t('CRM.DEALS.TITLE')" :subtitle="t('CRM.DEALS.SUBTITLE')">
+  <CrmPageLayout
+    :title="t('CRM.DEALS.TITLE')"
+    :subtitle="t('CRM.DEALS.SUBTITLE')"
+  >
     <template #actions>
       <Button
         color="blue"
@@ -218,7 +227,11 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
           :show-backdrop="false"
         >
           <template #actions>
-            <Button color="blue" :label="t('CRM.DEALS.NEW_DEAL')" @click="handleCreate" />
+            <Button
+              color="blue"
+              :label="t('CRM.DEALS.NEW_DEAL')"
+              @click="handleCreate"
+            />
           </template>
         </EmptyStateLayout>
       </div>
