@@ -29,6 +29,19 @@ persistidos, das integrações ou dos defaults de framework (seguem em 7.0) muda
   Sem tratá-lo, a troca de e-mail passava a ser gravada na hora, sem preencher
   `unconfirmed_email` nem enviar o link de confirmação. O modelo `User` volta a
   reportar a mudança real nos dois nomes.
+- **Pix:** uma cobrança cancelada ou expirada não pode mais ser confirmada por um
+  webhook atrasado ou reenviado (evita receita fantasma); o webhook de confirmação
+  passa a ter limite de tentativas por IP e o token por cobrança deixa de ser
+  exposto na listagem.
+- **Propostas:** um link público já vencido encerra a proposta como expirada e não
+  aceita mais uma decisão fora do prazo de validade.
+- **Consultas:** o contato precisa pertencer à mesma conta da consulta.
+- **Financeiro:** contas sem moeda definida são tratadas como BRL ao escolher a
+  conta de destino do Pix e a moeda dominante do resumo.
+- **Agenda:** o lembrete é marcado como enviado de forma atômica, evitando e-mails
+  duplicados em execuções concorrentes.
+- **Catálogo:** estoque e estoque mínimo não aceitam valores negativos, e os
+  valores de moeda e data seguem o idioma do usuário.
 
 ### Notas
 
