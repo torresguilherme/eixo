@@ -238,6 +238,13 @@ class Rack::Attack
     req.ip if req.path_without_extensions == '/api/v1/accounts' && req.post?
   end
 
+  ## Pix confirmation webhooks authenticate only with the per-charge token in
+  ## the URL (the provider/automation pastes it), so cap attempts per IP to
+  ## blunt token guessing and replay floods.
+  throttle('pix_webhook/ip', limit: ENV.fetch('RATE_LIMIT_PIX_WEBHOOK', '60').to_i, period: 1.minute) do |req|
+    req.ip if req.path.start_with?('/webhooks/pix/') && req.post?
+  end
+
   ##-----------------------------------------------##
 
   ###-----------------------------------------------###
