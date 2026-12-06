@@ -107,7 +107,7 @@
           <div class="muted"><%= t('proposals.preview.proposal', number: @proposal.number) %></div>
         </div>
         <div class="meta">
-          <span class="badge"><%= t("proposals.preview.status.#{@proposal.status}") %></span>
+          <span class="badge"><%= t("proposals.preview.status.#{@proposal.validity_elapsed? ? 'expired' : @proposal.status}") %></span>
           <% if @proposal.valid_until.present? %>
             <div class="muted"><%= t('proposals.preview.valid_until', date: @proposal.valid_until.strftime('%d/%m/%Y')) %></div>
           <% end %>
@@ -185,7 +185,7 @@
         </div>
       <% end %>
 
-      <% if @proposal.draft? || @proposal.sent? %>
+      <% if (@proposal.draft? || @proposal.sent?) && !@proposal.validity_elapsed? %>
         <div class="decision">
           <%= button_to t('proposals.preview.accept'), accept_public_proposal_path(@proposal.public_token), method: :post, class: 'accept' %>
           <%= button_to t('proposals.preview.reject'), reject_public_proposal_path(@proposal.public_token), method: :post, class: 'reject' %>
