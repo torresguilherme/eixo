@@ -40,6 +40,16 @@ RSpec.describe Finance::RecordPixIncome do
       expect(transaction.finance_account).to eq(real)
     end
 
+    it 'defaults to the BRL account when the charge has no proposal currency hint' do
+      create(:finance_account, account: account, name: 'Dólar', currency: 'USD')
+      real = create(:finance_account, account: account, name: 'Real', currency: 'BRL')
+      charge = create(:pix_charge, account: account)
+
+      transaction = described_class.new(pix_charge: charge).perform
+
+      expect(transaction.finance_account).to eq(real)
+    end
+
     it 'keeps the linked transaction when called again for the same charge' do
       create(:finance_account, account: account)
       charge = create(:pix_charge, account: account)
