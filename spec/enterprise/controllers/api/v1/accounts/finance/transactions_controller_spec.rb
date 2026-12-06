@@ -136,20 +136,29 @@ RSpec.describe 'Finance transactions API', type: :request do
   end
 
   describe 'POST /api/v1/accounts/{account.id}/finance/transactions' do
-    it 'creates the transaction' do
+    it 'lets an administrator create the transaction' do
       expect do
         post "/api/v1/accounts/#{account.id}/finance/transactions",
              params: { finance_transaction: { kind: 'income', status: 'planned', amount: 10, finance_account_id: finance_account.id } },
-             headers: agent.create_new_auth_token, as: :json
+             headers: administrator.create_new_auth_token, as: :json
       end.to change(FinanceTransaction, :count).by(1)
 
       expect(response).to have_http_status(:success)
     end
 
+    it 'forbids agents' do
+      post "/api/v1/accounts/#{account.id}/finance/transactions",
+           params: { finance_transaction: { kind: 'income', amount: 10, finance_account_id: finance_account.id } },
+           headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(FinanceTransaction.count).to eq(0)
+    end
+
     it 'returns unprocessable entity without a finance account' do
       post "/api/v1/accounts/#{account.id}/finance/transactions",
            params: { finance_transaction: { kind: 'income', amount: 10 } },
-           headers: agent.create_new_auth_token, as: :json
+           headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
@@ -158,13 +167,21 @@ RSpec.describe 'Finance transactions API', type: :request do
   describe 'PUT /api/v1/accounts/{account.id}/finance/transactions/{id}' do
     let(:transaction) { create(:finance_transaction, account: account, finance_account: finance_account) }
 
-    it 'marks the transaction as paid and stamps paid_at' do
+    it 'lets an administrator mark the transaction as paid and stamps paid_at' do
       put "/api/v1/accounts/#{account.id}/finance/transactions/#{transaction.id}",
-          params: { finance_transaction: { status: 'paid' } }, headers: agent.create_new_auth_token, as: :json
+          params: { finance_transaction: { status: 'paid' } }, headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:success)
       expect(transaction.reload.status).to eq('paid')
       expect(transaction.paid_at).to be_present
+    end
+
+    it 'forbids agents' do
+      put "/api/v1/accounts/#{account.id}/finance/transactions/#{transaction.id}",
+          params: { finance_transaction: { status: 'paid' } }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(transaction.reload.status).not_to eq('paid')
     end
   end
 

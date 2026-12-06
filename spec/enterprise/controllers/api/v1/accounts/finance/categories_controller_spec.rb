@@ -19,19 +19,28 @@ RSpec.describe 'Finance categories API', type: :request do
   end
 
   describe 'POST /api/v1/accounts/{account.id}/finance/categories' do
-    it 'creates the category' do
+    it 'lets an administrator create the category' do
       expect do
         post "/api/v1/accounts/#{account.id}/finance/categories",
              params: { finance_category: { name: 'Marketing', kind: 'expense' } },
-             headers: agent.create_new_auth_token, as: :json
+             headers: administrator.create_new_auth_token, as: :json
       end.to change(FinanceCategory, :count).by(1)
 
       expect(response).to have_http_status(:success)
     end
 
+    it 'forbids agents' do
+      post "/api/v1/accounts/#{account.id}/finance/categories",
+           params: { finance_category: { name: 'Marketing', kind: 'expense' } },
+           headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(FinanceCategory.count).to eq(0)
+    end
+
     it 'returns unprocessable entity without a name' do
       post "/api/v1/accounts/#{account.id}/finance/categories",
-           params: { finance_category: { kind: 'expense' } }, headers: agent.create_new_auth_token, as: :json
+           params: { finance_category: { kind: 'expense' } }, headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
@@ -40,12 +49,20 @@ RSpec.describe 'Finance categories API', type: :request do
   describe 'PUT /api/v1/accounts/{account.id}/finance/categories/{id}' do
     let(:finance_category) { create(:finance_category, account: account) }
 
-    it 'updates the category' do
+    it 'lets an administrator update the category' do
       put "/api/v1/accounts/#{account.id}/finance/categories/#{finance_category.id}",
-          params: { finance_category: { name: 'Atualizada' } }, headers: agent.create_new_auth_token, as: :json
+          params: { finance_category: { name: 'Atualizada' } }, headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:success)
       expect(finance_category.reload.name).to eq('Atualizada')
+    end
+
+    it 'forbids agents' do
+      put "/api/v1/accounts/#{account.id}/finance/categories/#{finance_category.id}",
+          params: { finance_category: { name: 'Atualizada' } }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(finance_category.reload.name).not_to eq('Atualizada')
     end
   end
 

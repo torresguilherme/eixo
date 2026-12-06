@@ -123,18 +123,55 @@ RSpec.describe 'Proposals API', type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
+
+    it 'does not let a member create a proposal already decided' do
+      post "/api/v1/accounts/#{account.id}/proposals",
+           params: { proposal: { title: 'Decidida', status: 'accepted' } },
+           headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(Proposal.last).to be_draft
+    end
   end
 
   describe 'PUT /api/v1/accounts/{account.id}/proposals/{id}' do
     let(:proposal) { create(:proposal, account: account) }
 
-    it 'updates the status and stamps the timestamps' do
+    it 'lets a member move a draft to sent and stamps the timestamps' do
       put "/api/v1/accounts/#{account.id}/proposals/#{proposal.id}",
           params: { proposal: { status: 'sent' } }, headers: agent.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:success)
       expect(proposal.reload.status).to eq('sent')
       expect(proposal.sent_at).to be_present
+    end
+
+    it 'does not let a member record the customer decision' do
+      put "/api/v1/accounts/#{account.id}/proposals/#{proposal.id}",
+          params: { proposal: { status: 'accepted' } }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(proposal.reload).to be_draft
+    end
+
+    it 'does not let a member edit a proposal that is no longer a draft' do
+      sent = create(:proposal, account: account, status: 'sent')
+
+      put "/api/v1/accounts/#{account.id}/proposals/#{sent.id}",
+          params: { proposal: { notes: 'Alterado' } }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(sent.reload.notes).not_to eq('Alterado')
+    end
+
+    it 'lets an administrator edit a proposal that is no longer a draft' do
+      sent = create(:proposal, account: account, status: 'sent')
+
+      put "/api/v1/accounts/#{account.id}/proposals/#{sent.id}",
+          params: { proposal: { status: 'accepted' } }, headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(sent.reload.status).to eq('accepted')
     end
   end
 

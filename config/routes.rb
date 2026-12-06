@@ -245,7 +245,14 @@ Rails.application.routes.draw do
               post :email
             end
           end
-          resources :pix_charges, only: [:index, :create, :show, :update, :destroy]
+          resources :pix_charges, only: [:index, :create, :show, :update, :destroy] do
+            collection do
+              get :receiver
+              patch :receiver, action: :update_receiver
+              get :webhook
+              post 'webhook/rotate', action: :rotate_webhook
+            end
+          end
           resources :consultations, only: [:index, :create, :show, :update, :destroy]
           namespace :finance do
             resources :accounts, only: [:index, :create, :show, :update, :destroy]

@@ -15,7 +15,7 @@ RSpec.describe FinanceTransactionPolicy, type: :policy do
     { user: agent, account: account, account_user: account.account_users.find_by(user: agent) }
   end
 
-  permissions :index?, :show?, :summary?, :create?, :update? do
+  permissions :index?, :show?, :summary? do
     context 'when administrator' do
       it { expect(policy).to permit(administrator_context, transaction) }
     end
@@ -25,7 +25,8 @@ RSpec.describe FinanceTransactionPolicy, type: :policy do
     end
   end
 
-  permissions :destroy? do
+  # Moving money (creating or editing an entry) is an administrative action.
+  permissions :create?, :update?, :destroy? do
     context 'when administrator' do
       it { expect(policy).to permit(administrator_context, transaction) }
     end

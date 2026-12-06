@@ -169,6 +169,33 @@ RSpec.describe PixCharge, type: :model do
     end
   end
 
+  describe 'account-level receiver inheritance' do
+    it 'fills blank receiver fields from the account' do
+      account = create(:account, pix_key: 'conta@eixo.com', pix_receiver_name: 'EIXO LTDA', pix_receiver_city: 'SAO PAULO')
+
+      charge = create(:pix_charge, account: account, pix_key: nil, receiver_name: nil, receiver_city: nil)
+
+      expect(charge.pix_key).to eq('conta@eixo.com')
+      expect(charge.receiver_name).to eq('EIXO LTDA')
+      expect(charge.receiver_city).to eq('SAO PAULO')
+    end
+
+    it 'keeps a receiver explicitly set on the charge' do
+      account = create(:account, pix_key: 'conta@eixo.com', pix_receiver_name: 'EIXO LTDA', pix_receiver_city: 'SAO PAULO')
+
+      charge = create(:pix_charge, account: account, pix_key: 'outra@eixo.com')
+
+      expect(charge.pix_key).to eq('outra@eixo.com')
+    end
+
+    it 'is invalid when neither the charge nor the account has a receiver' do
+      charge = build(:pix_charge, account: create(:account), pix_key: nil, receiver_name: nil, receiver_city: nil)
+
+      expect(charge).not_to be_valid
+      expect(charge.errors[:pix_key]).to be_present
+    end
+  end
+
   describe 'validations' do
     it 'rejects a contact from another account' do
       charge = build(:pix_charge, account: create(:account), contact: create(:contact))
