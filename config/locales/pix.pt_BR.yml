@@ -6,6 +6,7 @@ pt_BR:
       paid: 'Pago'
       expired: 'Expirado'
       canceled: 'Cancelado'
+    receiver_incomplete: 'Informe a chave Pix, o nome e a cidade do recebedor.'
     preview:
       title: 'Cobrança Pix'
       receiver: 'Recebedor'

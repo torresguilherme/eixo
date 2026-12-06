@@ -1,16 +1,22 @@
+import { ref } from 'vue';
 import { mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import PixChargeForm from '../PixChargeForm.vue';
+
+vi.mock('dashboard/composables/useAdmin');
 
 withFullI18n();
 
-const mountForm = (props = {}) =>
-  mount(PixChargeForm, {
-    props,
+const mountForm = (props = {}, { isAdmin = true } = {}) => {
+  useAdmin.mockReturnValue({ isAdmin: ref(isAdmin) });
+  return mount(PixChargeForm, {
+    props: { receiver: { configured: true }, ...props },
     // ComboBox loads remote options on open, which this unit test does not
     // exercise, so it is replaced with a stub.
     global: { stubs: { ComboBox: true } },
   });
+};
 
 const inputByLabel = (wrapper, label) => {
   const labelEl = wrapper
@@ -94,5 +100,26 @@ describe('PixChargeForm', () => {
 
     expect(wrapper.emitted('submit')).toBeUndefined();
     expect(wrapper.text()).toContain('at most 15 characters');
+  });
+
+  it('hides the receiver and status fields from a member', () => {
+    const wrapper = mountForm({}, { isAdmin: false });
+
+    const labels = wrapper.findAll('label').map(el => el.text().trim());
+    expect(labels).not.toContain('Pix key');
+    expect(labels).not.toContain('Receiver name');
+    expect(labels).not.toContain('Status');
+  });
+
+  it('blocks a member from submitting until the account receiver is configured', async () => {
+    const wrapper = mountForm(
+      { receiver: { configured: false } },
+      { isAdmin: false }
+    );
+    await inputByLabel(wrapper, 'Amount').setValue('150');
+
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('submit')).toBeUndefined();
   });
 });

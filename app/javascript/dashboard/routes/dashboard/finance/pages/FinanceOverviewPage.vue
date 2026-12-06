@@ -274,6 +274,7 @@ onMounted(() => {
         @click="handleExport"
       />
       <Button
+        v-if="isAdmin"
         color="blue"
         icon="i-lucide-plus"
         :label="t('FINANCE.TRANSACTIONS.NEW')"
@@ -377,6 +378,7 @@ onMounted(() => {
       >
         <template #actions>
           <Button
+            v-if="isAdmin"
             color="blue"
             :label="t('FINANCE.TRANSACTIONS.NEW')"
             @click="handleCreate"
@@ -466,6 +468,7 @@ onMounted(() => {
                   class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
                 >
                   <Button
+                    v-if="isAdmin"
                     variant="ghost"
                     color="slate"
                     size="xs"

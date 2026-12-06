@@ -9,16 +9,28 @@ import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import ContactAPI from 'dashboard/api/contacts';
 import CrmDealsAPI from 'dashboard/api/crm/deals';
 import ProposalsAPI from 'dashboard/api/proposals/proposals';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { PIX_STATUS_OPTIONS } from 'dashboard/helper/pix/constants';
 
 const props = defineProps({
   charge: { type: Object, default: null },
   isSubmitting: { type: Boolean, default: false },
+  // The account-level receiver: members cannot change where money lands, only
+  // administrators can (see the account Pix settings).
+  receiver: { type: Object, default: () => ({}) },
 });
 
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
+
+const receiverConfigured = computed(() => Boolean(props.receiver?.configured));
+const receiverLocation = computed(() =>
+  [props.receiver?.receiverName, props.receiver?.receiverCity]
+    .filter(Boolean)
+    .join(' — ')
+);
 
 const form = reactive({
   description: '',
@@ -54,6 +66,7 @@ const TXID_PATTERN = /^[A-Za-z0-9]{1,25}$/;
 const isEdit = computed(() => Boolean(props.charge?.id));
 
 const pixKeyError = computed(() => {
+  if (!isAdmin.value) return '';
   const value = form.pixKey.trim();
   if (!value) return t('PIX.FORM.REQUIRED_PIX_KEY');
   if (value.length > PIX_KEY_MAX_LENGTH)
@@ -61,6 +74,7 @@ const pixKeyError = computed(() => {
   return '';
 });
 const receiverNameError = computed(() => {
+  if (!isAdmin.value) return '';
   const value = form.receiverName.trim();
   if (!value) return t('PIX.FORM.REQUIRED_RECEIVER');
   if (value.length > RECEIVER_NAME_MAX_LENGTH)
@@ -70,6 +84,7 @@ const receiverNameError = computed(() => {
   return '';
 });
 const receiverCityError = computed(() => {
+  if (!isAdmin.value) return '';
   const value = form.receiverCity.trim();
   if (!value) return t('PIX.FORM.REQUIRED_RECEIVER_CITY');
   if (value.length > RECEIVER_CITY_MAX_LENGTH)
@@ -90,13 +105,22 @@ const txidError = computed(() => {
     : '';
 });
 
+// A member can only create charges against the account receiver, so a missing
+// receiver blocks submission until an administrator configures it.
+const receiverMissingError = computed(() =>
+  !isAdmin.value && !receiverConfigured.value
+    ? t('PIX.FORM.RECEIVER_NOT_CONFIGURED')
+    : ''
+);
+
 const hasValidationError = computed(() =>
   Boolean(
     amountError.value ||
       pixKeyError.value ||
       receiverNameError.value ||
       receiverCityError.value ||
-      txidError.value
+      txidError.value ||
+      receiverMissingError.value
   )
 );
 
@@ -214,21 +238,28 @@ const toNumber = (value, fallback = 0) => {
   return Number.isNaN(parsed) ? fallback : parsed;
 };
 
-const buildPayload = () => ({
-  description: form.description || null,
-  amount: toNumber(form.amount, 0),
-  status: form.status,
-  pix_key: form.pixKey,
-  receiver_name: form.receiverName,
-  receiver_city: form.receiverCity,
-  txid: form.txid || null,
-  // `datetime-local` yields a local wall-clock string; convert it to an ISO
-  // instant so the server stores the moment the user picked, not UTC.
-  expires_at: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
-  contact_id: form.contactId || null,
-  deal_id: form.dealId || null,
-  proposal_id: form.proposalId || null,
-});
+const buildPayload = () => {
+  const payload = {
+    description: form.description || null,
+    amount: toNumber(form.amount, 0),
+    txid: form.txid || null,
+    // `datetime-local` yields a local wall-clock string; convert it to an ISO
+    // instant so the server stores the moment the user picked, not UTC.
+    expires_at: form.expiresAt ? new Date(form.expiresAt).toISOString() : null,
+    contact_id: form.contactId || null,
+    deal_id: form.dealId || null,
+    proposal_id: form.proposalId || null,
+  };
+  // Only administrators choose the payment destination and the status; a
+  // member's charge inherits the account receiver and stays pending.
+  if (isAdmin.value) {
+    payload.status = form.status;
+    payload.pix_key = form.pixKey;
+    payload.receiver_name = form.receiverName;
+    payload.receiver_city = form.receiverCity;
+  }
+  return payload;
+};
 
 const handleSubmit = () => {
   if (hasValidationError.value) return;
@@ -256,7 +287,7 @@ const handleSubmit = () => {
         :message="amountError"
         :message-type="amountError ? 'error' : 'info'"
       />
-      <label class="flex flex-col gap-1">
+      <label v-if="isAdmin" class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
           {{ t('PIX.FORM.STATUS') }}
         </span>
@@ -269,14 +300,31 @@ const handleSubmit = () => {
       </label>
     </div>
 
+    <div
+      v-if="!isAdmin"
+      class="flex flex-col gap-1 p-3 text-sm border rounded-lg border-n-weak bg-n-alpha-black2"
+    >
+      <span class="font-medium text-n-slate-12">
+        {{ t('PIX.FORM.RECEIVER_LOCKED_TITLE') }}
+      </span>
+      <template v-if="receiverConfigured">
+        <span class="text-n-slate-11">{{ receiverLocation }}</span>
+        <span class="text-n-slate-11">{{ receiver.pixKey }}</span>
+      </template>
+      <span v-else class="text-n-ruby-11">
+        {{ t('PIX.FORM.RECEIVER_NOT_CONFIGURED') }}
+      </span>
+    </div>
+
     <Input
+      v-if="isAdmin"
       v-model="form.pixKey"
       :label="t('PIX.FORM.PIX_KEY')"
       :message="pixKeyError"
       :message-type="pixKeyError ? 'error' : 'info'"
     />
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div v-if="isAdmin" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Input
         v-model="form.receiverName"
         :label="t('PIX.FORM.RECEIVER_NAME')"
