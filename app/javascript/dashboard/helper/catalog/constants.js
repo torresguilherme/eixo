@@ -60,14 +60,11 @@ export const MOVEMENT_TYPE_COLORS = {
 export const activeLabelKey = active =>
   active ? 'CATALOG.COMMON.ACTIVE' : 'CATALOG.COMMON.INACTIVE';
 
-export const formatCatalogCurrency = (
-  value,
-  currency = DEFAULT_CATALOG_CURRENCY
-) => {
+export const formatCatalogCurrency = (value, currency, locale) => {
   const amount = Number(value) || 0;
 
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currency || DEFAULT_CATALOG_CURRENCY,
       maximumFractionDigits: 2,
@@ -85,10 +82,10 @@ export const normalizeCatalogDate = date => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-export const formatCatalogDateTime = date => {
+export const formatCatalogDateTime = (date, locale) => {
   const parsed = normalizeCatalogDate(date);
   if (!parsed) return '—';
-  return parsed.toLocaleString(undefined, {
+  return parsed.toLocaleString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

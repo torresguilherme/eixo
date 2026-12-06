@@ -25,6 +25,11 @@ RSpec.describe CatalogProduct, type: :model do
       expect(build(:catalog_product, cost: -1)).not_to be_valid
     end
 
+    it 'rejects negative stock and minimum stock' do
+      expect(build(:catalog_product, stock_quantity: -1)).not_to be_valid
+      expect(build(:catalog_product, minimum_stock: -1)).not_to be_valid
+    end
+
     it 'rejects an invalid product type' do
       product = build(:catalog_product)
       product.product_type = 'unknown'

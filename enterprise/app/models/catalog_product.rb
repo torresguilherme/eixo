@@ -20,7 +20,7 @@ class CatalogProduct < ApplicationRecord
   validates :name, presence: true, length: { maximum: 255 }
   validates :unit, presence: true, length: { maximum: 32 }
   validates :price, :cost, numericality: { greater_than_or_equal_to: 0 }
-  validates :stock_quantity, :minimum_stock, numericality: true
+  validates :stock_quantity, :minimum_stock, numericality: { greater_than_or_equal_to: 0 }
   validates :sku, uniqueness: { scope: :account_id, case_sensitive: false }, allow_nil: true
   validate :associations_must_belong_to_account
 
