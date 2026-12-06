@@ -92,4 +92,25 @@ RSpec.describe 'Public proposal preview', type: :request do
       expect(proposal.reload).to be_accepted
     end
   end
+
+  describe 'POST /p/:token/accept after the validity date' do
+    let(:expired_proposal) { create(:proposal, valid_until: 1.day.ago.to_date) }
+
+    it 'closes the proposal as expired instead of accepting it' do
+      post "/p/#{expired_proposal.public_token}/accept"
+
+      expect(response).to have_http_status(:see_other)
+      expect(expired_proposal.reload).to be_expired
+    end
+
+    it 'hides the decision buttons and shows the expired status' do
+      get "/p/#{expired_proposal.public_token}"
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).not_to include('class="decision"')
+      expect(response.body).to include(
+        I18n.t('proposals.preview.status.expired', locale: expired_proposal.account.locale)
+      )
+    end
+  end
 end
