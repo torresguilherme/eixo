@@ -83,6 +83,7 @@ onMounted(fetchAccounts);
   >
     <template #actions>
       <Button
+        v-if="isAdmin"
         color="blue"
         icon="i-lucide-plus"
         :label="t('FINANCE.ACCOUNTS.NEW')"
@@ -103,6 +104,7 @@ onMounted(fetchAccounts);
       >
         <template #actions>
           <Button
+            v-if="isAdmin"
             color="blue"
             :label="t('FINANCE.ACCOUNTS.NEW')"
             @click="handleCreate"
@@ -181,6 +183,7 @@ onMounted(fetchAccounts);
                   class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
                 >
                   <Button
+                    v-if="isAdmin"
                     variant="ghost"
                     color="slate"
                     size="xs"

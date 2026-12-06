@@ -27,19 +27,28 @@ RSpec.describe 'Finance accounts API', type: :request do
   end
 
   describe 'POST /api/v1/accounts/{account.id}/finance/accounts' do
-    it 'creates the financial account' do
+    it 'lets an administrator create the financial account' do
       expect do
         post "/api/v1/accounts/#{account.id}/finance/accounts",
              params: { finance_account: { name: 'Caixa', kind: 'cash', currency: 'BRL' } },
-             headers: agent.create_new_auth_token, as: :json
+             headers: administrator.create_new_auth_token, as: :json
       end.to change(FinanceAccount, :count).by(1)
 
       expect(response).to have_http_status(:success)
     end
 
+    it 'forbids agents' do
+      post "/api/v1/accounts/#{account.id}/finance/accounts",
+           params: { finance_account: { name: 'Caixa', kind: 'cash', currency: 'BRL' } },
+           headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(FinanceAccount.count).to eq(0)
+    end
+
     it 'returns unprocessable entity without a name' do
       post "/api/v1/accounts/#{account.id}/finance/accounts",
-           params: { finance_account: { kind: 'cash' } }, headers: agent.create_new_auth_token, as: :json
+           params: { finance_account: { kind: 'cash' } }, headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
@@ -48,12 +57,20 @@ RSpec.describe 'Finance accounts API', type: :request do
   describe 'PUT /api/v1/accounts/{account.id}/finance/accounts/{id}' do
     let(:finance_account) { create(:finance_account, account: account) }
 
-    it 'updates the financial account' do
+    it 'lets an administrator update the financial account' do
       put "/api/v1/accounts/#{account.id}/finance/accounts/#{finance_account.id}",
-          params: { finance_account: { name: 'Conta atualizada' } }, headers: agent.create_new_auth_token, as: :json
+          params: { finance_account: { name: 'Conta atualizada' } }, headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:success)
       expect(finance_account.reload.name).to eq('Conta atualizada')
+    end
+
+    it 'forbids agents' do
+      put "/api/v1/accounts/#{account.id}/finance/accounts/#{finance_account.id}",
+          params: { finance_account: { name: 'Conta atualizada' } }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(finance_account.reload.name).not_to eq('Conta atualizada')
     end
   end
 

@@ -103,7 +103,22 @@
       "PIX_KEY_TOO_LONG": "The Pix key must be at most {max} characters",
       "RECEIVER_NAME_TOO_LONG": "The receiver name must be at most {max} characters",
       "RECEIVER_CITY_TOO_LONG": "The receiver city must be at most {max} characters",
-      "INVALID_TXID": "Use up to {max} letters and numbers only (no spaces or symbols)"
+      "INVALID_TXID": "Use up to {max} letters and numbers only (no spaces or symbols)",
+      "RECEIVER_LOCKED_TITLE": "Payment destination",
+      "RECEIVER_NOT_CONFIGURED": "No Pix receiver configured yet. Ask an administrator to configure the account receiver."
+    },
+    "SETTINGS": {
+      "OPEN": "Configure receiver",
+      "TITLE": "Pix receiver",
+      "DESCRIPTION": "Set the account bank details used by every Pix charge. Only administrators can change them.",
+      "WEBHOOK_TITLE": "Confirmation webhook",
+      "WEBHOOK_DESCRIPTION": "Register this secret in your bank or automation so payment confirmations are authenticated.",
+      "WEBHOOK_LOADING": "Loading secret…",
+      "ROTATE": "Rotate secret",
+      "SAVE_SUCCESS": "Receiver updated",
+      "SAVE_ERROR": "Could not save the receiver",
+      "ROTATE_SUCCESS": "Webhook secret rotated",
+      "ROTATE_ERROR": "Could not rotate the webhook secret"
     }
   }
 }

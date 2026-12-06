@@ -6,6 +6,7 @@ import PixChargeForm from './PixChargeForm.vue';
 
 defineProps({
   isSubmitting: { type: Boolean, default: false },
+  receiver: { type: Object, default: () => ({}) },
 });
 
 const emit = defineEmits(['submit']);
@@ -35,6 +36,7 @@ defineExpose({ open, close });
     <PixChargeForm
       :charge="charge"
       :is-submitting="isSubmitting"
+      :receiver="receiver"
       @submit="emit('submit', { ...$event, id: charge?.id })"
       @cancel="close"
     />

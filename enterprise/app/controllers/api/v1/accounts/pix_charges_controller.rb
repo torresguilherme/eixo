@@ -32,6 +32,32 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::EnterpriseAcc
     head :ok
   end
 
+  # Members can read the account receiver (so they know where the money goes),
+  # but only administrators may change it.
+  def receiver
+    @account = Current.account
+  end
+
+  def update_receiver
+    @account = Current.account
+    return render_incomplete_receiver if receiver_attributes.value?(nil)
+
+    @account.update!(receiver_attributes)
+    render :receiver
+  end
+
+  # The webhook signing secret is administrators-only.
+  def webhook
+    @account = Current.account
+    @account.generate_pix_webhook_secret
+  end
+
+  def rotate_webhook
+    @account = Current.account
+    @account.rotate_pix_webhook_secret!
+    render :webhook
+  end
+
   private
 
   def filtered_charges
@@ -63,9 +89,31 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::EnterpriseAcc
   end
 
   def permitted_params
-    params.require(:pix_charge).permit(
-      :description, :amount, :status, :pix_key, :receiver_name, :receiver_city, :txid,
-      :expires_at, :contact_id, :deal_id, :proposal_id
-    )
+    allowed = [:description, :amount, :txid, :expires_at, :contact_id, :deal_id, :proposal_id]
+    # Only administrators decide where money lands and whether a charge is paid;
+    # members create charges that inherit the account-level receiver.
+    allowed += [:status, :pix_key, :receiver_name, :receiver_city] if administrator?
+    params.require(:pix_charge).permit(allowed)
+  end
+
+  def receiver_attributes
+    attributes = receiver_params
+    {
+      pix_key: attributes[:pix_key].presence,
+      pix_receiver_name: attributes[:receiver_name].presence,
+      pix_receiver_city: attributes[:receiver_city].presence
+    }
+  end
+
+  def receiver_params
+    params.require(:pix_receiver).permit(:pix_key, :receiver_name, :receiver_city)
+  end
+
+  def render_incomplete_receiver
+    render json: { error: I18n.t('pix.receiver_incomplete') }, status: :unprocessable_entity
+  end
+
+  def administrator?
+    Current.account_user.administrator?
   end
 end

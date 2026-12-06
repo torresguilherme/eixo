@@ -103,7 +103,22 @@
       "PIX_KEY_TOO_LONG": "A chave Pix deve ter no máximo {max} caracteres",
       "RECEIVER_NAME_TOO_LONG": "O nome do recebedor deve ter no máximo {max} caracteres",
       "RECEIVER_CITY_TOO_LONG": "A cidade do recebedor deve ter no máximo {max} caracteres",
-      "INVALID_TXID": "Use apenas letras e números, até {max} caracteres (sem espaços ou símbolos)"
+      "INVALID_TXID": "Use apenas letras e números, até {max} caracteres (sem espaços ou símbolos)",
+      "RECEIVER_LOCKED_TITLE": "Destino do pagamento",
+      "RECEIVER_NOT_CONFIGURED": "Nenhum recebedor Pix configurado ainda. Peça a um administrador para configurar o recebedor da conta."
+    },
+    "SETTINGS": {
+      "OPEN": "Configurar recebedor",
+      "TITLE": "Recebedor Pix",
+      "DESCRIPTION": "Defina os dados bancários da conta usados em todas as cobranças Pix. Somente administradores podem alterá-los.",
+      "WEBHOOK_TITLE": "Webhook de confirmação",
+      "WEBHOOK_DESCRIPTION": "Cadastre este segredo no seu banco ou automação para autenticar as confirmações de pagamento.",
+      "WEBHOOK_LOADING": "Carregando segredo…",
+      "ROTATE": "Rotacionar segredo",
+      "SAVE_SUCCESS": "Recebedor atualizado",
+      "SAVE_ERROR": "Não foi possível salvar o recebedor",
+      "ROTATE_SUCCESS": "Segredo do webhook rotacionado",
+      "ROTATE_ERROR": "Não foi possível rotacionar o segredo do webhook"
     }
   }
 }
