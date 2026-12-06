@@ -45,10 +45,12 @@ class PixCharge < ApplicationRecord
     "/webhooks/pix/#{webhook_token}"
   end
 
-  # Idempotently records the payment. An already paid charge is left untouched so
-  # retried callbacks keep the original paid_at.
+  # Idempotently records the payment. Only a pending charge can be confirmed: a
+  # charge that was canceled or already expired is terminal, so a late or
+  # replayed webhook cannot resurrect it and book phantom income. A repeated
+  # callback for an already paid charge keeps the original paid_at.
   def confirm_payment!
-    return if paid?
+    return unless pending?
 
     update!(status: :paid)
   end
