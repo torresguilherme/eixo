@@ -41,6 +41,33 @@ RSpec.describe PixCharge, type: :model do
 
       expect(charge.paid_at).to be_within(1.second).of(1.hour.ago)
     end
+
+    it 'does not confirm a canceled charge' do
+      charge = create(:pix_charge, status: 'canceled')
+
+      charge.confirm_payment!
+
+      expect(charge.reload).to be_canceled
+      expect(charge.paid_at).to be_nil
+    end
+
+    it 'does not confirm an expired charge' do
+      charge = create(:pix_charge, status: 'expired')
+
+      charge.confirm_payment!
+
+      expect(charge.reload).to be_expired
+      expect(charge.paid_at).to be_nil
+    end
+
+    it 'does not book income for a confirmation of a terminal charge' do
+      account = create(:account)
+      create(:finance_account, account: account)
+      charge = create(:pix_charge, account: account, status: 'canceled')
+
+      expect { charge.confirm_payment! }
+        .not_to(change { account.finance_transactions.count })
+    end
   end
 
   describe 'automatic finance income' do
