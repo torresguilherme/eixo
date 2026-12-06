@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
+import { useLocale } from 'shared/composables/useLocale';
 import { useCatalogProductsStore } from 'dashboard/stores/catalog/products';
 import { useCatalogCategoriesStore } from 'dashboard/stores/catalog/categories';
 import { useCatalogSuppliersStore } from 'dashboard/stores/catalog/suppliers';
@@ -33,6 +34,12 @@ const router = useRouter();
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
 const { isAdmin } = useAdmin();
+const { resolvedLocale } = useLocale();
+
+const formatCurrency = value =>
+  formatCatalogCurrency(value, undefined, resolvedLocale.value);
+const formatDateTime = value =>
+  formatCatalogDateTime(value, resolvedLocale.value);
 
 const productsStore = useCatalogProductsStore();
 const categoriesStore = useCatalogCategoriesStore();
@@ -74,12 +81,12 @@ const fields = computed(() => {
     { label: t('CATALOG.DETAIL.FIELDS.UNIT'), value: item.unit || '—' },
     {
       label: t('CATALOG.DETAIL.FIELDS.PRICE'),
-      value: formatCatalogCurrency(item.price),
+      value: formatCurrency(item.price),
       money: true,
     },
     {
       label: t('CATALOG.DETAIL.FIELDS.COST'),
-      value: formatCatalogCurrency(item.cost),
+      value: formatCurrency(item.cost),
       money: true,
     },
     {
@@ -122,11 +129,11 @@ const fields = computed(() => {
     },
     {
       label: t('CATALOG.DETAIL.FIELDS.CREATED_AT'),
-      value: formatCatalogDateTime(item.createdAt),
+      value: formatDateTime(item.createdAt),
     },
     {
       label: t('CATALOG.DETAIL.FIELDS.UPDATED_AT'),
-      value: formatCatalogDateTime(item.updatedAt),
+      value: formatDateTime(item.updatedAt),
     },
   ];
 });
@@ -272,11 +279,11 @@ watch(productId, async () => {
             </span>
             <span class="tabular-nums">
               {{ t('CATALOG.DETAIL.FIELDS.PRICE') }}:
-              {{ formatCatalogCurrency(product.price) }}
+              {{ formatCurrency(product.price) }}
             </span>
             <span class="tabular-nums">
               {{ t('CATALOG.DETAIL.FIELDS.COST') }}:
-              {{ formatCatalogCurrency(product.cost) }}
+              {{ formatCurrency(product.cost) }}
             </span>
             <span v-if="product.trackInventory" class="tabular-nums">
               {{ t('CATALOG.DETAIL.FIELDS.STOCK_QUANTITY') }}:

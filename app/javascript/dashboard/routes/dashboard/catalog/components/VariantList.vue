@@ -1,5 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import { useLocale } from 'shared/composables/useLocale';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
@@ -21,6 +22,10 @@ defineProps({
 const emit = defineEmits(['add', 'edit', 'delete']);
 
 const { t } = useI18n();
+const { resolvedLocale } = useLocale();
+
+const formatCurrency = value =>
+  formatCatalogCurrency(value, undefined, resolvedLocale.value);
 </script>
 
 <template>
@@ -88,12 +93,12 @@ const { t } = useI18n();
           <td
             class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
           >
-            {{ formatCatalogCurrency(variant.price) }}
+            {{ formatCurrency(variant.price) }}
           </td>
           <td
             class="hidden px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-11 lg:table-cell"
           >
-            {{ formatCatalogCurrency(variant.cost) }}
+            {{ formatCurrency(variant.cost) }}
           </td>
           <td
             class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
