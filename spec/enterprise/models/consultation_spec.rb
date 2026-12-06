@@ -25,6 +25,14 @@ RSpec.describe Consultation, type: :model do
       expect(consultation.errors[:professional]).to be_present
     end
 
+    it 'rejects a contact that does not belong to the account' do
+      account = create(:account)
+      consultation = build(:consultation, account: account, contact: create(:contact))
+
+      expect(consultation).not_to be_valid
+      expect(consultation.errors[:contact]).to be_present
+    end
+
     it 'accepts a professional that belongs to the account' do
       account = create(:account)
       professional = create(:user, account: account)
