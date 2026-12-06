@@ -42,6 +42,14 @@ RSpec.describe 'Pix charges API', type: :request do
       expect(response.parsed_body['payload'].pluck('id')).not_to include(other_charge.id)
     end
 
+    it 'does not leak the per-charge webhook token in the list' do
+      get "/api/v1/accounts/#{account.id}/pix_charges", headers: agent.create_new_auth_token
+
+      payload = response.parsed_body['payload'].first
+      expect(payload).not_to have_key('webhook_token')
+      expect(payload).not_to have_key('webhook_path')
+    end
+
     context 'when the pix feature is disabled' do
       it 'returns unauthorized' do
         account.disable_features!('pix')
