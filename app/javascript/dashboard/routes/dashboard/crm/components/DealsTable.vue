@@ -85,7 +85,9 @@ const { t } = useI18n();
                 {{ deal.company?.name || '—' }}
               </span>
             </td>
-            <td class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap">
+            <td
+              class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap"
+            >
               <span class="font-medium text-n-slate-12">
                 {{ formatDealValue(deal.value, deal.currency) }}
               </span>
@@ -95,7 +97,10 @@ const { t } = useI18n();
                 <span
                   v-if="deal.pipelineStage"
                   class="rounded-full size-2 shrink-0"
-                  :style="{ background: deal.pipelineStage.color || STAGE_COLOR_FALLBACK }"
+                  :style="{
+                    background:
+                      deal.pipelineStage.color || STAGE_COLOR_FALLBACK,
+                  }"
                 />
                 {{ deal.pipelineStage?.name || '—' }}
               </span>

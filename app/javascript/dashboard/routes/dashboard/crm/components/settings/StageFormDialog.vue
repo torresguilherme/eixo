@@ -45,8 +45,7 @@ watch(
     form.stageType = value?.stageType || CRM_STAGE_TYPES.OPEN;
     form.probability = value?.probability ?? '';
     form.color = value?.color || STAGE_COLOR_FALLBACK;
-    form.position =
-      value?.position ?? (defaultPosition.value || 0);
+    form.position = value?.position ?? (defaultPosition.value || 0);
     nameError.value = '';
   },
   { immediate: true }

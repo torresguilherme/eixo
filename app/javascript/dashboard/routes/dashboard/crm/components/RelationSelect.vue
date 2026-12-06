@@ -48,7 +48,7 @@ onMounted(() => fetchOptions());
     :display-label="selectedLabel || label"
     :loading="isLoading"
     :disabled="disabled"
-    :use-api-results="true"
+    use-api-results
     @search="handleSearch"
     @update:model-value="handleSelect"
   />

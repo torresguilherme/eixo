@@ -169,9 +169,7 @@ describe('crm deals store', () => {
             currency: 'USD',
             total_count: 3,
             open_value: 100.0,
-            stage_breakdown: [
-              { pipeline_stage_id: 2, count: 3, value: 350.0 },
-            ],
+            stage_breakdown: [{ pipeline_stage_id: 2, count: 3, value: 350.0 }],
           },
         },
       });

@@ -27,7 +27,10 @@ const fields = computed(() => {
       label: t('CRM.DEAL_DETAIL.FIELDS.VALUE'),
       value: formatDealValue(deal.value, deal.currency),
     },
-    { label: t('CRM.DEAL_DETAIL.FIELDS.CURRENCY'), value: deal.currency || '—' },
+    {
+      label: t('CRM.DEAL_DETAIL.FIELDS.CURRENCY'),
+      value: deal.currency || '—',
+    },
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.PROBABILITY'),
       value:
@@ -114,7 +117,9 @@ const fields = computed(() => {
       <h4 class="mt-6 mb-3 text-sm font-medium text-n-slate-12">
         {{ t('CRM.DEAL_DETAIL.FIELDS.CUSTOM_ATTRIBUTES') }}
       </h4>
-      <dl class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+      <dl
+        class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
         <div
           v-for="[key, value] in customAttributes"
           :key="key"
