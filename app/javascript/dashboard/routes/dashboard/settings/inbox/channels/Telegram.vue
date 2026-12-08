@@ -6,11 +6,13 @@ import { required } from '@vuelidate/validators';
 import router from '../../../../index';
 import PageHeader from '../../SettingsSubPageHeader.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import ChannelSetupGuide from './ChannelSetupGuide.vue';
 
 export default {
   components: {
     PageHeader,
     NextButton,
+    ChannelSetupGuide,
   },
   setup() {
     return { v$: useVuelidate() };
@@ -69,6 +71,12 @@ export default {
     <PageHeader
       :header-title="$t('INBOX_MGMT.ADD.TELEGRAM_CHANNEL.TITLE')"
       :header-content="$t('INBOX_MGMT.ADD.TELEGRAM_CHANNEL.DESC')"
+    />
+    <ChannelSetupGuide
+      namespace="INBOX_MGMT.ADD.TELEGRAM_CHANNEL.GUIDE"
+      :step-count="3"
+      :link-label="$t('INBOX_MGMT.ADD.TELEGRAM_CHANNEL.GUIDE.LINK')"
+      link-href="https://core.telegram.org/bots#how-do-i-create-a-bot"
     />
     <form
       class="flex flex-wrap flex-col mx-0"

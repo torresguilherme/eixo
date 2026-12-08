@@ -26,3 +26,5 @@ class AutomationRules::TriggerPendingExecutionsJob < ApplicationJob
     Rails.logger.info("[AutomationRules::TriggerPendingExecutionsJob] #{summary.to_json}")
   end
 end
+
+AutomationRules::TriggerPendingExecutionsJob.prepend_mod_with('AutomationRules::TriggerPendingExecutionsJob')

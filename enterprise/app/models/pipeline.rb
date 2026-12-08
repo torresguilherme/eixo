@@ -13,9 +13,9 @@
 #
 # Indexes
 #
-#  index_pipelines_on_account_id             (account_id)
-#  index_pipelines_on_account_id_and_name    (account_id,name) UNIQUE
-#  index_pipelines_on_account_id_and_position (account_id,position)
+#  index_pipelines_on_account_id               (account_id)
+#  index_pipelines_on_account_id_and_name      (account_id,name) UNIQUE
+#  index_pipelines_on_account_id_and_position  (account_id,position)
 #
 class Pipeline < ApplicationRecord
   belongs_to :account
@@ -31,14 +31,14 @@ class Pipeline < ApplicationRecord
   # stays out of the way.
   before_destroy :ensure_no_deals, prepend: true
 
-  validates :name, presence: true, length: { maximum: 255 }, uniqueness: { scope: :account_id, case_sensitive: false }
-  validates :account, presence: true
-
   # A pipeline becoming the default demotes any previous default, so an account
   # never ends up with two defaults (or the frontend picking one arbitrarily).
   # update_all writes only the flag and skips each record's callbacks, which is
   # what we want for this bulk demotion.
   before_save :demote_other_default_pipelines, if: :is_default?
+
+  validates :name, presence: true, length: { maximum: 255 }, uniqueness: { scope: :account_id, case_sensitive: false }
+  validates :account, presence: true
 
   scope :ordered, -> { order(:position, :id) }
 

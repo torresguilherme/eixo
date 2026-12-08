@@ -1,3 +1,35 @@
+# == Schema Information
+#
+# Table name: catalog_products
+#
+#  id                  :bigint           not null, primary key
+#  active              :boolean          default(TRUE), not null
+#  cost                :decimal(14, 2)   default(0.0), not null
+#  description         :text
+#  minimum_stock       :decimal(14, 3)   default(0.0), not null
+#  name                :string           not null
+#  price               :decimal(14, 2)   default(0.0), not null
+#  product_type        :integer          default("product"), not null
+#  sku                 :string
+#  stock_quantity      :decimal(14, 3)   default(0.0), not null
+#  track_inventory     :boolean          default(TRUE), not null
+#  unit                :string           default("unit"), not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  account_id          :bigint           not null
+#  catalog_category_id :bigint
+#  catalog_supplier_id :bigint
+#
+# Indexes
+#
+#  index_catalog_products_on_account_id                   (account_id)
+#  index_catalog_products_on_account_id_and_active        (account_id,active)
+#  index_catalog_products_on_account_id_and_name          (account_id,name)
+#  index_catalog_products_on_account_id_and_product_type  (account_id,product_type)
+#  index_catalog_products_on_account_id_and_sku           (account_id,sku)
+#  index_catalog_products_on_catalog_category_id          (catalog_category_id)
+#  index_catalog_products_on_catalog_supplier_id          (catalog_supplier_id)
+#
 class CatalogProduct < ApplicationRecord
   PRODUCT_TYPES = { product: 0, service: 1, digital: 2, input: 3, kit: 4 }.freeze
 

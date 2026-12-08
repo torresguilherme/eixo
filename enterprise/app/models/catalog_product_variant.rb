@@ -1,3 +1,27 @@
+# == Schema Information
+#
+# Table name: catalog_product_variants
+#
+#  id                 :bigint           not null, primary key
+#  active             :boolean          default(TRUE), not null
+#  cost               :decimal(14, 2)   default(0.0), not null
+#  name               :string           not null
+#  position           :integer          default(0), not null
+#  price              :decimal(14, 2)   default(0.0), not null
+#  sku                :string
+#  stock_quantity     :decimal(14, 3)   default(0.0), not null
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  account_id         :bigint           not null
+#  catalog_product_id :bigint           not null
+#
+# Indexes
+#
+#  idx_on_catalog_product_id_position_e3447a913d         (catalog_product_id,position)
+#  index_catalog_product_variants_on_account_id          (account_id)
+#  index_catalog_product_variants_on_account_id_and_sku  (account_id,sku)
+#  index_catalog_product_variants_on_catalog_product_id  (catalog_product_id)
+#
 class CatalogProductVariant < ApplicationRecord
   belongs_to :account
   belongs_to :catalog_product

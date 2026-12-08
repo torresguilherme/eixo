@@ -1,3 +1,29 @@
+# == Schema Information
+#
+# Table name: proposal_documents
+#
+#  id                   :bigint           not null, primary key
+#  content              :text
+#  kind                 :integer          default("generated"), not null
+#  name                 :string           not null
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  account_id           :bigint           not null
+#  contact_id           :bigint
+#  deal_id              :bigint
+#  proposal_id          :bigint
+#  proposal_template_id :bigint
+#
+# Indexes
+#
+#  index_proposal_documents_on_account_id                  (account_id)
+#  index_proposal_documents_on_account_id_and_kind         (account_id,kind)
+#  index_proposal_documents_on_account_id_and_proposal_id  (account_id,proposal_id)
+#  index_proposal_documents_on_contact_id                  (contact_id)
+#  index_proposal_documents_on_deal_id                     (deal_id)
+#  index_proposal_documents_on_proposal_id                 (proposal_id)
+#  index_proposal_documents_on_proposal_template_id        (proposal_template_id)
+#
 class ProposalDocument < ApplicationRecord
   KINDS = { generated: 0, contract: 1, receipt: 2, other: 3 }.freeze
 

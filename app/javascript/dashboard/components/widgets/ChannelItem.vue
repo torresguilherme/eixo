@@ -120,6 +120,8 @@ const onItemClick = () => {
     :is-coming-soon="isComingSoon"
     :is-beta="isBeta"
     :has-voice-badge="hasVoiceBadge"
+    :hint="channel.hint"
+    :hint-tone="channel.hintTone"
     :disabled="!isActive && !canRequestTiktokAccess"
     @click="onItemClick"
   />

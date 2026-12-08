@@ -28,9 +28,28 @@ export const DEFAULT_OTHER_CONDITION = [
   },
 ];
 
+// Deal events match against the deal, so they reuse the same shape as the
+// conversation defaults but start from a deal attribute and a deal action.
+export const DEFAULT_DEAL_CONDITION = [
+  {
+    attribute_key: 'deal_value',
+    filter_operator: 'equal_to',
+    values: '',
+    query_operator: 'and',
+    custom_attribute_type: '',
+  },
+];
+
 export const DEFAULT_ACTIONS = [
   {
     action_name: 'assign_agent',
+    action_params: [],
+  },
+];
+
+export const DEFAULT_DEAL_ACTIONS = [
+  {
+    action_name: 'move_deal_stage',
     action_params: [],
   },
 ];

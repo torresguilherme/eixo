@@ -3,10 +3,10 @@
 # Table name: deal_stage_changes
 #
 #  id            :bigint           not null, primary key
+#  changed_at    :datetime         not null
 #  from_status   :integer
 #  note          :string
 #  to_status     :integer
-#  changed_at    :datetime         not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  account_id    :bigint           not null
@@ -17,12 +17,12 @@
 #
 # Indexes
 #
-#  index_deal_stage_changes_on_account_deal_changed_at (account_id,deal_id,changed_at)
-#  index_deal_stage_changes_on_account_id              (account_id)
-#  index_deal_stage_changes_on_changed_by_id           (changed_by_id)
-#  index_deal_stage_changes_on_deal_id                 (deal_id)
-#  index_deal_stage_changes_on_from_stage_id           (from_stage_id)
-#  index_deal_stage_changes_on_to_stage_id             (to_stage_id)
+#  index_deal_stage_changes_on_account_deal_changed_at  (account_id,deal_id,changed_at)
+#  index_deal_stage_changes_on_account_id               (account_id)
+#  index_deal_stage_changes_on_changed_by_id            (changed_by_id)
+#  index_deal_stage_changes_on_deal_id                  (deal_id)
+#  index_deal_stage_changes_on_from_stage_id            (from_stage_id)
+#  index_deal_stage_changes_on_to_stage_id              (to_stage_id)
 #
 class DealStageChange < ApplicationRecord
   belongs_to :account

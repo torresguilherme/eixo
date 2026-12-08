@@ -1,3 +1,36 @@
+# == Schema Information
+#
+# Table name: tracking_links
+#
+#  id                    :bigint           not null, primary key
+#  active                :boolean          default(TRUE), not null
+#  campaign              :string
+#  content               :string
+#  investment            :decimal(14, 2)   default(0.0), not null
+#  medium                :string
+#  message               :string
+#  name                  :string           not null
+#  slug                  :string           not null
+#  source                :string
+#  term                  :string
+#  tracking_clicks_count :integer          default(0), not null
+#  whatsapp_number       :string
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#  account_id            :bigint           not null
+#  tracking_campaign_id  :bigint
+#
+# Indexes
+#
+#  index_tracking_links_on_account_id            (account_id)
+#  index_tracking_links_on_account_id_and_name   (account_id,name) UNIQUE
+#  index_tracking_links_on_slug                  (slug) UNIQUE
+#  index_tracking_links_on_tracking_campaign_id  (tracking_campaign_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (tracking_campaign_id => tracking_campaigns.id)
+#
 class TrackingLink < ApplicationRecord
   RESERVED_SLUGS = %w[site].freeze
   MAX_SLUG_ATTEMPTS = 3

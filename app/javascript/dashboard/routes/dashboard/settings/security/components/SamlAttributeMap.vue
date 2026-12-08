@@ -40,7 +40,12 @@ const toggleExpanded = () => {
         </p>
         <!-- eslint-disable vue/no-bare-strings-in-template -->
         <ul class="list-none text-n-slate-12 space-y-1">
-          <li><code class="px-1 rounded bg-n-slate-3">email</code></li>
+          <li>
+            <code class="px-1 rounded bg-n-slate-3">email</code>
+            <span class="text-n-slate-11 ms-2">
+              {{ t('SECURITY_SETTINGS.SAML.ATTRIBUTE_MAPPING.EMAIL_HINT') }}
+            </span>
+          </li>
           <li><code class="px-1 rounded bg-n-slate-3">first_name</code></li>
           <li><code class="px-1 rounded bg-n-slate-3">last_name</code></li>
         </ul>

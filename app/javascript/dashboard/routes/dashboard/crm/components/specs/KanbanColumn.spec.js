@@ -8,12 +8,7 @@ const stage = { id: 1, name: 'Qualify', color: '#123456' };
 
 const mountColumn = (props = {}) =>
   mount(KanbanColumn, {
-    props: {
-      stage,
-      count: 2,
-      totals: [{ currency: 'USD', amount: 350 }],
-      ...props,
-    },
+    props: { stage, count: 2, total: 350, currency: 'USD', ...props },
     slots: { default: '<div class="deal-slot">deal</div>' },
   });
 
@@ -27,24 +22,39 @@ describe('KanbanColumn', () => {
     expect(wrapper.find('.deal-slot').exists()).toBe(true);
   });
 
-  it('shows a separate total for each currency', () => {
-    const wrapper = mountColumn({
-      totals: [
-        { currency: 'BRL', amount: 250 },
-        { currency: 'USD', amount: 100 },
-      ],
-    });
-
-    expect(wrapper.text()).toContain('250');
-    expect(wrapper.text()).toContain('100');
-    expect(wrapper.text()).toContain('·');
-  });
-
   it('emits add with the stage when the footer button is clicked', async () => {
     const wrapper = mountColumn();
 
     await wrapper.find('button').trigger('click');
 
     expect(wrapper.emitted('add')).toEqual([[stage]]);
+  });
+
+  it('shows the true column total when provided', () => {
+    const wrapper = mountColumn({ count: 5, totalCount: 30 });
+
+    expect(wrapper.text()).toContain('30');
+  });
+
+  it('renders a load more button that emits load-more with the stage', async () => {
+    const wrapper = mountColumn({ hasMore: true });
+
+    await wrapper.findAll('button')[0].trigger('click');
+
+    expect(wrapper.emitted('load-more')).toEqual([[stage]]);
+  });
+
+  it('renders a retry button that re-emits load-more on error', async () => {
+    const wrapper = mountColumn({ hasMore: false, hasError: true });
+
+    await wrapper.findAll('button')[0].trigger('click');
+
+    expect(wrapper.emitted('load-more')).toEqual([[stage]]);
+  });
+
+  it('does not render load more controls by default', () => {
+    const wrapper = mountColumn();
+
+    expect(wrapper.findAll('button')).toHaveLength(1);
   });
 });

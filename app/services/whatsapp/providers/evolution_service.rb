@@ -61,42 +61,6 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
     "#{api_base_path}/chat/getBase64FromMediaMessage/#{instance_name}"
   end
 
-  # Reads the number paired with the instance. Evolution only returns it on
-  # `/instance/fetchInstances` once the connection is `open`.
-  def owner_number
-    response = HTTParty.get("#{api_base_path}/instance/fetchInstances?instanceName=#{instance_name}", headers: api_headers)
-    return unless response.success?
-
-    instance = Array.wrap(response.parsed_response).first
-    return if instance.blank?
-
-    (instance['number'] || instance['ownerJid'].to_s.split('@').first).presence
-  end
-
-  # Reads a contact's WhatsApp profile from Evolution. The message webhook only
-  # carries the contact's own `pushName`, so the name saved in the address book
-  # and the profile picture have to be looked up here. Returns `{ name:, picture: }`
-  # with blank values dropped, or nil when Evolution has no profile for the number.
-  def fetch_contact_profile(phone_number)
-    number = normalized_number(phone_number)
-    return if number.blank?
-
-    response = HTTParty.post(
-      "#{api_base_path}/chat/fetchProfile/#{instance_name}",
-      headers: api_headers,
-      body: { number: number }.to_json
-    )
-    return unless response.success?
-
-    parsed = response.parsed_response
-    return unless parsed.is_a?(Hash)
-
-    { name: parsed['name'].presence, picture: parsed['picture'].presence || parsed['profilePictureUrl'].presence }.compact.presence
-  rescue StandardError => e
-    Rails.logger.error "[EVOLUTION] Could not fetch the contact profile for #{number}: #{e.message}"
-    nil
-  end
-
   def api_headers
     { 'apikey' => provider_config['api_key'], 'Content-Type' => 'application/json' }
   end
@@ -138,11 +102,10 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
     body = {
       number: normalized_number(phone_number),
       mediatype: media_type,
-      media: attachment_base64(attachment),
+      media: attachment.download_url,
       fileName: attachment.file.filename.to_s
     }
-    caption = message.outgoing_content
-    body[:caption] = caption if media_type != 'audio' && caption.present?
+    body[:caption] = message.outgoing_content unless media_type == 'audio'
 
     response = HTTParty.post(
       "#{api_base_path}/message/sendMedia/#{instance_name}",
@@ -151,15 +114,6 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
     )
 
     process_response(response, message)
-  end
-
-  # Evolution only accepts a media URL whose host is a public domain; Chatwoot's
-  # internal Active Storage URLs (`http://rails:3000/...`) fail its `isURL` check.
-  # Sending the bytes inline as base64 works regardless of network reachability.
-  def attachment_base64(attachment)
-    attachment.file.blob.open do |file|
-      Base64.strict_encode64(file.read)
-    end
   end
 
   def send_interactive_text_message(phone_number, message)
@@ -222,27 +176,12 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
     end
   end
 
-  # Evolution error bodies vary: `error` may be a nested object or a plain string
-  # (e.g. `{"status":400,"error":"Bad Request","response":{"message":["..."]}}`),
-  # and `response.message` may be an array, so each candidate is fetched
-  # defensively and the result flattened into a single string.
   def extract_error_message(parsed)
     return unless parsed.is_a?(Hash)
 
-    message = dig_message(parsed, 'response', 'message').presence ||
-              parsed['message'].presence ||
-              dig_message(parsed, 'error', 'message').presence ||
-              (parsed['error'] if parsed['error'].is_a?(String))
-    Array.wrap(message).join(', ').presence
-  end
-
-  def dig_message(hash, *keys)
-    value = keys.reduce(hash) do |node, key|
-      break nil unless node.is_a?(Hash)
-
-      node[key]
-    end
-    value if value.is_a?(String) || value.is_a?(Array)
+    parsed.dig('response', 'message').presence ||
+      parsed['message'].presence ||
+      parsed.dig('error', 'message').presence
   end
 
   # Evolution expects digits with country code and no `+` or separators.

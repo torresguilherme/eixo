@@ -17,6 +17,15 @@ module Enterprise::Api::V1::Accounts::OnboardingsController
     super
   end
 
+  # Ao concluir o onboarding, aplica em background o preset de CRM do nicho que o
+  # usuário escolheu. Fora do fluxo de onboarding (mudança de nicho depois) o
+  # endpoint /niches/apply cuida disso.
+  def finish_onboarding
+    niche = @account.custom_attributes['niche'].presence
+    super
+    Crm::NicheSetupJob.perform_later(@account.id, niche) if niche.present?
+  end
+
   def create_help_center
     return if website.blank?
 

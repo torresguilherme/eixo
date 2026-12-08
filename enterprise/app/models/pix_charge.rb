@@ -1,3 +1,39 @@
+# == Schema Information
+#
+# Table name: pix_charges
+#
+#  id            :bigint           not null, primary key
+#  amount        :decimal(14, 2)   default(0.0), not null
+#  description   :string
+#  expires_at    :datetime
+#  paid_at       :datetime
+#  pix_key       :string           not null
+#  public_token  :string
+#  receiver_city :string           not null
+#  receiver_name :string           not null
+#  status        :integer          default("pending"), not null
+#  txid          :string
+#  webhook_token :string
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  account_id    :bigint           not null
+#  contact_id    :bigint
+#  created_by_id :bigint
+#  deal_id       :bigint
+#  proposal_id   :bigint
+#
+# Indexes
+#
+#  index_pix_charges_on_account_id             (account_id)
+#  index_pix_charges_on_account_id_and_status  (account_id,status)
+#  index_pix_charges_on_account_id_and_txid    (account_id,txid) UNIQUE
+#  index_pix_charges_on_contact_id             (contact_id)
+#  index_pix_charges_on_created_by_id          (created_by_id)
+#  index_pix_charges_on_deal_id                (deal_id)
+#  index_pix_charges_on_proposal_id            (proposal_id)
+#  index_pix_charges_on_public_token           (public_token) UNIQUE
+#  index_pix_charges_on_webhook_token          (webhook_token) UNIQUE
+#
 class PixCharge < ApplicationRecord
   STATUSES = { pending: 0, paid: 1, expired: 2, canceled: 3 }.freeze
   TXID_FORMAT = /\A[A-Za-z0-9]{1,25}\z/

@@ -1,3 +1,28 @@
+# == Schema Information
+#
+# Table name: consultations
+#
+#  id              :bigint           not null, primary key
+#  notes           :text
+#  scheduled_at    :datetime         not null
+#  status          :integer          default("scheduled"), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  account_id      :bigint           not null
+#  contact_id      :bigint           not null
+#  created_by_id   :bigint
+#  professional_id :bigint
+#
+# Indexes
+#
+#  index_consultations_on_account_id                      (account_id)
+#  index_consultations_on_account_id_and_professional_id  (account_id,professional_id)
+#  index_consultations_on_account_id_and_scheduled_at     (account_id,scheduled_at)
+#  index_consultations_on_account_id_and_status           (account_id,status)
+#  index_consultations_on_contact_id                      (contact_id)
+#  index_consultations_on_created_by_id                   (created_by_id)
+#  index_consultations_on_professional_id                 (professional_id)
+#
 class Consultation < ApplicationRecord
   STATUSES = { scheduled: 0, completed: 1, canceled: 2 }.freeze
 

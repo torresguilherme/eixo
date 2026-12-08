@@ -1,0 +1,30 @@
+{
+  "CRM_NICHES": {
+    "TITLE": "Nicho do CRM",
+    "SUBTITLE": "Ajuste o CRM ao jeito que o seu negócio vende.",
+    "CURRENT": "Nicho atual:",
+    "NONE": "Não definido",
+    "LABEL": "Nicho",
+    "SELECT_PLACEHOLDER": "Selecione um nicho",
+    "APPLY": "Aplicar nicho",
+    "APPLYING": "Aplicando…",
+    "APPLIED": "CRM ajustado para o nicho selecionado.",
+    "ERROR": "Não foi possível aplicar o nicho. Tente novamente.",
+    "RECOMMENDED": "Funções que este nicho mais usa:",
+    "PIPELINE_NOTE": "Um funil, campos personalizados e etiquetas foram criados para este nicho.",
+    "FEATURES": {
+      "labels": "Etiquetas",
+      "canned_responses": "Respostas prontas",
+      "automations": "Automações",
+      "macros": "Macros",
+      "campaigns": "Campanhas",
+      "sla": "SLA",
+      "integrations": "Integrações",
+      "companies": "Empresas",
+      "agent_bots": "Robôs de atendimento",
+      "audit_logs": "Logs de auditoria",
+      "custom_roles": "Cargos personalizados",
+      "help_center": "Central de ajuda"
+    }
+  }
+}

@@ -1,0 +1,938 @@
+# Catálogo de nichos de CRM.
+#
+# Cada nicho traz um preset do CRM (funil, etapas, atributos e etiquetas) que o
+# `Crm::NicheSetupService` aplica à conta quando o usuário escolhe o nicho no
+# cadastro (onboarding) ou nas configurações do CRM. Os textos são localizados
+# em `en` e `pt_BR`; o serviço resolve pelo locale da conta e cai em `en`.
+#
+# `recommended_features` lista as features do Chatwoot que aquele nicho mais usa
+# (ver config/features.yml). O setup só liga features conhecidas.
+---
+- key: real_estate
+  icon: i-lucide-building-2
+  label:
+    en: Real estate
+    pt_BR: Imobiliária
+  description:
+    en: Pipeline for property sales and rentals.
+    pt_BR: Funil para venda e locação de imóveis.
+  highlight:
+    en: Tracks visits, proposals and financing per property.
+    pt_BR: Acompanha visitas, propostas e financiamento por imóvel.
+  recommended_features:
+    - labels
+    - canned_responses
+    - automations
+    - campaigns
+    - macros
+  pipeline:
+    name:
+      en: Property sales pipeline
+      pt_BR: Funil de vendas de imóveis
+    description:
+      en: Sales and rentals
+      pt_BR: Venda e locação
+    stages:
+      - name: { en: New lead, pt_BR: Novo lead }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Contact made, pt_BR: Contato feito }
+        stage_type: open
+        probability: 25
+        color: '#06b6d4'
+      - name: { en: Visit scheduled, pt_BR: Visita agendada }
+        stage_type: open
+        probability: 50
+        color: '#8b5cf6'
+      - name: { en: Proposal, pt_BR: Proposta }
+        stage_type: open
+        probability: 70
+        color: '#f59e0b'
+      - name: { en: Paperwork, pt_BR: Documentação }
+        stage_type: open
+        probability: 85
+        color: '#ec4899'
+      - name: { en: Closed won, pt_BR: Fechado }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Lost, pt_BR: Perdido }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: property_type
+      display_name: { en: Property type, pt_BR: Tipo de imóvel }
+      display_type: list
+      values: [Apartamento, Casa, Terreno, Comercial, Rural]
+    - key: interest
+      display_name: { en: Interest, pt_BR: Interesse }
+      display_type: list
+      values: [Compra, Aluguel, Investimento]
+    - key: budget_range
+      display_name: { en: Budget range, pt_BR: Faixa de preço }
+      display_type: list
+      values: [Até 300 mil, 300–600 mil, 600 mil–1 mi, Acima de 1 mi]
+    - key: region
+      display_name: { en: Region, pt_BR: Região }
+      display_type: text
+    - key: bedrooms
+      display_name: { en: Bedrooms, pt_BR: Quartos }
+      display_type: number
+  conversation_attributes:
+    - key: property_reference
+      display_name: { en: Property reference, pt_BR: Referência do imóvel }
+      display_type: text
+    - key: visit_date
+      display_name: { en: Visit date, pt_BR: Data da visita }
+      display_type: date
+  labels:
+    - title: { en: visit-scheduled, pt_BR: visita-agendada }
+      color: '#8b5cf6'
+    - title: { en: proposal-sent, pt_BR: proposta-enviada }
+      color: '#f59e0b'
+    - title: { en: financing, pt_BR: financiamento }
+      color: '#06b6d4'
+    - title: { en: paperwork, pt_BR: documentacao }
+      color: '#ec4899'
+
+- key: healthcare
+  icon: i-lucide-stethoscope
+  label:
+    en: Clinic & health
+    pt_BR: Clínica e saúde
+  description:
+    en: Pipeline for appointments and patient follow-up.
+    pt_BR: Funil para agendamento e acompanhamento de pacientes.
+  highlight:
+    en: Schedules appointments and tracks insurance per patient.
+    pt_BR: Agenda consultas e acompanha convênio por paciente.
+  recommended_features:
+    - labels
+    - canned_responses
+    - sla
+    - automations
+    - help_center
+  pipeline:
+    name:
+      en: Patient pipeline
+      pt_BR: Funil de pacientes
+    description:
+      en: Appointments and follow-up
+      pt_BR: Agendamentos e retorno
+    stages:
+      - name: { en: New patient, pt_BR: Novo paciente }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Screening, pt_BR: Triagem }
+        stage_type: open
+        probability: 30
+        color: '#06b6d4'
+      - name: { en: Appointment scheduled, pt_BR: Consulta agendada }
+        stage_type: open
+        probability: 60
+        color: '#8b5cf6'
+      - name: { en: Attended, pt_BR: Atendido }
+        stage_type: open
+        probability: 85
+        color: '#f59e0b'
+      - name: { en: Treated, pt_BR: Tratamento fechado }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Lost, pt_BR: Perdido }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: health_insurance
+      display_name: { en: Health insurance, pt_BR: Convênio }
+      display_type: text
+    - key: specialty
+      display_name: { en: Specialty, pt_BR: Especialidade }
+      display_type: list
+      values: [Clínica geral, Dermatologia, Ortopedia, Odontologia, Psicologia, Outros]
+    - key: birth_date
+      display_name: { en: Birth date, pt_BR: Data de nascimento }
+      display_type: date
+    - key: preferred_period
+      display_name: { en: Preferred period, pt_BR: Período preferido }
+      display_type: list
+      values: [Manhã, Tarde, Noite]
+  conversation_attributes:
+    - key: appointment_date
+      display_name: { en: Appointment date, pt_BR: Data da consulta }
+      display_type: date
+  labels:
+    - title: { en: scheduled, pt_BR: agendado }
+      color: '#8b5cf6'
+    - title: { en: follow-up, pt_BR: retorno }
+      color: '#06b6d4'
+    - title: { en: insurance, pt_BR: convenio }
+      color: '#f59e0b'
+    - title: { en: urgent, pt_BR: urgencia }
+      color: '#ef4444'
+
+- key: education
+  icon: i-lucide-graduation-cap
+  label:
+    en: School & courses
+    pt_BR: Escola e cursos
+  description:
+    en: Pipeline for enrollments and trial classes.
+    pt_BR: Funil para matrículas e aulas experimentais.
+  highlight:
+    en: Manages enrollment and re-enrollment per student.
+    pt_BR: Gerencia matrícula e rematrícula por aluno.
+  recommended_features:
+    - labels
+    - canned_responses
+    - campaigns
+    - macros
+    - help_center
+  pipeline:
+    name:
+      en: Enrollment pipeline
+      pt_BR: Funil de matrículas
+    description:
+      en: Enrollments and trial classes
+      pt_BR: Matrículas e aulas experimentais
+    stages:
+      - name: { en: Interested, pt_BR: Interessado }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Contact made, pt_BR: Contato realizado }
+        stage_type: open
+        probability: 25
+        color: '#06b6d4'
+      - name: { en: Trial class, pt_BR: Aula experimental }
+        stage_type: open
+        probability: 50
+        color: '#8b5cf6'
+      - name: { en: Proposal, pt_BR: Proposta }
+        stage_type: open
+        probability: 70
+        color: '#f59e0b'
+      - name: { en: Enrolled, pt_BR: Matriculado }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Lost, pt_BR: Perdido }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: course_interest
+      display_name: { en: Course of interest, pt_BR: Curso de interesse }
+      display_type: text
+    - key: shift
+      display_name: { en: Shift, pt_BR: Turno }
+      display_type: list
+      values: [Manhã, Tarde, Noite, Integral]
+    - key: guardian_name
+      display_name: { en: Guardian name, pt_BR: Responsável }
+      display_type: text
+    - key: guardian_phone
+      display_name: { en: Guardian phone, pt_BR: Telefone do responsável }
+      display_type: text
+  conversation_attributes:
+    - key: trial_class_date
+      display_name: { en: Trial class date, pt_BR: Data da aula experimental }
+      display_type: date
+  labels:
+    - title: { en: trial-class, pt_BR: aula-experimental }
+      color: '#8b5cf6'
+    - title: { en: enrollment, pt_BR: matricula }
+      color: '#22c55e'
+    - title: { en: scholarship, pt_BR: bolsa }
+      color: '#f59e0b'
+    - title: { en: re-enrollment, pt_BR: rematricula }
+      color: '#06b6d4'
+
+- key: agencies
+  icon: i-lucide-briefcase
+  label:
+    en: Agencies & services
+    pt_BR: Agências e serviços
+  description:
+    en: Pipeline for proposals and contracts.
+    pt_BR: Funil para propostas e contratos.
+  highlight:
+    en: Runs proposals, contracts and client onboarding.
+    pt_BR: Conduz propostas, contratos e onboarding de clientes.
+  recommended_features:
+    - labels
+    - canned_responses
+    - macros
+    - automations
+    - companies
+    - integrations
+  pipeline:
+    name:
+      en: Agency sales pipeline
+      pt_BR: Funil de vendas da agência
+    description:
+      en: Proposals and contracts
+      pt_BR: Propostas e contratos
+    stages:
+      - name: { en: Lead, pt_BR: Lead }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Discovery, pt_BR: Diagnóstico }
+        stage_type: open
+        probability: 30
+        color: '#06b6d4'
+      - name: { en: Proposal, pt_BR: Proposta }
+        stage_type: open
+        probability: 60
+        color: '#f59e0b'
+      - name: { en: Negotiation, pt_BR: Negociação }
+        stage_type: open
+        probability: 80
+        color: '#8b5cf6'
+      - name: { en: Contract signed, pt_BR: Contrato fechado }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Lost, pt_BR: Perdido }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: service_type
+      display_name: { en: Service type, pt_BR: Tipo de serviço }
+      display_type: list
+      values: [Marketing, Site, Tráfego pago, Social media, Consultoria, Outros]
+    - key: budget
+      display_name: { en: Budget, pt_BR: Orçamento }
+      display_type: currency
+    - key: deadline
+      display_name: { en: Deadline, pt_BR: Prazo }
+      display_type: date
+    - key: company_segment
+      display_name: { en: Industry, pt_BR: Segmento }
+      display_type: text
+  conversation_attributes:
+    - key: proposal_value
+      display_name: { en: Proposal value, pt_BR: Valor da proposta }
+      display_type: currency
+  labels:
+    - title: { en: proposal, pt_BR: proposta }
+      color: '#f59e0b'
+    - title: { en: contract, pt_BR: contrato }
+      color: '#22c55e'
+    - title: { en: client-onboarding, pt_BR: onboarding-cliente }
+      color: '#8b5cf6'
+    - title: { en: follow-up, pt_BR: follow-up }
+      color: '#06b6d4'
+
+- key: ecommerce
+  icon: i-lucide-shopping-cart
+  label:
+    en: E-commerce & retail
+    pt_BR: E-commerce e varejo
+  description:
+    en: Pipeline for orders and after-sales.
+    pt_BR: Funil para pedidos e pós-venda.
+  highlight:
+    en: Follows orders from checkout to delivery.
+    pt_BR: Acompanha o pedido do checkout à entrega.
+  recommended_features:
+    - labels
+    - canned_responses
+    - campaigns
+    - companies
+    - integrations
+    - agent_bots
+  pipeline:
+    name:
+      en: Order pipeline
+      pt_BR: Funil de pedidos
+    description:
+      en: Orders and after-sales
+      pt_BR: Pedidos e pós-venda
+    stages:
+      - name: { en: Order placed, pt_BR: Pedido realizado }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Confirmed, pt_BR: Confirmação }
+        stage_type: open
+        probability: 30
+        color: '#06b6d4'
+      - name: { en: Payment received, pt_BR: Pagamento confirmado }
+        stage_type: open
+        probability: 50
+        color: '#8b5cf6'
+      - name: { en: Packing, pt_BR: Em separação }
+        stage_type: open
+        probability: 70
+        color: '#f59e0b'
+      - name: { en: Shipped, pt_BR: Enviado }
+        stage_type: open
+        probability: 85
+        color: '#ec4899'
+      - name: { en: Delivered, pt_BR: Entregue }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Returned / cancelled, pt_BR: Devolvido / cancelado }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: customer_id
+      display_name: { en: Customer ID, pt_BR: Código do cliente }
+      display_type: text
+    - key: preferred_channel
+      display_name: { en: Preferred channel, pt_BR: Canal preferido }
+      display_type: list
+      values: [WhatsApp, E-mail, Instagram, Loja física]
+  conversation_attributes:
+    - key: order_number
+      display_name: { en: Order number, pt_BR: Número do pedido }
+      display_type: text
+    - key: tracking_code
+      display_name: { en: Tracking code, pt_BR: Código de rastreio }
+      display_type: text
+  labels:
+    - title: { en: payment-pending, pt_BR: pagamento-pendente }
+      color: '#f59e0b'
+    - title: { en: shipped, pt_BR: enviado }
+      color: '#06b6d4'
+    - title: { en: return-exchange, pt_BR: troca-devolucao }
+      color: '#ec4899'
+    - title: { en: complaint, pt_BR: reclamacao }
+      color: '#ef4444'
+
+- key: automotive
+  icon: i-lucide-car
+  label:
+    en: Automotive & dealership
+    pt_BR: Automotivo e concessionária
+  description:
+    en: Pipeline for test drives and sales.
+    pt_BR: Funil para test drive e vendas.
+  highlight:
+    en: Handles test drives, trade-ins and credit approval.
+    pt_BR: Trata test drive, troca e aprovação de crédito.
+  recommended_features:
+    - labels
+    - canned_responses
+    - campaigns
+    - automations
+    - agent_bots
+  pipeline:
+    name:
+      en: Vehicle sales pipeline
+      pt_BR: Funil de vendas de veículos
+    description:
+      en: Test drives and sales
+      pt_BR: Test drive e vendas
+    stages:
+      - name: { en: Lead, pt_BR: Lead }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Contact made, pt_BR: Contato }
+        stage_type: open
+        probability: 25
+        color: '#06b6d4'
+      - name: { en: Test drive, pt_BR: Test drive }
+        stage_type: open
+        probability: 50
+        color: '#8b5cf6'
+      - name: { en: Proposal, pt_BR: Proposta }
+        stage_type: open
+        probability: 70
+        color: '#f59e0b'
+      - name: { en: Credit approved, pt_BR: Crédito aprovado }
+        stage_type: open
+        probability: 85
+        color: '#ec4899'
+      - name: { en: Sold, pt_BR: Venda concluída }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Lost, pt_BR: Perdido }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: vehicle_interest
+      display_name: { en: Vehicle of interest, pt_BR: Veículo de interesse }
+      display_type: text
+    - key: purchase_type
+      display_name: { en: Purchase type, pt_BR: Forma de compra }
+      display_type: list
+      values: [À vista, Financiamento, Consórcio, Assinatura]
+    - key: trade_in
+      display_name: { en: Trade-in, pt_BR: Troca na troca }
+      display_type: checkbox
+  conversation_attributes:
+    - key: test_drive_date
+      display_name: { en: Test drive date, pt_BR: Data do test drive }
+      display_type: date
+  labels:
+    - title: { en: test-drive, pt_BR: test-drive }
+      color: '#8b5cf6'
+    - title: { en: financing, pt_BR: financiamento }
+      color: '#06b6d4'
+    - title: { en: trade-in, pt_BR: troca }
+      color: '#f59e0b'
+    - title: { en: closed, pt_BR: fechado }
+      color: '#22c55e'
+
+- key: fitness
+  icon: i-lucide-dumbbell
+  label:
+    en: Gyms & fitness
+    pt_BR: Academias e fitness
+  description:
+    en: Pipeline for trials and memberships.
+    pt_BR: Funil para aulas experimentais e matrículas.
+  highlight:
+    en: Drives trials, memberships and retention.
+    pt_BR: Conduz aulas experimentais, matrículas e retenção.
+  recommended_features:
+    - labels
+    - canned_responses
+    - campaigns
+    - automations
+  pipeline:
+    name:
+      en: Gym membership pipeline
+      pt_BR: Funil de matrículas da academia
+    description:
+      en: Trials and retention
+      pt_BR: Aulas experimentais e retenção
+    stages:
+      - name: { en: Lead, pt_BR: Lead }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Trial class, pt_BR: Aula experimental }
+        stage_type: open
+        probability: 50
+        color: '#8b5cf6'
+      - name: { en: Plan proposal, pt_BR: Proposta de plano }
+        stage_type: open
+        probability: 70
+        color: '#f59e0b'
+      - name: { en: Retention, pt_BR: Retenção }
+        stage_type: open
+        probability: 85
+        color: '#06b6d4'
+      - name: { en: Enrolled, pt_BR: Matriculado }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Cancelled, pt_BR: Cancelado }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: plan_interest
+      display_name: { en: Plan of interest, pt_BR: Plano de interesse }
+      display_type: list
+      values: [Mensal, Trimestral, Semestral, Anual, Personal]
+    - key: goal
+      display_name: { en: Goal, pt_BR: Objetivo }
+      display_type: text
+    - key: medical_restriction
+      display_name: { en: Medical restriction, pt_BR: Restrição médica }
+      display_type: checkbox
+  conversation_attributes:
+    - key: trial_class_date
+      display_name: { en: Trial class date, pt_BR: Data da aula experimental }
+      display_type: date
+  labels:
+    - title: { en: trial-class, pt_BR: aula-experimental }
+      color: '#8b5cf6'
+    - title: { en: active-member, pt_BR: aluno-ativo }
+      color: '#22c55e'
+    - title: { en: retention, pt_BR: retencao }
+      color: '#f59e0b'
+    - title: { en: cancellation, pt_BR: cancelamento }
+      color: '#ef4444'
+
+- key: technology
+  icon: i-lucide-monitor
+  label:
+    en: SaaS & technology
+    pt_BR: SaaS e tecnologia
+  description:
+    en: B2B pipeline for demos and proposals.
+    pt_BR: Funil B2B para demos e propostas.
+  highlight:
+    en: Qualifies leads, schedules demos and tracks proposals.
+    pt_BR: Qualifica leads, agenda demos e acompanha propostas.
+  recommended_features:
+    - labels
+    - canned_responses
+    - macros
+    - automations
+    - companies
+    - integrations
+    - sla
+  pipeline:
+    name:
+      en: B2B sales pipeline
+      pt_BR: Funil de vendas B2B
+    description:
+      en: Demos and proposals
+      pt_BR: Demos e propostas
+    stages:
+      - name: { en: Lead, pt_BR: Lead }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Qualified, pt_BR: Qualificado }
+        stage_type: open
+        probability: 30
+        color: '#06b6d4'
+      - name: { en: Demo, pt_BR: Demo }
+        stage_type: open
+        probability: 55
+        color: '#8b5cf6'
+      - name: { en: Proposal, pt_BR: Proposta }
+        stage_type: open
+        probability: 75
+        color: '#f59e0b'
+      - name: { en: Negotiation, pt_BR: Negociação }
+        stage_type: open
+        probability: 85
+        color: '#ec4899'
+      - name: { en: Closed won, pt_BR: Fechado }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Lost, pt_BR: Perdido }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: company_size
+      display_name: { en: Company size, pt_BR: Porte da empresa }
+      display_type: list
+      values: ['1-10', '11-50', '51-200', '201-500', '500+']
+    - key: current_tool
+      display_name: { en: Current tool, pt_BR: Ferramenta atual }
+      display_type: text
+    - key: monthly_budget
+      display_name: { en: Monthly budget, pt_BR: Orçamento mensal }
+      display_type: currency
+    - key: decision_timeline
+      display_name: { en: Decision timeline, pt_BR: Prazo de decisão }
+      display_type: text
+  conversation_attributes:
+    - key: demo_date
+      display_name: { en: Demo date, pt_BR: Data da demo }
+      display_type: date
+  labels:
+    - title: { en: demo, pt_BR: demo }
+      color: '#8b5cf6'
+    - title: { en: proposal, pt_BR: proposta }
+      color: '#f59e0b'
+    - title: { en: pilot, pt_BR: piloto }
+      color: '#06b6d4'
+    - title: { en: churn-risk, pt_BR: risco-de-churn }
+      color: '#ef4444'
+
+- key: travel
+  icon: i-lucide-plane
+  label:
+    en: Travel & hospitality
+    pt_BR: Turismo e hotelaria
+  description:
+    en: Pipeline for quotes and bookings.
+    pt_BR: Funil para cotações e reservas.
+  highlight:
+    en: Turns quotes into confirmed bookings.
+    pt_BR: Converte cotações em reservas confirmadas.
+  recommended_features:
+    - labels
+    - canned_responses
+    - campaigns
+    - macros
+  pipeline:
+    name:
+      en: Booking pipeline
+      pt_BR: Funil de reservas
+    description:
+      en: Quotes and bookings
+      pt_BR: Cotações e reservas
+    stages:
+      - name: { en: Request, pt_BR: Solicitação }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Quote, pt_BR: Cotação }
+        stage_type: open
+        probability: 30
+        color: '#06b6d4'
+      - name: { en: Booking, pt_BR: Reserva }
+        stage_type: open
+        probability: 60
+        color: '#8b5cf6'
+      - name: { en: Payment, pt_BR: Pagamento }
+        stage_type: open
+        probability: 80
+        color: '#f59e0b'
+      - name: { en: Confirmed, pt_BR: Confirmado }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Cancelled, pt_BR: Cancelado }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: destination
+      display_name: { en: Destination, pt_BR: Destino }
+      display_type: text
+    - key: travel_date
+      display_name: { en: Travel date, pt_BR: Data da viagem }
+      display_type: date
+    - key: passengers
+      display_name: { en: Passengers, pt_BR: Passageiros }
+      display_type: number
+    - key: trip_type
+      display_name: { en: Trip type, pt_BR: Tipo de viagem }
+      display_type: list
+      values: [Lazer, Negócios, Lua de mel, Família]
+  conversation_attributes:
+    - key: booking_reference
+      display_name: { en: Booking reference, pt_BR: Referência da reserva }
+      display_type: text
+  labels:
+    - title: { en: quote, pt_BR: orcamento }
+      color: '#f59e0b'
+    - title: { en: booking, pt_BR: reserva }
+      color: '#8b5cf6'
+    - title: { en: paid, pt_BR: pago }
+      color: '#22c55e'
+    - title: { en: cancellation, pt_BR: cancelamento }
+      color: '#ef4444'
+
+- key: legal
+  icon: i-lucide-scale
+  label:
+    en: Legal
+    pt_BR: Advocacia
+  description:
+    en: Pipeline for consultations and cases.
+    pt_BR: Funil para consultas e processos.
+  highlight:
+    en: Tracks consultations, contracts and case deadlines.
+    pt_BR: Acompanha consultas, contratos e prazos do processo.
+  recommended_features:
+    - labels
+    - canned_responses
+    - sla
+    - help_center
+    - audit_logs
+    - custom_roles
+  pipeline:
+    name:
+      en: Case pipeline
+      pt_BR: Funil de processos
+    description:
+      en: Consultations and cases
+      pt_BR: Consultas e processos
+    stages:
+      - name: { en: Initial consultation, pt_BR: Consulta inicial }
+        stage_type: open
+        probability: 20
+        color: '#1f93ff'
+      - name: { en: Case review, pt_BR: Análise do caso }
+        stage_type: open
+        probability: 40
+        color: '#06b6d4'
+      - name: { en: Fee proposal, pt_BR: Proposta de honorários }
+        stage_type: open
+        probability: 60
+        color: '#f59e0b'
+      - name: { en: Contract signed, pt_BR: Contrato assinado }
+        stage_type: open
+        probability: 80
+        color: '#8b5cf6'
+      - name: { en: In progress, pt_BR: Em andamento }
+        stage_type: open
+        probability: 90
+        color: '#ec4899'
+      - name: { en: Completed, pt_BR: Concluído }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Lost, pt_BR: Perdido }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: legal_area
+      display_name: { en: Legal area, pt_BR: Área do direito }
+      display_type: list
+      values: [Civil, Trabalhista, Tributário, Família, Criminal, Empresarial, Previdenciário]
+    - key: case_type
+      display_name: { en: Case type, pt_BR: Tipo de caso }
+      display_type: text
+    - key: urgency
+      display_name: { en: Urgency, pt_BR: Urgência }
+      display_type: list
+      values: [Baixa, Média, Alta]
+  conversation_attributes:
+    - key: hearing_date
+      display_name: { en: Hearing date, pt_BR: Data da audiência }
+      display_type: date
+  labels:
+    - title: { en: consultation, pt_BR: consulta }
+      color: '#1f93ff'
+    - title: { en: contract, pt_BR: contrato }
+      color: '#22c55e'
+    - title: { en: deadline, pt_BR: prazo }
+      color: '#f59e0b'
+    - title: { en: hearing, pt_BR: audiencia }
+      color: '#8b5cf6'
+
+- key: insurance
+  icon: i-lucide-shield-check
+  label:
+    en: Insurance
+    pt_BR: Seguros
+  description:
+    en: Pipeline for quotes and policies.
+    pt_BR: Funil para cotações e apólices.
+  highlight:
+    en: Tracks quotes, issued policies and claims.
+    pt_BR: Acompanha cotações, emissão de apólices e sinistros.
+  recommended_features:
+    - labels
+    - canned_responses
+    - sla
+    - audit_logs
+    - campaigns
+  pipeline:
+    name:
+      en: Insurance pipeline
+      pt_BR: Funil de seguros
+    description:
+      en: Quotes and policies
+      pt_BR: Cotações e apólices
+    stages:
+      - name: { en: Lead, pt_BR: Lead }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Quote, pt_BR: Cotação }
+        stage_type: open
+        probability: 40
+        color: '#06b6d4'
+      - name: { en: Proposal, pt_BR: Proposta }
+        stage_type: open
+        probability: 65
+        color: '#f59e0b'
+      - name: { en: Issuance, pt_BR: Emissão }
+        stage_type: open
+        probability: 85
+        color: '#8b5cf6'
+      - name: { en: Claim, pt_BR: Sinistro }
+        stage_type: open
+        probability: 90
+        color: '#ec4899'
+      - name: { en: Active policy, pt_BR: Apólice ativa }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Lost, pt_BR: Perdido }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: insurance_type
+      display_name: { en: Insurance type, pt_BR: Tipo de seguro }
+      display_type: list
+      values: [Auto, Residencial, Vida, Saúde, Empresarial, Viagem]
+    - key: insured_item
+      display_name: { en: Insured item, pt_BR: Item segurado }
+      display_type: text
+    - key: renewal_date
+      display_name: { en: Renewal date, pt_BR: Data de renovação }
+      display_type: date
+  conversation_attributes:
+    - key: policy_number
+      display_name: { en: Policy number, pt_BR: Número da apólice }
+      display_type: text
+  labels:
+    - title: { en: quote, pt_BR: cotacao }
+      color: '#f59e0b'
+    - title: { en: policy, pt_BR: apolice }
+      color: '#22c55e'
+    - title: { en: claim, pt_BR: sinistro }
+      color: '#ef4444'
+    - title: { en: renewal, pt_BR: renovacao }
+      color: '#06b6d4'
+
+- key: other
+  icon: i-lucide-layers
+  label:
+    en: Other
+    pt_BR: Outro
+  description:
+    en: A generic sales pipeline for any business.
+    pt_BR: Funil de vendas genérico para qualquer negócio.
+  highlight:
+    en: Generic funnel with lead qualification.
+    pt_BR: Funil genérico com qualificação de leads.
+  recommended_features:
+    - labels
+    - canned_responses
+    - automations
+  pipeline:
+    name:
+      en: Sales pipeline
+      pt_BR: Funil de vendas
+    description:
+      en: Generic sales funnel
+      pt_BR: Funil de vendas genérico
+    stages:
+      - name: { en: New lead, pt_BR: Novo lead }
+        stage_type: open
+        probability: 10
+        color: '#1f93ff'
+      - name: { en: Contact, pt_BR: Contato }
+        stage_type: open
+        probability: 30
+        color: '#06b6d4'
+      - name: { en: Proposal, pt_BR: Proposta }
+        stage_type: open
+        probability: 60
+        color: '#f59e0b'
+      - name: { en: Negotiation, pt_BR: Negociação }
+        stage_type: open
+        probability: 80
+        color: '#8b5cf6'
+      - name: { en: Won, pt_BR: Ganho }
+        stage_type: won
+        probability: 100
+        color: '#22c55e'
+      - name: { en: Lost, pt_BR: Perdido }
+        stage_type: lost
+        probability: 0
+        color: '#ef4444'
+  contact_attributes:
+    - key: company_segment
+      display_name: { en: Industry, pt_BR: Segmento }
+      display_type: text
+  conversation_attributes: []
+  labels:
+    - title: { en: hot, pt_BR: quente }
+      color: '#ef4444'
+    - title: { en: warm, pt_BR: morno }
+      color: '#f59e0b'
+    - title: { en: cold, pt_BR: frio }
+      color: '#06b6d4'

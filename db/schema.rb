@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_153233) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -290,6 +290,64 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
     t.index ["created_at"], name: "index_audits_on_created_at"
     t.index ["request_uuid"], name: "index_audits_on_request_uuid"
     t.index ["user_id", "user_type"], name: "user_index"
+  end
+
+  create_table "automation_flow_inboxes", force: :cascade do |t|
+    t.bigint "automation_flow_id", null: false
+    t.bigint "inbox_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["automation_flow_id", "inbox_id"], name: "idx_on_automation_flow_id_inbox_id_303bfd4463", unique: true
+  end
+
+  create_table "automation_flow_runs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "automation_flow_id", null: false
+    t.bigint "conversation_id"
+    t.bigint "deal_id"
+    t.integer "next_position", default: 0, null: false
+    t.string "status", default: "running", null: false
+    t.string "skip_reason"
+    t.datetime "resume_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.jsonb "branch_path", default: [], null: false
+    t.bigint "awaiting_message_id"
+    t.jsonb "variables", default: {}, null: false
+    t.index ["account_id"], name: "index_automation_flow_runs_on_account_id"
+    t.index ["automation_flow_id"], name: "index_automation_flow_runs_on_automation_flow_id"
+    t.index ["awaiting_message_id"], name: "index_automation_flow_runs_on_awaiting_message_id"
+    t.index ["conversation_id"], name: "index_automation_flow_runs_on_conversation_id"
+    t.index ["deal_id"], name: "index_automation_flow_runs_on_deal_id"
+    t.index ["status", "resume_at"], name: "index_automation_flow_runs_on_status_and_resume_at"
+  end
+
+  create_table "automation_flow_steps", force: :cascade do |t|
+    t.bigint "automation_flow_id", null: false
+    t.integer "position", null: false
+    t.string "kind", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "position_x"
+    t.integer "position_y"
+    t.index ["automation_flow_id", "position"], name: "index_automation_flow_steps_on_automation_flow_id_and_position", unique: true
+    t.index ["automation_flow_id"], name: "index_automation_flow_steps_on_automation_flow_id"
+  end
+
+  create_table "automation_flows", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "description"
+    t.string "event_name", null: false
+    t.jsonb "conditions", default: [], null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.jsonb "active_hours"
+    t.index ["account_id", "active"], name: "index_automation_flows_on_account_id_and_active"
+    t.index ["account_id", "event_name"], name: "index_automation_flows_on_account_id_and_event_name"
+    t.index ["account_id"], name: "index_automation_flows_on_account_id"
   end
 
   create_table "automation_rule_pending_executions", force: :cascade do |t|
@@ -1532,6 +1590,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
     t.index ["source_provider"], name: "index_data_imports_on_source_provider"
   end
 
+  create_table "deal_automation_pending_executions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "automation_rule_id", null: false
+    t.bigint "deal_id", null: false
+    t.string "episode_key", null: false
+    t.datetime "due_at", null: false
+    t.integer "status", default: 0, null: false
+    t.string "skip_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_deal_automation_pending_executions_on_account_id"
+    t.index ["automation_rule_id", "deal_id", "episode_key"], name: "uniq_deal_pending_execution_episode", unique: true
+    t.index ["automation_rule_id"], name: "index_deal_automation_pending_executions_on_automation_rule_id"
+    t.index ["deal_id"], name: "index_deal_automation_pending_executions_on_deal_id"
+    t.index ["status", "due_at"], name: "index_deal_pending_executions_on_status_and_due_at"
+    t.index ["status", "updated_at"], name: "index_deal_pending_executions_on_status_and_updated_at"
+  end
+
   create_table "deal_conversations", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "deal_id", null: false
@@ -1595,6 +1671,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
     t.datetime "last_activity_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "ai_score"
+    t.string "ai_score_band"
+    t.text "ai_score_summary"
+    t.string "ai_score_model"
+    t.datetime "ai_scored_at"
+    t.index ["account_id", "ai_score"], name: "index_deals_on_account_id_and_ai_score"
     t.index ["account_id", "assignee_id"], name: "index_deals_on_account_id_and_assignee_id"
     t.index ["account_id", "contact_id"], name: "index_deals_on_account_id_and_contact_id"
     t.index ["account_id", "created_at"], name: "index_deals_on_account_id_and_created_at"
@@ -1659,7 +1741,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
     t.bigint "contact_id"
     t.bigint "deal_id"
     t.bigint "created_by_id"
-    t.bigint "pix_charge_id"
     t.integer "kind", default: 0, null: false
     t.integer "status", default: 0, null: false
     t.decimal "amount", precision: 14, scale: 2, default: "0.0", null: false
@@ -1669,6 +1750,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
     t.datetime "paid_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "pix_charge_id"
     t.index ["account_id", "due_date"], name: "index_finance_transactions_on_account_id_and_due_date"
     t.index ["account_id", "status"], name: "index_finance_transactions_on_account_id_and_status"
     t.index ["account_id"], name: "index_finance_transactions_on_account_id"
@@ -2234,6 +2316,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
     t.index ["name"], name: "index_tags_on_name", unique: true
   end
 
+  create_table "tasks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "deal_id"
+    t.bigint "conversation_id"
+    t.bigint "assignee_id"
+    t.bigint "created_by_id"
+    t.bigint "automation_rule_id"
+    t.string "title", null: false
+    t.text "notes"
+    t.datetime "due_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "assignee_id", "status"], name: "index_tasks_on_account_id_and_assignee_id_and_status"
+    t.index ["account_id", "due_at"], name: "index_tasks_on_account_id_and_due_at"
+    t.index ["account_id", "status"], name: "index_tasks_on_account_id_and_status"
+    t.index ["account_id"], name: "index_tasks_on_account_id"
+    t.index ["assignee_id"], name: "index_tasks_on_assignee_id"
+    t.index ["automation_rule_id"], name: "index_tasks_on_automation_rule_id"
+    t.index ["conversation_id"], name: "index_tasks_on_conversation_id"
+    t.index ["created_by_id"], name: "index_tasks_on_created_by_id"
+    t.index ["deal_id"], name: "index_tasks_on_deal_id"
+  end
+
   create_table "team_members", force: :cascade do |t|
     t.bigint "team_id", null: false
     t.bigint "user_id", null: false
@@ -2449,6 +2556,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "automation_flow_inboxes", "automation_flows"
+  add_foreign_key "automation_flow_inboxes", "inboxes"
   add_foreign_key "campaign_recipients", "accounts", on_delete: :cascade
   add_foreign_key "campaign_recipients", "campaigns", on_delete: :cascade
   add_foreign_key "campaign_recipients", "contacts", on_delete: :cascade

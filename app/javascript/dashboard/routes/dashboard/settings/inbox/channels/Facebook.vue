@@ -13,6 +13,7 @@ import { useBranding } from 'shared/composables/useBranding';
 import { useAccount } from 'dashboard/composables/useAccount';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
+import ChannelSetupGuide from './ChannelSetupGuide.vue';
 import { META_RESTRICTION_STATUS_URL } from 'dashboard/constants/globals';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 
@@ -26,6 +27,7 @@ export default {
     ComboBox,
     Banner,
     Icon,
+    ChannelSetupGuide,
   },
   setup() {
     const { replaceInstallationName } = useBranding();
@@ -175,6 +177,11 @@ export default {
       class="flex flex-col items-center justify-center h-full text-center"
     >
       <div class="flex flex-col items-center w-full max-w-2xl">
+        <ChannelSetupGuide
+          class="w-full text-start"
+          namespace="INBOX_MGMT.ADD.FB.GUIDE"
+          :step-count="3"
+        />
         <button
           type="button"
           :disabled="isFacebookConnectionDisabled"

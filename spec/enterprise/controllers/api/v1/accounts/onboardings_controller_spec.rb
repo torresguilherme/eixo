@@ -27,6 +27,32 @@ RSpec.describe 'Enterprise Onboarding API', type: :request do
         expect(service).to have_received(:perform)
       end
     end
+
+    context 'when finalizing account_details with a CRM niche' do
+      before do
+        account.update!(custom_attributes: { 'onboarding_step' => 'account_details' })
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
+        allow(Crm::NicheSetupJob).to receive(:perform_later)
+      end
+
+      it 'persists the niche and enqueues the CRM setup job' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { website: 'acme.com', niche: 'real_estate', onboarding_step: 'account_details' },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes['niche']).to eq('real_estate')
+        expect(Crm::NicheSetupJob).to have_received(:perform_later).with(account.id, 'real_estate')
+      end
+
+      it 'does not enqueue the job when no niche was chosen' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { website: 'acme.com', onboarding_step: 'account_details' },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(Crm::NicheSetupJob).not_to have_received(:perform_later)
+      end
+    end
   end
 
   describe 'GET /api/v1/accounts/{account.id}/onboarding/help_center_generation' do

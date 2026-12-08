@@ -64,6 +64,9 @@ class Captain::Llm::SystemPromptsService
       SYSTEM_PROMPT_MESSAGE
     end
 
+    # Reviews an already-computed deterministic lead score and writes a short, plain-language
+    # summary for the sales rep. The number and band come from the caller; the model may only
+    # confirm or nudge the band, never invent new facts.
     def attributes_generator
       <<~SYSTEM_PROMPT_MESSAGE
         You are a note taker looking to find the attributes of the contact from the conversation.

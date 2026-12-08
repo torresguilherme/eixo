@@ -1,3 +1,24 @@
+# == Schema Information
+#
+# Table name: finance_accounts
+#
+#  id              :bigint           not null, primary key
+#  active          :boolean          default(TRUE), not null
+#  currency        :string
+#  kind            :integer          default("bank"), not null
+#  name            :string           not null
+#  opening_balance :decimal(14, 2)   default(0.0), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  account_id      :bigint           not null
+#  created_by_id   :bigint
+#
+# Indexes
+#
+#  index_finance_accounts_on_account_id           (account_id)
+#  index_finance_accounts_on_account_id_and_name  (account_id,name) UNIQUE
+#  index_finance_accounts_on_created_by_id        (created_by_id)
+#
 class FinanceAccount < ApplicationRecord
   KINDS = { bank: 0, cash: 1, other: 2 }.freeze
 

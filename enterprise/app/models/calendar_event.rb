@@ -1,3 +1,41 @@
+# == Schema Information
+#
+# Table name: calendar_events
+#
+#  id                            :bigint           not null, primary key
+#  description                   :text
+#  ends_at                       :datetime
+#  google_sync_error             :string
+#  google_synced_at              :datetime
+#  kind                          :integer          default("meeting"), not null
+#  location                      :string
+#  reminder_minutes_before       :integer
+#  reminder_sent_at              :datetime
+#  starts_at                     :datetime         not null
+#  status                        :integer          default("scheduled"), not null
+#  title                         :string           not null
+#  created_at                    :datetime         not null
+#  updated_at                    :datetime         not null
+#  account_id                    :bigint           not null
+#  assigned_to_id                :bigint
+#  contact_id                    :bigint
+#  created_by_id                 :bigint
+#  deal_id                       :bigint
+#  google_calendar_connection_id :bigint
+#  google_event_id               :string
+#
+# Indexes
+#
+#  index_calendar_events_on_account_id                     (account_id)
+#  index_calendar_events_on_account_id_and_assigned_to_id  (account_id,assigned_to_id)
+#  index_calendar_events_on_account_id_and_starts_at       (account_id,starts_at)
+#  index_calendar_events_on_account_id_and_status          (account_id,status)
+#  index_calendar_events_on_assigned_to_id                 (assigned_to_id)
+#  index_calendar_events_on_contact_id                     (contact_id)
+#  index_calendar_events_on_created_by_id                  (created_by_id)
+#  index_calendar_events_on_deal_id                        (deal_id)
+#  index_calendar_events_on_google_calendar_connection_id  (google_calendar_connection_id)
+#
 class CalendarEvent < ApplicationRecord
   KINDS = { meeting: 0, task: 1, reminder: 2 }.freeze
   STATUSES = { scheduled: 0, done: 1, canceled: 2 }.freeze

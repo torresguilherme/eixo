@@ -15,6 +15,7 @@ import TextInput from 'next/input/Input.vue';
 import TextArea from 'next/textarea/TextArea.vue';
 import NextButton from 'next/button/Button.vue';
 import SamlInfoSection from './SamlInfoSection.vue';
+import SamlSetupGuide from './SamlSetupGuide.vue';
 import SamlAttributeMap from './SamlAttributeMap.vue';
 
 const METADATA_URL_TAB = 0;
@@ -244,6 +245,7 @@ onMounted(() => {
       <Spinner class="size-4 text-n-slate-11" />
     </template>
     <template v-if="hasFeature && isEnabled && !isLoading" #editor>
+      <SamlSetupGuide class="mb-5" :sp-entity-id="spEntityId" />
       <SamlInfoSection
         class="mb-5"
         :fingerprint="fingerprint"

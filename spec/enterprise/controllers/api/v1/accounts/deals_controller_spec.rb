@@ -21,14 +21,6 @@ RSpec.describe 'CRM Deals API', type: :request do
         expect(body['payload'].pluck('id')).to eq([deal.id])
         expect(body['meta']['count']).to eq(1)
       end
-
-      it 'returns unprocessable entity for an unknown status' do
-        get "/api/v1/accounts/#{account.id}/deals",
-            params: { status: 'nope' }, headers: agent.create_new_auth_token
-
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.parsed_body['error']).to eq(I18n.t('errors.filter.invalid'))
-      end
     end
 
     context 'when it is an unauthenticated user' do
@@ -46,52 +38,6 @@ RSpec.describe 'CRM Deals API', type: :request do
         get "/api/v1/accounts/#{account.id}/deals", headers: administrator.create_new_auth_token
 
         expect(response).to have_http_status(:unauthorized)
-      end
-    end
-
-    context 'with a free-text search' do
-      let!(:contact) { create(:contact, account: account, name: 'Acme Holdings') }
-      let!(:matching_deal) do
-        create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage,
-                      name: 'Expansion', contact: contact)
-      end
-      let!(:other_deal) do
-        create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, name: 'Small sale')
-      end
-
-      it 'matches deals through the contact name' do
-        get "/api/v1/accounts/#{account.id}/deals",
-            params: { q: 'acme' }, headers: agent.create_new_auth_token
-
-        ids = response.parsed_body['payload'].pluck('id')
-        expect(ids).to eq([matching_deal.id])
-        expect(ids).not_to include(other_deal.id)
-      end
-    end
-
-    context 'with a creation period' do
-      let!(:old_deal) do
-        create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, name: 'Old deal').tap do |record|
-          record.update_column(:created_at, 2.months.ago) # rubocop:disable Rails/SkipsModelValidations
-        end
-      end
-
-      it 'only returns deals created inside the range' do
-        get "/api/v1/accounts/#{account.id}/deals",
-            params: { from: 1.month.ago.to_date.iso8601, to: Date.current.iso8601 },
-            headers: agent.create_new_auth_token
-
-        ids = response.parsed_body['payload'].pluck('id')
-        expect(ids).to include(deal.id)
-        expect(ids).not_to include(old_deal.id)
-      end
-
-      it 'returns unprocessable entity for a malformed date' do
-        get "/api/v1/accounts/#{account.id}/deals",
-            params: { from: 'not-a-date' }, headers: agent.create_new_auth_token
-
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.parsed_body['error']).to eq(I18n.t('errors.crm_pipeline.invalid_date_range'))
       end
     end
   end
@@ -255,7 +201,8 @@ RSpec.describe 'CRM Deals API', type: :request do
     end
 
     context 'when the deal is already closed' do
-      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, status: 'won') }
+      let(:won_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'won') }
+      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: won_stage, status: 'won') }
 
       it 'returns unprocessable entity and leaves the deal untouched' do
         expect do
@@ -265,13 +212,14 @@ RSpec.describe 'CRM Deals API', type: :request do
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.parsed_body['message']).to eq(I18n.t('errors.crm_pipeline.deal.move_closed_deal'))
-        expect(closed_deal.reload.pipeline_stage).to eq(stage)
+        expect(closed_deal.reload.pipeline_stage).to eq(won_stage)
         expect(closed_deal.status).to eq('won')
       end
     end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/deals/{id}/close' do
+    let!(:won_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'won') }
     let(:deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage) }
 
     context 'when closing as won' do
@@ -283,10 +231,27 @@ RSpec.describe 'CRM Deals API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(deal.reload.status).to eq('won')
+        expect(deal.pipeline_stage).to eq(won_stage)
+      end
+    end
+
+    context 'when the pipeline has no terminal stage for the status' do
+      it 'returns unprocessable entity and leaves the deal untouched' do
+        expect do
+          post "/api/v1/accounts/#{account.id}/deals/#{deal.id}/close",
+               params: { status: 'lost' }, headers: agent.create_new_auth_token, as: :json
+        end.not_to change(DealStageChange, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.crm_pipeline.deal.no_terminal_stage_for_status'))
+        expect(deal.reload.status).to eq('open')
+        expect(deal.pipeline_stage).to eq(stage)
       end
     end
 
     context 'when closing as lost without a reason' do
+      before { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'lost') }
+
       it 'returns unprocessable entity and leaves the deal open' do
         expect do
           post "/api/v1/accounts/#{account.id}/deals/#{deal.id}/close",
@@ -310,7 +275,7 @@ RSpec.describe 'CRM Deals API', type: :request do
     end
 
     context 'when the deal is already closed' do
-      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, status: 'won') }
+      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: won_stage, status: 'won') }
 
       it 'returns unprocessable entity and records no history' do
         expect do
@@ -385,72 +350,6 @@ RSpec.describe 'CRM Deals API', type: :request do
                headers: agent.create_new_auth_token, as: :json
 
         expect(response).to have_http_status(:unauthorized)
-      end
-    end
-  end
-
-  describe 'GET /api/v1/accounts/{account.id}/deals/summary' do
-    before do
-      create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, value: 100, currency: 'USD')
-      create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage,
-                    value: 200, currency: 'USD', status: 'won')
-    end
-
-    context 'when it is an authenticated agent' do
-      it 'returns server side aggregated metrics' do
-        get "/api/v1/accounts/#{account.id}/deals/summary", headers: agent.create_new_auth_token
-
-        expect(response).to have_http_status(:success)
-        payload = response.parsed_body['payload']
-        expect(payload['currency']).to eq('USD')
-        expect(payload['total_count']).to eq(2)
-        expect(payload['open_value']).to eq(100.0)
-        expect(payload['won_value']).to eq(200.0)
-      end
-
-      it 'returns unprocessable entity for a malformed period' do
-        get "/api/v1/accounts/#{account.id}/deals/summary",
-            params: { to: 'not-a-date' }, headers: agent.create_new_auth_token
-
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.parsed_body['error']).to eq(I18n.t('errors.crm_pipeline.invalid_date_range'))
-      end
-    end
-
-    context 'when the crm_pipeline feature is disabled' do
-      before { account.disable_features!('crm_pipeline') }
-
-      it 'returns unauthorized' do
-        get "/api/v1/accounts/#{account.id}/deals/summary", headers: administrator.create_new_auth_token
-
-        expect(response).to have_http_status(:unauthorized)
-      end
-    end
-  end
-
-  describe 'POST /api/v1/accounts/{account.id}/deals/reorder' do
-    let!(:first) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, position: 0) }
-    let!(:second) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, position: 1) }
-
-    context 'when it is an authenticated agent' do
-      it 'persists the new order inside the stage' do
-        post "/api/v1/accounts/#{account.id}/deals/reorder",
-             params: { pipeline_stage_id: stage.id, deal_ids: [second.id, first.id] },
-             headers: agent.create_new_auth_token, as: :json
-
-        expect(response).to have_http_status(:ok)
-        expect(second.reload.position).to eq(0)
-        expect(first.reload.position).to eq(1)
-      end
-    end
-
-    context 'when no deal ids are provided' do
-      it 'returns unprocessable entity' do
-        post "/api/v1/accounts/#{account.id}/deals/reorder",
-             params: { pipeline_stage_id: stage.id }, headers: agent.create_new_auth_token, as: :json
-
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.parsed_body['error']).to eq(I18n.t('errors.crm_pipeline.deal_ids_required'))
       end
     end
   end

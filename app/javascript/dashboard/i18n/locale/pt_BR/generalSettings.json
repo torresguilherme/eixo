@@ -1,38 +1,24 @@
 {
+  "COMMON": {
+    "OR": "Ou",
+    "CLICK_HERE": "clique aqui",
+    "SHOW_PASSWORD": "Mostrar senha",
+    "HIDE_PASSWORD": "Ocultar senha"
+  },
+  "FORMS": {
+    "MULTISELECT": {
+      "ENTER_TO_SELECT": "Digite enter para selecionar",
+      "ENTER_TO_REMOVE": "Digite enter para remover",
+      "NO_OPTIONS": "Lista vazia",
+      "SELECT_ONE": "Selecione um",
+      "SELECT": "Selecionar"
+    }
+  },
   "GENERAL_SETTINGS": {
-    "LIMIT_MESSAGES": {
-      "CONVERSATION": "Você excedeu o limite de conversas. O plano Hacker permite apenas 500 conversas.",
-      "INBOXES": "Você excedeu o limite da caixa de entrada. O plano Hacker só suporta chat ao vivo do site. Caixas adicionais como e-mail, WhatsApp etc. requerem um plano pago.",
-      "AGENTS": "Você excedeu o limite do agente. Seu plano permite apenas {allowedAgents} agentes.",
-      "NON_ADMIN": "Entre em contato com o administrador para atualizar o plano e continuar usando todos os recursos."
-    },
-    "TITLE": "Conta",
     "SUBMIT": "Atualizar configurações",
-    "BACK": "Anterior",
-    "DISMISS": "Recusar",
     "UPDATE": {
       "ERROR": "Não foi possível atualizar as configurações, tente novamente!",
       "SUCCESS": "Configurações de conta atualizadas com sucesso"
-    },
-    "ACCOUNT_DELETE_SECTION": {
-      "TITLE": "Excluir sua Conta",
-      "NOTE": "Após excluir sua conta, todos os seus dados serão excluídos.",
-      "BUTTON_TEXT": "Excluir sua conta",
-      "CONFIRM": {
-        "TITLE": "Excluir Conta",
-        "MESSAGE": "Excluir sua conta é irreversível. Digite o nome de sua conta abaixo para confirmar que você deseja excluí-la permanentemente.",
-        "BUTTON_TEXT": "Excluir",
-        "DISMISS": "Cancelar",
-        "PLACE_HOLDER": "Digite {accountName} para confirmar"
-      },
-      "SUCCESS": "Conta marcada para exclusão",
-      "FAILURE": "Não foi possível excluir a conta, tente novamente!",
-      "SCHEDULED_DELETION": {
-        "TITLE": "Conta agendada para exclusão",
-        "MESSAGE_MANUAL": "Esta conta está programada para exclusão em {deletionDate}. Isto foi solicitado por um administrador. Você pode cancelar a exclusão antes desta data.",
-        "MESSAGE_INACTIVITY": "Esta conta está programada para exclusão em {deletionDate} devido à inatividade da conta. Você pode cancelar a exclusão antes desta data.",
-        "CLEAR_BUTTON": "Cancelar Exclusão Programada"
-      }
     },
     "FORM": {
       "ERROR": "Por favor, corrigir erros de formulário",
@@ -165,34 +151,51 @@
         "CUSTOM_EMAIL_DOMAIN_ENABLED": "Você pode receber e-mails em seu domínio personalizado agora."
       }
     },
-    "UPDATE_CHATWOOT": "Uma atualização {latestChatwootVersion} está disponível. Por favor, atualize sua instância.",
-    "LEARN_MORE": "Saiba mais",
+    "DISMISS": "Recusar",
     "PAYMENT_PENDING": "O pagamento da sua conta está em atraso. Atualize suas informações de pagamento para evitar o cancelamento da assinatura.",
-    "PAYMENT_PENDING_AGENT": "O pagamento da sua conta está em atraso. Por favor, entre em contato com o seu administrador para resolver isso.",
-    "INSTALLATION_PAYMENT_PENDING": "O pagamento da sua instalação está em atraso. Acesse a área de cobrança para evitar o cancelamento da assinatura.",
-    "INSTALLATION_PAYMENT_PENDING_MEMBER": "O pagamento da sua instalação está em atraso. Entre em contato com o proprietário ou superadministrador da instalação para resolver a pendência.",
-    "UPGRADE": "Atualize seu plano para continuar",
-    "LIMITS_UPGRADE": "Sua conta excedeu os limites de uso. Faça upgrade do seu plano para continuar.",
-    "OPEN_BILLING": "Abrir faturamento"
-  },
-  "FORMS": {
-    "MULTISELECT": {
-      "ENTER_TO_SELECT": "Digite enter para selecionar",
-      "ENTER_TO_REMOVE": "Digite enter para remover",
-      "NO_OPTIONS": "Lista vazia",
-      "SELECT_ONE": "Selecione um",
-      "SELECT": "Selecionar"
-    }
-  },
-  "NETWORK": {
-    "NOTIFICATION": {
-      "OFFLINE": "Desconectado",
-      "RECONNECTING": "Reconectando...",
-      "RECONNECT_SUCCESS": "Reconectado"
+    "ACCOUNT_DELETE_SECTION": {
+      "TITLE": "Excluir sua Conta",
+      "NOTE": "Após excluir sua conta, todos os seus dados serão excluídos.",
+      "BUTTON_TEXT": "Excluir sua conta",
+      "CONFIRM": {
+        "TITLE": "Excluir Conta",
+        "MESSAGE": "Excluir sua conta é irreversível. Digite o nome de sua conta abaixo para confirmar que você deseja excluí-la permanentemente.",
+        "BUTTON_TEXT": "Excluir",
+        "DISMISS": "Cancelar",
+        "PLACE_HOLDER": "Digite {accountName} para confirmar"
+      },
+      "SUCCESS": "Conta marcada para exclusão",
+      "FAILURE": "Não foi possível excluir a conta, tente novamente!",
+      "SCHEDULED_DELETION": {
+        "TITLE": "Conta agendada para exclusão",
+        "MESSAGE_MANUAL": "Esta conta está programada para exclusão em {deletionDate}. Isto foi solicitado por um administrador. Você pode cancelar a exclusão antes desta data.",
+        "MESSAGE_INACTIVITY": "Esta conta está programada para exclusão em {deletionDate} devido à inatividade da conta. Você pode cancelar a exclusão antes desta data.",
+        "CLEAR_BUTTON": "Cancelar Exclusão Programada"
+      }
     },
-    "BUTTON": {
-      "REFRESH": "Atualizar"
-    }
+    "LIMITS_UPGRADE": "Sua conta excedeu os limites de uso. Faça upgrade do seu plano para continuar.",
+    "PAYMENT_PENDING_AGENT": "O pagamento da sua conta está em atraso. Por favor, entre em contato com o seu administrador para resolver isso.",
+    "LIMIT_MESSAGES": {
+      "CONVERSATION": "Você excedeu o limite de conversas. O plano Hacker permite apenas 500 conversas.",
+      "INBOXES": "Você excedeu o limite da caixa de entrada. O plano Hacker só suporta chat ao vivo do site. Caixas adicionais como e-mail, WhatsApp etc. requerem um plano pago.",
+      "AGENTS": "Você excedeu o limite do agente. Seu plano permite apenas {allowedAgents} agentes.",
+      "NON_ADMIN": "Entre em contato com o administrador para atualizar o plano e continuar usando todos os recursos."
+    },
+    "UPDATE_CHATWOOT": "Uma atualização {latestChatwootVersion} está disponível. Por favor, atualize sua instância.",
+    "OPEN_BILLING": "Abrir faturamento",
+    "TITLE": "Conta",
+    "INSTALLATION_PAYMENT_PENDING": "O pagamento da sua instalação está em atraso. Acesse a área de cobrança para evitar o cancelamento da assinatura.",
+    "LEARN_MORE": "Saiba mais",
+    "INSTALLATION_PAYMENT_PENDING_MEMBER": "O pagamento da sua instalação está em atraso. Entre em contato com o proprietário ou superadministrador da instalação para resolver a pendência.",
+    "ENTERPRISE_PAYWALL": {
+      "TITLE": "Recurso Enterprise",
+      "AVAILABLE_ON": "Este recurso está desativado para a conta atual.",
+      "UPGRADE_PROMPT": "A ativação é feita pelo administrador da instalação, por conta, na área de Super Admin. Não é uma compra: não há plano a adquirir.",
+      "ASK_ADMIN": "Peça ao administrador da instalação para ativar este recurso na sua conta em Super Admin → Contas → Recursos.",
+      "OPEN_SUPER_ADMIN": "Abrir Super Admin"
+    },
+    "BACK": "Anterior",
+    "UPGRADE": "Atualize seu plano para continuar"
   },
   "COMMAND_BAR": {
     "SEARCH_PLACEHOLDER": "Pesquisar ou pular para",
@@ -345,13 +348,17 @@
       "HIDE_CONTACT_PANEL": "Ocultar painel de contato"
     }
   },
+  "NETWORK": {
+    "NOTIFICATION": {
+      "OFFLINE": "Desconectado",
+      "RECONNECTING": "Reconectando...",
+      "RECONNECT_SUCCESS": "Reconectado"
+    },
+    "BUTTON": {
+      "REFRESH": "Atualizar"
+    }
+  },
   "DASHBOARD_APPS": {
     "LOADING_MESSAGE": "Carregando Aplicativo..."
-  },
-  "COMMON": {
-    "OR": "Ou",
-    "CLICK_HERE": "clique aqui",
-    "SHOW_PASSWORD": "Mostrar senha",
-    "HIDE_PASSWORD": "Ocultar senha"
   }
 }

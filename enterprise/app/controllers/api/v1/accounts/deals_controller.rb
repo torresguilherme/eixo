@@ -1,32 +1,17 @@
 class Api::V1::Accounts::DealsController < Api::V1::Accounts::EnterpriseAccountsController
   include Concerns::CrmPipelineFeatureGate
   include Concerns::CrmPipelineErrorHandler
-  include Concerns::FilterValues
 
   RESULTS_PER_PAGE = 25
   FILTERABLE_PARAMS = %i[pipeline_id pipeline_stage_id status assignee_id contact_id].freeze
-  PERIOD_PARAMS = %i[from to].freeze
-
-  filter_values :status, Deal::STATUSES.keys
 
   before_action :check_authorization
   before_action :fetch_deal, only: [:show, :update, :destroy, :move, :close, :reopen]
 
   def index
-    return render_invalid_filter_value if invalid_filter_value?
-    return render_invalid_period_error if invalid_period?
-
     @current_page = params[:page] || 1
     @deals = fetch_deals
     @deals_count = @deals.total_count
-  end
-
-  # Server-side aggregation for the dashboard, replacing the old client-side
-  # walk over the paginated list.
-  def summary
-    return render_invalid_period_error if invalid_period?
-
-    @summary = CrmPipeline::Deals::SummaryService.new(account: Current.account, params: summary_params).perform
   end
 
   def show; end
@@ -55,18 +40,6 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::EnterpriseAccounts
       lost_reason_id: params[:lost_reason_id]
     ).perform
     render :show
-  end
-
-  def reorder
-    return render_could_not_create_error(I18n.t('errors.crm_pipeline.pipeline_stage_id_required')) if params[:pipeline_stage_id].blank?
-    return render_could_not_create_error(I18n.t('errors.crm_pipeline.deal_ids_required')) if params[:deal_ids].blank?
-
-    CrmPipeline::Deals::ReorderService.new(
-      account: Current.account,
-      stage_id: params[:pipeline_stage_id],
-      deal_ids: params[:deal_ids].map(&:to_i)
-    ).perform
-    head :ok
   end
 
   def close
@@ -105,63 +78,9 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::EnterpriseAccounts
   # Optional filters are applied only when present, keeping the listing scoped to
   # the current account regardless of which filters the client sends.
   def filter_deals(deals)
-    deals = apply_attribute_filters(deals)
-    deals = apply_period_filter(deals)
-    apply_search_filter(deals)
-  end
-
-  def apply_attribute_filters(deals)
     FILTERABLE_PARAMS.reduce(deals) do |scope, key|
       params[key].present? ? scope.where(key => params[key]) : scope
     end
-  end
-
-  def apply_period_filter(deals)
-    deals = deals.where(created_at: period_from..) if period_from
-    deals = deals.where(created_at: ..period_to) if period_to
-    deals
-  end
-
-  # Free-text search across the deal, its contact and its company. ILIKE keeps
-  # it case-insensitive while sanitize_sql_like neutralizes SQL wildcards.
-  def apply_search_filter(deals)
-    query = params[:q].to_s.strip
-    return deals if query.blank?
-
-    pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query)}%"
-    conditions = [Deal.arel_table[:name], Contact.arel_table[:name], Contact.arel_table[:email], Company.arel_table[:name]].map do |column|
-      Arel::Nodes::InfixOperation.new('ILIKE', column, Arel::Nodes.build_quoted(pattern))
-    end
-
-    deals.left_joins(:contact, :company).where(conditions.reduce { |node, condition| node.or(condition) })
-  end
-
-  def invalid_period?
-    PERIOD_PARAMS.any? { |key| params[key].present? && period_bound(key).nil? }
-  end
-
-  def render_invalid_period_error
-    render_could_not_create_error(I18n.t('errors.crm_pipeline.invalid_date_range'))
-  end
-
-  def period_from
-    @period_from ||= period_bound(:from)&.beginning_of_day
-  end
-
-  def period_to
-    @period_to ||= period_bound(:to)&.end_of_day
-  end
-
-  def period_bound(key)
-    return nil if params[key].blank?
-
-    Date.parse(params[key].to_s)
-  rescue Date::Error
-    nil
-  end
-
-  def summary_params
-    params.permit(:pipeline_id, :currency, :from, :to)
   end
 
   def closable_status?

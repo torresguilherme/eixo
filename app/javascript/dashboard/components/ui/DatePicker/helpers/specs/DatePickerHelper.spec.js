@@ -2,6 +2,7 @@ import {
   monthName,
   yearName,
   getIntlDateFormatForLocale,
+  getWeekDayLabels,
   getWeeksForMonth,
   isToday,
   isCurrentMonth,
@@ -36,6 +37,23 @@ describe('Date formatting functions', () => {
   it('returns the correct date format for the current locale en-US', () => {
     const expected = 'MM/dd/yyyy';
     expect(getIntlDateFormatForLocale()).toBe(expected);
+  });
+
+  it('returns Monday-first English weekday initials', () => {
+    expect(getWeekDayLabels('en-US')).toEqual([
+      'M',
+      'T',
+      'W',
+      'T',
+      'F',
+      'S',
+      'S',
+    ]);
+  });
+
+  it('returns localized Monday-first weekday initials for pt-BR', () => {
+    // Monday is "segunda-feira" in Brazilian Portuguese.
+    expect(getWeekDayLabels('pt-BR')[0]).toMatch(/^S$/i);
   });
 
   it('returns the correct date format for the current locale en-IN', () => {

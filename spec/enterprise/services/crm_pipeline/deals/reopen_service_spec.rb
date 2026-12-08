@@ -6,6 +6,7 @@ RSpec.describe CrmPipeline::Deals::ReopenService do
   let(:pipeline) { create(:pipeline, account: account) }
   let!(:open_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'open', position: 0) }
   let(:won_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'won', position: 1) }
+  let(:lost_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'lost', position: 2) }
   let(:deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: won_stage, status: 'won') }
 
   describe '#perform' do
@@ -34,7 +35,7 @@ RSpec.describe CrmPipeline::Deals::ReopenService do
     it 'clears the loss reason and the loss note' do
       loss_reason = create(:deal_loss_reason, account: account)
       lost_deal = create(
-        :deal, account: account, pipeline: pipeline, pipeline_stage: won_stage,
+        :deal, account: account, pipeline: pipeline, pipeline_stage: lost_stage,
                status: 'lost', lost_reason: loss_reason, loss_note: 'no budget'
       )
 

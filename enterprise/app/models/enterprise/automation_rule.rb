@@ -4,6 +4,8 @@ module Enterprise::AutomationRule
     base.has_many :monitor_automation_deliveries, class_name: 'ConversationMonitors::AutomationDelivery', dependent: :delete_all
     base.before_validation :prepare_monitor_event
     base.validate :validate_monitor_event
+    base.validate :validate_deal_event
+    base.has_many :deal_automation_pending_executions, dependent: :destroy_async
     base.after_update :discard_stale_monitor_deliveries,
                       if: -> { execution_config_changed? || saved_change_to_monitor_id? }
   end
@@ -36,6 +38,19 @@ module Enterprise::AutomationRule
   end
 
   private
+
+  # Deal automations are only meaningful when the CRM pipeline feature is on for the
+  # account; saving one without it would create a rule that never fires.
+  def validate_deal_event
+    return unless AutomationRule::DEAL_EVENTS.include?(event_name)
+
+    errors.add(:event_name, 'requires the CRM pipeline feature to be enabled') unless account&.feature_enabled?('crm_pipeline')
+    # A delayed deal rule arms a row in the deal execution queue, which only runs when the
+    # account has delayed automations on; without it the row would never fire.
+    return if execution_delay.blank?
+
+    errors.add(:execution_delay, 'requires the delayed automations feature to be enabled') unless account&.feature_enabled?('delayed_automations')
+  end
 
   def prepare_monitor_event
     unless event_name == 'monitor_matched'

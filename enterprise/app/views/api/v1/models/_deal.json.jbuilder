@@ -10,6 +10,10 @@ json.loss_note deal.loss_note
 json.position deal.position
 json.source deal.source
 json.custom_attributes deal.custom_attributes
+json.ai_score deal.ai_score
+json.ai_score_band deal.ai_score_band
+json.ai_score_summary deal.ai_score_summary
+json.ai_scored_at deal.ai_scored_at&.to_i
 json.last_activity_at deal.last_activity_at&.to_i
 json.created_at deal.created_at.to_i
 json.updated_at deal.updated_at.to_i

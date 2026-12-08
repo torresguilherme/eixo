@@ -1,21 +1,14 @@
 <script setup>
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
-import { useCrmRefreshOnFocus } from 'dashboard/composables/crm/useCrmRefreshOnFocus';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
 import { CRM_DEALS_PER_PAGE } from 'dashboard/helper/crm/constants';
+import { filterDealsByPeriod } from 'dashboard/helper/crm/dealPeriodFilter';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
@@ -25,8 +18,6 @@ import CrmPageLayout from '../components/CrmPageLayout.vue';
 import DealFilters from '../components/DealFilters.vue';
 import DealsTable from '../components/DealsTable.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
-
-const SEARCH_DEBOUNCE_MS = 300;
 
 const router = useRouter();
 const { t } = useI18n();
@@ -38,7 +29,6 @@ const dealsStore = useCrmDealsStore();
 
 const formRef = ref(null);
 const page = ref(1);
-let searchTimer = null;
 
 const filters = reactive({
   search: '',
@@ -67,37 +57,36 @@ const activePipeline = computed(
 );
 const stageOptions = computed(() => activePipeline.value?.pipelineStages || []);
 
-// Search and period are applied server side, so results are not limited to the
-// page that happens to be loaded.
-const fetchDeals = async ({ silent = false } = {}) => {
+// The deals index has no `q` or date-range params, so name search and the
+// period filter are applied to the currently loaded page.
+const visibleDeals = computed(() => {
+  const term = filters.search.trim().toLowerCase();
+  const scoped = term
+    ? deals.value.filter(deal =>
+        [deal.name, deal.contact?.name, deal.contact?.email, deal.company?.name]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+          .includes(term)
+      )
+    : deals.value;
+
+  return filterDealsByPeriod(scoped, { from: filters.from, to: filters.to });
+});
+
+const fetchDeals = async () => {
   try {
-    await dealsStore.get(
-      {
-        page: page.value,
-        pipelineId: filters.pipelineId || undefined,
-        pipelineStageId: filters.pipelineStageId || undefined,
-        status: filters.status || undefined,
-        assigneeId: filters.assigneeId || undefined,
-        contactId: filters.contactId || undefined,
-        search: filters.search.trim() || undefined,
-        from: filters.from || undefined,
-        to: filters.to || undefined,
-      },
-      { silent }
-    );
+    await dealsStore.get({
+      page: page.value,
+      pipelineId: filters.pipelineId || undefined,
+      pipelineStageId: filters.pipelineStageId || undefined,
+      status: filters.status || undefined,
+      assigneeId: filters.assigneeId || undefined,
+      contactId: filters.contactId || undefined,
+    });
   } catch (error) {
     useAlert(error.message || t('CRM.COMMON.GENERIC_ERROR'));
   }
-};
-
-const resetAndFetch = () => {
-  page.value = 1;
-  fetchDeals();
-};
-
-const scheduleSearch = () => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(resetAndFetch, SEARCH_DEBOUNCE_MS);
 };
 
 const handleFiltersUpdate = next => Object.assign(filters, next);
@@ -134,7 +123,7 @@ const handleDelete = async deal => {
   try {
     await dealsStore.delete(deal.id);
     useAlert(t('CRM.DEALS.DELETE_SUCCESS'));
-    if (deals.value.length === 0 && page.value > 1) {
+    if (visibleDeals.value.length === 0 && page.value > 1) {
       page.value -= 1;
       fetchDeals();
     }
@@ -170,16 +159,12 @@ watch(
     filters.status,
     filters.assigneeId,
     filters.contactId,
-    filters.from,
-    filters.to,
   ],
-  resetAndFetch
+  () => {
+    page.value = 1;
+    fetchDeals();
+  }
 );
-
-watch(() => filters.search, scheduleSearch);
-
-// Coming back to the tab refetches the current page so new deals show up.
-useCrmRefreshOnFocus(() => fetchDeals({ silent: true }));
 
 onMounted(async () => {
   try {
@@ -189,8 +174,6 @@ onMounted(async () => {
   }
   await fetchDeals();
 });
-
-onBeforeUnmount(() => clearTimeout(searchTimer));
 </script>
 
 <template>
@@ -220,7 +203,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
         />
       </div>
 
-      <div v-if="!isLoading && !deals.length" class="flex-1 min-h-0">
+      <div v-if="!isLoading && !visibleDeals.length" class="flex-1 min-h-0">
         <EmptyStateLayout
           :title="t('CRM.DEALS.EMPTY')"
           :subtitle="t('CRM.DEALS.EMPTY_SUBTITLE')"
@@ -239,7 +222,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
       <DealsTable
         v-else
         class="flex-1 min-h-0"
-        :deals="deals"
+        :deals="visibleDeals"
         :is-loading="isLoading"
         :is-deleting="isDeleting"
         :can-delete="isAdmin"

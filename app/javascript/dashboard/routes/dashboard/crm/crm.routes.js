@@ -6,6 +6,7 @@ import CrmOverviewPage from './pages/OverviewPage.vue';
 import CrmPipelinePage from './pages/PipelinePage.vue';
 import CrmDealsPage from './pages/DealsPage.vue';
 import CrmDealDetailPage from './pages/DealDetailPage.vue';
+import CrmAutomationsPage from './pages/AutomationsPage.vue';
 import CrmSettingsPage from './pages/SettingsPage.vue';
 
 const meta = {
@@ -49,6 +50,12 @@ export const routes = [
     name: 'crm_deal_detail_index',
     component: CrmDealDetailPage,
     meta,
+  },
+  {
+    path: frontendURL('accounts/:accountId/crm/automations'),
+    name: 'crm_automations_index',
+    component: CrmAutomationsPage,
+    meta: adminMeta,
   },
   {
     path: frontendURL('accounts/:accountId/crm/settings'),

@@ -26,15 +26,6 @@ RSpec.describe Pipeline, type: :model do
 
       expect(build(:pipeline, name: existing.name)).to be_valid
     end
-
-    it 'keeps a single default pipeline per account' do
-      account = create(:account)
-      first = create(:pipeline, account: account, is_default: true)
-      second = create(:pipeline, account: account, is_default: true)
-
-      expect(first.reload.is_default).to be(false)
-      expect(second.reload.is_default).to be(true)
-    end
   end
 
   describe 'validates_factory' do

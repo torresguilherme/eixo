@@ -1,3 +1,31 @@
+# == Schema Information
+#
+# Table name: catalog_stock_movements
+#
+#  id                         :bigint           not null, primary key
+#  movement_type              :integer          default("entry"), not null
+#  occurred_at                :datetime         not null
+#  quantity                   :decimal(14, 3)   default(0.0), not null
+#  reason                     :string
+#  reference                  :string
+#  unit_cost                  :decimal(14, 2)   default(0.0), not null
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
+#  account_id                 :bigint           not null
+#  catalog_product_id         :bigint           not null
+#  catalog_product_variant_id :bigint
+#  user_id                    :bigint
+#
+# Indexes
+#
+#  idx_on_account_id_catalog_product_id_26b48f5818                (account_id,catalog_product_id)
+#  index_catalog_stock_movements_on_account_id                    (account_id)
+#  index_catalog_stock_movements_on_account_id_and_movement_type  (account_id,movement_type)
+#  index_catalog_stock_movements_on_account_id_and_occurred_at    (account_id,occurred_at)
+#  index_catalog_stock_movements_on_catalog_product_id            (catalog_product_id)
+#  index_catalog_stock_movements_on_catalog_product_variant_id    (catalog_product_variant_id)
+#  index_catalog_stock_movements_on_user_id                       (user_id)
+#
 class CatalogStockMovement < ApplicationRecord
   MOVEMENT_TYPES = { entry: 0, exit: 1, adjustment: 2 }.freeze
 

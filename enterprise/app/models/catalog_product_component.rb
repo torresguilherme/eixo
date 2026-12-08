@@ -1,3 +1,23 @@
+# == Schema Information
+#
+# Table name: catalog_product_components
+#
+#  id                   :bigint           not null, primary key
+#  quantity             :decimal(14, 3)   default(1.0), not null
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  account_id           :bigint           not null
+#  component_product_id :bigint           not null
+#  parent_product_id    :bigint           not null
+#
+# Indexes
+#
+#  idx_on_account_id_parent_product_id_2403f4f9a1            (account_id,parent_product_id)
+#  index_catalog_components_on_parent_and_component          (parent_product_id,component_product_id) UNIQUE
+#  index_catalog_product_components_on_account_id            (account_id)
+#  index_catalog_product_components_on_component_product_id  (component_product_id)
+#  index_catalog_product_components_on_parent_product_id     (parent_product_id)
+#
 class CatalogProductComponent < ApplicationRecord
   belongs_to :account
   belongs_to :parent_product, class_name: 'CatalogProduct'

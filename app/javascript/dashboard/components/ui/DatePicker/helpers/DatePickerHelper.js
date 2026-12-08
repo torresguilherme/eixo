@@ -19,16 +19,14 @@ import {
   isWithinInterval,
 } from 'date-fns';
 
-// Constants for calendar and date ranges
-export const calendarWeeks = [
-  { id: 1, label: 'M' },
-  { id: 2, label: 'T' },
-  { id: 3, label: 'W' },
-  { id: 4, label: 'T' },
-  { id: 5, label: 'F' },
-  { id: 6, label: 'S' },
-  { id: 7, label: 'S' },
-];
+// Localized, Monday-first weekday initials for the calendar header.
+export const getWeekDayLabels = (locale = navigator.language) => {
+  const formatter = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
+  // 2020-03-02 is a Monday; cover Monday through Sunday.
+  return Array.from({ length: 7 }, (_, index) =>
+    formatter.format(new Date(2020, 2, 2 + index))
+  );
+};
 
 export const dateRanges = [
   { label: 'DATE_PICKER.DATE_RANGE_OPTIONS.LAST_7_DAYS', value: 'last7days' },
@@ -82,17 +80,16 @@ export const CALENDAR_PERIODS = {
 };
 
 // Utility functions for date operations
-export const monthName = currentDate => format(currentDate, 'MMMM');
+export const monthName = (currentDate, locale) =>
+  format(currentDate, 'MMMM', { locale });
 export const yearName = currentDate => format(currentDate, 'yyyy');
 
-export const getIntlDateFormatForLocale = () => {
+export const getIntlDateFormatForLocale = (locale = navigator.language) => {
   const year = 2222;
   const month = 12;
   const day = 15;
   const date = new Date(year, month - 1, day);
-  const formattedDate = new Intl.DateTimeFormat(navigator.language).format(
-    date
-  );
+  const formattedDate = new Intl.DateTimeFormat(locale).format(date);
   return formattedDate
     .replace(`${year}`, 'yyyy')
     .replace(`${month}`, 'MM')

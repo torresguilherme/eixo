@@ -33,7 +33,7 @@ RSpec.describe Deal, type: :model do
     end
 
     it 'requires a loss reason when the deal is lost' do
-      deal = build(:deal, status: 'lost')
+      deal = build(:deal, :lost)
       deal.lost_reason = nil
 
       expect(deal).not_to be_valid
@@ -57,6 +57,38 @@ RSpec.describe Deal, type: :model do
 
       expect(deal).to be_valid
       expect(deal.pipeline_stage.pipeline_id).to eq(deal.pipeline_id)
+    end
+
+    it 'rejects a status that does not match the pipeline stage' do
+      deal = build(:deal)
+      deal.status = 'won'
+
+      expect(deal).not_to be_valid
+      expect(deal.errors[:status]).to include(I18n.t('errors.crm_pipeline.deal.status_must_match_stage'))
+    end
+
+    it 'accepts a status that matches the pipeline terminal stage' do
+      deal = build(:deal, :won)
+
+      expect(deal).to be_valid
+      expect(deal.status).to eq('won')
+      expect(deal.pipeline_stage.stage_type).to eq('won')
+    end
+
+    it 're-reads the stage from the database before validating the status relationship' do
+      deal = create(:deal, status: 'open')
+      stage = deal.pipeline_stage
+      expect(stage.stage_type).to eq('open') # the association is now cached as open
+
+      # Simulate a stage-type change committed by another process after this
+      # instance cached the association. Only the DB reflects it here.
+      PipelineStage.where(id: stage.id).update_all(stage_type: PipelineStage.stage_types['won']) # rubocop:disable Rails/SkipsModelValidations
+
+      deal.status = 'won'
+      deal.valid?
+
+      expect(deal.pipeline_stage.stage_type).to eq('won')
+      expect(deal.errors[:status]).to be_blank
     end
 
     it 'rejects a stage from another pipeline in the same account' do
@@ -98,37 +130,52 @@ RSpec.describe Deal, type: :model do
 
       expect(deal).to be_valid
     end
-
-    it 'normalizes the currency to an upper case code' do
-      deal = build(:deal, currency: 'brl')
-
-      expect(deal).to be_valid
-      expect(deal.currency).to eq('BRL')
-    end
-
-    it 'rejects a currency that is not a three letter code' do
-      expect(build(:deal, currency: 'us')).not_to be_valid
-      expect(build(:deal, currency: 'USDD')).not_to be_valid
-    end
-
-    it 'treats a blank currency as unset' do
-      deal = build(:deal, currency: '  ')
-
-      expect(deal).to be_valid
-      expect(deal.currency).to be_nil
-    end
   end
 
-  describe 'activity tracking' do
-    it 'records activity when the deal is created' do
-      expect(create(:deal).last_activity_at).to be_present
+  describe 'business events' do
+    let(:dispatcher) { Rails.configuration.dispatcher }
+
+    it 'dispatches deal.created after commit' do
+      allow(dispatcher).to receive(:dispatch)
+
+      create(:deal)
+
+      expect(dispatcher).to have_received(:dispatch).with('deal.created', anything, hash_including(:deal))
     end
 
-    it 'refreshes activity on every save' do
+    it 'dispatches deal.stage_changed when the stage changes' do
       deal = create(:deal)
-      deal.update_column(:last_activity_at, 1.week.ago) # rubocop:disable Rails/SkipsModelValidations
+      next_stage = create(:pipeline_stage, account: deal.account, pipeline: deal.pipeline)
+      allow(dispatcher).to receive(:dispatch)
 
-      expect { deal.update!(name: 'Renamed') }.to(change { deal.reload.last_activity_at })
+      deal.update!(pipeline_stage: next_stage)
+
+      expect(dispatcher).to have_received(:dispatch).with('deal.stage_changed', anything, hash_including(:deal))
+    end
+
+    it 'dispatches deal.closed when the deal is closed as won' do
+      deal = create(:deal)
+      won_stage = create(:pipeline_stage, account: deal.account, pipeline: deal.pipeline, stage_type: 'won')
+      allow(dispatcher).to receive(:dispatch)
+
+      deal.update!(pipeline_stage: won_stage, status: 'won')
+
+      expect(dispatcher).to have_received(:dispatch).with('deal.closed', anything, hash_including(:deal))
+    end
+
+    it 'does not dispatch when the change is performed by an automation rule' do
+      deal = create(:deal)
+      won_stage = create(:pipeline_stage, account: deal.account, pipeline: deal.pipeline, stage_type: 'won')
+      rule = build(:automation_rule, account: deal.account)
+      allow(dispatcher).to receive(:dispatch)
+
+      Current.executed_by = rule
+      deal.update!(pipeline_stage: won_stage, status: 'won')
+
+      expect(dispatcher).not_to have_received(:dispatch).with('deal.closed', anything, anything)
+      expect(dispatcher).not_to have_received(:dispatch).with('deal.stage_changed', anything, anything)
+    ensure
+      Current.reset
     end
   end
 

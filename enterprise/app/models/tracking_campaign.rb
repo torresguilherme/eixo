@@ -1,3 +1,32 @@
+# == Schema Information
+#
+# Table name: tracking_campaigns
+#
+#  id           :bigint           not null, primary key
+#  budget       :decimal(14, 2)   default(0.0), not null
+#  currency     :string           default("BRL"), not null
+#  data_source  :string           default("manual"), not null
+#  end_date     :date
+#  is_paid      :boolean          default(FALSE), not null
+#  name         :string           not null
+#  objective    :string           default("leads"), not null
+#  provider     :string           default("manual"), not null
+#  spend        :decimal(14, 2)   default(0.0), not null
+#  start_date   :date
+#  status       :string           default("active"), not null
+#  utm_campaign :string
+#  utm_medium   :string
+#  utm_source   :string
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  account_id   :bigint           not null
+#  external_id  :string
+#
+# Indexes
+#
+#  index_tracking_campaigns_on_account_id           (account_id)
+#  index_tracking_campaigns_on_account_id_and_name  (account_id,name) UNIQUE
+#
 class TrackingCampaign < ApplicationRecord
   PROVIDERS = %w[google_ads meta_ads tiktok_ads microsoft_ads ga4 other_paid manual organic].freeze
   OBJECTIVES = %w[leads sales whatsapp branding].freeze

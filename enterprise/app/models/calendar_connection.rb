@@ -1,3 +1,28 @@
+# == Schema Information
+#
+# Table name: calendar_connections
+#
+#  id                 :bigint           not null, primary key
+#  access_token       :text
+#  email              :string
+#  last_sync_error    :string
+#  last_synced_at     :datetime
+#  provider           :integer          default("google_calendar"), not null
+#  refresh_token      :text
+#  status             :integer          default("connected"), not null
+#  token_expires_at   :datetime
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  account_id         :bigint           not null
+#  google_calendar_id :string           default("primary"), not null
+#  user_id            :bigint           not null
+#
+# Indexes
+#
+#  index_calendar_connections_on_account_id             (account_id)
+#  index_calendar_connections_on_account_user_provider  (account_id,user_id,provider) UNIQUE
+#  index_calendar_connections_on_user_id                (user_id)
+#
 class CalendarConnection < ApplicationRecord
   PROVIDERS = { google_calendar: 0 }.freeze
   STATUSES = { connected: 0, disconnected: 1, error: 2 }.freeze

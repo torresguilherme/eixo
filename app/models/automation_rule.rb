@@ -52,16 +52,29 @@ class AutomationRule < ApplicationRecord
 
   scope :active, -> { where(active: true) }
 
+  # Business (deal) events are only dispatched by the CRM pipeline, which lives in
+  # Enterprise. The list is public so the Enterprise mod can gate saving a rule on
+  # the CRM feature; in OSS a deal rule can be stored but never fires.
+  DEAL_EVENTS = %w[deal_created deal_stage_changed deal_closed].freeze
+  # Every event a rule (or a Salesbot flow) can trigger on. Conversation events are
+  # handled by the shared listener; deal events by the Enterprise prepend.
+  EVENTS = %w[
+    conversation_created conversation_updated conversation_opened
+    conversation_resolved message_created monitor_matched
+  ].concat(DEAL_EVENTS).freeze
+
   def conditions_attributes
     %w[content email country_code status message_type browser_language assignee_id team_id referer city company_name inbox_id
-       mail_subject phone_number priority conversation_language labels private_note captain_condition]
+       mail_subject phone_number priority conversation_language labels private_note captain_condition
+       deal_value deal_stage_id deal_pipeline_id deal_currency deal_assignee_id deal_status]
   end
 
   def actions_attributes
     %w[send_message add_label remove_label send_email_to_team assign_team assign_agent remove_assigned_agent
        remove_assigned_team send_webhook_event mute_conversation send_attachment change_status resolve_conversation
        open_conversation pending_conversation snooze_conversation change_priority send_email_transcript
-       add_private_note].freeze
+       add_private_note
+       move_deal_stage close_deal assign_deal create_task].freeze
   end
 
   def file_base_data
@@ -165,8 +178,11 @@ class AutomationRule < ApplicationRecord
 
   # Conversation-level episodes key on status_changed_at alone. Mutable attributes would collapse
   # distinct periods into one episode, so only status and immutable filters (inbox) are allowed.
+  # Deal episodes are keyed on the deal state the rule was armed for, and its conditions are
+  # re-evaluated against the live deal at fire time, so this restriction does not apply to them.
   def execution_delay_supported_event
     return if execution_delay.blank? || conditions.blank? || event_name == 'message_created'
+    return if DEAL_EVENTS.include?(event_name)
     return if conditions.all? { |obj| DELAYED_CONVERSATION_ATTRIBUTES.include?(obj['attribute_key']) }
 
     errors.add(:execution_delay, 'only supports status and inbox conditions for conversation-level events.')

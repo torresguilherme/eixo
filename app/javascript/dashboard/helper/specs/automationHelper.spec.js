@@ -158,6 +158,24 @@ describe('getActionOptions', () => {
       })
     ).toEqual(agents);
   });
+
+  it('returns the deal stage and status options for the deal actions', () => {
+    const stages = [
+      { id: 10, name: 'Sales · Qualify' },
+      { id: 11, name: 'Sales · Propose' },
+    ];
+    const dealStatusOptions = [
+      { id: 'won', name: 'Won' },
+      { id: 'lost', name: 'Lost' },
+    ];
+
+    expect(
+      helpers.getActionOptions({ stages, type: 'move_deal_stage' })
+    ).toEqual(stages);
+    expect(
+      helpers.getActionOptions({ dealStatusOptions, type: 'close_deal' })
+    ).toEqual(dealStatusOptions);
+  });
 });
 
 describe('getConditionOptions', () => {
@@ -228,6 +246,18 @@ describe('getDefaultConditions', () => {
     );
     expect(helpers.getDefaultConditions()).toEqual(genericConditionModel);
   });
+
+  it('starts a deal event from a deal attribute', () => {
+    expect(helpers.getDefaultConditions('deal_created')).toEqual([
+      {
+        attribute_key: 'deal_value',
+        filter_operator: 'equal_to',
+        values: '',
+        query_operator: 'and',
+        custom_attribute_type: '',
+      },
+    ]);
+  });
 });
 
 describe('getDefaultActions', () => {
@@ -239,6 +269,15 @@ describe('getDefaultActions', () => {
       },
     ];
     expect(helpers.getDefaultActions()).toEqual(genericActionModel);
+  });
+
+  it('starts a deal event from a deal action', () => {
+    expect(helpers.getDefaultActions('deal_created')).toEqual([
+      {
+        action_name: 'move_deal_stage',
+        action_params: [],
+      },
+    ]);
   });
 });
 

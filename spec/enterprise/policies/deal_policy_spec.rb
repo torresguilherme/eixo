@@ -15,7 +15,7 @@ RSpec.describe DealPolicy, type: :policy do
     { user: agent, account: account, account_user: account.account_users.find_by(user: agent) }
   end
 
-  permissions :index?, :show?, :create?, :update?, :move?, :reorder?, :summary?, :close?, :reopen? do
+  permissions :index?, :show?, :create?, :update?, :move?, :close?, :reopen? do
     context 'when administrator' do
       it { expect(deal_policy).to permit(administrator_context, deal) }
     end

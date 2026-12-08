@@ -1,3 +1,37 @@
+# == Schema Information
+#
+# Table name: finance_transactions
+#
+#  id                  :bigint           not null, primary key
+#  amount              :decimal(14, 2)   default(0.0), not null
+#  description         :string
+#  due_date            :date
+#  kind                :integer          default("income"), not null
+#  notes               :text
+#  paid_at             :datetime
+#  status              :integer          default("planned"), not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  account_id          :bigint           not null
+#  contact_id          :bigint
+#  created_by_id       :bigint
+#  deal_id             :bigint
+#  finance_account_id  :bigint           not null
+#  finance_category_id :bigint
+#  pix_charge_id       :bigint
+#
+# Indexes
+#
+#  index_finance_transactions_on_account_id               (account_id)
+#  index_finance_transactions_on_account_id_and_due_date  (account_id,due_date)
+#  index_finance_transactions_on_account_id_and_status    (account_id,status)
+#  index_finance_transactions_on_contact_id               (contact_id)
+#  index_finance_transactions_on_created_by_id            (created_by_id)
+#  index_finance_transactions_on_deal_id                  (deal_id)
+#  index_finance_transactions_on_finance_account_id       (finance_account_id)
+#  index_finance_transactions_on_finance_category_id      (finance_category_id)
+#  index_finance_transactions_on_pix_charge_id            (pix_charge_id) UNIQUE
+#
 class FinanceTransaction < ApplicationRecord
   KINDS = { income: 0, expense: 1 }.freeze
   STATUSES = { planned: 0, paid: 1 }.freeze

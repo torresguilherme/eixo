@@ -2,6 +2,7 @@ import {
   OPERATOR_TYPES_1,
   OPERATOR_TYPES_2,
   OPERATOR_TYPES_3,
+  OPERATOR_TYPES_4,
   OPERATOR_TYPES_6,
   CAPTAIN_OPERATOR_TYPES,
 } from './operators';
@@ -709,6 +710,101 @@ AUTOMATIONS.monitor_matched = {
   actions: structuredClone(AUTOMATIONS.conversation_updated.actions),
 };
 
+// Business (deal) events. Conditions match against the deal, actions act on it.
+// Only meaningful when the account has the CRM pipeline feature enabled.
+const DEAL_CONDITIONS = [
+  {
+    key: 'deal_value',
+    name: 'DEAL_VALUE',
+    inputType: 'plain_text',
+    filterOperators: OPERATOR_TYPES_4,
+  },
+  {
+    key: 'deal_stage_id',
+    name: 'DEAL_STAGE',
+    inputType: 'search_select',
+    filterOperators: OPERATOR_TYPES_1,
+  },
+  {
+    key: 'deal_pipeline_id',
+    name: 'DEAL_PIPELINE',
+    inputType: 'search_select',
+    filterOperators: OPERATOR_TYPES_1,
+  },
+  {
+    key: 'deal_currency',
+    name: 'DEAL_CURRENCY',
+    inputType: 'plain_text',
+    filterOperators: OPERATOR_TYPES_1,
+  },
+  {
+    key: 'deal_assignee_id',
+    name: 'DEAL_ASSIGNEE',
+    inputType: 'search_select',
+    filterOperators: OPERATOR_TYPES_3,
+  },
+  {
+    key: 'deal_status',
+    name: 'DEAL_STATUS',
+    inputType: 'search_select',
+    filterOperators: OPERATOR_TYPES_1,
+  },
+];
+
+const DEAL_ACTIONS = [
+  {
+    key: 'move_deal_stage',
+    name: 'MOVE_DEAL_STAGE',
+  },
+  {
+    key: 'close_deal',
+    name: 'CLOSE_DEAL',
+  },
+  {
+    key: 'assign_deal',
+    name: 'ASSIGN_DEAL',
+  },
+  {
+    key: 'create_task',
+    name: 'CREATE_TASK',
+  },
+  {
+    key: 'send_message',
+    name: 'SEND_MESSAGE',
+  },
+  {
+    key: 'add_private_note',
+    name: 'ADD_PRIVATE_NOTE',
+  },
+  {
+    key: 'add_label',
+    name: 'ADD_LABEL',
+  },
+];
+
+AUTOMATIONS.deal_created = {
+  conditions: structuredClone(DEAL_CONDITIONS),
+  actions: structuredClone(DEAL_ACTIONS),
+};
+
+AUTOMATIONS.deal_stage_changed = {
+  conditions: structuredClone(DEAL_CONDITIONS),
+  actions: structuredClone(DEAL_ACTIONS),
+};
+
+AUTOMATIONS.deal_closed = {
+  conditions: structuredClone(DEAL_CONDITIONS),
+  actions: structuredClone(DEAL_ACTIONS),
+};
+
+// Deal events drive the CRM pipeline: unlike conversation events, they carry no
+// conversation state, so a delayed deal rule keeps its own event and conditions.
+export const DEAL_EVENT_KEYS = [
+  'deal_created',
+  'deal_stage_changed',
+  'deal_closed',
+];
+
 export const AUTOMATION_RULE_EVENTS = [
   {
     key: 'monitor_matched',
@@ -733,6 +829,18 @@ export const AUTOMATION_RULE_EVENTS = [
   {
     key: 'conversation_opened',
     value: 'CONVERSATION_OPENED',
+  },
+  {
+    key: 'deal_created',
+    value: 'DEAL_CREATED',
+  },
+  {
+    key: 'deal_stage_changed',
+    value: 'DEAL_STAGE_CHANGED',
+  },
+  {
+    key: 'deal_closed',
+    value: 'DEAL_CLOSED',
   },
 ];
 
@@ -831,6 +939,26 @@ export const AUTOMATION_ACTION_TYPES = [
     key: 'add_sla',
     label: 'ADD_SLA',
     inputType: 'search_select',
+  },
+  {
+    key: 'move_deal_stage',
+    label: 'MOVE_DEAL_STAGE',
+    inputType: 'search_select',
+  },
+  {
+    key: 'close_deal',
+    label: 'CLOSE_DEAL',
+    inputType: 'search_select',
+  },
+  {
+    key: 'assign_deal',
+    label: 'ASSIGN_DEAL',
+    inputType: 'search_select',
+  },
+  {
+    key: 'create_task',
+    label: 'CREATE_TASK',
+    inputType: 'textarea',
   },
 ];
 

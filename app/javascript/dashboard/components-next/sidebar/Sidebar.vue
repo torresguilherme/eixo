@@ -733,6 +733,13 @@ const menuItems = computed(() => {
           activeOn: ['crm_deals_index', 'crm_deal_detail_index'],
         },
         {
+          name: 'CRM Salesbot',
+          label: t('CRM.NAV.AUTOMATIONS'),
+          icon: 'i-lucide-workflow',
+          to: accountScopedRoute('crm_automations_index'),
+          activeOn: ['crm_automations_index'],
+        },
+        {
           name: 'CRM Settings',
           label: t('CRM.NAV.SETTINGS'),
           icon: 'i-lucide-sliders-horizontal',

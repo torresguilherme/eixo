@@ -3,12 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Draggable from 'vuedraggable';
 import { useAlert } from 'dashboard/composables';
-import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
-import {
-  STAGE_COLOR_FALLBACK,
-  STAGE_TYPE_I18N_KEYS,
-} from 'dashboard/helper/crm/constants';
+import { STAGE_TYPE_I18N_KEYS } from 'dashboard/helper/crm/constants';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -19,6 +15,7 @@ import Label from 'dashboard/components-next/label/Label.vue';
 import CrmPageLayout from '../components/CrmPageLayout.vue';
 import PipelineFormDialog from '../components/settings/PipelineFormDialog.vue';
 import StageFormDialog from '../components/settings/StageFormDialog.vue';
+import NicheSettingsCard from '../components/settings/NicheSettingsCard.vue';
 
 const { t } = useI18n();
 const pipelinesStore = useCrmPipelinesStore();
@@ -27,10 +24,6 @@ const pipelineDialogRef = ref(null);
 const stageDialogRef = ref(null);
 const selectedPipelineId = ref(null);
 const localStages = ref([]);
-
-const openPipelineDialog = () => pipelineDialogRef.value?.open();
-
-useOpenNewFromQuery(openPipelineDialog);
 
 const pipelines = computed(() => pipelinesStore.getPipelines);
 const selectedPipeline = computed(
@@ -131,6 +124,14 @@ const handleStageReorder = async () => {
   }
 };
 
+// Ao aplicar um nicho, o preset cria um funil novo no backend: recarrega a
+// lista e seleciona o funil padrão para refletir a mudança na hora.
+const handleNicheApplied = async () => {
+  await pipelinesStore.get();
+  const pipeline = pipelinesStore.getDefaultPipeline || pipelines.value[0];
+  selectPipeline(pipeline?.id || null);
+};
+
 onMounted(initialize);
 </script>
 
@@ -147,6 +148,8 @@ onMounted(initialize);
         @click="pipelineDialogRef?.open()"
       />
     </template>
+
+    <NicheSettingsCard @applied="handleNicheApplied" />
 
     <div v-if="isLoading" class="flex items-center justify-center h-full">
       <Spinner />
@@ -187,7 +190,10 @@ onMounted(initialize);
               <span class="text-sm truncate text-n-slate-12">
                 {{ pipeline.name }}
               </span>
-              <span v-if="pipeline.isDefault" class="text-xs text-n-slate-10">
+              <span
+                v-if="pipeline.isDefault"
+                class="text-xs text-n-slate-10"
+              >
                 {{ t('CRM.SETTINGS.DEFAULT') }}
               </span>
             </div>
@@ -263,7 +269,7 @@ onMounted(initialize);
                 </span>
                 <span
                   class="rounded-full size-3 shrink-0"
-                  :style="{ background: element.color || STAGE_COLOR_FALLBACK }"
+                  :style="{ background: element.color || '#1f93ff' }"
                 />
                 <div class="flex flex-col flex-1 min-w-0">
                   <span class="text-sm truncate text-n-slate-12">
@@ -278,12 +284,7 @@ onMounted(initialize);
                 </div>
                 <Label
                   compact
-                  :label="
-                    t(
-                      STAGE_TYPE_I18N_KEYS[element.stageType] ||
-                        'CRM.STAGE_TYPES.OPEN'
-                    )
-                  "
+                  :label="t(STAGE_TYPE_I18N_KEYS[element.stageType] || 'CRM.STAGE_TYPES.OPEN')"
                 />
                 <Button
                   variant="ghost"

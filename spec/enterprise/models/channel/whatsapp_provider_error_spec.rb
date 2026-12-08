@@ -6,7 +6,7 @@ RSpec.describe Channel::Whatsapp do
     create(:channel_whatsapp,
            account: account,
            provider: 'evolution',
-           phone_number: nil,
+           phone_number: '+15551230000',
            provider_config: {
              'api_url' => 'https://evolution.example.com',
              'api_key' => 'evolution-key',

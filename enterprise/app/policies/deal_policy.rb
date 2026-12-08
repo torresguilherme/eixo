@@ -7,10 +7,6 @@ class DealPolicy < ApplicationPolicy
     member?
   end
 
-  def summary?
-    member?
-  end
-
   def create?
     member?
   end
@@ -23,15 +19,15 @@ class DealPolicy < ApplicationPolicy
     member?
   end
 
-  def reorder?
-    member?
-  end
-
   def close?
     member?
   end
 
   def reopen?
+    member?
+  end
+
+  def suggest?
     member?
   end
 

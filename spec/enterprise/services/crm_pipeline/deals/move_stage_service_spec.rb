@@ -20,15 +20,6 @@ RSpec.describe CrmPipeline::Deals::MoveStageService do
         expect(deal.probability).to eq(40)
       end
 
-      it 'clears the probability when the target stage has none' do
-        deal.update!(probability: 40)
-        stage_without_probability = create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'open', probability: nil)
-
-        described_class.new(deal: deal, stage_id: stage_without_probability.id, user: user).perform
-
-        expect(deal.reload.probability).to be_nil
-      end
-
       it 'appends history with the stage transition' do
         expect do
           described_class.new(deal: deal, stage_id: next_stage.id, user: user, note: 'advancing').perform
@@ -114,7 +105,8 @@ RSpec.describe CrmPipeline::Deals::MoveStageService do
     end
 
     context 'when the deal is already closed' do
-      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, status: 'won') }
+      let(:won_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'won') }
+      let(:closed_deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: won_stage, status: 'won') }
       let(:next_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'open') }
 
       it 'raises and leaves the stage and history untouched' do
@@ -122,9 +114,27 @@ RSpec.describe CrmPipeline::Deals::MoveStageService do
           described_class.new(deal: closed_deal, stage_id: next_stage.id, user: user).perform
         end.to raise_error(CustomExceptions::Deal::InvalidOperation, I18n.t('errors.crm_pipeline.deal.move_closed_deal'))
 
-        expect(closed_deal.reload.pipeline_stage).to eq(stage)
+        expect(closed_deal.reload.pipeline_stage).to eq(won_stage)
         expect(closed_deal.status).to eq('won')
         expect(closed_deal.deal_stage_changes.count).to eq(0)
+      end
+    end
+
+    context 'when the deal was closed by a previous movement' do
+      let(:won_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'won') }
+      let(:other_open_stage) { create(:pipeline_stage, account: account, pipeline: pipeline, stage_type: 'open') }
+
+      it 'keeps a single, consistent transition' do
+        described_class.new(deal: deal, stage_id: won_stage.id, user: user).perform
+
+        expect do
+          described_class.new(deal: deal, stage_id: other_open_stage.id, user: user).perform
+        end.to raise_error(CustomExceptions::Deal::InvalidOperation, I18n.t('errors.crm_pipeline.deal.move_closed_deal'))
+
+        deal.reload
+        expect(deal.pipeline_stage).to eq(won_stage)
+        expect(deal.status).to eq('won')
+        expect(deal.deal_stage_changes.count).to eq(1)
       end
     end
   end

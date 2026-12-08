@@ -6,10 +6,8 @@
 # requires the instance to be reachable on Evolution).
 class Whatsapp::Evolution::InstanceService
   # Events the adapter consumes. Mirrors the Evolution webhook event names
-  # (https://doc.evolution-api.com/v2/en/configuration/webhooks). Outbound
-  # messages are already recorded by Chatwoot when it sends them, so SEND_MESSAGE
-  # is intentionally not subscribed.
-  EVENTS = %w[QRCODE_UPDATED CONNECTION_UPDATE MESSAGES_UPSERT MESSAGES_UPDATE MESSAGES_DELETE].freeze
+  # (https://doc.evolution-api.com/v2/en/configuration/webhooks).
+  EVENTS = %w[QRCODE_UPDATED CONNECTION_UPDATE MESSAGES_UPSERT MESSAGES_UPDATE MESSAGES_DELETE SEND_MESSAGE].freeze
   # WhatsApp Web engine (Baileys). The Cloud API engine is a different integration
   # and is not what this adapter targets.
   INTEGRATION = 'WHATSAPP-BAILEYS'.freeze

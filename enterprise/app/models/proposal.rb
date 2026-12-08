@@ -1,3 +1,43 @@
+# == Schema Information
+#
+# Table name: proposals
+#
+#  id                   :bigint           not null, primary key
+#  accepted_at          :datetime
+#  currency             :string
+#  discount_type        :integer          default("percentage"), not null
+#  discount_value       :decimal(14, 2)   default(0.0), not null
+#  notes                :text
+#  number               :string           not null
+#  public_token         :string
+#  rejected_at          :datetime
+#  sent_at              :datetime
+#  status               :integer          default("draft"), not null
+#  subtotal             :decimal(14, 2)   default(0.0), not null
+#  terms                :text
+#  title                :string           not null
+#  total                :decimal(14, 2)   default(0.0), not null
+#  valid_until          :date
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  account_id           :bigint           not null
+#  contact_id           :bigint
+#  created_by_id        :bigint
+#  deal_id              :bigint
+#  proposal_template_id :bigint
+#
+# Indexes
+#
+#  index_proposals_on_account_id                 (account_id)
+#  index_proposals_on_account_id_and_contact_id  (account_id,contact_id)
+#  index_proposals_on_account_id_and_number      (account_id,number) UNIQUE
+#  index_proposals_on_account_id_and_status      (account_id,status)
+#  index_proposals_on_contact_id                 (contact_id)
+#  index_proposals_on_created_by_id              (created_by_id)
+#  index_proposals_on_deal_id                    (deal_id)
+#  index_proposals_on_proposal_template_id       (proposal_template_id)
+#  index_proposals_on_public_token               (public_token) UNIQUE
+#
 class Proposal < ApplicationRecord
   STATUSES = { draft: 0, sent: 1, accepted: 2, rejected: 3, expired: 4 }.freeze
   DISCOUNT_TYPES = { percentage: 0, fixed: 1 }.freeze

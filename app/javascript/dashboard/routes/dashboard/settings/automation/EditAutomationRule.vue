@@ -3,6 +3,7 @@ import { ref, watch } from 'vue';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useAutomation } from 'dashboard/composables/useAutomation';
 import { useEditableAutomation } from 'dashboard/composables/useEditableAutomation';
+import { useCrmDealStages } from 'dashboard/composables/useCrmDealStages';
 import AutomationRuleForm from './AutomationRuleForm.vue';
 import { AUTOMATION_ACTION_TYPES } from './constants';
 
@@ -17,6 +18,7 @@ const emit = defineEmits(['saveAutomation']);
 
 const allCustomAttributes = useMapGetter('attributes/getAttributes');
 const formRef = ref(null);
+const { stages, load: loadDealStages } = useCrmDealStages();
 
 const {
   automation,
@@ -30,7 +32,7 @@ const {
   resetAction,
   getActionDropdownValues,
   manifestCustomAttributes,
-} = useAutomation();
+} = useAutomation(null, { stages });
 
 const { formatAutomation } = useEditableAutomation();
 
@@ -50,6 +52,7 @@ const syncAutomationFromSelected = (source = props.selectedResponse) => {
 // automation still holds the previously selected rule (its execution_delay hydrates the form).
 const open = rule => {
   syncAutomationFromSelected(rule);
+  loadDealStages();
   formRef.value?.open(rule?.execution_delay);
 };
 const close = () => formRef.value?.close();

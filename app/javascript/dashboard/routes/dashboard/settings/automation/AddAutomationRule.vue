@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { useAutomation } from 'dashboard/composables/useAutomation';
 import { useEditableAutomation } from 'dashboard/composables/useEditableAutomation';
+import { useCrmDealStages } from 'dashboard/composables/useCrmDealStages';
 import AutomationRuleForm from './AutomationRuleForm.vue';
 import { AUTOMATION_ACTION_TYPES } from './constants';
 
@@ -33,6 +34,7 @@ const START_VALUE = {
 const store = useStore();
 const allCustomAttributes = useMapGetter('attributes/getAttributes');
 const formRef = ref(null);
+const { stages, load: loadDealStages } = useCrmDealStages();
 
 const {
   automation,
@@ -46,13 +48,14 @@ const {
   resetAction,
   getActionDropdownValues,
   manifestCustomAttributes,
-} = useAutomation(START_VALUE);
+} = useAutomation(START_VALUE, { stages });
 
 const { formatAutomation } = useEditableAutomation();
 
 // `seed` is a partial automation in saved shape (ids, not dropdown options).
 const open = (executionDelay = null, seed = null) => {
   manifestCustomAttributes();
+  loadDealStages();
   automation.value = seed
     ? formatAutomation(
         { ...structuredClone(START_VALUE), ...seed },

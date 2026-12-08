@@ -158,6 +158,57 @@ RSpec.describe 'Enterprise SLA API', type: :request do
     end
   end
 
+  describe 'when the sla feature is turned off for the account' do
+    before { account.disable_features!('sla') }
+
+    it 'does not list the slas' do
+      get "/api/v1/accounts/#{account.id}/sla_policies",
+          headers: administrator.create_new_auth_token
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'does not create a sla policy' do
+      expect do
+        post "/api/v1/accounts/#{account.id}/sla_policies",
+             params: { sla_policy: { name: 'SLA blocked' } },
+             headers: administrator.create_new_auth_token
+      end.not_to change(SlaPolicy, :count)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'does not update a sla policy' do
+      sla_policy = create(:sla_policy, account: account)
+
+      put "/api/v1/accounts/#{account.id}/sla_policies/#{sla_policy.id}",
+          params: { sla_policy: { name: 'SLA blocked' } },
+          headers: administrator.create_new_auth_token
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(sla_policy.reload.name).not_to eq('SLA blocked')
+    end
+
+    it 'does not delete a sla policy' do
+      sla_policy = create(:sla_policy, account: account)
+
+      delete "/api/v1/accounts/#{account.id}/sla_policies/#{sla_policy.id}",
+             headers: administrator.create_new_auth_token
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(SlaPolicy.exists?(sla_policy.id)).to be true
+    end
+
+    it 'works again once the feature is turned back on' do
+      account.enable_features!('sla')
+
+      get "/api/v1/accounts/#{account.id}/sla_policies",
+          headers: administrator.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+    end
+  end
+
   describe 'DELETE #destroy' do
     let(:sla_policy) { create(:sla_policy, account: account) }
 

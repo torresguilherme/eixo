@@ -1,3 +1,29 @@
+# == Schema Information
+#
+# Table name: proposal_items
+#
+#  id                 :bigint           not null, primary key
+#  description        :text
+#  discount           :decimal(14, 2)   default(0.0), not null
+#  name               :string           not null
+#  position           :integer          default(0), not null
+#  quantity           :decimal(14, 3)   default(1.0), not null
+#  total              :decimal(14, 2)   default(0.0), not null
+#  unit_price         :decimal(14, 2)   default(0.0), not null
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  account_id         :bigint           not null
+#  catalog_product_id :bigint
+#  proposal_id        :bigint           not null
+#
+# Indexes
+#
+#  index_proposal_items_on_account_id                  (account_id)
+#  index_proposal_items_on_account_id_and_proposal_id  (account_id,proposal_id)
+#  index_proposal_items_on_catalog_product_id          (catalog_product_id)
+#  index_proposal_items_on_proposal_id                 (proposal_id)
+#  index_proposal_items_on_proposal_id_and_position    (proposal_id,position)
+#
 class ProposalItem < ApplicationRecord
   belongs_to :account
   belongs_to :proposal, inverse_of: :proposal_items

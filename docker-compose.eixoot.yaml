@@ -1,0 +1,141 @@
+# EIXOOT — Docker Compose de produção
+#
+# Constrói a imagem EIXOOT a partir deste repositório (em vez de usar a imagem
+# oficial `chatwoot/chatwoot`) e sobe: Rails + Sidekiq + PostgreSQL (pgvector) +
+# Redis + Evolution API (WhatsApp) + Postgres/Redis próprios da Evolution.
+#
+# Uso:
+#   cp .env.example .env      # preencha SECRET_KEY_BASE, FRONTEND_URL,
+#                             # POSTGRES_PASSWORD, REDIS_PASSWORD, EVOLUTION_*
+#   docker compose -f docker-compose.eixoot.yaml build
+#   docker compose -f docker-compose.eixoot.yaml run --rm rails bundle exec rails db:prepare
+#   docker compose -f docker-compose.eixoot.yaml up -d
+#
+# Passo a passo completo em DEPLOY.md.
+
+x-eixoot-app: &eixoot-app
+  image: eixoot/eixoot:${EIXOOT_VERSION:-latest}
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    args:
+      RAILS_ENV: production
+      NODE_ENV: production
+  env_file: .env
+  environment:
+    - NODE_ENV=production
+    - RAILS_ENV=production
+    - INSTALLATION_ENV=docker
+    - RAILS_SERVE_STATIC_FILES=true
+    - RAILS_LOG_TO_STDOUT=true
+    # Banco (a produção usa chatwoot_production / chatwoot por padrão)
+    - POSTGRES_HOST=postgres
+    - POSTGRES_PORT=5432
+    - POSTGRES_DATABASE=${POSTGRES_DATABASE:-chatwoot_production}
+    - POSTGRES_USERNAME=${POSTGRES_USERNAME:-chatwoot}
+    - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    # Redis com senha
+    - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379
+    # Evolution API (provider de WhatsApp não oficial)
+    - EVOLUTION_API_KEY=${EVOLUTION_API_KEY:-change-me-evolution-api-key}
+    - EVOLUTION_SERVER_URL=${EVOLUTION_SERVER_URL:-http://localhost:8080}
+  restart: always
+
+services:
+  rails:
+    <<: *eixoot-app
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - '127.0.0.1:3000:3000'
+    entrypoint: docker/entrypoints/rails.sh
+    command: ['bundle', 'exec', 'rails', 's', '-p', '3000', '-b', '0.0.0.0']
+    volumes:
+      - storage_data:/app/storage
+
+  sidekiq:
+    <<: *eixoot-app
+    depends_on:
+      - postgres
+      - redis
+    command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
+    volumes:
+      - storage_data:/app/storage
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: always
+    environment:
+      - POSTGRES_DB=${POSTGRES_DATABASE:-chatwoot_production}
+      - POSTGRES_USER=${POSTGRES_USERNAME:-chatwoot}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:alpine
+    restart: always
+    command: ["sh", "-c", "redis-server --requirepass \"$REDIS_PASSWORD\""]
+    env_file: .env
+    volumes:
+      - redis_data:/data
+
+  # A Evolution API mantém Postgres e Redis próprios para isolar os dados das
+  # instâncias do WhatsApp. Chatwoot a alcança em http://evolution-api:8080 e a
+  # Evolution devolve os webhooks para http://rails:3000 dentro da rede interna.
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.3.7
+    restart: always
+    depends_on:
+      - evolution-postgres
+      - evolution-redis
+    ports:
+      - '127.0.0.1:8080:8080'
+    environment:
+      - AUTHENTICATION_API_KEY=${EVOLUTION_API_KEY:-change-me-evolution-api-key}
+      - SERVER_URL=${EVOLUTION_SERVER_URL:-http://localhost:8080}
+      - LANGUAGE=${EVOLUTION_LANGUAGE:-pt-BR}
+      - DEL_INSTANCE=false
+      - DATABASE_ENABLED=true
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://evolution:${EVOLUTION_DATABASE_PASSWORD:-evolution}@evolution-postgres:5432/evolution?schema=public
+      - DATABASE_SAVE_DATA_INSTANCE=true
+      - DATABASE_SAVE_DATA_NEW_MESSAGE=true
+      - DATABASE_SAVE_MESSAGE_UPDATE=true
+      - DATABASE_SAVE_DATA_CONTACTS=true
+      - DATABASE_SAVE_DATA_CHATS=true
+      - DATABASE_SAVE_DATA_LABELS=true
+      - DATABASE_SAVE_DATA_HISTORIC=true
+      - DATABASE_CONNECTION_CLIENT_NAME=evolution
+      - CACHE_REDIS_ENABLED=true
+      - CACHE_REDIS_URI=redis://evolution-redis:6379/6
+      - CACHE_REDIS_PREFIX_KEY=evolution
+      - CACHE_LOCAL_ENABLED=false
+      - LOG_LEVEL=${EVOLUTION_LOG_LEVEL:-ERROR,WARN,INFO}
+    volumes:
+      - evolution_instances:/evolution/instances
+
+  evolution-postgres:
+    image: postgres:15
+    restart: always
+    environment:
+      - POSTGRES_DB=evolution
+      - POSTGRES_USER=evolution
+      - POSTGRES_PASSWORD=${EVOLUTION_DATABASE_PASSWORD:-evolution}
+    volumes:
+      - evolution_postgres:/var/lib/postgresql/data
+
+  evolution-redis:
+    image: redis:alpine
+    restart: always
+    volumes:
+      - evolution_redis:/data
+
+volumes:
+  storage_data:
+  postgres_data:
+  redis_data:
+  evolution_instances:
+  evolution_postgres:
+  evolution_redis:

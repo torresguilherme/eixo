@@ -13,6 +13,10 @@ module Enterprise::Concerns::Account
     has_many :pipeline_stages, through: :pipelines
     has_many :deals, dependent: :destroy_async
     has_many :deal_loss_reasons, dependent: :destroy_async
+    has_many :tasks, dependent: :destroy_async
+    has_many :deal_automation_pending_executions, dependent: :destroy_async
+    has_many :automation_flows, dependent: :destroy_async
+    has_many :automation_flow_runs, dependent: :destroy_async
 
     has_many :catalog_categories, dependent: :destroy_async
     has_many :catalog_suppliers, dependent: :destroy_async
