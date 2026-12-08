@@ -1,10 +1,11 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import FlowStepRow from './FlowStepRow.vue';
 
 // One node on the Salesbot canvas: a positioned card that edits a single step and offers a
 // drag handle to connect it to another node. The step body is the same row the list editor
-// uses, so every step kind keeps its current editor.
+// uses, so every step kind keeps its current editor. The card reports its real height so the
+// canvas can attach arrows to its actual bottom edge.
 defineProps({
   index: { type: Number, required: true },
   actionTypes: { type: Array, required: true },
@@ -15,9 +16,29 @@ defineProps({
   connecting: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['drag-start', 'connect-start', 'select', 'remove']);
+const emit = defineEmits([
+  'drag-start',
+  'connect-start',
+  'select',
+  'remove',
+  'resize',
+]);
 
 const model = defineModel({ type: Object, required: true });
+
+const cardRef = ref(null);
+let observer = null;
+
+onMounted(() => {
+  if (!cardRef.value || typeof ResizeObserver === 'undefined') return;
+  observer = new ResizeObserver(entries => {
+    const entry = entries[0];
+    if (entry) emit('resize', entry.contentRect.height);
+  });
+  observer.observe(cardRef.value);
+});
+
+onBeforeUnmount(() => observer?.disconnect());
 
 const style = computed(() => ({
   left: `${model.value.positionX}px`,
@@ -27,6 +48,7 @@ const style = computed(() => ({
 
 <template>
   <div
+    ref="cardRef"
     class="absolute w-72 rounded-xl bg-n-surface-1 border border-n-weak shadow-sm"
     :class="[
       selected ? 'outline outline-2 outline-n-brand' : '',

@@ -198,7 +198,15 @@
         "VIEW_GRAPH": "Grafo",
         "DRAG_NODE": "Arraste para mover",
         "CONNECT": "Conectar a outra etapa",
-        "NODE_INDEX": "Etapa {index}"
+        "NODE_INDEX": "Etapa {index}",
+        "EXPAND": "Abrir editor em tela cheia",
+        "COLLAPSE": "Voltar ao formulário",
+        "ZOOM_IN": "Aproximar",
+        "ZOOM_OUT": "Afastar",
+        "ZOOM_RESET": "Ajustar à tela",
+        "ZOOM_LEVEL": "Zoom {percent}%",
+        "EMPTY": "Adicione uma etapa para desenhar o fluxo.",
+        "HINT": "Arraste os cartões para reorganizar; use a alça para conectar uma etapa à outra."
       },
       "IF": {
         "LABEL": "Condição",

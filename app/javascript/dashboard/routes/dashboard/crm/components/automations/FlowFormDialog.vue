@@ -145,12 +145,18 @@ const handleConfirm = () => {
 };
 
 defineExpose({ open, close });
+
+// The graph editor needs real room, so it takes over a near-fullscreen dialog and lays the
+// settings beside a large canvas. The list stays in the compact dialog it always used.
+const dialogWidth = computed(() =>
+  viewMode.value === 'graph' ? 'full' : '2xl'
+);
 </script>
 
 <template>
   <Dialog
     ref="dialogRef"
-    width="2xl"
+    :width="dialogWidth"
     :title="
       flow?.id
         ? t('CRM.AUTOMATIONS.FORM.EDIT_TITLE')
@@ -160,7 +166,101 @@ defineExpose({ open, close });
     :is-loading="isSubmitting"
     @confirm="handleConfirm"
   >
-    <div class="flex flex-col gap-5">
+    <!-- Graph mode: settings in a narrow scrolling column, the canvas filling the rest. -->
+    <div
+      v-if="viewMode === 'graph'"
+      class="flex flex-col min-h-0 gap-5 grow lg:flex-row"
+    >
+      <div class="flex flex-col gap-5 overflow-y-auto lg:w-80 shrink-0 lg:pe-4">
+        <Input
+          v-model="form.name"
+          :label="t('CRM.AUTOMATIONS.FORM.NAME')"
+          :placeholder="t('CRM.AUTOMATIONS.FORM.NAME_PLACEHOLDER')"
+          :message="nameError"
+          :message-type="nameError ? 'error' : 'info'"
+        />
+
+        <TextArea
+          v-model="form.description"
+          :label="t('CRM.AUTOMATIONS.FORM.DESCRIPTION')"
+          :placeholder="t('CRM.AUTOMATIONS.FORM.DESCRIPTION_PLACEHOLDER')"
+        />
+
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-medium text-n-slate-12">
+            {{ t('CRM.AUTOMATIONS.FORM.EVENT') }}
+          </label>
+          <Select v-model="form.eventName" :options="eventOptions" />
+          <p class="mb-0 text-xs text-n-slate-11">
+            {{ t('CRM.AUTOMATIONS.FORM.EVENT_HINT') }}
+          </p>
+        </div>
+
+        <FlowActiveHoursEditor v-model="form.activeHours" />
+
+        <FlowInboxSelector v-model="form.inboxIds" />
+
+        <div class="flex items-center gap-2">
+          <Button
+            :label="
+              form.active
+                ? t('CRM.AUTOMATIONS.FORM.ACTIVE')
+                : t('CRM.AUTOMATIONS.FORM.INACTIVE')
+            "
+            :icon="
+              form.active ? 'i-lucide-toggle-right' : 'i-lucide-toggle-left'
+            "
+            :color="form.active ? 'teal' : 'slate'"
+            faded
+            sm
+            @click="form.active = !form.active"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col min-h-0 gap-2 grow">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-sm font-medium text-n-slate-12">
+            {{ t('CRM.AUTOMATIONS.FORM.STEPS') }}
+          </label>
+          <div class="flex items-center gap-1">
+            <Button
+              type="button"
+              :label="t('CRM.AUTOMATIONS.CANVAS.VIEW_LIST')"
+              :color="viewMode === 'list' ? 'blue' : 'slate'"
+              faded
+              xs
+              @click="viewMode = 'list'"
+            />
+            <Button
+              type="button"
+              :label="t('CRM.AUTOMATIONS.CANVAS.VIEW_GRAPH')"
+              :color="viewMode === 'graph' ? 'blue' : 'slate'"
+              faded
+              xs
+              @click="viewMode = 'graph'"
+            />
+          </div>
+        </div>
+        <p class="mb-0 text-xs text-n-slate-11">
+          {{ t('CRM.AUTOMATIONS.CANVAS.HINT') }}
+        </p>
+
+        <FlowCanvas
+          v-model="form.steps"
+          class="grow"
+          :action-types="actionTypes"
+          :action-dropdown-values="getActionDropdownValues"
+          :get-condition-dropdown-values="getConditionDropdownValues"
+        />
+        <p v-if="stepsError" class="mb-0 text-xs text-n-ruby-11">
+          {{ stepsError }}
+        </p>
+      </div>
+    </div>
+
+    <!-- List mode: the original single-column builder. -->
+    <div v-else class="flex flex-col gap-5">
       <Input
         v-model="form.name"
         :label="t('CRM.AUTOMATIONS.FORM.NAME')"
@@ -217,15 +317,7 @@ defineExpose({ open, close });
           {{ t('CRM.AUTOMATIONS.FORM.STEPS_HINT') }}
         </p>
 
-        <FlowCanvas
-          v-if="viewMode === 'graph'"
-          v-model="form.steps"
-          :action-types="actionTypes"
-          :action-dropdown-values="getActionDropdownValues"
-          :get-condition-dropdown-values="getConditionDropdownValues"
-        />
         <FlowStepsEditor
-          v-else
           v-model="form.steps"
           :action-types="actionTypes"
           :action-dropdown-values="getActionDropdownValues"
