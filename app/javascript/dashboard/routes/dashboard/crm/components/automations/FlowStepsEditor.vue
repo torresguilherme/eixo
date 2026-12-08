@@ -2,22 +2,14 @@
 import { computed } from 'vue';
 import Draggable from 'vuedraggable';
 import Button from 'dashboard/components-next/button/Button.vue';
-import {
-  buildActionStep,
-  buildAskStep,
-  buildEndStep,
-  buildGotoStep,
-  buildIfStep,
-  buildMessageStep,
-  buildWaitStep,
-} from 'dashboard/helper/crm/automationFlowPayload';
+import { defaultAddStepOptions } from 'dashboard/helper/crm/automationFlowPayload';
 import FlowStepRow from './FlowStepRow.vue';
 
 // The ordered list of steps a flow runs. Reordering is by drag (vuedraggable) or by the
 // per-step move buttons, so the order is editable without relying on drag alone. The
-// add options default to the top-level set (message, ask, action, wait, condition, jump,
-// end); a branch editor passes a smaller set that omits conversation steps, the condition,
-// the jump and the end.
+// add options default to the top-level set (message, ask, survey, action, wait, condition,
+// jump, end); a branch editor passes a smaller set that omits conversation steps, the
+// condition, the jump and the end.
 defineProps({
   actionTypes: { type: Array, required: true },
   actionDropdownValues: { type: Function, required: true },
@@ -26,50 +18,7 @@ defineProps({
   nameable: { type: Boolean, default: true },
   addOptions: {
     type: Array,
-    default: () => [
-      {
-        key: 'message',
-        icon: 'i-lucide-message-square',
-        color: 'blue',
-        build: buildMessageStep,
-      },
-      {
-        key: 'ask',
-        icon: 'i-lucide-message-circle-question',
-        color: 'blue',
-        build: buildAskStep,
-      },
-      {
-        key: 'action',
-        icon: 'i-lucide-plus',
-        color: 'blue',
-        build: buildActionStep,
-      },
-      {
-        key: 'wait',
-        icon: 'i-lucide-timer',
-        color: 'slate',
-        build: buildWaitStep,
-      },
-      {
-        key: 'if',
-        icon: 'i-lucide-git-branch',
-        color: 'slate',
-        build: buildIfStep,
-      },
-      {
-        key: 'goto',
-        icon: 'i-lucide-corner-down-right',
-        color: 'slate',
-        build: buildGotoStep,
-      },
-      {
-        key: 'end',
-        icon: 'i-lucide-circle-stop',
-        color: 'slate',
-        build: buildEndStep,
-      },
-    ],
+    default: () => defaultAddStepOptions,
   },
 });
 

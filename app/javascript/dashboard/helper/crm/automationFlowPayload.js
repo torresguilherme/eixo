@@ -101,6 +101,16 @@ export const normalizeStep = step => {
     };
   }
 
+  if (step?.kind === 'survey') {
+    return {
+      stepKey: nextStepKey(),
+      kind: 'survey',
+      label: normalizeLabel('survey', step.payload),
+      ...normalizePosition(step),
+      payload: {},
+    };
+  }
+
   if (step?.kind === 'if') {
     return {
       stepKey: nextStepKey(),
@@ -212,6 +222,70 @@ export const buildEndStep = () => ({
   positionY: null,
   payload: {},
 });
+
+// A fresh survey step: sends the inbox CSAT survey (the same one a resolved conversation
+// gets) from the flow, then continues. The message comes from the inbox survey config.
+export const buildSurveyStep = () => ({
+  stepKey: nextStepKey(),
+  kind: 'survey',
+  label: '',
+  positionX: null,
+  positionY: null,
+  payload: {},
+});
+
+// The step kinds the builder offers, shared by the list editor and the canvas palette so the
+// vocabulary lives in one place. A branch editor passes a smaller set of its own.
+export const defaultAddStepOptions = [
+  {
+    key: 'message',
+    icon: 'i-lucide-message-square',
+    color: 'blue',
+    build: buildMessageStep,
+  },
+  {
+    key: 'ask',
+    icon: 'i-lucide-message-circle-question',
+    color: 'blue',
+    build: buildAskStep,
+  },
+  {
+    key: 'survey',
+    icon: 'i-lucide-star',
+    color: 'blue',
+    build: buildSurveyStep,
+  },
+  {
+    key: 'action',
+    icon: 'i-lucide-plus',
+    color: 'blue',
+    build: buildActionStep,
+  },
+  {
+    key: 'wait',
+    icon: 'i-lucide-timer',
+    color: 'slate',
+    build: buildWaitStep,
+  },
+  {
+    key: 'if',
+    icon: 'i-lucide-git-branch',
+    color: 'slate',
+    build: buildIfStep,
+  },
+  {
+    key: 'goto',
+    icon: 'i-lucide-corner-down-right',
+    color: 'slate',
+    build: buildGotoStep,
+  },
+  {
+    key: 'end',
+    icon: 'i-lucide-circle-stop',
+    color: 'slate',
+    build: buildEndStep,
+  },
+];
 
 // The activation window the flow only fires inside. Stored disabled by default so adding
 // the field never starts gating existing flows.
@@ -361,6 +435,12 @@ const flowSteps = flow =>
     if (step.kind === 'end') {
       return withPosition(step, { kind: 'end', payload: {} });
     }
+    if (step.kind === 'survey') {
+      return withPosition(step, {
+        kind: 'survey',
+        payload: withLabel(step, {}),
+      });
+    }
     return withPosition(step, {
       kind: 'action',
       payload: withLabel(step, {
@@ -384,16 +464,25 @@ export const buildFlowUpdateParams = flow => ({
 // per node and the connections between them; both are derived from the list, so nothing new
 // is stored. A step without a saved position is placed by a simple top-down layout.
 
-// The vertical gap between nodes in the automatic layout.
+// The vertical gap between nodes in the automatic layout, and the top/left margins so the
+// flow opens centered in the canvas with breathing room rather than hugging a corner. The
+// start Y leaves room for the trigger card the canvas draws above the first step.
 export const AUTO_LAYOUT_Y_GAP = 160;
+export const AUTO_LAYOUT_START_Y = 160;
+export const AUTO_LAYOUT_CENTER_X = 556; // (canvas width 1400 - node width 288) / 2
 
 // Fills in a position for every top-level step that has none, leaving saved positions
-// untouched. The canvas calls this so every node has coordinates to render.
-export const layoutSteps = steps =>
+// untouched. The canvas calls this so every node has coordinates to render. Steps without a
+// saved position are centered horizontally and stacked top-down with a margin, so a fresh
+// flow reads as a centered column like the Salesbot it is.
+export const layoutSteps = (
+  steps,
+  { centerX = AUTO_LAYOUT_CENTER_X, startY = AUTO_LAYOUT_START_Y } = {}
+) =>
   steps.map((step, index) => ({
     ...step,
-    positionX: step.positionX ?? 0,
-    positionY: step.positionY ?? index * AUTO_LAYOUT_Y_GAP,
+    positionX: step.positionX ?? centerX,
+    positionY: step.positionY ?? startY + index * AUTO_LAYOUT_Y_GAP,
   }));
 
 // The connections between top-level steps, as `{ from, to, kind }` where `from`/`to` are

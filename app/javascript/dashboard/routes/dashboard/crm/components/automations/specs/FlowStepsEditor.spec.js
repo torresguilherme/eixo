@@ -42,22 +42,30 @@ describe('FlowStepsEditor', () => {
     expect(wrapper.props('modelValue')[0].kind).toBe('ask');
   });
 
-  it('adds an action step', async () => {
+  it('adds a survey step', async () => {
     const wrapper = mountEditor([]);
     await wrapper.findAll('button')[2].trigger('click');
+    const [step] = wrapper.props('modelValue');
+    expect(step.kind).toBe('survey');
+    expect(step.payload).toEqual({});
+  });
+
+  it('adds an action step', async () => {
+    const wrapper = mountEditor([]);
+    await wrapper.findAll('button')[3].trigger('click');
     expect(wrapper.props('modelValue')).toHaveLength(1);
     expect(wrapper.props('modelValue')[0].kind).toBe('action');
   });
 
   it('adds a wait step', async () => {
     const wrapper = mountEditor([]);
-    await wrapper.findAll('button')[3].trigger('click');
+    await wrapper.findAll('button')[4].trigger('click');
     expect(wrapper.props('modelValue')[0].kind).toBe('wait');
   });
 
   it('adds an if step', async () => {
     const wrapper = mountEditor([]);
-    await wrapper.findAll('button')[4].trigger('click');
+    await wrapper.findAll('button')[5].trigger('click');
     const [step] = wrapper.props('modelValue');
     expect(step.kind).toBe('if');
     expect(step.payload.conditions).toHaveLength(1);

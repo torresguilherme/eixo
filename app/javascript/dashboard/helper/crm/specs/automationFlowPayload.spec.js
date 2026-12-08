@@ -9,12 +9,15 @@ import {
   buildMessageStep,
   buildGotoStep,
   buildEndStep,
+  buildSurveyStep,
   buildFlowCreateParams,
   buildFlowUpdateParams,
   layoutSteps,
   computeEdges,
   orderByPosition,
   AUTO_LAYOUT_Y_GAP,
+  AUTO_LAYOUT_START_Y,
+  AUTO_LAYOUT_CENTER_X,
 } from '../automationFlowPayload';
 
 describe('crm automationFlowPayload', () => {
@@ -491,6 +494,41 @@ describe('crm automationFlowPayload', () => {
     });
   });
 
+  describe('survey steps', () => {
+    it('normalises a survey step with no payload', () => {
+      const step = normalizeStep({ kind: 'survey', payload: {} });
+      expect(step).toMatchObject({ kind: 'survey', label: '', payload: {} });
+    });
+
+    it('builds a fresh survey step', () => {
+      expect(buildSurveyStep()).toMatchObject({
+        kind: 'survey',
+        label: '',
+        payload: {},
+      });
+    });
+
+    it('serialises a survey step, carrying only an optional name', () => {
+      const params = buildFlowCreateParams({
+        name: 'F',
+        eventName: 'conversation_created',
+        steps: [
+          { ...buildSurveyStep(), label: 'feedback' },
+          { ...buildSurveyStep() },
+        ],
+      });
+
+      expect(params.automation_flow.steps[0]).toEqual({
+        kind: 'survey',
+        payload: { label: 'feedback' },
+      });
+      expect(params.automation_flow.steps[1]).toEqual({
+        kind: 'survey',
+        payload: {},
+      });
+    });
+  });
+
   describe('canvas positions', () => {
     it('reads saved coordinates back from the API step', () => {
       const step = normalizeStep({
@@ -528,13 +566,16 @@ describe('crm automationFlowPayload', () => {
   });
 
   describe('layoutSteps', () => {
-    it('stacks unplaced steps and keeps saved coordinates', () => {
+    it('centers unplaced steps and keeps saved coordinates', () => {
       const steps = [
         { stepKey: 'a', positionX: null, positionY: null },
         { stepKey: 'b', positionX: 300, positionY: 50 },
       ];
       const laid = layoutSteps(steps);
-      expect(laid[0]).toMatchObject({ positionX: 0, positionY: 0 });
+      expect(laid[0]).toMatchObject({
+        positionX: AUTO_LAYOUT_CENTER_X,
+        positionY: AUTO_LAYOUT_START_Y,
+      });
       expect(laid[1]).toMatchObject({ positionX: 300, positionY: 50 });
     });
 
@@ -543,7 +584,7 @@ describe('crm automationFlowPayload', () => {
         { stepKey: 'a', positionX: null, positionY: null },
         { stepKey: 'b', positionX: null, positionY: null },
       ]);
-      expect(laid[1].positionY).toBe(AUTO_LAYOUT_Y_GAP);
+      expect(laid[1].positionY).toBe(AUTO_LAYOUT_START_Y + AUTO_LAYOUT_Y_GAP);
     });
   });
 
