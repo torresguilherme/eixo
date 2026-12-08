@@ -130,6 +130,15 @@ export default function useAutomationValues({ stages } = {}) {
    */
   const getActionDropdownValues = type => {
     let agentsList = agents.value;
+    if (type === 'assign_agent' || type === 'assign_deal') {
+      agentsList = [
+        {
+          id: 'round_robin',
+          name: t('AUTOMATION.ROUND_ROBIN_AGENT'),
+        },
+        ...agentsList,
+      ];
+    }
     if (type === 'assign_agent') {
       agentsList = [
         {

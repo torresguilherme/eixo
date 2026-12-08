@@ -40,6 +40,7 @@ const isMessage = computed(() => step.value.kind === 'message');
 const isAsk = computed(() => step.value.kind === 'ask');
 const isGoto = computed(() => step.value.kind === 'goto');
 const isEnd = computed(() => step.value.kind === 'end');
+const isSurvey = computed(() => step.value.kind === 'survey');
 const sendsBotMessage = computed(() => isMessage.value || isAsk.value);
 // A step is nameable unless it is a goto (whose label is its target) or an end, or unless
 // it is a branch step.
@@ -79,6 +80,7 @@ const stepLabel = computed(() => {
   if (isWait.value) return t('CRM.AUTOMATIONS.STEPS.WAIT_LABEL');
   if (isAsk.value) return t('CRM.AUTOMATIONS.STEPS.ASK_LABEL');
   if (isMessage.value) return t('CRM.AUTOMATIONS.STEPS.MESSAGE_LABEL');
+  if (isSurvey.value) return t('CRM.AUTOMATIONS.STEPS.SURVEY_LABEL');
   if (isGoto.value) return t('CRM.AUTOMATIONS.STEPS.GOTO_LABEL');
   if (isEnd.value) return t('CRM.AUTOMATIONS.STEPS.END_LABEL');
   return t('CRM.AUTOMATIONS.STEPS.ACTION_LABEL');
@@ -88,6 +90,7 @@ const stepIcon = computed(() => {
   if (isWait.value) return 'i-lucide-timer';
   if (isAsk.value) return 'i-lucide-message-circle-question';
   if (isMessage.value) return 'i-lucide-message-square';
+  if (isSurvey.value) return 'i-lucide-star';
   if (isGoto.value) return 'i-lucide-corner-down-right';
   if (isEnd.value) return 'i-lucide-circle-stop';
   return 'i-lucide-zap';
@@ -192,6 +195,10 @@ const stepIcon = computed(() => {
 
       <span v-else-if="isEnd" class="text-sm text-n-slate-11">
         {{ $t('CRM.AUTOMATIONS.STEPS.END_HINT') }}
+      </span>
+
+      <span v-else-if="isSurvey" class="text-sm text-n-slate-11">
+        {{ $t('CRM.AUTOMATIONS.STEPS.SURVEY_HINT') }}
       </span>
 
       <AutomationActionInput

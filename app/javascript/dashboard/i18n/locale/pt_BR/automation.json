@@ -194,6 +194,7 @@
     },
     "NONE_OPTION": "Nenhuma",
     "LAST_RESPONDING_AGENT": "Último Agente que Respondeu",
+    "ROUND_ROBIN_AGENT": "Próximo da fila (rodízio)",
     "EVENTS": {
       "CONVERSATION_CREATED": "Conversa Criada",
       "CONVERSATION_UPDATED": "Conversa Atualizada",
