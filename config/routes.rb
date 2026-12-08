@@ -851,6 +851,10 @@ Rails.application.routes.draw do
     namespace :super_admin do
       root to: 'dashboard#index'
 
+      resource :getting_started, only: [:show], controller: 'getting_started'
+
+      resource :about, only: [:show], controller: 'abouts'
+
       resource :app_config, only: [:show, :create]
       resource :user_diagnostics, only: [:show, :create] do
         post :destroy_subscriptions, on: :collection
