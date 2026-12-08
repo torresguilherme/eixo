@@ -109,7 +109,7 @@ const handleDialogConfirm = async () => {
     slug: state.slug,
     custom_domain: state.domain,
     blob_id: state.avatarBlobId || null,
-    color: '#172A3B', // The default color is set to the EIXOOT brand color
+    color: '#172A3B', // The default color is set to the EIXO brand color
   };
   await createPortal(portal);
 };
