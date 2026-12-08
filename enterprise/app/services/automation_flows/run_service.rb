@@ -16,63 +16,6 @@ class AutomationFlows::RunService
   # forever. Well above any realistic flow length.
   MAX_STEPS = 500
 
-  # A branch step read straight from the if payload. It exposes the same interface the walk
-  # uses (wait?/if?/message?/ask?/payload) so the loop does not care whether a step is
-  # stored or inline.
-  BranchStep = Struct.new(:payload) do
-    def initialize(raw)
-      raw = raw.to_h.with_indifferent_access
-      @kind = raw['kind']
-      super(raw['payload'].to_h.with_indifferent_access)
-    end
-
-    def wait?
-      @kind == 'wait'
-    end
-
-    def if?
-      @kind == 'if'
-    end
-
-    def message?
-      @kind == 'message'
-    end
-
-    def ask?
-      @kind == 'ask'
-    end
-
-    # Branch steps are only ever actions and waits; these exist so the walk can treat every
-    # step the same way, and are always false for a branch step.
-    def goto?
-      @kind == 'goto'
-    end
-
-    def end?
-      @kind == 'end'
-    end
-
-    def sends_message?
-      message? || ask?
-    end
-
-    def label
-      nil
-    end
-
-    def wait_minutes
-      payload['minutes'].to_i
-    end
-  end
-
-  # Presents an if payload with the `conditions` a deal condition service expects, so the
-  # same evaluator used by the trigger and rules can score an if step.
-  ConditionSource = Struct.new(:conditions) do
-    def initialize(if_payload)
-      super(Array(if_payload['conditions']))
-    end
-  end
-
   def perform
     executed = 0
     loop do
@@ -115,10 +58,31 @@ class AutomationFlows::RunService
       return false
     end
 
+    return send_survey if step.survey?
+
     return jump(step) if step.goto?
 
     step.if? ? enter_branch(step) : act(step)
     true
+  end
+
+  # Sends the inbox's CSAT survey from the flow and advances, continuing the walk. A send that
+  # cannot go out (no conversation, or an error) ends the run with a reason instead of
+  # advancing as if it had. Returns whether the run may continue in this pass.
+  def send_survey
+    sent = AutomationFlows::SurveySender.new(run: run).perform
+    return skip_survey unless sent
+
+    advance
+    true
+  rescue StandardError => e
+    ChatwootExceptionTracker.new(e, account: run.account).capture_exception
+    skip_survey
+  end
+
+  def skip_survey
+    skip('survey_failed')
+    false
   end
 
   # Jumps to the top-level step named by the goto's label, so the next iteration reads it.
@@ -145,7 +109,12 @@ class AutomationFlows::RunService
   end
 
   def act(step)
-    step.sends_message? ? execute_message(step) : execute_action(step)
+    if step.message?
+      message = execute_message(step)
+      return skip('delivery_failed') if message&.failed?
+    else
+      execute_action(step)
+    end
     advance
   end
 
@@ -166,7 +135,7 @@ class AutomationFlows::RunService
     if_step = top_level_steps.at(frame['step_position'].to_i)
     return [] unless if_step&.if?
 
-    if_step.branch_steps(frame['branch']).map { |raw| BranchStep.new(raw) }
+    if_step.branch_steps(frame['branch']).map { |raw| AutomationFlows::BranchStep.new(raw) }
   end
 
   def branch_frames
@@ -193,7 +162,7 @@ class AutomationFlows::RunService
   def evaluate_condition(step)
     return false unless run.deal
 
-    CrmPipeline::Deals::AutomationConditionService.new(rule: ConditionSource.new(step.payload), deal: run.deal).perform
+    CrmPipeline::Deals::AutomationConditionService.new(rule: AutomationFlows::ConditionSource.new(step.payload), deal: run.deal).perform
   end
 
   # Pops the innermost branch and resumes just after the if step that opened it.
@@ -238,10 +207,12 @@ class AutomationFlows::RunService
   # Sends an ask step's question, then parks the run on that question's message id. The
   # answer arrives as an update to the question message and claims the run ahead of the
   # timeout; a silent contact is resumed (and skipped) when the await window expires. The
-  # run resumes with the step after the ask, exactly like a wait.
+  # run resumes with the step after the ask, exactly like a wait. A question the channel
+  # could not deliver ends the run instead of parking on it.
   def send_and_await(step)
     question = execute_message(step)
     return complete if question.nil?
+    return skip('delivery_failed') if question.failed?
 
     run.update!(
       status: :waiting,

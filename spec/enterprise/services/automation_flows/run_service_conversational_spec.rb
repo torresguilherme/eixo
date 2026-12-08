@@ -68,5 +68,54 @@ RSpec.describe AutomationFlows::RunService do
       expect(run.awaiting_message_id).to eq(conversation.messages.last.id)
       expect(run.next_position).to eq(1)
     end
+
+    it 'stops the run when the question could not be delivered' do
+      flow = flow_with_steps([
+                               { kind: 'ask', payload: {
+                                 'content' => 'Question', 'content_type' => 'text',
+                                 'target' => { 'scope' => 'variable', 'name' => 'x' }
+                               } }
+                             ])
+      run = run_for(flow)
+      # The channel rejects the send in-line, so the sender returns an already-failed message.
+      failed_message = conversation.messages.create!(
+        account: account, inbox: inbox, message_type: :outgoing, content: 'Question', status: :failed
+      )
+      allow(AutomationFlows::MessageSender).to receive(:new).and_return(
+        instance_double(AutomationFlows::MessageSender, perform: failed_message)
+      )
+
+      described_class.new(run: run).perform
+
+      expect(run.reload).to be_skipped
+      expect(run.skip_reason).to eq('delivery_failed')
+    end
+  end
+
+  describe 'a survey step' do
+    it 'sends the inbox CSAT survey and advances' do
+      flow = flow_with_steps([
+                               { kind: 'survey', payload: {} }
+                             ])
+      run = run_for(flow)
+
+      described_class.new(run: run).perform
+
+      expect(run.reload).to be_completed
+      expect(conversation.messages.last.content_type).to eq('input_csat')
+    end
+
+    it 'stops the run when there is no conversation to survey' do
+      pipeline = create(:pipeline, account: account)
+      stage = create(:pipeline_stage, account: account, pipeline: pipeline)
+      deal = create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage)
+      flow = flow_with_steps([{ kind: 'survey', payload: {} }])
+      run = create(:automation_flow_run, account: account, automation_flow: flow, conversation: nil, deal: deal)
+
+      described_class.new(run: run).perform
+
+      expect(run.reload).to be_skipped
+      expect(run.skip_reason).to eq('survey_failed')
+    end
   end
 end

@@ -70,6 +70,20 @@ RSpec.describe AutomationFlowStep do
       expect(step.errors[:payload]).to include('end takes no payload')
     end
 
+    it 'accepts a survey step with no payload' do
+      expect(step_for('survey', {})).to be_valid
+    end
+
+    it 'accepts a survey step carrying only its name' do
+      expect(step_for('survey', { 'label' => 'feedback' })).to be_valid
+    end
+
+    it 'rejects a survey step carrying any other payload' do
+      step = step_for('survey', { 'content' => 'How are we doing?' })
+      expect(step).not_to be_valid
+      expect(step.errors[:payload]).to include('survey takes no payload')
+    end
+
     it 'accepts a label on a top-level step' do
       step = step_for('message', { 'content' => 'Hi', 'content_type' => 'text', 'label' => 'welcome' })
       expect(step).to be_valid

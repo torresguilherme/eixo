@@ -49,6 +49,28 @@ RSpec.describe AutomationFlowListener do
       expect(AutomationFlows::AnswerService).not_to receive(:new)
       listener.message_updated(Events::Base.new('message.updated', Time.zone.now, message: question))
     end
+
+    it 'skips the parked run when the flow message could not be delivered' do
+      run = parked_run
+      question = conversation.messages.find(run.awaiting_message_id)
+      question.update!(status: :failed)
+
+      expect do
+        listener.message_updated(Events::Base.new('message.updated', Time.zone.now, message: question.reload))
+      end.to change { run.reload.status }.from('waiting').to('skipped')
+
+      expect(run.skip_reason).to eq('delivery_failed')
+    end
+
+    it 'ignores a failed message that does not belong to a flow' do
+      run = parked_run
+      other_agent_message = create(:message, conversation: conversation, account: account, inbox: inbox,
+                                             message_type: :outgoing, content: 'Manual reply', status: :failed)
+
+      expect(AutomationFlows::AnswerService).not_to receive(:new)
+      listener.message_updated(Events::Base.new('message.updated', Time.zone.now, message: other_agent_message))
+      expect(run.reload).to be_waiting
+    end
   end
 
   describe '#message_created' do

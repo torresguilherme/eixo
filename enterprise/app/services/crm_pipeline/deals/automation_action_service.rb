@@ -38,8 +38,24 @@ class CrmPipeline::Deals::AutomationActionService
   end
 
   def assign_deal(params)
+    return assign_next_in_round_robin if params.present? && params[0] == 'round_robin'
+
     assignee_id = params.present? && params[0] != 'nil' ? params[0] : nil
     assignee = assignee_id.present? ? account.users.find_by(id: assignee_id) : nil
+    deal.update!(assignee: assignee)
+  end
+
+  # Hands the deal to the next agent of the inbox its conversation belongs to, reusing the
+  # inbox round-robin queue. A deal with no linked conversation has no agent pool to rotate,
+  # so it is left untouched rather than inventing a second rotation.
+  def assign_next_in_round_robin
+    return if conversation.blank?
+
+    inbox = conversation.inbox
+    allowed_ids = inbox.available_agents.pluck(:user_id).map(&:to_s)
+    assignee = AutoAssignment::InboxRoundRobinService.new(inbox: inbox).available_agent(allowed_agent_ids: allowed_ids)
+    return if assignee.blank?
+
     deal.update!(assignee: assignee)
   end
 

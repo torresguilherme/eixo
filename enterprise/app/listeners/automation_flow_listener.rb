@@ -9,6 +9,12 @@ class AutomationFlowListener < BaseListener
   def message_updated(event)
     message = extract_message_and_account(event)[0]
     return unless flow_account?(message)
+
+    # A flow message the channel could not deliver stops the run: continuing would send the
+    # steps after it as if the customer had received the message. Only meaningful for a run
+    # still parked; a completed run has nothing to stop.
+    return skip_failed_delivery(message) if message_failed?(message)
+
     # Only a submitted answer closes an ask; edits with no submitted values are ignored.
     return if message.submitted_values.blank?
     return unless AutomationFlowRun.awaiting_reply.exists?(awaiting_message_id: message.id)
@@ -44,5 +50,20 @@ class AutomationFlowListener < BaseListener
 
   def flow_account?(message)
     message.present? && message.account&.feature_enabled?('crm_pipeline')
+  end
+
+  # A flow message that the channel marked failed. Only outgoing messages carry a delivery
+  # status, and the message must belong to a flow (whether the ask question or a plain step).
+  def message_failed?(message)
+    message.outgoing? && message.failed? && message.content_attributes['automation_flow_id'].present?
+  end
+
+  # Stops the run parked on this message so it does not walk the steps after a message the
+  # customer never received. Matching on awaiting_message_id is exact for an `ask` question;
+  # a plain step message has no parked run, so nothing is skipped in that case. A run already
+  # past the failing step keeps its outcome.
+  def skip_failed_delivery(message)
+    run = AutomationFlowRun.awaiting_reply.find_by(awaiting_message_id: message.id)
+    run&.update!(status: :skipped, skip_reason: 'delivery_failed')
   end
 end

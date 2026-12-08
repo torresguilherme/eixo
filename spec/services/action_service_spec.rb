@@ -111,6 +111,42 @@ describe ActionService do
       end
     end
 
+    context 'when assigning the next agent in the round-robin queue' do
+      let(:conversation) { create(:conversation, account: account) }
+      let(:online_agents) { create_list(:user, 2, account: account, role: :agent) }
+
+      before do
+        online_agents.each do |member|
+          create(:inbox_member, inbox: conversation.inbox, user: member)
+          member.account_users.find_by(account: account).update!(availability: 'online', accepts_conversations: true)
+        end
+        allow(OnlineStatusTracker).to receive(:get_available_users).and_return(
+          online_agents.to_h { |member| [member.id.to_s, 'online'] }
+        )
+      end
+
+      it 'assigns a member of the inbox and advances the queue on the next call' do
+        action_service.assign_agent(['round_robin'])
+        first_assignee = conversation.reload.assignee
+
+        action_service.assign_agent(['round_robin'])
+        second_assignee = conversation.reload.assignee
+
+        expect(online_agents).to include(first_assignee)
+        expect(online_agents).to include(second_assignee)
+        expect(second_assignee).not_to eq(first_assignee)
+      end
+
+      it 'leaves the conversation unchanged when no agent is available' do
+        allow(OnlineStatusTracker).to receive(:get_available_users).and_return({})
+        original_assignee = conversation.assignee
+
+        action_service.assign_agent(['round_robin'])
+
+        expect(conversation.reload.assignee).to eq(original_assignee)
+      end
+    end
+
     context 'when the assignee was concurrently changed to the target agent by another writer' do
       it 'does not issue a redundant write' do
         inbox_member

@@ -90,6 +90,38 @@ RSpec.describe CrmPipeline::Deals::AutomationActionService do
 
         expect(deal.reload.assignee).to be_nil
       end
+
+      context 'with round_robin' do
+        let(:conversation) { create(:conversation, account: account) }
+        let(:online_agents) { create_list(:user, 2, account: account, role: :agent) }
+
+        before do
+          create(:deal_conversation, deal: deal, conversation: conversation)
+          online_agents.each do |member|
+            create(:inbox_member, inbox: conversation.inbox, user: member)
+            member.account_users.find_by(account: account).update!(availability: 'online', accepts_conversations: true)
+          end
+          allow(OnlineStatusTracker).to receive(:get_available_users).and_return(
+            online_agents.to_h { |member| [member.id.to_s, 'online'] }
+          )
+          actions[0][:action_params] = ['round_robin']
+        end
+
+        it 'assigns a member of the linked conversation inbox' do
+          described_class.new(rule: rule, account: account, deal: deal).perform
+
+          expect(online_agents).to include(deal.reload.assignee)
+        end
+
+        it 'leaves the deal untouched when it has no linked conversation' do
+          deal.deal_conversations.destroy_all
+          deal.update!(assignee: agent)
+
+          described_class.new(rule: rule, account: account, deal: deal).perform
+
+          expect(deal.reload.assignee).to eq(agent)
+        end
+      end
     end
 
     context 'with send_message on the linked conversation' do

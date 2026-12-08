@@ -28,7 +28,7 @@
 # an automatic layout. Keeping action payloads identical to rule actions means the runtime
 # can hand a step straight to the existing action services.
 class AutomationFlowStep < ApplicationRecord
-  KINDS = %w[action wait if message ask goto end].freeze
+  KINDS = %w[action wait if message ask goto end survey].freeze
   # Only actions and waits may live inside a branch; nesting an `if` inside an `if` is
   # out of scope, and the runtime would need a deeper stack than the one it keeps.
   # `goto`/`end` and their labels are top-level only, so a branch cannot jump out of the
@@ -87,6 +87,10 @@ class AutomationFlowStep < ApplicationRecord
 
   def end?
     kind == 'end'
+  end
+
+  def survey?
+    kind == 'survey'
   end
 
   # The label that names this step as a jump target, or nil when it has none. A goto step's
@@ -160,6 +164,7 @@ class AutomationFlowStep < ApplicationRecord
     'ask' => :validate_ask_payload,
     'goto' => :validate_goto_payload,
     'end' => :validate_end_payload,
+    'survey' => :validate_survey_payload,
     'action' => :validate_action_payload
   }.freeze
 
@@ -180,6 +185,14 @@ class AutomationFlowStep < ApplicationRecord
   # An end step carries no payload; its presence alone finishes the run.
   def validate_end_payload
     errors.add(:payload, 'end takes no payload') if payload.present?
+  end
+
+  # A survey step carries only its optional name (`label`); the survey body comes from the
+  # inbox config at run time. Any other key is a mistake.
+  def validate_survey_payload
+    return if (payload.keys - ['label']).empty?
+
+    errors.add(:payload, 'survey takes no payload')
   end
 
   # A label is optional on any top-level step, but when set it must be short and unique
