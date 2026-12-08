@@ -598,6 +598,18 @@ describe('showActionInput', () => {
     const mockActionTypes = [{ key: 'some_action', inputType: null }];
     expect(helpers.showActionInput(mockActionTypes, 'some_action')).toBe(false);
   });
+
+  it('returns false for an unknown action instead of throwing', () => {
+    const mockActionTypes = [{ key: 'add_label', inputType: 'select' }];
+    expect(helpers.showActionInput(mockActionTypes, 'missing_action')).toBe(
+      false
+    );
+  });
+
+  it('returns false for an empty action, as a fresh action step has no action yet', () => {
+    const mockActionTypes = [{ key: 'add_label', inputType: 'select' }];
+    expect(helpers.showActionInput(mockActionTypes, '')).toBe(false);
+  });
 });
 
 describe('getCaptainConditionUsage', () => {

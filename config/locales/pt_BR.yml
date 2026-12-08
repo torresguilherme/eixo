@@ -1022,6 +1022,109 @@ pt_BR:
         system: 'Usar configuração do sistema'
         light: 'Claro'
         dark: 'Escuro'
+      about: 'Sobre'
+      getting_started: 'Primeiros passos'
+    about:
+      title: 'Sobre'
+      heading: 'Sobre o EIXO'
+      tagline: 'Todas as conexões passam por aqui.'
+      description: 'O EIXO reúne CRM, atendimento, automação e inteligência artificial em uma única plataforma — feita no Brasil e pensada para a realidade das equipes brasileiras.'
+      author:
+        eyebrow: 'Idealização e desenvolvimento'
+        name: 'Guilherme Torres'
+        role: 'Criador e mantenedor do EIXO'
+        bio: 'O EIXO nasceu da vontade de reunir, em um só lugar, tudo o que uma equipe comercial e de atendimento precisa no dia a dia — sem depender de ferramentas desconectadas.'
+        github: 'Perfil no GitHub'
+      project:
+        title: 'O projeto'
+        paragraphs:
+          - 'O EIXO é um projeto em desenvolvimento ativo. Ele parte de uma base sólida de atendimento omnichannel e evolui a cada rodada com módulos próprios: Catálogo e estoque, Rastreamento, Propostas, Pix, Financeiro, Agenda, Consultas e CRM.'
+          - 'A ideia é ser uma plataforma brasileira, em português, com automação e inteligência artificial integradas ao fluxo de trabalho — simples o bastante para uma equipe pequena começar no mesmo dia.'
+      status:
+        title: 'Em melhoria contínua'
+        body: 'O EIXO não é um produto final: é um projeto vivo, em constante evolução. Cada versão corrige problemas reais encontrados em uso e acrescenta melhorias pensadas para o dia a dia.'
+        points:
+          - 'Atualizações frequentes com melhorias e correções.'
+          - 'Validação com uso real antes de cada nova versão.'
+          - 'Feedback dos clientes orientando as próximas prioridades.'
+      roadmap:
+        title: 'Roadmap'
+        body: 'O roadmap do console de Super Administrador é mantido no repositório do projeto.'
+        link: 'Ver o roadmap no GitHub'
+        phases:
+          - name: 'Agora'
+            status: 'Em andamento'
+            description: 'Console de Super Administrador em português, página Sobre, diagnóstico e configuração guiada.'
+          - name: 'Próximo'
+            status: 'Concluído'
+            description: 'Guia de primeiros passos e verificação automática dos recursos premium.'
+          - name: 'Depois'
+            status: 'Futuro'
+            description: 'Painel de status da instância com alertas, gestão multi-conta e auditoria.'
+      details:
+        title: 'Detalhes'
+        version: 'Versão'
+        edition: 'Edição'
+        editions:
+          enterprise: 'Enterprise'
+          custom: 'Personalizada'
+          community: 'Comunidade'
+        license: 'Licença'
+        license_value: 'MIT'
+        base: 'Baseado no Chatwoot'
+      install:
+        title: 'Instalação e primeiros passos'
+        body: 'Depois de instalar o EIXO, revise as configurações da instância e siga o guia de primeiros passos para cadastrar canais, equipe e módulos.'
+        settings: 'Revisar configurações'
+        guide: 'Primeiros passos'
+      credits:
+        title: 'Créditos e licença'
+        body: 'O EIXO é construído sobre o Chatwoot, um projeto de código aberto sob licença MIT, e distribui o trabalho original sob a mesma licença. Obrigado à equipe e à comunidade do Chatwoot.'
+    getting_started:
+      title: 'Primeiros passos'
+      description: 'Checklist curta para deixar esta instalação pronta para uso.'
+      progress: '%{done} de %{total} concluídos'
+      stats:
+        accounts: 'Contas'
+        users: 'Usuários'
+        inboxes: 'Caixas de entrada'
+        agents: 'Agentes'
+      status:
+        done: 'Concluído'
+        pending: 'Pendente'
+      steps:
+        account:
+          title: 'Crie a primeira conta'
+          description: 'Uma conta é o espaço de uma equipe, com seus contatos e conversas.'
+          action: 'Gerenciar contas'
+        branding:
+          title: 'Defina a marca e o idioma'
+          description: 'Configure o nome da instalação, o logotipo e o idioma padrão.'
+          action: 'Revisar marca'
+        smtp:
+          title: 'Configure o e-mail de saída'
+          description: 'Conecte um servidor SMTP para a instalação enviar notificações e respostas.'
+          action: 'Configurar SMTP'
+        channel:
+          title: 'Conecte um canal'
+          description: 'Adicione ao menos uma caixa de entrada — WhatsApp, e-mail, site e mais — no painel do agente.'
+          action: 'Abrir painel do agente'
+        team:
+          title: 'Convide a equipe'
+          description: 'Cadastre agentes para que as conversas possam ser distribuídas e respondidas.'
+          action: 'Gerenciar usuários'
+      premium:
+        title: 'Recursos premium'
+        body: 'Estes recursos Enterprise são verificados conforme a edição da instalação, então você confirma o que está ativo sem abrir cada tela.'
+        edition:
+          enterprise: 'Edição Enterprise'
+          community: 'Edição Community'
+        summary: '%{available} de %{total} disponíveis'
+        status:
+          available: 'Disponível'
+          unavailable: 'Indisponível'
+        configure: 'Configurar'
+        action: 'Revisar recursos'
     user_diagnostics:
       description: 'Localize um usuário para solucionar um problema relatado por ele. Cada aba abrange uma parte da configuração.'
       user_not_found: 'Usuário não encontrado.'

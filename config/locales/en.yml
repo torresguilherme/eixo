@@ -1034,6 +1034,109 @@ en:
         system: 'Match system'
         light: 'Light'
         dark: 'Dark'
+      about: 'About'
+      getting_started: 'Getting started'
+    about:
+      title: 'About'
+      heading: 'About EIXO'
+      tagline: 'All connections pass through here.'
+      description: 'EIXO brings CRM, customer service, automation and artificial intelligence into a single platform — built in Brazil and made for the way Brazilian teams work.'
+      author:
+        eyebrow: 'Created and maintained by'
+        name: 'Guilherme Torres'
+        role: 'Creator and maintainer of EIXO'
+        bio: 'EIXO was born from the wish to bring together, in one place, everything a sales and support team needs every day — without depending on disconnected tools.'
+        github: 'GitHub profile'
+      project:
+        title: 'The project'
+        paragraphs:
+          - 'EIXO is a project under active development. It starts from a solid omnichannel support base and grows with its own modules every round: Catalog and stock, Tracking, Proposals, Pix, Finance, Calendar, Consultations and CRM.'
+          - 'The goal is to be a Brazilian, Portuguese-first platform with automation and artificial intelligence woven into the workflow — simple enough for a small team to start on the same day.'
+      status:
+        title: 'Continuously improving'
+        body: 'EIXO is not a finished product: it is a living project, always evolving. Every release fixes real problems found in use and adds improvements designed for daily work.'
+        points:
+          - 'Frequent updates with improvements and fixes.'
+          - 'Validated with real usage before each release.'
+          - 'Customer feedback shaping the next priorities.'
+      roadmap:
+        title: 'Roadmap'
+        body: 'The Super Admin console roadmap lives in the project repository.'
+        link: 'View the roadmap on GitHub'
+        phases:
+          - name: 'Now'
+            status: 'In progress'
+            description: 'Super Admin console in Portuguese, About page, diagnostics and guided configuration.'
+          - name: 'Next'
+            status: 'Done'
+            description: 'First-steps guide and automatic premium feature checks.'
+          - name: 'Later'
+            status: 'Future'
+            description: 'Instance status dashboard with alerts, multi-account management and auditing.'
+      details:
+        title: 'Details'
+        version: 'Version'
+        edition: 'Edition'
+        editions:
+          enterprise: 'Enterprise'
+          custom: 'Custom'
+          community: 'Community'
+        license: 'License'
+        license_value: 'MIT'
+        base: 'Built on Chatwoot'
+      install:
+        title: 'Installation and first steps'
+        body: 'After installing EIXO, review the instance settings and follow the first-steps guide to set up channels, team and modules.'
+        settings: 'Review settings'
+        guide: 'First steps'
+      credits:
+        title: 'Credits and license'
+        body: 'EIXO is built on Chatwoot, an open-source project under the MIT license, and distributes the original work under the same license. Thanks to the Chatwoot team and community.'
+    getting_started:
+      title: 'Getting started'
+      description: 'A short checklist to get this installation ready to use.'
+      progress: '%{done} of %{total} done'
+      stats:
+        accounts: 'Accounts'
+        users: 'Users'
+        inboxes: 'Inboxes'
+        agents: 'Agents'
+      status:
+        done: 'Done'
+        pending: 'Pending'
+      steps:
+        account:
+          title: 'Create your first account'
+          description: 'An account is a workspace for a team, with its contacts and conversations.'
+          action: 'Manage accounts'
+        branding:
+          title: 'Set the brand and language'
+          description: 'Define the installation name, logo and default language.'
+          action: 'Review branding'
+        smtp:
+          title: 'Configure outgoing e-mail'
+          description: 'Connect an SMTP server so the installation can send notifications and replies.'
+          action: 'Configure SMTP'
+        channel:
+          title: 'Connect a channel'
+          description: 'Add at least one inbox — WhatsApp, e-mail, website and more — on the agent dashboard.'
+          action: 'Open agent dashboard'
+        team:
+          title: 'Invite your team'
+          description: 'Add agents so conversations can be assigned and answered.'
+          action: 'Manage users'
+      premium:
+        title: 'Premium features'
+        body: 'These Enterprise features are checked against the installation edition, so you can confirm what is active without opening each screen.'
+        edition:
+          enterprise: 'Enterprise edition'
+          community: 'Community edition'
+        summary: '%{available} of %{total} available'
+        status:
+          available: 'Available'
+          unavailable: 'Not available'
+        configure: 'Configure'
+        action: 'Review features'
     user_diagnostics:
       description: 'Look up a user to troubleshoot an issue they have reported. Each tab covers one part of their setup.'
       user_not_found: 'User not found.'
