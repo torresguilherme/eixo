@@ -1,9 +1,0 @@
-rel = Message.where(conversation_id: [1], message_type: :incoming).group(:conversation_id)
-puts "RESULT msg_sql=#{rel.minimum(:created_at).to_sql rescue $!.message}"
-rel2 = rel.reorder(nil)
-puts "RESULT msg_sql_reordered=#{rel2.minimum(:created_at).to_sql}"
-puts "RESULT deal_default_scope=#{Deal.default_scopes.inspect}"
-puts "RESULT tt_default_scope=#{TrackingTouchpoint.default_scopes.inspect}"
-puts "RESULT msg_default_scope=#{Message.default_scopes.inspect}"
-drel = Deal.where(account_id: 1, contact_id: [88], status: :won).group(:contact_id)
-puts "RESULT deal_sql=#{drel.minimum(:created_at).to_sql}"
