@@ -1,6 +1,0 @@
-puts "RESULT suppliers=#{CatalogSupplier.pluck(:id,:name).inspect}"
-puts "RESULT categories=#{CatalogCategory.pluck(:id,:name).inspect}"
-puts "RESULT products=#{CatalogProduct.pluck(:id,:name,:price).inspect}"
-puts "RESULT proposal3 status=#{Proposal.find(3).status}"
-puts "RESULT pix3 status=#{PixCharge.find(3).status}"
-puts "RESULT touchpoints=#{TrackingTouchpoint.count} journeys=#{Tracking::Journeys.new(Account.find(1)).as_json[:payload].size}"
