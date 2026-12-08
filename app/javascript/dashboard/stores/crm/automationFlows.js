@@ -118,5 +118,16 @@ export const useCrmAutomationFlowsStore = defineStore('crmAutomationFlows', {
         this.setUIFlag({ deletingItem: false });
       }
     },
+
+    // Dry-runs the flow and returns the walk trace. It is read-only on the server, so it has
+    // no UI flag of its own; the test panel tracks its own loading state.
+    async simulate(id, dealId) {
+      try {
+        const { data } = await CrmAutomationFlowsAPI.simulate(id, dealId);
+        return data;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
   },
 });

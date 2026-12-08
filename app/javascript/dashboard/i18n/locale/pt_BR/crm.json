@@ -232,6 +232,58 @@
         "ADD_CONDITION": "Adicionar condição",
         "THEN": "Então",
         "ELSE": "Caso contrário"
+      },
+      "TEMPLATES": {
+        "LABEL": "Comece de um modelo",
+        "WELCOME": {
+          "TITLE": "Boas-vindas",
+          "SUBTITLE": "Cumprimenta o contato e pede o nome",
+          "NAME": "Boas-vindas",
+          "GREETING": "Olá! Seja bem-vindo(a) 👋",
+          "ASK": "Como podemos te chamar?"
+        },
+        "PROPOSAL": {
+          "TITLE": "Follow-up de proposta",
+          "SUBTITLE": "Retoma depois de um dia e cria uma tarefa",
+          "NAME": "Follow-up de proposta",
+          "MESSAGE": "Passando para saber se você conseguiu avaliar a proposta.",
+          "TASK": "Cobrar retorno da proposta"
+        },
+        "QUALIFY": {
+          "TITLE": "Qualificação rápida",
+          "SUBTITLE": "Pergunta o orçamento e separa os contatos",
+          "NAME": "Qualificação rápida",
+          "ASK": "Qual faixa de orçamento você tem em mente?",
+          "FOLLOWUP": "Obrigado! Vou marcar seu interesse para o time comercial."
+        }
+      },
+      "TEST": {
+        "BUTTON": "Testar",
+        "TITLE": "Testar fluxo",
+        "HINT": "Roda o fluxo sem enviar mensagens nem alterar nada, mostrando o caminho que ele seguiria.",
+        "DEAL": "Oportunidade para avaliar as condições",
+        "NO_DEAL": "Nenhuma (as condições não correspondem)",
+        "RUN": "Executar teste",
+        "RESULT": "Caminho do fluxo",
+        "STATUS": "Resultado: {status}",
+        "OUTCOMES": {
+          "SIMULATED": "Executada (simulada)",
+          "WAITING": "Pausaria aqui por uma espera",
+          "AWAITING_ANSWER": "Aguardaria a resposta do contato",
+          "ENDED": "Encerraria o fluxo aqui",
+          "JUMPED": "Salta para esta etapa",
+          "LABEL_NOT_FOUND": "Salto inválido: etapa não encontrada",
+          "BRANCH:THEN": "Segue pelo ramo Então",
+          "BRANCH:ELSE": "Segue pelo ramo Caso contrário"
+        },
+        "STATUSES": {
+          "COMPLETED": "concluído",
+          "WAITING": "pausado em uma espera",
+          "AWAITING_ANSWER": "aguardando resposta",
+          "ENDED": "encerrado",
+          "LABEL_NOT_FOUND": "interrompido: salto inválido",
+          "TOO_MANY_STEPS": "interrompido: passos demais"
+        }
       }
     },
     "DEALS": {

@@ -232,6 +232,58 @@
         "ADD_CONDITION": "Add condition",
         "THEN": "Then",
         "ELSE": "Otherwise"
+      },
+      "TEMPLATES": {
+        "LABEL": "Start from a template",
+        "WELCOME": {
+          "TITLE": "Welcome",
+          "SUBTITLE": "Greets the contact and asks their name",
+          "NAME": "Welcome",
+          "GREETING": "Hi there! Welcome 👋",
+          "ASK": "What should we call you?"
+        },
+        "PROPOSAL": {
+          "TITLE": "Proposal follow-up",
+          "SUBTITLE": "Follows up after a day and creates a task",
+          "NAME": "Proposal follow-up",
+          "MESSAGE": "Just checking in to see if you had a chance to review the proposal.",
+          "TASK": "Follow up on the proposal"
+        },
+        "QUALIFY": {
+          "TITLE": "Quick qualify",
+          "SUBTITLE": "Asks the budget and sorts the contacts",
+          "NAME": "Quick qualify",
+          "ASK": "What budget range do you have in mind?",
+          "FOLLOWUP": "Thanks! I'll flag your interest for the sales team."
+        }
+      },
+      "TEST": {
+        "BUTTON": "Test",
+        "TITLE": "Test flow",
+        "HINT": "Runs the flow without sending messages or changing anything, showing the path it would take.",
+        "DEAL": "Deal to score the conditions against",
+        "NO_DEAL": "None (conditions do not match)",
+        "RUN": "Run test",
+        "RESULT": "Flow path",
+        "STATUS": "Result: {status}",
+        "OUTCOMES": {
+          "SIMULATED": "Runs (simulated)",
+          "WAITING": "Would pause here on a wait",
+          "AWAITING_ANSWER": "Would wait for the contact's answer",
+          "ENDED": "Would end the flow here",
+          "JUMPED": "Jumps to this step",
+          "LABEL_NOT_FOUND": "Broken jump: step not found",
+          "BRANCH:THEN": "Follows the Then branch",
+          "BRANCH:ELSE": "Follows the Otherwise branch"
+        },
+        "STATUSES": {
+          "COMPLETED": "completed",
+          "WAITING": "paused on a wait",
+          "AWAITING_ANSWER": "waiting for an answer",
+          "ENDED": "ended",
+          "LABEL_NOT_FOUND": "stopped: broken jump",
+          "TOO_MANY_STEPS": "stopped: too many steps"
+        }
       }
     },
     "DEALS": {

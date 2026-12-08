@@ -13,11 +13,13 @@ import FlowStepsEditor from './FlowStepsEditor.vue';
 import FlowCanvas from './FlowCanvas.vue';
 import FlowActiveHoursEditor from './FlowActiveHoursEditor.vue';
 import FlowInboxSelector from './FlowInboxSelector.vue';
+import FlowTestDialog from './FlowTestDialog.vue';
 import {
   nextStepKey,
   normalizeActiveHours,
   defaultAddStepOptions,
 } from 'dashboard/helper/crm/automationFlowPayload';
+import { flowTemplates } from 'dashboard/helper/crm/flowTemplates';
 
 // Create/edit a Salesbot flow: a trigger event plus an ordered list of steps. Deal events
 // and their actions are the focus; conversation events reuse the same step vocabulary.
@@ -44,6 +46,7 @@ const { getActionDropdownValues, getConditionDropdownValues } =
   useAutomationValues({ stages });
 
 const dialogRef = ref(null);
+const testDialogRef = ref(null);
 const flow = ref(null);
 const showErrors = ref(false);
 // The builder has two views of the same steps: the canvas graph and a compact list. The
@@ -99,6 +102,17 @@ const currentEventLabel = computed(
     ''
 );
 
+// True while creating a flow, when the template strip is offered. An existing flow is edited
+// as-is, without templates overwriting its steps.
+const isNew = computed(() => !flow.value?.id);
+
+// Fills the form from a ready-made template: its name, trigger event and pre-built steps.
+const applyTemplate = template => {
+  form.name = t(template.nameKey);
+  form.eventName = template.eventName;
+  form.steps = template.build(t);
+};
+
 const nameError = computed(() =>
   showErrors.value && !form.name.trim() ? t('CRM.COMMON.REQUIRED') : ''
 );
@@ -140,6 +154,10 @@ const open = flowToEdit => {
 
 const close = () => dialogRef.value?.close();
 
+// Opens the dry-run panel against the flow as currently edited, so an unsaved draft can be
+// tested before it is saved. The panel sends the same shape the save would.
+const openTest = () => testDialogRef.value?.open(form);
+
 const handleConfirm = () => {
   showErrors.value = true;
   if (!form.name.trim() || form.steps.length === 0) return;
@@ -179,6 +197,36 @@ const dialogWidth = computed(() =>
     show-close-button
     @confirm="handleConfirm"
   >
+    <!-- Template strip: a new flow can start from a ready-made flow instead of a blank
+         canvas. Shown only while creating; an existing flow keeps its own steps. -->
+    <div v-if="isNew" class="flex flex-col gap-2 mb-5">
+      <span class="text-xs font-medium text-n-slate-11">
+        {{ t('CRM.AUTOMATIONS.TEMPLATES.LABEL') }}
+      </span>
+      <div class="flex flex-wrap gap-2">
+        <button
+          v-for="template in flowTemplates"
+          :key="template.key"
+          type="button"
+          class="flex items-start gap-2 p-3 text-start border rounded-lg min-w-52 grow basis-0 bg-n-surface-1 border-n-weak hover:border-n-brand"
+          @click="applyTemplate(template)"
+        >
+          <i
+            :class="template.icon"
+            class="mt-0.5 size-4 shrink-0 text-n-brand"
+          />
+          <span class="flex flex-col min-w-0">
+            <span class="text-sm font-medium text-n-slate-12">
+              {{ t(template.titleKey) }}
+            </span>
+            <span class="text-xs text-n-slate-11">
+              {{ t(template.subtitleKey) }}
+            </span>
+          </span>
+        </button>
+      </div>
+    </div>
+
     <!-- Graph mode: settings in a narrow scrolling column, the canvas filling the rest. -->
     <div
       v-if="viewMode === 'graph'"
@@ -239,6 +287,15 @@ const dialogWidth = computed(() =>
           <div class="flex items-center gap-1">
             <Button
               type="button"
+              :label="t('CRM.AUTOMATIONS.TEST.BUTTON')"
+              icon="i-lucide-play"
+              color="slate"
+              faded
+              xs
+              @click="openTest"
+            />
+            <Button
+              type="button"
               :label="t('CRM.AUTOMATIONS.CANVAS.VIEW_LIST')"
               :color="viewMode === 'list' ? 'blue' : 'slate'"
               faded
@@ -261,12 +318,14 @@ const dialogWidth = computed(() =>
 
         <FlowCanvas
           v-model="form.steps"
+          v-model:event-name="form.eventName"
           class="grow"
           :action-types="actionTypes"
           :action-dropdown-values="getActionDropdownValues"
           :get-condition-dropdown-values="getConditionDropdownValues"
           :add-options="defaultAddStepOptions"
           :trigger-label="currentEventLabel"
+          :event-options="eventOptions"
         />
         <p v-if="stepsError" class="mb-0 text-xs text-n-ruby-11">
           {{ stepsError }}
@@ -358,5 +417,7 @@ const dialogWidth = computed(() =>
         />
       </div>
     </div>
+
+    <FlowTestDialog ref="testDialogRef" />
   </Dialog>
 </template>

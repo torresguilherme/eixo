@@ -21,6 +21,10 @@ class AutomationFlowPolicy < ApplicationPolicy
     administrator?
   end
 
+  def simulate?
+    administrator?
+  end
+
   private
 
   def administrator?

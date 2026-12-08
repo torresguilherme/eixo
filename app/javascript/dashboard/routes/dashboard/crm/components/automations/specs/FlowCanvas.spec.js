@@ -110,4 +110,20 @@ describe('FlowCanvas', () => {
 
     expect(wrapper.text()).toContain('Deal created');
   });
+
+  it('lets the starting event be changed from the trigger card', async () => {
+    const wrapper = mountCanvas([], {
+      eventName: 'deal_created',
+      eventOptions: [
+        { value: 'deal_created', label: 'Deal created' },
+        { value: 'deal_closed', label: 'Deal closed' },
+      ],
+      'onUpdate:eventName': value =>
+        wrapper.setProps({ eventName: value }),
+    });
+
+    await wrapper.find('select').setValue('deal_closed');
+
+    expect(wrapper.props('eventName')).toBe('deal_closed');
+  });
 });

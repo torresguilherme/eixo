@@ -169,4 +169,47 @@ RSpec.describe 'Automation Flows API', type: :request do
       expect(response).to have_http_status(:success)
     end
   end
+
+  describe 'POST /api/v1/accounts/{account.id}/automation_flows/{id}/simulate' do
+    let(:flow) do
+      create(:automation_flow, account: account, event_name: 'deal_created', steps_attributes: [
+               { kind: 'message', payload: { 'content' => 'Hi', 'content_type' => 'text' } }
+             ])
+    end
+
+    it 'returns the walk trace without persisting a run or sending a message' do
+      expect do
+        post "/api/v1/accounts/#{account.id}/automation_flows/#{flow.id}/simulate", headers: headers
+      end.not_to(change { [account.automation_flow_runs.count, Message.count] })
+
+      expect(response).to have_http_status(:success)
+      body = response.parsed_body
+      expect(body['status']).to eq('completed')
+      expect(body['trace'].pluck('kind')).to eq(['message'])
+    end
+
+    it 'scores an if step against the given deal' do
+      branchy = create(:automation_flow, account: account, event_name: 'deal_created', steps_attributes: [
+                         { kind: 'if', payload: {
+                           'conditions' => [{ 'attribute_key' => 'deal_value', 'filter_operator' => 'is_greater_than', 'values' => 1000 }],
+                           'then' => [{ 'kind' => 'action', 'payload' => { 'action_name' => 'add_label', 'action_params' => ['big'] } }],
+                           'else' => []
+                         } }
+                       ])
+      deal = create(:deal, account: account, value: 9000)
+
+      post "/api/v1/accounts/#{account.id}/automation_flows/#{branchy.id}/simulate",
+           params: { deal_id: deal.id }, headers: headers
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['trace'].first['outcome']).to eq('branch:then')
+    end
+
+    it 'forbids an agent' do
+      post "/api/v1/accounts/#{account.id}/automation_flows/#{flow.id}/simulate",
+           headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
 end

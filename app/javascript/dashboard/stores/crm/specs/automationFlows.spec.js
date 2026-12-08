@@ -8,6 +8,7 @@ vi.mock('dashboard/api/crm/automationFlows', () => ({
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
+    simulate: vi.fn(),
   },
 }));
 
@@ -103,5 +104,15 @@ describe('crm automationFlows store', () => {
 
     expect(store.getFlows).toHaveLength(0);
     expect(store.getUIFlags.deletingItem).toBe(false);
+  });
+
+  it('returns the dry-run trace from simulate', async () => {
+    const trace = { status: 'completed', trace: [{ kind: 'message' }] };
+    CrmAutomationFlowsAPI.simulate.mockResolvedValue({ data: trace });
+
+    const result = await store.simulate(1, 7);
+
+    expect(CrmAutomationFlowsAPI.simulate).toHaveBeenCalledWith(1, 7);
+    expect(result).toEqual(trace);
   });
 });

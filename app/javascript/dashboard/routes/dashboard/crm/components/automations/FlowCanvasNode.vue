@@ -45,6 +45,10 @@ const style = computed(() => ({
   left: `${model.value.positionX}px`,
   top: `${model.value.positionY}px`,
 }));
+
+// An if step branches into two labelled outputs, so the card shows where each path leaves;
+// every other step has a single continue handle.
+const isCondition = computed(() => model.value.kind === 'if');
 </script>
 
 <template>
@@ -80,7 +84,32 @@ const style = computed(() => ({
         />
       </div>
 
-      <div class="flex items-center justify-between px-2 pb-2">
+      <!-- An if step leaves on two labelled paths (then/else); other steps leave on one. -->
+      <div
+        v-if="isCondition"
+        class="flex items-center justify-between gap-2 px-2 pb-2"
+      >
+        <button
+          type="button"
+          class="flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full border-0 bg-n-teal-3 text-n-teal-11"
+          :aria-label="$t('CRM.AUTOMATIONS.IF.THEN')"
+          @pointerdown.stop="emit('connect-start', $event)"
+        >
+          <i class="i-lucide-plus size-3" />
+          {{ $t('CRM.AUTOMATIONS.IF.THEN') }}
+        </button>
+        <button
+          type="button"
+          class="flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full border-0 bg-n-slate-3 text-n-slate-11"
+          :aria-label="$t('CRM.AUTOMATIONS.IF.ELSE')"
+          @pointerdown.stop="emit('connect-start', $event)"
+        >
+          <i class="i-lucide-plus size-3" />
+          {{ $t('CRM.AUTOMATIONS.IF.ELSE') }}
+        </button>
+      </div>
+
+      <div v-else class="flex items-center justify-between px-2 pb-2">
         <button
           type="button"
           class="flex items-center justify-center size-4 rounded-full border-0 bg-n-brand text-white"

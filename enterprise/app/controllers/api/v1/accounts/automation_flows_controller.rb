@@ -4,7 +4,7 @@ class Api::V1::Accounts::AutomationFlowsController < Api::V1::Accounts::Enterpri
   include Concerns::CrmPipelineFeatureGate
 
   before_action :check_authorization
-  before_action :fetch_automation_flow, only: [:show, :update, :destroy]
+  before_action :fetch_automation_flow, only: [:show, :update, :destroy, :simulate]
 
   def index
     @automation_flows = Current.account.automation_flows.order(:id)
@@ -27,10 +27,25 @@ class Api::V1::Accounts::AutomationFlowsController < Api::V1::Accounts::Enterpri
     head :ok
   end
 
+  # Dry-runs the flow against an optional deal and returns the path it would take, without
+  # persisting a run or performing any action. Used by the builder's "test" panel.
+  def simulate
+    result = AutomationFlows::SimulationService.new(automation_flow: @automation_flow, deal: simulation_deal).perform
+    render json: result
+  end
+
   private
 
   def fetch_automation_flow
     @automation_flow = Current.account.automation_flows.find(params[:id])
+  end
+
+  # The deal the simulation is scored against, looked up within the account so a flow can
+  # never be tested against another tenant's deal.
+  def simulation_deal
+    return if params[:deal_id].blank?
+
+    Current.account.deals.find_by(id: params[:deal_id])
   end
 
   # Steps carry nested payloads, so they are permitted with their own param shape
