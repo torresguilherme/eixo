@@ -339,6 +339,8 @@ en:
       captain_integration_required: 'AI field suggestions require the Captain integration to be enabled'
       tasks:
         default_title: 'Follow up'
+      automation_flows:
+        answer_invalid: 'That answer was not valid. Please try again.'
       deal:
         already_open: 'Deal is already open.'
         already_closed: 'Deal is already closed; reopen it before closing it again.'

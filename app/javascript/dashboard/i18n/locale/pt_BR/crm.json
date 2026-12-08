@@ -169,7 +169,20 @@
         "TARGET_NAME_PLACEHOLDER": "ex.: orcamento",
         "TARGET_KEY": "Chave do campo",
         "TARGET_KEY_PLACEHOLDER": "ex.: orcamento",
-        "TARGET_HINT": "O bot aguarda a resposta, guarda aqui e continua."
+        "TARGET_HINT": "O bot aguarda a resposta, guarda aqui e continua.",
+        "PLACEHOLDER_HINT": "Use tokens como {{contact.name}}, {{deal.name}} ou {{var.orcamento}} — eles são preenchidos com os dados do contato, da negociação e das respostas capturadas.",
+        "VALIDATION": "Validação da resposta",
+        "VALIDATION_NONE": "Sem validação",
+        "VALIDATION_EMAIL": "Precisa ser um e-mail",
+        "VALIDATION_PHONE": "Precisa ser um telefone",
+        "VALIDATION_REGEX": "Precisa seguir um padrão",
+        "VALIDATION_RANGE": "Precisa ser um número em um intervalo",
+        "VALIDATION_PATTERN": "Padrão (expressão regular)",
+        "VALIDATION_PATTERN_PLACEHOLDER": "ex.: ^\\d{5}$",
+        "VALIDATION_MIN": "Mínimo",
+        "VALIDATION_MAX": "Máximo",
+        "VALIDATION_MESSAGE": "Mensagem quando inválido",
+        "VALIDATION_MESSAGE_PLACEHOLDER": "ex.: Envie um e-mail válido"
       },
       "ACTIVE_HOURS": {
         "TITLE": "Horário de ativação",

@@ -319,6 +319,10 @@ pt_BR:
       invalid_period: 'Intervalo de datas inválido; use datas no formato ISO 8601 (AAAA-MM-DD)'
       status_must_be_won_or_lost: 'o status deve ser won ou lost'
       conversation_id_required: 'conversation_id é obrigatório'
+      tasks:
+        default_title: 'Acompanhar'
+      automation_flows:
+        answer_invalid: 'Essa resposta não é válida. Por favor, tente novamente.'
       deal:
         already_open: 'A oportunidade já está em aberto.'
         already_closed: 'A oportunidade já está fechada; reabra antes de fechá-la novamente.'

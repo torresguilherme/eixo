@@ -69,6 +69,21 @@ const target = computed(() => payload.value.target || { scope: 'variable' });
 const updateTarget = changes => {
   update({ target: { ...target.value, ...changes } });
 };
+
+// The answer validation an ask may enforce. A message-only step never validates.
+const validation = computed(() => payload.value.validation || { type: 'none' });
+
+const updateValidation = changes => {
+  update({ validation: { ...validation.value, ...changes } });
+};
+
+const validationTypes = computed(() => [
+  { value: 'none', label: t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_NONE') },
+  { value: 'email', label: t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_EMAIL') },
+  { value: 'phone', label: t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_PHONE') },
+  { value: 'regex', label: t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_REGEX') },
+  { value: 'range', label: t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_RANGE') },
+]);
 </script>
 
 <template>
@@ -84,6 +99,10 @@ const updateTarget = changes => {
       :rows="2"
       @update:model-value="update({ content: $event })"
     />
+
+    <p class="mb-0 text-xs text-n-slate-11">
+      {{ $t('CRM.AUTOMATIONS.MESSAGE.PLACEHOLDER_HINT') }}
+    </p>
 
     <div class="flex flex-col gap-1">
       <label class="text-xs font-medium text-n-slate-11">
@@ -139,7 +158,7 @@ const updateTarget = changes => {
       <p class="mb-0 text-xs text-n-slate-11">
         {{ $t('CRM.AUTOMATIONS.MESSAGE.TARGET_HINT') }}
       </p>
-      <div class="flex items-end gap-2">
+      <div class="flex flex-wrap items-end gap-2">
         <div class="flex flex-col w-48 gap-1">
           <label class="text-xs font-medium text-n-slate-11">
             {{ $t('CRM.AUTOMATIONS.MESSAGE.TARGET') }}
@@ -155,7 +174,7 @@ const updateTarget = changes => {
           :model-value="target.name"
           :label="$t('CRM.AUTOMATIONS.MESSAGE.TARGET_NAME')"
           :placeholder="$t('CRM.AUTOMATIONS.MESSAGE.TARGET_NAME_PLACEHOLDER')"
-          class="flex-1"
+          class="flex-1 min-w-48"
           @update:model-value="updateTarget({ name: $event })"
         />
         <Input
@@ -163,8 +182,58 @@ const updateTarget = changes => {
           :model-value="target.key"
           :label="$t('CRM.AUTOMATIONS.MESSAGE.TARGET_KEY')"
           :placeholder="$t('CRM.AUTOMATIONS.MESSAGE.TARGET_KEY_PLACEHOLDER')"
-          class="flex-1"
+          class="flex-1 min-w-48"
           @update:model-value="updateTarget({ key: $event })"
+        />
+      </div>
+
+      <div class="flex flex-col w-48 gap-1">
+        <label class="text-xs font-medium text-n-slate-11">
+          {{ $t('CRM.AUTOMATIONS.MESSAGE.VALIDATION') }}
+        </label>
+        <Select
+          :model-value="validation.type"
+          :options="validationTypes"
+          @update:model-value="updateValidation({ type: $event })"
+        />
+      </div>
+
+      <div v-if="validation.type === 'regex'" class="flex flex-col gap-1">
+        <Input
+          :model-value="validation.pattern"
+          :label="$t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_PATTERN')"
+          :placeholder="
+            $t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_PATTERN_PLACEHOLDER')
+          "
+          @update:model-value="updateValidation({ pattern: $event })"
+        />
+      </div>
+
+      <div v-if="validation.type === 'range'" class="flex items-end gap-2">
+        <Input
+          :model-value="validation.min"
+          :label="$t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_MIN')"
+          type="number"
+          class="w-28"
+          @update:model-value="updateValidation({ min: $event })"
+        />
+        <Input
+          :model-value="validation.max"
+          :label="$t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_MAX')"
+          type="number"
+          class="w-28"
+          @update:model-value="updateValidation({ max: $event })"
+        />
+      </div>
+
+      <div v-if="validation.type && validation.type !== 'none'">
+        <Input
+          :model-value="validation.message"
+          :label="$t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_MESSAGE')"
+          :placeholder="
+            $t('CRM.AUTOMATIONS.MESSAGE.VALIDATION_MESSAGE_PLACEHOLDER')
+          "
+          @update:model-value="updateValidation({ message: $event })"
         />
       </div>
     </div>
