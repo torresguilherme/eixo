@@ -42,6 +42,7 @@ class ActionService
 
   def assign_agent(agent_ids = [])
     return @conversation.with_lock { @conversation.update!(assignee_id: nil) } if agent_ids[0] == 'nil'
+    return assign_next_in_round_robin if agent_ids[0] == 'round_robin'
 
     agent_ids = [last_responding_agent_id] if agent_ids[0] == 'last_responding_agent'
     return unless agent_belongs_to_inbox?(agent_ids)
@@ -104,6 +105,19 @@ class ActionService
     assignable_agent_ids = member_ids + @account.administrators.ids
 
     assignable_agent_ids.include?(agent_ids[0])
+  end
+
+  # Hands the conversation to the next agent in the inbox's round-robin queue, reusing the
+  # same selector auto-assignment uses. Shares the queue, so a flow step advances the same
+  # rotation as the inbox's own distribution. When no online member can take it now, the
+  # conversation is left as it was rather than failing the action.
+  def assign_next_in_round_robin
+    inbox = @conversation.inbox
+    allowed_ids = inbox.available_agents.pluck(:user_id).map(&:to_s)
+    agent = AutoAssignment::InboxRoundRobinService.new(inbox: inbox).available_agent(allowed_agent_ids: allowed_ids)
+    return if agent.blank?
+
+    Conversations::AssignmentService.new(conversation: @conversation, assignee_id: agent.id).perform
   end
 
   def team_belongs_to_account?(team_ids)
