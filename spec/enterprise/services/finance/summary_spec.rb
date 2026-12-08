@@ -79,5 +79,19 @@ RSpec.describe Finance::Summary do
       expect(summary[:income][:paid]).to eq(107.0)
       expect(summary[:available_currencies]).to include('BRL')
     end
+
+    it 'counts currency-less accounts when choosing the dominant currency' do
+      other_account = create(:account)
+      blank_account = create(:finance_account, account: other_account, currency: nil)
+      usd_account = create(:finance_account, account: other_account, currency: 'USD')
+      create(:finance_transaction, account: other_account, finance_account: usd_account,
+                                   kind: 'income', status: 'paid', amount: 5, due_date: Time.zone.today)
+      3.times do
+        create(:finance_transaction, account: other_account, finance_account: blank_account,
+                                     kind: 'income', status: 'paid', amount: 5, due_date: Time.zone.today)
+      end
+
+      expect(described_class.new(other_account).as_json[:currency]).to eq('BRL')
+    end
   end
 end

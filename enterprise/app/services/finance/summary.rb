@@ -101,15 +101,14 @@ module Finance
     end
 
     # The currency with the most entries in the period, so an account that
-    # works mostly in one currency opens on it.
+    # works mostly in one currency opens on it. A blank account currency counts
+    # as the default (BRL), matching available_currencies and currency_values, so
+    # currency-less accounts are not hidden from the choice.
     def dominant_currency
-      period_scope.joins(:finance_account)
-                  .group('finance_accounts.currency')
-                  .count
-                  .reject { |value, _count| value.blank? }
-                  .max_by { |_value, count| count }
-                  &.first
-                  &.upcase
+      counts = period_scope.joins(:finance_account).group('finance_accounts.currency').count
+      by_currency = Hash.new(0)
+      counts.each { |value, count| by_currency[normalize_currency(value) || DEFAULT_CURRENCY] += count }
+      by_currency.max_by { |_value, count| count }&.first
     end
 
     def accounts_for_currency

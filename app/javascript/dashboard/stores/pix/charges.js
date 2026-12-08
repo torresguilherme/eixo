@@ -3,7 +3,14 @@ import camelcaseKeys from 'camelcase-keys';
 import PixChargesAPI from 'dashboard/api/pix/charges';
 import { throwErrorMessage } from 'dashboard/store/utils/api';
 
-const camelizeCharge = data => camelcaseKeys(data || {}, { deep: true });
+const camelize = data => camelcaseKeys(data || {}, { deep: true });
+
+const emptyReceiver = {
+  pixKey: '',
+  receiverName: '',
+  receiverCity: '',
+  configured: false,
+};
 
 const normalizeMeta = meta => ({
   count: Number(meta?.count) || 0,
@@ -14,12 +21,16 @@ export const usePixChargesStore = defineStore('pixCharges', {
   state: () => ({
     records: [],
     meta: { count: 0, currentPage: 1 },
+    receiver: { ...emptyReceiver },
+    webhookSecret: '',
     uiFlags: {
       fetchingList: false,
       fetchingItem: false,
       creatingItem: false,
       updatingItem: false,
       deletingItem: false,
+      fetchingReceiver: false,
+      updatingReceiver: false,
     },
   }),
 
@@ -29,6 +40,8 @@ export const usePixChargesStore = defineStore('pixCharges', {
       state.records.find(charge => charge.id === Number(id)) || null,
     getMeta: state => state.meta,
     getUIFlags: state => state.uiFlags,
+    getReceiver: state => state.receiver,
+    getWebhookSecret: state => state.webhookSecret,
   },
 
   actions: {
@@ -50,7 +63,7 @@ export const usePixChargesStore = defineStore('pixCharges', {
       this.setUIFlag({ fetchingList: true });
       try {
         const { data } = await PixChargesAPI.get(params);
-        this.records = camelizeCharge(data.payload || []);
+        this.records = camelize(data.payload || []);
         this.meta = normalizeMeta(data.meta);
         return this.records;
       } catch (error) {
@@ -64,7 +77,7 @@ export const usePixChargesStore = defineStore('pixCharges', {
       this.setUIFlag({ fetchingItem: true });
       try {
         const { data } = await PixChargesAPI.show(id);
-        const charge = camelizeCharge(data.payload);
+        const charge = camelize(data.payload);
         this.upsertCharge(charge);
         return charge;
       } catch (error) {
@@ -78,7 +91,7 @@ export const usePixChargesStore = defineStore('pixCharges', {
       this.setUIFlag({ creatingItem: true });
       try {
         const { data } = await PixChargesAPI.create(payload);
-        const charge = camelizeCharge(data.payload);
+        const charge = camelize(data.payload);
         this.upsertCharge(charge);
         return charge;
       } catch (error) {
@@ -92,7 +105,7 @@ export const usePixChargesStore = defineStore('pixCharges', {
       this.setUIFlag({ updatingItem: true });
       try {
         const { data } = await PixChargesAPI.update(id, payload);
-        const charge = camelizeCharge(data.payload);
+        const charge = camelize(data.payload);
         this.upsertCharge(charge);
         return charge;
       } catch (error) {
@@ -116,6 +129,52 @@ export const usePixChargesStore = defineStore('pixCharges', {
         return throwErrorMessage(error);
       } finally {
         this.setUIFlag({ deletingItem: false });
+      }
+    },
+
+    async fetchReceiver() {
+      this.setUIFlag({ fetchingReceiver: true });
+      try {
+        const { data } = await PixChargesAPI.getReceiver();
+        this.receiver = { ...emptyReceiver, ...camelize(data.payload) };
+        return this.receiver;
+      } catch (error) {
+        return throwErrorMessage(error);
+      } finally {
+        this.setUIFlag({ fetchingReceiver: false });
+      }
+    },
+
+    async updateReceiver(payload) {
+      this.setUIFlag({ updatingReceiver: true });
+      try {
+        const { data } = await PixChargesAPI.updateReceiver(payload);
+        this.receiver = { ...emptyReceiver, ...camelize(data.payload) };
+        return this.receiver;
+      } catch (error) {
+        return throwErrorMessage(error);
+      } finally {
+        this.setUIFlag({ updatingReceiver: false });
+      }
+    },
+
+    async fetchWebhookSecret() {
+      try {
+        const { data } = await PixChargesAPI.getWebhook();
+        this.webhookSecret = data.payload?.secret || '';
+        return this.webhookSecret;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async rotateWebhookSecret() {
+      try {
+        const { data } = await PixChargesAPI.rotateWebhook();
+        this.webhookSecret = data.payload?.secret || '';
+        return this.webhookSecret;
+      } catch (error) {
+        return throwErrorMessage(error);
       }
     },
   },

@@ -13,6 +13,7 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
+import { downloadBlobFile } from 'dashboard/helper/downloadHelper';
 import {
   PROPOSAL_STATUS_OPTIONS,
   formatProposalCurrency,
@@ -54,6 +55,7 @@ const isLoading = computed(
   () => uiFlags.value.fetchingList && !proposals.value.length
 );
 const isDeleting = computed(() => uiFlags.value.deletingItem);
+const isExporting = computed(() => uiFlags.value.exporting);
 
 const statusOptions = computed(() => [
   { value: '', label: t('PROPOSALS.LIST.STATUS_ALL') },
@@ -117,6 +119,23 @@ const handleDelete = async proposal => {
   }
 };
 
+// Exports all proposals that match the current filters, for a monthly closing.
+const handleExport = async () => {
+  try {
+    const blob = await proposalsStore.exportCsv({
+      q: filters.search.trim() || undefined,
+      status: filters.status || undefined,
+    });
+    downloadBlobFile(
+      `propostas-${new Date().toISOString().slice(0, 10)}.csv`,
+      blob
+    );
+    useAlert(t('PROPOSALS.LIST.EXPORT_SUCCESS'));
+  } catch (error) {
+    useAlert(error.message || t('PROPOSALS.LIST.EXPORT_ERROR'));
+  }
+};
+
 watch(() => filters.search, scheduleSearch);
 
 onBeforeUnmount(() => clearTimeout(searchTimer));
@@ -131,6 +150,14 @@ onMounted(fetchProposals);
     :subtitle="t('PROPOSALS.LIST.SUBTITLE')"
   >
     <template #actions>
+      <Button
+        color="slate"
+        variant="outline"
+        icon="i-lucide-download"
+        :label="t('PROPOSALS.LIST.EXPORT')"
+        :is-loading="isExporting"
+        @click="handleExport"
+      />
       <Button
         color="blue"
         icon="i-lucide-plus"

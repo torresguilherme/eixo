@@ -56,9 +56,8 @@ const pipelineOptions = computed(() =>
 
 const selectedPipeline = computed(
   () =>
-    props.pipelines.find(
-      pipeline => pipeline.id === Number(form.pipelineId)
-    ) || null
+    props.pipelines.find(pipeline => pipeline.id === Number(form.pipelineId)) ||
+    null
 );
 
 const stageOptions = computed(() =>

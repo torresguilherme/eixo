@@ -66,7 +66,9 @@ const update = patch => emit('update:filters', { ...props.filters, ...patch });
       :options="pipelineOptions"
       :placeholder="t('CRM.FILTERS.PIPELINE')"
       :aria-label="t('CRM.FILTERS.PIPELINE')"
-      @update:model-value="value => update({ pipelineId: value, pipelineStageId: '' })"
+      @update:model-value="
+        value => update({ pipelineId: value, pipelineStageId: '' })
+      "
     />
 
     <Select

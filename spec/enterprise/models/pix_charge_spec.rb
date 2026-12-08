@@ -41,6 +41,33 @@ RSpec.describe PixCharge, type: :model do
 
       expect(charge.paid_at).to be_within(1.second).of(1.hour.ago)
     end
+
+    it 'does not confirm a canceled charge' do
+      charge = create(:pix_charge, status: 'canceled')
+
+      charge.confirm_payment!
+
+      expect(charge.reload).to be_canceled
+      expect(charge.paid_at).to be_nil
+    end
+
+    it 'does not confirm an expired charge' do
+      charge = create(:pix_charge, status: 'expired')
+
+      charge.confirm_payment!
+
+      expect(charge.reload).to be_expired
+      expect(charge.paid_at).to be_nil
+    end
+
+    it 'does not book income for a confirmation of a terminal charge' do
+      account = create(:account)
+      create(:finance_account, account: account)
+      charge = create(:pix_charge, account: account, status: 'canceled')
+
+      expect { charge.confirm_payment! }
+        .not_to(change { account.finance_transactions.count })
+    end
   end
 
   describe 'automatic finance income' do
@@ -139,6 +166,33 @@ RSpec.describe PixCharge, type: :model do
       charge.update!(status: 'pending')
 
       expect(charge.paid_at).to be_nil
+    end
+  end
+
+  describe 'account-level receiver inheritance' do
+    it 'fills blank receiver fields from the account' do
+      account = create(:account, pix_key: 'conta@eixo.com', pix_receiver_name: 'EIXO LTDA', pix_receiver_city: 'SAO PAULO')
+
+      charge = create(:pix_charge, account: account, pix_key: nil, receiver_name: nil, receiver_city: nil)
+
+      expect(charge.pix_key).to eq('conta@eixo.com')
+      expect(charge.receiver_name).to eq('EIXO LTDA')
+      expect(charge.receiver_city).to eq('SAO PAULO')
+    end
+
+    it 'keeps a receiver explicitly set on the charge' do
+      account = create(:account, pix_key: 'conta@eixo.com', pix_receiver_name: 'EIXO LTDA', pix_receiver_city: 'SAO PAULO')
+
+      charge = create(:pix_charge, account: account, pix_key: 'outra@eixo.com')
+
+      expect(charge.pix_key).to eq('outra@eixo.com')
+    end
+
+    it 'is invalid when neither the charge nor the account has a receiver' do
+      charge = build(:pix_charge, account: create(:account), pix_key: nil, receiver_name: nil, receiver_city: nil)
+
+      expect(charge).not_to be_valid
+      expect(charge.errors[:pix_key]).to be_present
     end
   end
 

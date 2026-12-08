@@ -396,9 +396,10 @@ RSpec.describe 'Super Admin Users API', type: :request do
       it 'confirms the unblock in an in-app dialog' do
         get "/super_admin/users/#{user.id}", params: { suppression: 'bounce' }
 
+        brand = GlobalConfig.get_value('BRAND_NAME')
         dialog = Nokogiri::HTML(response.body).at_css('dialog#unblock-email-dialog')
         expect(dialog.text).to include('Unblock bounced@example.com?')
-        expect(dialog.text).to include('Chatwoot will send emails to this address again.')
+        expect(dialog.text).to include("#{brand} will send emails to this address again.")
         expect(dialog.at_css("form[action='/super_admin/users/#{user.id}/clear_email_suppression']")).to be_present
       end
 

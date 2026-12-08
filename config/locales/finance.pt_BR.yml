@@ -1,0 +1,19 @@
+pt_BR:
+  finance:
+    csv:
+      due_date: 'Vencimento'
+      description: 'Descrição'
+      kind: 'Tipo'
+      status: 'Situação'
+      account: 'Conta'
+      category: 'Categoria'
+      amount: 'Valor'
+      currency: 'Moeda'
+      paid_at: 'Pago em'
+      contact: 'Contato'
+    kinds:
+      income: 'Entrada'
+      expense: 'Saída'
+    statuses:
+      planned: 'Previsto'
+      paid: 'Pago'

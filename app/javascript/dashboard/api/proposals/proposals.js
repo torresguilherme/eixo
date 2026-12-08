@@ -13,6 +13,13 @@ class ProposalsAPI extends ApiClient {
   sendEmail(id, data) {
     return axios.post(`${this.url}/${id}/email`, data);
   }
+
+  export(params = {}) {
+    return axios.get(`${this.url}/export`, {
+      params,
+      responseType: 'blob',
+    });
+  }
 }
 
 export default new ProposalsAPI();

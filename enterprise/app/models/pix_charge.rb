@@ -27,6 +27,7 @@ class PixCharge < ApplicationRecord
   before_validation :assign_public_token, on: :create
   before_validation :assign_webhook_token, on: :create
   before_validation :normalize_txid
+  before_validation :inherit_receiver_from_account
   before_save :record_paid_at
   # Recording the income after the payment is committed keeps a finance problem
   # (for example no financial account set up yet) from rolling back the payment
@@ -45,10 +46,12 @@ class PixCharge < ApplicationRecord
     "/webhooks/pix/#{webhook_token}"
   end
 
-  # Idempotently records the payment. An already paid charge is left untouched so
-  # retried callbacks keep the original paid_at.
+  # Idempotently records the payment. Only a pending charge can be confirmed: a
+  # charge that was canceled or already expired is terminal, so a late or
+  # replayed webhook cannot resurrect it and book phantom income. A repeated
+  # callback for an already paid charge keeps the original paid_at.
   def confirm_payment!
-    return if paid?
+    return unless pending?
 
     update!(status: :paid)
   end
@@ -91,6 +94,17 @@ class PixCharge < ApplicationRecord
       candidate = SecureRandom.urlsafe_base64(16)
       return candidate unless self.class.exists?(webhook_token: candidate)
     end
+  end
+
+  # Blank receiver fields fall back to the account-level receiver, which only
+  # administrators can change. This keeps the payment destination under
+  # administrative control instead of letting any member set it per charge.
+  def inherit_receiver_from_account
+    return if account.nil?
+
+    self.pix_key = account.pix_key if pix_key.blank?
+    self.receiver_name = account.pix_receiver_name if receiver_name.blank?
+    self.receiver_city = account.pix_receiver_city if receiver_city.blank?
   end
 
   # Blank txids must be stored as nil so the unique index treats them as absent;

@@ -42,6 +42,7 @@ const proposal = computed(() =>
   proposalsStore.getProposalById(proposalId.value)
 );
 const uiFlags = computed(() => proposalsStore.getUIFlags);
+const receiver = computed(() => pixChargesStore.getReceiver);
 const isLoading = computed(() => uiFlags.value.fetchingItem && !proposal.value);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isEmailSubmitting = computed(() => uiFlags.value.sendingEmail);
@@ -50,10 +51,21 @@ const isPixSubmitting = computed(() => pixChargesStore.getUIFlags.creatingItem);
 // A Pix is only meaningful once the client accepted the proposal.
 const canGeneratePix = computed(() => proposal.value?.status === 'accepted');
 
+// A member may only edit a draft and move it to "sent"; recording the customer
+// decision or reopening a proposal that was already sent is administrative.
+const isDraft = computed(() => proposal.value?.status === 'draft');
+const canChangeStatus = computed(() => isAdmin.value || isDraft.value);
+const canEdit = computed(() => isAdmin.value || isDraft.value);
+
 const items = computed(() => proposal.value?.proposalItems || []);
 
 const statusOptions = computed(() =>
-  PROPOSAL_STATUS_OPTIONS.map(option => ({
+  (isAdmin.value
+    ? PROPOSAL_STATUS_OPTIONS
+    : PROPOSAL_STATUS_OPTIONS.filter(option =>
+        ['draft', 'sent'].includes(option.value)
+      )
+  ).map(option => ({
     value: option.value,
     label: t(option.labelKey),
   }))
@@ -169,7 +181,10 @@ const handleEmailSubmit = async ({ email, subject, message }) => {
   }
 };
 
-onMounted(loadProposal);
+onMounted(() => {
+  loadProposal();
+  pixChargesStore.fetchReceiver();
+});
 
 watch(proposalId, loadProposal);
 </script>
@@ -183,6 +198,7 @@ watch(proposalId, loadProposal);
     <template #actions>
       <template v-if="proposal">
         <Select
+          v-if="canChangeStatus"
           :model-value="proposal.status"
           :options="statusOptions"
           :aria-label="t('PROPOSALS.DETAIL.CHANGE_STATUS')"
@@ -206,6 +222,7 @@ watch(proposalId, loadProposal);
           @click="openEmailForm"
         />
         <Button
+          v-if="canEdit"
           variant="outline"
           color="slate"
           size="sm"
@@ -464,6 +481,7 @@ watch(proposalId, loadProposal);
     <PixChargeFormDialog
       ref="pixFormRef"
       :is-submitting="isPixSubmitting"
+      :receiver="receiver"
       @submit="handlePixSubmit"
     />
 

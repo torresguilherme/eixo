@@ -32,7 +32,25 @@
   <div class="min-w-0">
     <%= render_vue_component('DashboardIndex', {
       accountsPath: super_admin_accounts_path,
-      usersPath: super_admin_users_path
+      usersPath: super_admin_users_path,
+      labels: {
+        metrics: {
+          accounts: t("super_admin.dashboard.metrics.accounts"),
+          users: t("super_admin.dashboard.metrics.users"),
+          inboxes: t("super_admin.dashboard.metrics.inboxes"),
+          conversations: t("super_admin.dashboard.metrics.conversations")
+        },
+        chart: {
+          title: t("super_admin.dashboard.chart.title"),
+          caption: t("super_admin.dashboard.chart.caption"),
+          aria: t("super_admin.dashboard.chart.aria"),
+          series: t("super_admin.dashboard.chart.series"),
+          total: t("super_admin.dashboard.chart.total"),
+          dailyAverage: t("super_admin.dashboard.chart.daily_average"),
+          busiestDay: t("super_admin.dashboard.chart.busiest_day"),
+          loadError: t("super_admin.dashboard.chart.load_error")
+        }
+      }
     }) %>
     <%# Stands in for the stats and the chart until the Vue page above has mounted, in the shape of its loading state. %>
     <div class="flex flex-col gap-6 [#app:not(:empty)~&]:hidden" aria-hidden="true">

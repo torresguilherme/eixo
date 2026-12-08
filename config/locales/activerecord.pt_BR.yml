@@ -1,5 +1,30 @@
 pt_BR:
   activerecord:
+    models:
+      account:
+        one: Conta
+        other: Contas
+      user:
+        one: Usuário
+        other: Usuários
+      agent_bot:
+        one: Agente de bot
+        other: Agentes de bot
+      platform_app:
+        one: Aplicativo de plataforma
+        other: Aplicativos de plataforma
+      platform_banner:
+        one: Banner
+        other: Banners
+      access_token:
+        one: Token de acesso
+        other: Tokens de acesso
+      installation_config:
+        one: Configuração
+        other: Configurações
+      account_user:
+        one: Membro da conta
+        other: Membros da conta
     attributes:
       pix_charge:
         amount: Valor

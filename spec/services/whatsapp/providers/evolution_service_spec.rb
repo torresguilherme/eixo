@@ -147,6 +147,34 @@ describe Whatsapp::Providers::EvolutionService do
     end
   end
 
+  describe '#fetch_contact_profile' do
+    it 'returns the saved name and profile picture' do
+      stub_request(:post, 'https://evolution.example.com/chat/fetchProfile/chatwoot-1')
+        .with(headers: { 'apikey' => 'evolution-key' }, body: { number: '15551234567' }.to_json)
+        .to_return(
+          status: 200,
+          body: { wuid: '15551234567@s.whatsapp.net', name: 'Saved Name', picture: 'https://evolution.example.com/p.jpg' }.to_json,
+          headers: json_headers
+        )
+
+      expect(service.fetch_contact_profile('+15551234567')).to eq({ name: 'Saved Name', picture: 'https://evolution.example.com/p.jpg' })
+    end
+
+    it 'accepts the profilePictureUrl key some releases return' do
+      stub_request(:post, 'https://evolution.example.com/chat/fetchProfile/chatwoot-1')
+        .to_return(status: 200, body: { profilePictureUrl: 'https://evolution.example.com/p.jpg' }.to_json, headers: json_headers)
+
+      expect(service.fetch_contact_profile('+15551234567')).to eq({ picture: 'https://evolution.example.com/p.jpg' })
+    end
+
+    it 'returns nil when Evolution has no profile for the number' do
+      stub_request(:post, 'https://evolution.example.com/chat/fetchProfile/chatwoot-1')
+        .to_return(status: 200, body: {}.to_json, headers: json_headers)
+
+      expect(service.fetch_contact_profile('+15551234567')).to be_nil
+    end
+  end
+
   describe '#sync_templates' do
     it 'only refreshes the channel timestamp' do
       expect { service.sync_templates }.to(change { whatsapp_channel.reload.message_templates_last_updated })

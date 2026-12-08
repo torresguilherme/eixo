@@ -40,7 +40,7 @@ to display a collection of resources in an HTML table.
                     sanitized_order_params(page, collection_field_name).merge(collection_presenter.order_params_for(attr_name, key: collection_field_name)),
                     class: class_names("inline-flex items-center gap-1 hover:text-n-slate-12", "text-n-slate-12" => direction.present?)
                   ) do %>
-                <%= t("helpers.label.#{resource_name}.#{attr_name}", default: attr_name.to_s).titleize %>
+                <%= t("helpers.label.#{resource_name}.#{attr_name}", default: attr_name.to_s.titleize) %>
                 <% if direction.present? %>
                   <span class="<%= direction == :asc ? "i-lucide-arrow-up" : "i-lucide-arrow-down" %> size-3.5"></span>
                 <% end %>
@@ -109,7 +109,9 @@ to display a collection of resources in an HTML table.
         <% if resources.empty? %>
           <tr>
             <td colspan="<%= columns.size + 1 %>" class="!py-10 text-center text-n-slate-11">
-              <%= t("super_admin.collection.empty", resource: display_resource_name(resource_name).downcase) %>
+              <%= t("super_admin.collection.empty_resource.#{resource_name}",
+                     default: t("super_admin.collection.empty",
+                                resource: display_resource_name(resource_name, singular: true).downcase)) %>
             </td>
           </tr>
         <% end %>

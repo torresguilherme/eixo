@@ -11,12 +11,16 @@ class FinanceTransactionPolicy < ApplicationPolicy
     member?
   end
 
-  def create?
+  def export?
     member?
   end
 
+  def create?
+    @account_user.administrator?
+  end
+
   def update?
-    member?
+    @account_user.administrator?
   end
 
   def destroy?

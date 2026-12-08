@@ -17,10 +17,15 @@ class Calendar::SendEventRemindersJob < ApplicationJob
       next unless event.reminder_due?(now)
       next if event.contact&.email.blank?
 
+      # Claim the reminder before enqueuing. The conditional update is the
+      # winner-takes-all step, so two overlapping runs (or a Sidekiq retry) never
+      # email the same event twice. update_all skips callbacks/validations so the
+      # claim never triggers another Google Calendar sync or rewrites columns.
+      claimed = CalendarEvent.where(id: event.id, reminder_sent_at: nil)
+                             .update_all(reminder_sent_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+      next if claimed.zero?
+
       CalendarEventMailer.with(account: event.account).reminder(event).deliver_later
-      # Bookkeeping only: skip callbacks/validations so stamping the send never
-      # triggers another Google Calendar sync or rewrites other columns.
-      event.update_column(:reminder_sent_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
     end
   end
 end

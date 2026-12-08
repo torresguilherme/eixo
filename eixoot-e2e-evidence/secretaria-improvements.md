@@ -1,0 +1,370 @@
+# EIXOOT — análise de melhorias para secretarias
+
+Documento de apoio (não é código de produto). Reúne a revisão de bugs dos módulos
+novos, o que foi corrigido nesta rodada e as melhorias de fluxo pensando em como
+uma **secretaria** usaria o sistema no dia a dia.
+
+Data: 2026-12-02 (rodada 1) / 2026-12-03 (rodada 2) · Branch: `feat/catalog-module`
+
+---
+
+## 1. Fluxo real de uma secretaria (o que ela faz o dia inteiro)
+
+1. Chega uma mensagem no WhatsApp (Evolution) → cai na conversa.
+2. A atendente identifica/atualiza o **contato** e, se for orçamento, cria/usa um
+   **negócio (Deal)** no CRM.
+3. Monta uma **proposta** (itens, desconto, validade) e envia o link pelo WhatsApp.
+4. Cliente aceita; a secretaria cobra com **Pix** (QR/copia-e-cola ou link).
+5. Registra o recebimento no **Financeiro** (conta/categoria) e dá baixa.
+6. Consulta o **Catálogo**/estoque para saber o que pode vender.
+7. Agenda retornos/visitas no **Calendário** e acompanha campanhas de **Rastreamento**.
+
+O gargalo não é o cadastro — é **levar o contato até a cobrança e o recebimento
+sem retrabalho e sem erro humano**.
+
+---
+
+## 2. Bugs corrigidos nesta rodada (com regressão)
+
+### Pix / Financeiro
+- **[corrigido]** Cobrança Pix com valor em branco gerava um QR **sem valor**
+  (o pagador escolhia quanto pagar) e o registro aparecia como R$ 0,00.
+  Agora o valor é obrigatório e **maior que zero** (modelo + formulário).
+- **[corrigido]** `txid` em branco era `''` e colidia no índice único → 500 na
+  segunda cobrança sem txid. Agora é normalizado para `NULL`.
+- **[corrigido]** `paid_at` não era limpo ao sair de "pago"; agora reflete o status.
+- **[corrigido]** Lançamento financeiro aceitava **categoria de tipo incompatível**
+  (despesa com categoria de receita), corrompendo os totais. Agora há validação no
+  modelo e o seletor só oferece categorias do tipo (ou "ambos").
+- **[corrigido]** Moeda da conta financeira não era normalizada (`brl` → 422).
+- **[corrigido]** `expires_at` do Pix (input `datetime-local`) era lido como UTC e
+  exibia/prazo deslocados; agora vai como instante ISO.
+- **[corrigido]** Cidade do recebedor obrigatória no backend mas não validada na tela.
+- **[corrigido]** A página pública da cobrança continuava exibindo o **código
+  pagável** (copia-e-cola) depois de paga, cancelada ou expirada; agora o código
+  só aparece enquanto a cobrança está **pendente**.
+
+### Filtros e datas (Calendário, Financeiro, Consultas)
+- **[corrigido]** Filtro de período com data inválida (`start_date`/`end_date`)
+  chegava cru ao banco e gerava **500**. Agora é validado na borda da requisição e
+  retorna **422** com mensagem clara; o resumo financeiro também passou a receber
+  datas reais em vez de strings (evitava erro latente ao filtrar).
+
+### Catálogo / Composição / Estoque
+- **[corrigido]** Excluir um produto usado como **insumo de um kit** deixava a
+  listagem/estoque disponível quebrando com 500 até a fila apagar a linha. Agora
+  linhas órfãs são ignoradas com segurança.
+- **[corrigido]** Movimentos de estoque concorrentes causavam **perda de atualização
+  (oversell)**; a escrita agora trava a linha do produto.
+- **[corrigido]** Preço/custo/estoque de **variante** aceitavam valores negativos.
+- **[corrigido]** Ações de administrador (criar/editar/excluir produto e variantes)
+  apareciam para **agentes** e só falhavam com 401; agora a UI respeita o papel.
+- **[corrigido]** "Controlar estoque" vinha **desmarcado** na tela, mas o padrão do
+  banco/API é `true` — um produto físico era criado sem rastreio sem a pessoa notar.
+
+### CRM / Rastreamento
+- **[corrigido]** `weighted_value` (valor ponderado) somava negócios **fechados**.
+- **[corrigido]** Ao mover para um estágio **sem probabilidade**, o negócio mantinha
+  a probabilidade do estágio anterior.
+- **[corrigido]** Clique de rastreamento era registrado para link **sem número** de
+  WhatsApp (não redirecionável), inflando a métrica.
+- **[corrigido]** Moedas nulas entravam na lista de moedas e podiam marcar "misto"
+  indevidamente.
+- **[corrigido]** Reordenar cards de um estágio do funil retornava **500**: faltava
+  a associação `Account#pipeline_stages` (usada pelo `ReorderService`); além disso
+  ids de outros estágios consumiam a posição e deslocavam a ordem.
+- **[corrigido]** Volta do OAuth do **Google Calendar** retornava **500**: o redirecionamento
+  para o dashboard é um host diferente e exige `allow_other_host: true`.
+
+### Propostas
+- **[corrigido]** `ProposalItem` aceitava `catalog_product_id` de **outra conta**
+  (falha de isolamento entre contas; o campo é permitido no controller).
+- **[corrigido]** Desconto por percentual > 100 estourava o subtotal no preview;
+  agora é limitado como no backend.
+
+### Rodada 2 — permissões, moedas e Google Calendar (2026-12-03)
+- **[corrigido]** Excluir registros de negócio/financeiros era liberado a **agentes**.
+  Agora `destroy?` exige **administrador** em `PixCharge`, `FinanceTransaction`,
+  `CalendarEvent`, `Consultation`, `FinanceAccount`, `FinanceCategory` e
+  `ProposalDocument`; criar/editar continua liberado ao agente e a UI esconde só o
+  botão de exclusão.
+- **[corrigido]** Filtros de `status`/`kind` inválidos chegavam ao banco e devolviam
+  **200 com lista vazia**; agora são validados na borda e retornam **422** com
+  mensagem clara (conceito `Concerns::FilterValues`).
+- **[corrigido]** O **Pix** (BR Code) emitia `POINT_OF_INITIATION=12` (uso único)
+  mesmo sem `txid`, num payload estático reutilizável — o app do pagador podia
+  recusar a 2ª leitura. O marcador só é emitido quando existe `txid` real.
+- **[corrigido]** O **saldo do Financeiro** somava todas as moedas e rotulava como
+  BRL. Os totais/`by_account` agora são escopados a **uma moeda** (dominante por
+  padrão), a API expõe `available_currencies`/`mixed_currency` e a tela oferece um
+  seletor de moeda quando há mais de uma. Cada lançamento usa a moeda da sua conta.
+- **[corrigido]** Os totais do **Kanban do CRM** somavam negócios de moedas
+  diferentes sob o símbolo do primeiro. Agora cada coluna mostra **um total por
+  moeda**.
+- **[corrigido]** **Google Calendar**: reatribuir um evento fazia `PATCH` no
+  `google_event_id` da agenda antiga (404, deixando a cópia presa) e excluir com
+  responsável **sem conexão** orfanava o evento remoto. O evento agora guarda a
+  **conexão dona** da cópia remota, é movido entre agendas na reatribuição e
+  removido pela conexão de origem.
+
+---
+
+## 3. Backlog priorizado (encontrado, ainda não alterado)
+
+Decisões de produto ou mudanças maiores — convém alinhar antes de mexer.
+
+| Prioridade | Item | Onde | Observação |
+|---|---|---|---|
+| — | Menu lateral sem *gating* por feature flag/papel | `components-next/sidebar/*` | **Não reproduz.** Todas as rotas dos módulos já trazem `meta.featureFlag` + `installationTypes`; o `SidebarGroup` filtra cada filho por `isAllowed`→`shouldShow` (que, em instância *custom branded* como a EIXOOT, honra a feature flag). Com a flag desligada o grupo some do menu. Nenhuma mudança necessária. (Verificação via GUI ficou inconclusiva: o input do teclado não chegou ao navegador neste ambiente.) |
+| Média | Resumo de **propostas** por moeda | serviços de resumo de propostas | O Financeiro já separa moedas; falta conferir propostas/documentos. |
+| Baixa | `available_currencies`/peso de jornada sem limite | `tracking/*` | Performance em base grande. |
+| Baixa | Colisão de slug sob concorrência | `tracking_link.rb` | 500 raro. |
+
+Resolvidos na rodada 2: permissões de exclusão (admin), sincronização do Google
+Calendar, saldo multi-moeda do Financeiro, totais multi-moeda do Kanban,
+`POINT_OF_INITIATION` do Pix e filtros de status inválidos (422).
+
+---
+
+## 4. Melhorias de produto para secretarias (priorizadas)
+
+### 4.1 Ganhos rápidos (alto impacto, baixo esforço)
+- **Enviar Proposta/Pix direto da conversa** — já implementado nesta rodada
+  (`SendRecordDialog`). É o maior ganho: acaba o "copiar link e colar".
+- **Cobrar a partir da proposta aceita**: botão "Gerar Pix desta proposta" que
+  pré-preenche valor/contato/negócio e já abre o envio no WhatsApp. Hoje é manual.
+- **Baixa do Pix → lançamento financeiro automático** (status `paid` cria/atualiza
+  o recebimento na conta padrão). Elimina a digitação dupla.
+- **Validade e lembrete**: alertar proposta vencendo e Pix vencendo na lista de
+  conversas (filtro "a vencer hoje").
+- **Recibo/comprovante**: gerar comprovante simples (PDF/imagem) do Pix pago para
+  enviar ao cliente.
+
+### 4.2 Fluxo da secretaria (médio esforço)
+- **Exportação CSV/PDF** do financeiro (fechamento mensal) e da lista de propostas.
+  Hoje não há exportação — a secretaria redigita em planilha.
+- **Importação de catálogo/clientes** (CSV) para carga inicial.
+- **Recorrência**: lançamentos fixos (aluguel, mensalidade) e Pix recorrente.
+- **Modelos de mensagem** já preenchidos com proposta/pix e dados do cliente
+  (variáveis), para acelerar o atendimento.
+- **Relatório de conversão**: proposta → aceite → Pix pago → recebido, por período
+  e por atendente.
+
+### 4.3 Estrutura organizacional (maior esforço)
+- **Papéis claros**: atendente cria/envia; **financeiro/admin** dá baixa e exclui.
+  (Ver backlog de permissões.)
+- **Gateways de pagamento reais** (PSP) para conciliação automática, em vez de
+  dependender só do status manual.
+- **Calendário confiável** para agendamentos de visita (ver bug de reatribuição).
+- **App/tela única "Meu dia"** para a secretaria: conversas aguardando, propostas
+  abertas, Pix pendentes, retornos agendados.
+
+### 4.4 Confiabilidade e avisos
+- Deixar explícito na UI o aviso de que **Evolution/Baileys é API não oficial** e
+  pode banir o número (risco já conhecido).
+- **Instagram** permanece adiado até existir app Meta + URL HTTPS pública (túnel).
+- **Testes de carga/corrida**: reprocessar os cenários de oversell e de calendário
+  após as correções.
+
+---
+
+## 5. Como validar o que foi corrigido
+
+- Modelos/controllers enterprise: `bundle exec rspec spec/enterprise/models spec/enterprise/services/crm_pipeline spec/enterprise/controllers/public/api/v1/tracking_redirects_controller_spec.rb …`
+- Frontend: `pnpm test` nos componentes de Pix/Finance/Proposals.
+- Lint: `bundle exec rubocop <arquivos>` e `pnpm exec eslint <arquivos>`.
+- E2E manual (computer/Playwright): Pix sem valor (bloquear), despesa com categoria
+  de receita (sumir da lista), excluir insumo de kit (abrir kit sem erro),
+  agente sem botões de edição/exclusão no Catálogo.
+
+## 6. Resultado da validação (2026-12-02)
+
+- `spec/enterprise` (rodada 2, após todas as correções): **5040 exemplos, 0 falhas,
+  8 pending** (7 de MFA já existentes no ambiente e 1 que exige `OPENSEARCH_URL`).
+  A rodada 1 (após os commits de data-filtros/Pix) fechou em 5001 exemplos, 0 falhas.
+- Focados: 167 exemplos verdes; `PixChargeForm.spec.js` 6/6.
+- ESLint: sem erros (só avisos de i18n já existentes). RuboCop: nenhuma ofensa nova
+  (as 13 apontadas já existiam no HEAD).
+
+Commits desta rodada (branch `feat/catalog-module`):
+
+- `4aeae3c` fix(pix): require a positive amount and stop blank txids from colliding
+- `04c784b` fix(finance): keep category, currency and paid_at consistent
+- `46a38ce` fix(catalog): serialize stock writes and tolerate orphan components
+- `d66c07c` fix(crm): repair deal reorder and summary metrics, skip dead tracking clicks
+- `f1753bb` fix(calendar): allow the OAuth callback to redirect to the dashboard
+- `82ec0cd` fix(proposals): reject cross-account catalog products and clamp the discount preview
+- `5acc9a2` test(voice): skip the reindex example when searchkick is unavailable
+- `ee50d03` fix(date-filters): reject malformed range filters with a 422
+- `8a6c9a7` fix(pix): hide the payment code once a charge is no longer pending
+- `a8ce61c` docs(e2e): version the EIXOOT module test evidence
+- `3395f24` fix(filters): reject unknown status/kind filter values with a 422
+- `1a9f961` fix(pix): only mark a BR Code single-use when it carries a txid
+- `9201109` fix(policies): require an administrator to delete business records
+- `1f8b282` fix(calendar): move and remove the synced Google event reliably
+- `2049583` fix(finance): keep currencies separate in the summary totals
+- `15a6659` fix(crm): show per-currency totals on the pipeline board
+
+Nota: os commits de data-filtros/Pix público foram validados com 38 exemplos
+focados verdes (Calendário, Financeiro, Consultas e página pública do Pix) e a
+suíte `spec/enterprise` completa foi reexecutada depois deles (5001 exemplos, 0
+falhas). Os commits da rodada 2 foram validados com exemplos focados
+(Financeiro, Calendário/Google Calendar, filtros, Pix/BR Code e políticas) além
+de `pnpm test` nos componentes de Kanban do CRM.
+
+## 7. Rodada 3 — i18n completo e verificação de design (2026-12-03)
+
+Objetivo: garantir o site **inteiro** em português (sem telas metade pt / metade
+en) e confirmar que o design dos módulos está funcional, com o app rodando na
+stack isolada (`eixoot_modtest`, `http://localhost:3100`).
+
+### i18n que faltava
+
+- Frontend: `app/javascript/dashboard/i18n/locale/pt_BR/crm.json` estava
+  **ausente por completo** (203 chaves) — o funil/negociações caía no inglês de
+  fallback. Criado com as 203 chaves (0 faltando / 0 sobrando vs. `en`).
+- Frontend: `pt_BR/pix.json` recebeu `REQUIRED_AMOUNT`, `INVALID_AMOUNT`,
+  `REQUIRED_RECEIVER_CITY`; `pt_BR/finance.json` recebeu `OVERVIEW.CURRENCY`.
+- Frontend: `Input.vue` (v3, tela de login) tinha o `aria-label` do botão de
+  senha fixo em inglês (`Show password` / `Hide password`). Movido para
+  `COMMON.SHOW_PASSWORD` / `COMMON.HIDE_PASSWORD` em `en` e `pt_BR`.
+- Backend: `config/locales/pt_BR.yml` não tinha 14 chaves `errors.*` da fork
+  (`crm_pipeline.*` ×12, `date_range.invalid`, `filter.invalid`); inseridas para
+  os 422 da API responderem em pt_BR (via `switch_locale_using_account_locale`).
+
+### Locale pré-login
+
+A tela de login (não autenticada) usa `DEFAULT_LOCALE` e não o locale da conta;
+como a variável não estava definida, ela caía em `en`. Definido
+`DEFAULT_LOCALE=pt_BR` no `.env.example` da fork (também define o idioma padrão
+de novas contas). Confirmado no HTML do servidor: `selectedLocale: 'pt_BR'`.
+
+### Verificação de design/UI (Playwright MCP + skill `ui-ux-review`)
+
+Varredura das 20 rotas dos módulos (CRM Overview/Pipeline/Deals/Settings,
+Catálogo, Rastreamento, Propostas, Pix, Financeiro, Agenda, Consultas): **0
+erros de console** em todas e nenhuma string visível em inglês. O `Cancel`
+detectado pelo heurístico era, na verdade, o rótulo `Cancelado` (pt). A tela de
+login renderizou 100% em pt: "Entrar no EIXOOT", "E-mail", "Senha",
+"Esqueceu-se da sua senha?", "Mostrar senha".
+
+### Comandos de validação desta rodada
+
+- `selectedLocale` no HTML: `docker exec ... curl -s http://localhost:3000/app/login`.
+- Transform do Vite confirmando o `t('COMMON.SHOW_PASSWORD')` em `Input.vue`.
+- Navegação Playwright módulo a módulo (snapshot + `browser_console_messages`).
+
+Observação de paridade: o gap restante entre `en` e `pt_BR` é apenas o de
+arquivos upstream sincronizados pelo Crowdin, fora do escopo da fork.
+
+## Rodada 4 — Tema EIXOOT (paleta do logo) + redesign do login
+
+### Paleta adotada (extraída do `logo.svg` da fork)
+
+- Navy **`#172A3B`** (primária em modo claro).
+- Aço **`#4C7FB0`** (primária em modo escuro, para contraste).
+- Laranja **`#F2A65A`** (destaque).
+- Creme **`#E9E5DC`** (neutro claro).
+
+### Cor de marca global
+
+A marca passou a ser um token única vez em `theme/colors.js`:
+
+```js
+brand: 'rgb(var(--brand) / <alpha-value>)',
+```
+
+`--brand` é definida em cada bloco de tokens (claro/escuro) de
+`_next-colors.scss` (dashboard/portal/survey/v3), `super_admin/index.scss` e
+`widget/assets/scss/woot.scss`. Assim `bg-n-brand`, `text-n-brand` e o foco
+anteriormente `#2781F6` agora resolvem para a paleta EIXOOT em todos os pacotes.
+Também alinhados: `--border-blue`, o botão `blue` do `Button.vue` (faded/
+outline/ghost/link), `theme-color`/`msapplication-TileColor` do layout, o
+`Logo.vue` padrão e os e-mails transacionais (base do mailer, confirmação e
+verificação de dispositivo enterprise).
+
+### Redesign da tela de login (`v3/views/login/Index.vue`)
+
+Layout de duas colunas em telas grandes:
+
+- **Painel de marca** (navy `#172A3B`): logo, nome da instalação, tagline e
+  quatro destaques (Conversas/CRM/Financeiro/Agenda) com ícones em laranja, e
+  rodapé. O painel é ocultado no mobile, permanecendo logo + formulário
+  centralizados.
+- **Formulário** em card `rounded-2xl`, título `Entrar no EIXOOT`, campos e
+  botão "Entrar" na cor de marca.
+
+Novas chaves i18n `LOGIN.BRAND.*` (TAGLINE, FOOTER e 4 `FEATURE_*`) em `en` e
+`pt_BR`. Os rótulos são resolvidos por `getBrandFeatureLabel()` (switch
+explícito) para não acionar o aviso `@intlify/vue-i18n/no-dynamic-keys`.
+
+### Validação (Playwright MCP)
+
+- Login desktop claro: painel navy + formulário pt, **0 erros de console**.
+- Login mobile claro e escuro: painel oculto, logo visível, botão de marca.
+- Dashboard (claro/escuro) + CRM: pt_BR, sem erros novos (só o 404 conhecido de
+  `/enterprise/api/v1/accounts/1/limits`, inerente à edição OSS).
+- ESLint/Prettier limpos em `Index.vue`, `App.vue` e `Button.vue`.
+
+### Pendências de marca (baixa prioridade)
+
+Páginas estáticas de erro (`public/404.html`, `422.html`, `500.html`) ainda
+usam o azul antigo e textos em inglês; o preview de widget (`Widget.vue`),
+`commandbar.vue`, o gráfico do Super Admin e o fallback de cor do widget
+(`ChatInputWrap.vue`) mantêm o azul. São cosméticos e não bloqueiam a marca.
+
+## Rodada 5 — fechamento das lacunas priorizadas (2026-12-03)
+
+Continuação do backlog de lacunas (`gap-analysis.md`), um item por vez e cada um
+validado na GUI (Playwright) na stack `eixoot_modtest` (`http://localhost:3100`).
+
+### P1 — Gating do menu lateral por feature flag (`c327f20`)
+
+Novo `useForkModules.js` espelha as rotas (`featureFlag` + `installationTypes` +
+permissões) e o `Sidebar.vue` filtra os 8 grupos da fork; `MoreActions.vue` esconde
+"Enviar Proposta/Pix" quando a flag está desligada. Spec atualizado (9 exemplos
+verdes). No ambiente de teste (conta 1, todos os flags ligados) nada fica oculto.
+
+### P1b — QR na página pública do Pix (`8008838`)
+
+Novo entrypoint Vite `pix_public.js` renderiza o QR client-side com a lib `qrcode`
+já existente (sem dependência nova) e a página `pix/:token` passou a exibir o QR e
+o código copia-e-cola só enquanto a cobrança está **pendente**. Spec do controller
+público reforçado (4 exemplos verdes).
+
+### P2 — PDF + aceitar/recusar da proposta pública (`95ab86e`, `44bc82b`)
+
+- A proposta pública (`/p/:token`) ganhou **Aceitar/Recusar** (idempotente: uma
+  decisão já registrada não é sobrescrita) e o aceite foi validado na GUI.
+- **PDF server-side** com **Prawn** (gem pura Ruby, sem binário de sistema; a gem
+  `matrix` entrou porque o Prawn ainda a exige no Ruby 3.1+). O entrypoint já roda
+  `bundle install`, então restarts/recreates não quebram. Botão "Baixar PDF" na
+  página pública; `application/pdf` validado (`%PDF-1.3`, 5,2 KB, texto com acentos).
+- Formatação **pt-BR**: novo `config/locales/pt_BR.locale_formats.yml` (separadores,
+  símbolo `R$` e nomes de meses/dias) — a página agora mostra **R$ 2.490,00** em vez
+  de "BRL 2,490.00". Arquivo separado para o Crowdin não sobrescrever.
+
+### P2 — Confirmação automática do Pix (`f0114ce`)
+
+- Coluna `webhook_token` por cobrança (migração + backfill) e endpoint público
+  **`POST /webhooks/pix/:webhook_token`** que marca a cobrança como paga de forma
+  **idempotente** (o banco/automação chama a URL ao receber). O token é aleatório e
+  distinto do link do pagador, então quem tem o link público **não** confirma.
+- Job agendado **`Pix::ExpireOverdueChargesJob`** (`config/schedule.yml`, a cada
+  5 min) expira cobranças pendentes vencidas (lote limitado a 500).
+- A tela de detalhe da cobrança mostra a seção **"Confirmação automática"** com a
+  URL para copiar.
+- E2E: cobrança nova — webhook válido → **200** e status `paid`; repetição → **200**
+  (mantém `paid_at`); token inválido → **404**. Job: vencida → `expired`, ainda
+  válida → `pending`. Tela exibiu "Pago" + URL correta.
+
+### Validação desta rodada
+
+- RSpec focado: proposta pública 9, Pix (modelo/controller/job/webhook) + agenda do
+  schedule = 44 exemplos, **0 falhas**.
+- RuboCop e ESLint limpos nos arquivos alterados (só o aviso de i18n dinâmico
+  pré-existente em `PixChargeDetailPage.vue`).
+- GUI: proposta pública (aceite + PDF), detalhe do Pix (Pago + confirmação
+  automática). Instância `eixoot_modtest`; dados de teste preservados.
+- Pendência conhecida (fora do escopo): verdadeira conciliação com um **PSP** exige
+  credenciais do provedor; o webhook já é o ponto de entrada para essa integração.

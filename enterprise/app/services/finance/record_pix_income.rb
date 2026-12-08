@@ -46,10 +46,12 @@ class Finance::RecordPixIncome
   end
 
   # Prefer the account that works in the proposal currency, so a Pix from a
-  # USD proposal does not land in a BRL account. Falls back to the first
-  # active one when there is no currency hint.
+  # USD proposal does not land in a BRL account. Pix is a BRL payment, so
+  # without a currency hint (a standalone charge) the default is the BRL
+  # account, never an arbitrary one picked by name. Falls back to the first
+  # active account only when the account has no BRL account at all.
   def receiving_account
-    @receiving_account ||= matching_currency_account || active_accounts.first
+    @receiving_account ||= matching_currency_account || brl_account || active_accounts.first
   end
 
   def matching_currency_account
@@ -57,6 +59,11 @@ class Finance::RecordPixIncome
     return if currency.blank?
 
     active_accounts.find_by(currency: currency)
+  end
+
+  # A blank currency is the BRL default, matching Finance::Summary.
+  def brl_account
+    active_accounts.find { |account| account.currency.blank? || account.currency.casecmp?('BRL') }
   end
 
   def active_accounts

@@ -248,6 +248,23 @@ describe 'Rack::Attack auth throttles' do
     end
   end
 
+  describe 'pix_webhook/ip' do
+    it 'keys POSTs to the per-charge pix webhook by ip' do
+      env = build_env('/webhooks/pix/some-token', '', 'application/json')
+      expect(throttle_key('pix_webhook/ip', env)).to eq(ip)
+    end
+
+    it 'skips GET requests to the pix webhook' do
+      env = build_env('/webhooks/pix/some-token', '', 'application/json').merge('REQUEST_METHOD' => 'GET')
+      expect(throttle_key('pix_webhook/ip', env)).to be_nil
+    end
+
+    it 'leaves other webhooks out of this throttle' do
+      env = build_env('/webhooks/evolution/chatwoot-1', '', 'application/json')
+      expect(throttle_key('pix_webhook/ip', env)).to be_nil
+    end
+  end
+
   describe 'throttle event logging' do
     it 'masks bearer tokens even when a UID header is supplied' do
       env = Rack::MockRequest.env_for('/api/v2/accounts/1/reports',

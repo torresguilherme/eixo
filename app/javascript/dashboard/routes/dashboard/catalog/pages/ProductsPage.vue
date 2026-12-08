@@ -13,6 +13,7 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
 import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
+import { useLocale } from 'shared/composables/useLocale';
 import { useCatalogProductsStore } from 'dashboard/stores/catalog/products';
 import { useCatalogCategoriesStore } from 'dashboard/stores/catalog/categories';
 import { useCatalogSuppliersStore } from 'dashboard/stores/catalog/suppliers';
@@ -41,6 +42,10 @@ const router = useRouter();
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
 const { isAdmin } = useAdmin();
+const { resolvedLocale } = useLocale();
+
+const formatCurrency = value =>
+  formatCatalogCurrency(value, undefined, resolvedLocale.value);
 
 const productsStore = useCatalogProductsStore();
 const categoriesStore = useCatalogCategoriesStore();
@@ -60,7 +65,9 @@ const products = computed(() => productsStore.getProducts);
 const uiFlags = computed(() => productsStore.getUIFlags);
 const categories = computed(() => categoriesStore.getCategories);
 const suppliers = computed(() => suppliersStore.getSuppliers);
-const isLoading = computed(() => uiFlags.value.fetchingList);
+const isLoading = computed(
+  () => uiFlags.value.fetchingList && !products.value.length
+);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
@@ -242,7 +249,7 @@ onMounted(async () => {
               {{ t('CATALOG.PRODUCTS.KPI.STOCK_VALUE') }}
             </span>
             <span class="text-xl font-medium tabular-nums text-n-slate-12">
-              {{ formatCatalogCurrency(totalStockValue) }}
+              {{ formatCurrency(totalStockValue) }}
             </span>
           </div>
         </div>
@@ -377,7 +384,7 @@ onMounted(async () => {
               <td
                 class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
               >
-                {{ formatCatalogCurrency(product.price) }}
+                {{ formatCurrency(product.price) }}
               </td>
               <td class="px-4 py-3 border-t border-n-weak">
                 <div class="flex items-center justify-end gap-2">

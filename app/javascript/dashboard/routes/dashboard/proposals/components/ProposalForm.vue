@@ -8,6 +8,7 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import ContactAPI from 'dashboard/api/contacts';
 import CrmDealsAPI from 'dashboard/api/crm/deals';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import {
   DEFAULT_PROPOSAL_CURRENCY,
   DISCOUNT_TYPE_OPTIONS,
@@ -24,6 +25,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
 
 const emptyItem = () => ({
   catalogProductId: '',
@@ -63,8 +65,15 @@ const titleError = computed(() =>
   form.title.trim() ? '' : t('PROPOSALS.FORM.REQUIRED_TITLE')
 );
 
+// Only an administrator may record the customer decision (accepted/rejected)
+// or reopen an expired proposal; a member moves a draft along to "sent".
 const statusOptions = computed(() =>
-  PROPOSAL_STATUS_OPTIONS.map(option => ({
+  (isAdmin.value
+    ? PROPOSAL_STATUS_OPTIONS
+    : PROPOSAL_STATUS_OPTIONS.filter(option =>
+        ['draft', 'sent'].includes(option.value)
+      )
+  ).map(option => ({
     value: option.value,
     label: t(option.labelKey),
   }))

@@ -36,6 +36,7 @@ const qrDataUrl = ref('');
 const chargeId = computed(() => route.params.chargeId);
 const charge = computed(() => chargesStore.getChargeById(chargeId.value));
 const uiFlags = computed(() => chargesStore.getUIFlags);
+const receiver = computed(() => chargesStore.getReceiver);
 const isLoading = computed(() => uiFlags.value.fetchingItem && !charge.value);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isSubmitting = computed(
@@ -153,7 +154,10 @@ const openPublicLink = () => {
   if (publicUrl.value) window.open(publicUrl.value, '_blank');
 };
 
-onMounted(loadCharge);
+onMounted(() => {
+  loadCharge();
+  chargesStore.fetchReceiver();
+});
 
 watch(chargeId, loadCharge);
 
@@ -169,6 +173,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
     <template #actions>
       <template v-if="charge">
         <Select
+          v-if="isAdmin"
           :model-value="charge.status"
           :options="statusOptions"
           :aria-label="t('PIX.DETAIL.CHANGE_STATUS')"
@@ -326,7 +331,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
         </dl>
 
         <div
-          v-if="webhookUrl"
+          v-if="isAdmin && webhookUrl"
           class="flex flex-col gap-2 pt-4 border-t border-n-weak"
         >
           <span class="text-sm font-medium text-n-slate-12">
@@ -357,6 +362,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
     <PixChargeFormDialog
       ref="formRef"
       :is-submitting="isSubmitting"
+      :receiver="receiver"
       @submit="handleSubmit"
     />
   </PixPageLayout>

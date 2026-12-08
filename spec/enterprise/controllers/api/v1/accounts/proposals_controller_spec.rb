@@ -60,6 +60,29 @@ RSpec.describe 'Proposals API', type: :request do
     end
   end
 
+  describe 'GET /api/v1/accounts/{account.id}/proposals/export' do
+    let!(:proposal) { create(:proposal, account: account, title: 'Orçamento Export') }
+
+    it 'returns the matching proposals as a CSV attachment' do
+      get "/api/v1/accounts/#{account.id}/proposals/export", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.content_type).to include('text/csv')
+      expect(response.headers['Content-Disposition']).to include('proposals-')
+      expect(response.body).to include(proposal.title)
+    end
+
+    it 'applies the same status filter as the list' do
+      create(:proposal, account: account, status: 'sent', title: 'Enviada Export')
+
+      get "/api/v1/accounts/#{account.id}/proposals/export",
+          params: { status: 'sent' }, headers: agent.create_new_auth_token
+
+      expect(response.body).to include('Enviada Export')
+      expect(response.body).not_to include('Orçamento Export')
+    end
+  end
+
   describe 'GET /api/v1/accounts/{account.id}/proposals/{id}' do
     let(:proposal) { create(:proposal, account: account) }
 
@@ -100,18 +123,55 @@ RSpec.describe 'Proposals API', type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
+
+    it 'does not let a member create a proposal already decided' do
+      post "/api/v1/accounts/#{account.id}/proposals",
+           params: { proposal: { title: 'Decidida', status: 'accepted' } },
+           headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(Proposal.last).to be_draft
+    end
   end
 
   describe 'PUT /api/v1/accounts/{account.id}/proposals/{id}' do
     let(:proposal) { create(:proposal, account: account) }
 
-    it 'updates the status and stamps the timestamps' do
+    it 'lets a member move a draft to sent and stamps the timestamps' do
       put "/api/v1/accounts/#{account.id}/proposals/#{proposal.id}",
           params: { proposal: { status: 'sent' } }, headers: agent.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:success)
       expect(proposal.reload.status).to eq('sent')
       expect(proposal.sent_at).to be_present
+    end
+
+    it 'does not let a member record the customer decision' do
+      put "/api/v1/accounts/#{account.id}/proposals/#{proposal.id}",
+          params: { proposal: { status: 'accepted' } }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(proposal.reload).to be_draft
+    end
+
+    it 'does not let a member edit a proposal that is no longer a draft' do
+      sent = create(:proposal, account: account, status: 'sent')
+
+      put "/api/v1/accounts/#{account.id}/proposals/#{sent.id}",
+          params: { proposal: { notes: 'Alterado' } }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(sent.reload.notes).not_to eq('Alterado')
+    end
+
+    it 'lets an administrator edit a proposal that is no longer a draft' do
+      sent = create(:proposal, account: account, status: 'sent')
+
+      put "/api/v1/accounts/#{account.id}/proposals/#{sent.id}",
+          params: { proposal: { status: 'accepted' } }, headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(sent.reload.status).to eq('accepted')
     end
   end
 
@@ -162,6 +222,29 @@ RSpec.describe 'Proposals API', type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['error']).to eq(I18n.t('proposals.email.recipient_required'))
+    end
+
+    it 'rejects a malformed recipient' do
+      post path, params: { email: 'not-an-email' }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('proposals.email.invalid_recipient'))
+    end
+
+    it 'rejects an oversized subject' do
+      post path, params: { email: 'cliente@example.com', subject: 'a' * 256 },
+                 headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('proposals.email.subject_too_long'))
+    end
+
+    it 'rejects an oversized message' do
+      post path, params: { email: 'cliente@example.com', message: 'a' * 5_001 },
+                 headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('proposals.email.message_too_long'))
     end
 
     it 'forbids when the proposals feature is disabled' do

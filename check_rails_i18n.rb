@@ -1,0 +1,6 @@
+puts "RESULT pt-BR available? #{I18n.available_locales.include?(:'pt-BR')}"
+puts "RESULT pt-BR invalid=#{I18n.t('errors.messages.invalid', locale: :'pt-BR', default: 'NO_KEY')}"
+puts "RESULT pt-BR record_invalid=#{I18n.t('activerecord.errors.messages.record_invalid', locale: :'pt-BR', errors: 'x', default: 'NO_KEY')}"
+puts "RESULT pt-BR too_long=#{I18n.t('errors.messages.too_long', locale: :'pt-BR', count: 15, default: 'NO_KEY')}"
+puts "RESULT load_path_has_rails_i18n=#{I18n.load_path.any? { |p| p.include?('rails-i18n') }}"
+puts "RESULT enabled_modules=#{Rails.application.config.rails_i18n.enabled_modules.inspect rescue 'n/a'}"

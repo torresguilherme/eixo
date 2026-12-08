@@ -37,11 +37,17 @@ class Public::Api::V1::ProposalPreviewsController < PublicController
   end
 
   # Anyone holding the public link can record a decision once. An already
-  # decided proposal keeps its status so the link cannot be flipped later.
+  # decided proposal keeps its status so the link cannot be flipped later, and a
+  # proposal past its validity date is closed as expired instead of accepting a
+  # decision the seller is no longer bound to honour.
   def decide(new_status)
     return render_not_found if @proposal.blank?
 
-    @proposal.update!(status: new_status) if @proposal.draft? || @proposal.sent?
+    if @proposal.validity_elapsed?
+      @proposal.update!(status: :expired) if @proposal.draft? || @proposal.sent?
+    elsif @proposal.draft? || @proposal.sent?
+      @proposal.update!(status: new_status)
+    end
     redirect_to public_proposal_path(@proposal.public_token), status: :see_other
   end
 

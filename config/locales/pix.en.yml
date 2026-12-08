@@ -6,6 +6,7 @@ en:
       paid: 'Paid'
       expired: 'Expired'
       canceled: 'Canceled'
+    receiver_incomplete: 'Fill in the Pix key, the receiver name and the receiver city.'
     preview:
       title: 'Pix charge'
       receiver: 'Receiver'
