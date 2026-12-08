@@ -12,9 +12,10 @@ RSpec.describe AutomationFlows::AnswerService do
   before { account.enable_features!('crm_pipeline') }
 
   # A flow whose first step is the ask, so the run parks on the question message.
-  def parked_run(target, content_type: 'input_select')
+  def parked_run(target, content_type: 'input_select', validation: nil)
     payload = { 'content' => 'Q', 'content_type' => content_type, 'target' => target }
     payload['items'] = [{ 'title' => 'A', 'value' => 'a' }] if content_type == 'input_select'
+    payload['validation'] = validation if validation
     flow = create(:automation_flow, account: account, event_name: 'conversation_created',
                                     steps_attributes: [{ kind: 'ask', payload: payload }])
     run = create(:automation_flow_run, account: account, automation_flow: flow, conversation: conversation, deal: nil)
@@ -95,6 +96,57 @@ RSpec.describe AutomationFlows::AnswerService do
 
       expect(run.reload).to be_completed
       expect(run.variables['name']).to eq('Bob')
+    end
+  end
+
+  describe 'answer validation' do
+    it 'stores the answer when it is a valid email' do
+      run, = parked_run({ 'scope' => 'variable', 'name' => 'email' }, content_type: 'text',
+                                                                      validation: { 'type' => 'email' })
+      reply = create(:message, conversation: conversation, account: account, inbox: inbox,
+                               message_type: :incoming, content: 'alice@example.com', sender: contact)
+
+      described_class.new(answer: reply, conversation: conversation).perform
+
+      expect(run.reload).to be_completed
+      expect(run.variables['email']).to eq('alice@example.com')
+    end
+
+    it 'keeps the run waiting and re-asks when the answer is invalid' do
+      run, = parked_run({ 'scope' => 'variable', 'name' => 'email' }, content_type: 'text',
+                                                                      validation: { 'type' => 'email', 'message' => 'Send a real email' })
+      reply = create(:message, conversation: conversation, account: account, inbox: inbox,
+                               message_type: :incoming, content: 'not-an-email', sender: contact)
+
+      expect do
+        described_class.new(answer: reply, conversation: conversation).perform
+      end.to change { conversation.messages.count }.by(1)
+
+      expect(run.reload).to be_waiting
+      expect(run.variables['email']).to be_nil
+      expect(conversation.messages.last.content).to eq('Send a real email')
+    end
+
+    it 'validates a numeric range' do
+      validation = { 'type' => 'range', 'min' => 1, 'max' => 10 }
+      run, = parked_run({ 'scope' => 'variable', 'name' => 'qty' }, content_type: 'text', validation: validation)
+      reply = create(:message, conversation: conversation, account: account, inbox: inbox,
+                               message_type: :incoming, content: '50', sender: contact)
+
+      described_class.new(answer: reply, conversation: conversation).perform
+
+      expect(run.reload).to be_waiting
+      expect(run.variables['qty']).to be_nil
+    end
+
+    it 'stops re-asking after the maximum number of attempts' do
+      run, = parked_run({ 'scope' => 'variable', 'name' => 'email' }, content_type: 'text',
+                                                                      validation: { 'type' => 'email', 'message' => 'Send a real email' })
+      run.update!(variables: { '__validation_attempts' => described_class::MAX_ATTEMPTS }.stringify_keys)
+
+      expect do
+        described_class.new(answer: conversation.messages.last, conversation: conversation).perform
+      end.not_to(change { conversation.messages.count })
     end
   end
 end

@@ -169,7 +169,20 @@
         "TARGET_NAME_PLACEHOLDER": "e.g. budget",
         "TARGET_KEY": "Attribute key",
         "TARGET_KEY_PLACEHOLDER": "e.g. budget",
-        "TARGET_HINT": "The bot waits for the answer and stores it here, then continues."
+        "TARGET_HINT": "The bot waits for the answer and stores it here, then continues.",
+        "PLACEHOLDER_HINT": "Use tokens like {{contact.name}}, {{deal.name}} or {{var.orcamento}} — they are filled from the contact, the deal and captured answers.",
+        "VALIDATION": "Answer validation",
+        "VALIDATION_NONE": "No validation",
+        "VALIDATION_EMAIL": "Must be an email",
+        "VALIDATION_PHONE": "Must be a phone number",
+        "VALIDATION_REGEX": "Must match a pattern",
+        "VALIDATION_RANGE": "Must be a number in a range",
+        "VALIDATION_PATTERN": "Pattern (regular expression)",
+        "VALIDATION_PATTERN_PLACEHOLDER": "e.g. ^\\d{5}$",
+        "VALIDATION_MIN": "Minimum",
+        "VALIDATION_MAX": "Maximum",
+        "VALIDATION_MESSAGE": "Message when invalid",
+        "VALIDATION_MESSAGE_PLACEHOLDER": "e.g. Please send a valid email"
       },
       "ACTIVE_HOURS": {
         "TITLE": "Activation hours",

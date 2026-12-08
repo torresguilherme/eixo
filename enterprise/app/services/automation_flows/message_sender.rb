@@ -3,6 +3,11 @@
 # is attributed and delivered like any other bot reply. Interactive content (`input_select`
 # with items) rides along in content_attributes, which is where the widget and the channel
 # senders read it from.
+#
+# The text may carry Liquid tokens. The deal and the values captured earlier in the run are
+# exposed as extra drops (`deal`, `var`), so a step can write `{{deal.name}}` or
+# `{{var.orcamento}}`; the contact/agent/inbox/account drops the message model already
+# provides work here too.
 class AutomationFlows::MessageSender
   pattr_initialize [:run!, :payload!]
 
@@ -24,7 +29,8 @@ class AutomationFlows::MessageSender
     params = {
       content: payload['content'].to_s,
       private: false,
-      content_attributes: { automation_flow_id: run.automation_flow_id }
+      content_attributes: { automation_flow_id: run.automation_flow_id },
+      liquid_drops: extra_drops
     }
     content_type = payload['content_type'].presence
     return params if content_type.blank? || content_type == 'text'
@@ -32,18 +38,52 @@ class AutomationFlows::MessageSender
     params.merge(content_type: content_type, content_attributes: content_attributes)
   end
 
-  def content_attributes
-    attributes = { automation_flow_id: run.automation_flow_id }
-    attributes[:items] = normalized_items if payload['content_type'] == 'input_select'
-    attributes
+  # The drops the message model merges over its defaults: the deal this run is driving and
+  # the run's captured variables. `var` reads a variable by name, so `{{var.orcamento}}`
+  # resolves to whatever an earlier ask step stored.
+  def extra_drops
+    drops = {}
+    drops['deal'] = DealDrop.new(run.deal) if run.deal.present?
+    drops['var'] = (run.variables || {})
+    drops
   end
 
+  # Item titles are rendered here (the message model only renders the content), so they need
+  # the full drop set: the standard contact/agent/conversation/inbox/account drops the model
+  # uses, plus this run's extras.
+  def item_drops
+    {
+      'contact' => ContactDrop.new(conversation.contact),
+      'agent' => UserDrop.new(conversation.assignee),
+      'conversation' => ConversationDrop.new(conversation),
+      'inbox' => InboxDrop.new(conversation.inbox),
+      'account' => AccountDrop.new(conversation.account)
+    }.merge(extra_drops)
+  end
+
+  # Item titles are rendered here (the message model only renders the content), using the
+  # same drops, so a button can read `{{contact.name}}` or a captured value too.
   def normalized_items
     Array(payload['items']).filter_map do |item|
       item = item.to_h.with_indifferent_access
       next if item['title'].blank?
 
-      { title: item['title'], value: item['value'].presence || item['title'] }
+      {
+        title: render_liquid(item['title']),
+        value: render_liquid(item['value']).presence || item['title']
+      }
     end
+  end
+
+  def render_liquid(text)
+    Liquid::Template.parse(text.to_s).render(item_drops)
+  rescue Liquid::Error
+    text.to_s
+  end
+
+  def content_attributes
+    attributes = { automation_flow_id: run.automation_flow_id }
+    attributes[:items] = normalized_items if payload['content_type'] == 'input_select'
+    attributes
   end
 end

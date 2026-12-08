@@ -6,6 +6,11 @@
 # with the contact's reply. Either way the answer is written to the step's target (contact
 # custom attribute, deal custom attribute, or a run variable) and the run resumes.
 class AutomationFlows::AnswerService
+  # How many times a failing validation makes the bot re-ask before it stops replying. The
+  # await window then expires and the run moves on, so a contact stuck on a bad answer cannot
+  # keep the run parked forever.
+  MAX_ATTEMPTS = 3
+
   # `answer` is the message that carries the answer: the updated question for an interactive
   # question, or the incoming reply for a text question. `conversation` is the thread the run
   # is moving through.
@@ -17,6 +22,7 @@ class AutomationFlows::AnswerService
 
     value = extract_value
     return if value.blank?
+    return unless valid_answer?(run, value)
     return unless run.claim_answer!(run.awaiting_message_id)
 
     store_answer(run, value)
@@ -71,6 +77,66 @@ class AutomationFlows::AnswerService
     else
       write_variable(run, target[:name] || target[:key], value)
     end
+  end
+
+  # Runs the ask step's optional validation. A failing answer is not stored and the run stays
+  # parked so the contact can try again: when the ask carries an error message we send it, and
+  # after MAX_ATTEMPTS we stop replying (the await window eventually expires and the run moves
+  # on) so a persistent bad answer cannot loop forever. Returns true when the answer is usable.
+  def valid_answer?(run, value)
+    validation = ask_payload(run)&.dig('validation').to_h.with_indifferent_access
+    return true if validation.blank? || validation[:type].blank? || validation[:type] == 'none'
+    return true if validators_match(validation, value)
+
+    reply_invalid(run, validation)
+    false
+  end
+
+  def validators_match(validation, value)
+    case validation[:type]
+    when 'email' then value.match?(URI::MailTo::EMAIL_REGEXP)
+    when 'phone' then value.match?(/\A\+?[0-9][0-9\s().-]{5,}\z/)
+    when 'regex' then regex_match?(validation[:pattern], value)
+    when 'range' then range_match?(validation, value)
+    else true
+    end
+  end
+
+  def regex_match?(pattern, value)
+    return false if pattern.blank?
+
+    Regexp.new(pattern).match?(value)
+  rescue RegexpError => e
+    ChatwootExceptionTracker.new(e, account: conversation.account).capture_exception
+    false
+  end
+
+  def range_match?(validation, value)
+    return false unless value.match?(/\A-?\d+(\.\d+)?\z/)
+
+    number = value.to_f
+    number.between?(validation[:min].to_f, validation[:max].to_f)
+  end
+
+  def reply_invalid(run, validation)
+    attempts = run.variables.to_h['__validation_attempts'].to_i + 1
+    run.update!(variables: (run.variables || {}).merge('__validation_attempts' => attempts))
+    return if attempts > MAX_ATTEMPTS
+
+    message = validation[:message].presence || I18n.t('errors.crm_pipeline.automation_flows.answer_invalid')
+    Messages::MessageBuilder.new(
+      nil, conversation,
+      { content: message, private: false, content_attributes: { automation_flow_id: run.automation_flow_id },
+        liquid_drops: validation_drops(run) }
+    ).perform
+  end
+
+  # The same extra drops a normal step message gets, so the error text may read the deal or a
+  # captured value too.
+  def validation_drops(run)
+    drops = { 'var' => run.variables || {} }
+    drops['deal'] = DealDrop.new(run.deal) if run.deal.present?
+    drops
   end
 
   def write_custom_attribute(record, key, value)

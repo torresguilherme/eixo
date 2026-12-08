@@ -117,6 +117,28 @@ RSpec.describe CrmPipeline::Deals::AutomationActionService do
       end
     end
 
+    context 'with send_webhook_event' do
+      let(:actions) { [action('send_webhook_event', ['https://example.com/hook'])] }
+
+      it 'enqueues a webhook carrying the deal' do
+        expect do
+          described_class.new(rule: rule, account: account, deal: deal).perform
+        end.to have_enqueued_job(WebhookJob).with('https://example.com/hook', hash_including(:deal))
+      end
+
+      it 'includes the linked conversation data when the deal has one' do
+        conversation = create(:conversation, account: account)
+        create(:deal_conversation, deal: deal, conversation: conversation)
+
+        expect do
+          described_class.new(rule: rule, account: account, deal: deal).perform
+        end.to have_enqueued_job(WebhookJob).with(
+          'https://example.com/hook',
+          hash_including(:deal, :id, :account)
+        )
+      end
+    end
+
     context 'when an action fails' do
       let(:actions) { [action('close_deal', ['cancelled'])] }
 

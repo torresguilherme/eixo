@@ -17,7 +17,19 @@ const normalizeCondition = condition => ({
   query_operator: condition?.query_operator || 'and',
 });
 
-// A message/ask step's content and, for an ask, where the captured answer goes.
+// A message/ask step's content and, for an ask, where the captured answer goes. An ask may
+// also carry a validation the answer must pass before the flow continues.
+const normalizeValidation = validation =>
+  validation
+    ? {
+        type: validation.type || 'none',
+        pattern: validation.pattern || '',
+        min: validation.min ?? '',
+        max: validation.max ?? '',
+        message: validation.message || '',
+      }
+    : undefined;
+
 const normalizeMessagePayload = payload => ({
   content: payload?.content || '',
   content_type: payload?.content_type || 'text',
@@ -32,6 +44,7 @@ const normalizeMessagePayload = payload => ({
         name: payload.target.name || '',
       }
     : undefined,
+  validation: normalizeValidation(payload?.validation),
 });
 
 // A step's own name, used as a `goto` target. A goto/end step has no name (a goto's
@@ -136,6 +149,7 @@ export const buildAskStep = () => ({
     content_type: 'text',
     items: [],
     target: { scope: 'variable', key: '', name: '' },
+    validation: { type: 'none', pattern: '', min: '', max: '', message: '' },
   },
 });
 
@@ -276,6 +290,17 @@ const messageStepPayload = step => {
   }
   if (step.kind === 'ask') {
     payload.target = askTarget(step.payload.target);
+    const validation = step.payload.validation;
+    if (validation && validation.type && validation.type !== 'none') {
+      payload.validation = {
+        type: validation.type,
+        ...(validation.type === 'regex' ? { pattern: validation.pattern } : {}),
+        ...(validation.type === 'range'
+          ? { min: validation.min, max: validation.max }
+          : {}),
+        ...(validation.message ? { message: validation.message } : {}),
+      };
+    }
   }
   return payload;
 };

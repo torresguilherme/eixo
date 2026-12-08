@@ -88,6 +88,34 @@ class CrmPipeline::Deals::AutomationActionService
     conversation.add_labels(labels)
   end
 
+  # Sends a webhook for a flow step. Mirrors AutomationRules::ActionService, which builds
+  # the payload from the conversation; a deal may have no linked conversation, so the deal
+  # itself is always attached and the conversation data is added when present.
+  def send_webhook_event(webhook_url)
+    return if webhook_url.blank?
+
+    WebhookJob.perform_later(webhook_url[0], payload)
+  end
+
+  def payload
+    return { event: "automation_event.#{rule.event_name}", deal: deal_payload } if conversation.blank?
+
+    conversation.webhook_data.merge(event: "automation_event.#{rule.event_name}", deal: deal_payload)
+  end
+
+  def deal_payload
+    {
+      id: deal.id,
+      name: deal.name,
+      value: deal.value,
+      currency: deal.currency,
+      status: deal.status,
+      pipeline_id: deal.pipeline_id,
+      pipeline_stage_id: deal.pipeline_stage_id,
+      custom_attributes: deal.custom_attributes
+    }
+  end
+
   def conversation
     @conversation ||= deal.conversations.first
   end
