@@ -16,6 +16,7 @@ import FlowInboxSelector from './FlowInboxSelector.vue';
 import {
   nextStepKey,
   normalizeActiveHours,
+  defaultAddStepOptions,
 } from 'dashboard/helper/crm/automationFlowPayload';
 
 // Create/edit a Salesbot flow: a trigger event plus an ordered list of steps. Deal events
@@ -45,9 +46,10 @@ const { getActionDropdownValues, getConditionDropdownValues } =
 const dialogRef = ref(null);
 const flow = ref(null);
 const showErrors = ref(false);
-// The builder has two views of the same steps: a compact list and the canvas graph. The
-// list is the default so the editor opens the same way it always has.
-const viewMode = ref('list');
+// The builder has two views of the same steps: the canvas graph and a compact list. The
+// graph is the default so a new flow opens as a visual workflow, the way Salesbot is meant
+// to be read; the list stays one click away for quick text edits.
+const viewMode = ref('graph');
 
 const form = reactive({
   name: '',
@@ -90,6 +92,13 @@ const actionTypes = computed(() =>
   }))
 );
 
+// The trigger's human label, shown as the trigger card at the top of the graph.
+const currentEventLabel = computed(
+  () =>
+    eventOptions.value.find(option => option.value === form.eventName)?.label ||
+    ''
+);
+
 const nameError = computed(() =>
   showErrors.value && !form.name.trim() ? t('CRM.COMMON.REQUIRED') : ''
 );
@@ -123,6 +132,9 @@ watch(
 
 const open = flowToEdit => {
   flow.value = flowToEdit || null;
+  // Always open on the graph; a previous session's list view should not leak into the next
+  // edit, and a new flow should start as the visual workflow it is.
+  viewMode.value = 'graph';
   dialogRef.value?.open();
 };
 
@@ -164,6 +176,7 @@ const dialogWidth = computed(() =>
     "
     :confirm-button-label="t('CRM.AUTOMATIONS.FORM.SUBMIT')"
     :is-loading="isSubmitting"
+    show-close-button
     @confirm="handleConfirm"
   >
     <!-- Graph mode: settings in a narrow scrolling column, the canvas filling the rest. -->
@@ -252,6 +265,8 @@ const dialogWidth = computed(() =>
           :action-types="actionTypes"
           :action-dropdown-values="getActionDropdownValues"
           :get-condition-dropdown-values="getConditionDropdownValues"
+          :add-options="defaultAddStepOptions"
+          :trigger-label="currentEventLabel"
         />
         <p v-if="stepsError" class="mb-0 text-xs text-n-ruby-11">
           {{ stepsError }}

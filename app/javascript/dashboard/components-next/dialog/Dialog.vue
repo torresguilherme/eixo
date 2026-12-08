@@ -48,6 +48,12 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  // Opt-in cross button in the header, for long dialogs (like the Salesbot editor) where
+  // the footer "cancel" is easy to miss. Off by default so every other dialog is unchanged.
+  showCloseButton: {
+    type: Boolean,
+    default: false,
+  },
   overflowYAuto: {
     type: Boolean,
     default: false,
@@ -176,10 +182,27 @@ defineExpose({ open, close });
           @submit.prevent="confirm"
           @click.stop
         >
-          <div v-if="title || description" class="flex flex-col gap-2">
-            <h3 class="text-base font-medium leading-6 text-n-slate-12">
-              {{ title }}
-            </h3>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-3">
+              <h3
+                v-if="title"
+                class="text-base font-medium leading-6 text-n-slate-12"
+              >
+                {{ title }}
+              </h3>
+              <Button
+                v-if="showCloseButton"
+                icon="i-lucide-x"
+                variant="ghost"
+                color="slate"
+                size="xs"
+                type="button"
+                class="shrink-0"
+                :aria-label="t('DIALOG.BUTTONS.CLOSE')"
+                :disabled="disableClose"
+                @click="requestClose"
+              />
+            </div>
             <slot name="description">
               <p v-if="description" class="mb-0 text-sm text-n-slate-11">
                 {{ description }}
