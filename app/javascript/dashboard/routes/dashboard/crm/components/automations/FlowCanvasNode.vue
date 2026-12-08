@@ -22,6 +22,7 @@ const emit = defineEmits([
   'select',
   'remove',
   'resize',
+  'insert-after',
 ]);
 
 const model = defineModel({ type: Object, required: true });
@@ -47,50 +48,64 @@ const style = computed(() => ({
 </script>
 
 <template>
-  <div
-    ref="cardRef"
-    class="absolute w-72 rounded-xl bg-n-surface-1 border border-n-weak shadow-sm"
-    :class="[
-      selected ? 'outline outline-2 outline-n-brand' : '',
-      connecting ? 'cursor-crosshair' : '',
-    ]"
-    :style="style"
-    @pointerdown="emit('select')"
-  >
-    <button
-      type="button"
-      class="flex items-center gap-2 w-full px-2 py-1.5 cursor-grab border-0 rounded-t-xl bg-n-alpha-black2 text-n-slate-11"
-      @pointerdown.stop="emit('drag-start', $event)"
+  <div class="absolute" :style="style">
+    <div
+      ref="cardRef"
+      class="rounded-xl bg-n-surface-1 border border-n-weak shadow-sm w-72"
+      :class="[
+        selected ? 'outline outline-2 outline-n-brand' : '',
+        connecting ? 'cursor-crosshair' : '',
+      ]"
+      @pointerdown="emit('select')"
     >
-      <i class="i-lucide-grip-vertical size-3.5" />
-      <span class="text-xs font-medium">
-        {{ $t('CRM.AUTOMATIONS.CANVAS.DRAG_NODE') }}
-      </span>
-    </button>
-
-    <div class="p-2">
-      <FlowStepRow
-        v-model="model"
-        :action-types="actionTypes"
-        :action-dropdown-values="actionDropdownValues"
-        :get-condition-dropdown-values="getConditionDropdownValues"
-        :available-labels="availableLabels"
-        @remove="emit('remove')"
-      />
-    </div>
-
-    <div class="flex items-center justify-between px-2 pb-2">
       <button
         type="button"
-        class="flex items-center justify-center size-4 rounded-full border-0 bg-n-brand text-white"
-        :aria-label="$t('CRM.AUTOMATIONS.CANVAS.CONNECT')"
-        @pointerdown.stop="emit('connect-start', $event)"
+        class="flex items-center gap-2 w-full px-2 py-1.5 cursor-grab border-0 rounded-t-xl bg-n-alpha-black2 text-n-slate-11"
+        @pointerdown.stop="emit('drag-start', $event)"
       >
-        <i class="i-lucide-plus size-3" />
+        <i class="i-lucide-grip-vertical size-3.5" />
+        <span class="text-xs font-medium">
+          {{ $t('CRM.AUTOMATIONS.CANVAS.DRAG_NODE') }}
+        </span>
       </button>
-      <span class="text-[10px] text-n-slate-10">
-        {{ $t('CRM.AUTOMATIONS.CANVAS.NODE_INDEX', { index: index + 1 }) }}
-      </span>
+
+      <div class="p-2">
+        <FlowStepRow
+          v-model="model"
+          :action-types="actionTypes"
+          :action-dropdown-values="actionDropdownValues"
+          :get-condition-dropdown-values="getConditionDropdownValues"
+          :available-labels="availableLabels"
+          @remove="emit('remove')"
+        />
+      </div>
+
+      <div class="flex items-center justify-between px-2 pb-2">
+        <button
+          type="button"
+          class="flex items-center justify-center size-4 rounded-full border-0 bg-n-brand text-white"
+          :aria-label="$t('CRM.AUTOMATIONS.CANVAS.CONNECT')"
+          @pointerdown.stop="emit('connect-start', $event)"
+        >
+          <i class="i-lucide-plus size-3" />
+        </button>
+        <span class="text-[10px] text-n-slate-10">
+          {{ $t('CRM.AUTOMATIONS.CANVAS.NODE_INDEX', { index: index + 1 }) }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Insert the next step right below this one, the way Salesbot chains actions. -->
+    <div class="flex justify-start ps-1">
+      <button
+        type="button"
+        class="flex items-center justify-center w-6 h-6 mt-2 transition-colors rounded-full border border-dashed bg-n-surface-1 border-n-weak text-n-slate-10 hover:text-n-brand hover:border-n-brand"
+        :aria-label="$t('CRM.AUTOMATIONS.CANVAS.ADD_NEXT')"
+        @pointerdown.stop
+        @click.stop="emit('insert-after')"
+      >
+        <i class="i-lucide-plus size-3.5" />
+      </button>
     </div>
   </div>
 </template>
