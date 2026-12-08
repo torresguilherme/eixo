@@ -51,4 +51,75 @@ describe('FlowMessageStep', () => {
     expect(wrapper.text()).toContain('Save the answer in');
     expect(wrapper.text()).toContain('A flow variable');
   });
+
+  it('does not show the answer validation on a message step', () => {
+    const wrapper = mountStep({
+      content: 'Hi',
+      content_type: 'text',
+      items: [],
+    });
+
+    expect(wrapper.text()).not.toContain('Answer validation');
+  });
+
+  it('shows the answer validation controls for an ask step', () => {
+    const wrapper = mountStep(
+      {
+        content: 'Email?',
+        content_type: 'text',
+        items: [],
+        target: { scope: 'variable', name: 'email' },
+        validation: { type: 'none' },
+      },
+      true
+    );
+
+    expect(wrapper.text()).toContain('Answer validation');
+    expect(wrapper.text()).toContain('No validation');
+  });
+
+  it('shows the pattern field only when the validation is a regex', () => {
+    const regex = mountStep(
+      {
+        content: 'Code?',
+        content_type: 'text',
+        items: [],
+        target: { scope: 'variable', name: 'code' },
+        validation: { type: 'regex', pattern: '' },
+      },
+      true
+    );
+
+    expect(regex.text()).toContain('Pattern (regular expression)');
+    expect(regex.text()).not.toContain('Minimum');
+  });
+
+  it('shows the min/max fields only when the validation is a range', () => {
+    const range = mountStep(
+      {
+        content: 'Qty?',
+        content_type: 'text',
+        items: [],
+        target: { scope: 'variable', name: 'qty' },
+        validation: { type: 'range', min: 1, max: 10 },
+      },
+      true
+    );
+
+    expect(range.text()).toContain('Minimum');
+    expect(range.text()).toContain('Maximum');
+    expect(range.text()).not.toContain('Pattern (regular expression)');
+  });
+
+  it('renders the token hint with literal double braces', () => {
+    const wrapper = mountStep({
+      content: 'Hi',
+      content_type: 'text',
+      items: [],
+    });
+
+    // The hint lists real tokens, so the message must survive vue-i18n's brace parsing.
+    expect(wrapper.text()).toContain('{{contact.name}}');
+    expect(wrapper.text()).toContain('{{var.orcamento}}');
+  });
 });
