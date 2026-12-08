@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import FlowCanvasNode from './FlowCanvasNode.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import {
   computeEdges,
   layoutSteps,
@@ -26,9 +27,14 @@ defineProps({
   // The human label of the event that starts the flow, drawn as the trigger card above the
   // first step so the graph reads as "when this happens, then these steps".
   triggerLabel: { type: String, default: '' },
+  // The events the trigger card offers, so the starting event can be changed from the canvas
+  // itself rather than only from the settings column.
+  eventOptions: { type: Array, default: () => [] },
 });
 
 const steps = defineModel({ type: Array, required: true });
+// Two-way event binding: the trigger card edits the same `eventName` the form holds.
+const eventName = defineModel('eventName', { type: String, default: '' });
 
 // Node geometry. The width matches the card's Tailwind class (w-72); the height is only a
 // fallback used until the node reports its real height (see `measuredHeights`), because a
@@ -501,11 +507,19 @@ onBeforeUnmount(() => {
           >
             <i class="i-lucide-zap size-4" />
           </span>
-          <div class="flex flex-col min-w-0">
+          <div class="flex flex-col min-w-0 grow">
             <span class="text-[10px] uppercase text-n-slate-11">
               {{ $t('CRM.AUTOMATIONS.CANVAS.TRIGGER') }}
             </span>
-            <span class="text-sm font-medium truncate text-n-slate-12">
+            <!-- The event can be changed right here; the settings column stays in sync through
+                 the shared model. Falls back to the plain label when no events are passed. -->
+            <Select
+              v-if="eventOptions.length"
+              v-model="eventName"
+              :options="eventOptions"
+              :aria-label="$t('CRM.AUTOMATIONS.CANVAS.TRIGGER')"
+            />
+            <span v-else class="text-sm font-medium truncate text-n-slate-12">
               {{ triggerLabel }}
             </span>
           </div>
