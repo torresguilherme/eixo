@@ -101,6 +101,19 @@ const formClass = computed(() =>
   props.width === 'full' ? 'h-full overflow-hidden' : 'h-auto overflow-visible'
 );
 
+// The default slot becomes a flex-filling region in full mode so a child can take the box's
+// height. Outside full mode the wrapper uses `display: contents`, so it adds no layout box
+// and leaves every other dialog exactly as it was.
+const slotWrapperClass = computed(() =>
+  props.width === 'full' ? 'flex flex-col min-h-0 grow' : 'contents'
+);
+
+// OnClickOutside renders its own wrapper element between the dialog and the form. In full
+// mode that wrapper has to pass the dialog's height down, or the form cannot fill it.
+const wrapperHeightClass = computed(() =>
+  props.width === 'full' ? 'h-full' : ''
+);
+
 const open = () => {
   isOpen.value = true;
   dialogRef.value?.showModal();
@@ -155,7 +168,7 @@ defineExpose({ open, close });
       @close.prevent="handleDialogClose"
       @cancel="handleDialogCancel"
     >
-      <OnClickOutside @trigger="handleClickOutside">
+      <OnClickOutside :class="wrapperHeightClass" @trigger="handleClickOutside">
         <form
           ref="dialogContentRef"
           class="flex flex-col w-full gap-6 p-6 text-start align-middle transition-all duration-300 ease-in-out transform bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
@@ -173,19 +186,26 @@ defineExpose({ open, close });
               </p>
             </slot>
           </div>
-          <slot v-if="isOpen" />
+          <div :class="slotWrapperClass">
+            <slot v-if="isOpen" />
+          </div>
           <!-- Dialog content will be injected here -->
           <slot name="footer">
             <div
               v-if="showCancelButton || showConfirmButton"
-              class="flex items-center justify-between w-full gap-3"
+              class="flex items-center gap-3"
+              :class="
+                width === 'full'
+                  ? 'justify-end ms-auto'
+                  : 'justify-between w-full'
+              "
             >
               <Button
                 v-if="showCancelButton"
                 variant="faded"
                 color="slate"
                 :label="cancelButtonLabel || t('DIALOG.BUTTONS.CANCEL')"
-                class="w-full"
+                :class="width === 'full' ? '' : 'w-full'"
                 type="button"
                 :disabled="disableClose"
                 @click="requestClose"
@@ -194,7 +214,7 @@ defineExpose({ open, close });
                 v-if="showConfirmButton"
                 :color="type === 'edit' ? 'blue' : 'ruby'"
                 :label="confirmButtonLabel || t('DIALOG.BUTTONS.CONFIRM')"
-                class="w-full"
+                :class="width === 'full' ? '' : 'w-full'"
                 :is-loading="isLoading"
                 :disabled="disableConfirmButton || isLoading"
                 type="submit"

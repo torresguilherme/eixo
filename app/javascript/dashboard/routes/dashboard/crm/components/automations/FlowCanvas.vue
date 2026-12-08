@@ -296,48 +296,47 @@ onBeforeUnmount(() => {
 <template>
   <div class="relative flex flex-col h-full min-h-[420px]">
     <div
-      class="absolute z-10 flex items-center gap-1 px-1 py-0.5 border rounded-lg shadow-sm top-2 end-2 bg-n-surface-1/95 border-n-weak backdrop-blur-sm"
-    >
-      <Button
-        icon="i-lucide-zoom-out"
-        color="slate"
-        variant="faded"
-        xs
-        :aria-label="$t('CRM.AUTOMATIONS.CANVAS.ZOOM_OUT')"
-        @click="zoomBy(-ZOOM_STEP)"
-      />
-      <span
-        class="min-w-12 px-2 text-xs text-center tabular-nums text-n-slate-11"
-      >
-        {{
-          $t('CRM.AUTOMATIONS.CANVAS.ZOOM_LEVEL', {
-            percent: Math.round(scale * 100),
-          })
-        }}
-      </span>
-      <Button
-        icon="i-lucide-zoom-in"
-        color="slate"
-        variant="faded"
-        xs
-        :aria-label="$t('CRM.AUTOMATIONS.CANVAS.ZOOM_IN')"
-        @click="zoomBy(ZOOM_STEP)"
-      />
-      <Button
-        icon="i-lucide-maximize"
-        color="slate"
-        variant="faded"
-        xs
-        :aria-label="$t('CRM.AUTOMATIONS.CANVAS.ZOOM_RESET')"
-        @click="resetView"
-      />
-    </div>
-
-    <div
       ref="viewportRef"
       class="relative grow overflow-hidden border rounded-xl bg-n-alpha-black1 border-n-weak cursor-grab"
       @pointerdown="onBackgroundPointerDown"
     >
+      <div
+        class="absolute z-20 flex items-center gap-1 px-1 py-0.5 border rounded-lg shadow-sm bottom-3 end-3 bg-n-surface-1/95 border-n-weak backdrop-blur-sm"
+      >
+        <Button
+          icon="i-lucide-zoom-out"
+          color="slate"
+          variant="faded"
+          xs
+          :aria-label="$t('CRM.AUTOMATIONS.CANVAS.ZOOM_OUT')"
+          @click="zoomBy(-ZOOM_STEP)"
+        />
+        <span
+          class="min-w-12 px-2 text-xs text-center tabular-nums text-n-slate-11"
+        >
+          {{
+            $t('CRM.AUTOMATIONS.CANVAS.ZOOM_LEVEL', {
+              percent: Math.round(scale * 100),
+            })
+          }}
+        </span>
+        <Button
+          icon="i-lucide-zoom-in"
+          color="slate"
+          variant="faded"
+          xs
+          :aria-label="$t('CRM.AUTOMATIONS.CANVAS.ZOOM_IN')"
+          @click="zoomBy(ZOOM_STEP)"
+        />
+        <Button
+          icon="i-lucide-maximize"
+          color="slate"
+          variant="faded"
+          xs
+          :aria-label="$t('CRM.AUTOMATIONS.CANVAS.ZOOM_RESET')"
+          @click="resetView"
+        />
+      </div>
       <div class="relative" :style="canvasStyle">
         <svg class="absolute inset-0 pointer-events-none w-full h-full">
           <defs>
