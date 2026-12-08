@@ -56,7 +56,9 @@ const props = defineProps({
     type: String,
     default: 'lg',
     validator: value =>
-      ['5xl', '4xl', '3xl', '2xl', 'xl', 'lg', 'md', 'sm'].includes(value),
+      ['full', '5xl', '4xl', '3xl', '2xl', 'xl', 'lg', 'md', 'sm'].includes(
+        value
+      ),
   },
   position: {
     type: String,
@@ -75,6 +77,7 @@ const isOpen = ref(false);
 
 const maxWidthClass = computed(() => {
   const classesMap = {
+    full: 'max-w-[95vw] h-[92vh]',
     '5xl': 'max-w-5xl',
     '4xl': 'max-w-4xl',
     '3xl': 'max-w-3xl',
@@ -90,6 +93,12 @@ const maxWidthClass = computed(() => {
 
 const positionClass = computed(() =>
   props.position === 'top' ? 'dialog-position-top' : ''
+);
+
+// In full mode the dialog is a tall, near-fullscreen surface, so the inner form has to fill
+// its height (the graph editor sizes itself against this box) and clip its own scrolling.
+const formClass = computed(() =>
+  props.width === 'full' ? 'h-full overflow-hidden' : 'h-auto overflow-visible'
 );
 
 const open = () => {
@@ -149,7 +158,8 @@ defineExpose({ open, close });
       <OnClickOutside @trigger="handleClickOutside">
         <form
           ref="dialogContentRef"
-          class="flex flex-col w-full h-auto gap-6 p-6 overflow-visible text-start align-middle transition-all duration-300 ease-in-out transform bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+          class="flex flex-col w-full gap-6 p-6 text-start align-middle transition-all duration-300 ease-in-out transform bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+          :class="formClass"
           @submit.prevent="confirm"
           @click.stop
         >

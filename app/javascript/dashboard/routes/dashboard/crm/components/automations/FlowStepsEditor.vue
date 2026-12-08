@@ -132,7 +132,7 @@ const moveStep = (index, direction) => {
       </template>
     </Draggable>
 
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <Button
         v-for="option in addOptions"
         :key="option.key"

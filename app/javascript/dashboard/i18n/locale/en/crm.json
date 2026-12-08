@@ -198,7 +198,15 @@
         "VIEW_GRAPH": "Graph",
         "DRAG_NODE": "Drag to move",
         "CONNECT": "Connect to another step",
-        "NODE_INDEX": "Step {index}"
+        "NODE_INDEX": "Step {index}",
+        "EXPAND": "Open full-screen editor",
+        "COLLAPSE": "Back to the form",
+        "ZOOM_IN": "Zoom in",
+        "ZOOM_OUT": "Zoom out",
+        "ZOOM_RESET": "Fit to screen",
+        "ZOOM_LEVEL": "Zoom {percent}%",
+        "EMPTY": "Add a step to draw the flow.",
+        "HINT": "Drag the cards to reorder; use the handle to connect one step to another."
       },
       "IF": {
         "LABEL": "Condition",
