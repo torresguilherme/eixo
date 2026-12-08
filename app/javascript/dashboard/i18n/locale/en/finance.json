@@ -57,6 +57,9 @@
       "SAVE_ERROR": "Could not save the entry",
       "DELETE_SUCCESS": "Entry deleted",
       "DELETE_ERROR": "Could not delete the entry",
+      "EXPORT": "Export CSV",
+      "EXPORT_SUCCESS": "Export ready",
+      "EXPORT_ERROR": "Could not export the entries",
       "COLUMNS": {
         "DESCRIPTION": "Description",
         "ACCOUNT": "Account",

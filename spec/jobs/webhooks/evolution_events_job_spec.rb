@@ -20,6 +20,12 @@ RSpec.describe Webhooks::EvolutionEventsJob do
   end
   let(:json_headers) { { 'Content-Type' => 'application/json' } }
 
+  before do
+    # Inbound messages backfill the contact profile from Evolution.
+    stub_request(:post, 'https://evolution.example.com/chat/fetchProfile/chatwoot-1')
+      .to_return(status: 200, body: {}.to_json, headers: json_headers)
+  end
+
   describe 'messages.upsert' do
     it 'creates an inbound message' do
       job.perform(

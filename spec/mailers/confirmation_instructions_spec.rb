@@ -7,7 +7,7 @@ RSpec.describe 'Devise::Mailer' do
     let(:account) { create(:account) }
     let!(:confirmable_user) { create(:user, inviter: inviter_val, account: account) }
     let(:inviter_val) { nil }
-    let(:mail) { Devise::Mailer.confirmation_instructions(confirmable_user.reload, nil, {}) }
+    let(:mail) { Devise::Mailer.confirmation_instructions(confirmable_user, confirmable_user.confirmation_token, {}) }
     let(:mail_body) { CGI.unescapeHTML(mail.body.to_s) }
     let(:brand_name) { GlobalConfig.get_value('BRAND_NAME') || 'EIXO' }
 

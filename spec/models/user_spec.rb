@@ -138,6 +138,15 @@ RSpec.describe User do
       user.email = 'user@example.com'
       expect(user.will_save_change_to_email?).to be true
     end
+
+    # devise_token_auth 1.3.0 renamed its forced-false override from
+    # will_save_change_to_email? to devise_will_save_change_to_email?, the hook
+    # Devise reads to decide whether to reconfirm the email. Guard the fix so a
+    # future bump cannot silently disable the reconfirmation flow again.
+    it 'reports the change through the devise_token_auth hook' do
+      user.email = 'user@example.com'
+      expect(user.devise_will_save_change_to_email?).to be true
+    end
   end
 
   context 'when the supplied email is uppercase' do

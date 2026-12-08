@@ -119,6 +119,40 @@ RSpec.describe 'Super Admin accounts API', type: :request do
         expect(response).to have_http_status(:success)
         expect(assistant_select.at_css('option[value=""]').text.squish).to eq("Use default: #{default_model} (#{default_model_id})")
       end
+
+      it 'renders the stored support email instead of the installation fallback' do
+        account.update_column(:support_email, 'contato@aurora.example.com')
+
+        with_modified_env(MAILER_SENDER_EMAIL: 'fallback@example.com') do
+          sign_in(super_admin, scope: :super_admin)
+
+          get "/super_admin/accounts/#{account.id}/edit"
+
+          document = Nokogiri::HTML(response.body)
+          input = document.at_css('input[name="account[support_email]"]')
+
+          expect(response).to have_http_status(:success)
+          expect(input).to be_present
+          expect(input['value']).to eq('contato@aurora.example.com')
+        end
+      end
+
+      it 'leaves the support email blank when the account has no stored value' do
+        account.update_column(:support_email, nil)
+
+        with_modified_env(MAILER_SENDER_EMAIL: 'fallback@example.com') do
+          sign_in(super_admin, scope: :super_admin)
+
+          get "/super_admin/accounts/#{account.id}/edit"
+
+          document = Nokogiri::HTML(response.body)
+          input = document.at_css('input[name="account[support_email]"]')
+
+          expect(response).to have_http_status(:success)
+          expect(input).to be_present
+          expect(input['value']).to be_blank
+        end
+      end
     end
   end
 
@@ -201,6 +235,18 @@ RSpec.describe 'Super Admin accounts API', type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include('not a valid model for help_center_query_translation')
         expect(account.reload.captain_models).to eq(existing_captain_models)
+      end
+
+      it 'updates the stored support email without touching the fallback' do
+        sign_in(super_admin, scope: :super_admin)
+
+        patch "/super_admin/accounts/#{account.id}",
+              params: {
+                account: { name: account.name, locale: account.locale, support_email: 'contato@aurora.exemplo.com.br' }
+              }
+
+        expect(response).to have_http_status(:redirect)
+        expect(account.reload.read_attribute(:support_email)).to eq('contato@aurora.exemplo.com.br')
       end
     end
   end

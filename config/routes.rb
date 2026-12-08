@@ -238,11 +238,21 @@ Rails.application.routes.draw do
             resources :documents, only: [:index, :create, :show, :update, :destroy]
           end
           resources :proposals, only: [:index, :create, :show, :update, :destroy] do
+            collection do
+              get :export
+            end
             member do
               post :email
             end
           end
-          resources :pix_charges, only: [:index, :create, :show, :update, :destroy]
+          resources :pix_charges, only: [:index, :create, :show, :update, :destroy] do
+            collection do
+              get :receiver
+              patch :receiver, action: :update_receiver
+              get :webhook
+              post 'webhook/rotate', action: :rotate_webhook
+            end
+          end
           resources :consultations, only: [:index, :create, :show, :update, :destroy]
           namespace :finance do
             resources :accounts, only: [:index, :create, :show, :update, :destroy]
@@ -250,6 +260,7 @@ Rails.application.routes.draw do
             resources :transactions, only: [:index, :create, :show, :update, :destroy] do
               collection do
                 get :summary
+                get :export
               end
             end
           end
@@ -918,6 +929,8 @@ Rails.application.routes.draw do
     get 'super_admin/logout', to: 'super_admin/devise/sessions#destroy'
     namespace :super_admin do
       root to: 'dashboard#index'
+      resource :about, only: [:show]
+      resource :getting_started, only: [:show], controller: 'getting_started'
 
       resource :app_config, only: [:show, :create]
       resource :user_diagnostics, only: [:show, :create] do

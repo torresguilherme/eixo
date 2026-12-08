@@ -32,7 +32,8 @@ class AccountDashboard < Administrate::BaseDashboard
     updated_at: Field::DateTime,
     users: CountField,
     conversations: CountField,
-    locale: Field::Select.with_options(collection: LANGUAGES_CONFIG.map { |_x, y| y[:iso_639_1_code] }),
+    locale: Field::Select.with_options(collection: LANGUAGES_CONFIG.map { |_x, y| [y[:name], y[:iso_639_1_code]] }),
+    support_email: SupportEmailField,
     status: AccountStatusField.with_options(collection: [%w[Active active], %w[Suspended suspended]]),
     suspension_history: SuspensionHistoryField,
     account_users: Field::HasMany,
@@ -70,6 +71,7 @@ class AccountDashboard < Administrate::BaseDashboard
     created_at
     updated_at
     locale
+    support_email
     status
     suspension_history
     conversations
@@ -91,6 +93,7 @@ class AccountDashboard < Administrate::BaseDashboard
   FORM_ATTRIBUTES = (%i[
     name
     locale
+    support_email
     status
   ] + enterprise_form_attributes).freeze
 

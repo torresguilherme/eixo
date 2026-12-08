@@ -238,6 +238,25 @@ class Rack::Attack
     req.ip if req.path_without_extensions == '/api/v1/accounts' && req.post?
   end
 
+  ## Pix confirmation webhooks authenticate only with the per-charge token in
+  ## the URL (the provider/automation pastes it), so cap attempts per IP to
+  ## blunt token guessing and replay floods.
+  throttle('pix_webhook/ip', limit: ENV.fetch('RATE_LIMIT_PIX_WEBHOOK', '60').to_i, period: 1.minute) do |req|
+    req.ip if req.path.start_with?('/webhooks/pix/') && req.post?
+  end
+
+  ## Public shareable links (tracking redirects and proposal decisions) are
+  ## guarded by an unguessable token, but nothing stops a holder from flooding
+  ## them. Cap requests per IP to blunt click inflation and repeated decision
+  ## posts.
+  throttle('public/tracking_redirect/ip', limit: ENV.fetch('RATE_LIMIT_PUBLIC_TRACKING_REDIRECT', '120').to_i, period: 1.minute) do |req|
+    req.ip if req.get? && req.path.start_with?('/r/')
+  end
+
+  throttle('public/proposal_decision/ip', limit: ENV.fetch('RATE_LIMIT_PUBLIC_PROPOSAL_DECISION', '30').to_i, period: 1.minute) do |req|
+    req.ip if req.post? && req.path.match?(%r{\A/p/[^/]+/(?:accept|reject)/?\z})
+  end
+
   ##-----------------------------------------------##
 
   ###-----------------------------------------------###

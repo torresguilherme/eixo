@@ -109,7 +109,7 @@
                 <td>
                   <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
                     <span class="<%= type_icons.fetch(subscription.subscription_type, 'i-lucide-bell') %> size-4 shrink-0 text-n-slate-11"></span>
-                    <%= subscription.subscription_type %>
+                    <%= subscription_type_label(subscription.subscription_type) %>
                   </span>
                 </td>
                 <td class="break-all font-mono text-xs"><%= device_identifier(subscription) || tag.span('—', class: 'text-n-slate-10') %></td>
@@ -117,7 +117,7 @@
                 <td class="text-xs">
                   <% if details.present? %>
                     <% details.each do |key, value| %>
-                      <div><span class="text-n-slate-11"><%= key %>:</span> <span class="font-mono"><%= value.to_s.truncate(40) %></span></div>
+                      <div><span class="text-n-slate-11"><%= device_detail_label(key) %>:</span> <span class="font-mono"><%= value.to_s.truncate(40) %></span></div>
                     <% end %>
                   <% else %>
                     <span class="text-n-slate-10">—</span>
@@ -167,10 +167,10 @@
           <% @results.each do |result| %>
             <tr class="align-top">
               <td class="tabular-nums"><%= result[:id] %></td>
-              <td><%= result[:type] %></td>
+              <td><%= subscription_type_label(result[:type]) %></td>
               <td class="break-all font-mono text-xs"><%= result[:device] %></td>
               <td class="break-all font-mono text-xs"><%= result[:token_tail] %></td>
-              <td><%= render "badge", label: result[:status].to_s.titleize, tone: { success: :success, failure: :danger }.fetch(result[:status], :neutral) %></td>
+              <td><%= render "badge", label: push_result_status_label(result[:status]), tone: { success: :success, failure: :danger }.fetch(result[:status], :neutral) %></td>
               <td class="whitespace-pre-wrap break-all font-mono text-xs"><%= result[:message] %></td>
             </tr>
           <% end %>

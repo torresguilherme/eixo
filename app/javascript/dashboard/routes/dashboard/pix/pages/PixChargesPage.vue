@@ -31,6 +31,7 @@ import PaginationFooter from 'dashboard/components-next/pagination/PaginationFoo
 import PixPageLayout from '../components/PixPageLayout.vue';
 import PixStatusBadge from '../components/PixStatusBadge.vue';
 import PixChargeFormDialog from '../components/PixChargeFormDialog.vue';
+import PixReceiverSettingsDialog from '../components/PixReceiverSettingsDialog.vue';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const CHARGES_PER_PAGE = 25;
@@ -43,6 +44,7 @@ const { isAdmin } = useAdmin();
 const chargesStore = usePixChargesStore();
 
 const formRef = ref(null);
+const receiverSettingsRef = ref(null);
 let searchTimer = null;
 const page = ref(1);
 
@@ -51,6 +53,7 @@ const filters = reactive({ search: '', status: '' });
 const charges = computed(() => chargesStore.getCharges);
 const meta = computed(() => chargesStore.getMeta);
 const uiFlags = computed(() => chargesStore.getUIFlags);
+const receiver = computed(() => chargesStore.getReceiver);
 const isLoading = computed(
   () => uiFlags.value.fetchingList && !charges.value.length
 );
@@ -128,11 +131,16 @@ const handleDelete = async charge => {
   }
 };
 
+const openReceiverSettings = () => receiverSettingsRef.value?.open();
+
 watch(() => filters.search, scheduleSearch);
 
 onBeforeUnmount(() => clearTimeout(searchTimer));
 
-onMounted(fetchCharges);
+onMounted(() => {
+  fetchCharges();
+  chargesStore.fetchReceiver();
+});
 </script>
 
 <template>
@@ -142,6 +150,14 @@ onMounted(fetchCharges);
     :subtitle="t('PIX.LIST.SUBTITLE')"
   >
     <template #actions>
+      <Button
+        v-if="isAdmin"
+        variant="outline"
+        color="slate"
+        icon="i-lucide-settings"
+        :label="t('PIX.SETTINGS.OPEN')"
+        @click="openReceiverSettings"
+      />
       <Button
         color="blue"
         icon="i-lucide-plus"
@@ -304,7 +320,10 @@ onMounted(fetchCharges);
     <PixChargeFormDialog
       ref="formRef"
       :is-submitting="isSubmitting"
+      :receiver="receiver"
       @submit="handleSubmit"
     />
+
+    <PixReceiverSettingsDialog ref="receiverSettingsRef" />
   </PixPageLayout>
 </template>

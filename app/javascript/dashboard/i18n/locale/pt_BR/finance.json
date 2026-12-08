@@ -57,6 +57,9 @@
       "SAVE_ERROR": "Não foi possível salvar o lançamento",
       "DELETE_SUCCESS": "Lançamento excluído",
       "DELETE_ERROR": "Não foi possível excluir o lançamento",
+      "EXPORT": "Exportar CSV",
+      "EXPORT_SUCCESS": "Exportação pronta",
+      "EXPORT_ERROR": "Não foi possível exportar os lançamentos",
       "COLUMNS": {
         "DESCRIPTION": "Descrição",
         "ACCOUNT": "Conta",

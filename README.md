@@ -1,5 +1,5 @@
-<img src="./.github/screenshots/header.png?v=0.2.0#gh-light-mode-only" width="100%" alt="EIXO"/>
-<img src="./.github/screenshots/header-dark.png?v=0.2.0#gh-dark-mode-only" width="100%" alt="EIXO"/>
+<img src="./.github/screenshots/header.png?v=0.3.0#gh-light-mode-only" width="100%" alt="EIXO"/>
+<img src="./.github/screenshots/header-dark.png?v=0.3.0#gh-dark-mode-only" width="100%" alt="EIXO"/>
 
 ___
 
@@ -9,8 +9,8 @@ ___
 
 O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
 
-<img src="./.github/screenshots/dashboard.png?v=0.2.0#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
-<img src="./.github/screenshots/dashboard-dark.png?v=0.2.0#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard.png?v=0.3.0#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard-dark.png?v=0.3.0#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
 
 ---
 
@@ -42,9 +42,19 @@ O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um
 - Central de ajuda (Help Center) integrada para artigos e perguntas frequentes.
 - Integrações com Slack, Shopify, Linear e aplicativos internos.
 
+## Sobre o projeto
+
+O EIXO é um projeto em desenvolvimento ativo, criado e mantido por **Guilherme Torres**. Ele nasceu da vontade de reunir, em um só lugar, tudo o que uma equipe comercial e de atendimento precisa no dia a dia — sem depender de ferramentas desconectadas.
+
+O projeto está em **melhoria contínua**: cada versão corrige problemas reais encontrados em uso e acrescenta melhorias pensadas para o dia a dia. As prioridades e o andamento ficam públicos no [roadmap do console de Super Administrador](./docs/super-admin-roadmap.md).
+
+- **Autor:** Guilherme Torres
+- **GitHub:** [@torresguilherme](https://github.com/torresguilherme)
+- **Repositório:** [torresguilherme/eixo](https://github.com/torresguilherme/eixo)
+
 ## Versões
 
-A versão atual é a **0.2.0**. O histórico completo de melhorias está no
+A versão atual é a **0.3.0**. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
@@ -59,6 +69,18 @@ A versão atual é a **0.2.0**. O histórico completo de melhorias está no
   **Evolution API** para WhatsApp (QR Code, mídia, status e exclusão de mensagem),
   o produto **100% em português (pt-BR)** e a **nova identidade EIXO** (logotipo,
   landing e tela de login).
+- **0.2.1** — rodada de acabamento: console de Super Administrador 100% em
+  português, com página "Sobre", guia de **Primeiros passos** e verificação dos
+  recursos Premium; configuração de remetente por conta e SMTP global; agenda e
+  propostas por e-mail; e o WhatsApp (Evolution) passando a preencher o **nome
+  salvo e a foto** do contato.
+- **0.2.2** — fechamento das pendências do 0.2.1: telemetria e consulta de versão
+  ao hub do Chatwoot passam a ser **opt-in** (`ENABLE_CHATWOOT_TELEMETRY`), e o SDK
+  do widget é reconstruído no ambiente de desenvolvimento.
+- **0.3.0** — o runtime passa do Rails 8.0.5.2 para o **Rails 8.1.4.1** (série com
+  suporte de segurança até outubro de 2027), com as dependências acompanhando o
+  framework e a reconfirmação de e-mail corrigida. Os formatos persistidos, as
+  integrações e os defaults de framework (seguem em 7.0) não mudam.
 
 ## Início rápido (desenvolvimento)
 

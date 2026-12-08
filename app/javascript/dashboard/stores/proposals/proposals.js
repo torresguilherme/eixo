@@ -21,6 +21,7 @@ export const useProposalsStore = defineStore('proposals', {
       updatingItem: false,
       deletingItem: false,
       sendingEmail: false,
+      exporting: false,
     },
   }),
 
@@ -129,6 +130,18 @@ export const useProposalsStore = defineStore('proposals', {
         return throwErrorMessage(error);
       } finally {
         this.setUIFlag({ sendingEmail: false });
+      }
+    },
+
+    async exportCsv(params = {}) {
+      this.setUIFlag({ exporting: true });
+      try {
+        const { data } = await ProposalsAPI.export(params);
+        return data;
+      } catch (error) {
+        return throwErrorMessage(error);
+      } finally {
+        this.setUIFlag({ exporting: false });
       }
     },
   },
