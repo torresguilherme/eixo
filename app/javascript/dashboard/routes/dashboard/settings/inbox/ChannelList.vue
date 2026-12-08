@@ -1,24 +1,63 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onActivated } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { useMapGetter } from 'dashboard/composables/store';
+import { useMapGetter, useStore } from 'dashboard/composables/store';
 
 import { useAccount } from 'dashboard/composables/useAccount';
 
 import ChannelItem from 'dashboard/components/widgets/ChannelItem.vue';
+import ConnectedChannelsSection from './ConnectedChannelsSection.vue';
 
 const { t } = useI18n();
 const router = useRouter();
+const store = useStore();
 const { accountId, currentAccount, isOnChatwootCloud } = useAccount();
 
 const globalConfig = useMapGetter('globalConfig/get');
+
+// The connected-channels summary lists the inboxes the account already has and
+// shows conversation activity the IndexedDB inbox cache does not track, so the
+// store is read from the network whenever the hub is opened.
+onActivated(() => {
+  store.dispatch('inboxes/getFromNetwork');
+});
 
 const enabledFeatures = computed(() => currentAccount.value?.features || {});
 
 const hasTiktokConfigured = computed(() => {
   return window.chatwootConfig?.tiktokAppId;
 });
+
+const hasFbConfigured = computed(() => window.chatwootConfig?.fbAppId);
+const hasInstagramConfigured = computed(
+  () => window.chatwootConfig?.instagramAppId
+);
+
+// Tells the rep how much setup a channel needs before it can receive messages.
+// "One click" means an OAuth/QR connect; "Needs setup" means an external app or
+// token must exist first. Meta channels depend on the install's app IDs.
+// The labels are resolved inside the computed so they follow the active locale.
+const channelHint = key => {
+  const oneClick = {
+    hint: t('INBOX_MGMT.CONNECTED.HINT_ONE_CLICK'),
+    hintTone: 'positive',
+  };
+  const needsSetup = {
+    hint: t('INBOX_MGMT.CONNECTED.HINT_NEEDS_SETUP'),
+    hintTone: 'neutral',
+  };
+
+  if (['facebook', 'instagram'].includes(key)) {
+    const configured =
+      key === 'facebook' ? hasFbConfigured.value : hasInstagramConfigured.value;
+    return configured ? oneClick : needsSetup;
+  }
+  if (['website', 'api', 'email', 'telegram', 'whatsapp'].includes(key)) {
+    return oneClick;
+  }
+  return needsSetup;
+};
 
 const channelList = computed(() => {
   const { apiChannelName } = globalConfig.value;
@@ -107,7 +146,7 @@ const channelList = computed(() => {
     icon: 'i-woot-whatsapp',
   });
 
-  return channels;
+  return channels.map(channel => ({ ...channel, ...channelHint(channel.key) }));
 });
 
 const initChannelAuth = channel => {
@@ -120,15 +159,18 @@ const initChannelAuth = channel => {
 </script>
 
 <template>
-  <div
-    class="grid max-w-3xl grid-cols-1 xs:grid-cols-2 mx-0 gap-6 sm:grid-cols-3 p-8"
-  >
-    <ChannelItem
-      v-for="channel in channelList"
-      :key="channel.key"
-      :channel="channel"
-      :enabled-features="enabledFeatures"
-      @channel-item-click="initChannelAuth"
-    />
+  <div class="flex flex-col gap-6 p-8">
+    <ConnectedChannelsSection />
+    <div
+      class="grid max-w-3xl grid-cols-1 xs:grid-cols-2 mx-0 gap-6 sm:grid-cols-3"
+    >
+      <ChannelItem
+        v-for="channel in channelList"
+        :key="channel.key"
+        :channel="channel"
+        :enabled-features="enabledFeatures"
+        @channel-item-click="initChannelAuth"
+      />
+    </div>
   </div>
 </template>

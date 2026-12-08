@@ -6,9 +6,7 @@ defineProps({
 </script>
 
 <template>
-  <section
-    class="flex flex-col w-full h-full min-h-0 overflow-hidden bg-n-surface-1"
-  >
+  <section class="flex flex-col w-full h-full min-h-0 overflow-hidden bg-n-surface-1">
     <header
       class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-n-weak"
     >

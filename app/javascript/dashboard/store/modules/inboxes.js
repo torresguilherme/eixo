@@ -185,6 +185,20 @@ export const actions = {
       return false;
     }
   },
+  // The channel health panel needs up-to-date conversation activity, which the
+  // IndexedDB cache does not track, so it always reads the list from the network.
+  getFromNetwork: async ({ commit }) => {
+    commit(types.default.SET_INBOXES_UI_FLAG, { isFetching: true });
+    try {
+      const response = await InboxesAPI.get(false);
+      commit(types.default.SET_INBOXES_UI_FLAG, { isFetching: false });
+      commit(types.default.SET_INBOXES, response.data.payload);
+      return true;
+    } catch (error) {
+      commit(types.default.SET_INBOXES_UI_FLAG, { isFetching: false });
+      return false;
+    }
+  },
   createChannel: async ({ commit }, params) => {
     try {
       commit(types.default.SET_INBOXES_UI_FLAG, { isCreating: true });
@@ -193,18 +207,6 @@ export const actions = {
       commit(types.default.SET_INBOXES_UI_FLAG, { isCreating: false });
       const { channel = {} } = params;
       sendAnalyticsEvent(channel.type);
-      return response.data;
-    } catch (error) {
-      commit(types.default.SET_INBOXES_UI_FLAG, { isCreating: false });
-      return throwErrorMessage(error);
-    }
-  },
-  createEvolutionChannel: async ({ commit }, params) => {
-    try {
-      commit(types.default.SET_INBOXES_UI_FLAG, { isCreating: true });
-      const response = await WhatsappChannel.createEvolutionInstance(params);
-      commit(types.default.SET_INBOXES_UI_FLAG, { isCreating: false });
-      sendAnalyticsEvent('whatsapp');
       return response.data;
     } catch (error) {
       commit(types.default.SET_INBOXES_UI_FLAG, { isCreating: false });

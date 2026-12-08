@@ -21,7 +21,7 @@ import {
  * Composable for handling automation-related functionality.
  * @returns {Object} An object containing various automation-related functions and computed properties.
  */
-export function useAutomation(startValue = null) {
+export function useAutomation(startValue = null, { stages } = {}) {
   const getters = useStoreGetters();
   const { t } = useI18n();
 
@@ -37,7 +37,7 @@ export function useAutomation(startValue = null) {
     labels,
     teams,
     slaPolicies,
-  } = useAutomationValues();
+  } = useAutomationValues({ stages });
 
   const automation = ref(startValue);
   const automationTypes = reactive(structuredClone(AUTOMATIONS));
@@ -48,7 +48,7 @@ export function useAutomation(startValue = null) {
    */
   const onEventChange = () => {
     automation.value.conditions = getDefaultConditions(eventName.value);
-    automation.value.actions = getDefaultActions();
+    automation.value.actions = getDefaultActions(eventName.value);
   };
 
   /**
@@ -70,7 +70,7 @@ export function useAutomation(startValue = null) {
    * Appends a new action to the automation.value.
    */
   const appendNewAction = () => {
-    const defaultAction = getDefaultActions();
+    const defaultAction = getDefaultActions(eventName.value);
     automation.value.actions = [...automation.value.actions, ...defaultAction];
   };
 

@@ -4,33 +4,24 @@ import { useI18n } from 'vue-i18n';
 import Draggable from 'vuedraggable';
 import KanbanColumn from './KanbanColumn.vue';
 import DealCard from './DealCard.vue';
-import { DEFAULT_DEAL_CURRENCY } from 'dashboard/helper/crm/constants';
 
 const props = defineProps({
   stages: { type: Array, default: () => [] },
   deals: { type: Array, default: () => [] },
+  currency: { type: String, default: '' },
+  // Per-column pagination state keyed by stage id: { count, page, hasMore,
+  // isLoading, error }. Optional so the board still renders from a flat list.
+  stageMeta: { type: Object, default: () => ({}) },
 });
 
-const emit = defineEmits(['move', 'reorder', 'add-deal', 'deal-click']);
+const emit = defineEmits(['move', 'add-deal', 'deal-click', 'load-more']);
 
 const { t } = useI18n();
 
 const columns = ref([]);
 
-// Deals in a column can carry different currencies, so each column keeps one
-// total per currency instead of summing them into a single misleading figure.
-const columnTotals = deals => {
-  const totals = new Map();
-  deals.forEach(deal => {
-    const currency = deal.currency || DEFAULT_DEAL_CURRENCY;
-    const current = totals.get(currency) || 0;
-    totals.set(currency, current + (Number(deal.value) || 0));
-  });
-
-  return [...totals.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([currency, amount]) => ({ currency, amount }));
-};
+const columnTotal = deals =>
+  deals.reduce((total, deal) => total + (Number(deal.value) || 0), 0);
 
 const buildColumns = () => {
   columns.value = props.stages.map(stage => ({
@@ -49,20 +40,8 @@ const dealsSignature = computed(() =>
 
 watch([() => props.stages, dealsSignature], buildColumns, { immediate: true });
 
-const handleChange = (change, column) => {
-  if (change.added) {
-    emit('move', change.added.element, column.stage);
-    return;
-  }
-
-  // Reordering inside the same stage: persist the new column order so it
-  // survives a reload.
-  if (change.moved) {
-    emit('reorder', {
-      stage: column.stage,
-      dealIds: column.deals.map(deal => deal.id),
-    });
-  }
+const handleChange = (change, stage) => {
+  if (change.added) emit('move', change.added.element, stage);
 };
 
 defineExpose({ rebuild: buildColumns });
@@ -75,8 +54,14 @@ defineExpose({ rebuild: buildColumns });
       :key="column.stage.id"
       :stage="column.stage"
       :count="column.deals.length"
-      :totals="columnTotals(column.deals)"
+      :total="columnTotal(column.deals)"
+      :currency="currency"
+      :total-count="stageMeta[column.stage.id]?.count"
+      :has-more="Boolean(stageMeta[column.stage.id]?.hasMore)"
+      :is-loading-more="Boolean(stageMeta[column.stage.id]?.isLoading)"
+      :has-error="Boolean(stageMeta[column.stage.id]?.error)"
       @add="stage => emit('add-deal', stage)"
+      @load-more="stage => emit('load-more', stage)"
     >
       <Draggable
         v-model="column.deals"
@@ -86,7 +71,7 @@ defineExpose({ rebuild: buildColumns });
         filter=".crm-deal-locked"
         :prevent-on-filter="false"
         ghost-class="opacity-50"
-        @change="change => handleChange(change, column)"
+        @change="change => handleChange(change, column.stage)"
       >
         <template #item="{ element }">
           <DealCard :deal="element" @click="deal => emit('deal-click', deal)" />

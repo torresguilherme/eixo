@@ -13,6 +13,7 @@ import {
   DELAYED_TRIGGERS,
   DEFAULT_TRIGGER,
   DEFAULT_TRIGGER_STATUS,
+  DEAL_EVENT_KEYS,
   MIN_DELAY_MINUTES,
   MAX_DELAY_MINUTES,
 } from '../constants';
@@ -54,6 +55,10 @@ const { formatUnit } = useNumberFormatter();
 
 const selectedTrigger = ref(DEFAULT_TRIGGER);
 const triggerStatus = ref(DEFAULT_TRIGGER_STATUS);
+// A deal wait is a different shape: it keeps the deal event and its deal-attribute conditions,
+// and only adds a duration. The conversation trigger presets and their managed status/inbox/
+// message_type conditions do not apply, so the deal branch bypasses them entirely.
+const isDealWait = computed(() => DEAL_EVENT_KEYS.includes(eventName.value));
 // No inbox selected means the rule applies to every inbox.
 const triggerInboxes = ref([]);
 const conditionsRef = useTemplateRef('conditionsRef');
@@ -63,12 +68,18 @@ const isStatusTrigger = computed(
 );
 
 const managedAttributeKeys = computed(() => {
+  // Deal waits manage no attribute: the user picks every condition from the deal attribute list,
+  // and the duration is the only wait-specific control.
+  if (isDealWait.value) return new Set();
   const keys = ['inbox_id'];
   if (isStatusTrigger.value) return new Set([...keys, 'status']);
   return new Set([...keys, 'message_type', 'private_note']);
 });
 
 const additionalFilterTypes = computed(() => {
+  // Deal waits expose the full deal attribute list as ordinary conditions.
+  if (isDealWait.value) return props.filterTypes;
+
   // Conversation-level waits only support status and inbox, and both are already managed by the
   // wait controls. Message waits can safely combine their event fields with the remaining filters.
   if (isStatusTrigger.value) return [];
@@ -112,11 +123,30 @@ const durationLabel = computed(() => {
   return formatUnit(count, unit.value.slice(0, -1));
 });
 
-const explanation = computed(() =>
-  t(
+const explanation = computed(() => {
+  if (isDealWait.value) {
+    return t(
+      `AUTOMATION.ADD.FORM.WAIT.DEAL_EXPLANATION.${eventName.value.toUpperCase()}`,
+      { duration: durationLabel.value }
+    );
+  }
+  return t(
     `AUTOMATION.ADD.FORM.WAIT.EXPLANATION.${selectedTrigger.value.toUpperCase()}`,
     { duration: durationLabel.value }
-  )
+  );
+});
+
+// The deal-wait trigger row is a read-only display, so its label never changes the event.
+const selectedDealEventValue = computed(
+  () =>
+    ({
+      deal_created: 'DEAL_CREATED',
+      deal_stage_changed: 'DEAL_STAGE_CHANGED',
+      deal_closed: 'DEAL_CLOSED',
+    })[eventName.value] || 'DEAL_CREATED'
+);
+const selectedDealEventLabel = computed(() =>
+  t(`AUTOMATION.EVENTS.${selectedDealEventValue.value}`)
 );
 
 // A single value is a raw string in create mode and an option object ({ id }) after edit-mode
@@ -353,12 +383,16 @@ hydrateFromRule();
 // shown here: a leftover private note filter would arm the wait on internal notes.
 // Deferred to mount because writing the models during setup would mutate the rule mid-render.
 onMounted(() => {
+  // A deal wait keeps its own event and conditions; applying a conversation trigger would
+  // overwrite them with a conversation event.
+  if (isDealWait.value) return;
   if (!props.isSavedWait) applyTrigger({ preserveAdditional: false });
 });
 
 watch(
   [selectedTrigger, triggerStatus, triggerInboxes],
   ([nextTrigger], [previousTrigger]) => {
+    if (isDealWait.value) return;
     const triggerChanged = nextTrigger !== previousTrigger;
     const nextEvent = DELAYED_TRIGGERS.find(
       trigger => trigger.key === nextTrigger
@@ -391,9 +425,19 @@ defineExpose({ validate, resetValidation });
             <span class="text-sm w-20 shrink-0 text-n-slate-11">
               {{ $t('AUTOMATION.ADD.FORM.WAIT.WHEN_LABEL') }}
             </span>
-            <FilterSelect v-model="selectedTrigger" :options="triggerOptions" />
+            <span v-if="isDealWait" class="text-sm text-n-slate-12">
+              {{ selectedDealEventLabel }}
+            </span>
+            <FilterSelect
+              v-else
+              v-model="selectedTrigger"
+              :options="triggerOptions"
+            />
           </div>
-          <div v-if="isStatusTrigger" class="flex items-center gap-3 min-h-8">
+          <div
+            v-if="!isDealWait && isStatusTrigger"
+            class="flex items-center gap-3 min-h-8"
+          >
             <span class="text-sm w-20 shrink-0 text-n-slate-11">
               {{ $t('AUTOMATION.ADD.FORM.WAIT.STATUS_LABEL') }}
             </span>
@@ -412,7 +456,7 @@ defineExpose({ validate, resetValidation });
               />
             </div>
           </div>
-          <div class="flex items-center gap-3 min-h-8">
+          <div v-if="!isDealWait" class="flex items-center gap-3 min-h-8">
             <span class="text-sm w-20 shrink-0 text-n-slate-11">
               {{ $t('AUTOMATION.ADD.FORM.WAIT.INBOX_LABEL') }}
             </span>
@@ -426,7 +470,13 @@ defineExpose({ validate, resetValidation });
           <div class="flex flex-col min-w-0 gap-2">
             <p class="mb-0 text-xs text-n-slate-11">{{ explanation }}</p>
             <p class="mb-0 text-xs text-n-slate-11">
-              {{ $t('AUTOMATION.ADD.FORM.WAIT.FOOTNOTE') }}
+              {{
+                $t(
+                  isDealWait
+                    ? 'AUTOMATION.ADD.FORM.WAIT.DEAL_FOOTNOTE'
+                    : 'AUTOMATION.ADD.FORM.WAIT.FOOTNOTE'
+                )
+              }}
             </p>
           </div>
         </aside>

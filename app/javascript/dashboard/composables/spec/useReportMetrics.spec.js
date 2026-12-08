@@ -8,9 +8,15 @@ vi.mock('@chatwoot/utils', () => ({
   formatTime: vi.fn(time => `formatted_${time}`),
 }));
 
+const localeMock = vi.hoisted(() => ({ value: 'en' }));
+vi.mock('shared/composables/useLocale', () => ({
+  useLocale: () => ({ resolvedLocale: localeMock }),
+}));
+
 describe('useReportMetrics', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localeMock.value = 'en';
     useMapGetter.mockReturnValue(ref(summary));
   });
 
@@ -42,6 +48,15 @@ describe('useReportMetrics', () => {
 
     expect(displayMetric('conversations_count')).toBe('5,000');
     expect(displayMetric('incoming_messages_count')).toBe('5');
+  });
+
+  it('groups numbers using the resolved locale', () => {
+    const { displayMetric } = useReportMetrics();
+
+    expect(displayMetric('conversations_count')).toBe('5,000');
+
+    localeMock.value = 'pt-BR';
+    expect(displayMetric('conversations_count')).toBe('5.000');
   });
 
   it('displays the metric for bot', () => {

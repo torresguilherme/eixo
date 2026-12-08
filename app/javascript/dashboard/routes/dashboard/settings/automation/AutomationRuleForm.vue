@@ -23,6 +23,7 @@ import {
   AUTOMATION_ACTION_TYPES,
   CAPTAIN_CONDITION,
   DEFAULT_DELAY_MINUTES,
+  DEAL_EVENT_KEYS,
 } from './constants';
 import AutomationRunTypeSelector from './components/AutomationRunTypeSelector.vue';
 import AutomationWaitCondition from './components/AutomationWaitCondition.vue';
@@ -121,6 +122,9 @@ const allowsMonitorEvents = computed(
 const allowsCaptainConditions = computed(() =>
   isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_CLASSIFIER)
 );
+const allowsDealEvents = computed(() =>
+  isCloudFeatureEnabled(FEATURE_FLAGS.CRM_PIPELINE)
+);
 
 // The wait lives here rather than in the wait section so that switching between the two run
 // types doesn't discard a duration the user already typed in.
@@ -190,6 +194,9 @@ watch(
   isDelayed,
   (nextIsDelayed, previousIsDelayed) => {
     if (isSyncingDelayState.value) return;
+    // A deal event keeps its own event and conditions across the run-type toggle, so the
+    // conversation draft swap below (which would force a conversation event) is skipped.
+    if (DEAL_EVENT_KEYS.includes(automation.value?.event_name)) return;
 
     const currentDraft = captureTriggerDraft();
     if (previousIsDelayed) waitTriggerDraft.value = currentDraft;
@@ -304,12 +311,20 @@ const filterTypes = computed(() => {
 });
 
 const automationRuleEvents = computed(() =>
-  AUTOMATION_RULE_EVENTS.filter(
-    event =>
-      event.key !== 'monitor_matched' ||
-      allowsMonitorEvents.value ||
-      automation.value?.event_name === 'monitor_matched'
-  ).map(event => ({
+  AUTOMATION_RULE_EVENTS.filter(event => {
+    if (event.key === 'monitor_matched') {
+      return (
+        allowsMonitorEvents.value ||
+        automation.value?.event_name === 'monitor_matched'
+      );
+    }
+    if (DEAL_EVENT_KEYS.includes(event.key)) {
+      return (
+        allowsDealEvents.value || automation.value?.event_name === event.key
+      );
+    }
+    return true;
+  }).map(event => ({
     ...event,
     value: t(`AUTOMATION.EVENTS.${event.value}`),
   }))
@@ -323,9 +338,25 @@ const hasAutomationMutated = computed(() => {
 });
 
 const automationActionTypes = computed(() => {
-  const actionTypes = isCloudFeatureEnabled('sla')
-    ? AUTOMATION_ACTION_TYPES
-    : AUTOMATION_ACTION_TYPES.filter(({ key }) => key !== 'add_sla');
+  const dealActions = [
+    'move_deal_stage',
+    'close_deal',
+    'assign_deal',
+    'create_task',
+  ];
+  // A saved deal rule stays editable after the feature is revoked, so keep the
+  // deal actions it already uses even when new deal rules can no longer be built.
+  const savedActions = automation.value?.actions?.map(a => a.action_name) || [];
+  let actionTypes = AUTOMATION_ACTION_TYPES;
+
+  if (!isCloudFeatureEnabled('sla')) {
+    actionTypes = actionTypes.filter(({ key }) => key !== 'add_sla');
+  }
+  if (!allowsDealEvents.value) {
+    actionTypes = actionTypes.filter(
+      ({ key }) => !dealActions.includes(key) || savedActions.includes(key)
+    );
+  }
 
   return actionTypes.map(action => ({
     ...action,

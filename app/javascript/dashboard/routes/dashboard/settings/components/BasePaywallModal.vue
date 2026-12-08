@@ -1,9 +1,11 @@
 <script setup>
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import Icon from 'next/icon/Icon.vue';
 import ButtonV4 from 'next/button/Button.vue';
 
-defineProps({
+const props = defineProps({
   featurePrefix: {
     type: String,
     required: true,
@@ -28,6 +30,29 @@ const emit = defineEmits(['upgrade']);
 // the escalation message instead of a button they cannot use. Mirrors the
 // pattern in UpgradePage.vue.
 const { isAdmin } = useAdmin();
+
+const { t } = useI18n();
+
+// On a self-hosted installation there is nothing to buy: a super admin unlocks
+// the feature per account. Show self-host copy instead of the cloud "upgrade"
+// wording, which would promise a purchase that does not exist here.
+const title = computed(() =>
+  props.isOnChatwootCloud
+    ? t(`${props.featurePrefix}.PAYWALL.TITLE`)
+    : t('GENERAL_SETTINGS.ENTERPRISE_PAYWALL.TITLE')
+);
+
+const description = computed(() =>
+  props.isOnChatwootCloud
+    ? t(`${props.featurePrefix}.${props.i18nKey}.AVAILABLE_ON`)
+    : t('GENERAL_SETTINGS.ENTERPRISE_PAYWALL.AVAILABLE_ON')
+);
+
+const prompt = computed(() =>
+  props.isOnChatwootCloud
+    ? t(`${props.featurePrefix}.${props.i18nKey}.UPGRADE_PROMPT`)
+    : t('GENERAL_SETTINGS.ENTERPRISE_PAYWALL.UPGRADE_PROMPT')
+);
 </script>
 
 <template>
@@ -44,20 +69,20 @@ const { isAdmin } = useAdmin();
         />
       </span>
       <span class="text-base font-medium text-n-slate-12">
-        {{ $t(`${featurePrefix}.PAYWALL.TITLE`) }}
+        {{ title }}
       </span>
     </div>
     <p
-      v-dompurify-html="$t(`${featurePrefix}.${i18nKey}.AVAILABLE_ON`)"
+      v-dompurify-html="description"
       class="text-sm font-normal text-n-slate-11"
     />
     <p class="text-sm font-normal text-n-slate-11">
-      {{ $t(`${featurePrefix}.${i18nKey}.UPGRADE_PROMPT`) }}
+      {{ prompt }}
       <span v-if="isOnChatwootCloud && !isAdmin">
         {{ $t('GENERAL_SETTINGS.LIMIT_MESSAGES.NON_ADMIN') }}
       </span>
       <span v-else-if="!isOnChatwootCloud && !isSuperAdmin">
-        {{ $t(`${featurePrefix}.ENTERPRISE_PAYWALL.ASK_ADMIN`) }}
+        {{ $t('GENERAL_SETTINGS.ENTERPRISE_PAYWALL.ASK_ADMIN') }}
       </span>
     </p>
     <template v-if="isOnChatwootCloud && isAdmin">
@@ -71,7 +96,7 @@ const { isAdmin } = useAdmin();
     <template v-else-if="!isOnChatwootCloud && isSuperAdmin">
       <a href="/super_admin" class="block w-full">
         <ButtonV4 solid blue md class="w-full">
-          {{ $t(`${featurePrefix}.PAYWALL.UPGRADE_NOW`) }}
+          {{ $t('GENERAL_SETTINGS.ENTERPRISE_PAYWALL.OPEN_SUPER_ADMIN') }}
         </ButtonV4>
       </a>
     </template>

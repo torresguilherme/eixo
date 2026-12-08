@@ -207,6 +207,11 @@ describe('useAutomation', () => {
     automationTypes.conversation_opened = { conditions: [] };
     automationTypes.conversation_resolved = { conditions: [] };
     automationTypes.monitor_matched = { conditions: [] };
+    // Deal events carry their own conditions and are never manifested with
+    // conversation/contact custom attributes.
+    automationTypes.deal_created = { conditions: [] };
+    automationTypes.deal_stage_changed = { conditions: [] };
+    automationTypes.deal_closed = { conditions: [] };
 
     automationHelper.generateCustomAttributeTypes.mockReturnValue([]);
     automationHelper.generateCustomAttributes.mockReturnValue([]);

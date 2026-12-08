@@ -54,7 +54,7 @@ const tailwindConfig = {
           border: colors.n.weak,
           ring: colors.n.strong.replace('<alpha-value>', '0.5'),
           primary: colors.n.brand,
-          'primary-soft': `${colors.n.brand}1a`,
+          'primary-soft': 'rgb(var(--brand-color, 39 129 246) / 0.1)',
           overlay: colors.n.alpha.black1,
           online: colors.n.teal[10],
           busy: colors.n.amber[10],

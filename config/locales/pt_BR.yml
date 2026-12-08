@@ -92,16 +92,7 @@ pt_BR:
   profile_settings:
     sessions:
       cannot_revoke_current: Você não pode revogar a sessão atual.
-  views:
-    pagination:
-      first: '« Primeira'
-      last: 'Última »'
-      previous: '‹ Anterior'
-      next: 'Próxima ›'
-      truncate: '…'
   errors:
-    installation_config:
-      invalid_dpa_signing_url: 'A URL de assinatura do DPA deve ser um link HTTPS para %{host}.'
     bandwidth:
       token_request_failed: "Não foi possível acessar o serviço de autenticação da Bandwidth. Por favor, tente novamente mais tarde."
       invalid_configuration: 'Informe um ID de conta, um ID de aplicativo, um ID de cliente e um segredo de cliente válidos da Bandwidth.'
@@ -126,7 +117,7 @@ pt_BR:
       reporting_timezone:
         invalid: não é um fuso horário válido
       support_email:
-        invalid: não é um endereço de e-mail válido
+        invalid: is not a valid email address
     validations:
       presence: não pode ficar em branco
     webhook:
@@ -165,6 +156,11 @@ pt_BR:
       feature_not_enabled: SAML não está habilitado para esta conta
       sso_not_enabled: O SSO via SAML não está habilitado para esta instalação
       multi_account_invitation_not_allowed: Usuários associados a outra conta não podem ser adicionados enquanto o SAML estiver habilitado
+    csat_survey:
+      expired:
+        one: 'Você não pode atualizar a pesquisa CSAT após %{count} dia'
+        other: 'Você não pode atualizar a pesquisa CSAT após %{count} dias'
+      invalid_response_window: 'A janela de resposta deve ser um número inteiro positivo de dias'
     conversations:
       anonymous_caller_reply: 'Não é possível enviar mensagens porque o número de telefone de quem está ligando não está disponível.'
       resolved: A conversa está resolvida e não aceita novas mensagens
@@ -246,6 +242,10 @@ pt_BR:
         sdp_offer_required: 'sdp_offer é obrigatório'
         contact_phone_required: 'Número de telefone do contato é obrigatório'
         permission_request_failed: 'Falha ao enviar solicitação de permissão de chamada'
+        permission_window_closed: "Este contato não permitiu chamadas e não enviou mensagens nas últimas 24 horas, então não é possível enviar uma solicitação de permissão de chamada. Envie primeiro um modelo de mensagem."
+    dialogflow:
+      invalid_credentials: 'Insira uma chave JSON de uma conta de serviço do Google Cloud para o Dialogflow.'
+      invalid_region: 'Selecione uma região do Dialogflow compatível.'
     google_translate:
       invalid_credentials: 'Esta chave do Google Cloud não está funcionando. Verifique o ID do projeto e o arquivo da chave e tente novamente.'
     openai:
@@ -311,24 +311,22 @@ pt_BR:
       no_payment_method: Nenhum método de pagamento encontrado. Por favor, adicione um método de pagamento antes de realizar uma compra.
     reports:
       date_range_too_long: O intervalo de datas não pode exceder 6 meses
-    date_range:
-      invalid: 'Período inválido'
-    filter:
-      invalid: 'Valor de filtro inválido'
     crm_pipeline:
-      pipeline_has_deals: 'Não é possível excluir um funil que ainda tem negociações'
-      stage_has_deals: 'Não é possível excluir uma etapa que ainda tem negociações'
+      pipeline_has_deals: 'Não é possível excluir um pipeline que ainda tem oportunidades'
+      stage_has_deals: 'Não é possível excluir uma etapa que ainda tem oportunidades'
+      stage_type_locked: 'não pode ser alterado enquanto a etapa tiver oportunidades'
       pipeline_stage_id_required: 'pipeline_stage_id é obrigatório'
-      deal_ids_required: 'deal_ids é obrigatório'
-      invalid_date_range: 'Período inválido'
-      status_must_be_won_or_lost: 'a situação deve ser won ou lost'
+      invalid_period: 'Intervalo de datas inválido; use datas no formato ISO 8601 (AAAA-MM-DD)'
+      status_must_be_won_or_lost: 'o status deve ser won ou lost'
       conversation_id_required: 'conversation_id é obrigatório'
       deal:
-        already_open: 'A negociação já está aberta.'
-        already_closed: 'A negociação já está fechada; reabra antes de fechá-la novamente.'
-        move_closed_deal: 'A negociação está fechada; reabra antes de movê-la.'
-        reopen_requires_open_stage: 'A negociação só pode ser reaberta em uma etapa aberta.'
-        pipeline_has_no_open_stage: 'O funil não tem etapa aberta para reabrir a negociação.'
+        already_open: 'A oportunidade já está em aberto.'
+        already_closed: 'A oportunidade já está fechada; reabra antes de fechá-la novamente.'
+        move_closed_deal: 'A oportunidade está fechada; reabra antes de movê-la.'
+        reopen_requires_open_stage: 'A oportunidade só pode ser reaberta em uma etapa em aberto.'
+        pipeline_has_no_open_stage: 'O pipeline não tem uma etapa em aberto para reabrir a oportunidade.'
+        no_terminal_stage_for_status: 'O pipeline não tem uma etapa correspondente a este status; adicione uma etapa ganha ou perdida antes de fechar a oportunidade.'
+        status_must_match_stage: 'deve corresponder à etapa do pipeline'
   profile:
     mfa:
       enabled: MFA habilitado com sucesso
@@ -533,16 +531,16 @@ pt_BR:
       description: 'O Painel de Aplicativos permite que você crie e incorpore aplicativos que exibem informações, pedidos ou histórico de pagamento, fornecendo mais contexto aos seus agentes de suporte ao cliente.'
     dyte:
       name: 'Cloudflare RealtimeKit'
-      short_description: 'Iniciar chamadas de vídeo/voz com clientes diretamente da plataforma.'
-      description: 'O Cloudflare RealtimeKit permite que seus atendentes iniciem chamadas de vídeo e voz com seus clientes diretamente da plataforma.'
+      short_description: 'Iniciar chamadas de vídeo/voz com clientes diretamente do Chatwoot.'
+      description: 'O Cloudflare RealtimeKit permite que seus atendentes iniciem chamadas de vídeo e voz com seus clientes diretamente pelo Chatwoot.'
       meeting_name: '%{agent_name} começou a reunião'
     slack:
       name: 'Slack'
       short_description: 'Receba notificações e responda as conversas diretamente no Slack.'
-      description: "Integre a plataforma ao Slack para manter seu time em sincronia. Essa integração permite que você receba notificações de novas conversas e as responda diretamente na interface do Slack."
+      description: "Integre Chatwoot com Slack para manter seu time em sincronia. Essa integração permite que você receba notificações de novas conversas e as responda diretamente na interface do Slack."
     webhooks:
       name: 'Webhooks'
-      description: 'Eventos webhook fornecem atualizações sobre atividades em tempo real na sua conta. Você pode se inscrever em seus eventos preferidos, e a plataforma enviará as chamadas HTTP com as atualizações.'
+      description: 'Eventos webhook fornecem atualizações sobre atividades em tempo real na sua conta Chatwoot. Você pode se inscrever em seus eventos preferidos, e o Chatwoot enviará as chamadas HTTP com as atualizações.'
     dialogflow:
       name: 'Dialogflow'
       short_description: 'Crie chatbots para lidar com as consultas iniciais antes de transferir para agentes.'
@@ -621,6 +619,7 @@ pt_BR:
         display: 'Preparando os resultados'
         get_report: 'Lendo os relatórios'
         get_account_directory: 'Consultando agentes, caixas de entrada e times'
+        search_chatwoot_docs: 'Pesquisando na documentação do Chatwoot'
     documents:
       limit_exceeded: 'Limite de documento excedido'
       pdf_format_error: 'Deve ser um arquivo PDF'
@@ -663,7 +662,7 @@ pt_BR:
         too_many: 'não pode conter mais de %{limit} entradas'
         duplicate: 'não é possível repetir o mesmo nome de cabeçalho'
         invalid_name: '%{name} não é um nome de cabeçalho válido'
-        reserved: '%{name} é gerenciado pela plataforma e não pode ser definido'
+        reserved: '%{name} é gerenciado pelo Chatwoot e não pode ser definido'
         invalid_value: 'o valor de %{name} deve ser um texto fixo de até 1 KiB, sem placeholders nem caracteres de controle'
       param_schema:
         invalid: 'deve listar os parâmetros com campos conhecidos e valores simples'
@@ -843,7 +842,7 @@ pt_BR:
       default_locale: 'O idioma padrão não pode ser removido'
   installation:
     onboarding:
-      heading: 'Olá, boas-vindas ao %{installation_name} 👋'
+      heading: 'Olá, boas-vindas ao Chatwoot 👋'
       name: 'Nome'
       name_placeholder: 'Digite seu nome completo. Ex.: Bruce Wayne'
       company: 'Nome da empresa'
@@ -885,7 +884,6 @@ pt_BR:
       custom_attributes: 'Atributos personalizados'
       manually_managed_features: 'Recursos gerenciados manualmente'
       captain_models: 'Modelos do Captain'
-      support_email_hint: 'Define o endereço de remetente dos e-mails do sistema enviados a partir de caixas que não são de e-mail. Em branco, usa o padrão da instalação.'
       add_user: 'Adicionar um usuário a esta conta'
       seed_data: 'Gerar dados iniciais'
       reset_cache: 'Limpar cache do frontend'
@@ -922,6 +920,7 @@ pt_BR:
         editor: 'Editores'
         assistant: 'Assistente'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Sugestões de ferramentas de cenário'
         document_faq_generation: 'Geração de FAQs para documentos'
         conversation_faq_generation: 'Geração de FAQs para conversas'
         conversation_faq_matching: 'Correspondência de FAQs da conversa'
@@ -935,41 +934,7 @@ pt_BR:
     collection:
       actions: 'Ações'
       empty: 'Nenhum %{resource} encontrado.'
-      empty_resource:
-        account: 'Nenhuma conta encontrada.'
-        user: 'Nenhum usuário encontrado.'
-        agent_bot: 'Nenhum agente de bot encontrado.'
-        platform_app: 'Nenhum aplicativo de plataforma encontrado.'
-        platform_banner: 'Nenhum banner encontrado.'
-        installation_config: 'Nenhuma configuração encontrada.'
-        access_token: 'Nenhum token de acesso encontrado.'
-        account_user: 'Nenhum membro da conta encontrado.'
       showing: 'Exibindo %{from}–%{to} de %{total}'
-      count:
-        one: '1 %{resource}'
-        other: '%{count} %{resources}'
-    errors:
-      invalid_action: 'Ação inválida.'
-    field_values:
-      status:
-        active: 'Ativa'
-        suspended: 'Suspensa'
-      type:
-        super_admin: 'Super administrador'
-      role:
-        administrator: 'Administrador'
-        agent: 'Agente'
-      banner_type:
-        info: 'Informativo'
-        warning: 'Aviso'
-        error: 'Erro'
-        feature_announcement: 'Novidade'
-    account_limits:
-      agents: 'Agentes'
-      inboxes: 'Caixas de entrada'
-      captain_responses: 'Respostas do Captain'
-      captain_documents: 'Documentos do Captain'
-      emails: 'E-mails'
     command_bar:
       label: 'Barra de comandos'
       trigger: 'Pesquisar'
@@ -989,20 +954,6 @@ pt_BR:
       version: 'Versão'
       plan: 'Plano'
       shortcuts: 'Atalhos'
-      metrics:
-        accounts: 'Contas'
-        users: 'Usuários'
-        inboxes: 'Caixas de entrada'
-        conversations: 'Conversas'
-      chart:
-        title: 'Conversas'
-        caption: 'Criadas por dia nos últimos 30 dias'
-        aria: 'Conversas criadas por dia'
-        series: 'Conversas'
-        total: 'Total'
-        daily_average: 'Média diária'
-        busiest_day: 'Dia mais movimentado'
-        load_error: 'Não foi possível carregar as estatísticas do painel. Recarregue a página e tente novamente.'
     features:
       title: 'Funcionalidades'
       premium: 'Recursos premium'
@@ -1017,254 +968,12 @@ pt_BR:
       help_article: 'Artigo de ajuda'
       manually_managed_hint: 'Recursos que permanecem habilitados mesmo quando o plano da conta é rebaixado'
       manually_managed_empty: 'Nenhum recurso gerenciado manualmente configurado'
-      items:
-        saml:
-          name: 'Login único (SAML SSO)'
-          description: 'Configura a disponibilidade do login único via SAML.'
-        custom_branding:
-          name: 'Marca personalizada'
-          description: 'Aplique a sua própria marca nesta instalação.'
-        agent_capacity:
-          name: 'Capacidade do agente'
-          description: 'Defina limites para a distribuição automática de conversas entre os agentes.'
-        audit_logs:
-          name: 'Registros de auditoria'
-          description: 'Acompanhe as atividades da conta com registros de auditoria detalhados.'
-        disable_branding:
-          name: 'Remover marca'
-          description: 'Oculta a marca no widget de chat e nos e-mails enviados aos clientes.'
-        voice_calls:
-          name: 'Chamadas de voz'
-          description: 'Habilita chamadas de voz entre agentes e clientes.'
-        help_center:
-          name: 'Central de ajuda'
-          description: 'Permite que os agentes criem artigos e os publiquem em um portal.'
-        captain:
-          name: 'Captain (IA)'
-          description: 'Habilita conversas com inteligência artificial para atender seus clientes.'
-        live_chat:
-          name: 'Chat no site'
-          description: 'Melhore a experiência do cliente com um chat ao vivo no seu site.'
-        email:
-          name: 'E-mail'
-          description: 'Gerencie as interações por e-mail dos seus clientes.'
-        smtp:
-          name: 'SMTP'
-          description: 'Configure o servidor SMTP usado para enviar e-mails.'
-        sms:
-          name: 'SMS'
-          description: 'Gerencie as interações por SMS dos seus clientes.'
-        messenger:
-          name: 'Messenger'
-          description: 'Conecte-se com seus clientes no Facebook e Instagram.'
-        instagram:
-          name: 'Instagram'
-          description: 'Conecte-se com seus clientes no Instagram.'
-        tiktok:
-          name: 'TikTok'
-          description: 'Conecte-se com seus clientes no TikTok.'
-        whatsapp:
-          name: 'WhatsApp'
-          description: 'Gerencie as interações por WhatsApp dos seus clientes.'
-        telegram:
-          name: 'Telegram'
-          description: 'Gerencie as interações por Telegram dos seus clientes.'
-        line:
-          name: 'Line'
-          description: 'Gerencie as interações por Line dos seus clientes.'
-        google:
-          name: 'Google'
-          description: 'Configuração da integração de login com o Google (OAuth).'
-        microsoft:
-          name: 'Microsoft'
-          description: 'Configuração do login e do e-mail com a Microsoft.'
-        stripe:
-          name: 'Stripe'
-          description: 'Configure a integração de cobrança com a Stripe.'
-        linear:
-          name: 'Linear'
-          description: 'Configuração da integração com o Linear.'
-        notion:
-          name: 'Notion'
-          description: 'Configuração da integração com o Notion.'
-        slack:
-          name: 'Slack'
-          description: 'Configuração da integração com o Slack.'
-        whatsapp_embedded:
-          name: 'WhatsApp incorporado'
-          description: 'Configuração da integração do WhatsApp incorporado.'
-        shopify:
-          name: 'Shopify'
-          description: 'Configuração da integração com a Shopify.'
-        # Rótulo dos recursos de conta (config/features.yml) exibidos na aba
-        # "Funcionalidades" da conta. Os atributos estruturais ficam no YAML.
-        api_and_webhooks:
-          name: 'API e Webhooks'
-        calendar:
-          name: 'Agenda e Calendário'
-        agent_bots:
-          name: 'Agentes de bot'
-        agent_management:
-          name: 'Gestão de agentes'
-        assignment_v2:
-          name: 'Atribuição V2'
-        auto_resolve_conversations:
-          name: 'Resolver conversas automaticamente'
-        automations:
-          name: 'Automações'
-        branded_email_templates:
-          name: 'Modelos de e-mail com marca'
-        crm:
-          name: 'CRM'
-        crm_integration:
-          name: 'Integração com CRM'
-        campaigns:
-          name: 'Campanhas'
-        canned_responses:
-          name: 'Respostas prontas'
-        captain_classifier:
-          name: 'Classificador do Captain'
-        captain_tasks:
-          name: 'Tarefas do Captain'
-        catalog:
-          name: 'Catálogo e Estoque'
-        chatwoot_v4:
-          name: 'Interface V4'
-        companies:
-          name: 'Empresas'
-        consultations:
-          name: 'Consultas'
-        custom_attributes:
-          name: 'Atributos personalizados'
-        custom_reply_domain:
-          name: 'Domínio de resposta personalizado'
-        custom_reply_email:
-          name: 'E-mail de resposta personalizado'
-        data_import:
-          name: 'Importação de dados'
-        delayed_automations:
-          name: 'Automações com atraso'
-        channel_email:
-          name: 'Canal de e-mail'
-        email_continuity_on_api_channel:
-          name: 'Continuidade de e-mail no canal de API'
-        channel_facebook:
-          name: 'Canal do Facebook'
-        finance:
-          name: 'Financeiro'
-        ip_lookup:
-          name: 'Consulta de IP'
-        inbound_emails:
-          name: 'E-mails recebidos'
-        inbox_management:
-          name: 'Gestão de caixas de entrada'
-        channel_instagram:
-          name: 'Canal do Instagram'
-        integrations:
-          name: 'Integrações'
-        labels:
-          name: 'Etiquetas'
-        linear_integration:
-          name: 'Integração com Linear'
-        macros:
-          name: 'Macros'
-        notion_integration:
-          name: 'Integração com Notion'
-        pix:
-          name: 'Cobranças Pix'
-        proposals:
-          name: 'Propostas e documentos'
-        report_rollup:
-          name: 'Consolidação de relatórios'
-        reports:
-          name: 'Relatórios'
-        shopify_custom_apps:
-          name: 'Apps personalizados da Shopify'
-        last_message_sort:
-          name: 'Ordenar conversas pela última mensagem'
-        stripe_integration:
-          name: 'Integração com Stripe'
-        team_management:
-          name: 'Gestão de equipes'
-        channel_tiktok:
-          name: 'Canal do TikTok'
-        tracking:
-          name: 'Rastreamento e atribuição'
-        voice_recorder:
-          name: 'Gravador de voz'
-        channel_website:
-          name: 'Canal do site'
-        whatsapp_embedded_signup_inbox_creation:
-          name: 'Fluxo de cadastro incorporado do WhatsApp'
-        whatsapp_manual_transfer:
-          name: 'Transferência manual do WhatsApp'
-        advanced_assignment:
-          name: 'Atribuição avançada'
-        advanced_search:
-          name: 'Busca avançada'
-        audit_log_ip_address:
-          name: 'Endereço IP nos registros de auditoria'
-        auto_translate:
-          name: 'Tradução automática'
-        crm_pipeline:
-          name: 'Pipeline de CRM'
-        csat_review_notes:
-          name: 'Notas de revisão da CSAT'
-        campaign_analytics:
-          name: 'Análises de campanhas'
-        captain_integration:
-          name: 'Captain'
-        captain_document_auto_sync:
-          name: 'Sincronização automática de documentos do Captain'
-        captain_mcp_servers:
-          name: 'Servidores MCP do Captain'
-        company_enrichment:
-          name: 'Enriquecimento de empresas'
-        conversation_monitors:
-          name: 'Monitores de conversas'
-        custom_roles:
-          name: 'Funções personalizadas'
-        custom_tools:
-          name: 'Ferramentas personalizadas'
-        conversation_required_attributes:
-          name: 'Atributos obrigatórios da conversa'
-        sla:
-          name: 'SLA'
-        channel_voice:
-          name: 'Canal de voz'
     filters:
       label: 'Filtrar por'
       all: 'Todos'
-      active: 'Ativos'
-      suspended: 'Suspensos'
-      recent: 'Recentes'
-      marked_for_deletion: 'Marcados para exclusão'
-      super_admin: 'Super administradores'
-      confirmed: 'Confirmados'
-      unconfirmed: 'Não confirmados'
     instance_status:
       description: 'Versões e status da conexão dos serviços nos quais esta instalação é executada.'
       details: 'Detalhes'
-      values:
-        'true': 'Sim'
-        'false': 'Não'
-        completed: 'Concluído'
-        pending: 'Pendente'
-      metrics:
-        version: 'Versão do EIXO'
-        edition: 'Edição do EIXO'
-        git_sha: 'SHA do Git'
-        postgres_alive: 'Postgres ativo'
-        redis_alive: 'Redis ativo'
-        database_migrations: 'Migrações do banco de dados'
-        redis_version: 'Versão do Redis'
-        redis_connected_clients: 'Clientes conectados ao Redis'
-        redis_maxclients: "Limite 'maxclients' do Redis"
-        redis_memory_used: 'Memória usada pelo Redis'
-        redis_memory_peak: 'Pico de memória do Redis'
-        redis_memory_total: 'Memória total disponível'
-        redis_maxmemory: "Limite 'maxmemory' do Redis"
-        redis_maxmemory_policy: "Política 'maxmemory_policy' do Redis"
     login:
       heading: 'Olá, admin 👋'
       email: 'Endereço de e-mail'
@@ -1272,7 +981,6 @@ pt_BR:
       password: 'Senha'
       password_placeholder: 'Senha'
       submit: 'Entrar'
-      invalid_credentials: 'Credenciais inválidas. Tente novamente.'
       mfa_code: 'Código de autenticação'
       mfa_code_placeholder: 'Código de 6 dígitos ou código de recuperação'
       mfa_submit: 'Verificar'
@@ -1281,7 +989,7 @@ pt_BR:
       mfa_attempts_exhausted: 'Muitas tentativas com códigos inválidos. Por favor, tente novamente em alguns minutos.'
     navigation:
       label: 'Super Administrador'
-      suffix: 'Console do Super Admin'
+      suffix: 'Console do Super Administrador'
       back: 'Anterior'
       groups:
         manage: 'Gerenciar'
@@ -1314,111 +1022,6 @@ pt_BR:
         system: 'Usar configuração do sistema'
         light: 'Claro'
         dark: 'Escuro'
-      about: 'Sobre'
-      getting_started: 'Primeiros passos'
-    about:
-      title: 'Sobre'
-      heading: 'Sobre o EIXO'
-      tagline: 'Todas as conexões passam por aqui.'
-      description: 'O EIXO reúne CRM, atendimento, automação e inteligência artificial em uma única plataforma — feita no Brasil e pensada para a realidade das equipes brasileiras.'
-      author:
-        eyebrow: 'Idealização e desenvolvimento'
-        name: 'Guilherme Torres'
-        role: 'Criador e mantenedor do EIXO'
-        bio: 'O EIXO nasceu da vontade de reunir, em um só lugar, tudo o que uma equipe comercial e de atendimento precisa no dia a dia — sem depender de ferramentas desconectadas.'
-        github: 'Perfil no GitHub'
-      project:
-        title: 'O projeto'
-        paragraphs:
-          - 'O EIXO é um projeto em desenvolvimento ativo. Ele parte de uma base sólida de atendimento omnichannel e evolui a cada rodada com módulos próprios: Catálogo e estoque, Rastreamento, Propostas, Pix, Financeiro, Agenda, Consultas e CRM.'
-          - 'A ideia é ser uma plataforma brasileira, em português, com automação e inteligência artificial integradas ao fluxo de trabalho — simples o bastante para uma equipe pequena começar no mesmo dia.'
-      status:
-        title: 'Em melhoria contínua'
-        body: 'O EIXO não é um produto final: é um projeto vivo, em constante evolução. Cada versão corrige problemas reais encontrados em uso e acrescenta melhorias pensadas para o dia a dia.'
-        points:
-          - 'Atualizações frequentes com melhorias e correções.'
-          - 'Validação com uso real antes de cada nova versão.'
-          - 'Feedback dos clientes orientando as próximas prioridades.'
-      roadmap:
-        title: 'Roadmap'
-        body: 'O roadmap do console de Super Administrador é mantido no repositório do projeto.'
-        link: 'Ver o roadmap no GitHub'
-        phases:
-          - name: 'Agora'
-            status: 'Em andamento'
-            description: 'Console de Super Administrador em português, página Sobre, diagnóstico e configuração guiada.'
-          - name: 'Próximo'
-            status: 'Concluído'
-            description: 'Guia de primeiros passos e verificação automática dos recursos premium.'
-          - name: 'Depois'
-            status: 'Futuro'
-            description: 'Painel de status da instância com alertas, gestão multi-conta e auditoria.'
-      details:
-        title: 'Detalhes'
-        version: 'Versão'
-        edition: 'Edição'
-        editions:
-          enterprise: 'Enterprise'
-          custom: 'Personalizada'
-          community: 'Comunidade'
-        license: 'Licença'
-        license_value: 'MIT'
-        base: 'Baseado no Chatwoot'
-      install:
-        title: 'Instalação e primeiros passos'
-        body: 'Depois de instalar o EIXO, revise as configurações da instância e siga o guia de primeiros passos para cadastrar canais, equipe e módulos.'
-        settings: 'Revisar configurações'
-        guide: 'Primeiros passos'
-      credits:
-        title: 'Créditos e licença'
-        body: 'O EIXO é construído sobre o Chatwoot, um projeto de código aberto sob licença MIT, e distribui o trabalho original sob a mesma licença. Obrigado à equipe e à comunidade do Chatwoot.'
-    getting_started:
-      title: 'Primeiros passos'
-      description: 'Checklist curta para deixar esta instalação pronta para uso.'
-      progress: '%{done} de %{total} concluídos'
-      stats:
-        accounts: 'Contas'
-        users: 'Usuários'
-        inboxes: 'Caixas de entrada'
-        agents: 'Agentes'
-      status:
-        done: 'Concluído'
-        pending: 'Pendente'
-      steps:
-        account:
-          title: 'Crie a primeira conta'
-          description: 'Uma conta é o espaço de uma equipe, com seus contatos e conversas.'
-          action: 'Gerenciar contas'
-        branding:
-          title: 'Defina a marca e o idioma'
-          description: 'Configure o nome da instalação, o logotipo e o idioma padrão.'
-          action: 'Revisar marca'
-        smtp:
-          title: 'Configure o e-mail de saída'
-          description: 'Conecte um servidor SMTP para a instalação enviar notificações e respostas.'
-          action: 'Configurar SMTP'
-        channel:
-          title: 'Conecte um canal'
-          description: 'Adicione ao menos uma caixa de entrada — WhatsApp, e-mail, site e mais — no painel do agente.'
-          action: 'Abrir painel do agente'
-        team:
-          title: 'Convide a equipe'
-          description: 'Cadastre agentes para que as conversas possam ser distribuídas e respondidas.'
-          action: 'Gerenciar usuários'
-      premium:
-        title: 'Recursos premium'
-        body: 'Estes recursos Enterprise são verificados conforme a edição da instalação, então você confirma o que está ativo sem abrir cada tela.'
-        edition:
-          enterprise: 'Edição Enterprise'
-          community: 'Edição Community'
-        summary: '%{available} de %{total} disponíveis'
-        status:
-          available: 'Disponível'
-          unavailable: 'Indisponível'
-        configure: 'Configurar'
-        action: 'Revisar recursos'
-    footer:
-      credit: 'Desenvolvido por Guilherme Torres'
     user_diagnostics:
       description: 'Localize um usuário para solucionar um problema relatado por ele. Cada aba abrange uma parte da configuração.'
       user_not_found: 'Usuário não encontrado.'
@@ -1478,12 +1081,6 @@ pt_BR:
           details: 'Detalhes do dispositivo'
           registered: 'Registrado'
           last_updated: 'Última atualização'
-        detail_keys:
-          devicePlatform: 'Plataforma do dispositivo'
-          deviceName: 'Nome do dispositivo'
-          brandName: 'Marca'
-          apiLevel: 'Nível da API'
-          buildNumber: 'Número do build'
       push_settings:
         heading: 'Configurações de notificações push'
         description: 'Definidas por conta e verificadas uma vez antes de qualquer tentativa de envio para uma assinatura. Com todos os tipos desativados, o usuário não recebe notificações push em nenhum dispositivo, mesmo que os registros abaixo pareçam íntegros.'
@@ -1571,15 +1168,6 @@ pt_BR:
           token: 'Token push'
           status: 'Status'
           details: 'Detalhes'
-        result_status:
-          success: 'Sucesso'
-          failure: 'Falha'
-          skipped: 'Ignorado'
-      subscription_types:
-        browser_push: 'Push do navegador'
-        fcm: 'Push do Android (FCM)'
-        apns_voip: 'Push do iPhone (APNs VoIP)'
-        fcm_via_hub: 'Push do Android (FCM via Hub)'
     record:
       overview: 'Visão geral'
       profile: 'Perfil'
@@ -1590,7 +1178,7 @@ pt_BR:
       pages:
         general: 'Geral'
         internal: 'Interno'
-        internal_description: 'Chaves e opções internas desta instalação'
+        internal_description: 'Chaves e opções usadas pelo Chatwoot Cloud'
       configure: 'Configurar'
       enterprise_badge: 'EE'
       included: 'Incluído'
@@ -1600,16 +1188,13 @@ pt_BR:
       description: 'Atualize as configurações da instância e acesse o portal de cobrança'
       configure_title: 'Definir Configurações - %{config}'
       alert: 'Alerta!'
-      unauthorized_changes: 'Foram detectadas alterações não autorizadas em recursos premium. Para continuar usando-as, faça upgrade do seu plano.'
-      contact_for_help: 'Precisa de ajuda? Abra uma solicitação em'
+      unauthorized_changes: 'Foram detectadas alterações não autorizadas em recursos premium do Chatwoot. Para continuar usando-as, faça upgrade do seu plano.'
+      contact_for_help: 'Entre em contato para obter ajuda:'
       agents_over_limit: 'Você tem %{count} agentes. Adicione mais licenças para adicionar mais usuários.'
       current_plan: 'Plano atual'
-      plan_details:
-        agents: 'Você está no plano <span class="font-semibold">%{plan}</span> com <span class="font-semibold">%{quantity} agentes</span>.'
-        edition: 'Você está no plano da edição <span class="font-semibold">%{plan}</span>.'
       refresh: 'Atualizar'
       refresh_succeeded: 'Status da instância atualizado'
-      refresh_failed: 'Não foi possível conectar ao serviço de atualizações. Tente novamente mais tarde.'
+      refresh_failed: 'Não foi possível conectar ao Chatwoot Hub. Tente novamente mais tarde.'
       manage: 'Gerenciar'
       installation_identifier: 'Identificador da Instalação'
       need_help: 'Precisa de ajuda?'
@@ -1670,8 +1255,3 @@ pt_BR:
         test_email:
           queued: 'O e-mail de teste está a caminho de %{email}. Peça ao usuário que verifique a caixa de entrada e a pasta de spam.'
           subject: 'E-mail de teste do suporte de %{brand_name}'
-          body:
-            heading: 'E-mail de teste enviado por %{brand_name}'
-            greeting: 'Olá %{recipient_name},'
-            message: 'Nossa equipe de suporte enviou este e-mail para verificar se as mensagens de %{brand_name} chegam à sua caixa de entrada. Ele chegou, então está tudo certo. Nenhuma ação é necessária.'
-            footer: 'Você recebeu este e-mail porque alguém da equipe de %{brand_name} enviou um e-mail de teste para este endereço.'

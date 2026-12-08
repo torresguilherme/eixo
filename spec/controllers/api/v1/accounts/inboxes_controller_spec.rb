@@ -121,6 +121,18 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(JSON.parse(response.body, symbolize_names: true)[:payload].size).to eq(1)
       end
 
+      it 'returns the most recent inbox activity for the channel health view' do
+        conversation = create(:conversation, account: account, inbox: inbox, last_activity_at: 3.days.ago)
+
+        get "/api/v1/accounts/#{account.id}/inboxes",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        inbox_data = response.parsed_body['payload'].find { |item| item['id'] == inbox.id }
+        expect(inbox_data['last_message_activity_at']).to be_present
+        expect(Time.zone.parse(inbox_data['last_message_activity_at'])).to be_within(1.minute).of(conversation.last_activity_at)
+      end
+
       it 'returns safe channel identifiers for assigned inboxes' do
         allow(Facebook::Messenger::Subscriptions).to receive(:subscribe).and_return(true)
         instagram_channel = create(:channel_instagram, account: account, instagram_id: 'instagram-id', provider_name: 'acme_support')

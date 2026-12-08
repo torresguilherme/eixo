@@ -39,6 +39,21 @@ describe('DealCard', () => {
     );
   });
 
+  it('shows the AI score badge when the deal has a score', () => {
+    const wrapper = mountCard(
+      buildDeal({ aiScore: 82, aiScoreBand: 'hot', aiScoreSummary: 'Close soon.' })
+    );
+
+    expect(wrapper.text()).toContain('82');
+    expect(wrapper.text()).toContain('Hot');
+  });
+
+  it('hides the AI score badge when the deal has no score', () => {
+    const wrapper = mountCard(buildDeal({ aiScore: null }));
+
+    expect(wrapper.text()).not.toContain('Hot');
+  });
+
   it('emits the deal on click', async () => {
     const deal = buildDeal();
     const wrapper = mountCard(deal);

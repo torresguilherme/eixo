@@ -1,38 +1,24 @@
 {
+  "COMMON": {
+    "OR": "Or",
+    "CLICK_HERE": "click here",
+    "SHOW_PASSWORD": "Show password",
+    "HIDE_PASSWORD": "Hide password"
+  },
+  "FORMS": {
+    "MULTISELECT": {
+      "ENTER_TO_SELECT": "Press enter to select",
+      "ENTER_TO_REMOVE": "Press enter to remove",
+      "NO_OPTIONS": "List is empty",
+      "SELECT_ONE": "Select one",
+      "SELECT": "Select"
+    }
+  },
   "GENERAL_SETTINGS": {
-    "LIMIT_MESSAGES": {
-      "CONVERSATION": "You have exceeded the conversation limit. Hacker plan allows only 500 conversations.",
-      "INBOXES": "You have exceeded the inbox limit. Hacker plan only supports website live-chat. Additional inboxes like email, WhatsApp etc. require a paid plan.",
-      "AGENTS": "You have exceeded the agent limit. Your plan only allows {allowedAgents} agents.",
-      "NON_ADMIN": "Please contact your administrator to upgrade the plan and continue using all features."
-    },
-    "TITLE": "Account settings",
     "SUBMIT": "Update settings",
-    "BACK": "Back",
-    "DISMISS": "Dismiss",
     "UPDATE": {
       "ERROR": "Could not update settings, try again!",
       "SUCCESS": "Successfully updated account settings"
-    },
-    "ACCOUNT_DELETE_SECTION": {
-      "TITLE": "Delete your Account",
-      "NOTE": "Once you delete your account, all your data will be deleted.",
-      "BUTTON_TEXT": "Delete Your Account",
-      "CONFIRM": {
-        "TITLE": "Delete Account",
-        "MESSAGE": "Deleting your Account is irreversible. Enter your account name below to confirm you want to permanently delete it.",
-        "BUTTON_TEXT": "Delete",
-        "DISMISS": "Cancel",
-        "PLACE_HOLDER": "Please type {accountName} to confirm"
-      },
-      "SUCCESS": "Account marked for deletion",
-      "FAILURE": "Could not delete account, try again!",
-      "SCHEDULED_DELETION": {
-        "TITLE": "Account Scheduled for Deletion",
-        "MESSAGE_MANUAL": "This account is scheduled for deletion on {deletionDate}. This was requested by an administrator. You can cancel the deletion before this date.",
-        "MESSAGE_INACTIVITY": "This account is scheduled for deletion on {deletionDate} due to account inactivity. You can cancel the deletion before this date.",
-        "CLEAR_BUTTON": "Cancel Scheduled Deletion"
-      }
     },
     "FORM": {
       "ERROR": "Please fix form errors",
@@ -165,34 +151,51 @@
         "CUSTOM_EMAIL_DOMAIN_ENABLED": "You can receive emails in your custom domain now."
       }
     },
-    "UPDATE_CHATWOOT": "An update {latestChatwootVersion} is available. Please update your instance.",
-    "LEARN_MORE": "Learn more",
+    "DISMISS": "Dismiss",
     "PAYMENT_PENDING": "Your account payment is past due. Please update your payment information to avoid subscription cancellation.",
-    "PAYMENT_PENDING_AGENT": "Your account payment is past due. Please contact your administrator to resolve it.",
-    "INSTALLATION_PAYMENT_PENDING": "Your installation payment is past due. Please open billing to avoid subscription cancellation.",
-    "INSTALLATION_PAYMENT_PENDING_MEMBER": "Your installation payment is past due. Please contact your installation owner or super admin to resolve it.",
-    "UPGRADE": "Upgrade your plan to continue",
-    "LIMITS_UPGRADE": "Your account has exceeded the usage limits. Please upgrade your plan to continue.",
-    "OPEN_BILLING": "Open billing"
-  },
-  "FORMS": {
-    "MULTISELECT": {
-      "ENTER_TO_SELECT": "Press enter to select",
-      "ENTER_TO_REMOVE": "Press enter to remove",
-      "NO_OPTIONS": "List is empty",
-      "SELECT_ONE": "Select one",
-      "SELECT": "Select"
-    }
-  },
-  "NETWORK": {
-    "NOTIFICATION": {
-      "OFFLINE": "Offline",
-      "RECONNECTING": "Reconnecting...",
-      "RECONNECT_SUCCESS": "Reconnected"
+    "ACCOUNT_DELETE_SECTION": {
+      "TITLE": "Delete your Account",
+      "NOTE": "Once you delete your account, all your data will be deleted.",
+      "BUTTON_TEXT": "Delete Your Account",
+      "CONFIRM": {
+        "TITLE": "Delete Account",
+        "MESSAGE": "Deleting your Account is irreversible. Enter your account name below to confirm you want to permanently delete it.",
+        "BUTTON_TEXT": "Delete",
+        "DISMISS": "Cancel",
+        "PLACE_HOLDER": "Please type {accountName} to confirm"
+      },
+      "SUCCESS": "Account marked for deletion",
+      "FAILURE": "Could not delete account, try again!",
+      "SCHEDULED_DELETION": {
+        "TITLE": "Account Scheduled for Deletion",
+        "MESSAGE_MANUAL": "This account is scheduled for deletion on {deletionDate}. This was requested by an administrator. You can cancel the deletion before this date.",
+        "MESSAGE_INACTIVITY": "This account is scheduled for deletion on {deletionDate} due to account inactivity. You can cancel the deletion before this date.",
+        "CLEAR_BUTTON": "Cancel Scheduled Deletion"
+      }
     },
-    "BUTTON": {
-      "REFRESH": "Refresh"
-    }
+    "LIMITS_UPGRADE": "Your account has exceeded the usage limits. Please upgrade your plan to continue.",
+    "PAYMENT_PENDING_AGENT": "Your account payment is past due. Please contact your administrator to resolve it.",
+    "LIMIT_MESSAGES": {
+      "CONVERSATION": "You have exceeded the conversation limit. Hacker plan allows only 500 conversations.",
+      "INBOXES": "You have exceeded the inbox limit. Hacker plan only supports website live-chat. Additional inboxes like email, WhatsApp etc. require a paid plan.",
+      "AGENTS": "You have exceeded the agent limit. Your plan only allows {allowedAgents} agents.",
+      "NON_ADMIN": "Please contact your administrator to upgrade the plan and continue using all features."
+    },
+    "UPDATE_CHATWOOT": "An update {latestChatwootVersion} is available. Please update your instance.",
+    "OPEN_BILLING": "Open billing",
+    "TITLE": "Account settings",
+    "INSTALLATION_PAYMENT_PENDING": "Your installation payment is past due. Please open billing to avoid subscription cancellation.",
+    "LEARN_MORE": "Learn more",
+    "INSTALLATION_PAYMENT_PENDING_MEMBER": "Your installation payment is past due. Please contact your installation owner or super admin to resolve it.",
+    "ENTERPRISE_PAYWALL": {
+      "TITLE": "Enterprise feature",
+      "AVAILABLE_ON": "This feature is turned off for the current account.",
+      "UPGRADE_PROMPT": "Enabling it is done by the installation administrator, per account, from the Super Admin area. This is not a paid upgrade — there is nothing to purchase.",
+      "ASK_ADMIN": "Ask the installation administrator to enable this feature for your account in Super Admin → Accounts → Features.",
+      "OPEN_SUPER_ADMIN": "Open Super Admin"
+    },
+    "BACK": "Back",
+    "UPGRADE": "Upgrade your plan to continue"
   },
   "COMMAND_BAR": {
     "SEARCH_PLACEHOLDER": "Search or jump to",
@@ -345,13 +348,17 @@
       "HIDE_CONTACT_PANEL": "Hide contact panel"
     }
   },
+  "NETWORK": {
+    "NOTIFICATION": {
+      "OFFLINE": "Offline",
+      "RECONNECTING": "Reconnecting...",
+      "RECONNECT_SUCCESS": "Reconnected"
+    },
+    "BUTTON": {
+      "REFRESH": "Refresh"
+    }
+  },
   "DASHBOARD_APPS": {
     "LOADING_MESSAGE": "Loading Dashboard App..."
-  },
-  "COMMON": {
-    "OR": "Or",
-    "CLICK_HERE": "click here",
-    "SHOW_PASSWORD": "Show password",
-    "HIDE_PASSWORD": "Hide password"
   }
 }

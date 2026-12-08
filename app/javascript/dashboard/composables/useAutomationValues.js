@@ -7,6 +7,7 @@ import { useStoreGetters, useMapGetter } from 'dashboard/composables/store';
 import {
   getActionOptions,
   getConditionOptions,
+  DEAL_STATUS_OPTIONS,
 } from 'dashboard/helper/automationHelper';
 import {
   MESSAGE_CONDITION_VALUES,
@@ -15,9 +16,11 @@ import {
 
 /**
  * This is a shared composables that holds utilities used to build dropdown and file options
+ * @param {Object} options - Optional reactive sources. `stages` holds the CRM pipeline
+ *   stages, loaded by the caller only when the CRM feature is enabled.
  * @returns {Object} An object containing various automation-related functions and computed properties.
  */
-export default function useAutomationValues() {
+export default function useAutomationValues({ stages } = {}) {
   const getters = useStoreGetters();
   const { t } = useI18n();
   const agents = useMapGetter('agents/getVerifiedAgents');
@@ -72,6 +75,14 @@ export default function useAutomationValues() {
     PRIORITY_CONDITION_VALUES.map(item => ({
       id: item.id,
       name: t(`AUTOMATION.PRIORITY_TYPES.${item.i18nKey}`),
+    }))
+  );
+
+  // Closing a deal only makes sense as won or lost; "open" is the state being left.
+  const dealStatusOptions = computed(() =>
+    DEAL_STATUS_OPTIONS.filter(option => option.id !== 'open').map(item => ({
+      id: item.id,
+      name: t(`AUTOMATION.DEAL_STATUS_TYPES.${item.i18nKey}`),
     }))
   );
 
@@ -134,6 +145,8 @@ export default function useAutomationValues() {
       labels: labels.value,
       teams: teams.value,
       slaPolicies: slaPolicies.value,
+      stages: stages?.value,
+      dealStatusOptions: dealStatusOptions.value,
       languages,
       type,
       addNoneToListFn: addNoneToList,

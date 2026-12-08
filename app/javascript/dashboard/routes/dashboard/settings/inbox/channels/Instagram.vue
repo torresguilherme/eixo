@@ -6,6 +6,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Banner from 'dashboard/components-next/banner/Banner.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import AccountPicker from './instagram/AccountPicker.vue';
+import ChannelSetupGuide from './ChannelSetupGuide.vue';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { META_RESTRICTION_STATUS_URL } from 'dashboard/constants/globals';
 
@@ -48,23 +49,12 @@ const requestAuthorization = async () => {
   if (isInstagramConnectionDisabled.value) return;
 
   isRequestingAuthorization.value = true;
-  try {
-    const response = await instagramClient.generateAuthorization();
-    const {
-      data: { url },
-    } = response;
+  const response = await instagramClient.generateAuthorization();
+  const {
+    data: { url },
+  } = response;
 
-    window.location.href = url;
-  } catch (error) {
-    // Surface why the authorization could not start (e.g. missing app
-    // credentials) instead of leaving the button spinning forever.
-    hasError.value = true;
-    errorStateMessage.value = t('INBOX_MGMT.ADD.INSTAGRAM.ERROR_MESSAGE');
-    errorStateDescription.value =
-      error?.response?.data?.error || error?.message || '';
-  } finally {
-    isRequestingAuthorization.value = false;
-  }
+  window.location.href = url;
 };
 </script>
 
@@ -94,6 +84,11 @@ const requestAuthorization = async () => {
           <p class="py-6 text-sm text-n-slate-11">
             {{ $t('INBOX_MGMT.ADD.INSTAGRAM.HELP') }}
           </p>
+          <ChannelSetupGuide
+            class="w-full text-start"
+            namespace="INBOX_MGMT.ADD.INSTAGRAM.GUIDE"
+            :step-count="3"
+          />
           <Button
             class="text-white !rounded-full !px-6 bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#FCAF45]"
             lg

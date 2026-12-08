@@ -11,7 +11,6 @@ withFullI18n();
 const DraggableStub = {
   name: 'DraggableStub',
   props: ['modelValue', 'itemKey'],
-  emits: ['change'],
   template: `
     <div>
       <slot v-for="element in modelValue" name="item" :element="element" />
@@ -54,7 +53,7 @@ const deals = [
 
 const mountBoard = (props = {}) =>
   mount(KanbanBoard, {
-    props: { stages, deals, ...props },
+    props: { stages, deals, currency: 'USD', ...props },
     global: { stubs: { Draggable: DraggableStub } },
   });
 
@@ -71,29 +70,9 @@ describe('KanbanBoard', () => {
     const columns = wrapper.findAllComponents(KanbanColumn);
 
     expect(columns[0].props('count')).toBe(2);
-    expect(columns[0].props('totals')).toEqual([
-      { currency: 'USD', amount: 150 },
-    ]);
+    expect(columns[0].props('total')).toBe(150);
     expect(columns[1].props('count')).toBe(1);
-    expect(columns[1].props('totals')).toEqual([
-      { currency: 'USD', amount: 25 },
-    ]);
-  });
-
-  it('keeps a separate total per currency in a column', () => {
-    const wrapper = mountBoard({
-      deals: [
-        { id: 10, pipelineStageId: 1, value: 100, currency: 'USD' },
-        { id: 11, pipelineStageId: 1, value: 200, currency: 'BRL' },
-        { id: 12, pipelineStageId: 1, value: 50, currency: 'BRL' },
-      ],
-    });
-    const columns = wrapper.findAllComponents(KanbanColumn);
-
-    expect(columns[0].props('totals')).toEqual([
-      { currency: 'BRL', amount: 250 },
-      { currency: 'USD', amount: 100 },
-    ]);
+    expect(columns[1].props('total')).toBe(25);
   });
 
   it('re-groups when the deals prop changes after a move', async () => {
@@ -124,23 +103,31 @@ describe('KanbanBoard', () => {
     expect(wrapper.emitted('add-deal')[0]).toEqual([stages[1]]);
   });
 
-  it('emits reorder with the stage and its current order when cards move in place', () => {
-    const wrapper = mountBoard();
-    const draggables = wrapper.findAllComponents({ name: 'DraggableStub' });
+  it('passes per-column pagination state from stageMeta to each column', () => {
+    const wrapper = mountBoard({
+      stageMeta: {
+        1: { count: 30, page: 1, hasMore: true, isLoading: false },
+        2: { count: 2, page: 1, hasMore: false, isLoading: false },
+      },
+    });
 
-    draggables[0].vm.$emit('change', { moved: { element: deals[1] } });
-
-    expect(wrapper.emitted('reorder')[0]).toEqual([
-      { stage: stages[0], dealIds: [10, 11] },
-    ]);
+    const columns = wrapper.findAllComponents(KanbanColumn);
+    expect(columns[0].props('totalCount')).toBe(30);
+    expect(columns[0].props('hasMore')).toBe(true);
+    expect(columns[1].props('totalCount')).toBe(2);
+    expect(columns[1].props('hasMore')).toBe(false);
   });
 
-  it('emits move when a card is added to another stage', () => {
-    const wrapper = mountBoard();
-    const draggables = wrapper.findAllComponents({ name: 'DraggableStub' });
+  it('emits load-more with the stage when a column asks for more', async () => {
+    const wrapper = mountBoard({
+      stageMeta: { 1: { count: 30, hasMore: true } },
+    });
 
-    draggables[1].vm.$emit('change', { added: { element: deals[0] } });
+    await wrapper
+      .findAllComponents(KanbanColumn)[0]
+      .findAll('button')[0]
+      .trigger('click');
 
-    expect(wrapper.emitted('move')[0]).toEqual([deals[0], stages[1]]);
+    expect(wrapper.emitted('load-more')[0]).toEqual([stages[0]]);
   });
 });

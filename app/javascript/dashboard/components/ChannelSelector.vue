@@ -28,6 +28,17 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  // Small badge telling the rep how much work connecting the channel is, e.g.
+  // "One click" vs "Needs setup". Optional: omitted badge renders nothing.
+  hint: {
+    type: String,
+    default: '',
+  },
+  hintTone: {
+    type: String,
+    default: 'neutral',
+    validator: value => ['neutral', 'positive'].includes(value),
+  },
 });
 
 const { t } = useI18n();
@@ -72,6 +83,17 @@ const { t } = useI18n();
       <p class="text-n-slate-11 text-start text-sm">
         {{ description }}
       </p>
+      <span
+        v-if="hint"
+        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs"
+        :class="
+          hintTone === 'positive'
+            ? 'bg-n-teal-3 text-n-teal-11'
+            : 'bg-n-alpha-2 text-n-slate-11'
+        "
+      >
+        {{ hint }}
+      </span>
     </div>
 
     <div

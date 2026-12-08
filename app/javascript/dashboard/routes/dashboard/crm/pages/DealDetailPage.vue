@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
-import { useCrmRefreshOnFocus } from 'dashboard/composables/crm/useCrmRefreshOnFocus';
 import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { useCrmDealLossReasonsStore } from 'dashboard/stores/crm/dealLossReasons';
@@ -15,9 +14,11 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import DetailsPageLayout from 'dashboard/components-next/DetailsPageLayout.vue';
 
 import DealStatusBadge from '../components/DealStatusBadge.vue';
+import AiScoreBadge from '../components/AiScoreBadge.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
 import DetailsTab from '../components/deal-detail/DetailsTab.vue';
 import ConversationsTab from '../components/deal-detail/ConversationsTab.vue';
+import TasksTab from '../components/deal-detail/TasksTab.vue';
 import HistoryTab from '../components/deal-detail/HistoryTab.vue';
 import ActionsTab from '../components/deal-detail/ActionsTab.vue';
 
@@ -43,6 +44,7 @@ const isSubmitting = computed(() => dealsStore.getUIFlags.updatingItem);
 const tabs = computed(() => [
   { label: t('CRM.DEAL_DETAIL.TABS.DETAILS'), value: 'details' },
   { label: t('CRM.DEAL_DETAIL.TABS.CONVERSATIONS'), value: 'conversations' },
+  { label: t('CRM.DEAL_DETAIL.TABS.TASKS'), value: 'tasks' },
   { label: t('CRM.DEAL_DETAIL.TABS.HISTORY'), value: 'history' },
   { label: t('CRM.DEAL_DETAIL.TABS.ACTIONS'), value: 'actions' },
 ]);
@@ -94,9 +96,6 @@ onMounted(async () => {
 watch(dealId, async () => {
   await loadDeal();
 });
-
-// Coming back to the tab refetches the deal so external edits show up.
-useCrmRefreshOnFocus(loadDeal);
 </script>
 
 <template>
@@ -120,8 +119,22 @@ useCrmRefreshOnFocus(loadDeal);
               · {{ deal.pipelineStage.name }}
             </template>
           </span>
+          <span
+            v-if="deal.aiScoreSummary"
+            class="flex items-center gap-1.5 text-xs text-n-slate-10"
+          >
+            <i class="i-lucide-sparkles size-3" />
+            {{ deal.aiScoreSummary }}
+          </span>
         </div>
-        <DealStatusBadge :status="deal.status" />
+        <div class="flex items-center gap-2">
+          <AiScoreBadge
+            :score="deal.aiScore"
+            :band="deal.aiScoreBand"
+            :summary="deal.aiScoreSummary"
+          />
+          <DealStatusBadge :status="deal.status" />
+        </div>
       </div>
     </template>
 
@@ -139,12 +152,13 @@ useCrmRefreshOnFocus(loadDeal);
     <template v-if="deal">
       <DetailsTab v-show="activeTab === 'details'" :deal="deal" />
       <ConversationsTab
-        v-show="activeTab === 'conversations'"
+        v-if="activeTab === 'conversations'"
         :deal-id="deal.id"
       />
-      <HistoryTab v-show="activeTab === 'history'" :deal="deal" />
+      <TasksTab v-if="activeTab === 'tasks'" :deal-id="deal.id" />
+      <HistoryTab v-if="activeTab === 'history'" :deal="deal" />
       <ActionsTab
-        v-show="activeTab === 'actions'"
+        v-if="activeTab === 'actions'"
         :deal="deal"
         :stages="openStages"
         :loss-reasons="lossReasons"

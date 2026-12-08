@@ -25,20 +25,22 @@ export const normalizeDealDate = date => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-export const formatDealDate = date => {
+// `locale` is the resolved application locale; when omitted the runtime default
+// is used so the helpers stay usable outside a Vue/i18n context.
+export const formatDealDate = (date, locale) => {
   const parsed = normalizeDealDate(date);
   if (!parsed) return '—';
-  return parsed.toLocaleDateString(undefined, {
+  return parsed.toLocaleDateString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
   });
 };
 
-export const formatDealDateTime = date => {
+export const formatDealDateTime = (date, locale) => {
   const parsed = normalizeDealDate(date);
   if (!parsed) return '—';
-  return parsed.toLocaleString(undefined, {
+  return parsed.toLocaleString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

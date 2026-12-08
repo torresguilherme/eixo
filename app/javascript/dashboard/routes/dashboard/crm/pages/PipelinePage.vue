@@ -3,13 +3,14 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
-import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
-import { useCrmRefreshOnFocus } from 'dashboard/composables/crm/useCrmRefreshOnFocus';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
 import { useCrmDealLossReasonsStore } from 'dashboard/stores/crm/dealLossReasons';
-import { CRM_STAGE_TYPES } from 'dashboard/helper/crm/constants';
+import {
+  CRM_STAGE_TYPES,
+  DEFAULT_DEAL_CURRENCY,
+} from 'dashboard/helper/crm/constants';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -25,7 +26,6 @@ const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
-const { isAdmin } = useAdmin();
 
 const pipelinesStore = useCrmPipelinesStore();
 const dealsStore = useCrmDealsStore();
@@ -45,6 +45,11 @@ const activePipeline = computed(
 );
 const stages = computed(() => activePipeline.value?.pipelineStages || []);
 const deals = computed(() => dealsStore.getDeals);
+const boardMeta = computed(() => dealsStore.getBoardMeta);
+const currency = computed(
+  () =>
+    deals.value.find(deal => deal.currency)?.currency || DEFAULT_DEAL_CURRENCY
+);
 
 const pipelineOptions = computed(() =>
   pipelines.value.map(pipeline => ({
@@ -56,7 +61,7 @@ const pipelineOptions = computed(() =>
 const isInitialLoading = computed(
   () => pipelinesStore.getUIFlags.fetchingList && !pipelines.value.length
 );
-const isBoardLoading = computed(() => dealsStore.getUIFlags.fetchingList);
+const isBoardLoading = computed(() => dealsStore.getUIFlags.fetchingBoard);
 const isSubmitting = computed(
   () => dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
 );
@@ -64,14 +69,19 @@ const hasPipelines = computed(() => pipelines.value.length > 0);
 const lossReasons = computed(() => lossReasonsStore.getLossReasons);
 const isMoving = computed(() => dealsStore.getUIFlags.movingItem);
 
-const loadDeals = async (pipelineId, options = {}) => {
+const loadDeals = async pipelineId => {
   try {
-    // The board shows the whole pipeline, so load every page rather than the
-    // first 25 deals the paginated index returns by default.
-    await dealsStore.fetchAll({ pipelineId }, options);
+    await dealsStore.fetchBoard(pipelineId);
   } catch (error) {
     useAlert(error.message || t('CRM.COMMON.GENERIC_ERROR'));
   }
+};
+
+// Loads the next page of a single column; the store ignores overlapping
+// requests and keeps the failure on the column for a retry.
+const handleLoadMore = stage => {
+  if (!selectedPipelineId.value) return;
+  dealsStore.loadMoreBoardStage(selectedPipelineId.value, stage.id);
 };
 
 const initialize = async () => {
@@ -92,13 +102,6 @@ const initialize = async () => {
     await loadDeals(pipelineId);
   }
 };
-
-// Coming back to the tab refetches the board so deals moved elsewhere show up.
-useCrmRefreshOnFocus(() => {
-  if (selectedPipelineId.value) {
-    loadDeals(selectedPipelineId.value, { silent: true });
-  }
-});
 
 const handlePipelineChange = async value => {
   selectedPipelineId.value = Number(value);
@@ -132,16 +135,6 @@ const handleMove = async (deal, stage) => {
   }
 
   await moveDealToStage(deal, stage);
-};
-
-const handleReorder = async ({ stage, dealIds }) => {
-  try {
-    await dealsStore.reorder({ pipelineStageId: stage.id, dealIds });
-  } catch (error) {
-    // Undo the optimistic drag by rebuilding the board from the store.
-    boardRef.value?.rebuild();
-    useAlert(error.message || t('CRM.PIPELINE.REORDER_ERROR'));
-  }
 };
 
 const handleLostMoveSubmit = async payload => {
@@ -221,7 +214,6 @@ onMounted(initialize);
     >
       <template #actions>
         <Button
-          v-if="isAdmin"
           color="blue"
           :label="t('CRM.PIPELINE.GO_TO_SETTINGS')"
           @click="router.push(accountScopedRoute('crm_settings_index'))"
@@ -240,10 +232,12 @@ onMounted(initialize);
         ref="boardRef"
         :stages="stages"
         :deals="deals"
+        :currency="currency"
+        :stage-meta="boardMeta"
         @move="handleMove"
-        @reorder="handleReorder"
         @add-deal="handleAddDeal"
         @deal-click="handleDealClick"
+        @load-more="handleLoadMore"
       />
     </div>
 

@@ -1,6 +1,8 @@
 import {
   DEFAULT_ACTIONS,
   DEFAULT_CONVERSATION_CONDITION,
+  DEFAULT_DEAL_ACTIONS,
+  DEFAULT_DEAL_CONDITION,
   DEFAULT_MESSAGE_CREATED_CONDITION,
   DEFAULT_OTHER_CONDITION,
 } from 'dashboard/constants/automation';
@@ -107,6 +109,9 @@ const ACTION_ICONS = {
   resolve_conversation: 'i-lucide-circle-check',
   change_priority: 'i-lucide-signal-high',
   add_sla: 'i-lucide-gauge',
+  move_deal_stage: 'i-lucide-columns-3',
+  close_deal: 'i-lucide-circle-check-big',
+  assign_deal: 'i-lucide-user-round-check',
 };
 
 const DEFAULT_ACTION_ICON = 'i-lucide-zap';
@@ -145,11 +150,19 @@ export const generateLabelOptions = labels =>
     color: label.color,
   }));
 
+export const DEAL_STATUS_OPTIONS = [
+  { id: 'open', i18nKey: 'OPEN' },
+  { id: 'won', i18nKey: 'WON' },
+  { id: 'lost', i18nKey: 'LOST' },
+];
+
 export const getActionOptions = ({
   agents,
   teams,
   labels,
   slaPolicies,
+  stages,
+  dealStatusOptions,
   type,
   addNoneToListFn,
   priorityOptions,
@@ -164,6 +177,9 @@ export const getActionOptions = ({
     remove_label: generateLabelOptions(labels),
     change_priority: priorityOptions,
     add_sla: slaPolicies,
+    move_deal_stage: stages,
+    assign_deal: addNoneToListFn ? addNoneToListFn(agents) : agents,
+    close_deal: dealStatusOptions,
   };
   return actionsMap[type];
 };
@@ -222,6 +238,9 @@ export const getFileName = (action, files = []) => {
 };
 
 export const getDefaultConditions = eventName => {
+  if (eventName?.startsWith('deal_')) {
+    return structuredClone(DEFAULT_DEAL_CONDITION);
+  }
   if (eventName === 'monitor_matched') return [];
   if (eventName === 'message_created') {
     return structuredClone(DEFAULT_MESSAGE_CREATED_CONDITION);
@@ -235,7 +254,10 @@ export const getDefaultConditions = eventName => {
   return structuredClone(DEFAULT_OTHER_CONDITION);
 };
 
-export const getDefaultActions = () => {
+export const getDefaultActions = eventName => {
+  if (eventName?.startsWith('deal_')) {
+    return structuredClone(DEFAULT_DEAL_ACTIONS);
+  }
   return structuredClone(DEFAULT_ACTIONS);
 };
 

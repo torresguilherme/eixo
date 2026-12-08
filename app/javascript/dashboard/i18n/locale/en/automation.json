@@ -76,6 +76,12 @@
             "CUSTOMER_UNRESPONSIVE": "The clock starts when a teammate replies. If the customer hasn't written back {duration} later, the actions below run. If they do reply, nothing happens, and the next teammate reply starts the clock again.",
             "AGENT_UNRESPONSIVE": "The clock starts when a customer sends a message. If no teammate has replied {duration} later, the actions below run. If someone replies before then, nothing happens."
           },
+          "DEAL_EXPLANATION": {
+            "DEAL_CREATED": "The clock starts when the deal is created. If it is still open {duration} later, the actions below run.",
+            "DEAL_STAGE_CHANGED": "The clock starts when the deal enters a stage. If it is still in that same stage {duration} later, the actions below run. If it moves on before then, nothing happens.",
+            "DEAL_CLOSED": "The clock starts when the deal is won or lost. If it is still in that state {duration} later, the actions below run."
+          },
+          "DEAL_FOOTNOTE": "Deal waits re-check the deal when the time is up: if the deal moved on or no longer matches the conditions, the actions are skipped.",
           "FOOTNOTE": "Only new activity starts a clock. Conversations already sitting in this state are picked up the next time something happens on them."
         },
         "CONDITIONS": {
@@ -200,7 +206,10 @@
       "MESSAGE_CREATED": "Message Created",
       "CONVERSATION_RESOLVED": "Conversation Resolved",
       "CONVERSATION_OPENED": "Conversation Opened",
-      "MONITOR_MATCHED": "Monitor Matched"
+      "MONITOR_MATCHED": "Monitor Matched",
+      "DEAL_CREATED": "Deal Created",
+      "DEAL_STAGE_CHANGED": "Deal Stage Changed",
+      "DEAL_CLOSED": "Deal Closed"
     },
     "ACTIONS": {
       "ASSIGN_AGENT": "Assign to Agent",
@@ -221,7 +230,11 @@
       "CHANGE_PRIORITY": "Change Priority",
       "ADD_SLA": "Add SLA",
       "OPEN_CONVERSATION": "Open conversation",
-      "PENDING_CONVERSATION": "Mark conversation as pending"
+      "PENDING_CONVERSATION": "Mark conversation as pending",
+      "MOVE_DEAL_STAGE": "Move Deal to Stage",
+      "CLOSE_DEAL": "Close Deal",
+      "ASSIGN_DEAL": "Assign Deal to Agent",
+      "CREATE_TASK": "Create a task"
     },
     "MESSAGE_TYPES": {
       "INCOMING": "Incoming Message",
@@ -233,6 +246,11 @@
       "MEDIUM": "Medium",
       "HIGH": "High",
       "URGENT": "Urgent"
+    },
+    "DEAL_STATUS_TYPES": {
+      "OPEN": "Open",
+      "WON": "Won",
+      "LOST": "Lost"
     },
     "ATTRIBUTES": {
       "MESSAGE_TYPE": "Message Type",
@@ -252,7 +270,13 @@
       "TEAM_NAME": "Team",
       "PRIORITY": "Priority",
       "LABELS": "Labels",
-      "CAPTAIN": "Captain"
+      "CAPTAIN": "Captain",
+      "DEAL_VALUE": "Deal Value",
+      "DEAL_STAGE": "Deal Stage",
+      "DEAL_PIPELINE": "Deal Pipeline",
+      "DEAL_CURRENCY": "Deal Currency",
+      "DEAL_ASSIGNEE": "Deal Assignee",
+      "DEAL_STATUS": "Deal Status"
     }
   }
 }

@@ -16,10 +16,6 @@ Rails.application.routes.draw do
   else
     root to: 'dashboard#index'
 
-    # Static EIXO landing page shipped in public/landing. The explicit
-    # redirect lets /landing resolve without the trailing slash.
-    get '/landing', to: redirect('/landing/')
-
     get '/app', to: 'dashboard#index'
     # Shareable install link for the Captain tools catalog; the dashboard picks the account and assistant
     get '/captain/toolsets/install', to: redirect(status: 302) { |_params, request|
@@ -184,6 +180,7 @@ Rails.application.routes.draw do
           resources :automation_rules, only: [:index, :create, :show, :update, :destroy] do
             post :clone
           end
+          resources :automation_flows, only: [:index, :create, :show, :update, :destroy]
           resources :macros, only: [:index, :create, :show, :update, :destroy] do
             post :execute, on: :member
           end
@@ -195,87 +192,35 @@ Rails.application.routes.draw do
               resources :inbox_limits, only: [:create, :update, :destroy]
             end
           end
+          resources :niches, only: [:index] do
+            post :apply, on: :collection
+          end
           resources :pipelines, only: [:index, :create, :show, :update, :destroy] do
             scope module: :pipelines do
               resources :pipeline_stages, only: [:index, :create, :update, :destroy]
             end
+            get :board, to: 'pipelines/boards#show'
           end
           resources :deals, only: [:index, :create, :show, :update, :destroy] do
             collection do
-              get :summary
-              post :reorder
+              get :metrics, to: 'deals/metrics#show'
             end
             member do
               post :move
               post :close
               post :reopen
+              post :suggest, to: 'deals/suggestions#create'
             end
             resources :deal_conversations, only: [:index, :create, :destroy], module: :deals
             resources :deal_stage_changes, only: [:index], module: :deals
+            resources :tasks, only: [:index, :create, :update], module: :deals do
+              member do
+                post :complete
+                post :reopen
+              end
+            end
           end
           resources :deal_loss_reasons, only: [:index]
-          namespace :catalog do
-            resources :categories, only: [:index, :create, :show, :update, :destroy]
-            resources :suppliers, only: [:index, :create, :show, :update, :destroy]
-            resources :products, only: [:index, :create, :show, :update, :destroy] do
-              scope module: :products do
-                resources :variants, only: [:index, :create, :update, :destroy]
-                resources :stock_movements, only: [:index, :create]
-              end
-            end
-          end
-          namespace :tracking do
-            resources :links, only: [:index, :create, :show, :update, :destroy]
-            resources :campaigns, only: [:index, :create, :show, :update, :destroy]
-            resources :journeys, only: [:index]
-            get :overview, to: 'overview#index'
-            post :attribution, to: 'attribution#create'
-          end
-          # Templates and documents are defined before the proposals resource so
-          # `/proposals/templates` does not match `/proposals/:id`.
-          namespace :proposals do
-            resources :templates, only: [:index, :create, :show, :update, :destroy]
-            resources :documents, only: [:index, :create, :show, :update, :destroy]
-          end
-          resources :proposals, only: [:index, :create, :show, :update, :destroy] do
-            collection do
-              get :export
-            end
-            member do
-              post :email
-            end
-          end
-          resources :pix_charges, only: [:index, :create, :show, :update, :destroy] do
-            collection do
-              get :receiver
-              patch :receiver, action: :update_receiver
-              get :webhook
-              post 'webhook/rotate', action: :rotate_webhook
-            end
-          end
-          resources :consultations, only: [:index, :create, :show, :update, :destroy]
-          namespace :finance do
-            resources :accounts, only: [:index, :create, :show, :update, :destroy]
-            resources :categories, only: [:index, :create, :show, :update, :destroy]
-            resources :transactions, only: [:index, :create, :show, :update, :destroy] do
-              collection do
-                get :summary
-                get :export
-              end
-            end
-          end
-          namespace :calendar do
-            resources :events, only: [:index, :create, :show, :update, :destroy] do
-              member do
-                post :sync
-              end
-            end
-            resources :connections, only: [:index, :destroy] do
-              collection do
-                get :authorization
-              end
-            end
-          end
           resources :campaigns, only: [:index, :create, :show, :update, :destroy] do
             if ChatwootApp.enterprise?
               get 'analytics/metrics', to: 'campaigns/analytics#metrics'
@@ -471,12 +416,6 @@ Rails.application.routes.draw do
             resource :csat_template, only: [:show, :create], controller: 'inbox_csat_templates' do
               post :analyze, on: :collection
             end
-          end
-
-          namespace :evolution do
-            resources :instances, only: [:create]
-            get 'instances/qrcode', to: 'instances#qrcode'
-            get 'instances/state', to: 'instances#state'
           end
 
           resources :inbox_members, only: [:create, :show], param: :inbox_id do
@@ -818,23 +757,6 @@ Rails.application.routes.draw do
     end
   end
 
-  # Public tracking redirects: records the click and forwards to WhatsApp.
-  get 'r/:slug', to: 'public/api/v1/tracking_redirects#show', as: :tracking_redirect, format: false if ChatwootApp.enterprise?
-
-  # Public proposal preview: renders the shareable, printable proposal document.
-  get 'p/:token', to: 'public/api/v1/proposal_previews#show', as: :public_proposal, format: false if ChatwootApp.enterprise?
-  # Server-generated PDF of the proposal, so the client can keep a document.
-  get 'p/:token/pdf', to: 'public/api/v1/proposal_previews#pdf', as: :public_proposal_pdf, format: false if ChatwootApp.enterprise?
-  # The client decides on the proposal straight from the public link.
-  post 'p/:token/accept', to: 'public/api/v1/proposal_previews#accept', as: :accept_public_proposal, format: false if ChatwootApp.enterprise?
-  post 'p/:token/reject', to: 'public/api/v1/proposal_previews#reject', as: :reject_public_proposal, format: false if ChatwootApp.enterprise?
-
-  # Public Pix charge: shows the copia-e-cola code for the payer.
-  get 'pix/:token', to: 'public/api/v1/pix_charges#show', as: :public_pix_charge, format: false if ChatwootApp.enterprise?
-
-  # Payment providers (or account automations) confirm Pix charges here.
-  post 'webhooks/pix/:webhook_token', to: 'webhooks/pix#process_payload', as: :pix_webhook, format: false if ChatwootApp.enterprise?
-
   get 'hc/:slug', to: 'public/api/v1/portals#show'
   get 'hc/:slug/sitemap.xml', to: 'public/api/v1/portals#sitemap'
   get 'hc/:slug/:locale', to: 'public/api/v1/portals#show', as: :public_portal_locale
@@ -866,7 +788,7 @@ Rails.application.routes.draw do
   post 'webhooks/sms/:phone_number', to: 'webhooks/sms#process_payload'
   get 'webhooks/whatsapp/:phone_number', to: 'webhooks/whatsapp#verify'
   post 'webhooks/whatsapp/:phone_number', to: 'webhooks/whatsapp#process_payload'
-  post 'webhooks/evolution/:instance_name', to: 'webhooks/evolution#process_payload'
+  post 'webhooks/evolution/:phone_number', to: 'webhooks/evolution#process_payload'
   get 'webhooks/instagram', to: 'webhooks/instagram#verify'
   post 'webhooks/instagram', to: 'webhooks/instagram#events'
   post 'webhooks/tiktok', to: 'webhooks/tiktok#events'
@@ -906,7 +828,6 @@ Rails.application.routes.draw do
 
   get 'microsoft/callback', to: 'microsoft/callbacks#show'
   get 'google/callback', to: 'google/callbacks#show'
-  get 'google_calendar/callback', to: 'google_calendar/callbacks#show' if ChatwootApp.enterprise?
   get 'instagram/callback', to: 'instagram/callbacks#show'
   get 'tiktok/callback', to: 'tiktok/callbacks#show'
   get 'notion/callback', to: 'notion/callbacks#show'
@@ -929,8 +850,6 @@ Rails.application.routes.draw do
     get 'super_admin/logout', to: 'super_admin/devise/sessions#destroy'
     namespace :super_admin do
       root to: 'dashboard#index'
-      resource :about, only: [:show]
-      resource :getting_started, only: [:show], controller: 'getting_started'
 
       resource :app_config, only: [:show, :create]
       resource :user_diagnostics, only: [:show, :create] do

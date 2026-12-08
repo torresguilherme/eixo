@@ -69,7 +69,10 @@ defineExpose({ open, close });
           "
           class="w-full"
         />
-        <span v-if="!reasonOptions.length" class="text-xs text-n-slate-11">
+        <span
+          v-if="!reasonOptions.length"
+          class="text-xs text-n-slate-11"
+        >
           {{ t('CRM.DEAL_DETAIL.LOSE_DIALOG.NO_REASONS') }}
         </span>
       </div>

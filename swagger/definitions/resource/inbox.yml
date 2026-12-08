@@ -59,6 +59,11 @@ properties:
   channel_type:
     type: string
     description: The type of the inbox
+  last_message_activity_at:
+    type:
+      - string
+      - 'null'
+    description: Timestamp of the most recent conversation activity in this inbox, used by the channel health view
   avatar_url:
     type: string
     description: The avatar image of the inbox

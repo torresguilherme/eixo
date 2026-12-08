@@ -36,16 +36,8 @@ class Channel::Whatsapp < ApplicationRecord
   before_validation :ensure_webhook_verify_token
   before_validation :ensure_webhook_token
 
-  # Evolution inboxes only learn the WhatsApp number after the device is paired,
-  # so presence is required for the other providers while uniqueness still holds
-  # whenever a number is present.
-  scope :by_instance_name, lambda { |name|
-    where(Arel::Nodes::InfixOperation.new('->>', arel_table[:provider_config], Arel::Nodes.build_quoted('instance_name')).eq(name))
-  }
-
   validates :provider, inclusion: { in: PROVIDERS }
-  validates :phone_number, presence: true, unless: :evolution?
-  validates :phone_number, uniqueness: true, allow_nil: true
+  validates :phone_number, presence: true, uniqueness: true
   validate :validate_provider_config
   validate :validate_app_secret, if: :app_secret_required?
 
@@ -93,20 +85,6 @@ class Channel::Whatsapp < ApplicationRecord
 
   def evolution?
     provider == 'evolution'
-  end
-
-  # Fills the WhatsApp number once the device is paired. Evolution only exposes the
-  # owner number when the instance is `open`, so this is a no-op until then.
-  # Failures are logged instead of raised so a webhook or state read can finish.
-  def sync_evolution_phone_number!
-    return phone_number if phone_number.present?
-
-    number = provider_service.owner_number
-    update!(phone_number: number) if number.present?
-    phone_number
-  rescue StandardError => e
-    Rails.logger.warn "[EVOLUTION] Could not capture the WhatsApp number for channel #{id}: #{e.message}"
-    nil
   end
 
   def template_access_token

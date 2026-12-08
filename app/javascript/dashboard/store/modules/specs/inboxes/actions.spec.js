@@ -40,6 +40,32 @@ describe('#actions', () => {
     });
   });
 
+  describe('#getFromNetwork', () => {
+    it('reads the list straight from the network', async () => {
+      axios.get = vi.fn(url => {
+        if (url === '/api/v1/inboxes') {
+          return Promise.resolve({ data: { payload: inboxList } });
+        }
+        return Promise.reject(new Error('Unexpected request: ' + url));
+      });
+
+      await actions.getFromNetwork({ commit });
+      expect(commit.mock.calls).toEqual([
+        [types.default.SET_INBOXES_UI_FLAG, { isFetching: true }],
+        [types.default.SET_INBOXES_UI_FLAG, { isFetching: false }],
+        [types.default.SET_INBOXES, inboxList],
+      ]);
+    });
+    it('resets the fetching flag if the API is error', async () => {
+      axios.get.mockRejectedValue({ message: 'Incorrect header' });
+      await actions.getFromNetwork({ commit });
+      expect(commit.mock.calls).toEqual([
+        [types.default.SET_INBOXES_UI_FLAG, { isFetching: true }],
+        [types.default.SET_INBOXES_UI_FLAG, { isFetching: false }],
+      ]);
+    });
+  });
+
   describe('#createWebsiteChannel', () => {
     it('sends correct actions if API is success', async () => {
       axios.post.mockResolvedValue({ data: inboxList[0] });

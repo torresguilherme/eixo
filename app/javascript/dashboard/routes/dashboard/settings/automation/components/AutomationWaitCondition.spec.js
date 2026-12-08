@@ -591,4 +591,69 @@ describe('AutomationWaitCondition', () => {
     expect(validations[0]).toHaveBeenCalledOnce();
     expect(validations[1]).toHaveBeenCalledOnce();
   });
+
+  describe('deal waits', () => {
+    const dealConditions = [
+      {
+        attribute_key: 'deal_value',
+        filter_operator: 'greater_than',
+        values: [{ id: '1000', name: '1000' }],
+        query_operator: 'and',
+        custom_attribute_type: '',
+      },
+      {
+        attribute_key: 'deal_stage_id',
+        filter_operator: 'equal_to',
+        values: [{ id: 5, name: 'Negotiation' }],
+        query_operator: null,
+        custom_attribute_type: '',
+      },
+    ];
+
+    it('keeps the deal event and its conditions instead of applying a conversation trigger', async () => {
+      const wrapper = mountComponent({
+        eventName: 'deal_stage_changed',
+        isSavedWait: true,
+        conditions: dealConditions,
+      });
+      await nextTick();
+
+      // The mount-time conversation trigger is skipped, so neither the event nor the
+      // conditions are rewritten for a deal rule.
+      expect(wrapper.emitted('update:eventName')).toBeUndefined();
+      expect(wrapper.emitted('update:conditions')).toBeUndefined();
+      expect(wrapper.props('conditions')).toEqual(dealConditions);
+    });
+
+    it('hides the conversation trigger, status and inbox controls', async () => {
+      const wrapper = mountComponent({
+        eventName: 'deal_created',
+        isSavedWait: true,
+        conditions: [],
+      });
+      await nextTick();
+
+      // Only the read-only event label is shown; the conversation trigger select,
+      // the status select and the inbox multi-select are all gone.
+      expect(wrapper.findComponent(FilterSelect).exists()).toBe(false);
+      expect(wrapper.findComponent(MultiSelect).exists()).toBe(false);
+      expect(wrapper.text()).toContain('AUTOMATION.ADD.FORM.WAIT.WHEN_LABEL');
+      expect(wrapper.text()).toContain('AUTOMATION.EVENTS.DEAL_CREATED');
+    });
+
+    it('offers every deal attribute as a condition', async () => {
+      const wrapper = mountComponent({
+        eventName: 'deal_stage_changed',
+        isSavedWait: true,
+        conditions: dealConditions,
+      });
+      await nextTick();
+
+      const rows = wrapper.findAllComponents(ConditionRow);
+      expect(rows).toHaveLength(2);
+      expect(
+        rows[0].props('filterTypes').map(filter => filter.attributeKey)
+      ).toEqual(filterTypes.map(filter => filter.attributeKey));
+    });
+  });
 });

@@ -36,6 +36,13 @@ module Events::Types
   CONVERSATION_TYPING_OFF = 'conversation.typing_off'
   CONVERSATION_MENTIONED = 'conversation.mentioned'
 
+  # deal events
+  DEAL_CREATED = 'deal.created'
+  DEAL_STAGE_CHANGED = 'deal.stage_changed'
+  DEAL_CLOSED = 'deal.closed'
+  # Fired when a deal's value or expected close date changes, so lead scoring can refresh.
+  DEAL_UPDATED = 'deal.updated'
+
   # message events
   MESSAGE_CREATED = 'message.created'
   FIRST_REPLY_CREATED = 'first.reply.created'

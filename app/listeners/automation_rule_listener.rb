@@ -47,12 +47,22 @@ class AutomationRuleListener < BaseListener
     changed_attributes = event.data[:changed_attributes]
 
     rules = conversation_rules(event_name, account)
+    start_salesbot_flows(event_name, account, conversation)
+
     return if rules.blank?
 
     rules.each do |rule|
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, conversation, { changed_attributes: changed_attributes }).perform
       execute_rule(rule, account, conversation) if conditions_match.present?
     end
+  end
+
+  # Salesbot flows are a separate, ordered builder that runs alongside the flat rules.
+  # Starting them here keeps a single entry point for conversation-triggered work.
+  def start_salesbot_flows(event_name, account, conversation)
+    return unless account&.feature_enabled?('crm_pipeline')
+
+    AutomationFlows::TriggerService.new(account: account, event_name: event_name, conversation: conversation).perform
   end
 
   # A delayed conversation rule reads as "the conversation has been in this status for N minutes",
@@ -107,3 +117,5 @@ class AutomationRuleListener < BaseListener
     performed_by_automation?(event) || message.activity? || message.auto_reply_email?
   end
 end
+
+AutomationRuleListener.prepend_mod_with('AutomationRuleListener')

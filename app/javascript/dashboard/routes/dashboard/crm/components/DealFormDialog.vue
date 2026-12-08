@@ -19,11 +19,7 @@ const defaultPipelineId = ref('');
 const defaultStageId = ref('');
 
 // `deal` is null for creation; pass an existing deal to edit it.
-const open = ({
-  deal: dealToEdit = null,
-  pipelineId = '',
-  stageId = '',
-} = {}) => {
+const open = ({ deal: dealToEdit = null, pipelineId = '', stageId = '' } = {}) => {
   deal.value = dealToEdit;
   defaultPipelineId.value = pipelineId;
   defaultStageId.value = stageId;

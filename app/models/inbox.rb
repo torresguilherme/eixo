@@ -69,6 +69,11 @@ class Inbox < ApplicationRecord
   has_many :inbox_members, dependent: :destroy_async
   has_many :members, through: :inbox_members, source: :user
   has_many :conversations, dependent: :destroy_async
+  # Read-only view of the newest conversation, used to date the last inbox
+  # activity. It is not an owner, so it must not cascade deletes.
+  # rubocop:disable Rails/HasManyOrHasOneDependent
+  has_one :latest_conversation, -> { order(last_activity_at: :desc) }, class_name: 'Conversation', inverse_of: :inbox
+  # rubocop:enable Rails/HasManyOrHasOneDependent
   has_many :messages, dependent: :destroy_async
   has_many :email_templates, dependent: :destroy_async
 

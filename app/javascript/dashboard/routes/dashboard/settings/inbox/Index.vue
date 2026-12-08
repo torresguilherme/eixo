@@ -14,9 +14,23 @@ import {
 import ChannelName from './components/ChannelName.vue';
 import ChannelIcon from 'next/icon/ChannelIcon.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Icon from 'next/icon/Icon.vue';
 import { getInboxIdentifier, searchInboxes } from 'dashboard/helper/inbox';
+import { getInboxStatus, INBOX_STATUS } from 'dashboard/helper/inboxStatus';
 
 const IDENTIFIER_SEPARATOR = '·';
+
+const BADGE_CLASS = {
+  reconnect: 'bg-n-amber-3 text-n-amber-11',
+  stale: 'bg-n-slate-3 text-n-slate-11',
+  connected: 'bg-n-teal-3 text-n-teal-11',
+};
+
+const BADGE_ICON = {
+  reconnect: 'i-lucide-triangle-alert',
+  stale: 'i-lucide-message-circle-off',
+  connected: 'i-lucide-check',
+};
 
 const getters = useStoreGetters();
 const store = useStore();
@@ -30,7 +44,9 @@ const searchQuery = ref('');
 const inboxes = useMapGetter('inboxes/getInboxes');
 
 onActivated(() => {
-  store.dispatch('inboxes/get');
+  // The status badge depends on conversation activity, which the IndexedDB
+  // inbox cache does not track, so read the list straight from the network.
+  store.dispatch('inboxes/getFromNetwork');
 });
 
 const inboxesList = computed(() => {
@@ -38,6 +54,7 @@ const inboxesList = computed(() => {
     ?.map(inbox => ({
       ...inbox,
       channel_identifier: getInboxIdentifier(inbox),
+      health: getInboxStatus(inbox),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 });
@@ -176,6 +193,40 @@ const openDelete = inbox => {
                     {{ inbox.channel_identifier }}
                   </bdi>
                 </template>
+                <span
+                  class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 ms-1 rounded-full text-xs"
+                  :class="BADGE_CLASS[inbox.health.status]"
+                  :title="
+                    inbox.health.status === INBOX_STATUS.STALE
+                      ? $t('INBOX_MGMT.CONNECTED.QUIET_TITLE', {
+                          days: inbox.health.days,
+                        })
+                      : undefined
+                  "
+                  data-test-id="inbox-status"
+                >
+                  <Icon
+                    :icon="BADGE_ICON[inbox.health.status]"
+                    class="size-3"
+                  />
+                  <template
+                    v-if="inbox.health.status === INBOX_STATUS.RECONNECT"
+                  >
+                    {{ $t('INBOX_MGMT.CONNECTED.RECONNECT_REQUIRED') }}
+                  </template>
+                  <template
+                    v-else-if="inbox.health.status === INBOX_STATUS.STALE"
+                  >
+                    {{
+                      $t('INBOX_MGMT.CONNECTED.QUIET', {
+                        days: inbox.health.days,
+                      })
+                    }}
+                  </template>
+                  <template v-else>
+                    {{ $t('INBOX_MGMT.CONNECTED.SYNCED') }}
+                  </template>
+                </span>
               </div>
             </div>
           </div>

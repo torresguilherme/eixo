@@ -363,4 +363,32 @@ describe('AutomationRuleForm', () => {
     ).toBe(false);
     expect(MonitorsAPI.get).not.toHaveBeenCalled();
   });
+
+  it('offers the deal events only when the CRM pipeline feature is enabled', async () => {
+    const withoutCrm = mountComponent({
+      mode: 'create',
+      automation: buildAutomation(),
+    });
+
+    expect(
+      withoutCrm
+        .findComponent(AutomationInstantTrigger)
+        .props('events')
+        .map(event => event.key)
+    ).not.toContain('deal_created');
+
+    featureState.enabled.add('crm_pipeline');
+    const withCrm = mountComponent({
+      mode: 'create',
+      automation: buildAutomation(),
+    });
+    const eventKeys = withCrm
+      .findComponent(AutomationInstantTrigger)
+      .props('events')
+      .map(event => event.key);
+
+    expect(eventKeys).toContain('deal_created');
+    expect(eventKeys).toContain('deal_stage_changed');
+    expect(eventKeys).toContain('deal_closed');
+  });
 });

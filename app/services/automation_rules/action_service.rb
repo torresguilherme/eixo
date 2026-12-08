@@ -7,17 +7,19 @@ class AutomationRules::ActionService < ActionService
   end
 
   def perform
-    @rule.actions.each do |action|
-      @conversation.reload
-      action = action.with_indifferent_access
-      begin
-        send(action[:action_name], action[:action_params])
-      rescue StandardError => e
-        ChatwootExceptionTracker.new(e, account: @account).capture_exception
-      end
-    end
+    @rule.actions.each { |action| perform_action(action) }
   ensure
     Current.reset
+  end
+
+  # Runs a single action with the same attribution and error handling a rule applies.
+  # Extracted so a Salesbot flow step can reuse this service unchanged.
+  def perform_action(action)
+    @conversation.reload
+    action = action.with_indifferent_access
+    send(action[:action_name], action[:action_params])
+  rescue StandardError => e
+    ChatwootExceptionTracker.new(e, account: @account).capture_exception
   end
 
   private
