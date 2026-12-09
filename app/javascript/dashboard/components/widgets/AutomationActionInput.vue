@@ -78,8 +78,10 @@ export default {
       },
     },
     inputType() {
-      return this.actionTypes.find(action => action.key === this.action_name)
-        .inputType;
+      const action = this.actionTypes.find(
+        item => item.key === this.action_name
+      );
+      return action?.inputType;
     },
     actionNameAsSelectModel: {
       get() {
