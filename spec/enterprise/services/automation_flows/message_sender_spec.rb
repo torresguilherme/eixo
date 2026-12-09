@@ -55,5 +55,25 @@ RSpec.describe AutomationFlows::MessageSender do
 
       expect(last_message.content_attributes['items'].first['title']).to eq('For Alice')
     end
+
+    it 'carries an item link through so the widget can open it' do
+      sender({ 'content' => 'Links', 'content_type' => 'input_select',
+               'items' => [{ 'title' => 'Site', 'value' => 'site', 'uri' => 'https://example.com' }] }).perform
+
+      expect(last_message.content_attributes['items'].first['uri']).to eq('https://example.com')
+    end
+
+    it 'omits the link key on an answer button' do
+      sender({ 'content' => 'Pick', 'content_type' => 'input_select',
+               'items' => [{ 'title' => 'Yes', 'value' => 'yes' }] }).perform
+
+      expect(last_message.content_attributes['items'].first).not_to have_key('uri')
+    end
+
+    it 'resolves the rand and current_date helpers' do
+      sender({ 'content' => 'Ref {{rand}} on {{current_date}}' }).perform
+
+      expect(last_message.content).to match(/\ARef \d+ on \d{4}-\d{2}-\d{2}\z/)
+    end
   end
 end

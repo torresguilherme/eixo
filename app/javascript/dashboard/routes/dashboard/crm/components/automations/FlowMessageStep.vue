@@ -52,7 +52,7 @@ const isInteractive = computed(
 const items = computed(() => payload.value.items || []);
 
 const addItem = () =>
-  update({ items: [...items.value, { title: '', value: '' }] });
+  update({ items: [...items.value, { title: '', value: '', uri: '' }] });
 
 const removeItem = index =>
   update({ items: items.value.filter((_, i) => i !== index) });
@@ -116,32 +116,43 @@ const validationTypes = computed(() => [
     </div>
 
     <div v-if="isInteractive" class="flex flex-col gap-2">
+      <p class="mb-0 text-xs text-n-slate-11">
+        {{ $t('CRM.AUTOMATIONS.MESSAGE.ITEM_URL_HINT') }}
+      </p>
       <div
         v-for="(item, index) in items"
         :key="index"
-        class="flex items-end gap-2"
+        class="flex flex-col gap-2"
       >
+        <div class="flex items-end gap-2">
+          <Input
+            :model-value="item.title"
+            :label="index === 0 ? $t('CRM.AUTOMATIONS.MESSAGE.ITEM_TITLE') : ''"
+            :placeholder="$t('CRM.AUTOMATIONS.MESSAGE.ITEM_TITLE')"
+            class="flex-1"
+            @update:model-value="updateItem(index, 'title', $event)"
+          />
+          <Input
+            :model-value="item.value"
+            :label="index === 0 ? $t('CRM.AUTOMATIONS.MESSAGE.ITEM_VALUE') : ''"
+            :placeholder="$t('CRM.AUTOMATIONS.MESSAGE.ITEM_VALUE')"
+            class="flex-1"
+            @update:model-value="updateItem(index, 'value', $event)"
+          />
+          <Button
+            icon="i-lucide-trash-2"
+            ruby
+            xs
+            faded
+            :aria-label="$t('CRM.AUTOMATIONS.STEPS.REMOVE')"
+            @click="removeItem(index)"
+          />
+        </div>
         <Input
-          :model-value="item.title"
-          :label="index === 0 ? $t('CRM.AUTOMATIONS.MESSAGE.ITEM_TITLE') : ''"
-          :placeholder="$t('CRM.AUTOMATIONS.MESSAGE.ITEM_TITLE')"
-          class="flex-1"
-          @update:model-value="updateItem(index, 'title', $event)"
-        />
-        <Input
-          :model-value="item.value"
-          :label="index === 0 ? $t('CRM.AUTOMATIONS.MESSAGE.ITEM_VALUE') : ''"
-          :placeholder="$t('CRM.AUTOMATIONS.MESSAGE.ITEM_VALUE')"
-          class="flex-1"
-          @update:model-value="updateItem(index, 'value', $event)"
-        />
-        <Button
-          icon="i-lucide-trash-2"
-          ruby
-          xs
-          faded
-          :aria-label="$t('CRM.AUTOMATIONS.STEPS.REMOVE')"
-          @click="removeItem(index)"
+          :model-value="item.uri"
+          :label="index === 0 ? $t('CRM.AUTOMATIONS.MESSAGE.ITEM_URL') : ''"
+          :placeholder="$t('CRM.AUTOMATIONS.MESSAGE.ITEM_URL_PLACEHOLDER')"
+          @update:model-value="updateItem(index, 'uri', $event)"
         />
       </div>
       <Button

@@ -158,11 +158,19 @@ class AutomationFlows::RunService
     refresh_frames!
   end
 
-  # Returns true when the if step's deal conditions match the run's deal.
+  # Returns true when the if step's conditions match. An if branches on either the deal's
+  # own fields (`deal`, the default) or the values captured earlier in the run (`variable`),
+  # so a flow can route on the contact's answer. A variable branch needs no deal, so it also
+  # works on a conversation-only flow.
   def evaluate_condition(step)
+    return variable_condition(step) if step.payload['condition_source'] == 'variable'
     return false unless run.deal
 
     CrmPipeline::Deals::AutomationConditionService.new(rule: AutomationFlows::ConditionSource.new(step.payload), deal: run.deal).perform
+  end
+
+  def variable_condition(step)
+    AutomationFlows::VariableConditionService.new(run: run).perform(step.payload['conditions'])
   end
 
   # Pops the innermost branch and resumes just after the if step that opened it.

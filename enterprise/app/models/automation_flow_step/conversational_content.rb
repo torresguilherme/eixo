@@ -29,12 +29,24 @@ module AutomationFlowStep::ConversationalContent
     errors.add(:payload, "content_type #{content_type} is not supported") unless allowed.include?(content_type)
   end
 
-  # An interactive prompt is useless without options, so reject one with no items.
+  # An interactive prompt is useless without options, so reject one with no items. An item
+  # may carry a link (`uri`) instead of an answer value; when it does, the uri must be an
+  # http(s) address so the widget can open it safely.
   def validate_interactive_items
     return unless payload['content_type'] == 'input_select'
 
     items = Array(payload['items']).select { |item| item.respond_to?(:to_h) && item.to_h['title'].present? }
-    errors.add(:payload, 'interactive content requires at least one item') if items.empty?
+    return errors.add(:payload, 'interactive content requires at least one item') if items.empty?
+
+    validate_item_links(items)
+  end
+
+  def validate_item_links(items)
+    invalid = items.find do |item|
+      uri = item.to_h['uri'].to_s
+      uri.present? && uri !~ %r{\Ahttps?://}
+    end
+    errors.add(:payload, 'button link must be an http(s) url') if invalid
   end
 
   def validate_ask_target

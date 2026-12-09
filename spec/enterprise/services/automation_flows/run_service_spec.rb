@@ -168,6 +168,61 @@ RSpec.describe AutomationFlows::RunService do
     end
   end
 
+  describe 'branching on a captured value' do
+    def variable_if(conditions, then_steps, else_steps)
+      { kind: 'if', payload: { 'condition_source' => 'variable', 'conditions' => conditions, 'then' => then_steps, 'else' => else_steps } }
+    end
+
+    it 'takes the then branch when the captured variable matches' do
+      flow = flow_with_steps([
+                               variable_if(
+                                 [{ 'attribute_key' => 'orcamento', 'filter_operator' => 'equal_to', 'values' => ['alto'] }],
+                                 [action_step('create_task', ['Alto'])],
+                                 [action_step('create_task', ['Outro'])]
+                               )
+                             ])
+      run = create(:automation_flow_run, account: account, automation_flow: flow, deal: deal, variables: { 'orcamento' => 'alto' })
+
+      described_class.new(run: run).perform
+
+      expect(run.reload).to be_completed
+      expect(deal.tasks.pluck(:title)).to eq(['Alto'])
+    end
+
+    it 'takes the else branch when the captured variable does not match' do
+      flow = flow_with_steps([
+                               variable_if(
+                                 [{ 'attribute_key' => 'orcamento', 'filter_operator' => 'equal_to', 'values' => ['alto'] }],
+                                 [action_step('create_task', ['Alto'])],
+                                 [action_step('create_task', ['Outro'])]
+                               )
+                             ])
+      run = create(:automation_flow_run, account: account, automation_flow: flow, deal: deal, variables: { 'orcamento' => 'baixo' })
+
+      described_class.new(run: run).perform
+
+      expect(run.reload).to be_completed
+      expect(deal.tasks.pluck(:title)).to eq(['Outro'])
+    end
+
+    it 'routes on a variable without consulting the deal' do
+      conversation = create(:conversation, account: account)
+      flow = flow_with_steps([
+                               variable_if(
+                                 [{ 'attribute_key' => 'resposta', 'filter_operator' => 'is_present' }],
+                                 [action_step('add_private_note', ['Tem resposta'])],
+                                 []
+                               )
+                             ])
+      run = create(:automation_flow_run, account: account, automation_flow: flow, deal: nil, conversation: conversation)
+      run.update!(variables: { 'resposta' => 'sim' })
+
+      described_class.new(run: run).perform
+
+      expect(run.reload).to be_completed
+    end
+  end
+
   describe 'guards' do
     it 'skips when the flow was deactivated before the run' do
       flow = flow_with_steps([action_step('create_task', ['X'])])

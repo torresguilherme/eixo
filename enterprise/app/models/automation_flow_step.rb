@@ -40,7 +40,9 @@ class AutomationFlowStep < ApplicationRecord
   UNSUPPORTED_ACTIONS = %w[send_attachment].freeze
   # The interactive content types a bot message or question may use. `text` is the
   # universal fallback; `input_select` renders as buttons/options where the channel supports
-  # them and degrades to numbered text where it does not. Rich `form` inputs come later.
+  # them and degrades to numbered text where it does not. An item may carry a link instead
+  # of an answer value, so the same step can also send buttons that open an external page
+  # (Kommo's `buttons_url`). Rich `form` inputs come later.
   MESSAGE_CONTENT_TYPES = %w[text input_select].freeze
   # The input types an `ask` step can request. `text` accepts any free-text answer;
   # `input_select` expects the contact to pick one of the step's items.
@@ -48,6 +50,12 @@ class AutomationFlowStep < ApplicationRecord
   # Where a captured answer is stored. `contact` and `deal` write to that record's custom
   # attributes; `variable` keeps it on the run, so a later step can read it.
   ASK_TARGETS = %w[contact deal variable].freeze
+  # An if step branches on the deal's own fields (`deal`, the default) or on the values
+  # captured earlier in the run (`variable`), so a flow can route on the contact's answer.
+  IF_CONDITION_SOURCES = %w[deal variable].freeze
+  # A variable condition names a run variable in its attribute_key; anything else is rejected
+  # so a mistyped branch is caught before the runtime.
+  VARIABLE_ATTRIBUTE_PATTERN = /\A[A-Za-z_][A-Za-z0-9_]*\z/
   # A step's label names it so a `goto` can jump to it. Labels are short and optional; only
   # top-level steps carry one.
   LABEL_MAX_LENGTH = 60
@@ -55,6 +63,7 @@ class AutomationFlowStep < ApplicationRecord
   belongs_to :automation_flow
 
   include AutomationFlowStep::ConversationalContent
+  include AutomationFlowStep::Branching
 
   validates :kind, inclusion: { in: KINDS }
   validates :position, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -236,53 +245,5 @@ class AutomationFlowStep < ApplicationRecord
 
   def actions_attributes
     AutomationRule.new.actions_attributes
-  end
-
-  # An if step branches on the same deal conditions the trigger uses. Both branches may
-  # be empty (a no-op), but each branch step must be a supported action or wait. Nested
-  # ifs and unsupported actions are rejected here so the runtime never meets them.
-  def validate_if_payload
-    validate_if_conditions
-    BRANCHES.each { |branch| validate_branch_steps(branch) }
-  end
-
-  def validate_if_conditions
-    conditions = Array(payload['conditions']).select { |condition| condition.respond_to?(:to_h) }
-    return errors.add(:payload, 'if requires conditions') if conditions.empty?
-    return if CrmPipeline::Deals::AutomationConditionService.include_condition_keys?(conditions)
-
-    errors.add(:payload, 'if has an unsupported condition attribute')
-  end
-
-  def validate_branch_steps(branch)
-    steps = payload[branch]
-    return if steps.nil?
-
-    return errors.add(:payload, "if #{branch} must be a list") unless steps.is_a?(Array)
-
-    error = steps.lazy.filter_map { |step| branch_step_error(branch, step) }.first
-    errors.add(:payload, error) if error
-  end
-
-  # The first reason a branch step is rejected, or nil when it is a valid action or wait.
-  def branch_step_error(branch, step)
-    step = normalize_step_hash(step)
-    return "if #{branch} only allows action or wait steps" unless step.is_a?(Hash) && BRANCH_KINDS.include?(step[:kind])
-    return nil unless step[:kind].to_s == 'action'
-    return nil if supported_branch_action?(step[:payload])
-
-    "if #{branch} action #{step[:payload].to_h['action_name']} is not supported"
-  end
-
-  def normalize_step_hash(step)
-    step.respond_to?(:to_h) ? step.to_h.with_indifferent_access : step
-  end
-
-  def supported_branch_action?(action_payload)
-    action_name = action_payload.to_h['action_name']
-    return false if action_name.blank?
-    return false if UNSUPPORTED_ACTIONS.include?(action_name)
-
-    actions_attributes.include?(action_name)
   end
 end

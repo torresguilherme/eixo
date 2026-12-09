@@ -33,9 +33,18 @@ export default {
     :class="{ 'is-selected': isSelected }"
     :style="{ borderColor: widgetColor }"
   >
-    <button class="option-button button" @click="onClick">
+    <button v-if="!action.uri" class="option-button button" @click="onClick">
       <span :style="{ color: widgetColor }">{{ action.title }}</span>
     </button>
+    <a
+      v-else
+      class="option-button button"
+      :href="action.uri"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span :style="{ color: widgetColor }">{{ action.title }}</span>
+    </a>
   </li>
 </template>
 

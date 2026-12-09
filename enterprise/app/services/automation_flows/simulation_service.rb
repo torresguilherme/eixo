@@ -87,9 +87,10 @@ class AutomationFlows::SimulationService
     ['jumped', false]
   end
 
-  # Chooses the then/else branch by scoring the if's conditions against the deal, then walks
-  # the branch from its first step. With no deal the conditions cannot match, so the else
-  # branch is taken — the same default the runtime uses.
+  # Chooses the then/else branch by scoring the if's conditions, then walks the branch from
+  # its first step. A deal branch with no deal cannot match (else); a variable branch reads
+  # the run's captured values, which a dry run has none of, so its conditions score against
+  # an empty set. Both default to the else branch, the same default the runtime uses.
   def enter_branch(step)
     branch = matches?(step) ? 'then' : 'else'
     @branch_frames << { 'step_position' => step.position, 'branch' => branch }
@@ -104,12 +105,18 @@ class AutomationFlows::SimulationService
   end
 
   def matches?(step)
+    return variable_matches?(step) if step.payload['condition_source'] == 'variable'
     return false unless @deal
 
     CrmPipeline::Deals::AutomationConditionService.new(
       rule: AutomationFlows::ConditionSource.new(step.payload),
       deal: @deal
     ).perform
+  end
+
+  # A dry run has no captured answers, so a variable branch scores against the empty set.
+  def variable_matches?(step)
+    AutomationFlows::VariableConditionService.new(run: nil).perform(step.payload['conditions'])
   end
 
   def stopped(outcome)

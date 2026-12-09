@@ -138,6 +138,19 @@ RSpec.describe AutomationFlowStep do
       expect(step).not_to be_valid
     end
 
+    it 'accepts a link button with an http(s) uri' do
+      step = step_for('message', { 'content' => 'Pick', 'content_type' => 'input_select',
+                                   'items' => [{ 'title' => 'Site', 'value' => 'site', 'uri' => 'https://example.com' }] })
+      expect(step).to be_valid
+    end
+
+    it 'rejects a link button whose uri is not http(s)' do
+      step = step_for('message', { 'content' => 'Pick', 'content_type' => 'input_select',
+                                   'items' => [{ 'title' => 'Site', 'value' => 'site', 'uri' => 'ftp://example.com' }] })
+      expect(step).not_to be_valid
+      expect(step.errors[:payload]).to include('button link must be an http(s) url')
+    end
+
     it 'accepts an ask with a contact target' do
       step = step_for('ask', { 'content' => 'Name?', 'content_type' => 'text',
                                'target' => { 'scope' => 'contact', 'key' => 'nickname' } })
@@ -208,6 +221,44 @@ RSpec.describe AutomationFlowStep do
         }
       )
       expect(step).not_to be_valid
+    end
+
+    it 'accepts a branch on a captured variable' do
+      step = if_step(
+        {
+          'condition_source' => 'variable',
+          'conditions' => [{ 'attribute_key' => 'orcamento', 'filter_operator' => 'equal_to', 'values' => ['alto'] }],
+          'then' => [],
+          'else' => []
+        }
+      )
+      expect(step).to be_valid
+    end
+
+    it 'rejects an unknown condition source' do
+      step = if_step(
+        {
+          'condition_source' => 'contact',
+          'conditions' => [condition],
+          'then' => [],
+          'else' => []
+        }
+      )
+      expect(step).not_to be_valid
+      expect(step.errors[:payload]).to include('if condition_source contact is not supported')
+    end
+
+    it 'rejects a variable name that is not a valid identifier' do
+      step = if_step(
+        {
+          'condition_source' => 'variable',
+          'conditions' => [{ 'attribute_key' => 'has space', 'filter_operator' => 'equal_to', 'values' => ['x'] }],
+          'then' => [],
+          'else' => []
+        }
+      )
+      expect(step).not_to be_valid
+      expect(step.errors[:payload]).to include('if has an unsupported variable name')
     end
   end
 
