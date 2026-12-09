@@ -62,3 +62,25 @@ export const buildDealCondition = () => ({
   values: '',
   query_operator: 'and',
 });
+
+// The operators a branch on a captured value offers. They match the evaluator's operator
+// set, so the editor never offers a comparison the runtime cannot score.
+export const VARIABLE_CONDITION_OPERATORS = [
+  { value: 'equal_to' },
+  { value: 'not_equal_to' },
+  { value: 'is_present' },
+  { value: 'is_not_present' },
+  { value: 'contains' },
+  { value: 'does_not_contain' },
+  { value: 'is_greater_than' },
+  { value: 'is_less_than' },
+];
+
+// A fresh condition on a captured value: it names a run variable (usually the target of an
+// earlier ask) instead of a deal field.
+export const buildVariableCondition = () => ({
+  attribute_key: '',
+  filter_operator: 'equal_to',
+  values: '',
+  query_operator: 'and',
+});

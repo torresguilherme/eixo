@@ -62,6 +62,7 @@ describe('crm automationFlowPayload', () => {
       });
 
       expect(step.kind).toBe('if');
+      expect(step.payload.condition_source).toBe('deal');
       expect(step.payload.conditions[0]).toMatchObject({
         attribute_key: 'deal_value',
         filter_operator: 'is_greater_than',
@@ -118,6 +119,7 @@ describe('crm automationFlowPayload', () => {
     it('builds an if step with one condition and two empty branches', () => {
       const step = buildIfStep();
       expect(step.kind).toBe('if');
+      expect(step.payload.condition_source).toBe('deal');
       expect(step.payload.conditions).toHaveLength(1);
       expect(step.payload.then).toEqual([]);
       expect(step.payload.else).toEqual([]);
@@ -148,7 +150,7 @@ describe('crm automationFlowPayload', () => {
 
       expect(step.kind).toBe('message');
       expect(step.payload.content).toBe('Pick');
-      expect(step.payload.items).toEqual([{ title: 'A', value: 'a' }]);
+      expect(step.payload.items).toEqual([{ title: 'A', value: 'a', uri: '' }]);
     });
 
     it('normalises an ask step and its target', () => {
@@ -205,6 +207,32 @@ describe('crm automationFlowPayload', () => {
       expect(selectStep.payload.items).toEqual([
         { title: 'A', value: 'a' },
         { title: 'B', value: 'B' },
+      ]);
+    });
+
+    it('serialises a link button with its uri, dropping a blank one', () => {
+      const params = buildFlowCreateParams({
+        name: 'Links',
+        eventName: 'conversation_created',
+        steps: [
+          {
+            kind: 'message',
+            stepKey: 'k1',
+            payload: {
+              content: 'Pick',
+              content_type: 'input_select',
+              items: [
+                { title: 'Link', value: 'link', uri: 'https://example.com' },
+                { title: 'Plain', value: 'plain', uri: '' },
+              ],
+            },
+          },
+        ],
+      });
+
+      expect(params.automation_flow.steps[0].payload.items).toEqual([
+        { title: 'Link', value: 'link', uri: 'https://example.com' },
+        { title: 'Plain', value: 'plain' },
       ]);
     });
 
@@ -298,6 +326,7 @@ describe('crm automationFlowPayload', () => {
 
       const [step] = params.automation_flow.steps;
       expect(step.kind).toBe('if');
+      expect(step.payload.condition_source).toBe('deal');
       expect(step.payload.conditions[0].attribute_key).toBe('deal_value');
       expect(step.payload.then).toEqual([
         {
@@ -310,6 +339,36 @@ describe('crm automationFlowPayload', () => {
       ]);
       // The client-only stepKey must not leak into the payload.
       expect(step.payload.then[0]).not.toHaveProperty('stepKey');
+    });
+
+    it('serialises an if step that branches on a captured value', () => {
+      const params = buildFlowCreateParams({
+        name: 'Branchy',
+        eventName: 'conversation_created',
+        steps: [
+          {
+            kind: 'if',
+            stepKey: 'k1',
+            payload: {
+              condition_source: 'variable',
+              conditions: [
+                {
+                  attribute_key: 'orcamento',
+                  filter_operator: 'equal_to',
+                  values: ['alto'],
+                  query_operator: 'and',
+                },
+              ],
+              then: [],
+              else: [],
+            },
+          },
+        ],
+      });
+
+      const [step] = params.automation_flow.steps;
+      expect(step.payload.condition_source).toBe('variable');
+      expect(step.payload.conditions[0].attribute_key).toBe('orcamento');
     });
   });
 

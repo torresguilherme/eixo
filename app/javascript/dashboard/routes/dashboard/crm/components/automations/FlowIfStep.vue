@@ -5,9 +5,12 @@ import ConditionRow from 'dashboard/components-next/filter/ConditionRow.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import FlowStepsEditor from './FlowStepsEditor.vue';
+import FlowVariableConditionRow from './FlowVariableConditionRow.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import {
   buildDealCondition,
   buildDealFilterTypes,
+  buildVariableCondition,
 } from 'dashboard/helper/crm/automationFlowConditions';
 import { useOperators } from 'dashboard/components-next/filter/operators';
 import {
@@ -29,6 +32,19 @@ const step = defineModel({ type: Object, required: true });
 
 const { t } = useI18n();
 const { operators } = useOperators();
+
+// An if step branches on the deal's own fields (`deal`) or on a value captured earlier in
+// the run (`variable`), so a flow can route on what the contact answered. The two sources
+// have their own condition editors because a deal attribute is picked from a fixed list
+// while a variable is named freely.
+const conditionSource = computed(
+  () => step.value.payload?.condition_source || 'deal'
+);
+
+const conditionSources = computed(() => [
+  { value: 'deal', label: t('CRM.AUTOMATIONS.IF.SOURCE_DEAL') },
+  { value: 'variable', label: t('CRM.AUTOMATIONS.IF.SOURCE_VARIABLE') },
+]);
 
 const conditions = computed({
   get: () => step.value.payload?.conditions || [],
@@ -68,8 +84,28 @@ const filterTypes = computed(() =>
   })
 );
 
+// Switching the source replaces the condition set, because a deal condition and a variable
+// condition are not interchangeable; keeping stale rows would leave a branch that can never
+// match. The default seed matches the chosen source.
+const changeSource = source => {
+  const seed =
+    source === 'variable' ? buildVariableCondition() : buildDealCondition();
+  step.value = {
+    ...step.value,
+    payload: {
+      ...step.value.payload,
+      condition_source: source,
+      conditions: [seed],
+    },
+  };
+};
+
 const addCondition = () => {
-  conditions.value = [...conditions.value, buildDealCondition()];
+  const seed =
+    conditionSource.value === 'variable'
+      ? buildVariableCondition()
+      : buildDealCondition();
+  conditions.value = [...conditions.value, seed];
 };
 
 const removeCondition = index => {
@@ -135,17 +171,38 @@ const branchAddOptions = [
         <span class="text-xs font-medium text-n-slate-11">
           {{ $t('CRM.AUTOMATIONS.IF.CONDITIONS') }}
         </span>
-        <ConditionRow
-          v-for="(condition, i) in conditions"
-          :key="i"
-          v-model:attribute-key="conditions[i].attribute_key"
-          v-model:filter-operator="conditions[i].filter_operator"
-          v-model:query-operator="conditions[i].query_operator"
-          v-model:values="conditions[i].values"
-          :filter-types="filterTypes"
-          :show-query-operator="i > 0"
-          @remove="removeCondition(i)"
-        />
+        <div class="flex flex-col w-56 gap-1">
+          <label class="text-xs font-medium text-n-slate-11">
+            {{ $t('CRM.AUTOMATIONS.IF.SOURCE') }}
+          </label>
+          <Select
+            :model-value="conditionSource"
+            :options="conditionSources"
+            @update:model-value="changeSource"
+          />
+        </div>
+        <template v-if="conditionSource === 'variable'">
+          <FlowVariableConditionRow
+            v-for="(condition, i) in conditions"
+            :key="i"
+            v-model="conditions[i]"
+            :show-query-operator="i > 0"
+            @remove="removeCondition(i)"
+          />
+        </template>
+        <template v-else>
+          <ConditionRow
+            v-for="(condition, i) in conditions"
+            :key="i"
+            v-model:attribute-key="conditions[i].attribute_key"
+            v-model:filter-operator="conditions[i].filter_operator"
+            v-model:query-operator="conditions[i].query_operator"
+            v-model:values="conditions[i].values"
+            :filter-types="filterTypes"
+            :show-query-operator="i > 0"
+            @remove="removeCondition(i)"
+          />
+        </template>
         <Button
           icon="i-lucide-plus"
           slate

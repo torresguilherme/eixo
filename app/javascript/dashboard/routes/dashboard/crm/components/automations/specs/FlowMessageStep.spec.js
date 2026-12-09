@@ -37,6 +37,20 @@ describe('FlowMessageStep', () => {
     expect(inputs.some(input => input.element.value === 'A')).toBe(true);
   });
 
+  it('shows the optional link field on an interactive option', () => {
+    const wrapper = mountStep({
+      content: 'Pick',
+      content_type: 'input_select',
+      items: [{ title: 'Site', value: 'site', uri: 'https://example.com' }],
+    });
+
+    expect(wrapper.text()).toContain('Link (optional)');
+    const inputs = wrapper.findAll('input');
+    expect(
+      inputs.some(input => input.element.value === 'https://example.com')
+    ).toBe(true);
+  });
+
   it('shows the capture target for an ask step', () => {
     const wrapper = mountStep(
       {

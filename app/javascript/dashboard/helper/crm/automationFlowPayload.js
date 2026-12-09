@@ -36,6 +36,7 @@ const normalizeMessagePayload = payload => ({
   items: (payload?.items || []).map(item => ({
     title: item?.title || '',
     value: item?.value || '',
+    uri: item?.uri || '',
   })),
   target: payload?.target
     ? {
@@ -118,6 +119,7 @@ export const normalizeStep = step => {
       label: normalizeLabel('if', step.payload),
       ...normalizePosition(step),
       payload: {
+        condition_source: step.payload?.condition_source || 'deal',
         conditions: (step.payload?.conditions || []).map(normalizeCondition),
         then: (step.payload?.then || []).map(normalizeStep),
         else: (step.payload?.else || []).map(normalizeStep),
@@ -190,6 +192,7 @@ export const buildIfStep = () => ({
   positionX: null,
   positionY: null,
   payload: {
+    condition_source: 'deal',
     conditions: [
       {
         attribute_key: 'deal_value',
@@ -360,7 +363,11 @@ const messageStepPayload = step => {
   if (payload.content_type === 'input_select') {
     payload.items = (step.payload.items || [])
       .filter(item => item.title)
-      .map(item => ({ title: item.title, value: item.value || item.title }));
+      .map(item => ({
+        title: item.title,
+        value: item.value || item.title,
+        ...(item.uri ? { uri: item.uri } : {}),
+      }));
   }
   if (step.kind === 'ask') {
     payload.target = askTarget(step.payload.target);
@@ -414,6 +421,7 @@ const flowSteps = flow =>
       return withPosition(step, {
         kind: 'if',
         payload: withLabel(step, {
+          condition_source: step.payload.condition_source || 'deal',
           conditions: step.payload.conditions,
           then: (step.payload.then || []).map(branchStepPayload),
           else: (step.payload.else || []).map(branchStepPayload),
