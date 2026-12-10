@@ -1,5 +1,5 @@
-import { test, expect, APIRequestContext } from '@playwright/test';
-import { apiOk, accountPath, apiContext } from '@utils/secretary-api';
+import { test, expect } from '@playwright/test';
+import { apiOk, accountPath, apiContext, ensurePipeline } from '@utils/secretary-api';
 
 // End-to-end test of the "secretary flow": the day-to-day route a one-person
 // secretaria walks to turn a sale into money, the part unit tests never
@@ -166,27 +166,4 @@ test('Secretary flow - from a contact to received payment', async ({ request }) 
 
 function baseUrl(): string {
   return process.env.BASE_URL ?? 'http://localhost:3000';
-}
-
-// A fresh account has CRM enabled but no pipeline yet, so the first thing the
-// secretaria does is set one up. Returns an existing pipeline when there is
-// one (a seeded account), otherwise creates a default pipeline with an open
-// stage, which is what the deal needs.
-async function ensurePipeline(request: APIRequestContext): Promise<{
-  id: number;
-  pipeline_stages: { id: number }[];
-}> {
-  const existing = await apiOk(request, 'get', accountPath('/pipelines'));
-  if (existing.payload.length > 0) {
-    return existing.payload[0];
-  }
-
-  const pipeline = await apiOk(request, 'post', accountPath('/pipelines'), {
-    pipeline: { name: 'Vendas', is_default: true },
-  });
-  await apiOk(request, 'post', accountPath(`/pipelines/${pipeline.payload.id}/pipeline_stages`), {
-    pipeline_stage: { name: 'Negociação', stage_type: 'open', probability: 50 },
-  });
-
-  return (await apiOk(request, 'get', accountPath(`/pipelines/${pipeline.payload.id}`))).payload;
 }
