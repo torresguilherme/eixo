@@ -138,3 +138,13 @@ config/llm_models.json.published.json
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
+
+# EIXO test evidence: keep the written reports, not the captures. Screenshots,
+# videos and traces go to CI artifacts (or stay local) so the repo stops growing.
+# Captures already committed stay in history; new ones are ignored.
+/eixo-e2e-evidence/**/*.png
+/eixo-e2e-evidence/**/*.jpg
+/eixo-e2e-evidence/**/*.jpeg
+/eixo-e2e-evidence/**/*.gif
+/eixo-e2e-evidence/**/*.webm
+/eixo-e2e-evidence/**/*.zip
