@@ -2,6 +2,7 @@ import {
   OPERATOR_TYPES_1,
   OPERATOR_TYPES_2,
   OPERATOR_TYPES_3,
+  OPERATOR_TYPES_4,
   OPERATOR_TYPES_6,
   CAPTAIN_OPERATOR_TYPES,
 } from './operators';
@@ -702,6 +703,74 @@ export const AUTOMATIONS = {
   },
 };
 
+// Deal rules (CRM pipeline) run on deal events and act on the deal, its
+// contact and its latest conversation.
+const DEAL_CONDITIONS = [
+  {
+    key: 'pipeline_id',
+    name: 'PIPELINE',
+    inputType: 'multi_select',
+    filterOperators: OPERATOR_TYPES_1,
+  },
+  {
+    key: 'pipeline_stage_id',
+    name: 'PIPELINE_STAGE',
+    inputType: 'multi_select',
+    filterOperators: OPERATOR_TYPES_1,
+  },
+  {
+    key: 'assignee_id',
+    name: 'DEAL_OWNER',
+    inputType: 'multi_select',
+    filterOperators: OPERATOR_TYPES_1,
+  },
+  {
+    key: 'value',
+    name: 'DEAL_VALUE',
+    inputType: 'plain_text',
+    filterOperators: OPERATOR_TYPES_4.filter(
+      ({ value }) => !['is_present', 'is_not_present'].includes(value)
+    ),
+  },
+  {
+    key: 'source',
+    name: 'DEAL_SOURCE',
+    inputType: 'plain_text',
+    filterOperators: OPERATOR_TYPES_2,
+  },
+];
+
+const DEAL_ACTIONS = [
+  { key: 'create_task', name: 'CREATE_TASK' },
+  { key: 'assign_agent', name: 'ASSIGN_AGENT' },
+  { key: 'move_deal_stage', name: 'MOVE_DEAL_STAGE' },
+  { key: 'add_label', name: 'ADD_LABEL' },
+  { key: 'send_message', name: 'SEND_MESSAGE' },
+  { key: 'add_private_note', name: 'ADD_PRIVATE_NOTE' },
+  { key: 'send_webhook_event', name: 'SEND_WEBHOOK_EVENT' },
+];
+
+export const DEAL_EVENTS = [
+  'deal_created',
+  'deal_stage_changed',
+  'deal_won',
+  'deal_lost',
+];
+export const DEAL_ACTION_KEYS = DEAL_ACTIONS.map(({ key }) => key);
+// Actions that only make sense on deal rules, and conversation actions that
+// need the CRM pipeline.
+export const DEAL_ONLY_ACTION_KEYS = ['move_deal_stage'];
+// Actions whose value is a pipeline stage.
+export const CRM_STAGE_ACTION_KEYS = ['create_deal', 'move_deal_stage'];
+export const CRM_CONVERSATION_ACTION_KEYS = ['create_deal', 'create_task'];
+
+DEAL_EVENTS.forEach(event => {
+  AUTOMATIONS[event] = {
+    conditions: structuredClone(DEAL_CONDITIONS),
+    actions: structuredClone(DEAL_ACTIONS),
+  };
+});
+
 // A monitor match is a conversation event. Additional conditions filter the
 // conversation at delivery time; the monitor itself supplies the trigger.
 AUTOMATIONS.monitor_matched = {
@@ -734,6 +803,10 @@ export const AUTOMATION_RULE_EVENTS = [
     key: 'conversation_opened',
     value: 'CONVERSATION_OPENED',
   },
+  { key: 'deal_created', value: 'DEAL_CREATED' },
+  { key: 'deal_stage_changed', value: 'DEAL_STAGE_CHANGED' },
+  { key: 'deal_won', value: 'DEAL_WON' },
+  { key: 'deal_lost', value: 'DEAL_LOST' },
 ];
 
 export const AUTOMATION_ACTION_TYPES = [
@@ -830,6 +903,21 @@ export const AUTOMATION_ACTION_TYPES = [
   {
     key: 'add_sla',
     label: 'ADD_SLA',
+    inputType: 'search_select',
+  },
+  {
+    key: 'create_deal',
+    label: 'CREATE_DEAL',
+    inputType: 'search_select',
+  },
+  {
+    key: 'create_task',
+    label: 'CREATE_TASK',
+    inputType: 'textarea',
+  },
+  {
+    key: 'move_deal_stage',
+    label: 'MOVE_DEAL_STAGE',
     inputType: 'search_select',
   },
 ];

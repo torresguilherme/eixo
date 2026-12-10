@@ -1,0 +1,180 @@
+- generic [active] [ref=f138e1]:
+  - generic [ref=f138e8]:
+    - complementary [ref=f138e9]:
+      - generic [ref=f138e10]:
+        - button "Aurora Ambientes" [ref=f138e15] [cursor=pointer]
+        - generic [ref=f138e18]:
+          - link "Pesquisar..." [ref=f138e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f138e23] [cursor=pointer]
+      - navigation [ref=f138e25]:
+        - list [ref=f138e26]:
+          - listitem [ref=f138e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f138e28]:
+              - generic [ref=f138e31]:
+                - generic [ref=f138e32]: Caixa de Entrada
+                - generic [ref=f138e33]: "1"
+          - listitem [ref=f138e34] [cursor=pointer]:
+            - button "Conversas" [ref=f138e35]
+          - listitem [ref=f138e40] [cursor=pointer]:
+            - button "Captain" [ref=f138e41]
+          - listitem [ref=f138e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f138e47]
+          - listitem [ref=f138e52] [cursor=pointer]:
+            - button "Contatos" [ref=f138e53]
+          - listitem [ref=f138e58] [cursor=pointer]:
+            - button "Empresas" [ref=f138e59]
+          - listitem [ref=f138e64] [cursor=pointer]:
+            - button "CRM" [ref=f138e65]
+          - listitem [ref=f138e70] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f138e71]
+          - listitem [ref=f138e76] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f138e77]
+          - listitem [ref=f138e82] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f138e83]
+          - listitem [ref=f138e88] [cursor=pointer]:
+            - button "Pix" [ref=f138e89]
+          - listitem [ref=f138e94] [cursor=pointer]:
+            - button "Financeiro" [ref=f138e95]
+            - list [ref=f138e101]:
+              - listitem [ref=f138e102]:
+                - link "Visão geral" [ref=f138e103]:
+                  - /url: /app/accounts/1/finance/overview
+              - listitem [ref=f138e107]:
+                - link "Contas" [ref=f138e108]:
+                  - /url: /app/accounts/1/finance/accounts
+              - listitem [ref=f138e112]:
+                - link "Categorias" [ref=f138e113]:
+                  - /url: /app/accounts/1/finance/categories
+          - listitem [ref=f138e117] [cursor=pointer]:
+            - button "Agenda" [ref=f138e118]
+          - listitem [ref=f138e123] [cursor=pointer]:
+            - button "Consultas" [ref=f138e124]
+          - listitem [ref=f138e129] [cursor=pointer]:
+            - button "Relatórios" [ref=f138e130]
+          - listitem [ref=f138e135] [cursor=pointer]:
+            - button "Campanhas" [ref=f138e136]
+          - listitem [ref=f138e141] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f138e142]
+          - listitem [ref=f138e147] [cursor=pointer]:
+            - button "Configurações" [ref=f138e148]
+      - button "John john@acme.inc" [ref=f138e156] [cursor=pointer]:
+        - img [ref=f138e159]:
+          - generic [ref=f138e160]: J
+        - generic [ref=f138e161]:
+          - generic [ref=f138e162]: John
+          - generic [ref=f138e163]: john@acme.inc
+    - main [ref=f138e166]:
+      - generic [ref=f138e167]:
+        - generic [ref=f138e168]:
+          - generic [ref=f138e169]:
+            - generic [ref=f138e170]: Financeiro
+            - heading "Visão financeira" [level=1] [ref=f138e171]
+            - paragraph [ref=f138e172]: Acompanhe receitas, despesas e saldo por período.
+          - generic [ref=f138e173]:
+            - button "Exportar CSV" [ref=f138e174] [cursor=pointer]
+            - button "Novo lançamento" [ref=f138e177] [cursor=pointer]
+        - generic [ref=f138e181]:
+          - generic [ref=f138e182]:
+            - generic [ref=f138e183]:
+              - generic [ref=f138e184]: Receitas
+              - generic [ref=f138e185]: R$ 7.222,00
+              - generic [ref=f138e186]: "Pago: R$ 6.972,00 · Previsto: R$ 250,00"
+            - generic [ref=f138e187]:
+              - generic [ref=f138e188]: Despesas
+              - generic [ref=f138e189]: R$ 350,00
+              - generic [ref=f138e190]: "Pago: R$ 350,00 · Previsto: R$ 0,00"
+            - generic [ref=f138e191]:
+              - generic [ref=f138e192]: Saldo
+              - generic [ref=f138e193]: R$ 6.872,00
+              - generic [ref=f138e194]: "Receitas: R$ 7.222,00 · Despesas: R$ 350,00"
+          - generic [ref=f138e196]:
+            - searchbox "Buscar lançamentos" [ref=f138e200]
+            - combobox "Tipo" [ref=f138e202]:
+              - option "Todos os tipos" [selected]
+              - option "Receita"
+              - option "Despesa"
+            - combobox "Situação" [ref=f138e204]:
+              - option "Todas as situações" [selected]
+              - option "Previsto"
+              - option "Pago"
+            - combobox "Conta" [ref=f138e206]:
+              - option "Todas as contas" [selected]
+              - option "Conta E2E WhatsApp"
+              - option "Conta PJ - Banco Inter"
+            - generic [ref=f138e207]:
+              - generic [ref=f138e208]: De
+              - textbox "De" [ref=f138e209]:
+                - /placeholder: ""
+            - generic [ref=f138e210]:
+              - generic [ref=f138e211]: Até
+              - textbox "Até" [ref=f138e212]:
+                - /placeholder: ""
+          - table [ref=f138e214]:
+            - rowgroup [ref=f138e215]:
+              - row [ref=f138e216]:
+                - columnheader "Descrição" [ref=f138e217]
+                - columnheader "Conta" [ref=f138e218]
+                - columnheader "Categoria" [ref=f138e219]
+                - columnheader "Tipo" [ref=f138e220]
+                - columnheader "Situação" [ref=f138e221]
+                - columnheader "Valor" [ref=f138e222]
+                - columnheader "Vencimento" [ref=f138e223]
+                - columnheader "Ações" [ref=f138e224]
+            - rowgroup [ref=f138e225]:
+              - row [ref=f138e226]:
+                - cell "#2" [ref=f138e227]
+                - cell "Conta E2E WhatsApp" [ref=f138e229]
+                - cell "Categoria E2E" [ref=f138e230]
+                - cell "Receita" [ref=f138e231]
+                - cell "Previsto" [ref=f138e234]
+                - cell "R$ 250,00" [ref=f138e237]
+                - cell "—" [ref=f138e238]
+                - cell [ref=f138e239]:
+                  - generic [ref=f138e240]:
+                    - button "Editar" [ref=f138e241] [cursor=pointer]
+                    - generic "Excluir" [ref=f138e243]:
+                      - button [ref=f138e244] [cursor=pointer]
+              - row [ref=f138e246]:
+                - cell "Despesa E2E - Validação Real" [ref=f138e247]
+                - cell "Conta E2E WhatsApp" [ref=f138e249]
+                - cell "—" [ref=f138e250]
+                - cell "Despesa" [ref=f138e251]
+                - cell "Pago" [ref=f138e254]
+                - cell "R$ 350,00" [ref=f138e257]
+                - cell "10/12/2026" [ref=f138e258]
+                - cell [ref=f138e259]:
+                  - generic [ref=f138e260]:
+                    - button "Editar" [ref=f138e261] [cursor=pointer]
+                    - generic "Excluir" [ref=f138e263]:
+                      - button [ref=f138e264] [cursor=pointer]
+              - row [ref=f138e266]:
+                - cell "Venda Mesa Aurora - Proposta ORC-20261202-7330" [ref=f138e267]
+                - cell "Conta PJ - Banco Inter" [ref=f138e269]
+                - cell "Vendas de Móveis" [ref=f138e270]
+                - cell "Receita" [ref=f138e271]
+                - cell "Pago" [ref=f138e274]
+                - cell "R$ 4.482,00" [ref=f138e277]
+                - cell "05/12/2026" [ref=f138e278]
+                - cell [ref=f138e279]:
+                  - generic [ref=f138e280]:
+                    - button "Editar" [ref=f138e281] [cursor=pointer]
+                    - generic "Excluir" [ref=f138e283]:
+                      - button [ref=f138e284] [cursor=pointer]
+              - row [ref=f138e286]:
+                - cell "Proposta E2E - Validação Real" [ref=f138e287]
+                - cell "Conta E2E WhatsApp" [ref=f138e289]
+                - cell "—" [ref=f138e290]
+                - cell "Receita" [ref=f138e291]
+                - cell "Pago" [ref=f138e294]
+                - cell "R$ 2.490,00" [ref=f138e297]
+                - cell "04/12/2026" [ref=f138e298]
+                - cell [ref=f138e299]:
+                  - generic [ref=f138e300]:
+                    - button "Editar" [ref=f138e301] [cursor=pointer]
+                    - generic "Excluir" [ref=f138e303]:
+                      - button [ref=f138e304] [cursor=pointer]
+      - button [ref=f138e309] [cursor=pointer]
+  - generic [ref=f138e313] [cursor=pointer]:
+    - generic [ref=f138e314]: "69658.3"
+    - text: ms×49

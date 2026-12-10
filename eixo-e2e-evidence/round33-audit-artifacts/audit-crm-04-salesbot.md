@@ -1,0 +1,88 @@
+- generic [active] [ref=f9e1]:
+  - generic [ref=f9e8]:
+    - complementary [ref=f9e9]:
+      - generic [ref=f9e10]:
+        - button "Aurora Ambientes" [ref=f9e15] [cursor=pointer]
+        - generic [ref=f9e18]:
+          - link "Pesquisar..." [ref=f9e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f9e23] [cursor=pointer]
+      - navigation [ref=f9e25]:
+        - list [ref=f9e26]:
+          - listitem [ref=f9e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f9e28]:
+              - generic [ref=f9e31]:
+                - generic [ref=f9e32]: Caixa de Entrada
+                - generic [ref=f9e33]: "1"
+          - listitem [ref=f9e34] [cursor=pointer]:
+            - button "Conversas" [ref=f9e35]
+          - listitem [ref=f9e40] [cursor=pointer]:
+            - button "Captain" [ref=f9e41]
+          - listitem [ref=f9e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f9e47]
+          - listitem [ref=f9e52] [cursor=pointer]:
+            - button "Contatos" [ref=f9e53]
+          - listitem [ref=f9e58] [cursor=pointer]:
+            - button "Empresas" [ref=f9e59]
+          - listitem [ref=f9e64] [cursor=pointer]:
+            - button "CRM" [ref=f9e65]
+            - list [ref=f9e71]:
+              - listitem [ref=f9e72]:
+                - link "Visão geral" [ref=f9e73]:
+                  - /url: /app/accounts/1/crm/overview
+              - listitem [ref=f9e77]:
+                - link "Funil de vendas" [ref=f9e78]:
+                  - /url: /app/accounts/1/crm/pipeline
+              - listitem [ref=f9e82]:
+                - link "Negociações" [ref=f9e83]:
+                  - /url: /app/accounts/1/crm/deals
+              - listitem [ref=f9e87]:
+                - link "Salesbot" [ref=f9e88]:
+                  - /url: /app/accounts/1/crm/automations
+              - listitem [ref=f9e92]:
+                - link "Configurações do funil" [ref=f9e93]:
+                  - /url: /app/accounts/1/crm/settings
+          - listitem [ref=f9e97] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f9e98]
+          - listitem [ref=f9e103] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f9e104]
+          - listitem [ref=f9e109] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f9e110]
+          - listitem [ref=f9e115] [cursor=pointer]:
+            - button "Pix" [ref=f9e116]
+          - listitem [ref=f9e121] [cursor=pointer]:
+            - button "Financeiro" [ref=f9e122]
+          - listitem [ref=f9e127] [cursor=pointer]:
+            - button "Agenda" [ref=f9e128]
+          - listitem [ref=f9e133] [cursor=pointer]:
+            - button "Consultas" [ref=f9e134]
+          - listitem [ref=f9e139] [cursor=pointer]:
+            - button "Relatórios" [ref=f9e140]
+          - listitem [ref=f9e145] [cursor=pointer]:
+            - button "Campanhas" [ref=f9e146]
+          - listitem [ref=f9e151] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f9e152]
+          - listitem [ref=f9e157] [cursor=pointer]:
+            - button "Configurações" [ref=f9e158]
+      - button "John john@acme.inc" [ref=f9e166] [cursor=pointer]:
+        - img [ref=f9e169]:
+          - generic [ref=f9e170]: J
+        - generic [ref=f9e171]:
+          - generic [ref=f9e172]: John
+          - generic [ref=f9e173]: john@acme.inc
+    - main [ref=f9e176]:
+      - generic [ref=f9e177]:
+        - generic [ref=f9e178]:
+          - generic [ref=f9e179]:
+            - heading "Salesbot" [level=1] [ref=f9e180]
+            - paragraph [ref=f9e181]: Monte fluxos visuais que reagem às suas oportunidades.
+          - button "Novo fluxo" [ref=f9e183] [cursor=pointer]
+        - generic [ref=f9e190]:
+          - generic [ref=f9e191]:
+            - heading "Nenhum fluxo ainda" [level=2] [ref=f9e192]
+            - paragraph [ref=f9e193]: Crie seu primeiro fluxo para automatizar o funil de vendas.
+          - button "Novo fluxo" [ref=f9e195] [cursor=pointer]
+      - button [ref=f9e200] [cursor=pointer]
+  - generic [ref=f9e204] [cursor=pointer]:
+    - generic [ref=f9e205]: "58637.7"
+    - text: ms×44

@@ -1,67 +1,107 @@
-version: '3'
+# EIXO in production with Docker Compose.
+#
+# Sized so the minimal stack (rails, sidekiq, postgres, redis) runs on a 2 GB /
+# 1 vCPU VPS; see docs/DEPLOY_VPS.md for sizing, swap and upgrade steps.
+#
+# - The WhatsApp provider (Evolution API and its Postgres/Redis) is the
+#   `whatsapp` profile. Keep `COMPOSE_PROFILES=whatsapp` in .env to run it.
+# - Building the image compiles the frontend and needs ~4 GB of RAM. On a small
+#   VPS set EIXO_IMAGE to a prebuilt image (published by the "Publish Docker
+#   image" workflow) and run `docker compose pull` instead of building.
+# - Memory limits and concurrency read their values from .env, with defaults
+#   for a 2 GB server.
+
+x-logging: &logging
+  # Docker keeps container logs forever by default, which fills a small disk.
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+x-app: &app
+  image: ${EIXO_IMAGE:-eixo:latest}
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  env_file: .env
+  restart: always
+  logging: *logging
+  volumes:
+    - storage_data:/app/storage
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+x-app-environment: &app-environment
+  NODE_ENV: production
+  RAILS_ENV: production
+  INSTALLATION_ENV: docker
+  RAILS_MAX_THREADS: ${RAILS_MAX_THREADS:-5}
+  WEB_CONCURRENCY: ${WEB_CONCURRENCY:-0}
+  SIDEKIQ_CONCURRENCY: ${SIDEKIQ_CONCURRENCY:-5}
+  EVOLUTION_API_URL: ${EVOLUTION_API_URL:-http://evolution-api:8080}
+  EVOLUTION_API_KEY: ${EVOLUTION_API_KEY:-change-me-evolution-api-key}
+  EVOLUTION_WEBHOOK_URL: ${EVOLUTION_WEBHOOK_URL:-http://rails:3000}
 
 services:
-  base: &base
-    image: chatwoot/chatwoot:latest
-    env_file: .env ## Change this file for customized env variables
-    volumes:
-      - storage_data:/app/storage
-
   rails:
-    <<: *base
-    depends_on:
-      - postgres
-      - redis
+    <<: *app
     ports:
       - '127.0.0.1:3000:3000'
-    environment:
-      - NODE_ENV=production
-      - RAILS_ENV=production
-      - INSTALLATION_ENV=docker
-      - EVOLUTION_API_URL=${EVOLUTION_API_URL:-http://evolution-api:8080}
-      - EVOLUTION_API_KEY=${EVOLUTION_API_KEY:-change-me-evolution-api-key}
-      - EVOLUTION_WEBHOOK_URL=${EVOLUTION_WEBHOOK_URL:-http://rails:3000}
+    environment: *app-environment
     entrypoint: docker/entrypoints/rails.sh
     command: ['bundle', 'exec', 'rails', 's', '-p', '3000', '-b', '0.0.0.0']
-    restart: always
+    mem_limit: ${RAILS_MEMORY_LIMIT:-1g}
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/api || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
 
   sidekiq:
-    <<: *base
-    depends_on:
-      - postgres
-      - redis
-    environment:
-      - NODE_ENV=production
-      - RAILS_ENV=production
-      - INSTALLATION_ENV=docker
-      - EVOLUTION_API_URL=${EVOLUTION_API_URL:-http://evolution-api:8080}
-      - EVOLUTION_API_KEY=${EVOLUTION_API_KEY:-change-me-evolution-api-key}
-      - EVOLUTION_WEBHOOK_URL=${EVOLUTION_WEBHOOK_URL:-http://rails:3000}
+    <<: *app
+    environment: *app-environment
     command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
-    restart: always
+    mem_limit: ${SIDEKIQ_MEMORY_LIMIT:-1g}
 
   postgres:
     image: pgvector/pgvector:pg16
     restart: always
+    logging: *logging
     ports:
       - '127.0.0.1:5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     environment:
-      - POSTGRES_DB=chatwoot
-      - POSTGRES_USER=postgres
-      # Please provide your own password.
-      - POSTGRES_PASSWORD=
+      POSTGRES_DB: chatwoot
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    mem_limit: ${POSTGRES_MEMORY_LIMIT:-512m}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d chatwoot']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:alpine
     restart: always
-    command: ["sh", "-c", "redis-server --requirepass \"$REDIS_PASSWORD\""]
+    logging: *logging
+    command: ['sh', '-c', 'redis-server --requirepass "$$REDIS_PASSWORD"']
     env_file: .env
     volumes:
       - redis_data:/data
     ports:
       - '127.0.0.1:6379:6379'
+    mem_limit: ${REDIS_MEMORY_LIMIT:-256m}
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # External WhatsApp provider (non-official, Baileys engine). Chatwoot reaches
   # it at http://evolution-api:8080 and it delivers webhooks back to
@@ -71,12 +111,14 @@ services:
   # Set EVOLUTION_API_KEY (and the other EVOLUTION_* variables) in .env; the
   # defaults are development placeholders and must not be used in production.
   evolution-api:
+    profiles: ['whatsapp']
     # Built from ./docker/evolution to include the Baileys device-pairing fix
     # the published image is missing (see that Dockerfile for the references).
     build:
       context: ./docker/evolution
     image: eixoot/evolution-api:2.3.7-baileys-pairing
     restart: always
+    logging: *logging
     depends_on:
       - evolution-postgres
       - evolution-redis
@@ -105,22 +147,29 @@ services:
       - LOG_LEVEL=${EVOLUTION_LOG_LEVEL:-ERROR,WARN,INFO}
     volumes:
       - evolution_instances:/evolution/instances
+    mem_limit: ${EVOLUTION_MEMORY_LIMIT:-512m}
 
   evolution-postgres:
+    profiles: ['whatsapp']
     image: postgres:15
     restart: always
+    logging: *logging
     environment:
       - POSTGRES_DB=evolution
       - POSTGRES_USER=evolution
       - POSTGRES_PASSWORD=${EVOLUTION_DATABASE_PASSWORD:-evolution}
     volumes:
       - evolution_postgres:/var/lib/postgresql/data
+    mem_limit: ${EVOLUTION_POSTGRES_MEMORY_LIMIT:-256m}
 
   evolution-redis:
+    profiles: ['whatsapp']
     image: redis:alpine
     restart: always
+    logging: *logging
     volumes:
       - evolution_redis:/data
+    mem_limit: ${EVOLUTION_REDIS_MEMORY_LIMIT:-128m}
 
 volumes:
   storage_data:

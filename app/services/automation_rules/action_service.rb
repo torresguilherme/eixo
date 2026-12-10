@@ -22,6 +22,57 @@ class AutomationRules::ActionService < ActionService
 
   private
 
+  # Turns a conversation into a lead: creates a deal in the chosen stage for the
+  # conversation's contact and links the conversation to it. A contact that
+  # already has an open deal in that pipeline keeps it (the conversation is
+  # linked to it), so a rule on every new conversation does not pile up
+  # duplicate leads.
+  def create_deal(params)
+    return unless @account.feature_enabled?('crm_pipeline')
+
+    stage = @account.pipeline_stages.find_by(id: params[0])
+    return if stage.nil?
+
+    deal = open_deal_in(stage.pipeline) || new_deal_in(stage)
+    return if deal.conversations.exists?(id: @conversation.id)
+
+    CrmPipeline::Deals::AssociateConversationService.new(deal: deal, conversation_id: @conversation.id).perform
+  end
+
+  def open_deal_in(pipeline)
+    return if @conversation.contact_id.nil?
+
+    @account.deals.open.where(pipeline: pipeline, contact_id: @conversation.contact_id).order(:created_at).last
+  end
+
+  def new_deal_in(stage)
+    contact = @conversation.contact
+    CrmPipeline::Deals::CreateService.new(
+      account: @account,
+      params: {
+        name: contact&.name.presence || I18n.t('automation.create_deal.default_name', display_id: @conversation.display_id),
+        pipeline_id: stage.pipeline_id,
+        pipeline_stage_id: stage.id,
+        contact_id: contact&.id,
+        assignee_id: @conversation.assignee_id,
+        source: @conversation.inbox.name
+      }
+    ).perform
+  end
+
+  def create_task(params)
+    title = params[0].to_s.strip
+    return if title.blank?
+
+    @account.crm_tasks.create!(
+      title: title.truncate(255),
+      conversation: @conversation,
+      contact: @conversation.contact,
+      assignee: @conversation.assignee,
+      due_at: AutomationRules::DealActionService::TASK_DUE_IN.from_now
+    )
+  end
+
   def send_attachment(blob_ids)
     return if conversation_a_tweet?
 

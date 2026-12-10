@@ -5,7 +5,9 @@
       "OVERVIEW": "Visão geral",
       "PIPELINE": "Funil de vendas",
       "DEALS": "Negociações",
-      "SETTINGS": "Configurações do funil"
+      "SETTINGS": "Configurações do funil",
+      "TASKS": "Tarefas",
+      "REPORTS": "Relatórios de vendas"
     },
     "COMMON": {
       "CANCEL": "Cancelar",
@@ -90,7 +92,8 @@
         "DETAILS": "Detalhes",
         "CONVERSATIONS": "Conversas",
         "HISTORY": "Histórico",
-        "ACTIONS": "Ações"
+        "ACTIONS": "Ações",
+        "TASKS": "Tarefas"
       },
       "FIELDS": {
         "NAME": "Nome",
@@ -245,7 +248,112 @@
       "SAVE_ERROR": "Não foi possível salvar as alterações",
       "DELETE_ERROR": "Não foi possível excluir",
       "REORDER_SUCCESS": "Etapas reordenadas",
-      "REORDER_ERROR": "Não foi possível reordenar as etapas"
+      "REORDER_ERROR": "Não foi possível reordenar as etapas",
+      "LOSS_REASONS": {
+        "TITLE": "Motivos de perda",
+        "SUBTITLE": "Motivos oferecidos ao marcar uma negociação como perdida. Motivos usados por negociações perdidas não podem ser excluídos; renomeie-os.",
+        "NAME": "Motivo de perda",
+        "NEW_PLACEHOLDER": "Novo motivo de perda",
+        "ADD": "Adicionar",
+        "CREATED": "Motivo de perda adicionado",
+        "UPDATED": "Motivo de perda atualizado",
+        "DELETED": "Motivo de perda excluído"
+      },
+      "GOALS": {
+        "TITLE": "Metas mensais",
+        "SUBTITLE": "Metas de valor ganho e de negociações ganhas, para a equipe e para cada vendedor.",
+        "MONTH": "Mês",
+        "WHO": "Quem",
+        "TEAM": "Equipe toda",
+        "TARGET_VALUE": "Valor ganho",
+        "TARGET_WON_COUNT": "Negociações ganhas",
+        "ADD": "Adicionar meta",
+        "SAVE": "Salvar",
+        "DELETE": "Excluir",
+        "SAVED": "Meta salva",
+        "DELETED": "Meta excluída",
+        "SAVE_ERROR": "Não foi possível salvar a meta",
+        "EMPTY": "Ainda não há metas para este mês."
+      }
+    },
+    "TASKS": {
+      "TITLE": "Tarefas",
+      "SUBTITLE": "Próximos passos seus e da equipe",
+      "ADD": "Nova tarefa",
+      "MINE": "Minhas",
+      "ALL": "Todas",
+      "TABS": {
+        "OVERDUE": "Atrasadas",
+        "TODAY": "Hoje",
+        "UPCOMING": "Próximas",
+        "COMPLETED": "Concluídas"
+      },
+      "EMPTY": "Nenhuma tarefa aqui",
+      "EMPTY_SUBTITLE": "Crie uma tarefa para lembrar o próximo passo de uma negociação.",
+      "OVERDUE": "Atrasada",
+      "DUE": "Vence {time}",
+      "COMPLETED_AT": "Concluída {time}",
+      "MARK_DONE": "Marcar como concluída",
+      "REOPEN": "Reabrir",
+      "EDIT": "Editar",
+      "DELETE": "Excluir",
+      "DELETE_CONFIRM": "Excluir a tarefa \"{title}\"?",
+      "SAVED": "Tarefa salva",
+      "DELETED": "Tarefa excluída",
+      "SAVE_ERROR": "Não foi possível salvar a tarefa",
+      "DUE_ALERT": "Tarefa vencendo: {title}",
+      "FORM": {
+        "CREATE_TITLE": "Nova tarefa",
+        "EDIT_TITLE": "Editar tarefa",
+        "TITLE": "O que precisa ser feito?",
+        "TITLE_PLACEHOLDER": "Ex.: Ligar para o paciente para confirmar",
+        "DESCRIPTION": "Observações",
+        "DUE_AT": "Prazo",
+        "ASSIGNEE": "Responsável",
+        "DEAL": "Negociação",
+        "SAVE": "Salvar",
+        "CANCEL": "Cancelar",
+        "REQUIRED": "Obrigatório"
+      }
+    },
+    "REPORTS": {
+      "TITLE": "Relatórios de vendas",
+      "SUBTITLE": "Conversão, tempo em cada etapa, resultado por vendedor e metas",
+      "PIPELINE": "Funil",
+      "MONTH": "Mês",
+      "NO_PIPELINE": "Crie um funil para ver os relatórios de vendas.",
+      "LOAD_ERROR": "Não foi possível carregar o relatório",
+      "FUNNEL": {
+        "TITLE": "Funil",
+        "SUBTITLE": "Negociações criadas no período e até onde chegaram",
+        "STAGE": "Etapa",
+        "ENTERED": "Chegaram",
+        "CONVERSION": "Para a próxima etapa",
+        "AVERAGE_TIME": "Tempo médio na etapa",
+        "HOURS": "{n} h",
+        "DAYS": "{n} d",
+        "EMPTY": "Nenhuma negociação foi criada neste período."
+      },
+      "AGENTS": {
+        "TITLE": "Vendedores",
+        "NAME": "Vendedor",
+        "UNASSIGNED": "Sem responsável",
+        "CREATED": "Criadas",
+        "WON": "Ganhas",
+        "LOST": "Perdidas",
+        "WON_VALUE": "Valor ganho",
+        "WIN_RATE": "Taxa de ganho",
+        "OPEN_VALUE": "Valor em aberto",
+        "EMPTY": "Nenhuma atividade neste período."
+      },
+      "GOALS": {
+        "TITLE": "Metas de {month}",
+        "TEAM": "Equipe",
+        "VALUE": "{achieved} de {target}",
+        "DEALS": "{achieved} de {target} negociações",
+        "EMPTY": "Nenhuma meta definida para este mês.",
+        "SET_GOALS": "Definir metas"
+      }
     }
   }
 }

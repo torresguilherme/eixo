@@ -1,0 +1,190 @@
+- generic [active] [ref=f105e1]:
+  - generic [ref=f105e12]:
+    - complementary [ref=f105e13]:
+      - generic [ref=f105e14]:
+        - button "Aurora Ambientes" [ref=f105e19] [cursor=pointer]
+        - generic [ref=f105e22]:
+          - link "Pesquisar..." [ref=f105e23] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f105e27] [cursor=pointer]
+      - navigation [ref=f105e29]:
+        - list [ref=f105e30]:
+          - listitem [ref=f105e31] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f105e32]:
+              - generic [ref=f105e35]:
+                - generic [ref=f105e36]: Caixa de Entrada
+                - generic [ref=f105e37]: "1"
+          - listitem [ref=f105e38] [cursor=pointer]:
+            - button "Conversas" [ref=f105e39]
+          - listitem [ref=f105e44] [cursor=pointer]:
+            - button "Captain" [ref=f105e45]
+          - listitem [ref=f105e50] [cursor=pointer]:
+            - button "Chamadas" [ref=f105e51]
+          - listitem [ref=f105e56] [cursor=pointer]:
+            - button "Contatos" [ref=f105e57]
+          - listitem [ref=f105e62] [cursor=pointer]:
+            - button "Empresas" [ref=f105e63]
+          - listitem [ref=f105e68] [cursor=pointer]:
+            - button "CRM" [ref=f105e69]
+          - listitem [ref=f105e74] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f105e75]
+          - listitem [ref=f105e80] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f105e81]
+          - listitem [ref=f105e86] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f105e87]
+          - listitem [ref=f105e92] [cursor=pointer]:
+            - button "Pix" [ref=f105e93]
+            - list [ref=f105e99]:
+              - listitem [ref=f105e100]:
+                - link "Cobranças" [ref=f105e101]:
+                  - /url: /app/accounts/1/pix/list
+          - listitem [ref=f105e105] [cursor=pointer]:
+            - button "Financeiro" [ref=f105e106]
+          - listitem [ref=f105e111] [cursor=pointer]:
+            - button "Agenda" [ref=f105e112]
+          - listitem [ref=f105e117] [cursor=pointer]:
+            - button "Consultas" [ref=f105e118]
+          - listitem [ref=f105e123] [cursor=pointer]:
+            - button "Relatórios" [ref=f105e124]
+          - listitem [ref=f105e129] [cursor=pointer]:
+            - button "Campanhas" [ref=f105e130]
+          - listitem [ref=f105e135] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f105e136]
+          - listitem [ref=f105e141] [cursor=pointer]:
+            - button "Configurações" [ref=f105e142]
+      - button "John john@acme.inc" [ref=f105e150] [cursor=pointer]:
+        - img [ref=f105e153]:
+          - generic [ref=f105e154]: J
+        - generic [ref=f105e155]:
+          - generic [ref=f105e156]: John
+          - generic [ref=f105e157]: john@acme.inc
+    - main [ref=f105e160]:
+      - generic [ref=f105e161]:
+        - generic [ref=f105e162]:
+          - generic [ref=f105e163]:
+            - generic [ref=f105e164]: Pix
+            - heading "Cobranças Pix" [level=1] [ref=f105e165]
+            - paragraph [ref=f105e166]: Crie cobranças Pix e compartilhe o código copia-e-cola com seus clientes.
+          - generic [ref=f105e167]:
+            - button "Configurar recebedor" [ref=f105e168] [cursor=pointer]
+            - button "Nova cobrança" [ref=f105e171] [cursor=pointer]
+        - generic [ref=f105e175]:
+          - generic [ref=f105e177]:
+            - searchbox "Buscar cobranças" [ref=f105e181]
+            - combobox "Situação" [ref=f105e183]:
+              - option "Todas as situações" [selected]
+              - option "Pendente"
+              - option "Pago"
+              - option "Expirado"
+              - option "Cancelado"
+          - table [ref=f105e185]:
+            - rowgroup [ref=f105e186]:
+              - row [ref=f105e187]:
+                - columnheader "Descrição" [ref=f105e188]
+                - columnheader "Contato" [ref=f105e189]
+                - columnheader "Situação" [ref=f105e190]
+                - columnheader "Valor" [ref=f105e191]
+                - columnheader "Expira em" [ref=f105e192]
+                - columnheader "Criada em" [ref=f105e193]
+                - columnheader "Ações" [ref=f105e194]
+            - rowgroup [ref=f105e195]:
+              - row [ref=f105e196] [cursor=pointer]:
+                - cell "Proposta E2E - Validação Real" [ref=f105e197]
+                - cell "Mariana Souza" [ref=f105e199]
+                - cell "Pago" [ref=f105e200]
+                - cell "R$ 2.490,00" [ref=f105e203]
+                - cell "—" [ref=f105e204]
+                - cell "03/12/2026 21:19" [ref=f105e205]
+                - cell [ref=f105e206]:
+                  - generic [ref=f105e207]:
+                    - button "Editar" [ref=f105e208]
+                    - generic "Excluir" [ref=f105e210]:
+                      - button [ref=f105e211]
+              - row [ref=f105e213] [cursor=pointer]:
+                - cell "Cobrança E2E - Validação Real" [ref=f105e214]
+                - cell "—" [ref=f105e216]
+                - cell "Pendente" [ref=f105e217]
+                - cell "R$ 2.490,00" [ref=f105e220]
+                - cell "—" [ref=f105e221]
+                - cell "03/12/2026 18:47" [ref=f105e222]
+                - cell [ref=f105e223]:
+                  - generic [ref=f105e224]:
+                    - button "Editar" [ref=f105e225]
+                    - generic "Excluir" [ref=f105e227]:
+                      - button [ref=f105e228]
+              - row [ref=f105e230] [cursor=pointer]:
+                - cell "E2E ainda válida" [ref=f105e231]
+                - cell "—" [ref=f105e233]
+                - cell "Expirado" [ref=f105e234]
+                - cell "R$ 50,00" [ref=f105e237]
+                - cell "03/12/2026 12:53" [ref=f105e238]
+                - cell "03/12/2026 11:53" [ref=f105e239]
+                - cell [ref=f105e240]:
+                  - generic [ref=f105e241]:
+                    - button "Editar" [ref=f105e242]
+                    - generic "Excluir" [ref=f105e244]:
+                      - button [ref=f105e245]
+              - row [ref=f105e247] [cursor=pointer]:
+                - cell "E2E expiração automática" [ref=f105e248]
+                - cell "—" [ref=f105e250]
+                - cell "Expirado" [ref=f105e251]
+                - cell "R$ 50,00" [ref=f105e254]
+                - cell "03/12/2026 10:53" [ref=f105e255]
+                - cell "03/12/2026 11:53" [ref=f105e256]
+                - cell [ref=f105e257]:
+                  - generic [ref=f105e258]:
+                    - button "Editar" [ref=f105e259]
+                    - generic "Excluir" [ref=f105e261]:
+                      - button [ref=f105e262]
+              - row [ref=f105e264] [cursor=pointer]:
+                - cell "E2E confirmação automática" [ref=f105e265]
+                - cell "—" [ref=f105e267]
+                - cell "Pago" [ref=f105e268]
+                - cell "R$ 99,90" [ref=f105e271]
+                - cell "—" [ref=f105e272]
+                - cell "03/12/2026 11:52" [ref=f105e273]
+                - cell [ref=f105e274]:
+                  - generic [ref=f105e275]:
+                    - button "Editar" [ref=f105e276]
+                    - generic "Excluir" [ref=f105e278]:
+                      - button [ref=f105e279]
+              - row [ref=f105e281] [cursor=pointer]:
+                - cell "#3" [ref=f105e282]
+                - cell "Guilherme Torres" [ref=f105e284]
+                - cell "Pago" [ref=f105e285]
+                - cell "R$ 350,00" [ref=f105e288]
+                - cell "—" [ref=f105e289]
+                - cell "02/12/2026 19:04" [ref=f105e290]
+                - cell [ref=f105e291]:
+                  - generic [ref=f105e292]:
+                    - button "Editar" [ref=f105e293]
+                    - generic "Excluir" [ref=f105e295]:
+                      - button [ref=f105e296]
+              - row [ref=f105e298] [cursor=pointer]:
+                - cell "#2" [ref=f105e299]
+                - cell "Guilherme Torres" [ref=f105e301]
+                - cell "Pendente" [ref=f105e302]
+                - cell "R$ 350,00" [ref=f105e305]
+                - cell "—" [ref=f105e306]
+                - cell "02/12/2026 18:52" [ref=f105e307]
+                - cell [ref=f105e308]:
+                  - generic [ref=f105e309]:
+                    - button "Editar" [ref=f105e310]
+                    - generic "Excluir" [ref=f105e312]:
+                      - button [ref=f105e313]
+              - row [ref=f105e315] [cursor=pointer]:
+                - cell "Cobrança Mesa Aurora - Escritório Acme" [ref=f105e316]
+                - cell "—" [ref=f105e318]
+                - cell "Pago" [ref=f105e319]
+                - cell "R$ 4.482,00" [ref=f105e322]
+                - cell "—" [ref=f105e323]
+                - cell "02/12/2026 14:31" [ref=f105e324]
+                - cell [ref=f105e325]:
+                  - generic [ref=f105e326]:
+                    - button "Editar" [ref=f105e327]
+                    - generic "Excluir" [ref=f105e329]:
+                      - button [ref=f105e330]
+      - button [ref=f105e335] [cursor=pointer]
+  - generic [ref=f105e9] [cursor=pointer]:
+    - generic [ref=f105e337]: "63279.0"
+    - text: ms×40

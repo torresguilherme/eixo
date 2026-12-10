@@ -1,0 +1,174 @@
+- generic [ref=f139e1]:
+  - generic [ref=f139e8]:
+    - complementary [ref=f139e9]:
+      - generic [ref=f139e10]:
+        - button "Aurora Ambientes" [ref=f139e15] [cursor=pointer]
+        - generic [ref=f139e18]:
+          - link "Pesquisar..." [ref=f139e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f139e23] [cursor=pointer]
+      - navigation [ref=f139e25]:
+        - list [ref=f139e26]:
+          - listitem [ref=f139e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f139e28]:
+              - generic [ref=f139e31]:
+                - generic [ref=f139e32]: Caixa de Entrada
+                - generic [ref=f139e33]: "1"
+          - listitem [ref=f139e34] [cursor=pointer]:
+            - button "Conversas" [ref=f139e35]
+          - listitem [ref=f139e40] [cursor=pointer]:
+            - button "Captain" [ref=f139e41]
+          - listitem [ref=f139e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f139e47]
+          - listitem [ref=f139e52] [cursor=pointer]:
+            - button "Contatos" [ref=f139e53]
+          - listitem [ref=f139e58] [cursor=pointer]:
+            - button "Empresas" [ref=f139e59]
+          - listitem [ref=f139e64] [cursor=pointer]:
+            - button "CRM" [ref=f139e65]
+          - listitem [ref=f139e70] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f139e71]
+          - listitem [ref=f139e76] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f139e77]
+          - listitem [ref=f139e82] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f139e83]
+            - list [ref=f139e89]:
+              - listitem [ref=f139e90]:
+                - link "Propostas" [ref=f139e91]:
+                  - /url: /app/accounts/1/proposals/list
+              - listitem [ref=f139e95]:
+                - link "Modelos" [ref=f139e96]:
+                  - /url: /app/accounts/1/proposals/templates
+              - listitem [ref=f139e100]:
+                - link "Documentos" [ref=f139e101]:
+                  - /url: /app/accounts/1/proposals/documents
+          - listitem [ref=f139e105] [cursor=pointer]:
+            - button "Pix" [ref=f139e106]
+          - listitem [ref=f139e111] [cursor=pointer]:
+            - button "Financeiro" [ref=f139e112]
+          - listitem [ref=f139e117] [cursor=pointer]:
+            - button "Agenda" [ref=f139e118]
+          - listitem [ref=f139e123] [cursor=pointer]:
+            - button "Consultas" [ref=f139e124]
+          - listitem [ref=f139e129] [cursor=pointer]:
+            - button "Relatórios" [ref=f139e130]
+          - listitem [ref=f139e135] [cursor=pointer]:
+            - button "Campanhas" [ref=f139e136]
+          - listitem [ref=f139e141] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f139e142]
+          - listitem [ref=f139e147] [cursor=pointer]:
+            - button "Configurações" [ref=f139e148]
+      - button "John john@acme.inc" [ref=f139e156] [cursor=pointer]:
+        - img [ref=f139e159]:
+          - generic [ref=f139e160]: J
+        - generic [ref=f139e161]:
+          - generic [ref=f139e162]: John
+          - generic [ref=f139e163]: john@acme.inc
+    - main [ref=f139e166]:
+      - generic [ref=f139e284]:
+        - generic [ref=f139e286]:
+          - generic [ref=f139e287]: Propostas & Documentos
+          - heading "Nova proposta" [level=1] [ref=f139e288]
+        - generic [ref=f139e291]:
+          - generic [ref=f139e292]:
+            - generic [ref=f139e293]: Título
+            - textbox "Título" [active] [ref=f139e294]:
+              - /placeholder: Título da proposta
+            - paragraph [ref=f139e295]: O título da proposta é obrigatório
+          - generic [ref=f139e296]:
+            - generic [ref=f139e297]:
+              - generic [ref=f139e298]: Moeda
+              - textbox "Moeda" [ref=f139e299]:
+                - /placeholder: BRL
+                - text: BRL
+            - generic [ref=f139e300]:
+              - generic [ref=f139e301]: Válida até
+              - textbox "Válida até" [ref=f139e302]:
+                - /placeholder: ""
+            - generic [ref=f139e303]:
+              - generic [ref=f139e304]: Situação
+              - combobox "Situação" [ref=f139e306]:
+                - option "Rascunho" [selected]
+                - option "Enviada"
+                - option "Aceita"
+                - option "Rejeitada"
+                - option "Expirada"
+          - generic [ref=f139e307]:
+            - generic [ref=f139e308]:
+              - generic [ref=f139e309]: Contato
+              - button "Contato" [ref=f139e312] [cursor=pointer]
+            - generic [ref=f139e315]:
+              - generic [ref=f139e316]: Negociação
+              - button "Negociação" [ref=f139e319] [cursor=pointer]
+            - generic [ref=f139e322]:
+              - generic [ref=f139e323]: Modelo
+              - combobox "Modelo" [ref=f139e325]:
+                - option "Sem modelo" [selected]
+                - option "Modelo E2E"
+                - option "Modelo Padrão Comercial"
+          - generic [ref=f139e326]:
+            - generic [ref=f139e327]:
+              - generic [ref=f139e328]: Tipo de desconto
+              - combobox "Tipo de desconto" [ref=f139e330]:
+                - option "Percentual" [selected]
+                - option "Valor fixo"
+            - generic [ref=f139e331]:
+              - generic [ref=f139e332]: Valor do desconto
+              - spinbutton "Valor do desconto" [ref=f139e333]
+          - generic [ref=f139e334]:
+            - generic [ref=f139e335]:
+              - heading "Itens" [level=3] [ref=f139e336]
+              - button "Adicionar item" [ref=f139e337] [cursor=pointer]
+            - generic [ref=f139e340]:
+              - generic [ref=f139e341]:
+                - button "Produto do catálogo" [ref=f139e344] [cursor=pointer]
+                - generic [ref=f139e347]:
+                  - generic [ref=f139e348]: Nome
+                  - textbox "Nome" [ref=f139e349]:
+                    - /placeholder: Nome do item
+              - generic [ref=f139e350]:
+                - generic [ref=f139e351]: Descrição
+                - textbox "Descrição" [ref=f139e352]:
+                  - /placeholder: ""
+              - generic [ref=f139e353]:
+                - generic [ref=f139e354]:
+                  - generic [ref=f139e355]: Quantidade
+                  - spinbutton "Quantidade" [ref=f139e356]: "1"
+                - generic [ref=f139e357]:
+                  - generic [ref=f139e358]: Preço unitário
+                  - spinbutton "Preço unitário" [ref=f139e359]
+                - generic [ref=f139e360]:
+                  - generic [ref=f139e361]: Desconto
+                  - spinbutton "Desconto" [ref=f139e362]
+                - generic [ref=f139e363]:
+                  - generic [ref=f139e364]: Total
+                  - generic [ref=f139e365]: R$ 0,00
+              - button "Remover item" [ref=f139e367] [cursor=pointer]
+            - generic [ref=f139e369]:
+              - generic [ref=f139e370]:
+                - generic [ref=f139e371]: Subtotal
+                - generic [ref=f139e372]: R$ 0,00
+              - generic [ref=f139e373]:
+                - generic [ref=f139e374]: Desconto
+                - generic [ref=f139e375]: R$ 0,00
+              - generic [ref=f139e376]:
+                - generic [ref=f139e377]: Total
+                - generic [ref=f139e378]: R$ 0,00
+          - generic [ref=f139e379]:
+            - generic [ref=f139e380]:
+              - generic [ref=f139e381]: Observações
+              - generic [ref=f139e382]:
+                - textbox [ref=f139e383]
+                - generic [ref=f139e384]: 0 / 5000
+            - generic [ref=f139e386]:
+              - generic [ref=f139e387]: Termos
+              - generic [ref=f139e388]:
+                - textbox [ref=f139e389]
+                - generic [ref=f139e390]: 0 / 5000
+          - generic [ref=f139e392]:
+            - button "Cancelar" [ref=f139e393] [cursor=pointer]
+            - button "Salvar" [disabled] [ref=f139e395]
+      - button [ref=f139e278] [cursor=pointer]
+  - generic [ref=f139e282] [cursor=pointer]:
+    - generic [ref=f139e397]: "57797.0"
+    - text: ms×49
