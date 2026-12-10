@@ -15,5 +15,6 @@ module ContactBusinessModules
     has_many :finance_transactions, dependent: :nullify
     has_many :calendar_events, dependent: :nullify
     has_many :consultations, dependent: :destroy_async
+    has_many :crm_tasks, dependent: :nullify
   end
 end

@@ -341,14 +341,14 @@ en:
       status_must_be_won_or_lost: 'status must be won or lost'
       conversation_id_required: 'conversation_id is required'
       loss_reason_in_use: 'Cannot delete a loss reason that is used by lost deals'
-    consultations:
-      professional_busy: 'This professional already has a consultation scheduled at this time'
       deal:
         already_open: 'Deal is already open.'
         already_closed: 'Deal is already closed; reopen it before closing it again.'
         move_closed_deal: 'Deal is closed; reopen it before moving it.'
         reopen_requires_open_stage: 'Deal can only be reopened into an open stage.'
         pipeline_has_no_open_stage: 'Pipeline has no open stage to reopen the deal into.'
+    consultations:
+      professional_busy: 'This professional already has a consultation scheduled at this time'
   profile:
     mfa:
       enabled: MFA enabled successfully
