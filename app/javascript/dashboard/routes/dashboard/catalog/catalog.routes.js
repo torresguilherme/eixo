@@ -1,5 +1,4 @@
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
-import { INSTALLATION_TYPES } from 'dashboard/constants/installationTypes';
 import { frontendURL } from '../../../helper/URLHelper';
 
 import ProductsPage from './pages/ProductsPage.vue';
@@ -7,12 +6,9 @@ import ProductDetailPage from './pages/ProductDetailPage.vue';
 import CategoriesPage from './pages/CategoriesPage.vue';
 import SuppliersPage from './pages/SuppliersPage.vue';
 
-// The catalog API lives under `enterprise/`, so the dashboard routes are limited
-// to installations that can serve them.
 const meta = {
   permissions: ['administrator', 'agent'],
   featureFlag: FEATURE_FLAGS.CATALOG,
-  installationTypes: [INSTALLATION_TYPES.CLOUD, INSTALLATION_TYPES.ENTERPRISE],
 };
 
 // Category and supplier management is restricted to administrators both in the

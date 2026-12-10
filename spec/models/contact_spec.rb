@@ -225,4 +225,23 @@ RSpec.describe Contact do
       end
     end
   end
+
+  describe 'business module associations' do
+    it { is_expected.to have_many(:deals).dependent(:destroy_async) }
+    it { is_expected.to have_many(:consultations).dependent(:destroy_async) }
+    it { is_expected.to have_many(:pix_charges).dependent(:nullify) }
+  end
+
+  describe 'destruction with deals' do
+    include ActiveJob::TestHelper
+
+    it 'destroys associated deals' do
+      contact = create(:contact)
+      deal = create(:deal, account: contact.account, contact: contact)
+
+      perform_enqueued_jobs { contact.destroy! }
+
+      expect(Deal.exists?(deal.id)).to be(false)
+    end
+  end
 end

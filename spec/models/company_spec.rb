@@ -57,4 +57,20 @@ RSpec.describe Company, type: :model do
       end.to have_enqueued_job(Companies::SyncContactNamesJob).with(company_id: company.id)
     end
   end
+
+  describe 'business module associations' do
+    it { is_expected.to have_many(:deals).dependent(:nullify) }
+  end
+
+  describe 'destruction with deals' do
+    it 'nullifies the company on associated deals' do
+      account = create(:account)
+      company = create(:company, account: account)
+      deal = create(:deal, account: account, company: company)
+
+      company.destroy!
+
+      expect(deal.reload.company).to be_nil
+    end
+  end
 end

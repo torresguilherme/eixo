@@ -1,0 +1,70 @@
+- generic [active] [ref=f14e1]:
+  - generic [ref=f14e7]:
+    - generic [ref=f14e8]:
+      - complementary [ref=f14e9]:
+        - generic [ref=f14e10]:
+          - button "Aurora Ambientes" [ref=f14e15] [cursor=pointer]
+          - generic [ref=f14e18]:
+            - link "Pesquisar..." [ref=f14e19] [cursor=pointer]:
+              - /url: /app/accounts/1/search
+            - button [ref=f14e23] [cursor=pointer]
+        - navigation [ref=f14e25]:
+          - list [ref=f14e26]:
+            - listitem [ref=f14e27] [cursor=pointer]:
+              - button "Caixa de Entrada 1" [ref=f14e28]:
+                - generic [ref=f14e31]:
+                  - generic [ref=f14e32]: Caixa de Entrada
+                  - generic [ref=f14e33]: "1"
+            - listitem [ref=f14e34] [cursor=pointer]:
+              - button "Conversas" [ref=f14e35]
+            - listitem [ref=f14e40] [cursor=pointer]:
+              - button "Captain" [ref=f14e41]
+            - listitem [ref=f14e46] [cursor=pointer]:
+              - button "Chamadas" [ref=f14e47]
+            - listitem [ref=f14e52] [cursor=pointer]:
+              - button "Contatos" [ref=f14e53]
+            - listitem [ref=f14e58] [cursor=pointer]:
+              - button "Empresas" [ref=f14e59]
+            - listitem [ref=f14e64] [cursor=pointer]:
+              - button "CRM" [ref=f14e65]
+            - listitem [ref=f14e70] [cursor=pointer]:
+              - button "Catálogo & Estoque" [ref=f14e71]
+            - listitem [ref=f14e76] [cursor=pointer]:
+              - button "Rastreamento & Atribuição" [ref=f14e77]
+            - listitem [ref=f14e82] [cursor=pointer]:
+              - button "Propostas & Documentos" [ref=f14e83]
+            - listitem [ref=f14e88] [cursor=pointer]:
+              - button "Pix" [ref=f14e89]
+              - list [ref=f14e95]:
+                - listitem [ref=f14e96]:
+                  - link "Cobranças" [ref=f14e97]:
+                    - /url: /app/accounts/1/pix/list
+            - listitem [ref=f14e101] [cursor=pointer]:
+              - button "Financeiro" [ref=f14e102]
+            - listitem [ref=f14e107] [cursor=pointer]:
+              - button "Agenda" [ref=f14e108]
+            - listitem [ref=f14e113] [cursor=pointer]:
+              - button "Consultas" [ref=f14e114]
+            - listitem [ref=f14e119] [cursor=pointer]:
+              - button "Relatórios" [ref=f14e120]
+            - listitem [ref=f14e125] [cursor=pointer]:
+              - button "Campanhas" [ref=f14e126]
+            - listitem [ref=f14e131] [cursor=pointer]:
+              - button "Central de Ajuda" [ref=f14e132]
+            - listitem [ref=f14e137] [cursor=pointer]:
+              - button "Configurações" [ref=f14e138]
+        - button "John john@acme.inc" [ref=f14e146] [cursor=pointer]:
+          - img [ref=f14e149]:
+            - generic [ref=f14e150]: J
+          - generic [ref=f14e151]:
+            - generic [ref=f14e152]: John
+            - generic [ref=f14e153]: john@acme.inc
+      - main [ref=f14e156]:
+        - generic [ref=f14e159]:
+          - generic [ref=f14e160]: Pix
+          - heading "Cobrança Pix" [level=1] [ref=f14e161]
+        - button [ref=f14e166] [cursor=pointer]
+    - generic [ref=f14e168]: "AxiosError: Request failed with status code 404"
+  - generic [ref=f14e175] [cursor=pointer]:
+    - generic [ref=f14e176]: "4259.1"
+    - text: ms×4

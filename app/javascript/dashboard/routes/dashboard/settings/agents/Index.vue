@@ -1,6 +1,8 @@
 <script setup>
 import { useAlert } from 'dashboard/composables';
 import { useOpenNewFromQuery } from 'dashboard/composables/useOpenNewFromQuery';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import {
   usePageCommands,
   recordCommands,
@@ -54,10 +56,15 @@ const filteredAgentList = computed(() => {
 const uiFlags = computed(() => getters['agents/getUIFlags'].value);
 const currentUserId = computed(() => getters.getCurrentUserID.value);
 const customRoles = useMapGetter('customRole/getCustomRoles');
+const { isCloudFeatureEnabled } = useAccount();
 
 onMounted(() => {
   store.dispatch('agents/get');
-  store.dispatch('customRole/getCustomRole');
+  // The API refuses custom roles when the feature is off, so only ask for
+  // them when the account has it.
+  if (isCloudFeatureEnabled(FEATURE_FLAGS.CUSTOM_ROLES)) {
+    store.dispatch('customRole/getCustomRole');
+  }
 });
 
 const findCustomRole = agent =>

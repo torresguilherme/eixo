@@ -12,6 +12,7 @@ import { useI18n } from 'vue-i18n';
 import { useSidebarKeyboardShortcuts } from './useSidebarKeyboardShortcuts';
 import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { useCrmTasksStore } from 'dashboard/stores/crm/tasks';
 import {
   FORK_MODULE_FLAGS,
   useForkModules,
@@ -51,6 +52,7 @@ const emit = defineEmits([
 ]);
 
 const { accountScopedRoute, isOnChatwootCloud } = useAccount();
+const crmTasksStore = useCrmTasksStore();
 const { isEnterprise } = useConfig();
 const store = useStore();
 const { isForkModuleEnabled } = useForkModules();
@@ -276,6 +278,18 @@ onMounted(() => {
   store.dispatch('customViews/get', 'conversation');
   store.dispatch('customViews/get', 'contact');
 });
+
+// The Tasks badge counts the signed-in user's overdue and due-today tasks.
+const hasCrmPipeline = computed(() =>
+  isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.CRM_PIPELINE)
+);
+watch(
+  [accountId, hasCrmPipeline],
+  () => {
+    if (hasCrmPipeline.value) crmTasksStore.refreshCounts();
+  },
+  { immediate: true }
+);
 
 watch([accountId, hasConversationUnreadCounts], fetchConversationUnreadCounts, {
   immediate: true,
@@ -724,6 +738,21 @@ const menuItems = computed(() => {
           icon: 'i-lucide-kanban-square',
           to: accountScopedRoute('crm_pipeline_index'),
           activeOn: ['crm_pipeline_index'],
+        },
+        {
+          name: 'CRM Tasks',
+          label: t('CRM.NAV.TASKS'),
+          icon: 'i-lucide-list-checks',
+          badgeCount: crmTasksStore.getAttentionCount,
+          to: accountScopedRoute('crm_tasks_index'),
+          activeOn: ['crm_tasks_index'],
+        },
+        {
+          name: 'CRM Reports',
+          label: t('CRM.NAV.REPORTS'),
+          icon: 'i-lucide-chart-column',
+          to: accountScopedRoute('crm_reports_index'),
+          activeOn: ['crm_reports_index'],
         },
         {
           name: 'CRM Deals',

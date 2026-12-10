@@ -66,6 +66,29 @@ class WebhookListener < BaseListener
     deliver_account_webhooks(payload, account)
   end
 
+  def deal_created(event)
+    deliver_deal_webhook(event, __method__)
+  end
+
+  def deal_updated(event)
+    changed_attributes = extract_changed_attributes(event)
+    return if changed_attributes.blank?
+
+    deliver_deal_webhook(event, __method__, changed_attributes: changed_attributes)
+  end
+
+  def deal_stage_changed(event)
+    deliver_deal_webhook(event, __method__, stage_change: stage_change_payload(event))
+  end
+
+  def deal_won(event)
+    deliver_deal_webhook(event, __method__)
+  end
+
+  def deal_lost(event)
+    deliver_deal_webhook(event, __method__)
+  end
+
   def inbox_created(event)
     inbox, account = extract_inbox_and_account(event)
     inbox_webhook_data = Inbox::EventDataPresenter.new(inbox).webhook_data
@@ -129,6 +152,24 @@ class WebhookListener < BaseListener
       is_private: event.data[:is_private] || false
     }
     deliver_webhook_payloads(payload, inbox)
+  end
+
+  def deliver_deal_webhook(event, event_name, extra = {})
+    deal = event.data[:deal]
+    payload = deal.webhook_data.merge(event: event_name.to_s, **extra)
+    deliver_account_webhooks(payload, deal.account)
+  end
+
+  def stage_change_payload(event)
+    change = event.data[:deal_stage_change]
+    return if change.nil?
+
+    {
+      from_stage: change.from_stage && { id: change.from_stage.id, name: change.from_stage.name },
+      to_stage: change.to_stage && { id: change.to_stage.id, name: change.to_stage.name },
+      changed_by: change.changed_by && { id: change.changed_by.id, name: change.changed_by.name },
+      changed_at: change.changed_at
+    }
   end
 
   def deliver_account_webhooks(payload, account)

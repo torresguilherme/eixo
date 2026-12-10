@@ -320,6 +320,16 @@ export default {
         }
         return this.$t('CONVERSATION.FOOTER.MESSAGING_RESTRICTED');
       }
+      // The hint must match the send shortcut: "Shift + enter for new line"
+      // only holds when Enter sends.
+      if (this.isEditorHotKeyEnabled('cmd_enter')) {
+        const shortcut = this.shortcutKey;
+        return this.isPrivate
+          ? this.$t('CONVERSATION.FOOTER.PRIVATE_MSG_INPUT_SHORTCUT', {
+              shortcut,
+            })
+          : this.$t('CONVERSATION.FOOTER.MSG_INPUT_SHORTCUT', { shortcut });
+      }
       return this.isPrivate
         ? this.$t('CONVERSATION.FOOTER.PRIVATE_MSG_INPUT')
         : this.$t('CONVERSATION.FOOTER.MSG_INPUT');

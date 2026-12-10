@@ -1,0 +1,818 @@
+- generic [active] [ref=f18e1]:
+  - generic [ref=f18e8]:
+    - complementary [ref=f18e9]:
+      - generic [ref=f18e10]:
+        - button "Aurora Ambientes" [ref=f18e15] [cursor=pointer]
+        - generic [ref=f18e18]:
+          - link "Pesquisar..." [ref=f18e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f18e23] [cursor=pointer]
+      - navigation [ref=f18e25]:
+        - list [ref=f18e26]:
+          - listitem [ref=f18e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f18e28]:
+              - generic [ref=f18e31]:
+                - generic [ref=f18e32]: Caixa de Entrada
+                - generic [ref=f18e33]: "1"
+          - listitem [ref=f18e34] [cursor=pointer]:
+            - button "Conversas" [ref=f18e35]
+          - listitem [ref=f18e40] [cursor=pointer]:
+            - button "Captain" [ref=f18e41]
+          - listitem [ref=f18e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f18e47]
+          - listitem [ref=f18e52] [cursor=pointer]:
+            - button "Contatos" [ref=f18e53]
+            - list [ref=f18e59]:
+              - listitem [ref=f18e60]:
+                - link "Todos os Contatos" [ref=f18e61]:
+                  - /url: /app/accounts/1/contacts?page=1
+              - listitem [ref=f18e63]:
+                - link "Ativo" [ref=f18e64]:
+                  - /url: /app/accounts/1/contacts/active
+          - listitem [ref=f18e66] [cursor=pointer]:
+            - button "Empresas" [ref=f18e67]
+          - listitem [ref=f18e72] [cursor=pointer]:
+            - button "CRM" [ref=f18e73]
+          - listitem [ref=f18e78] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f18e79]
+          - listitem [ref=f18e84] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f18e85]
+          - listitem [ref=f18e90] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f18e91]
+          - listitem [ref=f18e96] [cursor=pointer]:
+            - button "Pix" [ref=f18e97]
+          - listitem [ref=f18e102] [cursor=pointer]:
+            - button "Financeiro" [ref=f18e103]
+          - listitem [ref=f18e108] [cursor=pointer]:
+            - button "Agenda" [ref=f18e109]
+          - listitem [ref=f18e114] [cursor=pointer]:
+            - button "Consultas" [ref=f18e115]
+          - listitem [ref=f18e120] [cursor=pointer]:
+            - button "Relatórios" [ref=f18e121]
+          - listitem [ref=f18e126] [cursor=pointer]:
+            - button "Campanhas" [ref=f18e127]
+          - listitem [ref=f18e132] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f18e133]
+          - listitem [ref=f18e138] [cursor=pointer]:
+            - button "Configurações" [ref=f18e139]
+      - button "John john@acme.inc" [ref=f18e147] [cursor=pointer]:
+        - img [ref=f18e150]:
+          - generic [ref=f18e151]: J
+        - generic [ref=f18e152]:
+          - generic [ref=f18e153]: John
+          - generic [ref=f18e154]: john@acme.inc
+    - main [ref=f18e157]:
+      - generic [ref=f18e160]:
+        - generic [ref=f18e162]:
+          - generic [ref=f18e163]: Contatos
+          - generic [ref=f18e164]:
+            - searchbox "Pesquisar..." [ref=f18e168]
+            - generic [ref=f18e169]:
+              - generic [ref=f18e170]:
+                - button [ref=f18e172] [cursor=pointer]
+                - button [ref=f18e175] [cursor=pointer]
+                - button [ref=f18e178] [cursor=pointer]
+              - button "Enviar Mensagem" [ref=f18e182] [cursor=pointer]
+        - main [ref=f18e184]:
+          - generic [ref=f18e187]:
+            - generic [ref=f18e190]:
+              - generic [ref=f18e191]:
+                - generic [ref=f18e192]:
+                  - img [ref=f18e195]:
+                    - img "+551151941740"
+                  - generic [ref=f18e196]:
+                    - generic [ref=f18e197]: "+551151941740"
+                    - generic [ref=f18e199]:
+                      - generic [ref=f18e200]: "+551151941740"
+                      - button "Ver detalhes" [ref=f18e202] [cursor=pointer]
+                - button [ref=f18e204] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e206]:
+                    - generic [ref=f18e207]:
+                      - generic [ref=f18e208]:
+                        - generic [ref=f18e209]: Alterar detalhes do contato
+                        - generic [ref=f18e210]:
+                          - textbox "Digite o primeiro nome" [ref=f18e212]: "+551151941740"
+                          - textbox "Digite o sobrenome" [ref=f18e214]
+                          - textbox "Digite o endereço de e-mail" [ref=f18e216]
+                          - generic [ref=f18e219]:
+                            - generic [ref=f18e220]:
+                              - button "🇧🇷" [ref=f18e221] [cursor=pointer]
+                              - generic [ref=f18e224]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e225]: "1151941740"
+                          - textbox "Digite o nome da cidade" [ref=f18e227]
+                          - button "Selecione o país" [ref=f18e230] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e234]
+                          - button "Selecionar empresa" [ref=f18e238] [cursor=pointer]
+                      - generic [ref=f18e241]:
+                        - generic [ref=f18e242]: Editar redes sociais
+                        - generic [ref=f18e243]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e246]
+                          - textbox "Adicionar Facebook" [ref=f18e249]
+                          - textbox "Adicionar Instagram" [ref=f18e252]
+                          - textbox "Adicionar WhatsApp" [ref=f18e255]
+                          - textbox "Adicionar Telegram" [ref=f18e258]
+                          - textbox "Adicionar TikTok" [ref=f18e261]
+                          - textbox "Adicionar Twitter" [ref=f18e264]
+                          - textbox "Adicionar Github" [ref=f18e267]
+                    - button "Atualizar contato" [ref=f18e269] [cursor=pointer]
+                  - generic [ref=f18e272]:
+                    - button "Excluir contato" [ref=f18e273] [cursor=pointer]
+                    - generic [ref=f18e276]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e277] [cursor=pointer]
+            - generic [ref=f18e281]:
+              - generic [ref=f18e282]:
+                - generic [ref=f18e283]:
+                  - img [ref=f18e286]:
+                    - img "+551635230760"
+                  - generic [ref=f18e287]:
+                    - generic [ref=f18e288]: "+551635230760"
+                    - generic [ref=f18e290]:
+                      - generic [ref=f18e291]: "+551635230760"
+                      - button "Ver detalhes" [ref=f18e293] [cursor=pointer]
+                - button [ref=f18e295] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e297]:
+                    - generic [ref=f18e298]:
+                      - generic [ref=f18e299]:
+                        - generic [ref=f18e300]: Alterar detalhes do contato
+                        - generic [ref=f18e301]:
+                          - textbox "Digite o primeiro nome" [ref=f18e303]: "+551635230760"
+                          - textbox "Digite o sobrenome" [ref=f18e305]
+                          - textbox "Digite o endereço de e-mail" [ref=f18e307]
+                          - generic [ref=f18e310]:
+                            - generic [ref=f18e311]:
+                              - button "🇧🇷" [ref=f18e312] [cursor=pointer]
+                              - generic [ref=f18e315]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e316]: "1635230760"
+                          - textbox "Digite o nome da cidade" [ref=f18e318]
+                          - button "Selecione o país" [ref=f18e321] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e325]
+                          - button "Selecionar empresa" [ref=f18e329] [cursor=pointer]
+                      - generic [ref=f18e332]:
+                        - generic [ref=f18e333]: Editar redes sociais
+                        - generic [ref=f18e334]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e337]
+                          - textbox "Adicionar Facebook" [ref=f18e340]
+                          - textbox "Adicionar Instagram" [ref=f18e343]
+                          - textbox "Adicionar WhatsApp" [ref=f18e346]
+                          - textbox "Adicionar Telegram" [ref=f18e349]
+                          - textbox "Adicionar TikTok" [ref=f18e352]
+                          - textbox "Adicionar Twitter" [ref=f18e355]
+                          - textbox "Adicionar Github" [ref=f18e358]
+                    - button "Atualizar contato" [ref=f18e360] [cursor=pointer]
+                  - generic [ref=f18e363]:
+                    - button "Excluir contato" [ref=f18e364] [cursor=pointer]
+                    - generic [ref=f18e367]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e368] [cursor=pointer]
+            - generic [ref=f18e372]:
+              - generic [ref=f18e373]:
+                - generic [ref=f18e374]:
+                  - img [ref=f18e377]:
+                    - img "Guilherme Torres"
+                  - generic [ref=f18e378]:
+                    - generic [ref=f18e379]: Guilherme Torres
+                    - generic [ref=f18e381]:
+                      - generic [ref=f18e382]: "+556185495829"
+                      - button "Ver detalhes" [ref=f18e384] [cursor=pointer]
+                - button [ref=f18e386] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e388]:
+                    - generic [ref=f18e389]:
+                      - generic [ref=f18e390]:
+                        - generic [ref=f18e391]: Alterar detalhes do contato
+                        - generic [ref=f18e392]:
+                          - textbox "Digite o primeiro nome" [ref=f18e394]: Guilherme
+                          - textbox "Digite o sobrenome" [ref=f18e396]: Torres
+                          - textbox "Digite o endereço de e-mail" [ref=f18e398]
+                          - generic [ref=f18e401]:
+                            - generic [ref=f18e402]:
+                              - button "🇧🇷" [ref=f18e403] [cursor=pointer]
+                              - generic [ref=f18e406]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e407]: "6185495829"
+                          - textbox "Digite o nome da cidade" [ref=f18e409]
+                          - button "Selecione o país" [ref=f18e412] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e416]
+                          - button "Selecionar empresa" [ref=f18e420] [cursor=pointer]
+                      - generic [ref=f18e423]:
+                        - generic [ref=f18e424]: Editar redes sociais
+                        - generic [ref=f18e425]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e428]
+                          - textbox "Adicionar Facebook" [ref=f18e431]
+                          - textbox "Adicionar Instagram" [ref=f18e434]
+                          - textbox "Adicionar WhatsApp" [ref=f18e437]
+                          - textbox "Adicionar Telegram" [ref=f18e440]
+                          - textbox "Adicionar TikTok" [ref=f18e443]
+                          - textbox "Adicionar Twitter" [ref=f18e446]
+                          - textbox "Adicionar Github" [ref=f18e449]
+                    - button "Atualizar contato" [ref=f18e451] [cursor=pointer]
+                  - generic [ref=f18e454]:
+                    - button "Excluir contato" [ref=f18e455] [cursor=pointer]
+                    - generic [ref=f18e458]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e459] [cursor=pointer]
+            - generic [ref=f18e463]:
+              - generic [ref=f18e464]:
+                - generic [ref=f18e465]:
+                  - img [ref=f18e468]:
+                    - generic [ref=f18e469]: +
+                  - generic [ref=f18e470]:
+                    - generic [ref=f18e471]: "+5511999910621"
+                    - generic [ref=f18e473]:
+                      - generic [ref=f18e474]: "+5511999910621"
+                      - button "Ver detalhes" [ref=f18e476] [cursor=pointer]
+                - button [ref=f18e478] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e480]:
+                    - generic [ref=f18e481]:
+                      - generic [ref=f18e482]:
+                        - generic [ref=f18e483]: Alterar detalhes do contato
+                        - generic [ref=f18e484]:
+                          - textbox "Digite o primeiro nome" [ref=f18e486]: "+5511999910621"
+                          - textbox "Digite o sobrenome" [ref=f18e488]
+                          - textbox "Digite o endereço de e-mail" [ref=f18e490]
+                          - generic [ref=f18e493]:
+                            - generic [ref=f18e494]:
+                              - button "🇧🇷" [ref=f18e495] [cursor=pointer]
+                              - generic [ref=f18e498]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e499]: "11999910621"
+                          - textbox "Digite o nome da cidade" [ref=f18e501]
+                          - button "Selecione o país" [ref=f18e504] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e508]
+                          - button "Selecionar empresa" [ref=f18e512] [cursor=pointer]
+                      - generic [ref=f18e515]:
+                        - generic [ref=f18e516]: Editar redes sociais
+                        - generic [ref=f18e517]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e520]
+                          - textbox "Adicionar Facebook" [ref=f18e523]
+                          - textbox "Adicionar Instagram" [ref=f18e526]
+                          - textbox "Adicionar WhatsApp" [ref=f18e529]
+                          - textbox "Adicionar Telegram" [ref=f18e532]
+                          - textbox "Adicionar TikTok" [ref=f18e535]
+                          - textbox "Adicionar Twitter" [ref=f18e538]
+                          - textbox "Adicionar Github" [ref=f18e541]
+                    - button "Atualizar contato" [ref=f18e543] [cursor=pointer]
+                  - generic [ref=f18e546]:
+                    - button "Excluir contato" [ref=f18e547] [cursor=pointer]
+                    - generic [ref=f18e550]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e551] [cursor=pointer]
+            - generic [ref=f18e555]:
+              - generic [ref=f18e556]:
+                - generic [ref=f18e557]:
+                  - img [ref=f18e560]:
+                    - generic [ref=f18e561]: HB
+                  - generic [ref=f18e562]:
+                    - generic [ref=f18e563]:
+                      - generic [ref=f18e564]: Henrique Barbosa
+                      - generic [ref=f18e565]: Studio Lumen Arquitetura
+                    - generic [ref=f18e568]:
+                      - generic "henrique@studiolumen.com.br" [ref=f18e569]
+                      - generic [ref=f18e571]: "+5511933225544"
+                      - button "Ver detalhes" [ref=f18e573] [cursor=pointer]
+                - button [ref=f18e575] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e577]:
+                    - generic [ref=f18e578]:
+                      - generic [ref=f18e579]:
+                        - generic [ref=f18e580]: Alterar detalhes do contato
+                        - generic [ref=f18e581]:
+                          - textbox "Digite o primeiro nome" [ref=f18e583]: Henrique
+                          - textbox "Digite o sobrenome" [ref=f18e585]: Barbosa
+                          - textbox "Digite o endereço de e-mail" [ref=f18e587]: henrique@studiolumen.com.br
+                          - generic [ref=f18e590]:
+                            - generic [ref=f18e591]:
+                              - button "🇧🇷" [ref=f18e592] [cursor=pointer]
+                              - generic [ref=f18e595]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e596]: "11933225544"
+                          - textbox "Digite o nome da cidade" [ref=f18e598]
+                          - button "Selecione o país" [ref=f18e601] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e605]
+                          - button "Studio Lumen Arquitetura" [ref=f18e609] [cursor=pointer]
+                      - generic [ref=f18e612]:
+                        - generic [ref=f18e613]: Editar redes sociais
+                        - generic [ref=f18e614]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e617]
+                          - textbox "Adicionar Facebook" [ref=f18e620]
+                          - textbox "Adicionar Instagram" [ref=f18e623]
+                          - textbox "Adicionar WhatsApp" [ref=f18e626]
+                          - textbox "Adicionar Telegram" [ref=f18e629]
+                          - textbox "Adicionar TikTok" [ref=f18e632]
+                          - textbox "Adicionar Twitter" [ref=f18e635]
+                          - textbox "Adicionar Github" [ref=f18e638]
+                    - button "Atualizar contato" [ref=f18e640] [cursor=pointer]
+                  - generic [ref=f18e643]:
+                    - button "Excluir contato" [ref=f18e644] [cursor=pointer]
+                    - generic [ref=f18e647]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e648] [cursor=pointer]
+            - generic [ref=f18e652]:
+              - generic [ref=f18e653]:
+                - generic [ref=f18e654]:
+                  - img [ref=f18e657]:
+                    - generic [ref=f18e658]: PN
+                  - generic [ref=f18e659]:
+                    - generic [ref=f18e660]:
+                      - generic [ref=f18e661]: Patricia Nunes
+                      - generic [ref=f18e662]: Casa Nova Design
+                    - generic [ref=f18e665]:
+                      - generic "patricia@casanovadesign.com.br" [ref=f18e666]
+                      - generic [ref=f18e668]: "+5511955117788"
+                      - button "Ver detalhes" [ref=f18e670] [cursor=pointer]
+                - button [ref=f18e672] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e674]:
+                    - generic [ref=f18e675]:
+                      - generic [ref=f18e676]:
+                        - generic [ref=f18e677]: Alterar detalhes do contato
+                        - generic [ref=f18e678]:
+                          - textbox "Digite o primeiro nome" [ref=f18e680]: Patricia
+                          - textbox "Digite o sobrenome" [ref=f18e682]: Nunes
+                          - textbox "Digite o endereço de e-mail" [ref=f18e684]: patricia@casanovadesign.com.br
+                          - generic [ref=f18e687]:
+                            - generic [ref=f18e688]:
+                              - button "🇧🇷" [ref=f18e689] [cursor=pointer]
+                              - generic [ref=f18e692]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e693]: "11955117788"
+                          - textbox "Digite o nome da cidade" [ref=f18e695]
+                          - button "Selecione o país" [ref=f18e698] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e702]
+                          - button "Casa Nova Design" [ref=f18e706] [cursor=pointer]
+                      - generic [ref=f18e709]:
+                        - generic [ref=f18e710]: Editar redes sociais
+                        - generic [ref=f18e711]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e714]
+                          - textbox "Adicionar Facebook" [ref=f18e717]
+                          - textbox "Adicionar Instagram" [ref=f18e720]
+                          - textbox "Adicionar WhatsApp" [ref=f18e723]
+                          - textbox "Adicionar Telegram" [ref=f18e726]
+                          - textbox "Adicionar TikTok" [ref=f18e729]
+                          - textbox "Adicionar Twitter" [ref=f18e732]
+                          - textbox "Adicionar Github" [ref=f18e735]
+                    - button "Atualizar contato" [ref=f18e737] [cursor=pointer]
+                  - generic [ref=f18e740]:
+                    - button "Excluir contato" [ref=f18e741] [cursor=pointer]
+                    - generic [ref=f18e744]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e745] [cursor=pointer]
+            - generic [ref=f18e749]:
+              - generic [ref=f18e750]:
+                - generic [ref=f18e751]:
+                  - img [ref=f18e754]:
+                    - generic [ref=f18e755]: GR
+                  - generic [ref=f18e756]:
+                    - generic [ref=f18e757]: Gustavo Ribeiro
+                    - generic [ref=f18e759]:
+                      - generic "gustavo.ribeiro@gmail.com" [ref=f18e760]
+                      - generic [ref=f18e762]: "+5531998804577"
+                      - button "Ver detalhes" [ref=f18e764] [cursor=pointer]
+                - button [ref=f18e766] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e768]:
+                    - generic [ref=f18e769]:
+                      - generic [ref=f18e770]:
+                        - generic [ref=f18e771]: Alterar detalhes do contato
+                        - generic [ref=f18e772]:
+                          - textbox "Digite o primeiro nome" [ref=f18e774]: Gustavo
+                          - textbox "Digite o sobrenome" [ref=f18e776]: Ribeiro
+                          - textbox "Digite o endereço de e-mail" [ref=f18e778]: gustavo.ribeiro@gmail.com
+                          - generic [ref=f18e781]:
+                            - generic [ref=f18e782]:
+                              - button "🇧🇷" [ref=f18e783] [cursor=pointer]
+                              - generic [ref=f18e786]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e787]: "31998804577"
+                          - textbox "Digite o nome da cidade" [ref=f18e789]
+                          - button "Selecione o país" [ref=f18e792] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e796]
+                          - button "Selecionar empresa" [ref=f18e800] [cursor=pointer]
+                      - generic [ref=f18e803]:
+                        - generic [ref=f18e804]: Editar redes sociais
+                        - generic [ref=f18e805]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e808]
+                          - textbox "Adicionar Facebook" [ref=f18e811]
+                          - textbox "Adicionar Instagram" [ref=f18e814]
+                          - textbox "Adicionar WhatsApp" [ref=f18e817]
+                          - textbox "Adicionar Telegram" [ref=f18e820]
+                          - textbox "Adicionar TikTok" [ref=f18e823]
+                          - textbox "Adicionar Twitter" [ref=f18e826]
+                          - textbox "Adicionar Github" [ref=f18e829]
+                    - button "Atualizar contato" [ref=f18e831] [cursor=pointer]
+                  - generic [ref=f18e834]:
+                    - button "Excluir contato" [ref=f18e835] [cursor=pointer]
+                    - generic [ref=f18e838]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e839] [cursor=pointer]
+            - generic [ref=f18e843]:
+              - generic [ref=f18e844]:
+                - generic [ref=f18e845]:
+                  - img [ref=f18e848]:
+                    - generic [ref=f18e849]: LC
+                  - generic [ref=f18e850]:
+                    - generic [ref=f18e851]: Larissa Cordeiro
+                    - generic [ref=f18e853]:
+                      - generic "larissa.cordeiro@gmail.com" [ref=f18e854]
+                      - generic [ref=f18e856]: "+5541981236677"
+                      - button "Ver detalhes" [ref=f18e858] [cursor=pointer]
+                - button [ref=f18e860] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e862]:
+                    - generic [ref=f18e863]:
+                      - generic [ref=f18e864]:
+                        - generic [ref=f18e865]: Alterar detalhes do contato
+                        - generic [ref=f18e866]:
+                          - textbox "Digite o primeiro nome" [ref=f18e868]: Larissa
+                          - textbox "Digite o sobrenome" [ref=f18e870]: Cordeiro
+                          - textbox "Digite o endereço de e-mail" [ref=f18e872]: larissa.cordeiro@gmail.com
+                          - generic [ref=f18e875]:
+                            - generic [ref=f18e876]:
+                              - button "🇧🇷" [ref=f18e877] [cursor=pointer]
+                              - generic [ref=f18e880]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e881]: "41981236677"
+                          - textbox "Digite o nome da cidade" [ref=f18e883]
+                          - button "Selecione o país" [ref=f18e886] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e890]
+                          - button "Selecionar empresa" [ref=f18e894] [cursor=pointer]
+                      - generic [ref=f18e897]:
+                        - generic [ref=f18e898]: Editar redes sociais
+                        - generic [ref=f18e899]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e902]
+                          - textbox "Adicionar Facebook" [ref=f18e905]
+                          - textbox "Adicionar Instagram" [ref=f18e908]
+                          - textbox "Adicionar WhatsApp" [ref=f18e911]
+                          - textbox "Adicionar Telegram" [ref=f18e914]
+                          - textbox "Adicionar TikTok" [ref=f18e917]
+                          - textbox "Adicionar Twitter" [ref=f18e920]
+                          - textbox "Adicionar Github" [ref=f18e923]
+                    - button "Atualizar contato" [ref=f18e925] [cursor=pointer]
+                  - generic [ref=f18e928]:
+                    - button "Excluir contato" [ref=f18e929] [cursor=pointer]
+                    - generic [ref=f18e932]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e933] [cursor=pointer]
+            - generic [ref=f18e937]:
+              - generic [ref=f18e938]:
+                - generic [ref=f18e939]:
+                  - img [ref=f18e942]:
+                    - generic [ref=f18e943]: DM
+                  - generic [ref=f18e944]:
+                    - generic [ref=f18e945]:
+                      - generic [ref=f18e946]: Diego Martins
+                      - generic [ref=f18e947]: Construtora Vale Verde
+                    - generic [ref=f18e950]:
+                      - generic "diego@valeverde.eng.br" [ref=f18e951]
+                      - generic [ref=f18e953]: "+5511944332210"
+                      - button "Ver detalhes" [ref=f18e955] [cursor=pointer]
+                - button [ref=f18e957] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e959]:
+                    - generic [ref=f18e960]:
+                      - generic [ref=f18e961]:
+                        - generic [ref=f18e962]: Alterar detalhes do contato
+                        - generic [ref=f18e963]:
+                          - textbox "Digite o primeiro nome" [ref=f18e965]: Diego
+                          - textbox "Digite o sobrenome" [ref=f18e967]: Martins
+                          - textbox "Digite o endereço de e-mail" [ref=f18e969]: diego@valeverde.eng.br
+                          - generic [ref=f18e972]:
+                            - generic [ref=f18e973]:
+                              - button "🇧🇷" [ref=f18e974] [cursor=pointer]
+                              - generic [ref=f18e977]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e978]: "11944332210"
+                          - textbox "Digite o nome da cidade" [ref=f18e980]
+                          - button "Selecione o país" [ref=f18e983] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e987]
+                          - button "Construtora Vale Verde" [ref=f18e991] [cursor=pointer]
+                      - generic [ref=f18e994]:
+                        - generic [ref=f18e995]: Editar redes sociais
+                        - generic [ref=f18e996]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e999]
+                          - textbox "Adicionar Facebook" [ref=f18e1002]
+                          - textbox "Adicionar Instagram" [ref=f18e1005]
+                          - textbox "Adicionar WhatsApp" [ref=f18e1008]
+                          - textbox "Adicionar Telegram" [ref=f18e1011]
+                          - textbox "Adicionar TikTok" [ref=f18e1014]
+                          - textbox "Adicionar Twitter" [ref=f18e1017]
+                          - textbox "Adicionar Github" [ref=f18e1020]
+                    - button "Atualizar contato" [ref=f18e1022] [cursor=pointer]
+                  - generic [ref=f18e1025]:
+                    - button "Excluir contato" [ref=f18e1026] [cursor=pointer]
+                    - generic [ref=f18e1029]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e1030] [cursor=pointer]
+            - generic [ref=f18e1034]:
+              - generic [ref=f18e1035]:
+                - generic [ref=f18e1036]:
+                  - img [ref=f18e1039]:
+                    - generic [ref=f18e1040]: FA
+                  - generic [ref=f18e1041]:
+                    - generic [ref=f18e1042]:
+                      - generic [ref=f18e1043]: Fernanda Alves
+                      - generic [ref=f18e1044]: Souza Interiores
+                    - generic [ref=f18e1047]:
+                      - generic "fernanda@souzainteriores.com.br" [ref=f18e1048]
+                      - generic [ref=f18e1050]: "+5511966208891"
+                      - button "Ver detalhes" [ref=f18e1052] [cursor=pointer]
+                - button [ref=f18e1054] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e1056]:
+                    - generic [ref=f18e1057]:
+                      - generic [ref=f18e1058]:
+                        - generic [ref=f18e1059]: Alterar detalhes do contato
+                        - generic [ref=f18e1060]:
+                          - textbox "Digite o primeiro nome" [ref=f18e1062]: Fernanda
+                          - textbox "Digite o sobrenome" [ref=f18e1064]: Alves
+                          - textbox "Digite o endereço de e-mail" [ref=f18e1066]: fernanda@souzainteriores.com.br
+                          - generic [ref=f18e1069]:
+                            - generic [ref=f18e1070]:
+                              - button "🇧🇷" [ref=f18e1071] [cursor=pointer]
+                              - generic [ref=f18e1074]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e1075]: "11966208891"
+                          - textbox "Digite o nome da cidade" [ref=f18e1077]
+                          - button "Selecione o país" [ref=f18e1080] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e1084]
+                          - button "Souza Interiores" [ref=f18e1088] [cursor=pointer]
+                      - generic [ref=f18e1091]:
+                        - generic [ref=f18e1092]: Editar redes sociais
+                        - generic [ref=f18e1093]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e1096]
+                          - textbox "Adicionar Facebook" [ref=f18e1099]
+                          - textbox "Adicionar Instagram" [ref=f18e1102]
+                          - textbox "Adicionar WhatsApp" [ref=f18e1105]
+                          - textbox "Adicionar Telegram" [ref=f18e1108]
+                          - textbox "Adicionar TikTok" [ref=f18e1111]
+                          - textbox "Adicionar Twitter" [ref=f18e1114]
+                          - textbox "Adicionar Github" [ref=f18e1117]
+                    - button "Atualizar contato" [ref=f18e1119] [cursor=pointer]
+                  - generic [ref=f18e1122]:
+                    - button "Excluir contato" [ref=f18e1123] [cursor=pointer]
+                    - generic [ref=f18e1126]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e1127] [cursor=pointer]
+            - generic [ref=f18e1131]:
+              - generic [ref=f18e1132]:
+                - generic [ref=f18e1133]:
+                  - img [ref=f18e1136]:
+                    - generic [ref=f18e1137]: RL
+                  - generic [ref=f18e1138]:
+                    - generic [ref=f18e1139]:
+                      - generic [ref=f18e1140]: Rafael Lima
+                      - generic [ref=f18e1141]: Construtora Vale Verde
+                    - generic [ref=f18e1144]:
+                      - generic "rafael@valeverde.eng.br" [ref=f18e1145]
+                      - generic [ref=f18e1147]: "+5511997412200"
+                      - button "Ver detalhes" [ref=f18e1149] [cursor=pointer]
+                - button [ref=f18e1151] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e1153]:
+                    - generic [ref=f18e1154]:
+                      - generic [ref=f18e1155]:
+                        - generic [ref=f18e1156]: Alterar detalhes do contato
+                        - generic [ref=f18e1157]:
+                          - textbox "Digite o primeiro nome" [ref=f18e1159]: Rafael
+                          - textbox "Digite o sobrenome" [ref=f18e1161]: Lima
+                          - textbox "Digite o endereço de e-mail" [ref=f18e1163]: rafael@valeverde.eng.br
+                          - generic [ref=f18e1166]:
+                            - generic [ref=f18e1167]:
+                              - button "🇧🇷" [ref=f18e1168] [cursor=pointer]
+                              - generic [ref=f18e1171]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e1172]: "11997412200"
+                          - textbox "Digite o nome da cidade" [ref=f18e1174]
+                          - button "Selecione o país" [ref=f18e1177] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e1181]
+                          - button "Construtora Vale Verde" [ref=f18e1185] [cursor=pointer]
+                      - generic [ref=f18e1188]:
+                        - generic [ref=f18e1189]: Editar redes sociais
+                        - generic [ref=f18e1190]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e1193]
+                          - textbox "Adicionar Facebook" [ref=f18e1196]
+                          - textbox "Adicionar Instagram" [ref=f18e1199]
+                          - textbox "Adicionar WhatsApp" [ref=f18e1202]
+                          - textbox "Adicionar Telegram" [ref=f18e1205]
+                          - textbox "Adicionar TikTok" [ref=f18e1208]
+                          - textbox "Adicionar Twitter" [ref=f18e1211]
+                          - textbox "Adicionar Github" [ref=f18e1214]
+                    - button "Atualizar contato" [ref=f18e1216] [cursor=pointer]
+                  - generic [ref=f18e1219]:
+                    - button "Excluir contato" [ref=f18e1220] [cursor=pointer]
+                    - generic [ref=f18e1223]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e1224] [cursor=pointer]
+            - generic [ref=f18e1228]:
+              - generic [ref=f18e1229]:
+                - generic [ref=f18e1230]:
+                  - img [ref=f18e1233]:
+                    - generic [ref=f18e1234]: MS
+                  - generic [ref=f18e1235]:
+                    - generic [ref=f18e1236]:
+                      - generic [ref=f18e1237]: Mariana Souza
+                      - generic [ref=f18e1238]: Souza Interiores
+                    - generic [ref=f18e1241]:
+                      - generic "mariana@souzainteriores.com.br" [ref=f18e1242]
+                      - generic [ref=f18e1244]: "+5511988124477"
+                      - button "Ver detalhes" [ref=f18e1246] [cursor=pointer]
+                - button [ref=f18e1248] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e1250]:
+                    - generic [ref=f18e1251]:
+                      - generic [ref=f18e1252]:
+                        - generic [ref=f18e1253]: Alterar detalhes do contato
+                        - generic [ref=f18e1254]:
+                          - textbox "Digite o primeiro nome" [ref=f18e1256]: Mariana
+                          - textbox "Digite o sobrenome" [ref=f18e1258]: Souza
+                          - textbox "Digite o endereço de e-mail" [ref=f18e1260]: mariana@souzainteriores.com.br
+                          - generic [ref=f18e1263]:
+                            - generic [ref=f18e1264]:
+                              - button "🇧🇷" [ref=f18e1265] [cursor=pointer]
+                              - generic [ref=f18e1268]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e1269]: "11988124477"
+                          - textbox "Digite o nome da cidade" [ref=f18e1271]: Brasília
+                          - button "Selecione o país" [ref=f18e1274] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e1278]
+                          - button "Souza Interiores" [ref=f18e1282] [cursor=pointer]
+                      - generic [ref=f18e1285]:
+                        - generic [ref=f18e1286]: Editar redes sociais
+                        - generic [ref=f18e1287]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e1290]
+                          - textbox "Adicionar Facebook" [ref=f18e1293]
+                          - textbox "Adicionar Instagram" [ref=f18e1296]: auroraambientes
+                          - textbox "Adicionar WhatsApp" [ref=f18e1299]: +55 61 98888-0000
+                          - textbox "Adicionar Telegram" [ref=f18e1302]
+                          - textbox "Adicionar TikTok" [ref=f18e1305]
+                          - textbox "Adicionar Twitter" [ref=f18e1308]
+                          - textbox "Adicionar Github" [ref=f18e1311]
+                    - button "Atualizar contato" [ref=f18e1313] [cursor=pointer]
+                  - generic [ref=f18e1316]:
+                    - button "Excluir contato" [ref=f18e1317] [cursor=pointer]
+                    - generic [ref=f18e1320]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e1321] [cursor=pointer]
+            - generic [ref=f18e1325]:
+              - generic [ref=f18e1326]:
+                - generic [ref=f18e1327]:
+                  - img [ref=f18e1330]:
+                    - generic [ref=f18e1331]: CC
+                  - generic [ref=f18e1332]:
+                    - generic [ref=f18e1333]:
+                      - generic [ref=f18e1334]: Cliente Captain E2E
+                      - generic [ref=f18e1335]: Acme
+                    - generic [ref=f18e1338]:
+                      - generic "cliente.captain.e2e@acme.inc" [ref=f18e1339]
+                      - button "Ver detalhes" [ref=f18e1341] [cursor=pointer]
+                - button [ref=f18e1343] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e1345]:
+                    - generic [ref=f18e1346]:
+                      - generic [ref=f18e1347]:
+                        - generic [ref=f18e1348]: Alterar detalhes do contato
+                        - generic [ref=f18e1349]:
+                          - textbox "Digite o primeiro nome" [ref=f18e1351]: Cliente Captain
+                          - textbox "Digite o sobrenome" [ref=f18e1353]: E2E
+                          - textbox "Digite o endereço de e-mail" [ref=f18e1355]: cliente.captain.e2e@acme.inc
+                          - generic [ref=f18e1358]:
+                            - generic [ref=f18e1359]:
+                              - button "🇧🇷" [ref=f18e1360] [cursor=pointer]
+                              - generic [ref=f18e1363]: "+55"
+                            - textbox "Digite o número de telefone" [ref=f18e1364]
+                          - textbox "Digite o nome da cidade" [ref=f18e1366]
+                          - button "Selecione o país" [ref=f18e1369] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e1373]
+                          - button "Acme" [ref=f18e1377] [cursor=pointer]
+                      - generic [ref=f18e1380]:
+                        - generic [ref=f18e1381]: Editar redes sociais
+                        - generic [ref=f18e1382]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e1385]
+                          - textbox "Adicionar Facebook" [ref=f18e1388]
+                          - textbox "Adicionar Instagram" [ref=f18e1391]
+                          - textbox "Adicionar WhatsApp" [ref=f18e1394]
+                          - textbox "Adicionar Telegram" [ref=f18e1397]
+                          - textbox "Adicionar TikTok" [ref=f18e1400]
+                          - textbox "Adicionar Twitter" [ref=f18e1403]
+                          - textbox "Adicionar Github" [ref=f18e1406]
+                    - button "Atualizar contato" [ref=f18e1408] [cursor=pointer]
+                  - generic [ref=f18e1411]:
+                    - button "Excluir contato" [ref=f18e1412] [cursor=pointer]
+                    - generic [ref=f18e1415]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e1416] [cursor=pointer]
+            - generic [ref=f18e1420]:
+              - generic [ref=f18e1421]:
+                - generic [ref=f18e1422]:
+                  - img [ref=f18e1425]:
+                    - generic [ref=f18e1426]: ET
+                  - generic [ref=f18e1427]:
+                    - generic [ref=f18e1428]: Evolution Tester
+                    - generic [ref=f18e1430]:
+                      - generic [ref=f18e1431]: "+15551231254"
+                      - button "Ver detalhes" [ref=f18e1433] [cursor=pointer]
+                - button [ref=f18e1435] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e1437]:
+                    - generic [ref=f18e1438]:
+                      - generic [ref=f18e1439]:
+                        - generic [ref=f18e1440]: Alterar detalhes do contato
+                        - generic [ref=f18e1441]:
+                          - textbox "Digite o primeiro nome" [ref=f18e1443]: Evolution
+                          - textbox "Digite o sobrenome" [ref=f18e1445]: Tester
+                          - textbox "Digite o endereço de e-mail" [ref=f18e1447]
+                          - generic [ref=f18e1450]:
+                            - generic [ref=f18e1451]:
+                              - button "🇧🇷" [ref=f18e1452] [cursor=pointer]
+                              - generic [ref=f18e1455]: "+1"
+                            - textbox "Digite o número de telefone" [ref=f18e1456]: "5551231254"
+                          - textbox "Digite o nome da cidade" [ref=f18e1458]
+                          - button "Selecione o país" [ref=f18e1461] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e1465]
+                          - button "Selecionar empresa" [ref=f18e1469] [cursor=pointer]
+                      - generic [ref=f18e1472]:
+                        - generic [ref=f18e1473]: Editar redes sociais
+                        - generic [ref=f18e1474]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e1477]
+                          - textbox "Adicionar Facebook" [ref=f18e1480]
+                          - textbox "Adicionar Instagram" [ref=f18e1483]
+                          - textbox "Adicionar WhatsApp" [ref=f18e1486]
+                          - textbox "Adicionar Telegram" [ref=f18e1489]
+                          - textbox "Adicionar TikTok" [ref=f18e1492]
+                          - textbox "Adicionar Twitter" [ref=f18e1495]
+                          - textbox "Adicionar Github" [ref=f18e1498]
+                    - button "Atualizar contato" [ref=f18e1500] [cursor=pointer]
+                  - generic [ref=f18e1503]:
+                    - button "Excluir contato" [ref=f18e1504] [cursor=pointer]
+                    - generic [ref=f18e1507]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e1508] [cursor=pointer]
+            - generic [ref=f18e1512]:
+              - generic [ref=f18e1513]:
+                - generic [ref=f18e1514]:
+                  - img [ref=f18e1517]:
+                    - generic [ref=f18e1518]: ET
+                  - generic [ref=f18e1519]:
+                    - generic [ref=f18e1520]: Evolution Tester
+                    - generic [ref=f18e1522]:
+                      - generic [ref=f18e1523]: "+15551232942"
+                      - button "Ver detalhes" [ref=f18e1525] [cursor=pointer]
+                - button [ref=f18e1527] [cursor=pointer]
+              - generic:
+                - generic:
+                  - generic [ref=f18e1529]:
+                    - generic [ref=f18e1530]:
+                      - generic [ref=f18e1531]:
+                        - generic [ref=f18e1532]: Alterar detalhes do contato
+                        - generic [ref=f18e1533]:
+                          - textbox "Digite o primeiro nome" [ref=f18e1535]: Evolution
+                          - textbox "Digite o sobrenome" [ref=f18e1537]: Tester
+                          - textbox "Digite o endereço de e-mail" [ref=f18e1539]
+                          - generic [ref=f18e1542]:
+                            - generic [ref=f18e1543]:
+                              - button "🇧🇷" [ref=f18e1544] [cursor=pointer]
+                              - generic [ref=f18e1547]: "+1"
+                            - textbox "Digite o número de telefone" [ref=f18e1548]: "5551232942"
+                          - textbox "Digite o nome da cidade" [ref=f18e1550]
+                          - button "Selecione o país" [ref=f18e1553] [cursor=pointer]
+                          - textbox "Digite uma biografia" [ref=f18e1557]
+                          - button "Selecionar empresa" [ref=f18e1561] [cursor=pointer]
+                      - generic [ref=f18e1564]:
+                        - generic [ref=f18e1565]: Editar redes sociais
+                        - generic [ref=f18e1566]:
+                          - textbox "Adicionar LinkedIn" [ref=f18e1569]
+                          - textbox "Adicionar Facebook" [ref=f18e1572]
+                          - textbox "Adicionar Instagram" [ref=f18e1575]
+                          - textbox "Adicionar WhatsApp" [ref=f18e1578]
+                          - textbox "Adicionar Telegram" [ref=f18e1581]
+                          - textbox "Adicionar TikTok" [ref=f18e1584]
+                          - textbox "Adicionar Twitter" [ref=f18e1587]
+                          - textbox "Adicionar Github" [ref=f18e1590]
+                    - button "Atualizar contato" [ref=f18e1592] [cursor=pointer]
+                  - generic [ref=f18e1595]:
+                    - button "Excluir contato" [ref=f18e1596] [cursor=pointer]
+                    - generic [ref=f18e1599]:
+                      - text: Esta ação é permanente e irreversível.
+                      - button "Excluir agora" [ref=f18e1600] [cursor=pointer]
+        - generic [ref=f18e1603]:
+          - generic [ref=f18e1604]: Exibindo 1 - 15 de 20 contatos
+          - generic [ref=f18e1606]:
+            - button [disabled] [ref=f18e1607]
+            - button [disabled] [ref=f18e1609]
+            - generic [ref=f18e1611]:
+              - generic [ref=f18e1612]: "1"
+              - generic [ref=f18e1613]: de 2 páginas
+            - button [ref=f18e1614] [cursor=pointer]
+            - button [ref=f18e1616] [cursor=pointer]
+      - button [ref=f18e1621] [cursor=pointer]
+  - generic [ref=f18e1625] [cursor=pointer]:
+    - generic [ref=f18e1626]: "50572.6"
+    - text: ms×47

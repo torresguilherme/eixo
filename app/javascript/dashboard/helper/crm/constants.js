@@ -17,14 +17,14 @@ export const CRM_DEALS_PER_PAGE = 25;
 // many pages we walk so an oversized pipeline cannot hang the board.
 export const CRM_DEALS_MAX_PAGES = 20;
 
-export const DEFAULT_DEAL_CURRENCY = 'USD';
+export const DEFAULT_DEAL_CURRENCY = 'BRL';
 
 // ISO 4217 codes offered when editing a deal. Values feed Intl.NumberFormat, so
 // they must be real codes; the backend rejects anything that is not three
 // uppercase letters.
 export const DEAL_CURRENCIES = [
-  'USD',
   'BRL',
+  'USD',
   'EUR',
   'GBP',
   'ARS',
