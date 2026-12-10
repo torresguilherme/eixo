@@ -23,12 +23,18 @@ class AutomationRules::DealConditionsService
     'is_present' => ->(actual, _values) { actual.present? },
     'is_not_present' => ->(actual, _values) { actual.blank? }
   }.freeze
+  # Numbers compare as numbers: a deal worth 1500 is "1500.0" as text.
   NUMERIC_OPERATORS = {
-    'is_greater_than' => ->(actual, expected) { actual > expected },
-    'is_less_than' => ->(actual, expected) { actual < expected }
+    'equal_to' => ->(actual, expected) { expected.include?(actual) },
+    'not_equal_to' => ->(actual, expected) { expected.exclude?(actual) },
+    'is_greater_than' => ->(actual, expected) { expected.any? { |value| actual > value } },
+    'is_less_than' => ->(actual, expected) { expected.any? { |value| actual < value } }
   }.freeze
 
-  pattr_initialize :rule, :deal
+  # snapshot: attribute values as they were when the event happened. Rules run
+  # in a background job, so a deal moved A -> B -> C in quick succession is
+  # already in C when the B event is evaluated; the stage change knows it was B.
+  pattr_initialize :rule, :deal, [:snapshot]
 
   def perform
     rule.conditions.each_with_index.reduce(nil) do |result, (condition, index)|
@@ -46,19 +52,29 @@ class AutomationRules::DealConditionsService
     attribute = condition['attribute_key']
     return false unless ATTRIBUTES.key?(attribute)
 
-    actual = deal.public_send(ATTRIBUTES[attribute])
+    actual = value_of(attribute)
     values = Array(condition['values']).map(&:to_s)
     operator = condition['filter_operator']
+    return compare(actual, values, NUMERIC_OPERATORS[operator]) if NUMERIC_ATTRIBUTES.include?(attribute) && NUMERIC_OPERATORS.key?(operator)
 
-    return compare(attribute, actual, values.first, NUMERIC_OPERATORS[operator]) if NUMERIC_OPERATORS.key?(operator)
-
-    TEXT_OPERATORS.fetch(operator, ->(*) { false }).call(actual.to_s, values)
+    text_operator(operator).call(actual.to_s, values)
   end
 
-  def compare(attribute, actual, expected, operator)
-    return false unless NUMERIC_ATTRIBUTES.include?(attribute)
+  def value_of(attribute)
+    snapshot&.key?(attribute) ? snapshot[attribute] : deal.public_send(ATTRIBUTES[attribute])
+  end
 
-    operator.call(BigDecimal(actual.to_s), BigDecimal(expected.to_s))
+  # Ordering only makes sense for numbers; text attributes never match it.
+  def text_operator(operator)
+    return ->(*) { false } if NUMERIC_OPERATORS.except('equal_to', 'not_equal_to').key?(operator)
+
+    TEXT_OPERATORS.fetch(operator, ->(*) { false })
+  end
+
+  def compare(actual, values, operator)
+    return false if actual.nil? || values.empty?
+
+    operator.call(BigDecimal(actual.to_s), values.map { |value| BigDecimal(value) })
   rescue ArgumentError, TypeError
     false
   end

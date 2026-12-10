@@ -64,8 +64,11 @@ class AutomationRules::DealActionService
   end
 
   # A closed deal stays where it is: moving it requires reopening it first.
+  # The stage picker lists every pipeline's stages; a rule without a pipeline
+  # condition reaches deals of other pipelines too, and those are left alone.
   def move_deal_stage(params)
     return unless @deal.open?
+    return unless @deal.pipeline.pipeline_stages.exists?(id: params[0])
 
     CrmPipeline::Deals::MoveStageService.new(deal: @deal, stage_id: params[0]).perform
   end

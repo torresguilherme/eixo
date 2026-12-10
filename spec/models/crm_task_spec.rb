@@ -68,4 +68,13 @@ RSpec.describe CrmTask, type: :model do
       expect(done).to be_completed
     end
   end
+
+  it 'keeps the tasks of a deleted agent, unassigned' do
+    agent = create(:user, account: account)
+    task = create(:crm_task, account: account, assignee: agent, created_by: agent, due_at: 1.hour.from_now)
+
+    agent.destroy!
+
+    expect(task.reload).to have_attributes(assignee_id: nil, created_by_id: nil)
+  end
 end
