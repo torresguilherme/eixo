@@ -173,6 +173,21 @@ describe Whatsapp::Providers::EvolutionService do
 
       expect(service.fetch_contact_profile('+15551234567')).to be_nil
     end
+
+    it 'returns nil instead of holding the message when Evolution times out' do
+      stub_request(:post, 'https://evolution.example.com/chat/fetchProfile/chatwoot-1').to_timeout
+
+      expect(service.fetch_contact_profile('+15551234567')).to be_nil
+    end
+
+    it 'bounds the lookup with a short timeout' do
+      allow(HTTParty).to receive(:post).and_call_original
+      stub_request(:post, 'https://evolution.example.com/chat/fetchProfile/chatwoot-1').to_return(status: 404, body: '{}')
+
+      service.fetch_contact_profile('+15551234567')
+
+      expect(HTTParty).to have_received(:post).with(anything, hash_including(timeout: described_class::PROFILE_LOOKUP_TIMEOUT))
+    end
   end
 
   describe '#sync_templates' do

@@ -1,0 +1,238 @@
+- generic [ref=f104e1]:
+  - generic [ref=f104e13]:
+    - complementary [ref=f104e14]:
+      - generic [ref=f104e15]:
+        - button "Aurora Ambientes" [ref=f104e20] [cursor=pointer]
+        - generic [ref=f104e23]:
+          - link "Pesquisar..." [ref=f104e24] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f104e28] [cursor=pointer]
+      - navigation [ref=f104e30]:
+        - list [ref=f104e31]:
+          - listitem [ref=f104e32] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f104e33]:
+              - generic [ref=f104e36]:
+                - generic [ref=f104e37]: Caixa de Entrada
+                - generic [ref=f104e38]: "1"
+          - listitem [ref=f104e39] [cursor=pointer]:
+            - button "Conversas" [ref=f104e40]
+          - listitem [ref=f104e45] [cursor=pointer]:
+            - button "Captain" [ref=f104e46]
+          - listitem [ref=f104e51] [cursor=pointer]:
+            - button "Chamadas" [ref=f104e52]
+          - listitem [ref=f104e57] [cursor=pointer]:
+            - button "Contatos" [ref=f104e58]
+          - listitem [ref=f104e63] [cursor=pointer]:
+            - button "Empresas" [ref=f104e64]
+          - listitem [ref=f104e69] [cursor=pointer]:
+            - button "CRM" [ref=f104e70]
+          - listitem [ref=f104e75] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f104e76]
+            - list [ref=f104e82]:
+              - listitem [ref=f104e83]:
+                - link "Produtos" [ref=f104e84]:
+                  - /url: /app/accounts/1/catalog/products
+              - listitem [ref=f104e88]:
+                - link "Categorias" [ref=f104e89]:
+                  - /url: /app/accounts/1/catalog/categories
+              - listitem [ref=f104e93]:
+                - link "Fornecedores" [ref=f104e94]:
+                  - /url: /app/accounts/1/catalog/suppliers
+          - listitem [ref=f104e98] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f104e99]
+          - listitem [ref=f104e104] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f104e105]
+          - listitem [ref=f104e110] [cursor=pointer]:
+            - button "Pix" [ref=f104e111]
+          - listitem [ref=f104e116] [cursor=pointer]:
+            - button "Financeiro" [ref=f104e117]
+          - listitem [ref=f104e122] [cursor=pointer]:
+            - button "Agenda" [ref=f104e123]
+          - listitem [ref=f104e128] [cursor=pointer]:
+            - button "Consultas" [ref=f104e129]
+          - listitem [ref=f104e134] [cursor=pointer]:
+            - button "Relatórios" [ref=f104e135]
+          - listitem [ref=f104e140] [cursor=pointer]:
+            - button "Campanhas" [ref=f104e141]
+          - listitem [ref=f104e146] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f104e147]
+          - listitem [ref=f104e152] [cursor=pointer]:
+            - button "Configurações" [ref=f104e153]
+      - button "John john@acme.inc" [ref=f104e161] [cursor=pointer]:
+        - img [ref=f104e164]:
+          - generic [ref=f104e165]: J
+        - generic [ref=f104e166]:
+          - generic [ref=f104e167]: John
+          - generic [ref=f104e168]: john@acme.inc
+    - main [ref=f104e171]:
+      - generic [ref=f104e172]:
+        - generic [ref=f104e173]:
+          - generic [ref=f104e174]:
+            - generic [ref=f104e175]: Catálogo & Estoque
+            - heading "Produtos" [level=1] [ref=f104e176]
+            - paragraph [ref=f104e177]: Gerencie seu catálogo, preços e estoque.
+          - button "Novo produto" [ref=f104e179] [cursor=pointer]
+        - generic [ref=f104e183]:
+          - generic [ref=f104e184]:
+            - generic [ref=f104e185]:
+              - generic [ref=f104e186]:
+                - generic [ref=f104e187]: Produtos
+                - generic [ref=f104e188]: "3"
+              - generic [ref=f104e189]:
+                - generic [ref=f104e190]: Estoque baixo
+                - generic [ref=f104e191]: "2"
+              - generic [ref=f104e192]:
+                - generic [ref=f104e193]: Valor em estoque
+                - generic [ref=f104e194]: R$ 2.700,00
+            - generic [ref=f104e195]:
+              - searchbox "Buscar por nome ou SKU" [ref=f104e199]
+              - combobox "Categoria" [ref=f104e201]:
+                - option "Todas as categorias" [selected]
+                - option "E2E Categoria"
+                - option "Móveis"
+              - combobox "Tipo" [ref=f104e203]:
+                - option "Todos os tipos" [selected]
+                - option "Produto"
+                - option "Serviço"
+                - option "Digital"
+                - option "Insumo"
+                - option "Kit"
+              - combobox "Situação" [ref=f104e205]:
+                - option "Todas as situações" [selected]
+                - option "Somente ativos"
+              - button "Limpar filtros" [ref=f104e206] [cursor=pointer]
+          - table [ref=f104e210]:
+            - rowgroup [ref=f104e211]:
+              - row [ref=f104e212]:
+                - columnheader "Produto" [ref=f104e213]
+                - columnheader "SKU" [ref=f104e214]
+                - columnheader "Tipo" [ref=f104e215]
+                - columnheader "Categoria" [ref=f104e216]
+                - columnheader "Fornecedor" [ref=f104e217]
+                - columnheader "Preço" [ref=f104e218]
+                - columnheader "Estoque" [ref=f104e219]
+                - columnheader "Situação" [ref=f104e220]
+                - columnheader [ref=f104e221]
+            - rowgroup [ref=f104e222]:
+              - row [ref=f104e223] [cursor=pointer]:
+                - cell "Mesa de Jantar Aurora 6 lugares" [ref=f104e224]
+                - cell "MESA-AUR-6" [ref=f104e226]
+                - cell "Produto" [ref=f104e227]
+                - cell "Móveis" [ref=f104e230]
+                - cell "Madeireira Central LTDA" [ref=f104e231]
+                - cell "R$ 2.490,00" [ref=f104e232]
+                - cell "2 Baixo" [ref=f104e233]:
+                  - generic [ref=f104e234]:
+                    - generic [ref=f104e235]: "2"
+                    - generic [ref=f104e236]: Baixo
+                - cell "Ativo" [ref=f104e238]
+                - cell [ref=f104e241]:
+                  - generic [ref=f104e242]:
+                    - button "Editar" [ref=f104e243]
+                    - generic "Excluir" [ref=f104e245]:
+                      - button [ref=f104e246]
+              - row [ref=f104e248] [cursor=pointer]:
+                - cell "Produto E2E WhatsApp" [ref=f104e249]
+                - cell "E2E-WA-001" [ref=f104e251]
+                - cell "Produto" [ref=f104e252]
+                - cell "E2E Categoria" [ref=f104e255]
+                - cell "Madeireira Central LTDA" [ref=f104e256]
+                - cell "R$ 210,00" [ref=f104e257]
+                - cell "Não controlado" [ref=f104e258]
+                - cell "Ativo" [ref=f104e261]
+                - cell [ref=f104e264]:
+                  - generic [ref=f104e265]:
+                    - button "Editar" [ref=f104e266]
+                    - generic "Excluir" [ref=f104e268]:
+                      - button [ref=f104e269]
+              - row [ref=f104e271] [cursor=pointer]:
+                - cell "Produto Secretaria E2E" [ref=f104e272]
+                - cell "E2E-SEC-001" [ref=f104e274]
+                - cell "Produto" [ref=f104e275]
+                - cell "—" [ref=f104e278]
+                - cell "—" [ref=f104e279]
+                - cell "R$ 189,90" [ref=f104e280]
+                - cell "0 Baixo" [ref=f104e281]:
+                  - generic [ref=f104e282]:
+                    - generic [ref=f104e283]: "0"
+                    - generic [ref=f104e284]: Baixo
+                - cell "Ativo" [ref=f104e286]
+                - cell [ref=f104e289]:
+                  - generic [ref=f104e290]:
+                    - button "Editar" [ref=f104e291]
+                    - generic "Excluir" [ref=f104e293]:
+                      - button [ref=f104e294]
+      - button [ref=f104e299] [cursor=pointer]
+  - generic [ref=f104e9] [cursor=pointer]:
+    - generic [ref=f104e301]: "79209.9"
+    - text: ms×55
+  - dialog "Novo produto" [active] [ref=f104e302]:
+    - banner [ref=f104e303]:
+      - heading "Novo produto" [level=3] [ref=f104e305]
+      - button "Fechar" [ref=f104e307] [cursor=pointer]
+    - generic [ref=f104e310]:
+      - generic [ref=f104e311]:
+        - generic [ref=f104e312]: Nome
+        - textbox "Nome" [ref=f104e313]:
+          - /placeholder: "ex.: Teclado sem fio"
+        - paragraph [ref=f104e314]: O nome do produto é obrigatório
+      - generic [ref=f104e315]:
+        - generic [ref=f104e316]:
+          - generic [ref=f104e317]: SKU
+          - textbox "SKU" [ref=f104e318]:
+            - /placeholder: "ex.: KB-001"
+        - generic [ref=f104e319]:
+          - generic [ref=f104e320]: Tipo
+          - combobox "Tipo" [ref=f104e322]:
+            - option "Produto" [selected]
+            - option "Serviço"
+            - option "Digital"
+            - option "Insumo"
+            - option "Kit"
+      - generic [ref=f104e323]:
+        - generic [ref=f104e324]: Descrição
+        - generic [ref=f104e325]:
+          - textbox [ref=f104e326]
+          - generic [ref=f104e327]: 0 / 1000
+      - generic [ref=f104e329]:
+        - generic [ref=f104e330]:
+          - generic [ref=f104e331]: Unidade
+          - textbox "Unidade" [ref=f104e332]:
+            - /placeholder: "ex.: un, kg, caixa"
+          - paragraph [ref=f104e333]: A unidade é obrigatória
+        - generic [ref=f104e334]:
+          - generic [ref=f104e335]: Categoria
+          - combobox "Categoria" [ref=f104e337]:
+            - option "Categoria" [disabled] [selected]
+            - option "E2E Categoria"
+            - option "Móveis"
+        - generic [ref=f104e338]:
+          - generic [ref=f104e339]: Fornecedor
+          - combobox "Fornecedor" [ref=f104e341]:
+            - option "Fornecedor" [disabled] [selected]
+            - option "Madeireira Central LTDA"
+      - generic [ref=f104e342]:
+        - generic [ref=f104e343]:
+          - generic [ref=f104e344]: Preço de venda
+          - spinbutton "Preço de venda" [ref=f104e345]
+        - generic [ref=f104e346]:
+          - generic [ref=f104e347]: Custo
+          - spinbutton "Custo" [ref=f104e348]
+      - generic [ref=f104e349]:
+        - generic [ref=f104e350] [cursor=pointer]:
+          - checkbox "Controlar estoque" [checked] [ref=f104e352]
+          - generic [ref=f104e353]: Controlar estoque
+        - generic [ref=f104e354]:
+          - generic [ref=f104e355]:
+            - generic [ref=f104e356]: Quantidade em estoque
+            - spinbutton "Quantidade em estoque" [ref=f104e357]
+          - generic [ref=f104e358]:
+            - generic [ref=f104e359]: Estoque mínimo
+            - spinbutton "Estoque mínimo" [ref=f104e360]
+      - generic [ref=f104e361] [cursor=pointer]:
+        - switch "Ativo" [checked] [ref=f104e362]:
+          - generic [ref=f104e363]: Alternar botão
+        - generic [ref=f104e366]: Ativo
+      - generic [ref=f104e367]:
+        - button "Cancelar" [ref=f104e368] [cursor=pointer]
+        - button "Salvar produto" [disabled] [ref=f104e370]

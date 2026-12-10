@@ -39,6 +39,21 @@ describe('#messageTimestamp', () => {
   it('should return the message date and time in a different format if the message was sent in a different year', () => {
     expect(messageTimestamp(1612971343)).toEqual('Feb 10 2021, 3:35 PM');
   });
+
+  describe('in Portuguese', () => {
+    beforeEach(() => setRelativeTimeLocale('pt_BR'));
+
+    it('puts the day first and uses a 24-hour clock', () => {
+      // 2023-04-06 10:37:44 UTC
+      expect(messageTimestamp(1680777464, 'LLL d, h:mm a')).toEqual(
+        '6 de abr, 10:37'
+      );
+    });
+
+    it('localizes the date of a message from another year', () => {
+      expect(messageTimestamp(1612971343)).toEqual('10 de fev de 2021, 15:35');
+    });
+  });
 });
 
 describe('#relativeDayTimestamp', () => {

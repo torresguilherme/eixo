@@ -23,13 +23,19 @@ const toAgentOption = agent => ({
 export function useCrmRelationOptions() {
   const uiFlags = ref({ contact: false, company: false, assignee: false });
 
+  // The search endpoints reject an empty query (422), so an empty picker lists
+  // the first page instead.
   const searchContacts = async (query = '') => {
-    const { data } = await ContactAPI.search(query, 1, 'name');
+    const { data } = String(query || '').trim()
+      ? await ContactAPI.search(query, 1, 'name')
+      : await ContactAPI.get(1, 'name');
     return (data.payload || []).map(toContactOption);
   };
 
   const searchCompanies = async (query = '') => {
-    const { data } = await CompanyAPI.search(query, 1, 'name');
+    const { data } = String(query || '').trim()
+      ? await CompanyAPI.search(query, 1, 'name')
+      : await CompanyAPI.get({ page: 1, sort: 'name' });
     return (data.payload || []).map(toCompanyOption);
   };
 

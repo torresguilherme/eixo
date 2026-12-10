@@ -8,6 +8,7 @@ import {
   fromUnixTime,
   differenceInDays,
 } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 // Relative times ("3 days ago", "há 3 dias") are rendered through Intl so they
 // follow the dashboard language. The locale is reactive and boots from the
@@ -61,6 +62,28 @@ const COMPACT_TIME_UNITS = [
   { seconds: 60, suffix: 'm' },
 ];
 
+// Callers pass US-style date-fns patterns. Portuguese reads the day before the
+// month and uses a 24-hour clock, so each pattern in use maps to its pt-BR form;
+// any other pattern still gets Portuguese month names.
+const PT_BR_PATTERNS = {
+  'h:mm a': 'HH:mm',
+  'MMM d': "d 'de' MMM",
+  'MMM d, yyyy': "d 'de' MMM 'de' yyyy",
+  'LLL d, yyyy': "d 'de' LLL 'de' yyyy",
+  'LLL d, h:mm a': "d 'de' LLL, HH:mm",
+  'LLL d y, h:mm a': "d 'de' LLL 'de' y, HH:mm",
+  'LLL d yyyy, h:mm a': "d 'de' LLL 'de' yyyy, HH:mm",
+  'LLL d, yyyy hh:mm a': "d 'de' LLL 'de' yyyy, HH:mm",
+  'MMM d, yyyy h:mm a': "d 'de' MMM 'de' yyyy, HH:mm",
+  'MMM dd, yyyy hh:mm a': "dd 'de' MMM 'de' yyyy, HH:mm",
+  'LLLL yyyy': "LLLL 'de' yyyy",
+};
+
+const formatInLocale = (date, pattern) => {
+  if (!isPortuguese()) return format(date, pattern);
+  return format(date, PT_BR_PATTERNS[pattern] || pattern, { locale: ptBR });
+};
+
 /**
  * Formats a Unix timestamp into a human-readable time format.
  * @param {number} time - Unix timestamp.
@@ -69,7 +92,7 @@ const COMPACT_TIME_UNITS = [
  */
 export const messageStamp = (time, dateFormat = 'h:mm a') => {
   const unixTime = fromUnixTime(time);
-  return format(unixTime, dateFormat);
+  return formatInLocale(unixTime, dateFormat);
 };
 
 /**
@@ -81,9 +104,9 @@ export const messageStamp = (time, dateFormat = 'h:mm a') => {
 export const messageTimestamp = (time, dateFormat = 'MMM d, yyyy') => {
   const messageTime = fromUnixTime(time);
   const now = new Date();
-  const messageDate = format(messageTime, dateFormat);
+  const messageDate = formatInLocale(messageTime, dateFormat);
   if (!isSameYear(messageTime, now)) {
-    return format(messageTime, 'LLL d y, h:mm a');
+    return formatInLocale(messageTime, 'LLL d y, h:mm a');
   }
   return messageDate;
 };
@@ -98,10 +121,10 @@ export const messageTimestamp = (time, dateFormat = 'MMM d, yyyy') => {
  */
 export const relativeDayTimestamp = (time, yesterdayLabel) => {
   const date = fromUnixTime(time);
-  if (isToday(date)) return format(date, 'h:mm a');
+  if (isToday(date)) return formatInLocale(date, 'h:mm a');
   if (isYesterday(date)) return yesterdayLabel;
-  if (isThisYear(date)) return format(date, 'MMM d');
-  return format(date, 'MMM d, yyyy');
+  if (isThisYear(date)) return formatInLocale(date, 'MMM d');
+  return formatInLocale(date, 'MMM d, yyyy');
 };
 
 /**

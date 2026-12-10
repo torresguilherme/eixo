@@ -1,0 +1,114 @@
+- generic [active] [ref=f15e1]:
+  - generic [ref=f15e12]:
+    - complementary [ref=f15e13]:
+      - generic [ref=f15e14]:
+        - button "Aurora Ambientes" [ref=f15e19] [cursor=pointer]
+        - generic [ref=f15e22]:
+          - link "Pesquisar..." [ref=f15e23] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f15e27] [cursor=pointer]
+      - navigation [ref=f15e29]:
+        - list [ref=f15e30]:
+          - listitem [ref=f15e31] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f15e32]:
+              - generic [ref=f15e35]:
+                - generic [ref=f15e36]: Caixa de Entrada
+                - generic [ref=f15e37]: "1"
+          - listitem [ref=f15e38] [cursor=pointer]:
+            - button "Conversas" [ref=f15e39]
+          - listitem [ref=f15e44] [cursor=pointer]:
+            - button "Captain" [ref=f15e45]
+          - listitem [ref=f15e50] [cursor=pointer]:
+            - button "Chamadas" [ref=f15e51]
+          - listitem [ref=f15e56] [cursor=pointer]:
+            - button "Contatos" [ref=f15e57]
+          - listitem [ref=f15e62] [cursor=pointer]:
+            - button "Empresas" [ref=f15e63]
+          - listitem [ref=f15e68] [cursor=pointer]:
+            - button "CRM" [ref=f15e69]
+          - listitem [ref=f15e74] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f15e75]
+          - listitem [ref=f15e80] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f15e81]
+          - listitem [ref=f15e86] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f15e87]
+          - listitem [ref=f15e92] [cursor=pointer]:
+            - button "Pix" [ref=f15e93]
+          - listitem [ref=f15e98] [cursor=pointer]:
+            - button "Financeiro" [ref=f15e99]
+            - list [ref=f15e105]:
+              - listitem [ref=f15e106]:
+                - link "Visão geral" [ref=f15e107]:
+                  - /url: /app/accounts/1/finance/overview
+              - listitem [ref=f15e111]:
+                - link "Contas" [ref=f15e112]:
+                  - /url: /app/accounts/1/finance/accounts
+              - listitem [ref=f15e116]:
+                - link "Categorias" [ref=f15e117]:
+                  - /url: /app/accounts/1/finance/categories
+          - listitem [ref=f15e121] [cursor=pointer]:
+            - button "Agenda" [ref=f15e122]
+          - listitem [ref=f15e127] [cursor=pointer]:
+            - button "Consultas" [ref=f15e128]
+          - listitem [ref=f15e133] [cursor=pointer]:
+            - button "Relatórios" [ref=f15e134]
+          - listitem [ref=f15e139] [cursor=pointer]:
+            - button "Campanhas" [ref=f15e140]
+          - listitem [ref=f15e145] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f15e146]
+          - listitem [ref=f15e151] [cursor=pointer]:
+            - button "Configurações" [ref=f15e152]
+      - button "John john@acme.inc" [ref=f15e160] [cursor=pointer]:
+        - img [ref=f15e163]:
+          - generic [ref=f15e164]: J
+        - generic [ref=f15e165]:
+          - generic [ref=f15e166]: John
+          - generic [ref=f15e167]: john@acme.inc
+    - main [ref=f15e170]:
+      - generic [ref=f15e171]:
+        - generic [ref=f15e172]:
+          - generic [ref=f15e173]:
+            - generic [ref=f15e174]: Financeiro
+            - heading "Visão financeira" [level=1] [ref=f15e175]
+            - paragraph [ref=f15e176]: Acompanhe receitas, despesas e saldo por período.
+          - generic [ref=f15e177]:
+            - button "Exportar CSV" [ref=f15e178] [cursor=pointer]
+            - button "Novo lançamento" [ref=f15e181] [cursor=pointer]
+        - generic [ref=f15e185]:
+          - generic [ref=f15e186]:
+            - generic [ref=f15e187]:
+              - generic [ref=f15e188]: Receitas
+              - generic [ref=f15e189]: R$ 0,00
+              - generic [ref=f15e190]: "Pago: R$ 0,00 · Previsto: R$ 0,00"
+            - generic [ref=f15e191]:
+              - generic [ref=f15e192]: Despesas
+              - generic [ref=f15e193]: R$ 0,00
+              - generic [ref=f15e194]: "Pago: R$ 0,00 · Previsto: R$ 0,00"
+            - generic [ref=f15e195]:
+              - generic [ref=f15e196]: Saldo
+              - generic [ref=f15e197]: R$ 0,00
+              - generic [ref=f15e198]: "Receitas: R$ 0,00 · Despesas: R$ 0,00"
+          - generic [ref=f15e200]:
+            - searchbox "Buscar lançamentos" [ref=f15e204]
+            - combobox "Tipo" [ref=f15e206]:
+              - option "Todos os tipos" [selected]
+              - option "Receita"
+              - option "Despesa"
+            - combobox "Situação" [ref=f15e208]:
+              - option "Todas as situações" [selected]
+              - option "Previsto"
+              - option "Pago"
+            - combobox "Conta" [ref=f15e210]:
+              - option "Todas as contas" [selected]
+            - generic [ref=f15e211]:
+              - generic [ref=f15e212]: De
+              - textbox "De" [ref=f15e213]:
+                - /placeholder: ""
+            - generic [ref=f15e214]:
+              - generic [ref=f15e215]: Até
+              - textbox "Até" [ref=f15e216]:
+                - /placeholder: ""
+      - button [ref=f15e223] [cursor=pointer]
+  - generic [ref=f15e9] [cursor=pointer]:
+    - generic [ref=f15e10]: "5167.9"
+    - text: ms

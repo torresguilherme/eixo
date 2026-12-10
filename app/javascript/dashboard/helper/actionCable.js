@@ -15,6 +15,8 @@ import { VOICE_CALL_PROVIDERS } from 'dashboard/helper/inbox';
 import { markCallDismissed, isLocalCall } from 'dashboard/helper/voice';
 import { VOICE_CALL_DIRECTION } from 'dashboard/components-next/message/constants';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { useCrmTasksStore } from 'dashboard/stores/crm/tasks';
+import { frontendURL } from 'dashboard/helper/URLHelper';
 
 const { isImpersonating } = useImpersonation();
 const UNREAD_COUNTS_REFETCH_THROTTLE_MS = 5000;
@@ -64,6 +66,7 @@ class ActionCableConnector extends BaseActionCableConnector {
         this.onConversationUnreadCountChanged,
       'account.cache_invalidated': this.onCacheInvalidate,
       'account.enrichment_completed': this.onEnrichmentCompleted,
+      'crm_task.due': this.onCrmTaskDue,
       'account.billing_updated': this.onBillingUpdated,
       'copilot.message.created': this.onCopilotMessageCreated,
       // The store upserts by ID, so an updated approval card replaces the old one.
@@ -412,6 +415,21 @@ class ActionCableConnector extends BaseActionCableConnector {
   // eslint-disable-next-line class-methods-use-this
   onCaptainPlaygroundResponse = data => {
     emitter.emit(BUS_EVENTS.CAPTAIN_PLAYGROUND_RESPONSE, data);
+  };
+
+  // A task assigned to the signed-in user fell due: tell them and refresh the
+  // Tasks badge. The alert links to the task list.
+  onCrmTaskDue = data => {
+    emitter.emit('newToastMessage', {
+      message: this.app.$t('CRM.TASKS.DUE_ALERT', { title: data.title }),
+      action: {
+        type: 'link',
+        to: frontendURL(`accounts/${data.account_id}/crm/tasks`),
+        message: this.app.$t('CRM.NAV.TASKS'),
+        duration: 10000,
+      },
+    });
+    useCrmTasksStore().refreshCounts();
   };
 
   onEnrichmentCompleted = () => {

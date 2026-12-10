@@ -107,12 +107,21 @@ const emit = defineEmits([
               @update:sort="emit('update:sort', $event)"
             />
             <ContactMoreActions
-              @add="emit('add')"
               @import="emit('import')"
               @export="emit('export')"
             />
           </div>
           <div class="w-px h-4 bg-n-strong" />
+          <Button
+            :label="
+              $t('CONTACTS_LAYOUT.HEADER.ACTIONS.CONTACT_CREATION.ADD_CONTACT')
+            "
+            icon="i-lucide-plus"
+            color="slate"
+            variant="outline"
+            size="sm"
+            @click="emit('add')"
+          />
           <ComposeConversation>
             <template #trigger>
               <Button :label="buttonLabel" size="sm" />

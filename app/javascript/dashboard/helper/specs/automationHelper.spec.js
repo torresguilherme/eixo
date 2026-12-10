@@ -596,3 +596,36 @@ describe('getCaptainConditionUsage', () => {
     });
   });
 });
+
+describe('CRM deal rules', () => {
+  it('starts a deal rule with a pipeline condition', () => {
+    expect(helpers.getDefaultConditions('deal_won')[0]).toMatchObject({
+      attribute_key: 'pipeline_id',
+      filter_operator: 'equal_to',
+    });
+  });
+
+  it('offers stages for the create-deal and move-stage actions', () => {
+    const stageOptions = [{ id: 1, name: 'Vendas › Novo' }];
+    const dealStageOptions = [{ id: 2, name: 'Vendas › Ganho' }];
+
+    expect(
+      helpers.getActionOptions({ type: 'create_deal', stageOptions })
+    ).toEqual(stageOptions);
+    expect(
+      helpers.getActionOptions({ type: 'move_deal_stage', dealStageOptions })
+    ).toEqual(dealStageOptions);
+  });
+
+  it('offers pipelines and stages as deal conditions', () => {
+    const pipelineOptions = [{ id: 3, name: 'Vendas' }];
+
+    expect(
+      helpers.getConditionOptions({
+        type: 'pipeline_id',
+        pipelineOptions,
+        customAttributes: [],
+      })
+    ).toEqual(pipelineOptions);
+  });
+});

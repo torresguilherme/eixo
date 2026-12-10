@@ -23,6 +23,9 @@ by providing a `content_for(:javascript)` block.
   <% end %>
 <% end %>
 
+<%# The support widget only exists for installs registered with the hub; skip it otherwise. %>
+<% support_config = ChatwootHub.support_config %>
+<% if support_config[:support_website_token].present? %>
 <% support_user = SuperAdmin.first %>
 <script>
 window.chatwootSettings = {
@@ -37,17 +40,18 @@ window.chatwootSettings = {
   s.parentNode.insertBefore(g,s);
   g.onload=function(){
     window.chatwootSDK.run({
-      websiteToken: '<%= ChatwootHub.support_config[:support_website_token] %>',
-      baseUrl: '<%= ChatwootHub.support_config[:support_script_url] %>'
+      websiteToken: '<%= support_config[:support_website_token] %>',
+      baseUrl: '<%= support_config[:support_script_url] %>'
     })
   }
 })(document,"script");
 
 window.addEventListener('chatwoot:ready', function() {
   window.$chatwoot.setUser('<%= ChatwootHub.installation_identifier %>', {
-    identifier_hash: '<%= ChatwootHub.support_config[:support_identifier_hash] %>',
+    identifier_hash: '<%= support_config[:support_identifier_hash] %>',
     email: '<%= support_user.email %>',
     name: '<%= support_user.name %>'
   });
 })
 </script>
+<% end %>

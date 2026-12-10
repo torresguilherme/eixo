@@ -1,0 +1,17 @@
+- generic [ref=f20e1]:
+  - main [ref=f20e3]:
+    - img "EIXO" [ref=f20e4]
+    - heading "Olá, admin 👋" [level=1] [ref=f20e5]
+    - generic [ref=f20e7]:
+      - generic [ref=f20e8]:
+        - text: Endereço de e-mail
+        - textbox "Endereço de e-mail" [active] [ref=f20e9]:
+          - /placeholder: "E-mail: alguem@exemplo.com"
+          - text: john@acme.inc
+      - generic [ref=f20e10]:
+        - text: Senha
+        - textbox "Senha" [ref=f20e11]: Eixo@2026!
+      - button "Entrar" [ref=f20e12] [cursor=pointer]
+  - generic [ref=f20e15] [cursor=pointer]:
+    - generic [ref=f20e16]: "351.3"
+    - text: ms×2

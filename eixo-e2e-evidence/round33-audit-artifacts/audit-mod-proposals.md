@@ -1,0 +1,97 @@
+- generic [active] [ref=f13e1]:
+  - generic [ref=f13e7]:
+    - generic [ref=f13e8]:
+      - complementary [ref=f13e9]:
+        - generic [ref=f13e10]:
+          - button "Aurora Ambientes" [ref=f13e15] [cursor=pointer]
+          - generic [ref=f13e18]:
+            - link "Pesquisar..." [ref=f13e19] [cursor=pointer]:
+              - /url: /app/accounts/1/search
+            - button [ref=f13e23] [cursor=pointer]
+        - navigation [ref=f13e25]:
+          - list [ref=f13e26]:
+            - listitem [ref=f13e27] [cursor=pointer]:
+              - button "Caixa de Entrada 1" [ref=f13e28]:
+                - generic [ref=f13e31]:
+                  - generic [ref=f13e32]: Caixa de Entrada
+                  - generic [ref=f13e33]: "1"
+            - listitem [ref=f13e34] [cursor=pointer]:
+              - button "Conversas" [ref=f13e35]
+            - listitem [ref=f13e40] [cursor=pointer]:
+              - button "Captain" [ref=f13e41]
+            - listitem [ref=f13e46] [cursor=pointer]:
+              - button "Chamadas" [ref=f13e47]
+            - listitem [ref=f13e52] [cursor=pointer]:
+              - button "Contatos" [ref=f13e53]
+            - listitem [ref=f13e58] [cursor=pointer]:
+              - button "Empresas" [ref=f13e59]
+            - listitem [ref=f13e64] [cursor=pointer]:
+              - button "CRM" [ref=f13e65]
+            - listitem [ref=f13e70] [cursor=pointer]:
+              - button "Catálogo & Estoque" [ref=f13e71]
+            - listitem [ref=f13e76] [cursor=pointer]:
+              - button "Rastreamento & Atribuição" [ref=f13e77]
+            - listitem [ref=f13e82] [cursor=pointer]:
+              - button "Propostas & Documentos" [ref=f13e83]
+              - list [ref=f13e89]:
+                - listitem [ref=f13e90]:
+                  - link "Propostas" [ref=f13e91]:
+                    - /url: /app/accounts/1/proposals/list
+                - listitem [ref=f13e95]:
+                  - link "Modelos" [ref=f13e96]:
+                    - /url: /app/accounts/1/proposals/templates
+                - listitem [ref=f13e100]:
+                  - link "Documentos" [ref=f13e101]:
+                    - /url: /app/accounts/1/proposals/documents
+            - listitem [ref=f13e105] [cursor=pointer]:
+              - button "Pix" [ref=f13e106]
+            - listitem [ref=f13e111] [cursor=pointer]:
+              - button "Financeiro" [ref=f13e112]
+            - listitem [ref=f13e117] [cursor=pointer]:
+              - button "Agenda" [ref=f13e118]
+            - listitem [ref=f13e123] [cursor=pointer]:
+              - button "Consultas" [ref=f13e124]
+            - listitem [ref=f13e129] [cursor=pointer]:
+              - button "Relatórios" [ref=f13e130]
+            - listitem [ref=f13e135] [cursor=pointer]:
+              - button "Campanhas" [ref=f13e136]
+            - listitem [ref=f13e141] [cursor=pointer]:
+              - button "Central de Ajuda" [ref=f13e142]
+            - listitem [ref=f13e147] [cursor=pointer]:
+              - button "Configurações" [ref=f13e148]
+        - button "John john@acme.inc" [ref=f13e156] [cursor=pointer]:
+          - img [ref=f13e159]:
+            - generic [ref=f13e160]: J
+          - generic [ref=f13e161]:
+            - generic [ref=f13e162]: John
+            - generic [ref=f13e163]: john@acme.inc
+      - main [ref=f13e166]:
+        - generic [ref=f13e167]:
+          - generic [ref=f13e168]:
+            - generic [ref=f13e169]:
+              - generic [ref=f13e170]: Propostas & Documentos
+              - heading "Propostas" [level=1] [ref=f13e171]
+              - paragraph [ref=f13e172]: Crie, envie e acompanhe suas propostas comerciais.
+            - generic [ref=f13e173]:
+              - button "Exportar CSV" [ref=f13e174] [cursor=pointer]
+              - button "Nova proposta" [ref=f13e177] [cursor=pointer]
+          - generic [ref=f13e181]:
+            - generic [ref=f13e183]:
+              - searchbox "Buscar propostas" [ref=f13e187]
+              - combobox "Situação" [ref=f13e189]:
+                - option "Todas as situações" [selected]
+                - option "Rascunho"
+                - option "Enviada"
+                - option "Aceita"
+                - option "Rejeitada"
+                - option "Expirada"
+            - generic [ref=f13e193]:
+              - generic [ref=f13e194]:
+                - heading "Nenhuma proposta ainda" [level=2] [ref=f13e195]
+                - paragraph [ref=f13e196]: Crie sua primeira proposta para começar a enviar orçamentos.
+              - button "Nova proposta" [ref=f13e198] [cursor=pointer]
+        - button [ref=f13e203] [cursor=pointer]
+    - generic [ref=f13e205]: "AxiosError: Request failed with status code 404"
+  - generic [ref=f13e212] [cursor=pointer]:
+    - generic [ref=f13e213]: "4345.8"
+    - text: ms×20
