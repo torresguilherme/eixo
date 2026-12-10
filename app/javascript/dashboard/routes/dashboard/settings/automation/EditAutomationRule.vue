@@ -3,8 +3,9 @@ import { ref, watch } from 'vue';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useAutomation } from 'dashboard/composables/useAutomation';
 import { useEditableAutomation } from 'dashboard/composables/useEditableAutomation';
+import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import AutomationRuleForm from './AutomationRuleForm.vue';
-import { AUTOMATION_ACTION_TYPES } from './constants';
+import { AUTOMATION_ACTION_TYPES, CRM_STAGE_ACTION_KEYS } from './constants';
 
 const props = defineProps({
   selectedResponse: {
@@ -48,7 +49,17 @@ const syncAutomationFromSelected = (source = props.selectedResponse) => {
 
 // Format from the rule passed to open(): the prop updates a tick later, so at open() time
 // automation still holds the previously selected rule (its execution_delay hydrates the form).
-const open = rule => {
+// Stage and pipeline values can only be shown once the pipelines are loaded,
+// so rules that use them wait for that before filling the form.
+const pipelinesStore = useCrmPipelinesStore();
+const usesPipelines = rule =>
+  rule?.event_name?.startsWith('deal_') ||
+  rule?.actions?.some(action =>
+    CRM_STAGE_ACTION_KEYS.includes(action.action_name)
+  );
+
+const open = async rule => {
+  if (usesPipelines(rule)) await pipelinesStore.ensureLoaded().catch(() => {});
   syncAutomationFromSelected(rule);
   formRef.value?.open(rule?.execution_delay);
 };

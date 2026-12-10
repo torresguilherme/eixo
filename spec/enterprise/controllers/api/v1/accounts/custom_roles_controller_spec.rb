@@ -49,6 +49,13 @@ RSpec.describe 'Custom Roles API', type: :request do
 
         expect(body).to include('name' => custom_role.name)
       end
+
+      it 'returns not found for a role that does not exist' do
+        get "/api/v1/accounts/#{account.id}/custom_roles/0",
+            headers: administrator.create_new_auth_token
+
+        expect(response).to have_http_status(:not_found)
+      end
     end
 
     context 'when the user is an agent and is authenticated' do

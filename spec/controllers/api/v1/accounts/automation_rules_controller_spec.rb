@@ -271,6 +271,13 @@ RSpec.describe 'Api::V1::Accounts::AutomationRulesController', type: :request do
         expect(body[:payload]).to be_present
         expect(body[:payload][:id]).to eq(automation_rule.id)
       end
+
+      it 'returns not found for a rule that does not exist' do
+        get "/api/v1/accounts/#{account.id}/automation_rules/0",
+            headers: administrator.create_new_auth_token
+
+        expect(response).to have_http_status(:not_found)
+      end
     end
   end
 
@@ -297,6 +304,14 @@ RSpec.describe 'Api::V1::Accounts::AutomationRulesController', type: :request do
         expect(body[:payload]).to be_present
         expect(body[:payload][:id]).not_to eq(automation_rule.id)
         expect(account.automation_rules.count).to eq(2)
+      end
+
+      it 'returns not found when cloning a rule that does not exist' do
+        post "/api/v1/accounts/#{account.id}/automation_rules/0/clone",
+             headers: administrator.create_new_auth_token
+
+        expect(response).to have_http_status(:not_found)
+        expect(account.automation_rules.count).to eq(1)
       end
     end
   end

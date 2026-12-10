@@ -323,6 +323,9 @@ pt_BR:
       invalid_date_range: 'Período inválido'
       status_must_be_won_or_lost: 'a situação deve ser won ou lost'
       conversation_id_required: 'conversation_id é obrigatório'
+      loss_reason_in_use: 'Não é possível excluir um motivo de perda usado por negociações perdidas'
+    consultations:
+      professional_busy: 'Este profissional já tem uma consulta agendada neste horário'
       deal:
         already_open: 'A negociação já está aberta.'
         already_closed: 'A negociação já está fechada; reabra antes de fechá-la novamente.'
@@ -799,7 +802,17 @@ pt_BR:
     policy_actor: 'Sistema de Automação via %{policy_name}'
   automation:
     system_name: 'Sistema de Automação'
+    create_deal:
+      default_name: 'Conversa #%{display_id}'
+  finance:
+    default_account_name: 'Caixa'
   crm:
+    default_loss_reasons:
+      - 'Preço'
+      - 'Escolheu um concorrente'
+      - 'Sem resposta'
+      - 'Sem orçamento'
+      - 'Outro'
     no_message: 'Nenhuma mensagem na conversa'
     attachment: '[Anexo: %{type}]'
     no_content: '[Sem conteúdo]'

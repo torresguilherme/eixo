@@ -1,0 +1,252 @@
+- generic [active] [ref=f130e1]:
+  - generic [ref=f130e4]:
+    - complementary [ref=f130e5]:
+      - generic [ref=f130e6]:
+        - button "Aurora Ambientes" [ref=f130e11] [cursor=pointer]
+        - generic [ref=f130e14]:
+          - link "Pesquisar..." [ref=f130e15] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f130e19] [cursor=pointer]
+      - navigation [ref=f130e21]:
+        - list [ref=f130e22]:
+          - listitem [ref=f130e23] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f130e24]:
+              - generic [ref=f130e27]:
+                - generic [ref=f130e28]: Caixa de Entrada
+                - generic [ref=f130e29]: "1"
+          - listitem [ref=f130e30] [cursor=pointer]:
+            - button "Conversas" [ref=f130e31]
+          - listitem [ref=f130e36] [cursor=pointer]:
+            - button "Captain" [ref=f130e37]
+          - listitem [ref=f130e42] [cursor=pointer]:
+            - button "Chamadas" [ref=f130e43]
+          - listitem [ref=f130e48] [cursor=pointer]:
+            - button "Contatos" [ref=f130e49]
+          - listitem [ref=f130e54] [cursor=pointer]:
+            - button "Empresas" [ref=f130e55]
+          - listitem [ref=f130e60] [cursor=pointer]:
+            - button "CRM" [ref=f130e61]
+          - listitem [ref=f130e66] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f130e67]
+          - listitem [ref=f130e72] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f130e73]
+          - listitem [ref=f130e78] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f130e79]
+          - listitem [ref=f130e84] [cursor=pointer]:
+            - button "Pix" [ref=f130e85]
+          - listitem [ref=f130e90] [cursor=pointer]:
+            - button "Financeiro" [ref=f130e91]
+          - listitem [ref=f130e96] [cursor=pointer]:
+            - button "Agenda" [ref=f130e97]
+          - listitem [ref=f130e102] [cursor=pointer]:
+            - button "Consultas" [ref=f130e103]
+          - listitem [ref=f130e108] [cursor=pointer]:
+            - button "Relatórios" [ref=f130e109]
+          - listitem [ref=f130e114] [cursor=pointer]:
+            - button "Campanhas" [ref=f130e115]
+          - listitem [ref=f130e120] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f130e121]
+          - listitem [ref=f130e126] [cursor=pointer]:
+            - button "Configurações" [ref=f130e127]
+            - list [ref=f130e133]:
+              - listitem [ref=f130e134]:
+                - link "Conta" [ref=f130e135]:
+                  - /url: /app/accounts/1/settings/general
+              - listitem [ref=f130e139]:
+                - link "Agentes" [ref=f130e140]:
+                  - /url: /app/accounts/1/settings/agents/list
+              - listitem [ref=f130e144]:
+                - link "Times" [ref=f130e145]:
+                  - /url: /app/accounts/1/settings/teams/list
+              - listitem [ref=f130e149]:
+                - link "Caixas de Entrada" [ref=f130e150]:
+                  - /url: /app/accounts/1/settings/inboxes/list
+              - listitem [ref=f130e154]:
+                - link "Modelos" [ref=f130e155]:
+                  - /url: /app/accounts/1/settings/templates
+              - listitem [ref=f130e159]:
+                - link "Etiquetas" [ref=f130e160]:
+                  - /url: /app/accounts/1/settings/labels/list
+              - listitem [ref=f130e164]:
+                - link "Atributos Personalizados" [ref=f130e165]:
+                  - /url: /app/accounts/1/settings/custom-attributes/list
+              - listitem [ref=f130e169]:
+                - link "Automação" [ref=f130e170]:
+                  - /url: /app/accounts/1/settings/automation/list
+              - listitem [ref=f130e174]:
+                - link "Robôs" [ref=f130e175]:
+                  - /url: /app/accounts/1/settings/agent-bots
+              - listitem [ref=f130e179]:
+                - link "Macros" [ref=f130e180]:
+                  - /url: /app/accounts/1/settings/macros
+              - listitem [ref=f130e184]:
+                - link "Respostas Prontas" [ref=f130e185]:
+                  - /url: /app/accounts/1/settings/canned-response/list
+              - listitem [ref=f130e189]:
+                - link "Integrações" [ref=f130e190]:
+                  - /url: /app/accounts/1/settings/integrations
+              - listitem [ref=f130e194]:
+                - link "Dados" [ref=f130e195]:
+                  - /url: /app/accounts/1/settings/data
+              - listitem [ref=f130e199]:
+                - link "Auditoria" [ref=f130e200]:
+                  - /url: /app/accounts/1/settings/audit-logs/list
+              - listitem [ref=f130e204]:
+                - link "Funções Personalizadas" [ref=f130e205]:
+                  - /url: /app/accounts/1/settings/custom-roles/list
+              - listitem [ref=f130e209]:
+                - link "SLA" [ref=f130e210]:
+                  - /url: /app/accounts/1/settings/sla/list
+              - listitem [ref=f130e214]:
+                - link "Fluxo de Conversa" [ref=f130e215]:
+                  - /url: /app/accounts/1/settings/conversation-workflow
+              - listitem [ref=f130e219]:
+                - link "Segurança" [ref=f130e220]:
+                  - /url: /app/accounts/1/settings/security
+      - button "John john@acme.inc" [ref=f130e227] [cursor=pointer]:
+        - img [ref=f130e230]:
+          - generic [ref=f130e231]: J
+        - generic [ref=f130e232]:
+          - generic [ref=f130e233]: John
+          - generic [ref=f130e234]: john@acme.inc
+    - main [ref=f130e237]:
+      - generic [ref=f130e398]:
+        - heading "Anterior Caixas de Entrada" [level=1] [ref=f130e400]:
+          - button "Anterior" [ref=f130e401] [cursor=pointer]
+          - generic [ref=f130e403]: Caixas de Entrada
+        - generic [ref=f130e405]:
+          - generic [ref=f130e406]:
+            - generic [ref=f130e407] [cursor=pointer]:
+              - generic [ref=f130e408]: "1"
+              - generic [ref=f130e410]:
+                - heading "Escolha o Canal" [level=3] [ref=f130e412]
+                - paragraph [ref=f130e413]: Escolha o provedor que você deseja integrar com o EIXO.
+            - generic [ref=f130e414] [cursor=pointer]:
+              - generic [ref=f130e415]: "2"
+              - generic [ref=f130e417]:
+                - heading "Criar Caixa de Entrada" [level=3] [ref=f130e419]
+                - paragraph [ref=f130e420]: Autenticar sua conta e criar uma caixa de entrada.
+            - generic [ref=f130e421] [cursor=pointer]:
+              - generic [ref=f130e422]: "3"
+              - generic [ref=f130e424]:
+                - heading "Adicionar Agentes" [level=3] [ref=f130e426]
+                - paragraph [ref=f130e427]: Adicionar agentes à caixa de entrada criada.
+            - generic [ref=f130e428] [cursor=pointer]:
+              - generic [ref=f130e429]: "4"
+              - generic [ref=f130e431]:
+                - heading "Então!" [level=3] [ref=f130e433]
+                - paragraph [ref=f130e434]: Está tudo pronto para começar!
+          - generic [ref=f130e436]:
+            - generic [ref=f130e437]:
+              - heading "Seus canais conectados" [level=2] [ref=f130e438]
+              - list [ref=f130e439]:
+                - listitem [ref=f130e440]:
+                  - generic [ref=f130e444]:
+                    - generic [ref=f130e445]: Acme Support
+                    - generic [ref=f130e446]:
+                      - generic [ref=f130e447]: Site
+                      - generic "https://acme.inc" [ref=f130e448]
+                  - generic [ref=f130e449]: Conectado
+                  - button "Gerenciar" [ref=f130e451] [cursor=pointer]
+                - listitem [ref=f130e452]:
+                  - generic [ref=f130e456]:
+                    - generic [ref=f130e457]: Aurora WhatsApp
+                    - generic [ref=f130e458]: WhatsApp
+                  - generic [ref=f130e460]: Conectado
+                  - button "Gerenciar" [ref=f130e462] [cursor=pointer]
+                - listitem [ref=f130e463]:
+                  - generic [ref=f130e467]:
+                    - generic [ref=f130e468]: Captain E2E
+                    - generic [ref=f130e469]:
+                      - generic [ref=f130e470]: Canal da API
+                      - generic "v9YNxvgXdQXPjf6yp1i7H7As" [ref=f130e471]
+                  - generic [ref=f130e472]: Conectado
+                  - button "Gerenciar" [ref=f130e474] [cursor=pointer]
+                - listitem [ref=f130e475]:
+                  - generic [ref=f130e479]:
+                    - generic [ref=f130e480]: E-mail Secretaria (teste SMTP)
+                    - generic [ref=f130e481]:
+                      - generic [ref=f130e482]: E-mail
+                      - generic "secretaria@aurora.exemplo.com.br" [ref=f130e483]
+                  - generic [ref=f130e484]: Conectado
+                  - button "Gerenciar" [ref=f130e486] [cursor=pointer]
+                - listitem [ref=f130e487]:
+                  - generic [ref=f130e491]:
+                    - generic [ref=f130e492]: Teste 1
+                    - generic [ref=f130e493]:
+                      - generic [ref=f130e494]: WhatsApp
+                      - generic "556191870277" [ref=f130e495]
+                  - generic [ref=f130e496]: Conectado
+                  - button "Gerenciar" [ref=f130e498] [cursor=pointer]
+                - listitem [ref=f130e499]:
+                  - generic [ref=f130e503]:
+                    - generic [ref=f130e504]: WhatsApp Vendas
+                    - generic [ref=f130e505]:
+                      - generic [ref=f130e506]: Canal da API
+                      - generic "FnRaSwrzT5qShcrXa5HvQys7" [ref=f130e507]
+                  - generic [ref=f130e508]: Conectado
+                  - button "Gerenciar" [ref=f130e510] [cursor=pointer]
+            - generic [ref=f130e511]:
+              - button "Site Criar um widget de chat ao vivo Conecta em um clique" [ref=f130e512] [cursor=pointer]:
+                - generic [ref=f130e516]:
+                  - heading "Site" [level=3] [ref=f130e518]
+                  - paragraph [ref=f130e519]: Criar um widget de chat ao vivo
+                  - generic [ref=f130e520]: Conecta em um clique
+              - button "Facebook Conectar sua página do Facebook Precisa de configuração" [disabled] [ref=f130e521]:
+                - generic [ref=f130e525]:
+                  - heading "Facebook" [level=3] [ref=f130e527]
+                  - paragraph [ref=f130e528]: Conectar sua página do Facebook
+                  - generic [ref=f130e529]: Precisa de configuração
+              - button "WhatsApp Atenda seus clientes no WhatsApp Conecta em um clique" [ref=f130e530] [cursor=pointer]:
+                - generic [ref=f130e534]:
+                  - heading "WhatsApp" [level=3] [ref=f130e536]
+                  - paragraph [ref=f130e537]: Atenda seus clientes no WhatsApp
+                  - generic [ref=f130e538]: Conecta em um clique
+              - button "SMS Integrar o canal SMS com Twilio ou Bandwidth Precisa de configuração" [ref=f130e539] [cursor=pointer]:
+                - generic [ref=f130e543]:
+                  - heading "SMS" [level=3] [ref=f130e545]
+                  - paragraph [ref=f130e546]: Integrar o canal SMS com Twilio ou Bandwidth
+                  - generic [ref=f130e547]: Precisa de configuração
+              - button "E-mail Conectar com Gmail, Outlook ou outros provedores Conecta em um clique" [ref=f130e548] [cursor=pointer]:
+                - generic [ref=f130e552]:
+                  - heading "E-mail" [level=3] [ref=f130e554]
+                  - paragraph [ref=f130e555]: Conectar com Gmail, Outlook ou outros provedores
+                  - generic [ref=f130e556]: Conecta em um clique
+              - button "API Crie um canal personalizado usando nossa API Conecta em um clique" [ref=f130e557] [cursor=pointer]:
+                - generic [ref=f130e561]:
+                  - heading "API" [level=3] [ref=f130e563]
+                  - paragraph [ref=f130e564]: Crie um canal personalizado usando nossa API
+                  - generic [ref=f130e565]: Conecta em um clique
+              - button "Telegram Configure o canal do Telegram usando o token do bot Conecta em um clique" [ref=f130e566] [cursor=pointer]:
+                - generic [ref=f130e570]:
+                  - heading "Telegram" [level=3] [ref=f130e572]
+                  - paragraph [ref=f130e573]: Configure o canal do Telegram usando o token do bot
+                  - generic [ref=f130e574]: Conecta em um clique
+              - button "Line Integre seu canal do LINE Precisa de configuração" [ref=f130e575] [cursor=pointer]:
+                - generic [ref=f130e579]:
+                  - heading "Line" [level=3] [ref=f130e581]
+                  - paragraph [ref=f130e582]: Integre seu canal do LINE
+                  - generic [ref=f130e583]: Precisa de configuração
+              - button "Instagram Conecte sua conta do Instagram Precisa de configuração" [disabled] [ref=f130e584]:
+                - generic [ref=f130e588]:
+                  - heading "Instagram" [level=3] [ref=f130e590]
+                  - paragraph [ref=f130e591]: Conecte sua conta do Instagram
+                  - generic [ref=f130e592]: Precisa de configuração
+              - button "Voz Beta Integre com o Twilio Voice Precisa de configuração" [ref=f130e593] [cursor=pointer]:
+                - generic [ref=f130e599]:
+                  - generic [ref=f130e600]:
+                    - heading "Voz" [level=3] [ref=f130e601]
+                    - generic [ref=f130e602]: Beta
+                  - paragraph [ref=f130e604]: Integre com o Twilio Voice
+                  - generic [ref=f130e605]: Precisa de configuração
+              - button "Chamada do WhatsApp Beta Receba chamadas de voz no seu número do WhatsApp Precisa de configuração" [ref=f130e606] [cursor=pointer]:
+                - generic [ref=f130e612]:
+                  - generic [ref=f130e613]:
+                    - heading "Chamada do WhatsApp" [level=3] [ref=f130e614]
+                    - generic [ref=f130e615]: Beta
+                  - paragraph [ref=f130e617]: Receba chamadas de voz no seu número do WhatsApp
+                  - generic [ref=f130e618]: Precisa de configuração
+      - button [ref=f130e392] [cursor=pointer]
+  - generic [ref=f130e396] [cursor=pointer]:
+    - generic [ref=f130e619]: "268654.4"
+    - text: ms×52

@@ -3,8 +3,6 @@ module Enterprise::Concerns::Company
 
   included do
     after_create_commit :enqueue_enrichment, if: -> { domain.present? && Companies::EnrichmentService.enabled_for?(account) }
-
-    has_many :deals, dependent: :nullify
   end
 
   private

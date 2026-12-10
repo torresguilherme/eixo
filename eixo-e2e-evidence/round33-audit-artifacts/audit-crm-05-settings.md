@@ -1,0 +1,203 @@
+- generic [active] [ref=f10e1]:
+  - generic [ref=f10e8]:
+    - complementary [ref=f10e9]:
+      - generic [ref=f10e10]:
+        - button "Aurora Ambientes" [ref=f10e15] [cursor=pointer]
+        - generic [ref=f10e18]:
+          - link "Pesquisar..." [ref=f10e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f10e23] [cursor=pointer]
+      - navigation [ref=f10e25]:
+        - list [ref=f10e26]:
+          - listitem [ref=f10e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f10e28]:
+              - generic [ref=f10e31]:
+                - generic [ref=f10e32]: Caixa de Entrada
+                - generic [ref=f10e33]: "1"
+          - listitem [ref=f10e34] [cursor=pointer]:
+            - button "Conversas" [ref=f10e35]
+          - listitem [ref=f10e40] [cursor=pointer]:
+            - button "Captain" [ref=f10e41]
+          - listitem [ref=f10e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f10e47]
+          - listitem [ref=f10e52] [cursor=pointer]:
+            - button "Contatos" [ref=f10e53]
+          - listitem [ref=f10e58] [cursor=pointer]:
+            - button "Empresas" [ref=f10e59]
+          - listitem [ref=f10e64] [cursor=pointer]:
+            - button "CRM" [ref=f10e65]
+            - list [ref=f10e71]:
+              - listitem [ref=f10e72]:
+                - link "Visão geral" [ref=f10e73]:
+                  - /url: /app/accounts/1/crm/overview
+              - listitem [ref=f10e77]:
+                - link "Funil de vendas" [ref=f10e78]:
+                  - /url: /app/accounts/1/crm/pipeline
+              - listitem [ref=f10e82]:
+                - link "Negociações" [ref=f10e83]:
+                  - /url: /app/accounts/1/crm/deals
+              - listitem [ref=f10e87]:
+                - link "Salesbot" [ref=f10e88]:
+                  - /url: /app/accounts/1/crm/automations
+              - listitem [ref=f10e92]:
+                - link "Configurações do funil" [ref=f10e93]:
+                  - /url: /app/accounts/1/crm/settings
+          - listitem [ref=f10e97] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f10e98]
+          - listitem [ref=f10e103] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f10e104]
+          - listitem [ref=f10e109] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f10e110]
+          - listitem [ref=f10e115] [cursor=pointer]:
+            - button "Pix" [ref=f10e116]
+          - listitem [ref=f10e121] [cursor=pointer]:
+            - button "Financeiro" [ref=f10e122]
+          - listitem [ref=f10e127] [cursor=pointer]:
+            - button "Agenda" [ref=f10e128]
+          - listitem [ref=f10e133] [cursor=pointer]:
+            - button "Consultas" [ref=f10e134]
+          - listitem [ref=f10e139] [cursor=pointer]:
+            - button "Relatórios" [ref=f10e140]
+          - listitem [ref=f10e145] [cursor=pointer]:
+            - button "Campanhas" [ref=f10e146]
+          - listitem [ref=f10e151] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f10e152]
+          - listitem [ref=f10e157] [cursor=pointer]:
+            - button "Configurações" [ref=f10e158]
+      - button "John john@acme.inc" [ref=f10e166] [cursor=pointer]:
+        - img [ref=f10e169]:
+          - generic [ref=f10e170]: J
+        - generic [ref=f10e171]:
+          - generic [ref=f10e172]: John
+          - generic [ref=f10e173]: john@acme.inc
+    - main [ref=f10e176]:
+      - generic [ref=f10e177]:
+        - generic [ref=f10e178]:
+          - generic [ref=f10e179]:
+            - heading "Configurações do funil" [level=1] [ref=f10e180]
+            - paragraph [ref=f10e181]: Gerencie seus funis e suas etapas.
+          - button "Novo funil" [ref=f10e183] [cursor=pointer]
+        - generic [ref=f10e186]:
+          - generic [ref=f10e187]:
+            - generic [ref=f10e188]:
+              - generic [ref=f10e189]:
+                - heading "Nicho do CRM" [level=2] [ref=f10e190]
+                - paragraph [ref=f10e191]: Ajuste o CRM ao jeito que o seu negócio vende.
+                - paragraph [ref=f10e192]: "Nicho atual: Imobiliária"
+              - generic [ref=f10e193]:
+                - combobox "Nicho" [ref=f10e195]:
+                  - option "Selecione um nicho" [disabled]
+                  - option "Imobiliária" [selected]
+                  - option "Clínica e saúde"
+                  - option "Escola e cursos"
+                  - option "Agências e serviços"
+                  - option "E-commerce e varejo"
+                  - option "Automotivo e concessionária"
+                  - option "Academias e fitness"
+                  - option "SaaS e tecnologia"
+                  - option "Turismo e hotelaria"
+                  - option "Advocacia"
+                  - option "Seguros"
+                  - option "Outro"
+                - button "Aplicar nicho" [disabled] [ref=f10e196]
+            - generic [ref=f10e199]:
+              - paragraph [ref=f10e200]: Acompanha visitas, propostas e financiamento por imóvel.
+              - generic [ref=f10e201]:
+                - generic [ref=f10e202]: "Funções que este nicho mais usa:"
+                - generic [ref=f10e203]: Etiquetas
+                - generic [ref=f10e204]: Respostas prontas
+                - generic [ref=f10e205]: Automações
+                - generic [ref=f10e206]: Campanhas
+                - generic [ref=f10e207]: Macros
+              - paragraph [ref=f10e208]: Um funil, campos personalizados e etiquetas foram criados para este nicho.
+          - generic [ref=f10e209]:
+            - complementary [ref=f10e210]:
+              - heading "Funis" [level=2] [ref=f10e211]
+              - list [ref=f10e212]:
+                - listitem [ref=f10e213] [cursor=pointer]:
+                  - generic [ref=f10e214]:
+                    - generic [ref=f10e215]: Comercial 2026
+                    - generic [ref=f10e216]: Padrão
+                  - button "Editar" [ref=f10e217]
+                  - generic "Excluir" [ref=f10e219]:
+                    - button [ref=f10e220]
+                - listitem [ref=f10e222] [cursor=pointer]:
+                  - generic [ref=f10e223]: Pipeline-Test-6541
+                  - button "Editar" [ref=f10e225]
+                  - generic "Excluir" [ref=f10e227]:
+                    - button [ref=f10e228]
+                - listitem [ref=f10e230] [cursor=pointer]:
+                  - generic [ref=f10e231]: Funil de vendas
+                  - button "Editar" [ref=f10e233]
+                  - generic "Excluir" [ref=f10e235]:
+                    - button [ref=f10e236]
+                - listitem [ref=f10e238] [cursor=pointer]:
+                  - generic [ref=f10e239]: Funil de pacientes
+                  - button "Editar" [ref=f10e241]
+                  - generic "Excluir" [ref=f10e243]:
+                    - button [ref=f10e244]
+            - generic [ref=f10e246]:
+              - generic [ref=f10e247]:
+                - heading "Comercial 2026" [level=2] [ref=f10e249]
+                - button "Nova etapa" [ref=f10e250] [cursor=pointer]
+              - generic [ref=f10e253]:
+                - generic [ref=f10e254]:
+                  - generic [ref=f10e258]:
+                    - generic [ref=f10e259]: Novo lead
+                    - generic [ref=f10e260]: "#0 · 10%"
+                  - generic [ref=f10e261]: Aberta
+                  - button "Editar" [ref=f10e263] [cursor=pointer]
+                  - generic "Excluir" [ref=f10e265]:
+                    - button [ref=f10e266] [cursor=pointer]
+                - generic [ref=f10e268]:
+                  - generic [ref=f10e272]:
+                    - generic [ref=f10e273]: Qualificacao
+                    - generic [ref=f10e274]: "#1 · 30%"
+                  - generic [ref=f10e275]: Aberta
+                  - button "Editar" [ref=f10e277] [cursor=pointer]
+                  - generic "Excluir" [ref=f10e279]:
+                    - button [ref=f10e280] [cursor=pointer]
+                - generic [ref=f10e282]:
+                  - generic [ref=f10e286]:
+                    - generic [ref=f10e287]: Proposta enviada
+                    - generic [ref=f10e288]: "#2 · 55%"
+                  - generic [ref=f10e289]: Aberta
+                  - button "Editar" [ref=f10e291] [cursor=pointer]
+                  - generic "Excluir" [ref=f10e293]:
+                    - button [ref=f10e294] [cursor=pointer]
+                - generic [ref=f10e296]:
+                  - generic [ref=f10e300]:
+                    - generic [ref=f10e301]: Negociacao
+                    - generic [ref=f10e302]: "#3 · 80%"
+                  - generic [ref=f10e303]: Aberta
+                  - button "Editar" [ref=f10e305] [cursor=pointer]
+                  - generic "Excluir" [ref=f10e307]:
+                    - button [ref=f10e308] [cursor=pointer]
+                - generic [ref=f10e310]:
+                  - generic [ref=f10e314]:
+                    - generic [ref=f10e315]: Fechado · Ganho
+                    - generic [ref=f10e316]: "#4 · 100%"
+                  - generic [ref=f10e317]: Ganha
+                  - button "Editar" [ref=f10e319] [cursor=pointer]
+                  - generic "Excluir" [ref=f10e321]:
+                    - button [ref=f10e322] [cursor=pointer]
+                - generic [ref=f10e324]:
+                  - generic [ref=f10e328]:
+                    - generic [ref=f10e329]: Perdido
+                    - generic [ref=f10e330]: "#5 · 0%"
+                  - generic [ref=f10e331]: Perdida
+                  - button "Editar" [ref=f10e333] [cursor=pointer]
+                  - generic "Excluir" [ref=f10e335]:
+                    - button [ref=f10e336] [cursor=pointer]
+                - generic [ref=f10e338]:
+                  - generic [ref=f10e342]:
+                    - generic [ref=f10e343]: E2E Stage
+                    - generic [ref=f10e344]: "#6 · 40%"
+                  - generic [ref=f10e345]: Aberta
+                  - button "Editar" [ref=f10e347] [cursor=pointer]
+                  - generic "Excluir" [ref=f10e349]:
+                    - button [ref=f10e350] [cursor=pointer]
+      - button [ref=f10e355] [cursor=pointer]
+  - generic [ref=f10e359] [cursor=pointer]:
+    - generic [ref=f10e360]: "60999.0"
+    - text: ms×42

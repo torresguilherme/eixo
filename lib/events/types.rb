@@ -48,6 +48,16 @@ module Events::Types
   CONTACT_MERGED = 'contact.merged'
   CONTACT_DELETED = 'contact.deleted'
 
+  # deal events
+  DEAL_CREATED = 'deal.created'
+  DEAL_UPDATED = 'deal.updated'
+  DEAL_STAGE_CHANGED = 'deal.stage_changed'
+  DEAL_WON = 'deal.won'
+  DEAL_LOST = 'deal.lost'
+
+  # CRM task events
+  CRM_TASK_DUE = 'crm_task.due'
+
   # contact events
   INBOX_CREATED = 'inbox.created'
   INBOX_UPDATED = 'inbox.updated'

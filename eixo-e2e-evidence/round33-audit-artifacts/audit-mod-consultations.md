@@ -1,0 +1,93 @@
+- generic [active] [ref=f17e1]:
+  - generic [ref=f17e8]:
+    - complementary [ref=f17e9]:
+      - generic [ref=f17e10]:
+        - button "Aurora Ambientes" [ref=f17e15] [cursor=pointer]
+        - generic [ref=f17e18]:
+          - link "Pesquisar..." [ref=f17e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f17e23] [cursor=pointer]
+      - navigation [ref=f17e25]:
+        - list [ref=f17e26]:
+          - listitem [ref=f17e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f17e28]:
+              - generic [ref=f17e31]:
+                - generic [ref=f17e32]: Caixa de Entrada
+                - generic [ref=f17e33]: "1"
+          - listitem [ref=f17e34] [cursor=pointer]:
+            - button "Conversas" [ref=f17e35]
+          - listitem [ref=f17e40] [cursor=pointer]:
+            - button "Captain" [ref=f17e41]
+          - listitem [ref=f17e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f17e47]
+          - listitem [ref=f17e52] [cursor=pointer]:
+            - button "Contatos" [ref=f17e53]
+          - listitem [ref=f17e58] [cursor=pointer]:
+            - button "Empresas" [ref=f17e59]
+          - listitem [ref=f17e64] [cursor=pointer]:
+            - button "CRM" [ref=f17e65]
+          - listitem [ref=f17e70] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f17e71]
+          - listitem [ref=f17e76] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f17e77]
+          - listitem [ref=f17e82] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f17e83]
+          - listitem [ref=f17e88] [cursor=pointer]:
+            - button "Pix" [ref=f17e89]
+          - listitem [ref=f17e94] [cursor=pointer]:
+            - button "Financeiro" [ref=f17e95]
+          - listitem [ref=f17e100] [cursor=pointer]:
+            - button "Agenda" [ref=f17e101]
+          - listitem [ref=f17e106] [cursor=pointer]:
+            - button "Consultas" [ref=f17e107]
+            - list [ref=f17e113]:
+              - listitem [ref=f17e114]:
+                - link "Consultas" [ref=f17e115]:
+                  - /url: /app/accounts/1/consultations/list
+          - listitem [ref=f17e119] [cursor=pointer]:
+            - button "Relatórios" [ref=f17e120]
+          - listitem [ref=f17e125] [cursor=pointer]:
+            - button "Campanhas" [ref=f17e126]
+          - listitem [ref=f17e131] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f17e132]
+          - listitem [ref=f17e137] [cursor=pointer]:
+            - button "Configurações" [ref=f17e138]
+      - button "John john@acme.inc" [ref=f17e146] [cursor=pointer]:
+        - img [ref=f17e149]:
+          - generic [ref=f17e150]: J
+        - generic [ref=f17e151]:
+          - generic [ref=f17e152]: John
+          - generic [ref=f17e153]: john@acme.inc
+    - main [ref=f17e156]:
+      - generic [ref=f17e157]:
+        - generic [ref=f17e158]:
+          - generic [ref=f17e159]:
+            - generic [ref=f17e160]: Consultas
+            - heading "Consultas" [level=1] [ref=f17e161]
+            - paragraph [ref=f17e162]: Agende e acompanhe as consultas com seus contatos.
+          - button "Nova consulta" [ref=f17e164] [cursor=pointer]
+        - generic [ref=f17e170]:
+          - searchbox "Buscar consultas" [ref=f17e174]
+          - combobox "Status" [ref=f17e176]:
+            - option "Todos os status" [selected]
+            - option "Agendada"
+            - option "Concluída"
+            - option "Cancelada"
+          - combobox "Profissional" [ref=f17e178]:
+            - option "Todos os profissionais" [selected]
+            - option "Agente E2E"
+            - option "CRM Agent"
+            - option "John"
+            - option "QA Tester"
+          - generic [ref=f17e179]:
+            - generic [ref=f17e180]: De
+            - textbox "De" [ref=f17e181]:
+              - /placeholder: ""
+          - generic [ref=f17e182]:
+            - generic [ref=f17e183]: Até
+            - textbox "Até" [ref=f17e184]:
+              - /placeholder: ""
+      - button [ref=f17e191] [cursor=pointer]
+  - generic [ref=f17e195] [cursor=pointer]:
+    - generic [ref=f17e196]: "6212.7"
+    - text: ms×18

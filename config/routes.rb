@@ -213,7 +213,10 @@ Rails.application.routes.draw do
             resources :deal_conversations, only: [:index, :create, :destroy], module: :deals
             resources :deal_stage_changes, only: [:index], module: :deals
           end
-          resources :deal_loss_reasons, only: [:index]
+          resources :deal_loss_reasons, only: [:index, :create, :update, :destroy]
+          resources :crm_tasks, only: [:index, :create, :update, :destroy]
+          resources :crm_goals, only: [:index, :create, :update, :destroy]
+          resource :crm_report, only: [:show]
           namespace :catalog do
             resources :categories, only: [:index, :create, :show, :update, :destroy]
             resources :suppliers, only: [:index, :create, :show, :update, :destroy]
@@ -819,21 +822,21 @@ Rails.application.routes.draw do
   end
 
   # Public tracking redirects: records the click and forwards to WhatsApp.
-  get 'r/:slug', to: 'public/api/v1/tracking_redirects#show', as: :tracking_redirect, format: false if ChatwootApp.enterprise?
+  get 'r/:slug', to: 'public/api/v1/tracking_redirects#show', as: :tracking_redirect, format: false
 
   # Public proposal preview: renders the shareable, printable proposal document.
-  get 'p/:token', to: 'public/api/v1/proposal_previews#show', as: :public_proposal, format: false if ChatwootApp.enterprise?
+  get 'p/:token', to: 'public/api/v1/proposal_previews#show', as: :public_proposal, format: false
   # Server-generated PDF of the proposal, so the client can keep a document.
-  get 'p/:token/pdf', to: 'public/api/v1/proposal_previews#pdf', as: :public_proposal_pdf, format: false if ChatwootApp.enterprise?
+  get 'p/:token/pdf', to: 'public/api/v1/proposal_previews#pdf', as: :public_proposal_pdf, format: false
   # The client decides on the proposal straight from the public link.
-  post 'p/:token/accept', to: 'public/api/v1/proposal_previews#accept', as: :accept_public_proposal, format: false if ChatwootApp.enterprise?
-  post 'p/:token/reject', to: 'public/api/v1/proposal_previews#reject', as: :reject_public_proposal, format: false if ChatwootApp.enterprise?
+  post 'p/:token/accept', to: 'public/api/v1/proposal_previews#accept', as: :accept_public_proposal, format: false
+  post 'p/:token/reject', to: 'public/api/v1/proposal_previews#reject', as: :reject_public_proposal, format: false
 
   # Public Pix charge: shows the copia-e-cola code for the payer.
-  get 'pix/:token', to: 'public/api/v1/pix_charges#show', as: :public_pix_charge, format: false if ChatwootApp.enterprise?
+  get 'pix/:token', to: 'public/api/v1/pix_charges#show', as: :public_pix_charge, format: false
 
   # Payment providers (or account automations) confirm Pix charges here.
-  post 'webhooks/pix/:webhook_token', to: 'webhooks/pix#process_payload', as: :pix_webhook, format: false if ChatwootApp.enterprise?
+  post 'webhooks/pix/:webhook_token', to: 'webhooks/pix#process_payload', as: :pix_webhook, format: false
 
   get 'hc/:slug', to: 'public/api/v1/portals#show'
   get 'hc/:slug/sitemap.xml', to: 'public/api/v1/portals#sitemap'
@@ -906,7 +909,7 @@ Rails.application.routes.draw do
 
   get 'microsoft/callback', to: 'microsoft/callbacks#show'
   get 'google/callback', to: 'google/callbacks#show'
-  get 'google_calendar/callback', to: 'google_calendar/callbacks#show' if ChatwootApp.enterprise?
+  get 'google_calendar/callback', to: 'google_calendar/callbacks#show'
   get 'instagram/callback', to: 'instagram/callbacks#show'
   get 'tiktok/callback', to: 'tiktok/callbacks#show'
   get 'notion/callback', to: 'notion/callbacks#show'

@@ -29,6 +29,12 @@ class AutomationRule < ApplicationRecord
   # Conversation-level delayed rules key their episode on status; only status and attributes
   # that never change after the delay (inbox) are safe to also filter on.
   DELAYED_CONVERSATION_ATTRIBUTES = %w[status inbox_id].freeze
+  # Deal rules run on CRM events and act on the deal, its contact and its latest
+  # conversation, so they have their own condition and action vocabulary.
+  DEAL_EVENTS = %w[deal_created deal_stage_changed deal_won deal_lost].freeze
+  DEAL_CONDITION_ATTRIBUTES = %w[pipeline_id pipeline_stage_id assignee_id value source].freeze
+  DEAL_ACTIONS = %w[assign_agent add_label send_message add_private_note create_task move_deal_stage
+                    send_webhook_event].freeze
 
   belongs_to :account
   has_many :pending_executions, class_name: 'AutomationRulePendingExecution', dependent: :delete_all
@@ -45,6 +51,7 @@ class AutomationRule < ApplicationRecord
   validates :execution_delay, numericality: { only_integer: true, in: EXECUTION_DELAY_RANGE }, allow_nil: true
   validate :execution_delay_supported_conditions
   validate :execution_delay_supported_event
+  validate :deal_event_rules
 
   after_update_commit :reauthorized!, if: -> { saved_change_to_conditions? }
   # Discard rows armed under the old definition; they re-arm on the next matching event.
@@ -61,7 +68,11 @@ class AutomationRule < ApplicationRecord
     %w[send_message add_label remove_label send_email_to_team assign_team assign_agent remove_assigned_agent
        remove_assigned_team send_webhook_event mute_conversation send_attachment change_status resolve_conversation
        open_conversation pending_conversation snooze_conversation change_priority send_email_transcript
-       add_private_note].freeze
+       add_private_note create_deal create_task].freeze
+  end
+
+  def deal_event?
+    DEAL_EVENTS.include?(event_name)
   end
 
   def file_base_data
@@ -84,8 +95,8 @@ class AutomationRule < ApplicationRecord
     return if conditions.blank?
 
     attributes = conditions.map { |obj, _| obj['attribute_key'] }
-    conditions = attributes - conditions_attributes
-    conditions -= account.custom_attribute_definitions.pluck(:attribute_key)
+    conditions = attributes - (deal_event? ? DEAL_CONDITION_ATTRIBUTES : conditions_attributes)
+    conditions -= account.custom_attribute_definitions.pluck(:attribute_key) unless deal_event?
     errors.add(:conditions, "Automation conditions #{conditions.join(',')} not supported.") if conditions.any?
   end
 
@@ -134,7 +145,7 @@ class AutomationRule < ApplicationRecord
     return if actions.blank?
 
     attributes = actions.map { |obj, _| obj['action_name'] }
-    actions = attributes - actions_attributes
+    actions = attributes - (deal_event? ? DEAL_ACTIONS : actions_attributes)
 
     errors.add(:actions, "Automation actions #{actions.join(',')} not supported.") if actions.any?
   end
@@ -174,6 +185,19 @@ class AutomationRule < ApplicationRecord
 
   # Deactivating counts: without it a rule turned off and back on before its due time would still
   # run the actions the admin turned it off to stop.
+  # Like Captain conditions, only creating or switching to a deal event needs the
+  # feature, so an existing rule can still be turned off after CRM is disabled.
+  # Deal rules run as soon as the event happens; delays are a conversation feature.
+  def deal_event_rules
+    return unless deal_event?
+
+    errors.add(:execution_delay, 'is not supported for deal events.') if execution_delay.present?
+    return unless new_record? || will_save_change_to_event_name?
+    return if account&.feature_enabled?('crm_pipeline')
+
+    errors.add(:event_name, 'Deal events require the CRM pipeline feature.')
+  end
+
   def execution_config_changed?
     saved_change_to_active? || saved_change_to_execution_delay? || saved_change_to_event_name? ||
       saved_change_to_conditions? || saved_change_to_actions?

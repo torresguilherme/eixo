@@ -1,0 +1,97 @@
+- generic [active] [ref=f2e1]:
+  - generic [ref=f2e8]:
+    - complementary [ref=f2e9]:
+      - generic [ref=f2e10]:
+        - button "Aurora Ambientes" [ref=f2e15] [cursor=pointer]
+        - generic [ref=f2e18]:
+          - link "Pesquisar..." [ref=f2e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f2e23] [cursor=pointer]
+      - navigation [ref=f2e25]:
+        - list [ref=f2e26]:
+          - listitem [ref=f2e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f2e28]:
+              - generic [ref=f2e31]:
+                - generic [ref=f2e32]: Caixa de Entrada
+                - generic [ref=f2e33]: "1"
+          - listitem [ref=f2e34] [cursor=pointer]:
+            - button "Conversas" [ref=f2e35]
+            - list [ref=f2e41]:
+              - listitem [ref=f2e42]:
+                - link "Todas as conversas" [ref=f2e43]:
+                  - /url: /app/accounts/1/dashboard
+              - listitem [ref=f2e47]:
+                - link "Menções" [ref=f2e48]:
+                  - /url: /app/accounts/1/mentions/conversations
+              - listitem [ref=f2e52]:
+                - link "Participantes" [ref=f2e53]:
+                  - /url: /app/accounts/1/participating/conversations
+              - listitem [ref=f2e57]:
+                - link "Não atendidas" [ref=f2e58]:
+                  - /url: /app/accounts/1/unattended/conversations
+          - listitem [ref=f2e62] [cursor=pointer]:
+            - button "Captain" [ref=f2e63]
+          - listitem [ref=f2e68] [cursor=pointer]:
+            - button "Chamadas" [ref=f2e69]
+          - listitem [ref=f2e74] [cursor=pointer]:
+            - button "Contatos" [ref=f2e75]
+          - listitem [ref=f2e80] [cursor=pointer]:
+            - button "Empresas" [ref=f2e81]
+          - listitem [ref=f2e86] [cursor=pointer]:
+            - button "CRM" [ref=f2e87]
+          - listitem [ref=f2e92] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f2e93]
+          - listitem [ref=f2e98] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f2e99]
+          - listitem [ref=f2e104] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f2e105]
+          - listitem [ref=f2e110] [cursor=pointer]:
+            - button "Pix" [ref=f2e111]
+          - listitem [ref=f2e116] [cursor=pointer]:
+            - button "Financeiro" [ref=f2e117]
+          - listitem [ref=f2e122] [cursor=pointer]:
+            - button "Agenda" [ref=f2e123]
+          - listitem [ref=f2e128] [cursor=pointer]:
+            - button "Consultas" [ref=f2e129]
+          - listitem [ref=f2e134] [cursor=pointer]:
+            - button "Relatórios" [ref=f2e135]
+          - listitem [ref=f2e140] [cursor=pointer]:
+            - button "Campanhas" [ref=f2e141]
+          - listitem [ref=f2e146] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f2e147]
+          - listitem [ref=f2e152] [cursor=pointer]:
+            - button "Configurações" [ref=f2e153]
+      - button "John john@acme.inc" [ref=f2e161] [cursor=pointer]:
+        - img [ref=f2e164]:
+          - generic [ref=f2e165]: J
+        - generic [ref=f2e166]:
+          - generic [ref=f2e167]: John
+          - generic [ref=f2e168]: john@acme.inc
+    - main [ref=f2e171]:
+      - generic [ref=f2e172]:
+        - generic [ref=f2e173]:
+          - generic [ref=f2e174]:
+            - generic [ref=f2e175]:
+              - heading "Conversas" [level=1] [ref=f2e176]
+              - generic [ref=f2e177]: Abertas
+            - generic [ref=f2e178]:
+              - button [ref=f2e180] [cursor=pointer]
+              - button [ref=f2e183] [cursor=pointer]
+              - button [ref=f2e185] [cursor=pointer]
+          - list [ref=f2e188]:
+            - listitem [ref=f2e189]:
+              - generic [ref=f2e190] [cursor=pointer]:
+                - text: Minhas
+                - generic [ref=f2e191]: "0"
+            - listitem [ref=f2e193]:
+              - generic [ref=f2e194] [cursor=pointer]:
+                - text: Não atribuídas
+                - generic [ref=f2e195]: "0"
+            - listitem [ref=f2e197]:
+              - generic [ref=f2e198] [cursor=pointer]:
+                - text: Todos
+                - generic [ref=f2e199]: "0"
+        - heading "Carregando caixas de entrada" [level=6] [ref=f2e209]
+  - generic [ref=f2e215] [cursor=pointer]:
+    - generic [ref=f2e217]: "59106.9"
+    - text: ms×21

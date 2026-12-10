@@ -31,9 +31,11 @@ Fora de escopo por decisão do projeto: **Fase 4** (não iniciada) e qualquer fu
 
 Resumo (detalhes em [`CRM_PIPELINE_ARCHITECTURE.md`](./CRM_PIPELINE_ARCHITECTURE.md)):
 
-- Implementação integralmente sob `enterprise/` (models, services, controllers, policies, views).
-- Integração com o núcleo por *extension points* oficiais (`include_mod_with('Concerns::…')`) em
-  `Account`, `Contact`, `Company` e `Conversation`.
+- Implementação no núcleo (`app/`: models, services, controllers, policies, views), disponível em
+  toda instalação self-hosted, com ou sem `enterprise/`. Cada módulo é ligado por conta pela feature flag.
+- Associações nos models do núcleo via concerns (`AccountBusinessModules`, `ContactBusinessModules`,
+  `UserBusinessModules`) e diretamente em `Company` e `Conversation`.
+- Até a versão 0.3.0 o código ficava sob `enterprise/`; ele foi movido para o núcleo (ver CHANGELOG).
 - Rotas dentro de `if ChatwootApp.enterprise?` em `config/routes.rb`.
 - Frontend Vue 3 sob `app/javascript/dashboard/{api,stores,helper,composables,routes}/crm`.
 - Atrás da feature flag de conta `crm_pipeline` (`config/features.yml`, `column: feature_flags_ext_1`).
@@ -94,7 +96,7 @@ integridade referencial é garantida pelas **validações de modelo** (decisão 
 
 ## 4. APIs e serviços
 
-### Serviços (`enterprise/app/services/crm_pipeline/deals/`)
+### Serviços (`app/services/crm_pipeline/deals/`)
 
 | Serviço | Responsabilidade |
 |---|---|

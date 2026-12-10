@@ -78,6 +78,20 @@ const currencyOptions = computed(() => {
   return codes.map(currency => ({ value: currency, label: currency }));
 });
 
+const firstStageId = pipelineId => {
+  const pipeline = props.pipelines.find(item => item.id === Number(pipelineId));
+  return pipeline?.pipelineStages?.[0]?.id || '';
+};
+
+// A deal cannot exist outside a stage, so a new deal starts in the requested
+// pipeline/stage, falling back to the default pipeline and its first stage.
+const applyPipelineDefaults = () => {
+  const fallbackPipeline =
+    props.pipelines.find(pipeline => pipeline.isDefault) || props.pipelines[0];
+  form.pipelineId = props.defaultPipelineId || fallbackPipeline?.id || '';
+  form.pipelineStageId = props.defaultStageId || firstStageId(form.pipelineId);
+};
+
 const resetForm = () => {
   const deal = props.deal || {};
   form.name = deal.name || '';
@@ -86,23 +100,41 @@ const resetForm = () => {
   form.probability = deal.probability ?? '';
   form.expectedCloseDate = deal.expectedCloseDate || '';
   form.source = deal.source || '';
-  form.pipelineId = deal.pipelineId || props.defaultPipelineId || '';
-  form.pipelineStageId = deal.pipelineStageId || props.defaultStageId || '';
+  form.pipelineId = deal.pipelineId || '';
+  form.pipelineStageId = deal.pipelineStageId || '';
+  if (!isEdit.value) applyPipelineDefaults();
   form.contactId = deal.contactId || '';
   form.companyId = deal.companyId || '';
   form.assigneeId = deal.assigneeId || '';
 };
 
-watch(() => props.deal, resetForm, { immediate: true });
+watch(
+  () => [props.deal, props.defaultPipelineId, props.defaultStageId],
+  resetForm,
+  { immediate: true }
+);
+
+// Pipelines can arrive after the form opened; fill in the defaults then
+// without touching anything the user already picked.
+watch(
+  () => props.pipelines,
+  () => {
+    if (!isEdit.value && !form.pipelineStageId) applyPipelineDefaults();
+  }
+);
+
+const stageError = computed(() =>
+  form.pipelineStageId ? '' : t('CRM.FORM.REQUIRED')
+);
 
 const handlePipelineChange = value => {
   if (Number(value) === Number(form.pipelineId)) return;
   form.pipelineId = value;
-  form.pipelineStageId = '';
+  form.pipelineStageId = firstStageId(value);
 };
 
 const handleSubmit = () => {
-  if (nameError.value) return;
+  if (nameError.value || stageError.value) return;
   // Include the id when editing so callers can route the payload to update
   // instead of create. It is undefined for a new deal.
   emit('submit', { ...form, id: props.deal?.id });
@@ -236,7 +268,7 @@ const handleSubmit = () => {
         color="blue"
         :label="t('CRM.FORM.SUBMIT')"
         :is-loading="isSubmitting"
-        :disabled="Boolean(nameError)"
+        :disabled="Boolean(nameError || stageError)"
       />
     </div>
   </form>

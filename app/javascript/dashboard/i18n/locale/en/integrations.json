@@ -183,7 +183,12 @@
             "INBOX_UPDATED": "Inbox updated",
             "ARTICLE_CREATED": "Help center article created",
             "ARTICLE_UPDATED": "Help center article updated",
-            "ARTICLE_DELETED": "Help center article deleted"
+            "ARTICLE_DELETED": "Help center article deleted",
+            "DEAL_CREATED": "CRM deal created",
+            "DEAL_UPDATED": "CRM deal updated",
+            "DEAL_STAGE_CHANGED": "CRM deal moved to another stage",
+            "DEAL_WON": "CRM deal won",
+            "DEAL_LOST": "CRM deal lost"
           }
         },
         "NAME": {

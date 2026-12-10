@@ -20,6 +20,7 @@ import DetailsTab from '../components/deal-detail/DetailsTab.vue';
 import ConversationsTab from '../components/deal-detail/ConversationsTab.vue';
 import HistoryTab from '../components/deal-detail/HistoryTab.vue';
 import ActionsTab from '../components/deal-detail/ActionsTab.vue';
+import TasksTab from '../components/deal-detail/TasksTab.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -42,6 +43,7 @@ const isSubmitting = computed(() => dealsStore.getUIFlags.updatingItem);
 
 const tabs = computed(() => [
   { label: t('CRM.DEAL_DETAIL.TABS.DETAILS'), value: 'details' },
+  { label: t('CRM.DEAL_DETAIL.TABS.TASKS'), value: 'tasks' },
   { label: t('CRM.DEAL_DETAIL.TABS.CONVERSATIONS'), value: 'conversations' },
   { label: t('CRM.DEAL_DETAIL.TABS.HISTORY'), value: 'history' },
   { label: t('CRM.DEAL_DETAIL.TABS.ACTIONS'), value: 'actions' },
@@ -138,6 +140,7 @@ useCrmRefreshOnFocus(loadDeal);
 
     <template v-if="deal">
       <DetailsTab v-show="activeTab === 'details'" :deal="deal" />
+      <TasksTab v-if="activeTab === 'tasks'" :deal-id="deal.id" />
       <ConversationsTab
         v-show="activeTab === 'conversations'"
         :deal-id="deal.id"

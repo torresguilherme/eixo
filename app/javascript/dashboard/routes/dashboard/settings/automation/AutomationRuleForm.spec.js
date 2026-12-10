@@ -6,6 +6,7 @@ import AutomationInstantTrigger from './components/AutomationInstantTrigger.vue'
 import AutomationMonitorSelect from './components/AutomationMonitorSelect.vue';
 import AutomationRunTypeSelector from './components/AutomationRunTypeSelector.vue';
 import AutomationWaitCondition from './components/AutomationWaitCondition.vue';
+import AutomationActions from './components/AutomationActions.vue';
 import MonitorsAPI from 'dashboard/api/monitors';
 
 vi.mock('vue-i18n', () => ({
@@ -362,5 +363,72 @@ describe('AutomationRuleForm', () => {
         .some(event => event.key === 'monitor_matched')
     ).toBe(false);
     expect(MonitorsAPI.get).not.toHaveBeenCalled();
+  });
+
+  describe('CRM deal rules', () => {
+    const eventKeys = wrapper =>
+      wrapper
+        .findComponent(AutomationInstantTrigger)
+        .props('events')
+        .map(event => event.key);
+    const actionKeys = wrapper =>
+      wrapper
+        .findComponent(AutomationActions)
+        .props('actionTypes')
+        .map(action => action.key);
+
+    it('offers deal events and CRM actions only with the CRM pipeline', async () => {
+      const wrapper = mountComponent({
+        mode: 'create',
+        automation: buildAutomation(),
+      });
+      wrapper.vm.open();
+      await flushPromises();
+
+      expect(eventKeys(wrapper)).not.toContain('deal_won');
+      expect(actionKeys(wrapper)).not.toContain('create_deal');
+
+      featureState.enabled.add('crm_pipeline');
+      const crmWrapper = mountComponent({
+        mode: 'create',
+        automation: buildAutomation(),
+      });
+      crmWrapper.vm.open();
+      await flushPromises();
+
+      expect(eventKeys(crmWrapper)).toContain('deal_won');
+      expect(actionKeys(crmWrapper)).toEqual(
+        expect.arrayContaining(['create_deal', 'create_task'])
+      );
+      expect(actionKeys(crmWrapper)).not.toContain('move_deal_stage');
+    });
+
+    it('limits a deal rule to deal actions and runs it right away', async () => {
+      featureState.enabled.add('crm_pipeline');
+      const wrapper = mountComponent({
+        mode: 'create',
+        automation: {
+          ...buildAutomation(),
+          event_name: 'deal_stage_changed',
+          conditions: [
+            {
+              attribute_key: 'pipeline_id',
+              filter_operator: 'equal_to',
+              values: [],
+              query_operator: null,
+              custom_attribute_type: '',
+            },
+          ],
+        },
+      });
+      wrapper.vm.open();
+      await flushPromises();
+
+      expect(actionKeys(wrapper)).toContain('move_deal_stage');
+      expect(actionKeys(wrapper)).not.toContain('resolve_conversation');
+      expect(wrapper.findComponent(AutomationRunTypeSelector).exists()).toBe(
+        false
+      );
+    });
   });
 });

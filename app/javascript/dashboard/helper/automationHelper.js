@@ -3,6 +3,7 @@ import {
   DEFAULT_CONVERSATION_CONDITION,
   DEFAULT_MESSAGE_CREATED_CONDITION,
   DEFAULT_OTHER_CONDITION,
+  DEFAULT_DEAL_CONDITION,
 } from 'dashboard/constants/automation';
 import {
   OPERATOR_TYPES_1,
@@ -88,6 +89,9 @@ export const generateCustomAttributeTypes = (customAttributes, type) => {
 
 // Leading icon per action key, shared by the automation and macro action pickers.
 const ACTION_ICONS = {
+  create_deal: 'i-lucide-hand-coins',
+  create_task: 'i-lucide-list-checks',
+  move_deal_stage: 'i-lucide-kanban-square',
   assign_agent: 'i-lucide-user-round',
   assign_team: 'i-lucide-users-round',
   remove_assigned_agent: 'i-lucide-user-round-x',
@@ -153,6 +157,8 @@ export const getActionOptions = ({
   type,
   addNoneToListFn,
   priorityOptions,
+  stageOptions = [],
+  dealStageOptions = [],
 }) => {
   const actionsMap = {
     assign_agent: addNoneToListFn ? addNoneToListFn(agents) : agents,
@@ -164,6 +170,8 @@ export const getActionOptions = ({
     remove_label: generateLabelOptions(labels),
     change_priority: priorityOptions,
     add_sla: slaPolicies,
+    create_deal: stageOptions,
+    move_deal_stage: dealStageOptions,
   };
   return actionsMap[type];
 };
@@ -183,6 +191,8 @@ export const getConditionOptions = ({
   type,
   priorityOptions,
   messageTypeOptions,
+  pipelineOptions = [],
+  stageOptions = [],
 }) => {
   if (isCustomAttributeCheckbox(customAttributes, type)) {
     return booleanFilterOptions;
@@ -206,6 +216,8 @@ export const getConditionOptions = ({
     private_note: booleanFilterOptions,
     priority: priorityOptions,
     labels: generateLabelOptions(labels),
+    pipeline_id: pipelineOptions,
+    pipeline_stage_id: stageOptions,
   };
 
   return conditionFilterMaps[type];
@@ -223,6 +235,9 @@ export const getFileName = (action, files = []) => {
 
 export const getDefaultConditions = eventName => {
   if (eventName === 'monitor_matched') return [];
+  if (eventName?.startsWith('deal_')) {
+    return structuredClone(DEFAULT_DEAL_CONDITION);
+  }
   if (eventName === 'message_created') {
     return structuredClone(DEFAULT_MESSAGE_CREATED_CONDITION);
   }

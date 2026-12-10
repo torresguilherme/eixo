@@ -55,6 +55,7 @@ class User < ApplicationRecord
   include Reportable
   include SsoAuthenticatable
   include UserAttributeHelpers
+  include UserBusinessModules
 
   devise :database_authenticatable,
          :registerable,

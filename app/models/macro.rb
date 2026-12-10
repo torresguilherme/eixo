@@ -35,7 +35,8 @@ class Macro < ApplicationRecord
                      send_attachment add_private_note send_webhook_event].freeze
 
   def set_visibility(user, params)
-    self.visibility = params[:visibility]
+    # A partial update (e.g. only the name) must not wipe the current visibility.
+    self.visibility = params[:visibility] if params[:visibility].present?
     self.visibility = :personal if user.agent?
   end
 

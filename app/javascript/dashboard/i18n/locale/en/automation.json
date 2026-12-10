@@ -200,6 +200,10 @@
       "MESSAGE_CREATED": "Message Created",
       "CONVERSATION_RESOLVED": "Conversation Resolved",
       "CONVERSATION_OPENED": "Conversation Opened",
+      "DEAL_CREATED": "CRM deal created",
+      "DEAL_STAGE_CHANGED": "CRM deal moved to another stage",
+      "DEAL_WON": "CRM deal won",
+      "DEAL_LOST": "CRM deal lost",
       "MONITOR_MATCHED": "Monitor Matched"
     },
     "ACTIONS": {
@@ -218,6 +222,9 @@
       "SEND_ATTACHMENT": "Send Attachment",
       "SEND_MESSAGE": "Send a Message",
       "ADD_PRIVATE_NOTE": "Add a Private Note",
+      "CREATE_DEAL": "Create a CRM deal (lead) in the stage",
+      "CREATE_TASK": "Create a follow-up task",
+      "MOVE_DEAL_STAGE": "Move the deal to the stage",
       "CHANGE_PRIORITY": "Change Priority",
       "ADD_SLA": "Add SLA",
       "OPEN_CONVERSATION": "Open conversation",
@@ -252,6 +259,11 @@
       "TEAM_NAME": "Team",
       "PRIORITY": "Priority",
       "LABELS": "Labels",
+      "PIPELINE": "Pipeline",
+      "PIPELINE_STAGE": "Stage",
+      "DEAL_OWNER": "Deal owner",
+      "DEAL_VALUE": "Deal value",
+      "DEAL_SOURCE": "Deal source",
       "CAPTAIN": "Captain"
     }
   }

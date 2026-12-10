@@ -1,0 +1,184 @@
+- generic [active] [ref=f19e1]:
+  - generic [ref=f19e8]:
+    - complementary [ref=f19e9]:
+      - generic [ref=f19e10]:
+        - button "Aurora Ambientes" [ref=f19e15] [cursor=pointer]
+        - generic [ref=f19e18]:
+          - link "Pesquisar..." [ref=f19e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f19e23] [cursor=pointer]
+      - navigation [ref=f19e25]:
+        - list [ref=f19e26]:
+          - listitem [ref=f19e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f19e28]:
+              - generic [ref=f19e31]:
+                - generic [ref=f19e32]: Caixa de Entrada
+                - generic [ref=f19e33]: "1"
+          - listitem [ref=f19e34] [cursor=pointer]:
+            - button "Conversas" [ref=f19e35]
+          - listitem [ref=f19e40] [cursor=pointer]:
+            - button "Captain" [ref=f19e41]
+          - listitem [ref=f19e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f19e47]
+          - listitem [ref=f19e52] [cursor=pointer]:
+            - button "Contatos" [ref=f19e53]
+          - listitem [ref=f19e58] [cursor=pointer]:
+            - button "Empresas" [ref=f19e59]
+          - listitem [ref=f19e64] [cursor=pointer]:
+            - button "CRM" [ref=f19e65]
+          - listitem [ref=f19e70] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f19e71]
+          - listitem [ref=f19e76] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f19e77]
+          - listitem [ref=f19e82] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f19e83]
+          - listitem [ref=f19e88] [cursor=pointer]:
+            - button "Pix" [ref=f19e89]
+          - listitem [ref=f19e94] [cursor=pointer]:
+            - button "Financeiro" [ref=f19e95]
+          - listitem [ref=f19e100] [cursor=pointer]:
+            - button "Agenda" [ref=f19e101]
+          - listitem [ref=f19e106] [cursor=pointer]:
+            - button "Consultas" [ref=f19e107]
+          - listitem [ref=f19e112] [cursor=pointer]:
+            - button "Relatórios" [ref=f19e113]
+          - listitem [ref=f19e118] [cursor=pointer]:
+            - button "Campanhas" [ref=f19e119]
+          - listitem [ref=f19e124] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f19e125]
+          - listitem [ref=f19e130] [cursor=pointer]:
+            - button "Configurações" [ref=f19e131]
+            - list [ref=f19e137]:
+              - listitem [ref=f19e138]:
+                - link "Conta" [ref=f19e139]:
+                  - /url: /app/accounts/1/settings/general
+              - listitem [ref=f19e143]:
+                - link "Agentes" [ref=f19e144]:
+                  - /url: /app/accounts/1/settings/agents/list
+              - listitem [ref=f19e148]:
+                - link "Times" [ref=f19e149]:
+                  - /url: /app/accounts/1/settings/teams/list
+              - listitem [ref=f19e153]:
+                - link "Caixas de Entrada" [ref=f19e154]:
+                  - /url: /app/accounts/1/settings/inboxes/list
+              - listitem [ref=f19e158]:
+                - link "Modelos" [ref=f19e159]:
+                  - /url: /app/accounts/1/settings/templates
+              - listitem [ref=f19e163]:
+                - link "Etiquetas" [ref=f19e164]:
+                  - /url: /app/accounts/1/settings/labels/list
+              - listitem [ref=f19e168]:
+                - link "Atributos Personalizados" [ref=f19e169]:
+                  - /url: /app/accounts/1/settings/custom-attributes/list
+              - listitem [ref=f19e173]:
+                - link "Automação" [ref=f19e174]:
+                  - /url: /app/accounts/1/settings/automation/list
+              - listitem [ref=f19e178]:
+                - link "Robôs" [ref=f19e179]:
+                  - /url: /app/accounts/1/settings/agent-bots
+              - listitem [ref=f19e183]:
+                - link "Macros" [ref=f19e184]:
+                  - /url: /app/accounts/1/settings/macros
+              - listitem [ref=f19e188]:
+                - link "Respostas Prontas" [ref=f19e189]:
+                  - /url: /app/accounts/1/settings/canned-response/list
+              - listitem [ref=f19e193]:
+                - link "Integrações" [ref=f19e194]:
+                  - /url: /app/accounts/1/settings/integrations
+              - listitem [ref=f19e198]:
+                - link "Dados" [ref=f19e199]:
+                  - /url: /app/accounts/1/settings/data
+              - listitem [ref=f19e203]:
+                - link "Auditoria" [ref=f19e204]:
+                  - /url: /app/accounts/1/settings/audit-logs/list
+              - listitem [ref=f19e208]:
+                - link "Funções Personalizadas" [ref=f19e209]:
+                  - /url: /app/accounts/1/settings/custom-roles/list
+              - listitem [ref=f19e213]:
+                - link "SLA" [ref=f19e214]:
+                  - /url: /app/accounts/1/settings/sla/list
+              - listitem [ref=f19e218]:
+                - link "Fluxo de Conversa" [ref=f19e219]:
+                  - /url: /app/accounts/1/settings/conversation-workflow
+              - listitem [ref=f19e223]:
+                - link "Segurança" [ref=f19e224]:
+                  - /url: /app/accounts/1/settings/security
+      - button "John john@acme.inc" [ref=f19e231] [cursor=pointer]:
+        - img [ref=f19e234]:
+          - generic [ref=f19e235]: J
+        - generic [ref=f19e236]:
+          - generic [ref=f19e237]: John
+          - generic [ref=f19e238]: john@acme.inc
+    - main [ref=f19e241]:
+      - generic [ref=f19e244]:
+        - heading "Conta" [level=1] [ref=f19e247]
+        - generic [ref=f19e249]:
+          - heading "Configurações gerais" [level=4] [ref=f19e252]
+          - generic [ref=f19e255]:
+            - generic [ref=f19e256]:
+              - generic [ref=f19e257]: Nome da Conta
+              - textbox "Nome da sua conta" [ref=f19e261]: Aurora Ambientes
+            - generic [ref=f19e262]:
+              - generic [ref=f19e263]: Idioma do site
+              - combobox [ref=f19e266]:
+                - option "العربية (ar)"
+                - option "български (bg)"
+                - option "Català (ca)"
+                - option "čeština (cs)"
+                - option "dansk (da)"
+                - option "Deutsch (de)"
+                - option "ελληνικά (el)"
+                - option "English (en)"
+                - option "Español (es)"
+                - option "Eesti keel (et)"
+                - option "فارسی (fa)"
+                - option "suomi, suomen kieli (fi)"
+                - option "Français (fr)"
+                - option "עִברִית (he)"
+                - option "Hrvatski (hr)"
+                - option "magyar nyelv (hu)"
+                - option "Bahasa Indonesia (id)"
+                - option "íslenska (is)"
+                - option "Italiano (it)"
+                - option "日本語 (ja)"
+                - option "한국어 (ko)"
+                - option "lietuvių (lt)"
+                - option "latviešu valoda (lv)"
+                - option "മലയാളം (ml)"
+                - option "Nederlands (nl)"
+                - option "norsk (no)"
+                - option "język polski (pl)"
+                - option "Português (pt)"
+                - option "Português Brasileiro (pt-BR)" [selected]
+                - option "Română (ro)"
+                - option "русский (ru)"
+                - option "slovenčina (sk)"
+                - option "slovenščina (sl)"
+                - option "Српски (sr)"
+                - option "Svenska (sv)"
+                - option "தமிழ் (ta)"
+                - option "ภาษาไทย (th)"
+                - option "Türkçe (tr)"
+                - option "украї́нська мо́ва (uk)"
+                - option "Oʻzbekcha (uz)"
+                - option "Tiếng Việt (vi)"
+                - option "中文 (zh-CN)"
+                - option "中文 (台湾) (zh-TW)"
+            - button "Atualizar configurações" [ref=f19e268] [cursor=pointer]
+        - generic [ref=f19e270]:
+          - generic [ref=f19e271]:
+            - heading "Transcrever Mensagens de Áudio" [level=4] [ref=f19e272]
+            - paragraph [ref=f19e273]: Transcreve automaticamente mensagens de áudio nas conversas. Gera uma transcrição de texto sempre que uma mensagem de áudio é enviada ou recebida, e a exibe junto da mensagem.
+          - switch "Alternar botão" [checked] [ref=f19e276] [cursor=pointer]
+        - generic [ref=f19e280]:
+          - generic [ref=f19e282]:
+            - heading "ID da Conta" [level=4] [ref=f19e283]
+            - paragraph [ref=f19e284]: Este ID é necessário se você está construindo uma integração baseada em API
+          - generic [ref=f19e287]:
+            - button "Copiar" [ref=f19e289] [cursor=pointer]
+            - code [ref=f19e292]: "1"
+        - generic [ref=f19e293]: v0.3.0Build 22f2310
+      - button [ref=f19e298] [cursor=pointer]
+  - generic [ref=f19e302] [cursor=pointer]:
+    - generic [ref=f19e303]: "54618.2"
+    - text: ms×53

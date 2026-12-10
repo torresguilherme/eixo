@@ -3,6 +3,8 @@ import { useI18n } from 'vue-i18n';
 import languages from 'dashboard/components/widgets/conversation/advancedFilterItems/languages';
 import countries from 'shared/constants/countries';
 import { useStoreGetters, useMapGetter } from 'dashboard/composables/store';
+import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
 import {
   getActionOptions,
@@ -27,6 +29,47 @@ export default function useAutomationValues() {
   const labels = useMapGetter('labels/getLabels');
   const teams = useMapGetter('teams/getTeams');
   const slaPolicies = useMapGetter('sla/getSLA');
+  const accountId = useMapGetter('getCurrentAccountId');
+  const isFeatureEnabledonAccount = useMapGetter(
+    'accounts/isFeatureEnabledonAccount'
+  );
+  const pipelinesStore = useCrmPipelinesStore();
+
+  // Deal rules and the create-deal action pick pipelines and stages, which
+  // saved rules also need to show their values when edited.
+  if (
+    isFeatureEnabledonAccount.value?.(
+      accountId.value,
+      FEATURE_FLAGS.CRM_PIPELINE
+    )
+  ) {
+    pipelinesStore.ensureLoaded().catch(() => {});
+  }
+
+  const pipelineOptions = computed(() =>
+    pipelinesStore.getPipelines.map(pipeline => ({
+      id: pipeline.id,
+      name: pipeline.name,
+    }))
+  );
+
+  const stagesWhere = predicate =>
+    pipelinesStore.getPipelines.flatMap(pipeline =>
+      (pipeline.pipelineStages || []).filter(predicate).map(stage => ({
+        id: stage.id,
+        name: `${pipeline.name} › ${stage.name}`,
+      }))
+    );
+
+  const stageOptions = computed(() => stagesWhere(() => true));
+  // New leads start in an open stage; a rule cannot move a deal into a lost
+  // stage, which needs a loss reason.
+  const openStageOptions = computed(() =>
+    stagesWhere(stage => stage.stageType === 'open')
+  );
+  const movableStageOptions = computed(() =>
+    stagesWhere(stage => stage.stageType !== 'lost')
+  );
 
   const booleanFilterOptions = computed(() => [
     { id: true, name: t('FILTER.ATTRIBUTE_LABELS.TRUE') },
@@ -109,6 +152,8 @@ export default function useAutomationValues() {
       languages,
       countries,
       type,
+      pipelineOptions: pipelineOptions.value,
+      stageOptions: stageOptions.value,
     });
   };
 
@@ -138,6 +183,8 @@ export default function useAutomationValues() {
       type,
       addNoneToListFn: addNoneToList,
       priorityOptions: priorityOptions.value,
+      stageOptions: openStageOptions.value,
+      dealStageOptions: movableStageOptions.value,
     });
   };
 

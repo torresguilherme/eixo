@@ -1,0 +1,151 @@
+name: Backend Lint & Test
+
+# Runs RuboCop, the dependency audit and the full RSpec suite on every push to
+# main and every pull request. The suite runs twice:
+#
+# - `community`: with `enterprise/` removed, the way a self-hosted owner can run
+#   EIXO without any Chatwoot Enterprise code. All EIXO modules (CRM, catalog,
+#   tracking, proposals, Pix, finance, calendar, consultations) live in the core
+#   and must pass here.
+# - `full`: with `enterprise/` present, covering the enterprise overlays.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Lints the Ruby files the push or pull request changes (AGENTS.md). Files
+  # inherited from upstream Chatwoot carry offenses that are not ours to fix in
+  # unrelated changes, so the whole tree is not linted on every run.
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Run RuboCop on changed Ruby files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            BASE_SHA=$(git rev-parse HEAD^)
+          fi
+          mapfile -t FILES < <(git diff --name-only --diff-filter=ACMR "$BASE_SHA" HEAD -- '*.rb' '*.rake' '*.jbuilder' 'Gemfile')
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "No Ruby files changed."
+            exit 0
+          fi
+          bundle exec rubocop --force-exclusion "${FILES[@]}"
+
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Run bundle-audit
+        run: |
+          bundle exec bundle-audit update
+          bundle exec bundle-audit check
+
+  rspec:
+    name: rspec (${{ matrix.edition }} ${{ matrix.ci_node_index }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [community, full]
+        ci_node_total: [8]
+        ci_node_index: [0, 1, 2, 3, 4, 5, 6, 7]
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ''
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --mount type=tmpfs,destination=/var/lib/postgresql/data
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:alpine
+        ports:
+          - 6379:6379
+        options: --entrypoint redis-server
+
+    env:
+      RAILS_ENV: test
+      POSTGRES_HOST: localhost
+      POSTGRES_USERNAME: postgres
+      REDIS_URL: redis://localhost:6379
+      NODE_OPTIONS: --openssl-legacy-provider
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'pnpm'
+
+      - name: Install pnpm dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install libvips
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64
+
+      - name: Remove enterprise code
+        if: matrix.edition == 'community'
+        run: rm -rf enterprise spec/enterprise
+
+      - name: Prepare database
+        run: bundle exec rake db:create db:schema:load
+
+      - name: Run RSpec (sharded)
+        run: |
+          # Round-robin split keeps slow specs spread across the shards.
+          mapfile -t SPEC_FILES < <(find spec -name '*_spec.rb' | sort)
+          TESTS=()
+          for i in "${!SPEC_FILES[@]}"; do
+            if [ $(( i % ${{ matrix.ci_node_total }} )) -eq ${{ matrix.ci_node_index }} ]; then
+              TESTS+=("${SPEC_FILES[$i]}")
+            fi
+          done
+          if [ ${#TESTS[@]} -gt 0 ]; then
+            bundle exec rspec --profile=10 --format progress "${TESTS[@]}"
+          fi
+
+      - name: Upload Rails log
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rails-log-${{ matrix.edition }}-${{ matrix.ci_node_index }}
+          path: log

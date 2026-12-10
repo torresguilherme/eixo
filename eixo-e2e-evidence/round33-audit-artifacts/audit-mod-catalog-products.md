@@ -1,0 +1,110 @@
+- generic [active] [ref=f11e1]:
+  - generic [ref=f11e8]:
+    - complementary [ref=f11e9]:
+      - generic [ref=f11e10]:
+        - button "Aurora Ambientes" [ref=f11e15] [cursor=pointer]
+        - generic [ref=f11e18]:
+          - link "Pesquisar..." [ref=f11e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f11e23] [cursor=pointer]
+      - navigation [ref=f11e25]:
+        - list [ref=f11e26]:
+          - listitem [ref=f11e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f11e28]:
+              - generic [ref=f11e31]:
+                - generic [ref=f11e32]: Caixa de Entrada
+                - generic [ref=f11e33]: "1"
+          - listitem [ref=f11e34] [cursor=pointer]:
+            - button "Conversas" [ref=f11e35]
+          - listitem [ref=f11e40] [cursor=pointer]:
+            - button "Captain" [ref=f11e41]
+          - listitem [ref=f11e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f11e47]
+          - listitem [ref=f11e52] [cursor=pointer]:
+            - button "Contatos" [ref=f11e53]
+          - listitem [ref=f11e58] [cursor=pointer]:
+            - button "Empresas" [ref=f11e59]
+          - listitem [ref=f11e64] [cursor=pointer]:
+            - button "CRM" [ref=f11e65]
+          - listitem [ref=f11e70] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f11e71]
+            - list [ref=f11e77]:
+              - listitem [ref=f11e78]:
+                - link "Produtos" [ref=f11e79]:
+                  - /url: /app/accounts/1/catalog/products
+              - listitem [ref=f11e83]:
+                - link "Categorias" [ref=f11e84]:
+                  - /url: /app/accounts/1/catalog/categories
+              - listitem [ref=f11e88]:
+                - link "Fornecedores" [ref=f11e89]:
+                  - /url: /app/accounts/1/catalog/suppliers
+          - listitem [ref=f11e93] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f11e94]
+          - listitem [ref=f11e99] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f11e100]
+          - listitem [ref=f11e105] [cursor=pointer]:
+            - button "Pix" [ref=f11e106]
+          - listitem [ref=f11e111] [cursor=pointer]:
+            - button "Financeiro" [ref=f11e112]
+          - listitem [ref=f11e117] [cursor=pointer]:
+            - button "Agenda" [ref=f11e118]
+          - listitem [ref=f11e123] [cursor=pointer]:
+            - button "Consultas" [ref=f11e124]
+          - listitem [ref=f11e129] [cursor=pointer]:
+            - button "Relatórios" [ref=f11e130]
+          - listitem [ref=f11e135] [cursor=pointer]:
+            - button "Campanhas" [ref=f11e136]
+          - listitem [ref=f11e141] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f11e142]
+          - listitem [ref=f11e147] [cursor=pointer]:
+            - button "Configurações" [ref=f11e148]
+      - button "John john@acme.inc" [ref=f11e156] [cursor=pointer]:
+        - img [ref=f11e159]:
+          - generic [ref=f11e160]: J
+        - generic [ref=f11e161]:
+          - generic [ref=f11e162]: John
+          - generic [ref=f11e163]: john@acme.inc
+    - main [ref=f11e166]:
+      - generic [ref=f11e167]:
+        - generic [ref=f11e168]:
+          - generic [ref=f11e169]:
+            - generic [ref=f11e170]: Catálogo & Estoque
+            - heading "Produtos" [level=1] [ref=f11e171]
+            - paragraph [ref=f11e172]: Gerencie seu catálogo, preços e estoque.
+          - button "Novo produto" [ref=f11e174] [cursor=pointer]
+        - generic [ref=f11e178]:
+          - generic [ref=f11e179]:
+            - generic [ref=f11e180]:
+              - generic [ref=f11e181]:
+                - generic [ref=f11e182]: Produtos
+                - generic [ref=f11e183]: "0"
+              - generic [ref=f11e184]:
+                - generic [ref=f11e185]: Estoque baixo
+                - generic [ref=f11e186]: "0"
+              - generic [ref=f11e187]:
+                - generic [ref=f11e188]: Valor em estoque
+                - generic [ref=f11e189]: R$ 0,00
+            - generic [ref=f11e190]:
+              - searchbox "Buscar por nome ou SKU" [ref=f11e194]
+              - combobox "Categoria" [ref=f11e196]:
+                - option "Todas as categorias" [selected]
+              - combobox "Tipo" [ref=f11e198]:
+                - option "Todos os tipos" [selected]
+                - option "Produto"
+                - option "Serviço"
+                - option "Digital"
+                - option "Insumo"
+                - option "Kit"
+              - combobox "Situação" [ref=f11e200]:
+                - option "Todas as situações" [selected]
+                - option "Somente ativos"
+              - button "Limpar filtros" [ref=f11e201] [cursor=pointer]
+          - generic [ref=f11e208]:
+            - generic [ref=f11e209]:
+              - heading "Nenhum produto encontrado" [level=2] [ref=f11e210]
+              - paragraph [ref=f11e211]: Ajuste os filtros ou crie um novo produto.
+            - button "Novo produto" [ref=f11e213] [cursor=pointer]
+      - button [ref=f11e218] [cursor=pointer]
+  - generic [ref=f11e222] [cursor=pointer]:
+    - generic [ref=f11e223]: "2830.0"
+    - text: ms×15

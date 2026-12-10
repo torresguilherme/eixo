@@ -1,0 +1,299 @@
+- generic [active] [ref=f3e1]:
+  - generic [ref=f3e12]:
+    - complementary [ref=f3e13]:
+      - generic [ref=f3e14]:
+        - button "Aurora Ambientes" [ref=f3e19] [cursor=pointer]
+        - generic [ref=f3e22]:
+          - link "Pesquisar..." [ref=f3e23] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f3e27] [cursor=pointer]
+      - navigation [ref=f3e29]:
+        - list [ref=f3e30]:
+          - listitem [ref=f3e31] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f3e32]:
+              - generic [ref=f3e35]:
+                - generic [ref=f3e36]: Caixa de Entrada
+                - generic [ref=f3e37]: "1"
+          - listitem [ref=f3e38] [cursor=pointer]:
+            - button "Conversas" [ref=f3e39]
+          - listitem [ref=f3e44] [cursor=pointer]:
+            - button "Captain" [ref=f3e45]
+          - listitem [ref=f3e50] [cursor=pointer]:
+            - button "Chamadas" [ref=f3e51]
+          - listitem [ref=f3e56] [cursor=pointer]:
+            - button "Contatos" [ref=f3e57]
+          - listitem [ref=f3e62] [cursor=pointer]:
+            - button "Empresas" [ref=f3e63]
+          - listitem [ref=f3e68] [cursor=pointer]:
+            - button "CRM" [ref=f3e69]
+            - list [ref=f3e75]:
+              - listitem [ref=f3e76]:
+                - link "Visão geral" [ref=f3e77]:
+                  - /url: /app/accounts/1/crm/overview
+              - listitem [ref=f3e81]:
+                - link "Funil de vendas" [ref=f3e82]:
+                  - /url: /app/accounts/1/crm/pipeline
+              - listitem [ref=f3e86]:
+                - link "Negociações" [ref=f3e87]:
+                  - /url: /app/accounts/1/crm/deals
+              - listitem [ref=f3e91]:
+                - link "Salesbot" [ref=f3e92]:
+                  - /url: /app/accounts/1/crm/automations
+              - listitem [ref=f3e96]:
+                - link "Configurações do funil" [ref=f3e97]:
+                  - /url: /app/accounts/1/crm/settings
+          - listitem [ref=f3e101] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f3e102]
+          - listitem [ref=f3e107] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f3e108]
+          - listitem [ref=f3e113] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f3e114]
+          - listitem [ref=f3e119] [cursor=pointer]:
+            - button "Pix" [ref=f3e120]
+          - listitem [ref=f3e125] [cursor=pointer]:
+            - button "Financeiro" [ref=f3e126]
+          - listitem [ref=f3e131] [cursor=pointer]:
+            - button "Agenda" [ref=f3e132]
+          - listitem [ref=f3e137] [cursor=pointer]:
+            - button "Consultas" [ref=f3e138]
+          - listitem [ref=f3e143] [cursor=pointer]:
+            - button "Relatórios" [ref=f3e144]
+          - listitem [ref=f3e149] [cursor=pointer]:
+            - button "Campanhas" [ref=f3e150]
+          - listitem [ref=f3e155] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f3e156]
+          - listitem [ref=f3e161] [cursor=pointer]:
+            - button "Configurações" [ref=f3e162]
+      - button "John john@acme.inc" [ref=f3e170] [cursor=pointer]:
+        - img [ref=f3e173]:
+          - generic [ref=f3e174]: J
+        - generic [ref=f3e175]:
+          - generic [ref=f3e176]: John
+          - generic [ref=f3e177]: john@acme.inc
+    - main [ref=f3e180]:
+      - generic [ref=f3e181]:
+        - generic [ref=f3e182]:
+          - generic [ref=f3e183]:
+            - heading "Funil de vendas" [level=1] [ref=f3e184]
+            - paragraph [ref=f3e185]: Arraste as negociações entre as etapas para atualizar o progresso.
+          - generic [ref=f3e186]:
+            - combobox "Funil" [ref=f3e188]:
+              - option "Comercial 2026" [selected]
+              - option "Pipeline-Test-6541"
+              - option "Funil de vendas"
+              - option "Funil de pacientes"
+            - button "Adicionar negociação" [ref=f3e189] [cursor=pointer]
+        - generic [ref=f3e194]:
+          - generic [ref=f3e195]:
+            - generic [ref=f3e196]:
+              - heading "Novo lead" [level=3] [ref=f3e198]
+              - generic [ref=f3e199]: "2"
+            - generic [ref=f3e200]: R$ 12.150,00
+            - generic [ref=f3e202]:
+              - article [ref=f3e203] [cursor=pointer]:
+                - generic [ref=f3e204]:
+                  - paragraph [ref=f3e205]: Quarto infantil completo - Helena Castro
+                  - generic [ref=f3e206]: Aberta
+                - paragraph [ref=f3e208]: Helena Castro
+                - generic [ref=f3e209]:
+                  - generic [ref=f3e210]: R$ 4.350,00
+                  - img [ref=f3e213]:
+                    - generic [ref=f3e214]: J
+                - paragraph [ref=f3e215]: 4 de dez. de 2026
+              - article [ref=f3e216] [cursor=pointer]:
+                - generic [ref=f3e217]:
+                  - paragraph [ref=f3e218]: Home theater planejado - Roberto Lima
+                  - generic [ref=f3e219]: Aberta
+                - paragraph [ref=f3e221]: Roberto Lima
+                - generic [ref=f3e222]:
+                  - generic [ref=f3e223]: R$ 7.800,00
+                  - img [ref=f3e226]:
+                    - generic [ref=f3e227]: J
+                - paragraph [ref=f3e228]: 4 de dez. de 2026
+            - button "Adicionar negociação" [ref=f3e230] [cursor=pointer]
+          - generic [ref=f3e233]:
+            - generic [ref=f3e234]:
+              - heading "Qualificacao" [level=3] [ref=f3e236]
+              - generic [ref=f3e237]: "2"
+            - generic [ref=f3e238]: R$ 16.050,00
+            - generic [ref=f3e240]:
+              - article [ref=f3e241] [cursor=pointer]:
+                - generic [ref=f3e242]:
+                  - paragraph [ref=f3e243]: Guarda-roupa casal - Larissa Cordeiro
+                  - generic [ref=f3e244]: Aberta
+                - paragraph [ref=f3e246]: Larissa Cordeiro
+                - generic [ref=f3e247]:
+                  - generic [ref=f3e248]: R$ 6.150,00
+                  - img [ref=f3e251]:
+                    - generic [ref=f3e252]: J
+                - paragraph [ref=f3e253]: 30 de nov. de 2026
+              - article [ref=f3e254] [cursor=pointer]:
+                - generic [ref=f3e255]:
+                  - paragraph [ref=f3e256]: Sala de estar completa - Patricia Nunes
+                  - generic [ref=f3e257]: Aberta
+                - paragraph [ref=f3e259]: Patricia Nunes
+                - generic [ref=f3e260]:
+                  - generic [ref=f3e261]: R$ 9.900,00
+                  - img [ref=f3e264]:
+                    - generic [ref=f3e265]: J
+                - paragraph [ref=f3e266]: 30 de nov. de 2026
+            - button "Adicionar negociação" [ref=f3e268] [cursor=pointer]
+          - generic [ref=f3e271]:
+            - generic [ref=f3e272]:
+              - heading "Proposta enviada" [level=3] [ref=f3e274]
+              - generic [ref=f3e275]: "3"
+            - generic [ref=f3e276]: R$ 96.900,00
+            - generic [ref=f3e278]:
+              - article [ref=f3e279] [cursor=pointer]:
+                - generic [ref=f3e280]:
+                  - paragraph [ref=f3e281]: Cozinha planejada - Fernanda Alves
+                  - generic [ref=f3e282]: Aberta
+                - paragraph [ref=f3e284]: Fernanda Alves
+                - generic [ref=f3e285]:
+                  - generic [ref=f3e286]: R$ 12.400,00
+                  - img [ref=f3e289]:
+                    - generic [ref=f3e290]: J
+                - paragraph [ref=f3e291]: 1 de dez. de 2026
+              - article [ref=f3e292] [cursor=pointer]:
+                - generic [ref=f3e293]:
+                  - paragraph [ref=f3e294]: Reforma apartamento 92 m2 - Rafael Lima
+                  - generic [ref=f3e295]: Aberta
+                - paragraph [ref=f3e297]: Rafael Lima
+                - generic [ref=f3e298]:
+                  - generic [ref=f3e299]: R$ 48.500,00
+                  - img [ref=f3e302]:
+                    - generic [ref=f3e303]: J
+                - paragraph [ref=f3e304]: 30 de nov. de 2026
+              - article [ref=f3e305] [cursor=pointer]:
+                - generic [ref=f3e306]:
+                  - paragraph [ref=f3e307]: Projeto corporativo 12 estacoes - Studio Lumen
+                  - generic [ref=f3e308]: Aberta
+                - paragraph [ref=f3e310]: Henrique Barbosa
+                - generic [ref=f3e311]:
+                  - generic [ref=f3e312]: R$ 36.000,00
+                  - img [ref=f3e315]:
+                    - generic [ref=f3e316]: J
+                - paragraph [ref=f3e317]: 30 de nov. de 2026
+            - button "Adicionar negociação" [ref=f3e319] [cursor=pointer]
+          - generic [ref=f3e322]:
+            - generic [ref=f3e323]:
+              - heading "Negociacao" [level=3] [ref=f3e325]
+              - generic [ref=f3e326]: "3"
+            - generic [ref=f3e327]: R$ 102.080,00
+            - generic [ref=f3e329]:
+              - article [ref=f3e330] [cursor=pointer]:
+                - generic [ref=f3e331]:
+                  - paragraph [ref=f3e332]: Home office completo - Diego Martins
+                  - generic [ref=f3e333]: Aberta
+                - paragraph [ref=f3e335]: Diego Martins
+                - generic [ref=f3e336]:
+                  - generic [ref=f3e337]: R$ 2.780,00
+                  - img [ref=f3e340]:
+                    - generic [ref=f3e341]: J
+                - paragraph [ref=f3e342]: 1 de dez. de 2026
+              - article [ref=f3e343] [cursor=pointer]:
+                - generic [ref=f3e344]:
+                  - paragraph [ref=f3e345]: Lote 3 dormitorios - Construtora Vale Verde
+                  - generic [ref=f3e346]: Aberta
+                - paragraph [ref=f3e348]: Diego Martins
+                - generic [ref=f3e349]:
+                  - generic [ref=f3e350]: R$ 84.000,00
+                  - img [ref=f3e353]:
+                    - generic [ref=f3e354]: J
+                - paragraph [ref=f3e355]: 30 de nov. de 2026
+              - article [ref=f3e356] [cursor=pointer]:
+                - generic [ref=f3e357]:
+                  - paragraph [ref=f3e358]: Mobiliario recepcao - Camila Prado
+                  - generic [ref=f3e359]: Aberta
+                - paragraph [ref=f3e361]: Camila Prado
+                - generic [ref=f3e362]:
+                  - generic [ref=f3e363]: R$ 15.300,00
+                  - img [ref=f3e366]:
+                    - generic [ref=f3e367]: J
+                - paragraph [ref=f3e368]: 30 de nov. de 2026
+            - button "Adicionar negociação" [ref=f3e370] [cursor=pointer]
+          - generic [ref=f3e373]:
+            - generic [ref=f3e374]:
+              - heading "Fechado · Ganho" [level=3] [ref=f3e376]
+              - generic [ref=f3e377]: "4"
+            - generic [ref=f3e378]: R$ 41.540,00
+            - generic [ref=f3e380]:
+              - article [ref=f3e381] [cursor=pointer]:
+                - generic [ref=f3e382]:
+                  - paragraph [ref=f3e383]: Sofa retratil 3 lugares - Mariana Souza
+                  - generic [ref=f3e384]: Ganha
+                - paragraph [ref=f3e386]: Mariana Souza
+                - generic [ref=f3e387]:
+                  - generic [ref=f3e388]: R$ 4.890,00
+                  - img [ref=f3e391]:
+                    - generic [ref=f3e392]: J
+                - paragraph [ref=f3e393]: 1 de dez. de 2026
+              - article [ref=f3e394] [cursor=pointer]:
+                - generic [ref=f3e395]:
+                  - paragraph [ref=f3e396]: Mesa de jantar 6 cadeiras - Bruno Tanaka
+                  - generic [ref=f3e397]: Ganha
+                - paragraph [ref=f3e399]: Bruno Tanaka
+                - generic [ref=f3e400]:
+                  - generic [ref=f3e401]: R$ 3.250,00
+                  - img [ref=f3e404]:
+                    - generic [ref=f3e405]: J
+                - paragraph [ref=f3e406]: 1 de dez. de 2026
+              - article [ref=f3e407] [cursor=pointer]:
+                - generic [ref=f3e408]:
+                  - paragraph [ref=f3e409]: Apartamento decorado - Gustavo Ribeiro
+                  - generic [ref=f3e410]: Ganha
+                - paragraph [ref=f3e412]: Gustavo Ribeiro
+                - generic [ref=f3e413]:
+                  - generic [ref=f3e414]: R$ 27.800,00
+                  - img [ref=f3e417]:
+                    - generic [ref=f3e418]: J
+                - paragraph [ref=f3e419]: 30 de nov. de 2026
+              - article [ref=f3e420] [cursor=pointer]:
+                - generic [ref=f3e421]:
+                  - paragraph [ref=f3e422]: Escritorio home office - Henrique Barbosa
+                  - generic [ref=f3e423]: Ganha
+                - paragraph [ref=f3e425]: Henrique Barbosa
+                - generic [ref=f3e426]:
+                  - generic [ref=f3e427]: R$ 5.600,00
+                  - img [ref=f3e430]:
+                    - generic [ref=f3e431]: J
+                - paragraph [ref=f3e432]: 30 de nov. de 2026
+            - button "Adicionar negociação" [ref=f3e434] [cursor=pointer]
+          - generic [ref=f3e437]:
+            - generic [ref=f3e438]:
+              - heading "Perdido" [level=3] [ref=f3e440]
+              - generic [ref=f3e441]: "2"
+            - generic [ref=f3e442]: R$ 40.900,00
+            - generic [ref=f3e444]:
+              - article [ref=f3e445] [cursor=pointer]:
+                - generic [ref=f3e446]:
+                  - paragraph [ref=f3e447]: Varanda gourmet - Bruno Tanaka
+                  - generic [ref=f3e448]: Perdida
+                - paragraph [ref=f3e450]: Bruno Tanaka
+                - generic [ref=f3e451]:
+                  - generic [ref=f3e452]: R$ 18.900,00
+                  - img [ref=f3e455]:
+                    - generic [ref=f3e456]: J
+                - paragraph [ref=f3e457]: 30 de nov. de 2026
+              - article [ref=f3e458] [cursor=pointer]:
+                - generic [ref=f3e459]:
+                  - paragraph [ref=f3e460]: Sala comercial - Patricia Nunes
+                  - generic [ref=f3e461]: Perdida
+                - paragraph [ref=f3e463]: Patricia Nunes
+                - generic [ref=f3e464]:
+                  - generic [ref=f3e465]: R$ 22.000,00
+                  - img [ref=f3e468]:
+                    - generic [ref=f3e469]: J
+                - paragraph [ref=f3e470]: 30 de nov. de 2026
+            - button "Adicionar negociação" [ref=f3e472] [cursor=pointer]
+          - generic [ref=f3e475]:
+            - generic [ref=f3e476]:
+              - heading "E2E Stage" [level=3] [ref=f3e478]
+              - generic [ref=f3e479]: "0"
+            - generic [ref=f3e480]: R$ 0,00
+            - paragraph [ref=f3e483]: Nenhuma negociação
+            - button "Adicionar negociação" [ref=f3e485] [cursor=pointer]
+      - button [ref=f3e491] [cursor=pointer]
+  - generic [ref=f3e9] [cursor=pointer]:
+    - generic [ref=f3e493]: "72735.9"
+    - text: ms×51

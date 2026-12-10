@@ -157,7 +157,8 @@ const handleLostMoveSubmit = async payload => {
 
 const handleAddDeal = stage => {
   formRef.value?.open({
-    pipelineId: selectedPipelineId.value,
+    // The board shows activePipeline even before selectedPipelineId is set.
+    pipelineId: activePipeline.value?.id,
     stageId: stage?.id,
   });
 };

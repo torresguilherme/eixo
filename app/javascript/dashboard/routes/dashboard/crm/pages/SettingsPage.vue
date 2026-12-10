@@ -19,6 +19,8 @@ import Label from 'dashboard/components-next/label/Label.vue';
 import CrmPageLayout from '../components/CrmPageLayout.vue';
 import PipelineFormDialog from '../components/settings/PipelineFormDialog.vue';
 import StageFormDialog from '../components/settings/StageFormDialog.vue';
+import LossReasonsSettings from '../components/settings/LossReasonsSettings.vue';
+import GoalsSettings from '../components/settings/GoalsSettings.vue';
 
 const { t } = useI18n();
 const pipelinesStore = useCrmPipelinesStore();
@@ -312,6 +314,16 @@ onMounted(initialize);
         </p>
       </section>
     </div>
+
+    <LossReasonsSettings
+      v-if="!isLoading"
+      class="px-6 pb-6 border-t pt-6 border-n-weak"
+    />
+
+    <GoalsSettings
+      v-if="!isLoading"
+      class="px-6 pb-6 border-t pt-6 border-n-weak"
+    />
 
     <PipelineFormDialog
       ref="pipelineDialogRef"
