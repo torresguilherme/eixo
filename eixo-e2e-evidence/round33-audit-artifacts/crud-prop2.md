@@ -1,0 +1,154 @@
+- generic [active] [ref=f139e1]:
+  - generic [ref=f139e8]:
+    - complementary [ref=f139e9]:
+      - generic [ref=f139e10]:
+        - button "Aurora Ambientes" [ref=f139e15] [cursor=pointer]
+        - generic [ref=f139e18]:
+          - link "Pesquisar..." [ref=f139e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f139e23] [cursor=pointer]
+      - navigation [ref=f139e25]:
+        - list [ref=f139e26]:
+          - listitem [ref=f139e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f139e28]:
+              - generic [ref=f139e31]:
+                - generic [ref=f139e32]: Caixa de Entrada
+                - generic [ref=f139e33]: "1"
+          - listitem [ref=f139e34] [cursor=pointer]:
+            - button "Conversas" [ref=f139e35]
+          - listitem [ref=f139e40] [cursor=pointer]:
+            - button "Captain" [ref=f139e41]
+          - listitem [ref=f139e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f139e47]
+          - listitem [ref=f139e52] [cursor=pointer]:
+            - button "Contatos" [ref=f139e53]
+          - listitem [ref=f139e58] [cursor=pointer]:
+            - button "Empresas" [ref=f139e59]
+          - listitem [ref=f139e64] [cursor=pointer]:
+            - button "CRM" [ref=f139e65]
+          - listitem [ref=f139e70] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f139e71]
+          - listitem [ref=f139e76] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f139e77]
+          - listitem [ref=f139e82] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f139e83]
+            - list [ref=f139e89]:
+              - listitem [ref=f139e90]:
+                - link "Propostas" [ref=f139e91]:
+                  - /url: /app/accounts/1/proposals/list
+              - listitem [ref=f139e95]:
+                - link "Modelos" [ref=f139e96]:
+                  - /url: /app/accounts/1/proposals/templates
+              - listitem [ref=f139e100]:
+                - link "Documentos" [ref=f139e101]:
+                  - /url: /app/accounts/1/proposals/documents
+          - listitem [ref=f139e105] [cursor=pointer]:
+            - button "Pix" [ref=f139e106]
+          - listitem [ref=f139e111] [cursor=pointer]:
+            - button "Financeiro" [ref=f139e112]
+          - listitem [ref=f139e117] [cursor=pointer]:
+            - button "Agenda" [ref=f139e118]
+          - listitem [ref=f139e123] [cursor=pointer]:
+            - button "Consultas" [ref=f139e124]
+          - listitem [ref=f139e129] [cursor=pointer]:
+            - button "Relatórios" [ref=f139e130]
+          - listitem [ref=f139e135] [cursor=pointer]:
+            - button "Campanhas" [ref=f139e136]
+          - listitem [ref=f139e141] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f139e142]
+          - listitem [ref=f139e147] [cursor=pointer]:
+            - button "Configurações" [ref=f139e148]
+      - button "John john@acme.inc" [ref=f139e156] [cursor=pointer]:
+        - img [ref=f139e159]:
+          - generic [ref=f139e160]: J
+        - generic [ref=f139e161]:
+          - generic [ref=f139e162]: John
+          - generic [ref=f139e163]: john@acme.inc
+    - main [ref=f139e166]:
+      - generic [ref=f139e167]:
+        - generic [ref=f139e168]:
+          - generic [ref=f139e169]:
+            - generic [ref=f139e170]: Propostas & Documentos
+            - heading "Propostas" [level=1] [ref=f139e171]
+            - paragraph [ref=f139e172]: Crie, envie e acompanhe suas propostas comerciais.
+          - generic [ref=f139e173]:
+            - button "Exportar CSV" [ref=f139e174] [cursor=pointer]
+            - button "Nova proposta" [ref=f139e177] [cursor=pointer]
+        - generic [ref=f139e181]:
+          - generic [ref=f139e183]:
+            - searchbox "Buscar propostas" [ref=f139e187]
+            - combobox "Situação" [ref=f139e189]:
+              - option "Todas as situações" [selected]
+              - option "Rascunho"
+              - option "Enviada"
+              - option "Aceita"
+              - option "Rejeitada"
+              - option "Expirada"
+          - table [ref=f139e191]:
+            - rowgroup [ref=f139e192]:
+              - row [ref=f139e193]:
+                - columnheader "Número" [ref=f139e194]
+                - columnheader "Título" [ref=f139e195]
+                - columnheader "Contato" [ref=f139e196]
+                - columnheader "Situação" [ref=f139e197]
+                - columnheader "Total" [ref=f139e198]
+                - columnheader "Válida até" [ref=f139e199]
+                - columnheader "Atualizada em" [ref=f139e200]
+                - columnheader "Ações" [ref=f139e201]
+            - rowgroup [ref=f139e202]:
+              - row [ref=f139e203] [cursor=pointer]:
+                - cell "ORC-20261203-3820" [ref=f139e204]
+                - cell "Proposta E2E - Validação Real" [ref=f139e205]
+                - cell "Mariana Souza" [ref=f139e207]
+                - cell "Aceita" [ref=f139e208]
+                - cell "R$ 2.490,00" [ref=f139e211]
+                - cell "—" [ref=f139e212]
+                - cell "03/12/2026 18:47" [ref=f139e213]
+                - cell [ref=f139e214]:
+                  - generic [ref=f139e215]:
+                    - button "Editar" [ref=f139e216]
+                    - generic "Excluir" [ref=f139e218]:
+                      - button [ref=f139e219]
+              - row [ref=f139e221] [cursor=pointer]:
+                - cell "ORC-20261202-1238" [ref=f139e222]
+                - cell "Proposta E2E Form" [ref=f139e223]
+                - cell "Guilherme Torres" [ref=f139e225]
+                - cell "Aceita" [ref=f139e226]
+                - cell "R$ 600,00" [ref=f139e229]
+                - cell "—" [ref=f139e230]
+                - cell "02/12/2026 19:55" [ref=f139e231]
+                - cell [ref=f139e232]:
+                  - generic [ref=f139e233]:
+                    - button "Editar" [ref=f139e234]
+                    - generic "Excluir" [ref=f139e236]:
+                      - button [ref=f139e237]
+              - row [ref=f139e239] [cursor=pointer]:
+                - cell "ORC-20261202-6639" [ref=f139e240]
+                - cell "Proposta E2E WhatsApp" [ref=f139e241]
+                - cell "—" [ref=f139e243]
+                - cell "Aceita" [ref=f139e244]
+                - cell "R$ 500,00" [ref=f139e247]
+                - cell "—" [ref=f139e248]
+                - cell "03/12/2026 11:31" [ref=f139e249]
+                - cell [ref=f139e250]:
+                  - generic [ref=f139e251]:
+                    - button "Editar" [ref=f139e252]
+                    - generic "Excluir" [ref=f139e254]:
+                      - button [ref=f139e255]
+              - row [ref=f139e257] [cursor=pointer]:
+                - cell "ORC-20261202-7330" [ref=f139e258]
+                - cell "Proposta Mesa Aurora - Escritório Acme" [ref=f139e259]
+                - cell "—" [ref=f139e261]
+                - cell "Enviada" [ref=f139e262]
+                - cell "R$ 4.482,00" [ref=f139e265]
+                - cell "—" [ref=f139e266]
+                - cell "02/12/2026 14:29" [ref=f139e267]
+                - cell [ref=f139e268]:
+                  - generic [ref=f139e269]:
+                    - button "Editar" [ref=f139e270]
+                    - generic "Excluir" [ref=f139e272]:
+                      - button [ref=f139e273]
+      - button [ref=f139e278] [cursor=pointer]
+  - generic [ref=f139e282] [cursor=pointer]:
+    - generic [ref=f139e283]: "50249.0"
+    - text: ms×40

@@ -18,6 +18,8 @@ RSpec.describe Conversation do
     it { is_expected.to belong_to(:assignee).optional }
     it { is_expected.to belong_to(:ai_assignee).optional }
     it { is_expected.to belong_to(:team).optional }
+    it { is_expected.to have_many(:deal_conversations).dependent(:destroy_async) }
+    it { is_expected.to have_many(:deals).through(:deal_conversations) }
     it { is_expected.to belong_to(:campaign).optional }
   end
 

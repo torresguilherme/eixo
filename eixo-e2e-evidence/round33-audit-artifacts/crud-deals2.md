@@ -1,0 +1,437 @@
+- generic [active] [ref=f137e1]:
+  - generic [ref=f137e4]:
+    - complementary [ref=f137e5]:
+      - generic [ref=f137e6]:
+        - button "Aurora Ambientes" [ref=f137e11] [cursor=pointer]
+        - generic [ref=f137e14]:
+          - link "Pesquisar..." [ref=f137e15] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f137e19] [cursor=pointer]
+      - navigation [ref=f137e21]:
+        - list [ref=f137e22]:
+          - listitem [ref=f137e23] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f137e24]:
+              - generic [ref=f137e27]:
+                - generic [ref=f137e28]: Caixa de Entrada
+                - generic [ref=f137e29]: "1"
+          - listitem [ref=f137e30] [cursor=pointer]:
+            - button "Conversas" [ref=f137e31]
+          - listitem [ref=f137e36] [cursor=pointer]:
+            - button "Captain" [ref=f137e37]
+          - listitem [ref=f137e42] [cursor=pointer]:
+            - button "Chamadas" [ref=f137e43]
+          - listitem [ref=f137e48] [cursor=pointer]:
+            - button "Contatos" [ref=f137e49]
+          - listitem [ref=f137e54] [cursor=pointer]:
+            - button "Empresas" [ref=f137e55]
+          - listitem [ref=f137e60] [cursor=pointer]:
+            - button "CRM" [ref=f137e61]
+            - list [ref=f137e67]:
+              - listitem [ref=f137e68]:
+                - link "Visão geral" [ref=f137e69]:
+                  - /url: /app/accounts/1/crm/overview
+              - listitem [ref=f137e73]:
+                - link "Funil de vendas" [ref=f137e74]:
+                  - /url: /app/accounts/1/crm/pipeline
+              - listitem [ref=f137e78]:
+                - link "Negociações" [ref=f137e79]:
+                  - /url: /app/accounts/1/crm/deals
+              - listitem [ref=f137e83]:
+                - link "Salesbot" [ref=f137e84]:
+                  - /url: /app/accounts/1/crm/automations
+              - listitem [ref=f137e88]:
+                - link "Configurações do funil" [ref=f137e89]:
+                  - /url: /app/accounts/1/crm/settings
+          - listitem [ref=f137e93] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f137e94]
+          - listitem [ref=f137e99] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f137e100]
+          - listitem [ref=f137e105] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f137e106]
+          - listitem [ref=f137e111] [cursor=pointer]:
+            - button "Pix" [ref=f137e112]
+          - listitem [ref=f137e117] [cursor=pointer]:
+            - button "Financeiro" [ref=f137e118]
+          - listitem [ref=f137e123] [cursor=pointer]:
+            - button "Agenda" [ref=f137e124]
+          - listitem [ref=f137e129] [cursor=pointer]:
+            - button "Consultas" [ref=f137e130]
+          - listitem [ref=f137e135] [cursor=pointer]:
+            - button "Relatórios" [ref=f137e136]
+          - listitem [ref=f137e141] [cursor=pointer]:
+            - button "Campanhas" [ref=f137e142]
+          - listitem [ref=f137e147] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f137e148]
+          - listitem [ref=f137e153] [cursor=pointer]:
+            - button "Configurações" [ref=f137e154]
+      - button "John john@acme.inc" [ref=f137e162] [cursor=pointer]:
+        - img [ref=f137e165]:
+          - generic [ref=f137e166]: J
+        - generic [ref=f137e167]:
+          - generic [ref=f137e168]: John
+          - generic [ref=f137e169]: john@acme.inc
+    - main [ref=f137e172]:
+      - generic [ref=f137e173]:
+        - generic [ref=f137e174]:
+          - generic [ref=f137e175]:
+            - heading "Negociações" [level=1] [ref=f137e176]
+            - paragraph [ref=f137e177]: Todas as negociações dos seus funis.
+          - button "Nova negociação" [ref=f137e179] [cursor=pointer]
+        - generic [ref=f137e183]:
+          - generic [ref=f137e185]:
+            - searchbox "Buscar pelo nome da negociação" [ref=f137e189]
+            - combobox "Funil" [ref=f137e191]:
+              - option "Funil" [disabled] [selected]
+              - option "Comercial 2026"
+              - option "Pipeline-Test-6541"
+              - option "Funil de vendas"
+              - option "Funil de pacientes"
+            - combobox "Etapa" [ref=f137e193]:
+              - option "Etapa" [disabled] [selected]
+              - option "Novo lead"
+              - option "Qualificacao"
+              - option "Proposta enviada"
+              - option "Negociacao"
+              - option "Fechado · Ganho"
+              - option "Perdido"
+              - option "E2E Stage"
+            - combobox "Situação" [ref=f137e195]:
+              - option "Situação" [disabled] [selected]
+              - option "Aberta"
+              - option "Ganha"
+              - option "Perdida"
+            - button "Responsável" [ref=f137e199] [cursor=pointer]
+            - button "Contato" [ref=f137e205] [cursor=pointer]
+            - generic [ref=f137e208]:
+              - generic [ref=f137e209]:
+                - generic [ref=f137e210]: De
+                - textbox "De" [ref=f137e211]:
+                  - /placeholder: ""
+              - generic [ref=f137e212]:
+                - generic [ref=f137e213]: Até
+                - textbox "Até" [ref=f137e214]:
+                  - /placeholder: ""
+            - button "Limpar filtros" [ref=f137e215] [cursor=pointer]
+          - table [ref=f137e220]:
+            - rowgroup [ref=f137e221]:
+              - row [ref=f137e222]:
+                - columnheader "Negociação" [ref=f137e223]
+                - columnheader "Contato" [ref=f137e224]
+                - columnheader "Empresa" [ref=f137e225]
+                - columnheader "Valor" [ref=f137e226]
+                - columnheader "Etapa" [ref=f137e227]
+                - columnheader "Responsável" [ref=f137e228]
+                - columnheader "Situação" [ref=f137e229]
+                - columnheader "Atualizado" [ref=f137e230]
+                - columnheader [ref=f137e231]
+            - rowgroup [ref=f137e232]:
+              - row [ref=f137e233] [cursor=pointer]:
+                - cell "Acme Renewal 2026" [ref=f137e234]
+                - cell "jane" [ref=f137e236]
+                - cell "Example" [ref=f137e238]
+                - cell "US$ 7.500,00" [ref=f137e240]
+                - cell "Won" [ref=f137e241]
+                - cell [ref=f137e244]:
+                  - generic [ref=f137e245]:
+                    - img [ref=f137e247]:
+                      - generic [ref=f137e248]: J
+                    - text: John
+                - cell "Ganha" [ref=f137e249]
+                - cell "30 de nov. de 2026" [ref=f137e252]
+                - cell [ref=f137e253]:
+                  - generic [ref=f137e254]:
+                    - button "Editar" [ref=f137e255]
+                    - generic "Excluir" [ref=f137e257]:
+                      - button [ref=f137e258]
+              - row [ref=f137e260] [cursor=pointer]:
+                - cell "Sofa retratil 3 lugares - Mariana Souza" [ref=f137e261]
+                - cell "Mariana Souza" [ref=f137e263]
+                - cell "—" [ref=f137e265]
+                - cell "R$ 4.890,00" [ref=f137e267]
+                - cell "Fechado · Ganho" [ref=f137e268]
+                - cell [ref=f137e271]:
+                  - generic [ref=f137e272]:
+                    - img [ref=f137e274]:
+                      - generic [ref=f137e275]: J
+                    - text: John
+                - cell "Ganha" [ref=f137e276]
+                - cell "1 de dez. de 2026" [ref=f137e279]
+                - cell [ref=f137e280]:
+                  - generic [ref=f137e281]:
+                    - button "Editar" [ref=f137e282]
+                    - generic "Excluir" [ref=f137e284]:
+                      - button [ref=f137e285]
+              - row [ref=f137e287] [cursor=pointer]:
+                - cell "Quarto infantil completo - Helena Castro" [ref=f137e288]
+                - cell "Helena Castro" [ref=f137e290]
+                - cell "—" [ref=f137e292]
+                - cell "R$ 4.350,00" [ref=f137e294]
+                - cell "Novo lead" [ref=f137e295]
+                - cell [ref=f137e298]:
+                  - generic [ref=f137e299]:
+                    - img [ref=f137e301]:
+                      - generic [ref=f137e302]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e303]
+                - cell "4 de dez. de 2026" [ref=f137e306]
+                - cell [ref=f137e307]:
+                  - generic [ref=f137e308]:
+                    - button "Editar" [ref=f137e309]
+                    - generic "Excluir" [ref=f137e311]:
+                      - button [ref=f137e312]
+              - row [ref=f137e314] [cursor=pointer]:
+                - cell "Home theater planejado - Roberto Lima" [ref=f137e315]
+                - cell "Roberto Lima" [ref=f137e317]
+                - cell "—" [ref=f137e319]
+                - cell "R$ 7.800,00" [ref=f137e321]
+                - cell "Novo lead" [ref=f137e322]
+                - cell [ref=f137e325]:
+                  - generic [ref=f137e326]:
+                    - img [ref=f137e328]:
+                      - generic [ref=f137e329]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e330]
+                - cell "4 de dez. de 2026" [ref=f137e333]
+                - cell [ref=f137e334]:
+                  - generic [ref=f137e335]:
+                    - button "Editar" [ref=f137e336]
+                    - generic "Excluir" [ref=f137e338]:
+                      - button [ref=f137e339]
+              - row [ref=f137e341] [cursor=pointer]:
+                - cell "Mesa de jantar 6 cadeiras - Bruno Tanaka" [ref=f137e342]
+                - cell "Bruno Tanaka" [ref=f137e344]
+                - cell "—" [ref=f137e346]
+                - cell "R$ 3.250,00" [ref=f137e348]
+                - cell "Fechado · Ganho" [ref=f137e349]
+                - cell [ref=f137e352]:
+                  - generic [ref=f137e353]:
+                    - img [ref=f137e355]:
+                      - generic [ref=f137e356]: J
+                    - text: John
+                - cell "Ganha" [ref=f137e357]
+                - cell "1 de dez. de 2026" [ref=f137e360]
+                - cell [ref=f137e361]:
+                  - generic [ref=f137e362]:
+                    - button "Editar" [ref=f137e363]
+                    - generic "Excluir" [ref=f137e365]:
+                      - button [ref=f137e366]
+              - row [ref=f137e368] [cursor=pointer]:
+                - cell "Home office completo - Diego Martins" [ref=f137e369]
+                - cell "Diego Martins" [ref=f137e371]
+                - cell "—" [ref=f137e373]
+                - cell "R$ 2.780,00" [ref=f137e375]
+                - cell "Negociacao" [ref=f137e376]
+                - cell [ref=f137e379]:
+                  - generic [ref=f137e380]:
+                    - img [ref=f137e382]:
+                      - generic [ref=f137e383]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e384]
+                - cell "1 de dez. de 2026" [ref=f137e387]
+                - cell [ref=f137e388]:
+                  - generic [ref=f137e389]:
+                    - button "Editar" [ref=f137e390]
+                    - generic "Excluir" [ref=f137e392]:
+                      - button [ref=f137e393]
+              - row [ref=f137e395] [cursor=pointer]:
+                - cell "Cozinha planejada - Fernanda Alves" [ref=f137e396]
+                - cell "Fernanda Alves" [ref=f137e398]
+                - cell "—" [ref=f137e400]
+                - cell "R$ 12.400,00" [ref=f137e402]
+                - cell "Proposta enviada" [ref=f137e403]
+                - cell [ref=f137e406]:
+                  - generic [ref=f137e407]:
+                    - img [ref=f137e409]:
+                      - generic [ref=f137e410]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e411]
+                - cell "1 de dez. de 2026" [ref=f137e414]
+                - cell [ref=f137e415]:
+                  - generic [ref=f137e416]:
+                    - button "Editar" [ref=f137e417]
+                    - generic "Excluir" [ref=f137e419]:
+                      - button [ref=f137e420]
+              - row [ref=f137e422] [cursor=pointer]:
+                - cell "Guarda-roupa casal - Larissa Cordeiro" [ref=f137e423]
+                - cell "Larissa Cordeiro" [ref=f137e425]
+                - cell "—" [ref=f137e427]
+                - cell "R$ 6.150,00" [ref=f137e429]
+                - cell "Qualificacao" [ref=f137e430]
+                - cell [ref=f137e433]:
+                  - generic [ref=f137e434]:
+                    - img [ref=f137e436]:
+                      - generic [ref=f137e437]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e438]
+                - cell "30 de nov. de 2026" [ref=f137e441]
+                - cell [ref=f137e442]:
+                  - generic [ref=f137e443]:
+                    - button "Editar" [ref=f137e444]
+                    - generic "Excluir" [ref=f137e446]:
+                      - button [ref=f137e447]
+              - row [ref=f137e449] [cursor=pointer]:
+                - cell "Sala de estar completa - Patricia Nunes" [ref=f137e450]
+                - cell "Patricia Nunes" [ref=f137e452]
+                - cell "—" [ref=f137e454]
+                - cell "R$ 9.900,00" [ref=f137e456]
+                - cell "Qualificacao" [ref=f137e457]
+                - cell [ref=f137e460]:
+                  - generic [ref=f137e461]:
+                    - img [ref=f137e463]:
+                      - generic [ref=f137e464]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e465]
+                - cell "30 de nov. de 2026" [ref=f137e468]
+                - cell [ref=f137e469]:
+                  - generic [ref=f137e470]:
+                    - button "Editar" [ref=f137e471]
+                    - generic "Excluir" [ref=f137e473]:
+                      - button [ref=f137e474]
+              - row [ref=f137e476] [cursor=pointer]:
+                - cell "Reforma apartamento 92 m2 - Rafael Lima" [ref=f137e477]
+                - cell "Rafael Lima" [ref=f137e479]
+                - cell "—" [ref=f137e481]
+                - cell "R$ 48.500,00" [ref=f137e483]
+                - cell "Proposta enviada" [ref=f137e484]
+                - cell [ref=f137e487]:
+                  - generic [ref=f137e488]:
+                    - img [ref=f137e490]:
+                      - generic [ref=f137e491]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e492]
+                - cell "30 de nov. de 2026" [ref=f137e495]
+                - cell [ref=f137e496]:
+                  - generic [ref=f137e497]:
+                    - button "Editar" [ref=f137e498]
+                    - generic "Excluir" [ref=f137e500]:
+                      - button [ref=f137e501]
+              - row [ref=f137e503] [cursor=pointer]:
+                - cell "Projeto corporativo 12 estacoes - Studio Lumen" [ref=f137e504]
+                - cell "Henrique Barbosa" [ref=f137e506]
+                - cell "—" [ref=f137e508]
+                - cell "R$ 36.000,00" [ref=f137e510]
+                - cell "Proposta enviada" [ref=f137e511]
+                - cell [ref=f137e514]:
+                  - generic [ref=f137e515]:
+                    - img [ref=f137e517]:
+                      - generic [ref=f137e518]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e519]
+                - cell "30 de nov. de 2026" [ref=f137e522]
+                - cell [ref=f137e523]:
+                  - generic [ref=f137e524]:
+                    - button "Editar" [ref=f137e525]
+                    - generic "Excluir" [ref=f137e527]:
+                      - button [ref=f137e528]
+              - row [ref=f137e530] [cursor=pointer]:
+                - cell "Lote 3 dormitorios - Construtora Vale Verde" [ref=f137e531]
+                - cell "Diego Martins" [ref=f137e533]
+                - cell "—" [ref=f137e535]
+                - cell "R$ 84.000,00" [ref=f137e537]
+                - cell "Negociacao" [ref=f137e538]
+                - cell [ref=f137e541]:
+                  - generic [ref=f137e542]:
+                    - img [ref=f137e544]:
+                      - generic [ref=f137e545]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e546]
+                - cell "30 de nov. de 2026" [ref=f137e549]
+                - cell [ref=f137e550]:
+                  - generic [ref=f137e551]:
+                    - button "Editar" [ref=f137e552]
+                    - generic "Excluir" [ref=f137e554]:
+                      - button [ref=f137e555]
+              - row [ref=f137e557] [cursor=pointer]:
+                - cell "Mobiliario recepcao - Camila Prado" [ref=f137e558]
+                - cell "Camila Prado" [ref=f137e560]
+                - cell "—" [ref=f137e562]
+                - cell "R$ 15.300,00" [ref=f137e564]
+                - cell "Negociacao" [ref=f137e565]
+                - cell [ref=f137e568]:
+                  - generic [ref=f137e569]:
+                    - img [ref=f137e571]:
+                      - generic [ref=f137e572]: J
+                    - text: John
+                - cell "Aberta" [ref=f137e573]
+                - cell "30 de nov. de 2026" [ref=f137e576]
+                - cell [ref=f137e577]:
+                  - generic [ref=f137e578]:
+                    - button "Editar" [ref=f137e579]
+                    - generic "Excluir" [ref=f137e581]:
+                      - button [ref=f137e582]
+              - row [ref=f137e584] [cursor=pointer]:
+                - cell "Apartamento decorado - Gustavo Ribeiro" [ref=f137e585]
+                - cell "Gustavo Ribeiro" [ref=f137e587]
+                - cell "—" [ref=f137e589]
+                - cell "R$ 27.800,00" [ref=f137e591]
+                - cell "Fechado · Ganho" [ref=f137e592]
+                - cell [ref=f137e595]:
+                  - generic [ref=f137e596]:
+                    - img [ref=f137e598]:
+                      - generic [ref=f137e599]: J
+                    - text: John
+                - cell "Ganha" [ref=f137e600]
+                - cell "30 de nov. de 2026" [ref=f137e603]
+                - cell [ref=f137e604]:
+                  - generic [ref=f137e605]:
+                    - button "Editar" [ref=f137e606]
+                    - generic "Excluir" [ref=f137e608]:
+                      - button [ref=f137e609]
+              - row [ref=f137e611] [cursor=pointer]:
+                - cell "Escritorio home office - Henrique Barbosa" [ref=f137e612]
+                - cell "Henrique Barbosa" [ref=f137e614]
+                - cell "—" [ref=f137e616]
+                - cell "R$ 5.600,00" [ref=f137e618]
+                - cell "Fechado · Ganho" [ref=f137e619]
+                - cell [ref=f137e622]:
+                  - generic [ref=f137e623]:
+                    - img [ref=f137e625]:
+                      - generic [ref=f137e626]: J
+                    - text: John
+                - cell "Ganha" [ref=f137e627]
+                - cell "30 de nov. de 2026" [ref=f137e630]
+                - cell [ref=f137e631]:
+                  - generic [ref=f137e632]:
+                    - button "Editar" [ref=f137e633]
+                    - generic "Excluir" [ref=f137e635]:
+                      - button [ref=f137e636]
+              - row [ref=f137e638] [cursor=pointer]:
+                - cell "Varanda gourmet - Bruno Tanaka" [ref=f137e639]
+                - cell "Bruno Tanaka" [ref=f137e641]
+                - cell "—" [ref=f137e643]
+                - cell "R$ 18.900,00" [ref=f137e645]
+                - cell "Perdido" [ref=f137e646]
+                - cell [ref=f137e649]:
+                  - generic [ref=f137e650]:
+                    - img [ref=f137e652]:
+                      - generic [ref=f137e653]: J
+                    - text: John
+                - cell "Perdida" [ref=f137e654]
+                - cell "30 de nov. de 2026" [ref=f137e657]
+                - cell [ref=f137e658]:
+                  - generic [ref=f137e659]:
+                    - button "Editar" [ref=f137e660]
+                    - generic "Excluir" [ref=f137e662]:
+                      - button [ref=f137e663]
+              - row [ref=f137e665] [cursor=pointer]:
+                - cell "Sala comercial - Patricia Nunes" [ref=f137e666]
+                - cell "Patricia Nunes" [ref=f137e668]
+                - cell "—" [ref=f137e670]
+                - cell "R$ 22.000,00" [ref=f137e672]
+                - cell "Perdido" [ref=f137e673]
+                - cell [ref=f137e676]:
+                  - generic [ref=f137e677]:
+                    - img [ref=f137e679]:
+                      - generic [ref=f137e680]: J
+                    - text: John
+                - cell "Perdida" [ref=f137e681]
+                - cell "30 de nov. de 2026" [ref=f137e684]
+                - cell [ref=f137e685]:
+                  - generic [ref=f137e686]:
+                    - button "Editar" [ref=f137e687]
+                    - generic "Excluir" [ref=f137e689]:
+                      - button [ref=f137e690]
+      - button [ref=f137e695] [cursor=pointer]
+  - generic [ref=f137e699] [cursor=pointer]:
+    - generic [ref=f137e700]: "243283.6"
+    - text: ms×60

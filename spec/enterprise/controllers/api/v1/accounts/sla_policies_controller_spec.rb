@@ -55,6 +55,13 @@ RSpec.describe 'Enterprise SLA API', type: :request do
 
         expect(body['payload']).to include('name' => sla_policy.name)
       end
+
+      it 'returns not found for a policy that does not exist' do
+        get "/api/v1/accounts/#{account.id}/sla_policies/0",
+            headers: administrator.create_new_auth_token
+
+        expect(response).to have_http_status(:not_found)
+      end
     end
 
     context 'when the user is an agent' do

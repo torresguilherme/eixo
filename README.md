@@ -109,6 +109,8 @@ As variáveis de ambiente e as configurações de instalação estão documentad
 
 Para desenvolvimento e produção com Docker, utilize os arquivos `docker-compose.yaml`, `docker-compose.production.yaml` e os manifestos em [`docker/`](./docker).
 
+Para colocar no ar em uma VPS (a partir de 2 GB de RAM, x86 ou ARM), siga o guia [Deploy do EIXO em uma VPS](./docs/DEPLOY_VPS.md).
+
 ## Segurança
 
 Encontrou uma vulnerabilidade? Consulte o arquivo [SECURITY.md](./SECURITY.md).

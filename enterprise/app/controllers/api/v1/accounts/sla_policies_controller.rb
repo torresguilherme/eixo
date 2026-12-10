@@ -18,7 +18,7 @@ class Api::V1::Accounts::SlaPoliciesController < Api::V1::Accounts::EnterpriseAc
   end
 
   def destroy
-    ::DeleteObjectJob.perform_later(@sla_policy, Current.user, request.ip) if @sla_policy.present?
+    ::DeleteObjectJob.perform_later(@sla_policy, Current.user, request.ip)
     head :ok
   end
 
@@ -28,7 +28,7 @@ class Api::V1::Accounts::SlaPoliciesController < Api::V1::Accounts::EnterpriseAc
   end
 
   def fetch_sla
-    @sla_policy = Current.account.sla_policies.find_by(id: params[:id])
+    @sla_policy = Current.account.sla_policies.find(params[:id])
   end
 
   def ensure_sla_feature_enabled

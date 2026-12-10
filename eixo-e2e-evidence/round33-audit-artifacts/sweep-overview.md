@@ -1,0 +1,183 @@
+- generic [active] [ref=f127e1]:
+  - generic [ref=f127e8]:
+    - complementary [ref=f127e9]:
+      - generic [ref=f127e10]:
+        - button "Aurora Ambientes" [ref=f127e15] [cursor=pointer]
+        - generic [ref=f127e18]:
+          - link "Pesquisar..." [ref=f127e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f127e23] [cursor=pointer]
+      - navigation [ref=f127e25]:
+        - list [ref=f127e26]:
+          - listitem [ref=f127e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f127e28]:
+              - generic [ref=f127e31]:
+                - generic [ref=f127e32]: Caixa de Entrada
+                - generic [ref=f127e33]: "1"
+          - listitem [ref=f127e34] [cursor=pointer]:
+            - button "Conversas" [ref=f127e35]
+          - listitem [ref=f127e40] [cursor=pointer]:
+            - button "Captain" [ref=f127e41]
+          - listitem [ref=f127e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f127e47]
+          - listitem [ref=f127e52] [cursor=pointer]:
+            - button "Contatos" [ref=f127e53]
+          - listitem [ref=f127e58] [cursor=pointer]:
+            - button "Empresas" [ref=f127e59]
+          - listitem [ref=f127e64] [cursor=pointer]:
+            - button "CRM" [ref=f127e65]
+            - list [ref=f127e71]:
+              - listitem [ref=f127e72]:
+                - link "Visão geral" [ref=f127e73]:
+                  - /url: /app/accounts/1/crm/overview
+              - listitem [ref=f127e77]:
+                - link "Funil de vendas" [ref=f127e78]:
+                  - /url: /app/accounts/1/crm/pipeline
+              - listitem [ref=f127e82]:
+                - link "Negociações" [ref=f127e83]:
+                  - /url: /app/accounts/1/crm/deals
+              - listitem [ref=f127e87]:
+                - link "Salesbot" [ref=f127e88]:
+                  - /url: /app/accounts/1/crm/automations
+              - listitem [ref=f127e92]:
+                - link "Configurações do funil" [ref=f127e93]:
+                  - /url: /app/accounts/1/crm/settings
+          - listitem [ref=f127e97] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f127e98]
+          - listitem [ref=f127e103] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f127e104]
+          - listitem [ref=f127e109] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f127e110]
+          - listitem [ref=f127e115] [cursor=pointer]:
+            - button "Pix" [ref=f127e116]
+          - listitem [ref=f127e121] [cursor=pointer]:
+            - button "Financeiro" [ref=f127e122]
+          - listitem [ref=f127e127] [cursor=pointer]:
+            - button "Agenda" [ref=f127e128]
+          - listitem [ref=f127e133] [cursor=pointer]:
+            - button "Consultas" [ref=f127e134]
+          - listitem [ref=f127e139] [cursor=pointer]:
+            - button "Relatórios" [ref=f127e140]
+          - listitem [ref=f127e145] [cursor=pointer]:
+            - button "Campanhas" [ref=f127e146]
+          - listitem [ref=f127e151] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f127e152]
+          - listitem [ref=f127e157] [cursor=pointer]:
+            - button "Configurações" [ref=f127e158]
+      - button "John john@acme.inc" [ref=f127e166] [cursor=pointer]:
+        - img [ref=f127e169]:
+          - generic [ref=f127e170]: J
+        - generic [ref=f127e171]:
+          - generic [ref=f127e172]: John
+          - generic [ref=f127e173]: john@acme.inc
+    - main [ref=f127e176]:
+      - generic [ref=f127e177]:
+        - generic [ref=f127e178]:
+          - generic [ref=f127e179]:
+            - heading "Visão geral" [level=1] [ref=f127e180]
+            - paragraph [ref=f127e181]: Um panorama do seu desempenho comercial.
+          - combobox "Funil" [ref=f127e184]:
+            - option "Comercial 2026" [selected]
+            - option "Pipeline-Test-6541"
+            - option "Funil de vendas"
+            - option "Funil de pacientes"
+        - generic [ref=f127e186]:
+          - generic [ref=f127e187]:
+            - generic [ref=f127e188]:
+              - generic [ref=f127e189]: De
+              - textbox "De" [ref=f127e190]:
+                - /placeholder: ""
+            - generic [ref=f127e191]:
+              - generic [ref=f127e192]: Até
+              - textbox "Até" [ref=f127e193]:
+                - /placeholder: ""
+          - generic [ref=f127e194]:
+            - generic [ref=f127e195]:
+              - generic [ref=f127e196]: Negociações
+              - generic [ref=f127e197]: "16"
+            - generic [ref=f127e198]:
+              - generic [ref=f127e199]: Negociações abertas
+              - generic [ref=f127e200]: "10"
+            - generic [ref=f127e201]:
+              - generic [ref=f127e202]: Negociações ganhas
+              - generic [ref=f127e203]: "4"
+            - generic [ref=f127e204]:
+              - generic [ref=f127e205]: Negociações perdidas
+              - generic [ref=f127e206]: "2"
+            - generic [ref=f127e207]:
+              - generic [ref=f127e208]: Taxa de conversão
+              - generic [ref=f127e209]: 66.7%
+          - generic [ref=f127e210]:
+            - heading "BRL" [level=3] [ref=f127e211]
+            - generic [ref=f127e212]:
+              - generic [ref=f127e213]:
+                - generic [ref=f127e214]: Valor em aberto
+                - generic [ref=f127e215]: R$ 227.180,00
+              - generic [ref=f127e216]:
+                - generic [ref=f127e217]: Valor ganho
+                - generic [ref=f127e218]: R$ 41.540,00
+              - generic [ref=f127e219]:
+                - generic [ref=f127e220]: Valor perdido
+                - generic [ref=f127e221]: R$ 40.900,00
+              - generic [ref=f127e222]:
+                - generic [ref=f127e223]: Previsão ponderada
+                - generic [ref=f127e224]: R$ 10.259,00
+              - generic [ref=f127e225]:
+                - generic [ref=f127e226]: Ticket médio
+                - generic [ref=f127e227]: R$ 19.351,25
+          - generic [ref=f127e228]:
+            - generic [ref=f127e229]:
+              - heading "Negociações por etapa" [level=3] [ref=f127e230]
+              - list [ref=f127e231]:
+                - listitem [ref=f127e232]:
+                  - generic [ref=f127e233]:
+                    - generic [ref=f127e234]: Novo lead
+                    - generic [ref=f127e236]:
+                      - generic [ref=f127e237]: R$ 12.150,00
+                      - generic [ref=f127e238]: "2"
+                - listitem [ref=f127e241]:
+                  - generic [ref=f127e242]:
+                    - generic [ref=f127e243]: Qualificacao
+                    - generic [ref=f127e245]:
+                      - generic [ref=f127e246]: R$ 16.050,00
+                      - generic [ref=f127e247]: "2"
+                - listitem [ref=f127e250]:
+                  - generic [ref=f127e251]:
+                    - generic [ref=f127e252]: Proposta enviada
+                    - generic [ref=f127e254]:
+                      - generic [ref=f127e255]: R$ 96.900,00
+                      - generic [ref=f127e256]: "3"
+                - listitem [ref=f127e259]:
+                  - generic [ref=f127e260]:
+                    - generic [ref=f127e261]: Negociacao
+                    - generic [ref=f127e263]:
+                      - generic [ref=f127e264]: R$ 102.080,00
+                      - generic [ref=f127e265]: "3"
+                - listitem [ref=f127e268]:
+                  - generic [ref=f127e269]:
+                    - generic [ref=f127e270]: Fechado · Ganho
+                    - generic [ref=f127e272]:
+                      - generic [ref=f127e273]: R$ 41.540,00
+                      - generic [ref=f127e274]: "4"
+                - listitem [ref=f127e277]:
+                  - generic [ref=f127e278]:
+                    - generic [ref=f127e279]: Perdido
+                    - generic [ref=f127e281]:
+                      - generic [ref=f127e282]: R$ 40.900,00
+                      - generic [ref=f127e283]: "2"
+                - listitem [ref=f127e286]:
+                  - generic [ref=f127e287]:
+                    - generic [ref=f127e288]: E2E Stage
+                    - generic [ref=f127e290]: "0"
+            - generic [ref=f127e293]:
+              - heading "Negociações por responsável" [level=3] [ref=f127e294]
+              - list [ref=f127e295]:
+                - listitem [ref=f127e296]:
+                  - generic [ref=f127e297]: John
+                  - generic [ref=f127e298]:
+                    - generic [ref=f127e299]: R$ 309.620,00
+                    - generic [ref=f127e300]: "16"
+      - button [ref=f127e304] [cursor=pointer]
+  - generic [ref=f127e308] [cursor=pointer]:
+    - generic [ref=f127e309]: "62666.8"
+    - text: ms×49

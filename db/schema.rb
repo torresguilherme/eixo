@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_120100) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1358,6 +1358,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_033528) do
     t.datetime "updated_at", null: false
     t.index ["copilot_run_id", "call_id"], name: "index_copilot_tool_calls_on_copilot_run_id_and_call_id", unique: true
     t.index ["status"], name: "index_copilot_tool_calls_running", where: "((status)::text = 'running'::text)"
+  end
+
+  create_table "crm_goals", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id"
+    t.date "period_start", null: false
+    t.decimal "target_value", precision: 14, scale: 2, default: "0.0", null: false
+    t.integer "target_won_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "period_start", "user_id"], name: "index_crm_goals_on_account_period_user", unique: true, where: "(user_id IS NOT NULL)"
+    t.index ["account_id", "period_start"], name: "index_crm_goals_on_account_period_team", unique: true, where: "(user_id IS NULL)"
+    t.index ["account_id"], name: "index_crm_goals_on_account_id"
+    t.index ["user_id"], name: "index_crm_goals_on_user_id"
+  end
+
+  create_table "crm_tasks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "deal_id"
+    t.bigint "contact_id"
+    t.bigint "conversation_id"
+    t.bigint "assignee_id"
+    t.bigint "created_by_id"
+    t.string "title", null: false
+    t.text "description"
+    t.datetime "due_at", null: false
+    t.datetime "completed_at"
+    t.datetime "reminded_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "assignee_id", "completed_at"], name: "index_crm_tasks_on_account_id_and_assignee_id_and_completed_at"
+    t.index ["account_id", "due_at"], name: "index_crm_tasks_on_account_id_and_due_at"
+    t.index ["account_id"], name: "index_crm_tasks_on_account_id"
+    t.index ["assignee_id"], name: "index_crm_tasks_on_assignee_id"
+    t.index ["contact_id"], name: "index_crm_tasks_on_contact_id"
+    t.index ["conversation_id"], name: "index_crm_tasks_on_conversation_id"
+    t.index ["created_by_id"], name: "index_crm_tasks_on_created_by_id"
+    t.index ["deal_id"], name: "index_crm_tasks_on_deal_id"
+    t.index ["due_at", "reminded_at"], name: "index_crm_tasks_pending_reminders", where: "(completed_at IS NULL)"
   end
 
   create_table "csat_survey_responses", force: :cascade do |t|

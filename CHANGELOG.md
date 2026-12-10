@@ -4,6 +4,109 @@ Todas as mudanças relevantes do **EIXO** são registradas aqui.
 O projeto mantém o formato [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento semântico.
 
+## [Não lançado]
+
+Os módulos do EIXO passam a fazer parte do núcleo e ficam disponíveis em toda
+instalação self-hosted: quem decide o que usar é o dono da instalação, ligando
+ou desligando cada módulo por conta.
+
+### Adicionado
+
+- **Tarefas do CRM:** tarefas com prazo e responsável, ligadas a uma
+  negociação, contato ou conversa. Nova tela *CRM › Tarefas* (atrasadas, hoje,
+  próximas, concluídas; minhas ou de todos), aba *Tarefas* na negociação e
+  contador no menu. Quem é responsável recebe um aviso na tela quando o prazo
+  chega (verificado a cada 5 minutos, um aviso por tarefa).
+- **Automação por etapa do funil:** regras de automação disparadas por
+  negociação criada, mudança de etapa, ganha ou perdida, com condições por
+  funil, etapa, responsável, valor e origem. Ações: atribuir responsável,
+  adicionar etiqueta, enviar mensagem ou nota na conversa, criar tarefa, mover
+  de etapa e enviar webhook. As regras de conversa ganham as ações *Criar
+  negociação no CRM* (reaproveita a negociação aberta do contato no funil e
+  vincula a conversa) e *Criar tarefa*.
+- **Webhooks de negociação:** eventos `deal_created`, `deal_updated`,
+  `deal_stage_changed`, `deal_won` e `deal_lost`, com dados da negociação,
+  contato, funil, etapa e responsável.
+- **Relatórios de vendas:** tela *CRM › Relatórios* com o funil do mês
+  (quantas negociações chegaram a cada etapa, conversão entre etapas e tempo
+  médio em cada uma), resultado por vendedor (criadas, ganhas, perdidas, valor
+  e taxa de ganho) e progresso das metas.
+- **Metas mensais:** metas de valor e de negociações ganhas para a equipe e
+  por vendedor, configuradas em *CRM › Configurações*.
+
+### Alterado
+
+- **Módulos no núcleo:** CRM/Funil, Catálogo, Rastreamento, Propostas, Pix,
+  Financeiro, Agenda e Consultas saíram de `enterprise/` e foram para `app/`
+  (models, controllers, policies, services, jobs, mailers e views), com os
+  specs indo de `spec/enterprise/` para `spec/`. Eles funcionam com ou sem a
+  pasta `enterprise/` (ou com `DISABLE_ENTERPRISE`). As rotas públicas de
+  proposta, Pix, rastreamento e o callback do Google Agenda deixam de depender
+  de `ChatwootApp.enterprise?`.
+- **Deploy em VPS pequena:** o `docker-compose.production.yaml` passa a rodar
+  a imagem do EIXO (antes subia `chatwoot/chatwoot:latest`, sem os módulos)
+  e a stack mínima cabe em uma VPS de 2 GB. Logs com limite de tamanho,
+  limites de memória por container, healthchecks, Sidekiq com 5 workers e o
+  container `base` removido. Novo workflow `Publish Docker image` publica a
+  imagem amd64/arm64 no GHCR (`EIXO_IMAGE`), para a VPS baixar em vez de
+  compilar. Guia em [`docs/DEPLOY_VPS.md`](./docs/DEPLOY_VPS.md).
+  **Ao atualizar:** a Evolution (WhatsApp) agora é o perfil `whatsapp`. Para
+  mantê-la, adicione `COMPOSE_PROFILES=whatsapp` ao `.env`. O compose também
+  passa a exigir `POSTGRES_PASSWORD` no `.env`.
+- **CI:** novo workflow `Backend Lint & Test` com RuboCop (nos arquivos Ruby
+  alterados, como pede o `AGENTS.md`), `bundle-audit` e a suíte RSpec completa
+  em duas edições: `community` (sem `enterprise/`) e `full`.
+- **Qualidade:** o código dos módulos passa no RuboCop. `Tracking::Overview`,
+  `Tracking::Journeys` e `Tracking::Channel` foram divididos em métodos menores
+  (com spec novo para a classificação de canais). `Pix::BrCode` recebe o
+  recebedor como `Pix::BrCode::Receiver`. `CustomExceptions::Deal::InvalidOperation`
+  foi para `lib/custom_exceptions/deal/invalid_operation.rb`.
+
+### Corrigido
+
+- **Nova negociação pelo cabeçalho do funil:** o formulário abria sem etapa (e
+  às vezes sem funil) e salvar dava 404. Agora usa o funil aberto e a primeira
+  etapa dele, não deixa salvar sem etapa, e a API responde 422 com mensagem
+  quando falta `pipeline_stage_id`.
+- **Moeda padrão das negociações:** passa a ser BRL, não USD.
+- **Consultas em dobro:** a mesma profissional não pode ter duas consultas
+  agendadas no mesmo horário. Consultas canceladas ou concluídas liberam o
+  horário.
+- **Financeiro sem conta:** uma conta sem nenhuma conta financeira ganha um
+  "Caixa" em BRL ao abrir o módulo. Antes, o formulário de lançamento não tinha
+  conta para escolher.
+- **Dica do campo de resposta:** dizia "Shift + enter para nova linha" mesmo
+  quando o envio é com Ctrl/⌘ + Enter. Agora mostra o atalho de envio que está
+  configurado.
+- **Datas das mensagens em inglês:** horários como "Dec 10, 1:33 PM" agora
+  aparecem como "10 de dez, 13:33" no painel em português.
+- **Adicionar contato escondido:** virou um botão visível no cabeçalho de
+  contatos. O menu ⋮ fica só com importar e exportar, e some para quem não tem
+  essas permissões.
+- **Erro 401 na página de agentes:** a página só busca papéis personalizados
+  quando o recurso `custom_roles` está ativo na conta.
+- **Funil do CRM com paywall:** `crm_pipeline` estava marcado como recurso
+  premium. Em instalações sem plano pago, o painel mostrava a tela de upgrade no
+  CRM e ignorava o administrador quando ele desligava o módulo. O módulo deixa
+  de ser premium.
+- **Módulos ocultos sem Enterprise:** a navegação e as rotas dos módulos só
+  apareciam em instalações `cloud` ou `enterprise`. Agora aparecem em qualquer
+  instalação, conforme a feature flag da conta e o papel do usuário.
+- **Motivos de perda do CRM:** uma conta sem motivos cadastrados abria o diálogo
+  de "marcar como perdida" sem opções. Agora recebe os motivos padrão no idioma
+  da conta, e o administrador pode criar, renomear e remover motivos nas
+  Configurações do funil. Motivos ainda usados por negociações não podem ser
+  removidos.
+- **Seletores de contato e empresa do CRM:** com a busca vazia, a API devolvia
+  422 e a lista ficava vazia. Agora a lista mostra a primeira página.
+- **Registros inexistentes:** regras de automação, políticas de SLA e papéis
+  personalizados devolvem 404 em vez de erro ou de uma resposta vazia.
+- **Macros:** atualizar só o nome de uma macro não apaga mais a visibilidade dela.
+- **WhatsApp (Evolution):** a busca de perfil do contato tem timeout de 10s e
+  não segura mais a mensagem recebida por até 60s quando a Evolution está lenta.
+- **Super Admin:** o widget de suporte só é carregado em instalações registradas
+  no hub.
+
 ## [0.3.0] — 2026-12-04
 
 O runtime do EIXO passa do Rails 8.0.5.2 para o **Rails 8.1.4.1**, uma série com

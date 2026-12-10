@@ -11,6 +11,10 @@
 # The provider never persists the API key anywhere except the encrypted channel
 # provider_config, and never returns it to the frontend (see Channel::Whatsapp).
 class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
+  # The profile lookup only enriches the contact, so it must never hold an inbound
+  # message for Net::HTTP's 60s default when Evolution is slow or still unpaired.
+  PROFILE_LOOKUP_TIMEOUT = 10
+
   def send_message(phone_number, message)
     @message = message
 
@@ -84,7 +88,8 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
     response = HTTParty.post(
       "#{api_base_path}/chat/fetchProfile/#{instance_name}",
       headers: api_headers,
-      body: { number: number }.to_json
+      body: { number: number }.to_json,
+      timeout: PROFILE_LOOKUP_TIMEOUT
     )
     return unless response.success?
 

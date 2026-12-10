@@ -21,6 +21,10 @@ import { DURATION_UNITS } from 'dashboard/components-next/input/constants';
 import {
   AUTOMATION_RULE_EVENTS,
   AUTOMATION_ACTION_TYPES,
+  DEAL_EVENTS,
+  DEAL_ACTION_KEYS,
+  DEAL_ONLY_ACTION_KEYS,
+  CRM_CONVERSATION_ACTION_KEYS,
   CAPTAIN_CONDITION,
   DEFAULT_DELAY_MINUTES,
 } from './constants';
@@ -117,6 +121,12 @@ const allowsMonitorEvents = computed(
     isCloudFeatureEnabled(FEATURE_FLAGS.REPORTS) &&
     isCloudFeatureEnabled(FEATURE_FLAGS.CONVERSATION_MONITORS) &&
     isCloudFeatureEnabled(FEATURE_FLAGS.AUTOMATIONS)
+);
+const allowsCrm = computed(() =>
+  isCloudFeatureEnabled(FEATURE_FLAGS.CRM_PIPELINE)
+);
+const isDealEvent = computed(() =>
+  DEAL_EVENTS.includes(automation.value?.event_name)
 );
 const allowsCaptainConditions = computed(() =>
   isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_CLASSIFIER)
@@ -304,12 +314,13 @@ const filterTypes = computed(() => {
 });
 
 const automationRuleEvents = computed(() =>
-  AUTOMATION_RULE_EVENTS.filter(
-    event =>
-      event.key !== 'monitor_matched' ||
-      allowsMonitorEvents.value ||
-      automation.value?.event_name === 'monitor_matched'
-  ).map(event => ({
+  AUTOMATION_RULE_EVENTS.filter(event => {
+    // A saved rule keeps showing its event even if the feature was turned off.
+    if (automation.value?.event_name === event.key) return true;
+    if (event.key === 'monitor_matched') return allowsMonitorEvents.value;
+    if (DEAL_EVENTS.includes(event.key)) return allowsCrm.value;
+    return true;
+  }).map(event => ({
     ...event,
     value: t(`AUTOMATION.EVENTS.${event.value}`),
   }))
@@ -323,9 +334,14 @@ const hasAutomationMutated = computed(() => {
 });
 
 const automationActionTypes = computed(() => {
-  const actionTypes = isCloudFeatureEnabled('sla')
-    ? AUTOMATION_ACTION_TYPES
-    : AUTOMATION_ACTION_TYPES.filter(({ key }) => key !== 'add_sla');
+  const isAvailable = ({ key }) => {
+    if (isDealEvent.value) return DEAL_ACTION_KEYS.includes(key);
+    if (key === 'add_sla') return isCloudFeatureEnabled('sla');
+    if (DEAL_ONLY_ACTION_KEYS.includes(key)) return false;
+    if (CRM_CONVERSATION_ACTION_KEYS.includes(key)) return allowsCrm.value;
+    return true;
+  };
+  const actionTypes = AUTOMATION_ACTION_TYPES.filter(isAvailable);
 
   return actionTypes.map(action => ({
     ...action,
@@ -475,7 +491,9 @@ defineExpose({ open, close });
       </div>
       <AutomationRunTypeSelector
         v-if="
-          allowsDelayedExecution && automation.event_name !== 'monitor_matched'
+          allowsDelayedExecution &&
+          automation.event_name !== 'monitor_matched' &&
+          !isDealEvent
         "
         v-model="isDelayed"
       />

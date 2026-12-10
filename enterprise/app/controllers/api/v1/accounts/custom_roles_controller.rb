@@ -27,7 +27,7 @@ class Api::V1::Accounts::CustomRolesController < Api::V1::Accounts::EnterpriseAc
   end
 
   def fetch_custom_role
-    @custom_role = Current.account.custom_roles.find_by(id: params[:id])
+    @custom_role = Current.account.custom_roles.find(params[:id])
   end
 
   def ensure_custom_roles_feature_enabled

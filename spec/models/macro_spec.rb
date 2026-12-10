@@ -37,6 +37,14 @@ RSpec.describe Macro do
 
         expect(macro.visibility).to eq('personal')
       end
+
+      it 'keeps the current visibility when the params do not carry one' do
+        macro.update!(visibility: :global)
+
+        macro.set_visibility(admin, { name: 'Renamed' })
+
+        expect(macro.visibility).to eq('global')
+      end
     end
 
     context 'when user is agent' do

@@ -26,6 +26,15 @@ const SUPPORTED_WEBHOOK_EVENTS = [
   'article_deleted',
 ];
 
+// Shown only to accounts that use the CRM pipeline.
+const DEAL_WEBHOOK_EVENTS = [
+  'deal_created',
+  'deal_updated',
+  'deal_stage_changed',
+  'deal_won',
+  'deal_lost',
+];
+
 export default {
   components: {
     NextButton,
@@ -60,14 +69,20 @@ export default {
   },
   data() {
     const { inboxEventsEnabled } = useConfig();
+    const crmEnabled = this.$store.getters[
+      'accounts/isFeatureEnabledonAccount'
+    ](this.$store.getters.getCurrentAccountId, 'crm_pipeline');
+    const baseEvents = inboxEventsEnabled
+      ? [...SUPPORTED_WEBHOOK_EVENTS, 'inbox_updated']
+      : SUPPORTED_WEBHOOK_EVENTS;
     return {
       url: this.value.url || '',
       name: this.value.name || '',
       subscriptions: this.value.subscriptions || [],
       secretVisible: false,
-      supportedWebhookEvents: inboxEventsEnabled
-        ? [...SUPPORTED_WEBHOOK_EVENTS, 'inbox_updated']
-        : SUPPORTED_WEBHOOK_EVENTS,
+      supportedWebhookEvents: crmEnabled
+        ? [...baseEvents, ...DEAL_WEBHOOK_EVENTS]
+        : baseEvents,
     };
   },
   computed: {

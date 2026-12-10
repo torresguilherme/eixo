@@ -1,0 +1,101 @@
+- generic [active] [ref=f16e1]:
+  - generic [ref=f16e8]:
+    - complementary [ref=f16e9]:
+      - generic [ref=f16e10]:
+        - button "Aurora Ambientes" [ref=f16e15] [cursor=pointer]
+        - generic [ref=f16e18]:
+          - link "Pesquisar..." [ref=f16e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f16e23] [cursor=pointer]
+      - navigation [ref=f16e25]:
+        - list [ref=f16e26]:
+          - listitem [ref=f16e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f16e28]:
+              - generic [ref=f16e31]:
+                - generic [ref=f16e32]: Caixa de Entrada
+                - generic [ref=f16e33]: "1"
+          - listitem [ref=f16e34] [cursor=pointer]:
+            - button "Conversas" [ref=f16e35]
+          - listitem [ref=f16e40] [cursor=pointer]:
+            - button "Captain" [ref=f16e41]
+          - listitem [ref=f16e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f16e47]
+          - listitem [ref=f16e52] [cursor=pointer]:
+            - button "Contatos" [ref=f16e53]
+          - listitem [ref=f16e58] [cursor=pointer]:
+            - button "Empresas" [ref=f16e59]
+          - listitem [ref=f16e64] [cursor=pointer]:
+            - button "CRM" [ref=f16e65]
+          - listitem [ref=f16e70] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f16e71]
+          - listitem [ref=f16e76] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f16e77]
+          - listitem [ref=f16e82] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f16e83]
+          - listitem [ref=f16e88] [cursor=pointer]:
+            - button "Pix" [ref=f16e89]
+          - listitem [ref=f16e94] [cursor=pointer]:
+            - button "Financeiro" [ref=f16e95]
+          - listitem [ref=f16e100] [cursor=pointer]:
+            - button "Agenda" [ref=f16e101]
+            - list [ref=f16e107]:
+              - listitem [ref=f16e108]:
+                - link "Eventos" [ref=f16e109]:
+                  - /url: /app/accounts/1/calendar/events
+              - listitem [ref=f16e113]:
+                - link "Google Agenda" [ref=f16e114]:
+                  - /url: /app/accounts/1/calendar/connections
+          - listitem [ref=f16e118] [cursor=pointer]:
+            - button "Consultas" [ref=f16e119]
+          - listitem [ref=f16e124] [cursor=pointer]:
+            - button "Relatórios" [ref=f16e125]
+          - listitem [ref=f16e130] [cursor=pointer]:
+            - button "Campanhas" [ref=f16e131]
+          - listitem [ref=f16e136] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f16e137]
+          - listitem [ref=f16e142] [cursor=pointer]:
+            - button "Configurações" [ref=f16e143]
+      - button "John john@acme.inc" [ref=f16e151] [cursor=pointer]:
+        - img [ref=f16e154]:
+          - generic [ref=f16e155]: J
+        - generic [ref=f16e156]:
+          - generic [ref=f16e157]: John
+          - generic [ref=f16e158]: john@acme.inc
+    - main [ref=f16e161]:
+      - generic [ref=f16e162]:
+        - generic [ref=f16e163]:
+          - generic [ref=f16e164]:
+            - generic [ref=f16e165]: Agenda
+            - heading "Eventos" [level=1] [ref=f16e166]
+            - paragraph [ref=f16e167]: Agende reuniões, tarefas e lembretes com seus contatos.
+          - button "Novo evento" [ref=f16e169] [cursor=pointer]
+        - generic [ref=f16e175]:
+          - searchbox "Buscar eventos" [ref=f16e179]
+          - combobox "Tipo" [ref=f16e181]:
+            - option "Todos os tipos" [selected]
+            - option "Reunião"
+            - option "Tarefa"
+            - option "Lembrete"
+          - combobox "Status" [ref=f16e183]:
+            - option "Todos os status" [selected]
+            - option "Agendado"
+            - option "Concluído"
+            - option "Cancelado"
+          - combobox "Agente" [ref=f16e185]:
+            - option "Todos os agentes" [selected]
+            - option "Agente E2E"
+            - option "CRM Agent"
+            - option "John"
+            - option "QA Tester"
+          - generic [ref=f16e186]:
+            - generic [ref=f16e187]: De
+            - textbox "De" [ref=f16e188]:
+              - /placeholder: ""
+          - generic [ref=f16e189]:
+            - generic [ref=f16e190]: Até
+            - textbox "Até" [ref=f16e191]:
+              - /placeholder: ""
+      - button [ref=f16e198] [cursor=pointer]
+  - generic [ref=f16e202] [cursor=pointer]:
+    - generic [ref=f16e203]: "7627.0"
+    - text: ms×21

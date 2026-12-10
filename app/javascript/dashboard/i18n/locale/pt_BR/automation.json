@@ -200,6 +200,10 @@
       "MESSAGE_CREATED": "Mensagem Criada",
       "CONVERSATION_RESOLVED": "Conversa Resolvida",
       "CONVERSATION_OPENED": "Conversa Aberta",
+      "DEAL_CREATED": "Negociação do CRM criada",
+      "DEAL_STAGE_CHANGED": "Negociação do CRM mudou de etapa",
+      "DEAL_WON": "Negociação do CRM ganha",
+      "DEAL_LOST": "Negociação do CRM perdida",
       "MONITOR_MATCHED": "Monitor encontrou uma correspondência"
     },
     "ACTIONS": {
@@ -218,6 +222,9 @@
       "SEND_ATTACHMENT": "Enviar Anexo",
       "SEND_MESSAGE": "Enviar Mensagem",
       "ADD_PRIVATE_NOTE": "Adicionar uma Nota Privada",
+      "CREATE_DEAL": "Criar negociação (lead) do CRM na etapa",
+      "CREATE_TASK": "Criar tarefa de acompanhamento",
+      "MOVE_DEAL_STAGE": "Mover a negociação para a etapa",
       "CHANGE_PRIORITY": "Alterar Prioridade",
       "ADD_SLA": "Adicionar SLA",
       "OPEN_CONVERSATION": "Abrir conversa",
@@ -252,6 +259,11 @@
       "TEAM_NAME": "Time",
       "PRIORITY": "Prioridade",
       "LABELS": "Etiquetas",
+      "PIPELINE": "Funil",
+      "PIPELINE_STAGE": "Etapa",
+      "DEAL_OWNER": "Responsável pela negociação",
+      "DEAL_VALUE": "Valor da negociação",
+      "DEAL_SOURCE": "Origem da negociação",
       "CAPTAIN": "Captain"
     }
   }

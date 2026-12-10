@@ -64,6 +64,76 @@ describe('DealForm', () => {
     expect(payload.currency).toBe(DEFAULT_DEAL_CURRENCY);
   });
 
+  it('starts a new deal in the first stage of the pipeline when no stage is given', async () => {
+    const wrapper = mountForm({ defaultStageId: '' });
+
+    await wrapper.find('input').setValue('New deal');
+    await wrapper.find('form').trigger('submit');
+
+    const [payload] = wrapper.emitted('submit')[0];
+    expect(payload.pipelineId).toBe(1);
+    expect(payload.pipelineStageId).toBe(2);
+  });
+
+  it('falls back to the default pipeline when none is given', async () => {
+    const wrapper = mountForm({ defaultPipelineId: '', defaultStageId: '' });
+
+    await wrapper.find('input').setValue('New deal');
+    await wrapper.find('form').trigger('submit');
+
+    const [payload] = wrapper.emitted('submit')[0];
+    expect(payload.pipelineStageId).toBe(2);
+  });
+
+  it('fills the pipeline once pipelines load after the form opened', async () => {
+    const wrapper = mountForm({
+      pipelines: [],
+      defaultPipelineId: '',
+      defaultStageId: '',
+    });
+    await wrapper.setProps({ pipelines });
+
+    await wrapper.find('input').setValue('New deal');
+    await wrapper.find('form').trigger('submit');
+
+    const [payload] = wrapper.emitted('submit')[0];
+    expect(payload.pipelineId).toBe(1);
+    expect(payload.pipelineStageId).toBe(2);
+  });
+
+  it('does not submit without a stage', async () => {
+    const wrapper = mountForm({
+      pipelines: [{ id: 1, name: 'Empty', pipelineStages: [] }],
+      defaultStageId: '',
+    });
+
+    await wrapper.find('input').setValue('New deal');
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('submit')).toBeUndefined();
+  });
+
+  it('applies new defaults when the dialog reopens for another stage', async () => {
+    const twoStages = [
+      {
+        id: 1,
+        name: 'Sales',
+        pipelineStages: [
+          { id: 2, name: 'Qualify' },
+          { id: 3, name: 'Proposal' },
+        ],
+      },
+    ];
+    const wrapper = mountForm({ pipelines: twoStages });
+    await wrapper.setProps({ defaultStageId: 3 });
+
+    await wrapper.find('input').setValue('New deal');
+    await wrapper.find('form').trigger('submit');
+
+    const [payload] = wrapper.emitted('submit')[0];
+    expect(payload.pipelineStageId).toBe(3);
+  });
+
   it('keeps a legacy currency already set on the deal so editing does not change it', async () => {
     const deal = {
       id: 9,

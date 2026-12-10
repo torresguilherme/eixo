@@ -5,7 +5,9 @@
       "OVERVIEW": "Overview",
       "PIPELINE": "Sales pipeline",
       "DEALS": "Opportunities",
-      "SETTINGS": "Pipeline settings"
+      "SETTINGS": "Pipeline settings",
+      "TASKS": "Tasks",
+      "REPORTS": "Sales reports"
     },
     "COMMON": {
       "CANCEL": "Cancel",
@@ -90,7 +92,8 @@
         "DETAILS": "Details",
         "CONVERSATIONS": "Conversations",
         "HISTORY": "History",
-        "ACTIONS": "Actions"
+        "ACTIONS": "Actions",
+        "TASKS": "Tasks"
       },
       "FIELDS": {
         "NAME": "Name",
@@ -245,7 +248,112 @@
       "SAVE_ERROR": "Could not save the changes",
       "DELETE_ERROR": "Could not delete",
       "REORDER_SUCCESS": "Stages reordered",
-      "REORDER_ERROR": "Could not reorder stages"
+      "REORDER_ERROR": "Could not reorder stages",
+      "LOSS_REASONS": {
+        "TITLE": "Loss reasons",
+        "SUBTITLE": "Reasons offered when a deal is marked as lost. Reasons used by lost deals cannot be deleted; rename them instead.",
+        "NAME": "Loss reason",
+        "NEW_PLACEHOLDER": "New loss reason",
+        "ADD": "Add",
+        "CREATED": "Loss reason added",
+        "UPDATED": "Loss reason updated",
+        "DELETED": "Loss reason deleted"
+      },
+      "GOALS": {
+        "TITLE": "Monthly goals",
+        "SUBTITLE": "Targets for won value and won deals, for the team and each salesperson.",
+        "MONTH": "Month",
+        "WHO": "Who",
+        "TEAM": "Whole team",
+        "TARGET_VALUE": "Won value",
+        "TARGET_WON_COUNT": "Won deals",
+        "ADD": "Add goal",
+        "SAVE": "Save",
+        "DELETE": "Delete",
+        "SAVED": "Goal saved",
+        "DELETED": "Goal deleted",
+        "SAVE_ERROR": "Could not save the goal",
+        "EMPTY": "No goals for this month yet."
+      }
+    },
+    "TASKS": {
+      "TITLE": "Tasks",
+      "SUBTITLE": "Follow-ups for you and your team",
+      "ADD": "New task",
+      "MINE": "Mine",
+      "ALL": "Everyone",
+      "TABS": {
+        "OVERDUE": "Overdue",
+        "TODAY": "Today",
+        "UPCOMING": "Upcoming",
+        "COMPLETED": "Completed"
+      },
+      "EMPTY": "No tasks here",
+      "EMPTY_SUBTITLE": "Create a task to remember the next step of a deal.",
+      "OVERDUE": "Overdue",
+      "DUE": "Due {time}",
+      "COMPLETED_AT": "Done {time}",
+      "MARK_DONE": "Mark as done",
+      "REOPEN": "Reopen",
+      "EDIT": "Edit",
+      "DELETE": "Delete",
+      "DELETE_CONFIRM": "Delete the task \"{title}\"?",
+      "SAVED": "Task saved",
+      "DELETED": "Task deleted",
+      "SAVE_ERROR": "Could not save the task",
+      "DUE_ALERT": "Task due: {title}",
+      "FORM": {
+        "CREATE_TITLE": "New task",
+        "EDIT_TITLE": "Edit task",
+        "TITLE": "What needs to be done?",
+        "TITLE_PLACEHOLDER": "e.g. Call the patient to confirm",
+        "DESCRIPTION": "Notes",
+        "DUE_AT": "Due",
+        "ASSIGNEE": "Assignee",
+        "DEAL": "Deal",
+        "SAVE": "Save",
+        "CANCEL": "Cancel",
+        "REQUIRED": "Required"
+      }
+    },
+    "REPORTS": {
+      "TITLE": "Sales reports",
+      "SUBTITLE": "Conversion, time in each stage, results per salesperson and goals",
+      "PIPELINE": "Pipeline",
+      "MONTH": "Month",
+      "NO_PIPELINE": "Create a pipeline to see sales reports.",
+      "LOAD_ERROR": "Could not load the report",
+      "FUNNEL": {
+        "TITLE": "Funnel",
+        "SUBTITLE": "Deals created in the period and how far they got",
+        "STAGE": "Stage",
+        "ENTERED": "Reached",
+        "CONVERSION": "To next stage",
+        "AVERAGE_TIME": "Average time in stage",
+        "HOURS": "{n} h",
+        "DAYS": "{n} d",
+        "EMPTY": "No deals were created in this period."
+      },
+      "AGENTS": {
+        "TITLE": "Salespeople",
+        "NAME": "Salesperson",
+        "UNASSIGNED": "Unassigned",
+        "CREATED": "Created",
+        "WON": "Won",
+        "LOST": "Lost",
+        "WON_VALUE": "Won value",
+        "WIN_RATE": "Win rate",
+        "OPEN_VALUE": "Open value",
+        "EMPTY": "No activity in this period."
+      },
+      "GOALS": {
+        "TITLE": "Goals for {month}",
+        "TEAM": "Team",
+        "VALUE": "{achieved} of {target}",
+        "DEALS": "{achieved} of {target} deals",
+        "EMPTY": "No goals set for this month.",
+        "SET_GOALS": "Set goals"
+      }
     }
   }
 }
