@@ -67,3 +67,26 @@ export async function apiOk(
 // shape varies per endpoint, so this is the single JSON boundary of the suite.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ApiPayload = Record<string, any>;
+
+// A fresh account has CRM enabled but no pipeline yet, so the first thing the
+// secretaria does is set one up. Returns an existing pipeline when there is
+// one (a seeded account), otherwise creates a default pipeline with an open
+// stage, which is what the deal needs.
+export async function ensurePipeline(request: APIRequestContext): Promise<{
+  id: number;
+  pipeline_stages: { id: number; name: string; position: number }[];
+}> {
+  const existing = await apiOk(request, 'get', accountPath('/pipelines'));
+  if (existing.payload.length > 0) {
+    return existing.payload[0];
+  }
+
+  const pipeline = await apiOk(request, 'post', accountPath('/pipelines'), {
+    pipeline: { name: 'Vendas', is_default: true },
+  });
+  await apiOk(request, 'post', accountPath(`/pipelines/${pipeline.payload.id}/pipeline_stages`), {
+    pipeline_stage: { name: 'Negociação', stage_type: 'open', probability: 50 },
+  });
+
+  return (await apiOk(request, 'get', accountPath(`/pipelines/${pipeline.payload.id}`))).payload;
+}

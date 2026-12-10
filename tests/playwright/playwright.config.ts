@@ -23,7 +23,8 @@ export default defineConfig({
     navigationTimeout: 30 * 1000,
     baseURL: process.env.BASE_URL || 'http://localhost:3000',
     trace: 'retain-on-failure',
-    headless: false,
+    // Headed locally, headless in CI where there is no display.
+    headless: !!process.env.CI,
     viewport: {
       width: 1440,
       height: 1080,
