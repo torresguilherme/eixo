@@ -41,6 +41,24 @@ RSpec.describe Deal do
     expect(dispatcher).to have_received(:dispatch).with('deal.won', anything, hash_including(deal: deal))
   end
 
+  it 'does not also send deal_updated for a stage move' do
+    deal = create(:deal, account: account, pipeline: pipeline, pipeline_stage: first_stage)
+    CrmPipeline::Deals::MoveStageService.new(deal: deal, stage_id: second_stage.id).perform
+
+    expect(dispatcher).not_to have_received(:dispatch).with('deal.updated', anything, anything)
+  end
+
+  it 'announces a win and records the closing for a deal created in a won stage' do
+    deal = CrmPipeline::Deals::CreateService.new(account: account,
+                                                 params: { name: 'Fechado', pipeline_id: pipeline.id,
+                                                           pipeline_stage_id: won_stage.id }).perform
+
+    expect(deal).to be_won
+    expect(deal.deal_stage_changes.last).to have_attributes(from_status: described_class.statuses[:open], to_status: described_class.statuses[:won])
+    expect(dispatcher).to have_received(:dispatch).with('deal.won', anything, hash_including(deal: deal))
+    expect(dispatcher).not_to have_received(:dispatch).with('deal.stage_changed', anything, anything)
+  end
+
   it 'announces a loss without a stage move' do
     deal = create(:deal, account: account, pipeline: pipeline, pipeline_stage: first_stage)
     reason = create(:deal_loss_reason, account: account)

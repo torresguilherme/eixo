@@ -42,4 +42,15 @@ describe AutomationRuleListener do
 
     expect(AutomationRules::DealActionService).not_to have_received(:new)
   end
+
+  it 'checks the stage the deal entered with the event, even if it has moved on since' do
+    entered = create(:pipeline_stage, pipeline: deal.pipeline, position: 5)
+    rule.update!(event_name: 'deal_stage_changed',
+                 conditions: [{ 'attribute_key' => 'pipeline_stage_id', 'filter_operator' => 'equal_to', 'values' => [entered.id.to_s] }])
+    stage_change = build(:deal_stage_change, account: account, deal: deal, from_stage: deal.pipeline_stage, to_stage: entered)
+
+    listener.deal_stage_changed(Events::Base.new('deal_stage_changed', Time.zone.now, deal: deal, deal_stage_change: stage_change))
+
+    expect(AutomationRules::DealActionService).to have_received(:new).with(rule, deal)
+  end
 end

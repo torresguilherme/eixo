@@ -11,5 +11,10 @@ module UserBusinessModules
                              inverse_of: :professional
     has_many :created_consultations, class_name: 'Consultation', foreign_key: :created_by_id, dependent: :nullify,
                                      inverse_of: :created_by
+
+    # CRM tasks outlive their people: a deleted agent's tasks stay, unassigned.
+    has_many :assigned_crm_tasks, class_name: 'CrmTask', foreign_key: :assignee_id, dependent: :nullify, inverse_of: :assignee
+    has_many :created_crm_tasks, class_name: 'CrmTask', foreign_key: :created_by_id, dependent: :nullify, inverse_of: :created_by
+    has_many :crm_goals, dependent: :destroy_async
   end
 end

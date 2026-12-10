@@ -7,11 +7,29 @@ class CrmPipeline::Deals::CreateService
 
   def perform
     deal = account.deals.new(attributes)
-    deal.save!
+    Deal.transaction do
+      deal.save!
+      record_closing(deal) unless deal.open?
+    end
     deal
   end
 
   private
+
+  # A deal created straight into a won or lost stage closed at that moment. The
+  # history row is what reports, goals and the deal_won/deal_lost events read,
+  # the same row CloseService writes when an open deal is closed.
+  def record_closing(deal)
+    deal.deal_stage_changes.create!(
+      account: account,
+      from_stage: deal.pipeline_stage,
+      to_stage: deal.pipeline_stage,
+      from_status: Deal.statuses[:open],
+      to_status: Deal.statuses[deal.status],
+      changed_by: Current.user,
+      changed_at: Time.current
+    )
+  end
 
   # The initial status and probability follow the chosen stage, so a deal can
   # never start out open while sitting in a won/lost stage. A lost stage without

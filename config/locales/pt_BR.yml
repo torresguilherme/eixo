@@ -324,14 +324,14 @@ pt_BR:
       status_must_be_won_or_lost: 'a situação deve ser won ou lost'
       conversation_id_required: 'conversation_id é obrigatório'
       loss_reason_in_use: 'Não é possível excluir um motivo de perda usado por negociações perdidas'
-    consultations:
-      professional_busy: 'Este profissional já tem uma consulta agendada neste horário'
       deal:
         already_open: 'A negociação já está aberta.'
         already_closed: 'A negociação já está fechada; reabra antes de fechá-la novamente.'
         move_closed_deal: 'A negociação está fechada; reabra antes de movê-la.'
         reopen_requires_open_stage: 'A negociação só pode ser reaberta em uma etapa aberta.'
         pipeline_has_no_open_stage: 'O funil não tem etapa aberta para reabrir a negociação.'
+    consultations:
+      professional_busy: 'Este profissional já tem uma consulta agendada neste horário'
   profile:
     mfa:
       enabled: MFA habilitado com sucesso
