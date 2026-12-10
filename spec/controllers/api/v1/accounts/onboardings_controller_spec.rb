@@ -265,7 +265,7 @@ RSpec.describe 'Onboarding API', type: :request do
               headers: admin.create_new_auth_token, as: :json
 
         expect(response).to have_http_status(:success)
-        expect(response.parsed_body['setup_guide']['configured']).to include('inbox')
+        expect(response.parsed_body.dig('custom_attributes', 'setup_guide', 'configured')).to include('inbox')
         expect(account.reload.custom_attributes.dig('setup_guide', 'configured')).to eq(['inbox'])
       end
 
