@@ -7,7 +7,7 @@
     "lint:fix": "eslint . --fix",
     "playwright:open": "npx playwright test --ui",
     "playwright:run": "npx playwright test",
-    "playwright:secretary": "npx playwright test tests/e2e/api/secretary-flow.spec.ts",
+    "playwright:secretary": "npx playwright test tests/e2e/api/secretary-flow.spec.ts tests/e2e/ui/secretary-screens.spec.ts",
     "playwright:codegen": "npx playwright codegen"
   },
   "keywords": [],
