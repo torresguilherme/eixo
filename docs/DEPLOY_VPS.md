@@ -100,6 +100,60 @@ docker compose -f docker-compose.production.yaml up -d
 docker image prune -f
 ```
 
+## Backup
+
+O serviço `backup` sobe junto com o resto e, todo dia às `BACKUP_HOUR` (3h por
+padrão, no fuso `TZ`), grava em `./backups`, na pasta do projeto:
+
+- `chatwoot_<data>.dump`: o banco inteiro (`pg_dump` em formato custom);
+- `storage_<data>.tar.gz`: os arquivos enviados (anexos, logos, PDFs).
+
+Ele guarda `BACKUP_KEEP_DAYS` dias (7 por padrão) e apaga os mais antigos.
+
+**Leve as cópias para fora da VPS.** Se o servidor for perdido, o backup vai
+junto. O jeito mais simples é o `rclone` mandando a pasta para um armazenamento
+externo (Google Drive, Backblaze B2, S3), num cron diário do servidor depois do
+horário do backup:
+
+```sh
+# crontab -e
+30 4 * * * rclone copy /caminho/do/eixo/backups remoto:eixo-backups --max-age 48h
+```
+
+Fazer um backup na hora (antes de uma atualização, por exemplo):
+
+```sh
+docker compose -f docker-compose.production.yaml run --rm backup now
+```
+
+### Restaurar
+
+Com o EIXO parado (`rails` e `sidekiq`), Postgres no ar:
+
+```sh
+docker compose -f docker-compose.production.yaml stop rails sidekiq
+docker compose -f docker-compose.production.yaml exec -T postgres \
+  pg_restore -U postgres -d chatwoot --clean --if-exists --no-owner < backups/chatwoot_AAAA-MM-DD_HHMM.dump
+docker compose -f docker-compose.production.yaml run --rm -v "$PWD/backups:/backups" --entrypoint sh rails \
+  -c 'tar -xzf /backups/storage_AAAA-MM-DD_HHMM.tar.gz -C /app/storage'
+docker compose -f docker-compose.production.yaml up -d
+```
+
+Teste a restauração de vez em quando num servidor de teste: backup que nunca foi
+restaurado não é garantia.
+
+## Monitoramento
+
+- **O app está no ar?** Cadastre `https://seu-dominio/api` num monitor externo
+  (UptimeRobot e Better Stack têm plano gratuito, ou o Uptime Kuma em outra
+  máquina) para receber alerta por e-mail ou WhatsApp quando ele parar de
+  responder.
+- **Os containers estão saudáveis?** `docker compose -f docker-compose.production.yaml ps`
+  mostra `healthy`/`unhealthy`. O `backup` fica `unhealthy` quando a última
+  cópia do banco tem mais de 26 horas.
+- **Disco:** `df -h` e `du -sh backups`. Banco, anexos e backups crescem com o
+  uso; deixe ao menos 20% do disco livre.
+
 ## O que o compose já faz para economizar recursos
 
 - **Logs com limite:** 3 arquivos de 10 MB por container. Sem isso, o Docker

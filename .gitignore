@@ -138,3 +138,6 @@ config/llm_models.json.published.json
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
+
+# Database and upload copies made by the backup service (docker-compose.production.yaml)
+/backups
