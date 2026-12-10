@@ -1,5 +1,4 @@
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
-import { INSTALLATION_TYPES } from 'dashboard/constants/installationTypes';
 import { frontendURL } from '../../../helper/URLHelper';
 
 import CrmOverviewPage from './pages/OverviewPage.vue';
@@ -7,11 +6,12 @@ import CrmPipelinePage from './pages/PipelinePage.vue';
 import CrmDealsPage from './pages/DealsPage.vue';
 import CrmDealDetailPage from './pages/DealDetailPage.vue';
 import CrmSettingsPage from './pages/SettingsPage.vue';
+import CrmTasksPage from './pages/TasksPage.vue';
+import CrmReportsPage from './pages/ReportsPage.vue';
 
 const meta = {
   permissions: ['administrator', 'agent'],
   featureFlag: FEATURE_FLAGS.CRM_PIPELINE,
-  installationTypes: [INSTALLATION_TYPES.CLOUD, INSTALLATION_TYPES.ENTERPRISE],
 };
 
 // Pipeline/stage management is restricted to administrators both in the UI and
@@ -48,6 +48,18 @@ export const routes = [
     path: frontendURL('accounts/:accountId/crm/deals/:dealId'),
     name: 'crm_deal_detail_index',
     component: CrmDealDetailPage,
+    meta,
+  },
+  {
+    path: frontendURL('accounts/:accountId/crm/tasks'),
+    name: 'crm_tasks_index',
+    component: CrmTasksPage,
+    meta,
+  },
+  {
+    path: frontendURL('accounts/:accountId/crm/reports'),
+    name: 'crm_reports_index',
+    component: CrmReportsPage,
     meta,
   },
   {

@@ -1,0 +1,10 @@
+json.id pipeline_stage.id
+json.name pipeline_stage.name
+json.position pipeline_stage.position
+json.stage_type pipeline_stage.stage_type
+json.probability pipeline_stage.probability
+json.color pipeline_stage.color
+json.pipeline_id pipeline_stage.pipeline_id
+json.account_id pipeline_stage.account_id
+json.created_at pipeline_stage.created_at.to_i
+json.updated_at pipeline_stage.updated_at.to_i

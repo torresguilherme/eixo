@@ -34,7 +34,39 @@ class AutomationRuleListener < BaseListener
     end
   end
 
+  def deal_created(event)
+    process_deal_event(event, 'deal_created')
+  end
+
+  def deal_stage_changed(event)
+    process_deal_event(event, 'deal_stage_changed')
+  end
+
+  def deal_won(event)
+    process_deal_event(event, 'deal_won')
+  end
+
+  def deal_lost(event)
+    process_deal_event(event, 'deal_lost')
+  end
+
   private
+
+  # Changes made by a rule do not trigger rules again, so a rule that moves a
+  # deal cannot loop on deal_stage_changed.
+  def process_deal_event(event, event_name)
+    return if performed_by_automation?(event)
+
+    deal = event.data[:deal]
+    account = deal.account
+    return unless account.feature_enabled?('crm_pipeline')
+
+    current_account_rules(event_name, account).each do |rule|
+      next unless ::AutomationRules::DealConditionsService.new(rule, deal).perform
+
+      ::AutomationRules::DealActionService.new(rule, deal).perform
+    end
+  end
 
   def process_conversation_event(event, event_name)
     return if performed_by_automation?(event)

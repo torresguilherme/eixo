@@ -1,0 +1,24 @@
+<%= CSVSafe.generate_line [
+      I18n.t('proposals.csv.number'),
+      I18n.t('proposals.csv.title'),
+      I18n.t('proposals.csv.contact'),
+      I18n.t('proposals.csv.status'),
+      I18n.t('proposals.csv.currency'),
+      I18n.t('proposals.csv.total'),
+      I18n.t('proposals.csv.valid_until'),
+      I18n.t('proposals.csv.created_at'),
+      I18n.t('proposals.csv.updated_at')
+    ] -%>
+<% @proposals.each do |proposal| %>
+<%= CSVSafe.generate_line [
+      proposal.number,
+      proposal.title,
+      proposal.contact&.name,
+      I18n.t("proposals.preview.status.#{proposal.status}"),
+      proposal.currency,
+      format('%.2f', proposal.total),
+      proposal.valid_until,
+      proposal.created_at&.to_date,
+      proposal.updated_at&.to_date
+    ] -%>
+<% end %>

@@ -340,6 +340,9 @@ en:
       invalid_date_range: 'Invalid date range'
       status_must_be_won_or_lost: 'status must be won or lost'
       conversation_id_required: 'conversation_id is required'
+      loss_reason_in_use: 'Cannot delete a loss reason that is used by lost deals'
+    consultations:
+      professional_busy: 'This professional already has a consultation scheduled at this time'
       deal:
         already_open: 'Deal is already open.'
         already_closed: 'Deal is already closed; reopen it before closing it again.'
@@ -808,7 +811,17 @@ en:
     policy_actor: 'Automation System via %{policy_name}'
   automation:
     system_name: 'Automation System'
+    create_deal:
+      default_name: 'Conversation #%{display_id}'
+  finance:
+    default_account_name: 'Cash'
   crm:
+    default_loss_reasons:
+      - 'Price'
+      - 'Chose a competitor'
+      - 'No response'
+      - 'No budget'
+      - 'Other'
     no_message: 'No messages in conversation'
     attachment: '[Attachment: %{type}]'
     no_content: '[No content]'

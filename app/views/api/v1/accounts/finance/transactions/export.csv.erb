@@ -1,0 +1,26 @@
+<%= CSVSafe.generate_line [
+      I18n.t('finance.csv.due_date'),
+      I18n.t('finance.csv.description'),
+      I18n.t('finance.csv.kind'),
+      I18n.t('finance.csv.status'),
+      I18n.t('finance.csv.account'),
+      I18n.t('finance.csv.category'),
+      I18n.t('finance.csv.amount'),
+      I18n.t('finance.csv.currency'),
+      I18n.t('finance.csv.paid_at'),
+      I18n.t('finance.csv.contact')
+    ] -%>
+<% @finance_transactions.each do |transaction| %>
+<%= CSVSafe.generate_line [
+      transaction.due_date,
+      transaction.description,
+      I18n.t("finance.kinds.#{transaction.kind}"),
+      I18n.t("finance.statuses.#{transaction.status}"),
+      transaction.finance_account&.name,
+      transaction.finance_category&.name,
+      format('%.2f', transaction.amount),
+      transaction.finance_account&.currency,
+      transaction.paid_at&.to_date,
+      transaction.contact&.name
+    ] -%>
+<% end %>

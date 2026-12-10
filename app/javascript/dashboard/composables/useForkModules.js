@@ -1,5 +1,4 @@
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
-import { INSTALLATION_TYPES } from 'dashboard/constants/installationTypes';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 
 // EIXO fork navigation groups mapped to the feature flag that guards their
@@ -15,23 +14,17 @@ export const FORK_MODULE_FLAGS = {
   Consultations: FEATURE_FLAGS.CONSULTATIONS,
 };
 
-// The fork routes share the same permissions and installation types, so the
-// sidebar and the conversation actions can reuse this single gate.
+// The fork modules are part of the core and free on every installation type:
+// they are never paywalled, so only the account feature flag (chosen by the
+// installation owner) and the user role decide whether they are shown.
 const FORK_MODULE_PERMISSIONS = ['administrator', 'agent'];
-const FORK_MODULE_INSTALLATION_TYPES = [
-  INSTALLATION_TYPES.CLOUD,
-  INSTALLATION_TYPES.ENTERPRISE,
-];
 
 export function useForkModules() {
-  const { shouldShow } = usePolicy();
+  const { checkPermissions, isFeatureFlagEnabled } = usePolicy();
 
   const isForkModuleEnabled = featureFlag =>
-    shouldShow(
-      featureFlag,
-      FORK_MODULE_PERMISSIONS,
-      FORK_MODULE_INSTALLATION_TYPES
-    );
+    checkPermissions(FORK_MODULE_PERMISSIONS) &&
+    isFeatureFlagEnabled(featureFlag);
 
   return { isForkModuleEnabled };
 }

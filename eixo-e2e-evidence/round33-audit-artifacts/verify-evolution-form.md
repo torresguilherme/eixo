@@ -1,0 +1,176 @@
+- generic [active] [ref=f130e1]:
+  - generic [ref=f130e4]:
+    - complementary [ref=f130e5]:
+      - generic [ref=f130e6]:
+        - button "Aurora Ambientes" [ref=f130e11] [cursor=pointer]
+        - generic [ref=f130e14]:
+          - link "Pesquisar..." [ref=f130e15] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f130e19] [cursor=pointer]
+      - navigation [ref=f130e21]:
+        - list [ref=f130e22]:
+          - listitem [ref=f130e23] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f130e24]:
+              - generic [ref=f130e27]:
+                - generic [ref=f130e28]: Caixa de Entrada
+                - generic [ref=f130e29]: "1"
+          - listitem [ref=f130e30] [cursor=pointer]:
+            - button "Conversas" [ref=f130e31]
+          - listitem [ref=f130e36] [cursor=pointer]:
+            - button "Captain" [ref=f130e37]
+          - listitem [ref=f130e42] [cursor=pointer]:
+            - button "Chamadas" [ref=f130e43]
+          - listitem [ref=f130e48] [cursor=pointer]:
+            - button "Contatos" [ref=f130e49]
+          - listitem [ref=f130e54] [cursor=pointer]:
+            - button "Empresas" [ref=f130e55]
+          - listitem [ref=f130e60] [cursor=pointer]:
+            - button "CRM" [ref=f130e61]
+          - listitem [ref=f130e66] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f130e67]
+          - listitem [ref=f130e72] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f130e73]
+          - listitem [ref=f130e78] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f130e79]
+          - listitem [ref=f130e84] [cursor=pointer]:
+            - button "Pix" [ref=f130e85]
+          - listitem [ref=f130e90] [cursor=pointer]:
+            - button "Financeiro" [ref=f130e91]
+          - listitem [ref=f130e96] [cursor=pointer]:
+            - button "Agenda" [ref=f130e97]
+          - listitem [ref=f130e102] [cursor=pointer]:
+            - button "Consultas" [ref=f130e103]
+          - listitem [ref=f130e108] [cursor=pointer]:
+            - button "Relatórios" [ref=f130e109]
+          - listitem [ref=f130e114] [cursor=pointer]:
+            - button "Campanhas" [ref=f130e115]
+          - listitem [ref=f130e120] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f130e121]
+          - listitem [ref=f130e126] [cursor=pointer]:
+            - button "Configurações" [ref=f130e127]
+            - list [ref=f130e133]:
+              - listitem [ref=f130e134]:
+                - link "Conta" [ref=f130e135]:
+                  - /url: /app/accounts/1/settings/general
+              - listitem [ref=f130e139]:
+                - link "Agentes" [ref=f130e140]:
+                  - /url: /app/accounts/1/settings/agents/list
+              - listitem [ref=f130e144]:
+                - link "Times" [ref=f130e145]:
+                  - /url: /app/accounts/1/settings/teams/list
+              - listitem [ref=f130e149]:
+                - link "Caixas de Entrada" [ref=f130e150]:
+                  - /url: /app/accounts/1/settings/inboxes/list
+              - listitem [ref=f130e154]:
+                - link "Modelos" [ref=f130e155]:
+                  - /url: /app/accounts/1/settings/templates
+              - listitem [ref=f130e159]:
+                - link "Etiquetas" [ref=f130e160]:
+                  - /url: /app/accounts/1/settings/labels/list
+              - listitem [ref=f130e164]:
+                - link "Atributos Personalizados" [ref=f130e165]:
+                  - /url: /app/accounts/1/settings/custom-attributes/list
+              - listitem [ref=f130e169]:
+                - link "Automação" [ref=f130e170]:
+                  - /url: /app/accounts/1/settings/automation/list
+              - listitem [ref=f130e174]:
+                - link "Robôs" [ref=f130e175]:
+                  - /url: /app/accounts/1/settings/agent-bots
+              - listitem [ref=f130e179]:
+                - link "Macros" [ref=f130e180]:
+                  - /url: /app/accounts/1/settings/macros
+              - listitem [ref=f130e184]:
+                - link "Respostas Prontas" [ref=f130e185]:
+                  - /url: /app/accounts/1/settings/canned-response/list
+              - listitem [ref=f130e189]:
+                - link "Integrações" [ref=f130e190]:
+                  - /url: /app/accounts/1/settings/integrations
+              - listitem [ref=f130e194]:
+                - link "Dados" [ref=f130e195]:
+                  - /url: /app/accounts/1/settings/data
+              - listitem [ref=f130e199]:
+                - link "Auditoria" [ref=f130e200]:
+                  - /url: /app/accounts/1/settings/audit-logs/list
+              - listitem [ref=f130e204]:
+                - link "Funções Personalizadas" [ref=f130e205]:
+                  - /url: /app/accounts/1/settings/custom-roles/list
+              - listitem [ref=f130e209]:
+                - link "SLA" [ref=f130e210]:
+                  - /url: /app/accounts/1/settings/sla/list
+              - listitem [ref=f130e214]:
+                - link "Fluxo de Conversa" [ref=f130e215]:
+                  - /url: /app/accounts/1/settings/conversation-workflow
+              - listitem [ref=f130e219]:
+                - link "Segurança" [ref=f130e220]:
+                  - /url: /app/accounts/1/settings/security
+      - button "John john@acme.inc" [ref=f130e227] [cursor=pointer]:
+        - img [ref=f130e230]:
+          - generic [ref=f130e231]: J
+        - generic [ref=f130e232]:
+          - generic [ref=f130e233]: John
+          - generic [ref=f130e234]: john@acme.inc
+    - main [ref=f130e237]:
+      - generic [ref=f130e398]:
+        - heading "Anterior Caixas de Entrada" [level=1] [ref=f130e400]:
+          - button "Anterior" [ref=f130e401] [cursor=pointer]
+          - generic [ref=f130e403]: Caixas de Entrada
+        - generic [ref=f130e683]:
+          - generic [ref=f130e684]:
+            - generic [ref=f130e688] [cursor=pointer]:
+              - heading "Escolha o Canal" [level=3] [ref=f130e690]
+              - paragraph [ref=f130e691]: Escolha o provedor que você deseja integrar com o EIXO.
+            - generic [ref=f130e692] [cursor=pointer]:
+              - generic [ref=f130e693]: "2"
+              - generic [ref=f130e695]:
+                - heading "Criar Caixa de Entrada" [level=3] [ref=f130e697]
+                - paragraph [ref=f130e698]: Autenticar sua conta e criar uma caixa de entrada.
+            - generic [ref=f130e699] [cursor=pointer]:
+              - generic [ref=f130e700]: "3"
+              - generic [ref=f130e702]:
+                - heading "Adicionar Agentes" [level=3] [ref=f130e704]
+                - paragraph [ref=f130e705]: Adicionar agentes à caixa de entrada criada.
+            - generic [ref=f130e706] [cursor=pointer]:
+              - generic [ref=f130e707]: "4"
+              - generic [ref=f130e709]:
+                - heading "Então!" [level=3] [ref=f130e711]
+                - paragraph [ref=f130e712]: Está tudo pronto para começar!
+          - generic [ref=f130e717]:
+            - generic [ref=f130e718]:
+              - heading "Antes de conectar" [level=3] [ref=f130e719]
+              - paragraph [ref=f130e720]: A Evolution API é a forma auto-hospedada de usar o WhatsApp sem um app da Meta. Você precisa de uma instância em execução para parear.
+              - list [ref=f130e721]:
+                - listitem [ref=f130e722]:
+                  - generic [ref=f130e723]: "1"
+                  - generic [ref=f130e724]: Tenha uma instância da Evolution API acessível a partir deste servidor, com a URL e a chave de API global em mãos.
+                - listitem [ref=f130e725]:
+                  - generic [ref=f130e726]: "2"
+                  - generic [ref=f130e727]: Informe abaixo o nome da caixa de entrada, o número de WhatsApp e a URL e a chave de API da instância.
+                - listitem [ref=f130e728]:
+                  - generic [ref=f130e729]: "3"
+                  - generic [ref=f130e730]: Criamos a instância e mostramos um código QR.
+                - listitem [ref=f130e731]:
+                  - generic [ref=f130e732]: "4"
+                  - generic [ref=f130e733]: No celular, abra o WhatsApp → Dispositivos conectados e escaneie o código para começar a enviar e receber.
+              - link "Documentação da Evolution API" [ref=f130e734] [cursor=pointer]:
+                - /url: https://github.com/EvolutionAPI/evolution-api
+            - generic [ref=f130e736]:
+              - text: Nome da Caixa de Entrada
+              - textbox "Nome da Caixa de Entrada" [ref=f130e737]:
+                - /placeholder: Por favor, digite um nome para caixa de entrada
+            - generic [ref=f130e739]:
+              - text: Número de telefone
+              - textbox "Número de telefone" [ref=f130e740]:
+                - /placeholder: Por favor, insira o número de telefone do qual a mensagem será enviada.
+            - generic [ref=f130e742]:
+              - text: URL da Evolution API
+              - textbox "URL da Evolution API" [ref=f130e743]:
+                - /placeholder: https://evolution.exemplo.com
+            - generic [ref=f130e745]:
+              - text: Chave da Evolution API
+              - textbox "Chave da Evolution API" [ref=f130e746]:
+                - /placeholder: Sua chave global da Evolution API
+            - button "Gerar QR code" [ref=f130e748] [cursor=pointer]
+      - button [ref=f130e392] [cursor=pointer]
+  - generic [ref=f130e396] [cursor=pointer]:
+    - generic [ref=f130e619]: "268654.4"
+    - text: ms×52

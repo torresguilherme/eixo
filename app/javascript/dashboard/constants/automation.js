@@ -28,6 +28,17 @@ export const DEFAULT_OTHER_CONDITION = [
   },
 ];
 
+// Deal rules start by choosing the pipeline they apply to.
+export const DEFAULT_DEAL_CONDITION = [
+  {
+    attribute_key: 'pipeline_id',
+    filter_operator: 'equal_to',
+    values: '',
+    query_operator: 'and',
+    custom_attribute_type: '',
+  },
+];
+
 export const DEFAULT_ACTIONS = [
   {
     action_name: 'assign_agent',

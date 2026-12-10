@@ -1,0 +1,89 @@
+- generic [active] [ref=f12e1]:
+  - generic [ref=f12e7]:
+    - generic [ref=f12e8]:
+      - complementary [ref=f12e9]:
+        - generic [ref=f12e10]:
+          - button "Aurora Ambientes" [ref=f12e15] [cursor=pointer]
+          - generic [ref=f12e18]:
+            - link "Pesquisar..." [ref=f12e19] [cursor=pointer]:
+              - /url: /app/accounts/1/search
+            - button [ref=f12e23] [cursor=pointer]
+        - navigation [ref=f12e25]:
+          - list [ref=f12e26]:
+            - listitem [ref=f12e27] [cursor=pointer]:
+              - button "Caixa de Entrada 1" [ref=f12e28]:
+                - generic [ref=f12e31]:
+                  - generic [ref=f12e32]: Caixa de Entrada
+                  - generic [ref=f12e33]: "1"
+            - listitem [ref=f12e34] [cursor=pointer]:
+              - button "Conversas" [ref=f12e35]
+            - listitem [ref=f12e40] [cursor=pointer]:
+              - button "Captain" [ref=f12e41]
+            - listitem [ref=f12e46] [cursor=pointer]:
+              - button "Chamadas" [ref=f12e47]
+            - listitem [ref=f12e52] [cursor=pointer]:
+              - button "Contatos" [ref=f12e53]
+            - listitem [ref=f12e58] [cursor=pointer]:
+              - button "Empresas" [ref=f12e59]
+            - listitem [ref=f12e64] [cursor=pointer]:
+              - button "CRM" [ref=f12e65]
+            - listitem [ref=f12e70] [cursor=pointer]:
+              - button "Catálogo & Estoque" [ref=f12e71]
+            - listitem [ref=f12e76] [cursor=pointer]:
+              - button "Rastreamento & Atribuição" [ref=f12e77]
+              - list [ref=f12e83]:
+                - listitem [ref=f12e84]:
+                  - link "Visão geral" [ref=f12e85]:
+                    - /url: /app/accounts/1/tracking/overview
+                - listitem [ref=f12e89]:
+                  - link "Links" [ref=f12e90]:
+                    - /url: /app/accounts/1/tracking/links
+                - listitem [ref=f12e94]:
+                  - link "Campanhas" [ref=f12e95]:
+                    - /url: /app/accounts/1/tracking/campaigns
+                - listitem [ref=f12e99]:
+                  - link "Jornadas" [ref=f12e100]:
+                    - /url: /app/accounts/1/tracking/journeys
+            - listitem [ref=f12e104] [cursor=pointer]:
+              - button "Propostas & Documentos" [ref=f12e105]
+            - listitem [ref=f12e110] [cursor=pointer]:
+              - button "Pix" [ref=f12e111]
+            - listitem [ref=f12e116] [cursor=pointer]:
+              - button "Financeiro" [ref=f12e117]
+            - listitem [ref=f12e122] [cursor=pointer]:
+              - button "Agenda" [ref=f12e123]
+            - listitem [ref=f12e128] [cursor=pointer]:
+              - button "Consultas" [ref=f12e129]
+            - listitem [ref=f12e134] [cursor=pointer]:
+              - button "Relatórios" [ref=f12e135]
+            - listitem [ref=f12e140] [cursor=pointer]:
+              - button "Campanhas" [ref=f12e141]
+            - listitem [ref=f12e146] [cursor=pointer]:
+              - button "Central de Ajuda" [ref=f12e147]
+            - listitem [ref=f12e152] [cursor=pointer]:
+              - button "Configurações" [ref=f12e153]
+        - button "John john@acme.inc" [ref=f12e161] [cursor=pointer]:
+          - img [ref=f12e164]:
+            - generic [ref=f12e165]: J
+          - generic [ref=f12e166]:
+            - generic [ref=f12e167]: John
+            - generic [ref=f12e168]: john@acme.inc
+      - main [ref=f12e171]:
+        - generic [ref=f12e172]:
+          - generic [ref=f12e173]:
+            - generic [ref=f12e174]:
+              - generic [ref=f12e175]: Rastreamento & Atribuição
+              - heading "Visão geral de rastreamento" [level=1] [ref=f12e176]
+              - paragraph [ref=f12e177]: Veja o desempenho das suas campanhas por canal.
+            - combobox "Visão geral de rastreamento" [ref=f12e180]:
+              - option "Últimos 7 dias"
+              - option "Últimos 30 dias" [selected]
+              - option "Últimos 90 dias"
+          - generic [ref=f12e186]:
+            - heading "Nenhum dado de rastreamento ainda" [level=2] [ref=f12e187]
+            - paragraph [ref=f12e188]: Os dados aparecem aqui quando seus links rastreados receberem visitas.
+        - button [ref=f12e192] [cursor=pointer]
+    - generic [ref=f12e194]: "AxiosError: Request failed with status code 404"
+  - generic [ref=f12e201] [cursor=pointer]:
+    - generic [ref=f12e202]: "7091.0"
+    - text: ms×21

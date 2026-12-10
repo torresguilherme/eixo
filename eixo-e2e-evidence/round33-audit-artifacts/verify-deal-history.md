@@ -1,0 +1,150 @@
+- generic [active] [ref=f129e1]:
+  - generic [ref=f129e8]:
+    - complementary [ref=f129e9]:
+      - generic [ref=f129e10]:
+        - button "Aurora Ambientes" [ref=f129e15] [cursor=pointer]
+        - generic [ref=f129e18]:
+          - link "Pesquisar..." [ref=f129e19] [cursor=pointer]:
+            - /url: /app/accounts/1/search
+          - button [ref=f129e23] [cursor=pointer]
+      - navigation [ref=f129e25]:
+        - list [ref=f129e26]:
+          - listitem [ref=f129e27] [cursor=pointer]:
+            - button "Caixa de Entrada 1" [ref=f129e28]:
+              - generic [ref=f129e31]:
+                - generic [ref=f129e32]: Caixa de Entrada
+                - generic [ref=f129e33]: "1"
+          - listitem [ref=f129e34] [cursor=pointer]:
+            - button "Conversas" [ref=f129e35]
+          - listitem [ref=f129e40] [cursor=pointer]:
+            - button "Captain" [ref=f129e41]
+          - listitem [ref=f129e46] [cursor=pointer]:
+            - button "Chamadas" [ref=f129e47]
+          - listitem [ref=f129e52] [cursor=pointer]:
+            - button "Contatos" [ref=f129e53]
+          - listitem [ref=f129e58] [cursor=pointer]:
+            - button "Empresas" [ref=f129e59]
+          - listitem [ref=f129e64] [cursor=pointer]:
+            - button "CRM" [ref=f129e65]
+            - list [ref=f129e71]:
+              - listitem [ref=f129e72]:
+                - link "Visão geral" [ref=f129e73]:
+                  - /url: /app/accounts/1/crm/overview
+              - listitem [ref=f129e77]:
+                - link "Funil de vendas" [ref=f129e78]:
+                  - /url: /app/accounts/1/crm/pipeline
+              - listitem [ref=f129e82]:
+                - link "Negociações" [ref=f129e83]:
+                  - /url: /app/accounts/1/crm/deals
+              - listitem [ref=f129e87]:
+                - link "Salesbot" [ref=f129e88]:
+                  - /url: /app/accounts/1/crm/automations
+              - listitem [ref=f129e92]:
+                - link "Configurações do funil" [ref=f129e93]:
+                  - /url: /app/accounts/1/crm/settings
+          - listitem [ref=f129e97] [cursor=pointer]:
+            - button "Catálogo & Estoque" [ref=f129e98]
+          - listitem [ref=f129e103] [cursor=pointer]:
+            - button "Rastreamento & Atribuição" [ref=f129e104]
+          - listitem [ref=f129e109] [cursor=pointer]:
+            - button "Propostas & Documentos" [ref=f129e110]
+          - listitem [ref=f129e115] [cursor=pointer]:
+            - button "Pix" [ref=f129e116]
+          - listitem [ref=f129e121] [cursor=pointer]:
+            - button "Financeiro" [ref=f129e122]
+          - listitem [ref=f129e127] [cursor=pointer]:
+            - button "Agenda" [ref=f129e128]
+          - listitem [ref=f129e133] [cursor=pointer]:
+            - button "Consultas" [ref=f129e134]
+          - listitem [ref=f129e139] [cursor=pointer]:
+            - button "Relatórios" [ref=f129e140]
+          - listitem [ref=f129e145] [cursor=pointer]:
+            - button "Campanhas" [ref=f129e146]
+          - listitem [ref=f129e151] [cursor=pointer]:
+            - button "Central de Ajuda" [ref=f129e152]
+          - listitem [ref=f129e157] [cursor=pointer]:
+            - button "Configurações" [ref=f129e158]
+      - button "John john@acme.inc" [ref=f129e166] [cursor=pointer]:
+        - img [ref=f129e169]:
+          - generic [ref=f129e170]: J
+        - generic [ref=f129e171]:
+          - generic [ref=f129e172]: John
+          - generic [ref=f129e173]: john@acme.inc
+    - main [ref=f129e176]:
+      - generic [ref=f129e178]:
+        - button "Voltar para negociações" [ref=f129e179] [cursor=pointer]
+        - generic [ref=f129e183]:
+          - generic [ref=f129e184]:
+            - heading "Acme Renewal 2026" [level=1] [ref=f129e185]
+            - generic [ref=f129e186]: US$ 7.500,00 · Won
+          - generic [ref=f129e187]: Ganha
+        - generic [ref=f129e190]:
+          - generic [ref=f129e191]:
+            - generic [ref=f129e192]:
+              - button "Detalhes" [ref=f129e193] [cursor=pointer]
+              - button "Conversas" [ref=f129e196] [cursor=pointer]
+              - button "Tarefas" [ref=f129e199] [cursor=pointer]
+              - button "Histórico" [ref=f129e202] [cursor=pointer]
+              - button "Ações" [ref=f129e205] [cursor=pointer]
+            - button "Editar negociação" [ref=f129e208] [cursor=pointer]
+          - generic [ref=f129e211]:
+            - generic [ref=f129e212]:
+              - heading "Detalhes" [level=3] [ref=f129e213]
+              - generic [ref=f129e214]: Ganha
+            - generic [ref=f129e216]:
+              - generic [ref=f129e217]:
+                - term [ref=f129e218]: Nome
+                - definition [ref=f129e219]: Acme Renewal 2026
+              - generic [ref=f129e220]:
+                - term [ref=f129e221]: Valor
+                - definition [ref=f129e222]: US$ 7.500,00
+              - generic [ref=f129e223]:
+                - term [ref=f129e224]: Moeda
+                - definition [ref=f129e225]: USD
+              - generic [ref=f129e226]:
+                - term [ref=f129e227]: Probabilidade
+                - definition [ref=f129e228]: 60%
+              - generic [ref=f129e229]:
+                - term [ref=f129e230]: Previsão de fechamento
+                - definition [ref=f129e231]: —
+              - generic [ref=f129e232]:
+                - term [ref=f129e233]: Origem
+                - definition [ref=f129e234]: —
+              - generic [ref=f129e235]:
+                - term [ref=f129e236]: Funil
+                - definition [ref=f129e237]: Pipeline-Test-6541
+              - generic [ref=f129e238]:
+                - term [ref=f129e239]: Etapa
+                - definition [ref=f129e240]: Won
+              - generic [ref=f129e241]:
+                - term [ref=f129e242]: Contato
+                - definition [ref=f129e243]: jane
+              - generic [ref=f129e244]:
+                - term [ref=f129e245]: Empresa
+                - definition [ref=f129e246]: Example
+              - generic [ref=f129e247]:
+                - term [ref=f129e248]: Responsável
+                - definition [ref=f129e249]: John
+              - generic [ref=f129e250]:
+                - term [ref=f129e251]: Motivo da perda
+                - definition [ref=f129e252]: —
+              - generic [ref=f129e253]:
+                - term [ref=f129e254]: Observação da perda
+                - definition [ref=f129e255]: —
+              - generic [ref=f129e256]:
+                - term [ref=f129e257]: Criada em
+                - definition [ref=f129e258]: 30 de nov. de 2026, 13:12
+              - generic [ref=f129e259]:
+                - term [ref=f129e260]: Atualizada em
+                - definition [ref=f129e261]: 30 de nov. de 2026, 18:38
+              - generic [ref=f129e262]:
+                - term [ref=f129e263]: Última atividade
+                - definition [ref=f129e264]: —
+            - heading "Atributos adicionais" [level=4] [ref=f129e265]
+            - generic [ref=f129e267]:
+              - term [ref=f129e268]: Origin
+              - definition [ref=f129e269]: web
+      - button [ref=f129e273] [cursor=pointer]
+  - generic [ref=f129e277] [cursor=pointer]:
+    - generic [ref=f129e278]: "64655.6"
+    - text: ms×48

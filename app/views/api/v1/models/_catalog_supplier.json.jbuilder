@@ -1,0 +1,11 @@
+json.id catalog_supplier.id
+json.account_id catalog_supplier.account_id
+json.name catalog_supplier.name
+json.document catalog_supplier.document
+json.email catalog_supplier.email
+json.phone catalog_supplier.phone
+json.notes catalog_supplier.notes
+json.active catalog_supplier.active
+json.catalog_products_count catalog_supplier.catalog_products_count
+json.created_at catalog_supplier.created_at.to_i
+json.updated_at catalog_supplier.updated_at.to_i

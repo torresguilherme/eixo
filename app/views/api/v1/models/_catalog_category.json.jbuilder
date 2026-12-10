@@ -1,0 +1,9 @@
+json.id catalog_category.id
+json.account_id catalog_category.account_id
+json.name catalog_category.name
+json.description catalog_category.description
+json.position catalog_category.position
+json.active catalog_category.active
+json.catalog_products_count catalog_category.catalog_products_count
+json.created_at catalog_category.created_at.to_i
+json.updated_at catalog_category.updated_at.to_i

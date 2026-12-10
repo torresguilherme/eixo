@@ -19,6 +19,12 @@ class TriggerScheduledItemsJob < ApplicationJob
 
     # Job to trigger pending executions
     AutomationRules::TriggerPendingExecutionsJob.perform_later
+
+    # Emails upcoming calendar events to the contacts who asked for a reminder
+    Calendar::SendEventRemindersJob.perform_later
+
+    # Alerts salespeople in the dashboard when their CRM tasks fall due
+    CrmTasks::SendDueRemindersJob.perform_later
   end
 end
 

@@ -615,4 +615,25 @@ describe('ReplyBox', () => {
       wrapper.unmount();
     });
   });
+
+  describe('composer hint', () => {
+    const inbox = { channel_type: 'Channel::WebWidget' };
+
+    it('names the send shortcut when Enter does not send', () => {
+      const { wrapper } = mountWith({ inbox, uiSettings: {} });
+
+      expect(editor(wrapper).placeholder).toBe(
+        'CONVERSATION.FOOTER.MSG_INPUT_SHORTCUT'
+      );
+    });
+
+    it('keeps the Shift + Enter hint when Enter sends', () => {
+      const { wrapper } = mountWith({
+        inbox,
+        uiSettings: { editor_message_key: 'enter' },
+      });
+
+      expect(editor(wrapper).placeholder).toBe('CONVERSATION.FOOTER.MSG_INPUT');
+    });
+  });
 });
