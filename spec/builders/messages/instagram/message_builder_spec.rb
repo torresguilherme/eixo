@@ -33,6 +33,8 @@ describe Messages::Instagram::MessageBuilder do
         account.inboxes.destroy_all
         account.destroy!
       end
+      # Committed outside the rollback when the builder first reads the API version.
+      InstallationConfig.where(name: 'INSTAGRAM_API_VERSION').delete_all
     end
 
     it 'allows another writer to lock the conversation during the download' do
