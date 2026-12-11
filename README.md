@@ -121,6 +121,6 @@ O EIXO é construído sobre o [Chatwoot](https://github.com/chatwoot/chatwoot), 
 
 ## Licença
 
-Este projeto é distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](./LICENSE) para os termos completos.
+Este projeto é distribuído sob a licença **MIT (Expat)**, com uma exceção herdada do Chatwoot: todo o conteúdo do diretório [`enterprise/`](./enterprise) é regido pela **Chatwoot Enterprise License**, descrita em [`enterprise/LICENSE`](./enterprise/LICENSE), e não pela MIT. Componentes de terceiros mantêm suas licenças originais. Consulte o arquivo [LICENSE](./LICENSE) para os termos completos.
 
 *Chatwoot* &copy; 2017-2026, Chatwoot Inc. *EIXO* &copy; 2026.
