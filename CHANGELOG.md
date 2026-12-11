@@ -6,9 +6,12 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.4.0] — 2026-12-11
+
 Os módulos do EIXO passam a fazer parte do núcleo e ficam disponíveis em toda
 instalação self-hosted: quem decide o que usar é o dono da instalação, ligando
-ou desligando cada módulo por conta.
+ou desligando cada módulo por conta. É também a primeira versão com imagem
+pronta no GHCR, para instalar em uma VPS de 2 GB sem compilar.
 
 ### Adicionado
 
@@ -61,6 +64,22 @@ ou desligando cada módulo por conta.
   (com spec novo para a classificação de canais). `Pix::BrCode` recebe o
   recebedor como `Pix::BrCode::Receiver`. `CustomExceptions::Deal::InvalidOperation`
   foi para `lib/custom_exceptions/deal/invalid_operation.rb`.
+- **Site (`public/landing`):** imagens em WebP e SVGs enxutos (de 549 KB para
+  342 KB), fontes servidas pelo próprio site (sem Google Fonts) e imagem de
+  compartilhamento com URL absoluta, para o LinkedIn e o WhatsApp mostrarem a
+  prévia. Seletor de idioma PT/EN/ES.
+- **Deploy do site:** `deploy/site` publica o site como o serviço `eixo_site`
+  do Swarm atrás do Traefik. `publicar.sh` envia uma versão nova sem reiniciar
+  nada, guarda as 5 últimas e volta para a anterior com `--voltar`.
+- **Fim de linha dos scripts:** `.gitattributes` força LF em `*.sh`, `bin/*` e
+  Dockerfiles. Um clone feito no Windows não quebra mais o container
+  (`exec docker/entrypoints/rails.sh: no such file or directory`).
+
+### Segurança
+
+- **Dependências com vulnerabilidades apontadas pelo `bundle-audit`:**
+  `addressable` 2.10.0, `oauth2` 2.1.0, `image_processing` 2.3.1 (o app usa
+  libvips; o `mini_magick` sai) e `grpc` 1.86.0.
 
 ### Corrigido
 
@@ -106,6 +125,23 @@ ou desligando cada módulo por conta.
   não segura mais a mensagem recebida por até 60s quando a Evolution está lenta.
 - **Super Admin:** o widget de suporte só é carregado em instalações registradas
   no hub.
+- **Botão do relatório de agentes:** mostrava a chave
+  `REPORT.DOWNLOAD_AGENT_REPORTS` em vez de "Baixar relatórios de agentes".
+- **Relatório de SLA no menu:** aparecia mesmo sem o recurso SLA na conta e só
+  recebia 401 da API. Agora segue a mesma regra da tela de configurações de SLA.
+- **Horários das páginas públicas:** a cobrança Pix e a proposta mostravam
+  "Gerado em" e "Expira em" em UTC. Passam a usar o fuso escolhido no
+  onboarding (ou o dos relatórios).
+- **Campo "Site" do onboarding:** o exemplo `www.example.com` parecia um valor já
+  preenchido e o botão "Continuar" não avançava. O campo agora pede o site.
+
+### Notas
+
+- **Imagem pronta:** `ghcr.io/torresguilherme/eixo:0.4.0` (e `:latest`), para
+  amd64 e arm64, pública. Em uma VPS de até 4 GB use `EIXO_IMAGE` e
+  `docker compose pull` em vez de compilar (veja `docs/DEPLOY_VPS.md`).
+- **Consumo medido em uma instalação nova:** rails ~450 MB, sidekiq ~430 MB,
+  postgres ~60 MB e redis ~10 MB.
 
 ## [0.3.0] — 2026-12-04
 
@@ -301,6 +337,7 @@ automação e IA** com os módulos de negócio próprios, tudo em português.
   caixa de entrada unificada, relatórios e Help Center, com a primeira
   configuração de marca e idioma.
 
+[0.4.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.4.0
 [0.3.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.3.0
 [0.2.2]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.2
 [0.2.1]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.1
