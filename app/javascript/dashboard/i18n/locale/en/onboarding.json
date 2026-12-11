@@ -16,7 +16,7 @@
     },
     "PLACEHOLDERS": {
       "SELECT_ROLE": "Select your role",
-      "ENTER_WEBSITE": "www.example.com",
+      "ENTER_WEBSITE": "Add your website",
       "SELECT_LANGUAGE": "Select language",
       "SELECT_TIMEZONE": "Select timezone",
       "SELECT_COMPANY_SIZE": "Select company size",
