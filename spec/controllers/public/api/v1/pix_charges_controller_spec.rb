@@ -14,6 +14,17 @@ RSpec.describe 'Public Pix charge', type: :request do
       expect(response.body).to include('data-pix-code="')
     end
 
+    it 'shows the generation time in the account time zone instead of UTC' do
+      charge.account.update!(custom_attributes: { 'timezone' => 'America/Sao_Paulo' })
+
+      travel_to Time.utc(2026, 12, 11, 20, 17) do
+        get "/pix/#{charge.public_token}"
+      end
+
+      expect(response.body).to include('11/12/2026 17:17')
+      expect(response.body).not_to include('11/12/2026 20:17')
+    end
+
     it 'does not expose a payable code once the charge is paid' do
       charge.update!(status: 'paid')
 
