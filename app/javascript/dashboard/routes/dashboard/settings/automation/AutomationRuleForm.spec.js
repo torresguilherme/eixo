@@ -32,6 +32,12 @@ vi.mock('dashboard/composables/useAccount', () => ({
   }),
 }));
 
+const whatsAppInboxes = vi.hoisted(() => ({ value: [] }));
+
+vi.mock('dashboard/composables/store', () => ({
+  useMapGetter: () => whatsAppInboxes,
+}));
+
 vi.mock('dashboard/composables/useConfig', () => ({
   useConfig: () => ({ isEnterprise: false }),
 }));
@@ -189,6 +195,7 @@ describe('AutomationRuleForm', () => {
       'captain_classifier',
     ]);
     featureState.cloud.value = true;
+    whatsAppInboxes.value = [];
     MonitorsAPI.get.mockResolvedValue({
       data: { payload: [{ id: 7, name: 'Refunds' }], meta: { total_count: 1 } },
     });
@@ -430,5 +437,31 @@ describe('AutomationRuleForm', () => {
         false
       );
     });
+  });
+
+  it('offers the WhatsApp template action only with a WhatsApp inbox or an existing use', () => {
+    const actionKeys = wrapper =>
+      wrapper
+        .findComponent(AutomationActions)
+        .props('actionTypes')
+        .map(action => action.key);
+    const automation = buildAutomation();
+    expect(
+      actionKeys(mountComponent({ mode: 'create', automation }))
+    ).not.toContain('send_whatsapp_template');
+
+    automation.actions = [
+      { action_name: 'send_whatsapp_template', action_params: [] },
+    ];
+    expect(actionKeys(mountComponent({ mode: 'edit', automation }))).toContain(
+      'send_whatsapp_template'
+    );
+
+    whatsAppInboxes.value = [{ id: 7, name: 'Support WhatsApp' }];
+    expect(
+      actionKeys(
+        mountComponent({ mode: 'create', automation: buildAutomation() })
+      )
+    ).toContain('send_whatsapp_template');
   });
 });
