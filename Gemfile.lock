@@ -91,7 +91,7 @@ GEM
     administrate-field-active_storage (1.0.6)
       administrate (>= 0.2.2)
       rails (>= 7.0)
-    ai-agents (0.14.0)
+    ai-agents (0.15.0)
       ruby_llm (>= 2.0, < 2.2)
     annotaterb (4.20.0)
       activerecord (>= 6.0.0)
@@ -856,6 +856,7 @@ GEM
     ruby_parser (3.22.0)
       racc (~> 1.5)
       sexp_processor (~> 4.16)
+    rubyzip (3.7.1)
     sass (3.7.4)
       sass-listen (~> 4.0.0)
     sass-listen (4.0.0)
@@ -1040,7 +1041,7 @@ DEPENDENCIES
   acts-as-taggable-on
   administrate (= 1.0.0)
   administrate-field-active_storage (= 1.0.6)
-  ai-agents (~> 0.14.0)
+  ai-agents (~> 0.15.0)
   annotaterb
   apnotic (~> 1.8)
   attr_extras
@@ -1151,6 +1152,7 @@ DEPENDENCIES
   ruby-openai
   ruby-vips (~> 2.2, >= 2.2.1)
   ruby_llm (~> 2.1.1)
+  rubyzip (~> 3.7)
   scout_apm
   scss_lint
   searchkick
