@@ -85,7 +85,7 @@
       <% if @pix_charge.expires_at.present? %>
         <div class="block">
           <h2><%= t('pix.preview.expires_at') %></h2>
-          <div><%= l(@pix_charge.expires_at, format: :short) %></div>
+          <div><%= l(account_time(@pix_charge.account, @pix_charge.expires_at), format: :short) %></div>
         </div>
       <% end %>
 
@@ -112,7 +112,7 @@
       <% end %>
 
       <footer>
-        <%= t('pix.preview.footer', date: Time.current.strftime('%d/%m/%Y %H:%M')) %>
+        <%= t('pix.preview.footer', date: account_time(@pix_charge.account).strftime('%d/%m/%Y %H:%M')) %>
       </footer>
     </div>
 
