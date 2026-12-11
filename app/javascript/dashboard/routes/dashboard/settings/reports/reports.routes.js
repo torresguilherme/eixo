@@ -38,6 +38,14 @@ const monitorsMeta = {
   installationTypes: [INSTALLATION_TYPES.ENTERPRISE, INSTALLATION_TYPES.CLOUD],
 };
 
+// Same gate as the SLA settings page: without the SLA feature the report only
+// gets 401s from the API, so it should not be listed in the sidebar.
+const slaMeta = {
+  ...meta,
+  featureFlag: FEATURE_FLAGS.SLA,
+  installationTypes: [INSTALLATION_TYPES.CLOUD, INSTALLATION_TYPES.ENTERPRISE],
+};
+
 const oldReportRoutes = [
   {
     path: 'agent',
@@ -158,7 +166,7 @@ export default {
         {
           path: 'sla',
           name: 'sla_reports',
-          meta,
+          meta: slaMeta,
           component: SLAReports,
         },
         {
