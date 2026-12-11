@@ -1,0 +1,66 @@
+# Licença: o que pode sair de `enterprise/`
+
+O EIXO é um fork do Chatwoot. O arquivo `LICENSE` divide o código em duas partes:
+
+- **`enterprise/`**: licença comercial do Chatwoot (`enterprise/LICENSE`). Esse
+  código só pode ser usado nos termos dela; não pode ser copiado para fora da
+  pasta para escapar dessa licença.
+- **Todo o resto**: licença MIT, que permite usar, modificar e redistribuir,
+  mantendo o aviso de copyright.
+
+No PR #2 (commit `2b5003c2e`), 329 arquivos foram movidos de `enterprise/` para o
+núcleo (`app/`, `spec/`) e 10 foram apagados. Este documento registra a
+verificação de que nenhum deles veio do código enterprise do Chatwoot.
+
+## Como foi verificado (10/12/2026)
+
+O histórico do EIXO começa num commit único (`d3db1ee38`, "initial EIXO v0.1.0
+release"), então a comparação foi feita contra o próprio Chatwoot
+(`chatwoot/chatwoot`, branch `develop`, commit `adec817fef`):
+
+1. **Mesmo caminho.** Nenhum dos 339 arquivos existe com o mesmo caminho no
+   Chatwoot.
+2. **Mesmo conteúdo.** Nenhum dos 339 tem conteúdo idêntico (mesmo hash) a
+   qualquer arquivo do Chatwoot. Os 697 arquivos de `enterprise/` que são
+   idênticos aos do Chatwoot continuam em `enterprise/`.
+3. **Conteúdo parecido.** Cada arquivo movido foi comparado linha a linha com
+   os 633 arquivos `.rb`, `.vue` e `.js` de `enterprise/` do Chatwoot. Os maiores
+   índices de coincidência vêm de linhas padrão do Rails e do próprio
+   Chatwoot, não de código copiado:
+   - políticas de permissão (`*_policy.rb`, até 80%): só as linhas
+     `@account_user.administrator?` / `@account_user.agent?`, o jeito padrão de
+     checar papel no Chatwoot (`ApplicationPolicy` é MIT);
+   - controllers (até 24%): `def index`, `def create`, `private`,
+     `def permitted_params`;
+   - views `.jbuilder` (50%): arquivos de 2 linhas que só chamam o partial.
+4. **Nomes de arquivo.** Os 7 nomes que também existem em `enterprise/` do
+   Chatwoot são genéricos (`index.json.jbuilder`, `accounts_controller.rb`,
+   `documents_controller.rb`, `summary_service.rb`…) e o conteúdo é diferente.
+
+Os módulos movidos (CRM/funil de vendas, Pix, propostas, financeiro, catálogo,
+agenda/consultas, rastreamento de campanhas) não existem no Chatwoot: foram
+escritos para o EIXO e só estavam em `enterprise/` por organização.
+
+## Conclusão
+
+Nada do que saiu de `enterprise/` deriva do código enterprise do Chatwoot. O
+código pode ficar no núcleo, sob a licença MIT.
+
+## Regras para daqui em diante
+
+- **Código novo do EIXO vai no núcleo** (`app/`, `lib/`, `spec/`), nunca em
+  `enterprise/`.
+- **Não copie nem adapte arquivos de `enterprise/`** para fora da pasta. Se uma
+  funcionalidade do EIXO precisar de algo que só existe lá, escreva do zero ou
+  mantenha a dependência dentro de `enterprise/`.
+- **Mantenha o `LICENSE` e o aviso de copyright do Chatwoot.** A licença MIT
+  exige isso.
+- **Ao sincronizar com o Chatwoot** (`docs/upstream-sync.md`), arquivos novos em
+  `enterprise/` continuam sob a licença comercial.
+- **Para refazer a verificação:** `git remote add upstream
+  https://github.com/chatwoot/chatwoot.git`, `git fetch upstream develop` e
+  compare caminhos (`git ls-tree -r --name-only upstream/develop`) e hashes
+  (`git ls-tree -r upstream/develop`) com os arquivos movidos.
+
+Este documento registra uma verificação técnica, não é parecer jurídico. Antes de
+vender ou distribuir o EIXO comercialmente, vale uma revisão por advogado.
