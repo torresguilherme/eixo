@@ -193,7 +193,7 @@
       <% end %>
 
       <footer>
-        <%= t('proposals.preview.footer', date: Time.current.strftime('%d/%m/%Y %H:%M'), number: @proposal.number) %>
+        <%= t('proposals.preview.footer', date: account_time(@proposal.account).strftime('%d/%m/%Y %H:%M'), number: @proposal.number) %>
       </footer>
     </div>
   </body>
