@@ -3,536 +3,475 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>EIXO · atendimento, vendas e IA num só lugar</title>
-  <meta name="description" content="O EIXO reúne atendimento omnicanal, CRM, Pix, financeiro e inteligência artificial em uma só plataforma de código aberto. Todas as conexões passam por aqui." data-i18n-attr="content:meta.desc">
+  <title>EIXO · CRM e atendimento de código aberto</title>
+  <meta name="description" content="O EIXO junta atendimento em todos os canais, funil de vendas, proposta, cobrança por Pix e financeiro num sistema de código aberto, instalado no seu servidor e sem cobrança por usuário." data-i18n-attr="content:meta.desc">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="EIXO">
-  <meta property="og:title" content="EIXO · Todas as conexões passam por aqui" data-i18n-attr="content:meta.title">
-  <meta property="og:description" content="Atendimento omnicanal, CRM, Pix, financeiro e IA em uma só plataforma de código aberto." data-i18n-attr="content:meta.desc">
-  <meta property="og:image" content="assets/eixo-og.png">
+  <meta property="og:title" content="EIXO · Todas as conexões passam por aqui" data-i18n-attr="content:meta.ogTitle">
+  <meta property="og:description" content="Atendimento, CRM, Pix e financeiro num sistema de código aberto, instalado no seu servidor." data-i18n-attr="content:meta.ogDesc">
+  <meta property="og:url" content="https://eixocrm.cv/">
+  <!-- LinkedIn, WhatsApp e afins só leem a imagem com URL absoluta. -->
+  <meta property="og:image" content="https://eixocrm.cv/assets/eixo-og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="EIXO · Todas as conexões passam por aqui">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://eixocrm.cv/assets/eixo-og.png">
+  <link rel="canonical" href="https://eixocrm.cv/">
   <link rel="icon" type="image/svg+xml" href="assets/eixo-simbolo.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fontes/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fontes/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="landing.css">
   <script>document.documentElement.classList.add('ex-js');</script>
 </head>
 <body>
-  <a class="skip-link" href="#topo" data-i18n="skip">Ir para o conteúdo</a>
+  <a class="skip-link" href="#conteudo" data-i18n="skip">Ir para o conteúdo</a>
 
   <header class="ex-topo">
     <div class="ex-topo-dentro">
-      <a href="#topo" class="ex-topo-logo" aria-label="EIXO">
+      <a href="#conteudo" class="ex-topo-logo" aria-label="EIXO">
         <img src="assets/eixo-logo.svg" alt="EIXO" class="marca-logo">
       </a>
-      <nav class="ex-topo-nav" aria-label="Seções" data-i18n-attr="aria-label:nav.label">
-        <a href="#sistema" data-i18n="nav.sistema">O sistema</a>
-        <a href="#recursos" data-i18n="nav.recursos">Recursos</a>
-        <a href="#seguranca" data-i18n="nav.seguranca">Segurança</a>
+      <nav class="ex-topo-nav" aria-label="Seções" data-i18n-attr="aria-label:nav.rotulo">
+        <a href="#jornada" data-i18n="nav.jornada">Como funciona</a>
+        <a href="#modulos" data-i18n="nav.modulos">Módulos</a>
+        <a href="#comparativo" data-i18n="nav.comparativo">Comparativo</a>
+        <a href="#aberto" data-i18n="nav.aberto">Código aberto</a>
         <a href="#duvidas" data-i18n="nav.duvidas">Dúvidas</a>
       </nav>
       <div class="ex-topo-acoes">
-        <div class="ex-idiomas" role="group" aria-label="Idioma" data-i18n-attr="aria-label:lang.label">
+        <div class="ex-idiomas" role="group" aria-label="Idioma" data-i18n-attr="aria-label:idioma.rotulo">
           <button type="button" class="ex-idioma" data-idioma="pt" aria-pressed="true" lang="pt-BR">PT</button>
           <button type="button" class="ex-idioma" data-idioma="en" aria-pressed="false" lang="en">EN</button>
           <button type="button" class="ex-idioma" data-idioma="es" aria-pressed="false" lang="es">ES</button>
         </div>
         <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener" class="ex-btn ex-btn-coral ex-topo-cta">
           <span class="ex-so-largo" data-i18n="topo.github">Ver no GitHub</span>
-          <span class="ex-so-estreito" data-i18n="topo.githubCurto">GitHub</span>
+          <span class="ex-so-estreito">GitHub</span>
         </a>
       </div>
     </div>
     <div class="ex-progresso" aria-hidden="true"><span></span></div>
   </header>
 
-  <div class="ex" id="topo">
+  <main class="ex" id="conteudo">
 
-    <!-- ================= HERO ================= -->
-    <section class="ex-hero" aria-roledescription="carrossel" aria-label="Destaques do EIXO" data-carrossel>
+    <!-- ================= ABERTURA ================= -->
+    <section class="ex-hero">
       <div class="ex-dentro ex-hero-grade">
         <div class="ex-hero-texto">
-          <div class="ex-empilha">
-            <div class="ex-slide ex-slide-atual" data-slide="0">
-              <h1 class="ex-titulo-hero" data-i18n-html="hero.1.t">Todas as <span class="ex-grifo">conexões</span> num só lugar.</h1>
-              <p class="ex-lead" data-i18n="hero.1.d">Site, WhatsApp, e-mail e outros canais numa única caixa de entrada. O atendente vê o histórico completo do cliente antes de responder, sem trocar de aba.</p>
-            </div>
-            <div class="ex-slide" data-slide="1" aria-hidden="true">
-              <p class="ex-titulo-hero" data-i18n-html="hero.2.t">Pare de perder vendas <span class="ex-grifo">por esquecimento.</span></p>
-              <p class="ex-lead" data-i18n="hero.2.d">No EIXO, cada orçamento vira uma oportunidade com etapa, valor, responsável e prazo. Você abre o funil e vê num relance o que está andando, o que travou e quanto dinheiro há em cada etapa.</p>
-            </div>
-            <div class="ex-slide" data-slide="2" aria-hidden="true">
-              <p class="ex-titulo-hero" data-i18n-html="hero.3.t">Todo orçamento com <span class="ex-grifo">dono, prazo e próximo passo.</span></p>
-              <p class="ex-lead" data-i18n="hero.3.d">Monte a proposta dentro da negociação e envie por link ou e-mail. O cliente aprova ou recusa ali mesmo, sem login, e a resposta aparece na oportunidade. Aprovada, o Pix já fica pronto para cobrar.</p>
-            </div>
-            <div class="ex-slide" data-slide="3" aria-hidden="true">
-              <p class="ex-titulo-hero" data-i18n-html="hero.4.t">Saiba hoje quais clientes <span class="ex-grifo">precisam de atenção.</span></p>
-              <p class="ex-lead" data-i18n="hero.4.d">A lista mostra o que vence hoje e o que já está atrasado, por vendedor. A agenda junta os compromissos da equipe, os relatórios mostram atendimento e satisfação em tempo real, e o financeiro diz o que entrou.</p>
-            </div>
-          </div>
-
+          <p class="ex-sobre" data-i18n="hero.sobre">CRM e atendimento de código aberto</p>
+          <h1 class="ex-titulo-hero" data-i18n-html="hero.titulo">Todas as conexões <span class="ex-grifo">passam por aqui.</span></h1>
+          <p class="ex-lead" data-i18n="hero.lead">O EIXO junta as conversas de todos os canais, o funil de vendas, a proposta, a cobrança por Pix e o financeiro num sistema só. Você instala no seu servidor e não paga por usuário.</p>
           <div class="ex-botoes">
             <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener" class="ex-btn ex-btn-coral ex-btn-grande">
               <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
-              <span data-i18n="hero.github">Ver no GitHub</span>
+              <span data-i18n="hero.github">Baixar no GitHub</span>
             </a>
-            <a href="#sistema" class="ex-btn ex-btn-contorno ex-btn-grande" data-i18n="hero.verSistema">Ver o sistema por dentro</a>
+            <a href="#jornada" class="ex-btn ex-btn-contorno ex-btn-grande" data-i18n="hero.comoFunciona">Como funciona</a>
           </div>
-
-          <ul class="ex-garantias">
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="hero.g1">Código aberto (MIT)</span></li>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="hero.g2">Instale na sua VPS</span></li>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="hero.g3">No computador e no celular</span></li>
-          </ul>
-
-          <div class="ex-carrossel-controles" data-carrossel-controles hidden>
-            <button type="button" class="ex-ponto" data-ir="0" aria-label="Mostrar o destaque 1 de 4" aria-current="true" data-i18n-attr="aria-label:hero.d1"><span></span></button>
-            <button type="button" class="ex-ponto" data-ir="1" aria-label="Mostrar o destaque 2 de 4" data-i18n-attr="aria-label:hero.d2"><span></span></button>
-            <button type="button" class="ex-ponto" data-ir="2" aria-label="Mostrar o destaque 3 de 4" data-i18n-attr="aria-label:hero.d3"><span></span></button>
-            <button type="button" class="ex-ponto" data-ir="3" aria-label="Mostrar o destaque 4 de 4" data-i18n-attr="aria-label:hero.d4"><span></span></button>
-            <button type="button" class="ex-pausa" data-pausa aria-label="Pausar a troca automática dos destaques" data-i18n-attr="aria-label:hero.pausar">
-              <svg class="ex-icone-pausa" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-              <svg class="ex-icone-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
-              <span data-pausa-texto>Pausar</span>
-            </button>
+          <div class="ex-canais">
+            <p class="ex-canais-rotulo" data-i18n="hero.canais">Conecta</p>
+            <ul data-cascata>
+              <li>WhatsApp</li><li>Instagram</li><li data-i18n="canal.email">E-mail</li><li data-i18n="canal.site">Chat do site</li><li>Telegram</li><li>Messenger</li><li>TikTok</li><li>SMS</li>
+            </ul>
           </div>
         </div>
-
-        <div class="ex-empilha ex-hero-visual">
-          <div class="ex-slide ex-cena ex-slide-atual" data-slide="0">
-            <div class="ex-janela">
-              <div class="ex-janela-barra" aria-hidden="true"><span></span><span></span><span></span><span class="ex-janela-url" data-i18n="win.inbox">EIXO · caixa de entrada</span></div>
-              <img src="assets/app-inbox.png" alt="Caixa de entrada unificada do EIXO, com conversas de WhatsApp e e-mail e o painel do contato" width="1366" height="768" data-i18n-alt="alt.inbox">
-            </div>
-            <div class="ex-cena-extra ex-cena-celular"><img src="assets/phone-painel.png" alt="Painel do EIXO no celular, com valores, tarefas e relatórios" loading="lazy" data-i18n-alt="alt.phonePainel"></div>
-            <div class="ex-aviso">
-              <span class="ex-aviso-icone" style="background:#F6E4CE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></span>
-              <span data-i18n-html="aviso.1"><b>Todas as conexões</b>Site, WhatsApp, e-mail e outros canais chegam na mesma caixa de entrada.</span>
-            </div>
-          </div>
-          <div class="ex-slide ex-cena" data-slide="1" aria-hidden="true">
-            <div class="ex-janela">
-              <div class="ex-janela-barra" aria-hidden="true"><span></span><span></span><span></span><span class="ex-janela-url" data-i18n="win.pipeline">EIXO · pipeline de vendas</span></div>
-              <img src="assets/app-pipeline.png" alt="Pipeline de vendas do EIXO com colunas por etapa, valores e responsáveis" width="1366" height="768" loading="lazy" data-i18n-alt="alt.pipeline">
-            </div>
-            <div class="ex-cena-extra ex-cena-celular"><img src="assets/phone-negocio.png" alt="Oportunidade no celular, com os avisos e o andamento no funil" loading="lazy" data-i18n-alt="alt.phoneNegocio"></div>
-            <div class="ex-aviso">
-              <span class="ex-aviso-icone" style="background:#EFE6D6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#172A3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></span>
-              <span data-i18n-html="aviso.2"><b>Funil sob controle</b>Cada negociação com etapa, valor, responsável e prazo.</span>
-            </div>
-          </div>
-          <div class="ex-slide ex-cena" data-slide="2" aria-hidden="true">
-            <div class="ex-janela">
-              <div class="ex-janela-barra" aria-hidden="true"><span></span><span></span><span></span><span class="ex-janela-url" data-i18n="win.negocio">EIXO · negociação</span></div>
-              <img src="assets/app-negocio.png" alt="Tela de uma negociação no EIXO: avisos no topo e o andamento por etapa, com prazo e responsável" width="1366" height="768" loading="lazy" data-i18n-alt="alt.negocio">
-            </div>
-            <div class="ex-cena-extra ex-cena-papel"><img src="assets/app-proposta.png" alt="Proposta comercial do EIXO com itens, total e os botões aprovar e recusar" loading="lazy" data-i18n-alt="alt.proposta"></div>
-            <div class="ex-aviso">
-              <span class="ex-aviso-icone" style="background:#DFF0E4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A4A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
-              <span data-i18n-html="aviso.3"><b>Proposta aprovada</b>O cliente aprovou pelo link e o Pix já fica pronto para cobrar.</span>
-            </div>
-          </div>
-          <div class="ex-slide ex-cena" data-slide="3" aria-hidden="true">
-            <div class="ex-janela">
-              <div class="ex-janela-barra" aria-hidden="true"><span></span><span></span><span></span><span class="ex-janela-url" data-i18n="win.relatorios">EIXO · relatórios</span></div>
-              <img src="assets/app-relatorios.png" alt="Painel de relatórios do EIXO com conversas, tempo de resposta, satisfação e gráficos" width="1366" height="768" loading="lazy" data-i18n-alt="alt.relatorios">
-            </div>
-            <div class="ex-cena-extra ex-cena-papel-largo"><img src="assets/app-agenda.png" alt="Agenda do EIXO com os compromissos da equipe coloridos por prioridade" loading="lazy" data-i18n-alt="alt.agenda"></div>
-            <div class="ex-aviso">
-              <span class="ex-aviso-icone" style="background:#F6E4CE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
-              <span data-i18n-html="aviso.4"><b>Para hoje e atrasados</b>Filtros de um clique para começar o dia pelo que importa.</span>
-            </div>
+        <div class="ex-hero-visual">
+          <div class="ex-janela">
+            <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.inbox">EIXO · caixa de entrada</span></div>
+            <img src="assets/app-inbox.webp" fetchpriority="high" alt="Caixa de entrada do EIXO com conversas de WhatsApp e e-mail e, ao lado, os dados do contato" width="1366" height="768" data-i18n-alt="alt.inbox">
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= DESENVOLVIDO POR ================= -->
-    <section class="ex-faixa-dev">
+    <!-- ================= EM NÚMEROS ================= -->
+    <section class="ex-fatos" aria-label="O EIXO em números" data-i18n-attr="aria-label:fatos.rotulo">
       <div class="ex-dentro">
-        <span class="ex-faixa-rotulo" data-i18n="faixa.rotulo">Desenvolvido por</span>
-        <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener" class="ex-quem-autor">
-          <span>
-            <b>Guilherme Torres</b>
-            <small data-i18n="faixa.role">Desenvolvedor · LinkedIn</small>
-          </span>
-        </a>
-        <span data-i18n="faixa.texto">Projeto de código aberto sob a licença MIT, construído sobre o Chatwoot.</span>
+      <ul data-animar data-cascata>
+        <li><b>R$ 0</b><span data-i18n="fatos.1">de licença, para qualquer número de usuários</span></li>
+        <li><b data-contar>10</b><span data-i18n="fatos.2">canais na mesma caixa de entrada</span></li>
+        <li><b>1</b><span data-i18n="fatos.3">cadastro de clientes para atender, vender e cobrar</span></li>
+        <li><b data-contar>100%</b><span data-i18n="fatos.4">dos dados no servidor da sua empresa</span></li>
+      </ul>
       </div>
     </section>
 
-    <!-- ================= DORES ================= -->
-    <section class="ex-secao ex-branco" id="dores">
+    <!-- ================= COMO FUNCIONA (JORNADA) ================= -->
+    <section class="ex-secao ex-nuvem" id="jornada" data-abas>
       <div class="ex-dentro">
         <div class="ex-cabeca" data-animar>
-          <h2 data-i18n="dores.h">Onde a venda escapa na sua empresa?</h2>
-          <p class="ex-sub" data-i18n="dores.sub">São situações comuns no dia a dia, e cada uma custa um atendimento ou uma venda.</p>
+          <p class="ex-sobre" data-i18n="jor.sobre">Como funciona</p>
+          <h2 data-i18n="jor.h">Uma conversa vira venda, e a venda vira dinheiro no caixa</h2>
+          <p class="ex-sub" data-i18n="jor.sub">Siga o caminho de um cliente dentro do EIXO. Cada etapa aproveita o que a anterior já registrou, sem copiar nada de um lugar para outro.</p>
         </div>
-        <div class="ex-dores">
-          <div class="ex-dor" data-animar>
-            <div class="ex-dor-pergunta">
-              <span class="ex-dor-num">01</span>
-              <p data-i18n="dores.q1">Conversa no WhatsApp, e-mail no Gmail, contato no celular. Ninguém sabe onde cada cliente parou.</p>
-            </div>
-            <div>
-              <p class="ex-com"><span class="ex-com-o" data-i18n="dores.comO">Com o</span><span class="ex-com-nome">EIXO</span></p>
-              <p class="ex-com-texto" data-i18n="dores.a1">Site, WhatsApp, e-mail e outros canais caem numa única caixa de entrada. O atendente vê o histórico completo antes de responder, e nada fica perdido em aparelhos diferentes.</p>
-            </div>
+
+        <div class="ex-passos" data-cascata role="tablist" aria-label="Etapas da jornada" data-i18n-attr="aria-label:jor.rotulo" data-animar>
+          <button type="button" role="tab" id="passo-atenda" aria-controls="etapa-atenda" aria-selected="true" class="ex-passo" data-aba="atenda">
+            <span class="ex-passo-num" aria-hidden="true">1</span><span class="ex-passo-nome" data-i18n="jor.1.nome">Atenda</span><span class="ex-passo-resumo" data-i18n="jor.1.resumo">Todos os canais numa fila só</span>
+          </button>
+          <button type="button" role="tab" id="passo-negocie" aria-controls="etapa-negocie" aria-selected="false" tabindex="-1" class="ex-passo" data-aba="negocie">
+            <span class="ex-passo-num" aria-hidden="true">2</span><span class="ex-passo-nome" data-i18n="jor.2.nome">Negocie</span><span class="ex-passo-resumo" data-i18n="jor.2.resumo">O interesse vira oportunidade</span>
+          </button>
+          <button type="button" role="tab" id="passo-proponha" aria-controls="etapa-proponha" aria-selected="false" tabindex="-1" class="ex-passo" data-aba="proponha">
+            <span class="ex-passo-num" aria-hidden="true">3</span><span class="ex-passo-nome" data-i18n="jor.3.nome">Proponha</span><span class="ex-passo-resumo" data-i18n="jor.3.resumo">Aceite por link, sem login</span>
+          </button>
+          <button type="button" role="tab" id="passo-cobre" aria-controls="etapa-cobre" aria-selected="false" tabindex="-1" class="ex-passo" data-aba="cobre">
+            <span class="ex-passo-num" aria-hidden="true">4</span><span class="ex-passo-nome" data-i18n="jor.4.nome">Cobre</span><span class="ex-passo-resumo" data-i18n="jor.4.resumo">Pix gerado pela proposta</span>
+          </button>
+          <button type="button" role="tab" id="passo-acompanhe" aria-controls="etapa-acompanhe" aria-selected="false" tabindex="-1" class="ex-passo" data-aba="acompanhe">
+            <span class="ex-passo-num" aria-hidden="true">5</span><span class="ex-passo-nome" data-i18n="jor.5.nome">Acompanhe</span><span class="ex-passo-resumo" data-i18n="jor.5.resumo">Agenda, financeiro e relatórios</span>
+          </button>
+        </div>
+        <button type="button" class="ex-auto" data-auto aria-pressed="false" hidden>
+          <svg class="ex-auto-pausa" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          <svg class="ex-auto-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+          <span class="ex-auto-pausar" data-i18n="jor.pausar">Pausar a troca automática</span>
+          <span class="ex-auto-continuar" data-i18n="jor.continuar">Continuar a troca automática</span>
+        </button>
+
+        <div class="ex-etapa" role="tabpanel" id="etapa-atenda" aria-labelledby="passo-atenda" data-painel="atenda">
+          <div class="ex-etapa-texto">
+            <h3 data-i18n="jor.1.h">A conversa chega com o histórico ao lado</h3>
+            <p data-i18n="jor.1.p">WhatsApp, Instagram, e-mail e o chat do site caem na mesma fila. Quem responde vê as conversas anteriores, as etiquetas e as notas do time sem abrir outra tela.</p>
+            <ul class="ex-checks">
+              <li data-i18n="jor.1.l1">Distribuição automática entre os atendentes</li>
+              <li data-i18n="jor.1.l2">Respostas salvas e notas internas com @menção</li>
+              <li data-i18n="jor.1.l3">Agente de IA para as perguntas que se repetem</li>
+            </ul>
           </div>
-          <div class="ex-dor" data-animar>
-            <div class="ex-dor-pergunta">
-              <span class="ex-dor-num">02</span>
-              <p data-i18n="dores.q2">O interessado pediu preço e sumiu, porque ninguém acompanhou o próximo passo.</p>
-            </div>
-            <div>
-              <p class="ex-com"><span class="ex-com-o" data-i18n="dores.comO">Com o</span><span class="ex-com-nome">EIXO</span></p>
-              <p class="ex-com-texto" data-i18n="dores.a2">Cada oportunidade tem etapa, valor, responsável e prazo num quadro kanban. Passou do prazo, fica marcada como atrasada e o responsável é avisado. O que precisa de ação aparece no topo.</p>
-            </div>
-          </div>
-          <div class="ex-dor" data-animar>
-            <div class="ex-dor-pergunta">
-              <span class="ex-dor-num">03</span>
-              <p data-i18n="dores.q3">A proposta foi por e-mail, em PDF, e até hoje ninguém sabe se o cliente leu.</p>
-            </div>
-            <div>
-              <p class="ex-com"><span class="ex-com-o" data-i18n="dores.comO">Com o</span><span class="ex-com-nome">EIXO</span></p>
-              <p class="ex-com-texto" data-i18n="dores.a3">A proposta vai por link. O cliente aprova ou recusa ali mesmo, sem login, e a resposta aparece na negociação. Quem vende acompanha cada passo sem precisar cobrar por telefone.</p>
-            </div>
-          </div>
-          <div class="ex-dor" data-animar>
-            <div class="ex-dor-pergunta">
-              <span class="ex-dor-num">04</span>
-              <p data-i18n="dores.q4">O histórico do cliente está na cabeça do vendedor. Quando ele sai, a carteira vai junto.</p>
-            </div>
-            <div>
-              <p class="ex-com"><span class="ex-com-o" data-i18n="dores.comO">Com o</span><span class="ex-com-nome">EIXO</span></p>
-              <p class="ex-com-texto" data-i18n="dores.a4">Contatos, empresas, etiquetas e cada interação ficam salvos no sistema da empresa, não no celular de quem vende. Quem assume a carteira continua de onde o outro parou.</p>
-            </div>
+          <div class="ex-janela">
+            <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.inbox">EIXO · caixa de entrada</span></div>
+            <div class="ex-etapa-img"><img src="assets/app-inbox.webp" alt="Caixa de entrada com a lista de conversas, a conversa aberta e os dados do contato" loading="lazy" data-i18n-alt="alt.inbox2"></div>
           </div>
         </div>
-        <figure class="ex-figura" data-animar>
-          <div class="ex-figura-tela ex-figura-cheia">
-            <img src="assets/app-negocio.png" alt="Tela de uma negociação no EIXO: avisos de atenção no topo e o andamento por etapa do funil, com prazo e responsável" loading="lazy" data-i18n-alt="alt.figura">
+
+        <div class="ex-etapa" role="tabpanel" id="etapa-negocie" aria-labelledby="passo-negocie" data-painel="negocie" hidden>
+          <div class="ex-etapa-texto">
+            <h3 data-i18n="jor.2.h">Do "quanto custa?" ao cartão no funil</h3>
+            <p data-i18n="jor.2.p">A conversa vira uma oportunidade com valor, etapa e responsável, à mão ou por uma regra de automação. O quadro mostra quanto dinheiro está em cada fase e destaca o que passou do prazo.</p>
+            <ul class="ex-checks">
+              <li data-i18n="jor.2.l1">Um funil para cada tipo de venda</li>
+              <li data-i18n="jor.2.l2">Tarefas com prazo e aviso para o responsável</li>
+              <li data-i18n="jor.2.l3">Arrastar o cartão muda a etapa</li>
+            </ul>
           </div>
-          <figcaption>
-            <span class="ex-figura-titulo" data-i18n="fig.cap">Cada negociação diz o que precisa de atenção agora.</span>
-            <span data-i18n="fig.sub">Tela do EIXO: prazo, etapa, proposta e quem ainda não viu a última movimentação.</span>
-          </figcaption>
-        </figure>
+          <div class="ex-janela">
+            <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.funil">EIXO · funil de vendas</span></div>
+            <div class="ex-etapa-img"><img src="assets/app-pipeline.webp" alt="Quadro do funil com uma coluna por etapa, o total em reais e os cartões das negociações" loading="lazy" data-i18n-alt="alt.funil"></div>
+          </div>
+        </div>
+
+        <div class="ex-etapa" role="tabpanel" id="etapa-proponha" aria-labelledby="passo-proponha" data-painel="proponha" hidden>
+          <div class="ex-etapa-texto">
+            <h3 data-i18n="jor.3.h">O cliente aprova sem instalar nada</h3>
+            <p data-i18n="jor.3.p">Itens, condições e validade são montados dentro da oportunidade. O cliente abre o link, aprova ou recusa, e a decisão volta para o vendedor na mesma hora.</p>
+            <ul class="ex-checks">
+              <li data-i18n="jor.3.l1">Envio por link, por e-mail ou pela própria conversa</li>
+              <li data-i18n="jor.3.l2">PDF anexo para quem precisa arquivar</li>
+              <li data-i18n="jor.3.l3">A marca da sua empresa no cabeçalho</li>
+            </ul>
+          </div>
+          <div class="ex-janela">
+            <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.proposta">EIXO · proposta</span></div>
+            <div class="ex-etapa-img ex-retrato"><img src="assets/app-proposta.webp" alt="Proposta comercial com os itens, o total e os botões de aprovar e recusar" loading="lazy" data-i18n-alt="alt.proposta"></div>
+          </div>
+        </div>
+
+        <div class="ex-etapa" role="tabpanel" id="etapa-cobre" aria-labelledby="passo-cobre" data-painel="cobre" hidden>
+          <div class="ex-etapa-texto">
+            <h3 data-i18n="jor.4.h">Aprovou? O Pix sai junto</h3>
+            <p data-i18n="jor.4.p">A proposta aceita gera um Pix copia-e-cola com QR Code e prazo de validade. A confirmação do pagamento chega por webhook ou pode ser marcada à mão.</p>
+            <ul class="ex-checks">
+              <li data-i18n="jor.4.l1">Cobrança enviada na conversa com o cliente</li>
+              <li data-i18n="jor.4.l2">Validade e situação de cada Pix à vista</li>
+              <li data-i18n="jor.4.l3">Pagamento confirmado vira receita no financeiro</li>
+            </ul>
+          </div>
+          <div class="ex-janela">
+            <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.negocio">EIXO · negociação</span></div>
+            <div class="ex-etapa-img ex-recorte"><img src="assets/app-negocio.webp" alt="Negociação com a proposta aprovada, o andamento por etapa e os dados do cliente" loading="lazy" data-i18n-alt="alt.negocio"></div>
+          </div>
+        </div>
+
+        <div class="ex-etapa" role="tabpanel" id="etapa-acompanhe" aria-labelledby="passo-acompanhe" data-painel="acompanhe" hidden>
+          <div class="ex-etapa-texto">
+            <h3 data-i18n="jor.5.h">O dia começa pelo que importa</h3>
+            <p data-i18n="jor.5.p">Os relatórios mostram o atendimento (conversas, tempo de resposta e satisfação) e as vendas: quantas negociações chegaram a cada etapa, quanto tempo ficaram em cada uma e o resultado de cada vendedor.</p>
+            <ul class="ex-checks">
+              <li data-i18n="jor.5.l1">Conversão e tempo médio em cada etapa do funil</li>
+              <li data-i18n="jor.5.l2">Metas do mês para a equipe e para cada vendedor</li>
+              <li data-i18n="jor.5.l3">Agenda do time sincronizada com o Google Agenda</li>
+            </ul>
+          </div>
+          <div class="ex-janela">
+            <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.relatorios">EIXO · relatórios</span></div>
+            <div class="ex-etapa-img"><img src="assets/app-relatorios.webp" alt="Painel de relatórios com conversas, tempo de resposta, satisfação e gráficos" loading="lazy" data-i18n-alt="alt.relatorios"></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ================= CALCULADORA ================= -->
-    <section class="ex-secao ex-noite" data-calc>
-      <div class="ex-dentro ex-calc">
+    <!-- ================= ANTES E DEPOIS ================= -->
+    <section class="ex-secao ex-branco" id="diferenca">
+      <div class="ex-dentro">
+        <div class="ex-cabeca" data-animar>
+          <p class="ex-sobre" data-i18n="dif.sobre">Antes e depois</p>
+          <h2 data-i18n="dif.h">O que muda quando tudo passa pelo mesmo eixo</h2>
+        </div>
+        <div class="ex-contraste" data-animar>
+          <div class="ex-contraste-topo" aria-hidden="true">
+            <span data-i18n="dif.antes">Com ferramentas soltas</span>
+            <span data-i18n="dif.depois">Com o EIXO</span>
+          </div>
+          <ul data-cascata>
+            <li>
+              <p class="ex-antes"><span class="ex-sr" data-i18n="dif.antesSr">Com ferramentas soltas:</span> <span data-i18n="dif.1a">Cada vendedor responde do próprio celular, e ninguém sabe o que já foi dito ao cliente.</span></p>
+              <p class="ex-depois"><span class="ex-sr" data-i18n="dif.depoisSr">Com o EIXO:</span> <span data-i18n="dif.1b">As conversas ficam numa caixa de entrada da empresa, com o histórico completo à vista.</span></p>
+            </li>
+            <li>
+              <p class="ex-antes"><span class="ex-sr" data-i18n="dif.antesSr">Com ferramentas soltas:</span> <span data-i18n="dif.2a">O orçamento sai e ninguém lembra de retomar o contato.</span></p>
+              <p class="ex-depois"><span class="ex-sr" data-i18n="dif.depoisSr">Com o EIXO:</span> <span data-i18n="dif.2b">Cada oportunidade tem prazo e, quando ele vence, o responsável é avisado.</span></p>
+            </li>
+            <li>
+              <p class="ex-antes"><span class="ex-sr" data-i18n="dif.antesSr">Com ferramentas soltas:</span> <span data-i18n="dif.3a">O cliente aprova por mensagem e alguém ainda precisa montar a cobrança.</span></p>
+              <p class="ex-depois"><span class="ex-sr" data-i18n="dif.depoisSr">Com o EIXO:</span> <span data-i18n="dif.3b">A proposta aprovada gera o Pix, e o pagamento entra sozinho no financeiro.</span></p>
+            </li>
+            <li>
+              <p class="ex-antes"><span class="ex-sr" data-i18n="dif.antesSr">Com ferramentas soltas:</span> <span data-i18n="dif.4a">Quando alguém sai da equipe, os contatos vão embora junto.</span></p>
+              <p class="ex-depois"><span class="ex-sr" data-i18n="dif.depoisSr">Com o EIXO:</span> <span data-i18n="dif.4b">Contatos, empresas e negociações são da empresa, não do aparelho de uma pessoa.</span></p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MÓDULOS ================= -->
+    <section class="ex-secao ex-nuvem" id="modulos">
+      <div class="ex-dentro">
+        <div class="ex-cabeca" data-animar>
+          <p class="ex-sobre" data-i18n="mod.sobre">Módulos</p>
+          <h2 data-i18n="mod.h">Tudo o que vem na instalação</h2>
+          <p class="ex-sub" data-i18n="mod.sub">Nenhum módulo é vendido à parte. Você liga o que faz sentido para a sua operação e deixa o resto de lado.</p>
+        </div>
+        <ul class="ex-modulos" data-animar data-cascata>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><b data-i18n="mod.1.h">Atendimento omnicanal</b><span data-i18n="mod.1.d">Dez canais numa caixa de entrada. WhatsApp pela API oficial ou por QR Code.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg><b data-i18n="mod.2.h">Funil de vendas</b><span data-i18n="mod.2.d">Quadro por etapa, com valores, prazos e responsáveis.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b data-i18n="mod.13.h">Tarefas</b><span data-i18n="mod.13.d">Prazo e responsável em cada negociação, com aviso na tela quando vence.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/></svg><b data-i18n="mod.3.h">Propostas</b><span data-i18n="mod.3.d">Aceite por link ou e-mail, com PDF e validade.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12Z"/><path d="M8.5 12h7"/></svg><b data-i18n="mod.4.h">Cobrança por Pix</b><span data-i18n="mod.4.d">Copia-e-cola e QR Code gerados a partir da proposta.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg><b data-i18n="mod.5.h">Financeiro</b><span data-i18n="mod.5.d">Contas, categorias e lançamentos, com totais por moeda.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><b data-i18n="mod.6.h">Agenda</b><span data-i18n="mod.6.d">Compromissos do time, lembretes por e-mail e sincronia com o Google Agenda.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="m12 8 1.4 2.6L16 12l-2.6 1.4L12 16l-1.4-2.6L8 12l2.6-1.4Z"/></svg><b data-i18n="mod.7.h">Agente de IA</b><span data-i18n="mod.7.d">Responde o que se repete e passa o resto para uma pessoa.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg><b data-i18n="mod.8.h">Automações</b><span data-i18n="mod.8.d">Disparam quando chega uma conversa ou quando a negociação muda de etapa, é ganha ou perdida.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg><b data-i18n="mod.9.h">Relatórios</b><span data-i18n="mod.9.d">Atendimento, satisfação, conversão por etapa e resultado de cada vendedor.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><b data-i18n="mod.14.h">Metas de vendas</b><span data-i18n="mod.14.d">Meta mensal da equipe e de cada vendedor, com o progresso à vista.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><b data-i18n="mod.15.h">Origem das vendas</b><span data-i18n="mod.15.d">Links rastreados e campanhas mostram de onde veio cada cliente.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 8-9-5-9 5 9 5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><b data-i18n="mod.10.h">Catálogo e estoque</b><span data-i18n="mod.10.d">Produtos, variações, componentes e saldo em estoque.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4"/><circle cx="17" cy="16" r="4"/><path d="M17 14.2V16l1.2 1"/></svg><b data-i18n="mod.11.h">Consultas</b><span data-i18n="mod.11.d">Horários por profissional, ligados à ficha do cliente.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19V5"/><path d="M9 7h7"/></svg><b data-i18n="mod.12.h">Central de ajuda</b><span data-i18n="mod.12.d">Artigos públicos para o cliente resolver sozinho.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><b data-i18n="mod.16.h">API e webhooks</b><span data-i18n="mod.16.d">Avisam outros sistemas quando uma negociação é criada, ganha ou perdida.</span></li>
+        </ul>
+
+        <div class="ex-movel" data-animar>
+          <div class="ex-movel-texto">
+            <h3 data-i18n="mov.h">No celular, sem instalar aplicativo</h3>
+            <p data-i18n="mov.p">O EIXO abre no navegador do telefone. Numa visita, dá para consultar o histórico, responder o cliente e mudar a etapa da negociação ali mesmo.</p>
+          </div>
+          <div class="ex-movel-telas">
+            <img src="assets/phone-painel.webp" alt="Tela inicial no celular, com valores, tarefas e relatórios" loading="lazy" data-i18n-alt="alt.celPainel">
+            <img src="assets/phone-negocio.webp" alt="Negociação no celular, com os avisos e o andamento no funil" loading="lazy" data-i18n-alt="alt.celNegocio">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMPARATIVO ================= -->
+    <section class="ex-secao ex-branco" id="comparativo">
+      <div class="ex-dentro">
+        <div class="ex-cabeca" data-animar>
+          <p class="ex-sobre" data-i18n="comp.sobre">Comparativo</p>
+          <h2 data-i18n="comp.h">Como o EIXO se compara aos CRMs mais usados no Brasil</h2>
+          <p class="ex-sub" data-i18n="comp.sub">Kommo, RD Station CRM, Agendor, PipeRun e Ploomes são boas ferramentas, e todas cobram por usuário, todo mês. O EIXO segue outro modelo: você instala, os dados ficam com você e a equipe cresce sem a conta crescer junto.</p>
+        </div>
+
+        <ul class="ex-fortes">
+          <li data-animar>
+            <span class="ex-forte-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F5619" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><path d="M17 8v6M14 11h6"/></svg></span>
+            <h3 data-i18n="comp.f1.h">Sem mensalidade por usuário</h3>
+            <p data-i18n="comp.f1.d">Licença MIT, gratuita. O custo é o servidor, e ele não muda quando entra um vendedor novo.</p>
+          </li>
+          <li data-animar>
+            <span class="ex-forte-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F5619" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+            <h3 data-i18n="comp.f2.h">Os dados ficam no seu servidor</h3>
+            <p data-i18n="comp.f2.d">Conversas, contatos e valores ficam na sua VPS. Exportar ou manter o histórico não depende da política de outra empresa.</p>
+          </li>
+          <li data-animar>
+            <span class="ex-forte-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F5619" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12"/><path d="m12 6 6 6-6 6"/><path d="M20 5v14"/></svg></span>
+            <h3 data-i18n="comp.f3.h">Da conversa ao Pix sem integração</h3>
+            <p data-i18n="comp.f3.d">Atendimento, funil, proposta, cobrança Pix e financeiro usam o mesmo cadastro. Não é preciso conectar três ferramentas para fechar uma venda.</p>
+          </li>
+          <li data-animar>
+            <span class="ex-forte-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F5619" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m14 4-4 16"/></svg></span>
+            <h3 data-i18n="comp.f4.h">Código que você pode adaptar</h3>
+            <p data-i18n="comp.f4.d">Precisa de um campo, um relatório ou uma regra do seu negócio? O código é aberto: você ou um desenvolvedor de confiança muda o que precisar.</p>
+          </li>
+        </ul>
+
+        <div class="ex-comp-rolagem" data-animar tabindex="0" role="region" aria-labelledby="comp-legenda">
+          <table class="ex-comp">
+            <caption id="comp-legenda" class="ex-sr" data-i18n="comp.t.legenda">Comparativo entre o EIXO e outros CRMs usados no Brasil</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="comp.t.criterio">O que comparar</th>
+                <th scope="col" class="ex-comp-eixo"><img src="assets/eixo-logo-branco.svg" alt="EIXO" class="ex-comp-logo"></th>
+                <th scope="col">Kommo</th>
+                <th scope="col">RD Station CRM</th>
+                <th scope="col">Agendor</th>
+                <th scope="col">PipeRun</th>
+                <th scope="col">Ploomes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-i18n="comp.r1">Licença</th>
+                <td class="ex-comp-eixo"><span class="ex-sim" data-i18n="comp.e1">Gratuita (MIT)</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o1">Assinatura por usuário</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o1free">Por usuário; grátis limitado</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o1free">Por usuário; grátis limitado</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o1">Assinatura por usuário</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o1">Assinatura por usuário</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="comp.r2">Código aberto</th>
+                <td class="ex-comp-eixo"><span class="ex-sim" data-i18n="comp.e2">Sim</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o2">Não</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o2">Não</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o2">Não</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o2">Não</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o2">Não</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="comp.r3">Onde ficam os dados</th>
+                <td class="ex-comp-eixo"><span class="ex-sim" data-i18n="comp.e3">No seu servidor</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o3">Na nuvem do fornecedor</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o3">Na nuvem do fornecedor</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o3">Na nuvem do fornecedor</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o3">Na nuvem do fornecedor</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o3">Na nuvem do fornecedor</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="comp.r4">Quando a equipe cresce</th>
+                <td class="ex-comp-eixo"><span class="ex-sim" data-i18n="comp.e4">Sem custo extra de licença</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o4">A mensalidade sobe</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o4">A mensalidade sobe</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o4">A mensalidade sobe</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o4">A mensalidade sobe</span></td>
+                <td><span class="ex-nao" data-i18n="comp.o4">A mensalidade sobe</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="comp.r5">Pix na proposta e baixa no financeiro</th>
+                <td class="ex-comp-eixo"><span class="ex-sim" data-i18n="comp.e5">Nativo</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o5">Via integração</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o5">Via integração</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o5">Via integração</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o5">Via integração</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o5">Via integração</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="comp.r6">Adaptar o sistema</th>
+                <td class="ex-comp-eixo"><span class="ex-sim" data-i18n="comp.e6">Código livre para alterar</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o6">Configurações e API</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o6">Configurações e API</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o6">Configurações e API</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o6">Configurações e API</span></td>
+                <td><span class="ex-meio" data-i18n="comp.o6">Configurações e API</span></td>
+              </tr>
+              <tr class="ex-comp-destaque">
+                <th scope="row" data-i18n="comp.r7">Onde se destaca</th>
+                <td class="ex-comp-eixo" data-i18n="comp.e7">Atendimento, vendas, Pix e financeiro juntos</td>
+                <td data-i18n="comp.k7">Funis de conversa no WhatsApp e Instagram</td>
+                <td data-i18n="comp.rd7">Integração com o RD Station Marketing</td>
+                <td data-i18n="comp.ag7">Simplicidade e app para venda externa</td>
+                <td data-i18n="comp.pr7">Vendas B2B com processo longo</td>
+                <td data-i18n="comp.pl7">Propostas e cotações para vendas B2B</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ex-comp-dica" aria-hidden="true" data-i18n="comp.dica">Deslize a tabela para ver todos →</p>
+
+        <div class="ex-comp-baixo">
+          <div class="ex-custo" data-custo data-animar>
+            <h3 data-i18n="comp.calc.h">Quanto custa a equipe em 12 meses</h3>
+            <div class="ex-custo-campos">
+              <div>
+                <div class="ex-calc-linha"><label for="custo-usuarios" data-i18n="comp.calc.l1">Pessoas usando o sistema</label><b data-custo-saida="usuarios">10</b></div>
+                <input id="custo-usuarios" type="range" min="1" max="50" step="1" value="10" data-custo-campo="usuarios">
+              </div>
+              <div>
+                <div class="ex-calc-linha"><label for="custo-preco" data-i18n="comp.calc.l2">Preço por usuário num CRM por assinatura</label><b data-custo-saida="preco">R$ 90</b></div>
+                <input id="custo-preco" type="range" min="30" max="300" step="5" value="90" data-custo-campo="preco">
+              </div>
+              <div>
+                <div class="ex-calc-linha"><label for="custo-vps" data-i18n="comp.calc.l3">VPS do EIXO por mês</label><b data-custo-saida="vps">R$ 100</b></div>
+                <input id="custo-vps" type="range" min="30" max="500" step="10" value="100" data-custo-campo="vps">
+              </div>
+            </div>
+            <div class="ex-custo-resultado" aria-live="polite">
+              <div><p data-i18n="comp.calc.r1">CRM por assinatura</p><p class="ex-calc-num" data-custo-saida="assinatura">R$ 10.800</p></div>
+              <div><p data-i18n="comp.calc.r2">EIXO na sua VPS</p><p class="ex-calc-num" data-custo-saida="eixo">R$ 1.200</p></div>
+              <div class="ex-custo-diferenca"><p data-i18n="comp.calc.r3">Fica no caixa da empresa</p><p class="ex-calc-num" data-custo-saida="diferenca">R$ 9.600</p></div>
+            </div>
+            <p class="ex-custo-nota" data-i18n="comp.calc.nota">Valores ilustrativos: ajuste com o preço real do plano que você usa hoje. A conta não inclui as tarifas da Meta pelo WhatsApp, que valem para qualquer sistema, nem as horas de quem cuida do servidor.</p>
+          </div>
+
+          <div class="ex-honesto" data-animar>
+            <h3 data-i18n="comp.hon.h">Quando outro CRM pode servir melhor</h3>
+            <ul>
+              <li data-i18n="comp.hon.l1">Ninguém na equipe quer cuidar de servidor, atualização e backup.</li>
+              <li data-i18n="comp.hon.l2">Você precisa de suporte com prazo de resposta garantido em contrato.</li>
+              <li data-i18n="comp.hon.l3">Seu processo depende de um catálogo grande de integrações prontas de terceiros.</li>
+            </ul>
+            <p data-i18n="comp.hon.p">Nesses casos, um serviço na nuvem pode compensar a mensalidade. Se o que pesa é o custo por usuário, o controle dos dados e o caminho da conversa até o Pix, o EIXO entrega mais.</p>
+          </div>
+        </div>
+
+        <p class="ex-comp-fonte" data-i18n="comp.fonte">Comparação feita com base nas páginas públicas de cada fornecedor em dezembro de 2026. Planos e recursos mudam: confira no site de cada um antes de decidir. Kommo, RD Station, Agendor, PipeRun e Ploomes são marcas de seus respectivos donos.</p>
+      </div>
+    </section>
+
+    <!-- ================= CÓDIGO ABERTO ================= -->
+    <section class="ex-secao ex-noite" id="aberto">
+      <div class="ex-dentro ex-aberto">
         <div data-animar>
-          <h2 data-i18n="calc.h">Quanto vale o que fica sem retorno na sua empresa?</h2>
-          <p class="ex-sub" data-i18n="calc.sub">Faça a conta com os números de um mês normal.</p>
-          <div class="ex-calc-campos">
-            <div>
-              <div class="ex-calc-linha"><label for="calc-orc" data-i18n="calc.l1">Atendimentos ou orçamentos por mês</label><b data-calc-saida="orc">40</b></div>
-              <input id="calc-orc" type="range" min="5" max="300" step="5" value="40" data-calc-campo="orc">
-            </div>
-            <div>
-              <div class="ex-calc-linha"><label for="calc-valor" data-i18n="calc.l2">Valor médio de uma venda</label><b data-calc-saida="valor">R$ 3.000</b></div>
-              <input id="calc-valor" type="range" min="500" max="50000" step="500" value="3000" data-calc-campo="valor">
-            </div>
-            <div>
-              <div class="ex-calc-linha"><label for="calc-pct" data-i18n="calc.l3">Quantos ficam sem resposta</label><b data-calc-saida="pct">20%</b></div>
-              <input id="calc-pct" type="range" min="5" max="60" step="5" value="20" data-calc-campo="pct">
-            </div>
+          <p class="ex-sobre" data-i18n="ab.sobre">Código aberto</p>
+          <h2 data-i18n="ab.h">Instalado no seu servidor, do jeito da sua empresa</h2>
+          <p class="ex-sub" data-i18n="ab.sub">Uma VPS com Docker basta. O repositório traz o arquivo de configuração de exemplo e o guia completo de instalação.</p>
+          <div class="ex-terminal" role="img" aria-label="Comandos para instalar o EIXO com Docker" data-i18n-attr="aria-label:ab.terminal">
+            <div class="ex-terminal-barra" aria-hidden="true"><span></span><span></span><span></span></div>
+            <pre aria-hidden="true"><code><span class="ex-cmd">git clone https://github.com/torresguilherme/eixo.git &amp;&amp; cd eixo</span>
+<span class="ex-cmd">cp .env.example .env</span>   <span class="ex-cmt" data-i18n="ab.cmt">#  preencha domínio, e-mail e senhas</span>
+<span class="ex-cmd">docker compose -f docker-compose.production.yaml up -d</span></code></pre>
           </div>
+          <a href="https://github.com/torresguilherme/eixo/blob/develop/docs/DEPLOY_VPS.md" target="_blank" rel="noopener" class="ex-link-seta" data-i18n="ab.guia">Ler o guia de instalação na VPS</a>
         </div>
-        <div class="ex-calc-resultado" aria-live="polite" data-animar>
-          <p class="ex-calc-rotulo" data-i18n="calc.rotulo">Por mês, em oportunidades que ficaram sem retorno</p>
-          <p class="ex-calc-valor" data-calc-saida="mes">R$ 24.000</p>
-          <div class="ex-calc-traco"></div>
-          <div class="ex-calc-mini">
-            <div><p data-i18n="calc.ano">Em um ano</p><p class="ex-calc-num" data-calc-saida="ano">R$ 288.000</p></div>
-            <div><p data-i18n="calc.esquecidos">Clientes esquecidos</p><p class="ex-calc-num"><span data-calc-saida="qtd">8</span> <span data-i18n="calc.pormes">por mês</span></p></div>
-          </div>
-          <p class="ex-calc-nota" data-i18n="calc.nota">Nem todo contato retomado vira venda. A conta mostra só o que fica sem acompanhamento. No EIXO, cada um deles teria um responsável e um próximo passo.</p>
-          <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener" class="ex-btn ex-btn-coral ex-btn-medio" data-i18n="calc.github">Ver o projeto no GitHub</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= SISTEMA (ABAS) ================= -->
-    <section class="ex-secao ex-nuvem" id="sistema" data-abas>
-      <div class="ex-dentro">
-        <div class="ex-sistema-topo">
-          <div class="ex-cabeca" data-animar>
-            <h2 data-i18n="sis.h">O sistema no dia a dia da equipe</h2>
-          </div>
-          <div class="ex-abas" role="tablist" aria-label="Escolha a tela" data-i18n-attr="aria-label:sis.tabs">
-            <button type="button" role="tab" id="aba-atendimento" aria-controls="painel-atendimento" aria-selected="true" class="ex-aba" data-aba="atendimento" data-i18n="tab.atendimento">Atendimento</button>
-            <button type="button" role="tab" id="aba-funil" aria-controls="painel-funil" aria-selected="false" tabindex="-1" class="ex-aba" data-aba="funil" data-i18n="tab.funil">Funil de vendas</button>
-            <button type="button" role="tab" id="aba-proposta" aria-controls="painel-proposta" aria-selected="false" tabindex="-1" class="ex-aba" data-aba="proposta" data-i18n="tab.proposta">Proposta</button>
-            <button type="button" role="tab" id="aba-cliente" aria-controls="painel-cliente" aria-selected="false" tabindex="-1" class="ex-aba" data-aba="cliente" data-i18n="tab.cliente">Ficha do cliente</button>
-            <button type="button" role="tab" id="aba-agenda" aria-controls="painel-agenda" aria-selected="false" tabindex="-1" class="ex-aba" data-aba="agenda" data-i18n="tab.agenda">Agenda</button>
-          </div>
-        </div>
-
-        <div class="ex-painel" role="tabpanel" id="painel-atendimento" aria-labelledby="aba-atendimento" data-painel="atendimento">
-          <div class="ex-painel-texto" data-animar>
-            <h3 data-i18n="p.atendimento.h">Responda em segundos</h3>
-            <p data-i18n="p.atendimento.d">Conversas de WhatsApp, site, e-mail e outros canais numa só caixa de entrada. O histórico do cliente fica ao lado da mensagem, e a resposta sai sem trocar de aba.</p>
-            <ul>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.atendimento.l1">Uma caixa de entrada para todos os canais</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.atendimento.l2">Notas privadas e @menções para o time</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.atendimento.l3">Respostas prontas e distribuição automática</span></li>
-            </ul>
-          </div>
-          <div class="ex-painel-tela" data-animar>
-            <div class="ex-janela">
-              <div class="ex-janela-barra" aria-hidden="true"><span></span><span></span><span></span><span class="ex-janela-url" data-i18n="win.inbox">EIXO · caixa de entrada</span></div>
-              <div class="ex-painel-img">
-                <img src="assets/app-inbox.png" alt="Caixa de entrada do EIXO com conversas por canal e o painel do contato" loading="lazy" data-i18n-alt="alt.inboxTab">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ex-painel" role="tabpanel" id="painel-funil" aria-labelledby="aba-funil" data-painel="funil" hidden>
-          <div class="ex-painel-texto" data-animar>
-            <h3 data-i18n="p.funil.h">O funil inteiro numa tela</h3>
-            <p data-i18n="p.funil.d">Cada coluna é uma etapa, com o total em reais e o número de negociações. O cartão mostra o cliente, o responsável, o valor e o prazo da próxima ação.</p>
-            <ul>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.funil.l1">Arraste o cartão para mudar de etapa</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.funil.l2">Negociação atrasada aparece em destaque</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.funil.l3">Um funil para cada tipo de venda</span></li>
-            </ul>
-          </div>
-          <div class="ex-painel-tela" data-animar>
-            <div class="ex-janela">
-              <div class="ex-janela-barra" aria-hidden="true"><span></span><span></span><span></span><span class="ex-janela-url" data-i18n="win.pipeline">EIXO · pipeline de vendas</span></div>
-              <div class="ex-painel-img">
-                <img src="assets/app-pipeline.png" alt="Quadro do funil de vendas do EIXO com colunas por etapa, valores e prazos" loading="lazy" data-i18n-alt="alt.pipelineTab">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ex-painel" role="tabpanel" id="painel-proposta" aria-labelledby="aba-proposta" data-painel="proposta" hidden>
-          <div class="ex-painel-texto" data-animar>
-            <h3 data-i18n="p.proposta.h">Proposta que o cliente responde</h3>
-            <p data-i18n="p.proposta.d">Monte a proposta dentro da negociação, com itens, condições e validade. O cliente recebe um link, aprova ou recusa, e a resposta aparece na oportunidade.</p>
-            <ul>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.proposta.l1">Sem PDF perdido no e-mail</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.proposta.l2">Validade com data</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.proposta.l3">O logo da sua empresa no topo</span></li>
-            </ul>
-          </div>
-          <div class="ex-painel-tela" data-animar>
-            <div class="ex-janela">
-              <div class="ex-janela-barra" aria-hidden="true"><span></span><span></span><span></span><span class="ex-janela-url" data-i18n="win.proposta">EIXO · proposta</span></div>
-              <div class="ex-painel-img ex-retrato">
-                <img src="assets/app-proposta.png" alt="Proposta comercial do EIXO com itens, total e os botões aprovar e recusar" loading="lazy" data-i18n-alt="alt.proposta">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ex-painel" role="tabpanel" id="painel-cliente" aria-labelledby="aba-cliente" data-painel="cliente" hidden>
-          <div class="ex-painel-texto" data-animar>
-            <h3 data-i18n="p.cliente.h">O histórico do cliente fica na empresa</h3>
-            <p data-i18n="p.cliente.d">Contatos, endereço, tarefas, e-mails trocados e o que o cliente aceita receber. Quem atende hoje sabe o que foi combinado ontem.</p>
-            <ul>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.cliente.l1">Contatos e empresas com histórico</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.cliente.l2">Etiquetas e atributos personalizados</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.cliente.l3">Consentimento da LGPD guardado</span></li>
-            </ul>
-          </div>
-          <div class="ex-painel-tela" data-animar>
-            <div class="ex-janela">
-              <div class="ex-janela-barra" aria-hidden="true"><span></span><span></span><span></span><span class="ex-janela-url" data-i18n="win.cliente">EIXO · ficha do cliente</span></div>
-              <div class="ex-painel-img">
-                <img src="assets/app-contato.png" alt="Ficha do cliente no EIXO com contatos, endereço, tarefas e e-mails" loading="lazy" data-i18n-alt="alt.contato">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ex-painel" role="tabpanel" id="painel-agenda" aria-labelledby="aba-agenda" data-painel="agenda" hidden>
-          <div class="ex-painel-texto" data-animar>
-            <h3 data-i18n="p.agenda.h">A agenda da equipe com os prazos do funil</h3>
-            <p data-i18n="p.agenda.d">Compromissos e prazos de cada negociação aparecem no calendário, com a cor da prioridade. Dá para sincronizar com o Google Agenda.</p>
-            <ul>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.agenda.l1">Mês, semana, dia e lista</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.agenda.l2">Cores por prioridade</span></li>
-              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="p.agenda.l3">Sincroniza com o Google Agenda</span></li>
-            </ul>
-          </div>
-          <div class="ex-painel-tela" data-animar>
-            <div class="ex-janela">
-              <div class="ex-janela-barra" aria-hidden="true"><span></span><span></span><span></span><span class="ex-janela-url" data-i18n="win.agenda">EIXO · agenda</span></div>
-              <div class="ex-painel-img">
-                <img src="assets/app-agenda.png" alt="Calendário do mês com os compromissos da equipe coloridos por prioridade" loading="lazy" data-i18n-alt="alt.agendaTab">
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= CELULAR ================= -->
-    <section class="ex-celular">
-      <div class="ex-dentro ex-celular-grade">
-        <div class="ex-celular-texto" data-animar>
-          <h2 data-i18n="celular.h">Quem atende na rua também usa</h2>
-          <p class="ex-sub" data-i18n="celular.sub">No celular, o EIXO abre no navegador, sem instalar nada. Na visita, o atendente vê o histórico, responde o cliente e atualiza a oportunidade na hora.</p>
-          <ul class="ex-lista-check">
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="celular.l1">Conversas e avisos do dia</span></li>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="celular.l2">Telefone, e-mail e outros canais a um toque</span></li>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="celular.l3">Oportunidades e valores no bolso</span></li>
+        <div data-animar>
+          <ul class="ex-controles" data-cascata>
+            <li><b data-i18n="ab.1.h">Os dados ficam com você</b><span data-i18n="ab.1.d">Conversas, contatos e valores moram no seu servidor. Exporte quando quiser.</span></li>
+            <li><b data-i18n="ab.2.h">Cada pessoa vê o que precisa</b><span data-i18n="ab.2.d">Perfis de administrador, supervisor e operador, separados por time.</span></li>
+            <li><b data-i18n="ab.3.h">Ações registradas</b><span data-i18n="ab.3.d">Acessos e mudanças importantes ficam numa trilha de auditoria.</span></li>
+            <li><b data-i18n="ab.4.h">Pronto para a LGPD</b><span data-i18n="ab.4.d">O consentimento de cada contato fica guardado junto da ficha.</span></li>
+            <li><b data-i18n="ab.5.h">Código que pode ser auditado</b><span data-i18n="ab.5.d">Licença MIT: leia, adapte e contribua. Nada fica escondido.</span></li>
           </ul>
-        </div>
-        <div class="ex-celulares" data-animar>
-          <div class="ex-aparelho ex-aparelho-baixo"><img src="assets/phone-painel.png" alt="Início no celular: valores, tarefas em aberto e relatórios" loading="lazy" data-i18n-alt="alt.phonePainel2"></div>
-          <div class="ex-aparelho"><img src="assets/phone-negocio.png" alt="Oportunidade no celular com os avisos e o andamento no funil" loading="lazy" data-i18n-alt="alt.phoneNegocio"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= RECURSOS ================= -->
-    <section class="ex-secao ex-branco" id="recursos">
-      <div class="ex-dentro">
-        <div class="ex-cabeca" data-animar>
-          <h2 data-i18n="rec.h">Atendimento, CRM, Pix e IA com o mesmo cadastro de clientes</h2>
-        </div>
-        <div class="ex-areas">
-          <article class="ex-area ex-area-azul" data-animar>
-            <p class="ex-area-selo" data-i18n="rec.a1.selo">Canais unificados</p>
-            <h3 data-i18n="rec.a1.h">Atendimento omnicanal</h3>
-            <p data-i18n="rec.a1.d">Chat ao vivo no site, e-mail, WhatsApp e outros canais numa só caixa de entrada, com atribuição automática, horário de atendimento e respostas prontas.</p>
-          </article>
-          <article class="ex-area ex-area-laranja" data-animar>
-            <p class="ex-area-selo" data-i18n="rec.a2.selo">Funil e propostas</p>
-            <h3 data-i18n="rec.a2.h">CRM e vendas</h3>
-            <p data-i18n="rec.a2.d">Funil kanban por etapa, contatos e empresas com histórico, etiquetas e atributos personalizados, propostas com link e campanhas para se antecipar ao cliente.</p>
-          </article>
-          <article class="ex-area ex-area-brisa" data-animar>
-            <p class="ex-area-selo" data-i18n="rec.a3.selo">Automação e IA</p>
-            <h3 data-i18n="rec.a3.h">Inteligência e produtividade</h3>
-            <p data-i18n="rec.a3.d">Agente de IA para responder o repetitivo, automações e fluxos para padronizar o atendimento, central de ajuda integrada e relatórios em tempo real.</p>
-          </article>
-          <article class="ex-area ex-area-aco" data-animar>
-            <p class="ex-area-selo" data-i18n="rec.a4.selo">Pix e financeiro</p>
-            <h3 data-i18n="rec.a4.h">Do orçamento ao recebimento</h3>
-            <p data-i18n="rec.a4.d">A proposta aprovada gera um Pix com QR Code pronto para enviar. Quando o pagamento é confirmado, a receita entra no financeiro e o lançamento aparece sozinho, sem digitar de novo.</p>
-          </article>
-        </div>
-        <div class="ex-modulos" data-animar>
-          <p class="ex-modulos-titulo" data-i18n="rec.mod.h">Também vem integrado</p>
-          <ul class="ex-modulos-lista">
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n-html="rec.m1"><b>Catálogo e estoque.</b> Produtos, categorias, variações e controle de estoque.</span></li>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n-html="rec.m2"><b>Rastreamento.</b> A jornada do visitante até a venda, com relatórios de origem.</span></li>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n-html="rec.m3"><b>Consultas.</b> Agendamento por profissional, com o histórico do cliente.</span></li>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n-html="rec.m4"><b>Proposta por e-mail.</b> Envio com PDF anexo e link de aceite.</span></li>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n-html="rec.m5"><b>Envio pela conversa.</b> Proposta e cobrança Pix direto do compositor de mensagens.</span></li>
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B5722A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n-html="rec.m6"><b>Lembretes de agenda.</b> Avisos por e-mail para os contatos antes do compromisso.</span></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= DO ORÇAMENTO AO RECEBIMENTO ================= -->
-    <section class="ex-secao ex-nuvem" id="fluxo">
-      <div class="ex-dentro">
-        <div class="ex-cabeca" data-animar>
-          <h2 data-i18n="fluxo.h">Da conversa ao recebimento, sem sair do EIXO</h2>
-          <p class="ex-sub" data-i18n="fluxo.sub">O diferencial não é um canal isolado: é a integração entre os módulos. Cada etapa alimenta a próxima, sem copiar e colar.</p>
-        </div>
-        <ol class="ex-fluxo">
-          <li data-animar>
-            <span class="ex-fluxo-passo" aria-hidden="true">1</span>
-            <h3 data-i18n="fluxo.s1.h">Atenda</h3>
-            <p data-i18n="fluxo.s1.d">Todas as conversas numa caixa de entrada, com o histórico do cliente ao lado da mensagem.</p>
-          </li>
-          <li data-animar>
-            <span class="ex-fluxo-passo" aria-hidden="true">2</span>
-            <h3 data-i18n="fluxo.s2.h">Negocie</h3>
-            <p data-i18n="fluxo.s2.d">Cada orçamento vira uma oportunidade no funil, com etapa, valor, responsável e prazo.</p>
-          </li>
-          <li data-animar>
-            <span class="ex-fluxo-passo" aria-hidden="true">3</span>
-            <h3 data-i18n="fluxo.s3.h">Proponha</h3>
-            <p data-i18n="fluxo.s3.d">Monte a proposta na negociação e envie por link ou por e-mail, com PDF. O cliente aprova sem login.</p>
-          </li>
-          <li data-animar>
-            <span class="ex-fluxo-passo" aria-hidden="true">4</span>
-            <h3 data-i18n="fluxo.s4.h">Cobre</h3>
-            <p data-i18n="fluxo.s4.d">A proposta aprovada gera um Pix com BR Code e QR Code, com validade e confirmação por webhook.</p>
-          </li>
-          <li data-animar>
-            <span class="ex-fluxo-passo" aria-hidden="true">5</span>
-            <h3 data-i18n="fluxo.s5.h">Receba</h3>
-            <p data-i18n="fluxo.s5.d">O pagamento confirmado vira lançamento no financeiro, com contas, categorias e totais por moeda.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ================= SEGURANÇA ================= -->
-    <section class="ex-secao ex-nuvem" id="seguranca">
-      <div class="ex-dentro ex-seguranca">
-        <div class="ex-quem" data-animar>
-          <p class="ex-sobre ex-sobre-cinza" data-i18n="seg.quemR">Quem está por trás</p>
-          <div class="ex-quem-autor">
+          <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener" class="ex-autor">
             <span class="ex-autor-monograma" aria-hidden="true">GT</span>
-            <span>
-              <b>Guilherme Torres</b>
-              <small data-i18n="seg.role">Desenvolvedor · LinkedIn</small>
-            </span>
-          </div>
-          <h2 data-i18n="seg.h">O EIXO é um projeto aberto de Guilherme Torres</h2>
-          <p data-i18n="seg.p">O EIXO é construído sobre o Chatwoot e distribuído sob a licença MIT. O código, os relatos de problemas e o histórico de cada versão ficam no GitHub, e o convite é para usar, estudar e contribuir.</p>
-          <div class="ex-quem-acoes">
-            <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener" class="ex-btn ex-btn-coral">
-              <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3Zm6 0h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.2 8.65 21 10.9 21 14v7h-4v-6.2c0-1.48-.03-3.38-2.06-3.38-2.06 0-2.37 1.6-2.37 3.27V21H9Z"/></svg>
-              <span data-i18n="seg.linkedin">Ver no LinkedIn</span>
-            </a>
-            <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener" class="ex-btn ex-btn-contorno">
-              <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
-              <span data-i18n="seg.github">Ver no GitHub</span>
-            </a>
-          </div>
-        </div>
-        <div data-animar>
-          <h2 class="ex-h2-medio" data-i18n="seg.dadosH">Cuidado com o que é da sua empresa</h2>
-          <div class="ex-cuidados">
-            <div>
-              <div class="ex-cuidado-topo">
-                <span class="ex-cuidado-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F5619" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-                <h3 data-i18n="seg.c1.h">Cada um vê só o que é seu</h3>
-              </div>
-              <p data-i18n="seg.c1.d">Perfis de administrador, supervisor e operador, separados por setor e por time.</p>
-            </div>
-            <div>
-              <div class="ex-cuidado-topo">
-                <span class="ex-cuidado-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F5619" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11"/><path d="M9 12h11"/><path d="M9 19h11"/><path d="M4 5h.01"/><path d="M4 12h.01"/><path d="M4 19h.01"/></svg></span>
-                <h3 data-i18n="seg.c2.h">Tudo fica registrado</h3>
-              </div>
-              <p data-i18n="seg.c2.d">Acessos, ações importantes e a linha do tempo de cada conversa e negociação.</p>
-            </div>
-            <div>
-              <div class="ex-cuidado-topo">
-                <span class="ex-cuidado-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F5619" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg></span>
-                <h3 data-i18n="seg.c3.h">LGPD no dia a dia</h3>
-              </div>
-              <p data-i18n="seg.c3.d">Consentimento guardado e controles de acesso para tratar dados com responsabilidade.</p>
-            </div>
-            <div>
-              <div class="ex-cuidado-topo">
-                <span class="ex-cuidado-icone"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8F5619" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
-                <h3 data-i18n="seg.c4.h">Os dados são seus</h3>
-              </div>
-              <p data-i18n="seg.c4.d">Roda na sua VPS: os dados ficam no seu servidor. Importe de planilha e exporte quando quiser.</p>
-            </div>
-          </div>
+            <span><b>Guilherme Torres</b><small data-i18n="ab.autor">Criador e mantenedor do EIXO · construído sobre o Chatwoot</small></span>
+          </a>
         </div>
       </div>
     </section>
@@ -541,91 +480,78 @@
     <section class="ex-secao ex-branco" id="duvidas">
       <div class="ex-dentro ex-duvidas">
         <div class="ex-cabeca" data-animar>
-          <h2 data-i18n="faq.h">Antes de colocar o EIXO no ar</h2>
+          <p class="ex-sobre" data-i18n="faq.sobre">Dúvidas</p>
+          <h2 data-i18n="faq.h">Perguntas frequentes</h2>
         </div>
         <div class="ex-perguntas">
-          <details open data-animar>
-            <summary><span data-i18n="faq.q1">Como coloco o EIXO no ar?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n-html="faq.a1">O EIXO é auto-hospedado: você precisa de uma <b>VPS ou de um servidor próprio</b>, instala a aplicação seguindo o guia do repositório e depois acessa tudo pelo navegador. Não é um serviço pronto na nuvem de outra empresa.</p>
+          <details open>
+            <summary><span data-i18n="faq.1.q">É gratuito mesmo?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
+            <p data-i18n-html="faq.1.a">Sim. A licença é MIT e não existe cobrança por usuário. Você paga só o <b>servidor</b> e, se usar a API oficial do WhatsApp, as tarifas da Meta por mensagem.</p>
           </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q2">Quanto custa usar o EIXO?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n-html="faq.a2">O código é aberto e gratuito, sob a licença MIT, sem custo de licença. O único custo é a <b>VPS ou o servidor</b> onde o EIXO vai rodar.</p>
+          <details>
+            <summary><span data-i18n="faq.2.q">Que servidor eu preciso?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
+            <p data-i18n="faq.2.a">O mínimo é uma VPS com 2 GB de memória, 1 vCPU e 2 GB de swap. Para rodar tudo com folga, inclusive o WhatsApp não oficial, o recomendado é 4 GB e 2 vCPU.</p>
           </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q3">Qual VPS eu preciso?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.a3">Para uma equipe pequena ou média, uma VPS de entrada, com cerca de 2 vCPU, 4 GB de memória e 40 GB de disco, dá conta do recado. Você começa com essa configuração e aumenta conforme o volume de conversas e usuários crescer.</p>
+          <details>
+            <summary><span data-i18n="faq.3.q">Preciso saber programar?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
+            <p data-i18n="faq.3.a">Para usar, não. Para instalar, basta alguém com o básico de servidor e Docker seguindo o guia do repositório. Depois disso, tudo é feito pelo navegador.</p>
           </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q4">Preciso saber programar para instalar?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.a4">Para usar o sistema, não. A instalação segue um passo a passo documentado no repositório, com Docker, e uma pessoa com o básico de servidor consegue subir o EIXO em poucos minutos. Depois disso, o dia a dia é todo pelo navegador.</p>
+          <details>
+            <summary><span data-i18n="faq.4.q">Quais canais posso conectar?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
+            <p data-i18n="faq.4.a">Chat do site, WhatsApp (API oficial ou não oficial), Instagram, Facebook Messenger, Telegram, TikTok, LINE, SMS e e-mail, além de canais próprios pela API.</p>
           </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q5">Consigo trazer meus contatos de uma planilha?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.a5">Sim. Contatos e outros dados podem ser importados de planilha, e você exporta quando quiser. Os dados ficam no seu servidor, sob o seu controle.</p>
+          <details>
+            <summary><span data-i18n="faq.5.q">Como funciona a cobrança por Pix?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
+            <p data-i18n="faq.5.a">Quando o cliente aprova a proposta, o EIXO gera o Pix copia-e-cola e o QR Code com validade. A baixa pode chegar por webhook ou ser marcada à mão, e o valor entra no financeiro.</p>
           </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q6">Quais canais o EIXO atende?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.a6">Site, e-mail, WhatsApp e outros canais, todos numa única caixa de entrada.</p>
+          <details>
+            <summary><span data-i18n="faq.6.q">Consigo trazer meus contatos?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
+            <p data-i18n="faq.6.a">Sim. Contatos e outros cadastros entram por planilha, e a exportação está disponível a qualquer momento.</p>
           </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q7">Cada atendente vê as conversas dos outros?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.a7">Você decide. Há perfis de administrador, supervisor e operador, e cada um enxerga o que faz sentido para o seu papel, time e setor.</p>
+          <details>
+            <summary><span data-i18n="faq.7.q">Todo mundo vê todas as conversas?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
+            <p data-i18n="faq.7.a">Só se você quiser. Perfis de acesso e times definem o que cada pessoa enxerga.</p>
           </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q8">Onde encontro o código e a documentação?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n-html="faq.a8">No GitHub, em <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener">github.com/torresguilherme/eixo</a>. Lá estão o código, o guia de instalação e o histórico do projeto.</p>
+          <details>
+            <summary><span data-i18n="faq.9.q">Dá para ligar com outros sistemas?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
+            <p data-i18n="faq.9.a">Sim. Há API e webhooks para conversas e negociações (criada, mudou de etapa, ganha ou perdida). Com eles você avisa um ERP, uma planilha ou uma ferramenta de automação como o n8n sem mexer no código.</p>
           </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q9">O EIXO cobra por Pix?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.a9">Sim. A proposta aprovada gera um Pix com BR Code (copia-e-cola) e QR Code, com validade e confirmação por webhook. Quando o pagamento é confirmado, entra no financeiro automaticamente. Hoje o Pix funciona sem provedor: a baixa também pode ser marcada à mão.</p>
-          </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q10">O financeiro vem incluído?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.a10">Sim. Contas, categorias e lançamentos, com os totais separados por moeda.</p>
-          </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q11">Tem catálogo e controle de estoque?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.a11">Sim. Cadastro de produtos, categorias e variações, com controle de estoque e componentes.</p>
-          </details>
-          <details data-animar>
-            <summary><span data-i18n="faq.q12">Consigo enviar a proposta por e-mail?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.a12">Sim. A proposta sai por e-mail com o PDF anexo e o link de aceite, e o cliente aprova ou recusa sem precisar de login.</p>
+          <details>
+            <summary><span data-i18n="faq.8.q">Onde estão o código e a documentação?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
+            <p data-i18n-html="faq.8.a">No GitHub, em <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener">github.com/torresguilherme/eixo</a>, com o guia de instalação, o histórico de versões e o espaço para relatar problemas.</p>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- ================= FINAL ================= -->
+    <!-- ================= CHAMADA FINAL ================= -->
     <section class="ex-final">
       <div class="ex-dentro ex-final-grade">
         <img src="assets/eixo-logo-branco.svg" alt="" class="ex-final-logo" loading="lazy">
         <div class="ex-final-texto" data-animar>
-          <h2 data-i18n="final.h">Coloque o EIXO no ar na sua VPS.</h2>
-          <p data-i18n="final.p">O EIXO é auto-hospedado: clone o repositório, suba em uma VPS ou em um servidor próprio seguindo o guia de instalação e traga as conexões da sua empresa para um só eixo. Código aberto, licença MIT.</p>
+          <h2 data-i18n="final.h">Comece pelo repositório.</h2>
+          <p data-i18n="final.p">Clone, suba na sua VPS e conecte o primeiro canal ainda hoje. Se travar em algum passo, abra uma issue no GitHub ou fale com quem mantém o projeto.</p>
         </div>
         <div class="ex-botoes" data-animar>
-          <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener" class="ex-btn ex-btn-coral ex-btn-grande">
-            <svg class="ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
-            <span data-i18n="final.github">Ver no GitHub</span>
-          </a>
-          <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener" class="ex-btn ex-btn-branco ex-btn-grande" data-i18n="final.falar">Falar com o autor</a>
+          <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener" class="ex-btn ex-btn-coral ex-btn-grande" data-i18n="final.github">Abrir o GitHub</a>
+          <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener" class="ex-btn ex-btn-branco ex-btn-grande" data-i18n="final.autor">Falar com o autor</a>
         </div>
       </div>
     </section>
 
-  </div>
+  </main>
 
   <footer class="ex-rodape">
     <div class="ex-dentro ex-rodape-topo">
       <div class="ex-rodape-marca">
         <img src="assets/eixo-logo.svg" alt="EIXO" class="ex-rodape-logo">
-        <p data-i18n="rodape.desc">Atendimento, CRM, Pix, financeiro e IA num só lugar. Todas as conexões passam por aqui.</p>
+        <p data-i18n="rodape.desc">Atendimento, CRM, Pix e financeiro num sistema de código aberto. Todas as conexões passam por aqui.</p>
       </div>
-      <nav aria-label="Rodapé" class="ex-rodape-links" data-i18n-attr="aria-label:rodape.label">
-        <a href="#sistema" data-i18n="nav.sistema">O sistema</a>
-        <a href="#recursos" data-i18n="nav.recursos">Recursos</a>
-        <a href="#seguranca" data-i18n="nav.seguranca">Segurança</a>
+      <nav aria-label="Rodapé" class="ex-rodape-links" data-i18n-attr="aria-label:rodape.rotulo">
+        <a href="#jornada" data-i18n="nav.jornada">Como funciona</a>
+        <a href="#modulos" data-i18n="nav.modulos">Módulos</a>
+        <a href="#comparativo" data-i18n="nav.comparativo">Comparativo</a>
+        <a href="#aberto" data-i18n="nav.aberto">Código aberto</a>
         <a href="#duvidas" data-i18n="nav.duvidas">Dúvidas</a>
         <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener">LinkedIn</a>
@@ -633,11 +559,12 @@
       </nav>
     </div>
     <div class="ex-dentro ex-rodape-base">
-      <span data-i18n="rodape.copy">© 2026 EIXO. Todos os direitos reservados.</span>
-      <span data-i18n-html="rodape.dev">Desenvolvido por <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener">Guilherme Torres</a> · Baseado no Chatwoot · Licença MIT</span>
+      <span data-i18n="rodape.copy">© 2026 EIXO. Código aberto sob a licença MIT.</span>
+      <span data-i18n-html="rodape.dev">Criado por <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener">Guilherme Torres</a> · Construído sobre o Chatwoot</span>
     </div>
   </footer>
 
+  <script src="idiomas.js" defer></script>
   <script src="landing.js" defer></script>
 </body>
 </html>
