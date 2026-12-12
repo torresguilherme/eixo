@@ -43,6 +43,10 @@ rescue ActiveRecord::PendingMigrationError => e
   exit 1
 end
 RSpec.configure do |config|
+  # Installation config is cached in Redis, which is not rolled back with the
+  # database: start every example without values cached by an earlier one.
+  config.before { GlobalConfig.clear_cache }
+
   config.include FactoryBot::Syntax::Methods
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_paths = [Rails.root.join('spec/fixtures')]

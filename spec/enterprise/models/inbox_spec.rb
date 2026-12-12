@@ -277,14 +277,14 @@ RSpec.describe Inbox do
   describe 'audit log' do
     context 'when inbox is created' do
       it 'has associated audit log created' do
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'create').count).to eq(1)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'create').count).to eq(1)
       end
     end
 
     context 'when inbox is updated' do
       it 'has associated audit log created' do
         inbox.update(name: 'Updated Inbox')
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(1)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(1)
       end
     end
 
@@ -295,9 +295,9 @@ RSpec.describe Inbox do
         inbox.channel.update(widget_color: new_color)
 
         # check if channel update creates an audit log against inbox
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(1)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(1)
         # Check for the specific widget_color update in the audit log
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update',
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update',
                                     audited_changes: { 'widget_color' => [previous_color, new_color] }).count).to eq(1)
       end
     end
@@ -306,7 +306,7 @@ RSpec.describe Inbox do
       it 'does not include hmac token in the audit log' do
         inbox.channel.update(hmac_token: 'new-hmac-token', widget_color: '#00ff00')
 
-        audit = Audited::Audit.where(auditable_type: 'Inbox', action: 'update').last
+        audit = Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').last
         expect(audit.audited_changes).to have_key('widget_color')
         expect(audit.audited_changes).not_to have_key('hmac_token')
       end
@@ -319,14 +319,14 @@ RSpec.describe Inbox do
 
     context 'when inbox is created' do
       it 'has associated audit log created' do
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'create').count).to eq(1)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'create').count).to eq(1)
       end
     end
 
     context 'when inbox is updated' do
       it 'has associated audit log created' do
         inbox.update(name: 'Updated Inbox')
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(1)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(1)
       end
     end
 
@@ -337,9 +337,9 @@ RSpec.describe Inbox do
         inbox.channel.update(webhook_url: new_webhook)
 
         # check if channel update creates an audit log against inbox
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(1)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(1)
         # Check for the specific webhook_update update in the audit log
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update',
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update',
                                     audited_changes: { 'webhook_url' => [previous_webhook, new_webhook] }).count).to eq(1)
       end
     end
@@ -348,7 +348,7 @@ RSpec.describe Inbox do
       it 'has no associated audit log created' do
         inbox.channel.regenerate_hmac_token
 
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(0)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(0)
       end
     end
   end
@@ -371,14 +371,14 @@ RSpec.describe Inbox do
 
     context 'when inbox is created' do
       it 'has associated audit log created' do
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'create').count).to eq(1)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'create').count).to eq(1)
       end
     end
 
     context 'when inbox is updated' do
       it 'has associated audit log created' do
         inbox.update(name: 'Updated Inbox')
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(1)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(1)
       end
     end
 
@@ -389,9 +389,9 @@ RSpec.describe Inbox do
         inbox.channel.update(phone_number: new_phone_number)
 
         # check if channel update creates an audit log against inbox
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(1)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(1)
         # Check for the specific phone_number update in the audit log
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update',
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update',
                                     audited_changes: { 'phone_number' => [previous_phone_number, new_phone_number] }).count).to eq(1)
       end
     end
@@ -400,7 +400,7 @@ RSpec.describe Inbox do
       it 'has no associated audit log created' do
         channel.sync_templates
         # check if template sync does not create an audit log
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(0)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(0)
       end
     end
 
@@ -408,7 +408,7 @@ RSpec.describe Inbox do
       it 'audits only the allow-listed settings' do
         channel.update(provider_config: channel.provider_config.merge('recording_enabled' => false))
 
-        audit = Audited::Audit.where(auditable_type: 'Inbox', action: 'update').last
+        audit = Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').last
         expect(audit.audited_changes['provider_config']).to eq([{}, { 'recording_enabled' => false }])
       end
     end
@@ -417,7 +417,7 @@ RSpec.describe Inbox do
       it 'has no associated audit log created' do
         channel.update(provider_config: channel.provider_config.merge('api_key' => 'rotated_key'))
 
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(0)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(0)
       end
     end
 
@@ -425,7 +425,7 @@ RSpec.describe Inbox do
       it 'audits only the call setting' do
         channel.update(provider_config: channel.provider_config.merge('api_key' => 'rotated_key', 'calling_enabled' => true))
 
-        audit = Audited::Audit.where(auditable_type: 'Inbox', action: 'update').last
+        audit = Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').last
         expect(audit.audited_changes['provider_config']).to eq([{}, { 'calling_enabled' => true }])
       end
     end
@@ -434,7 +434,7 @@ RSpec.describe Inbox do
       it 'has no associated audit log created' do
         channel.update(provider_config: channel.provider_config.merge('recording_enabled' => { 'x' => 'secret' }))
 
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(0)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(0)
       end
     end
 
@@ -443,7 +443,7 @@ RSpec.describe Inbox do
         channel.update_column(:provider_config, nil) # rubocop:disable Rails/SkipsModelValidations
         channel.update(provider_config: { 'calling_enabled' => true, 'api_key' => 'test_key' })
 
-        audit = Audited::Audit.where(auditable_type: 'Inbox', action: 'update').last
+        audit = Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').last
         expect(audit.audited_changes['provider_config']).to eq([{}, { 'calling_enabled' => true }])
       end
     end
@@ -456,7 +456,7 @@ RSpec.describe Inbox do
       it 'does not include provider config in the audit log' do
         channel.update(imap_address: 'imap.updated.com', provider_config: { access_token: 'super-secret-token' })
 
-        audit = Audited::Audit.where(auditable_type: 'Inbox', action: 'update').last
+        audit = Audited::Audit.where(auditable_type: 'Inbox', auditable_id: channel.inbox.id, action: 'update').last
         expect(audit.audited_changes).to have_key('imap_address')
         expect(audit.audited_changes).not_to have_key('provider_config')
       end
@@ -466,7 +466,7 @@ RSpec.describe Inbox do
       it 'does not include credential attributes in the audit log' do
         channel.update(imap_login: 'updated@example.com', imap_password: 'new-imap-password', smtp_password: 'new-smtp-password')
 
-        audit = Audited::Audit.where(auditable_type: 'Inbox', action: 'update').last
+        audit = Audited::Audit.where(auditable_type: 'Inbox', auditable_id: channel.inbox.id, action: 'update').last
         expect(audit.audited_changes).to have_key('imap_login')
         expect(audit.audited_changes.keys).not_to include('imap_password', 'smtp_password')
       end
@@ -480,7 +480,7 @@ RSpec.describe Inbox do
       it 'does not include credential attributes in the audit log' do
         channel.update(bot_token: 'updated-bot-token')
 
-        expect(Audited::Audit.where(auditable_type: 'Inbox', action: 'update').count).to eq(0)
+        expect(Audited::Audit.where(auditable_type: 'Inbox', auditable_id: inbox.id, action: 'update').count).to eq(0)
       end
     end
   end
