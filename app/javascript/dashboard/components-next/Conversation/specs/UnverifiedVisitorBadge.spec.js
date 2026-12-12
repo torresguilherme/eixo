@@ -34,12 +34,13 @@ describe('UnverifiedVisitorBadge', () => {
 
     expect(wrapper.text()).toContain('Acme Desk cannot confirm who');
     expect(wrapper.text()).not.toContain('Chatwoot');
+    expect(wrapper.text()).not.toContain('EIXO');
   });
 
-  it('keeps Chatwoot when no installation name is set', async () => {
+  it('keeps EIXO when no installation name is set', async () => {
     globalConfig.value = {};
     await openBadge();
 
-    expect(wrapper.text()).toContain('Chatwoot cannot confirm who');
+    expect(wrapper.text()).toContain('EIXO cannot confirm who');
   });
 });

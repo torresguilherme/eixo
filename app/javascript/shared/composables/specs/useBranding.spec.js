@@ -24,6 +24,14 @@ describe('useBranding', () => {
   });
 
   describe('replaceInstallationName', () => {
+    it('replaces the EIXO brand but not the lowercase word', () => {
+      const { replaceInstallationName } = useBranding();
+
+      expect(
+        replaceInstallationName('Welcome to EIXO, the eixo of sales')
+      ).toBe('Welcome to MyCompany, the eixo of sales');
+    });
+
     it('should replace "Chatwoot" with installation name when both text and installation name are provided', () => {
       const { replaceInstallationName } = useBranding();
       const result = replaceInstallationName('Welcome to Chatwoot');
