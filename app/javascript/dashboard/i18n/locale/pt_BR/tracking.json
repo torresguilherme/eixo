@@ -183,9 +183,9 @@
         "CURRENCY": "Moeda",
         "START_DATE": "Data de início",
         "END_DATE": "Data de término",
-        "UTM_SOURCE": "UTM source",
-        "UTM_MEDIUM": "UTM medium",
-        "UTM_CAMPAIGN": "UTM campaign",
+        "UTM_SOURCE": "Origem (utm_source)",
+        "UTM_MEDIUM": "Mídia (utm_medium)",
+        "UTM_CAMPAIGN": "Campanha (utm_campaign)",
         "IS_PAID": "Campanha paga",
         "REQUIRED_NAME": "O nome da campanha é obrigatório"
       }

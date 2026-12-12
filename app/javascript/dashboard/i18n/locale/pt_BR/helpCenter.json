@@ -341,8 +341,8 @@
       }
     },
     "TABLE": {
-      "LOADING_MESSAGE": "Carregando artigos...",
       "404": "Nenhum artigo corresponde à sua pesquisa 🔍",
+      "LOADING_MESSAGE": "Carregando artigos...",
       "NO_ARTICLES": "Não há artigos disponíveis",
       "HEADERS": {
         "TITLE": "Título",
@@ -638,6 +638,8 @@
         "TRANSLATE": "Traduzir",
         "MOVE_TO_CATEGORY": "Categoria",
         "DELETE": "Excluir",
+        "SELECT_ALL_MATCHING": "Selecionar todos os {count} artigos",
+        "ALL_IN_PROGRESS": "Processando {count} artigos em segundo plano. Isso pode levar um momento.",
         "STATUS_SUCCESS": "Artigos atualizados com sucesso",
         "STATUS_ERROR": "Falha ao atualizar artigos",
         "STATUS_SKIPPED": "1 artigo com alterações não publicadas foi ignorado — abra-o para publicar ou descartar as alterações. | {count} artigos com alterações não publicadas foram ignorados — abra-os para publicar ou descartar as alterações.",
@@ -849,7 +851,7 @@
       "EDIT_ARTICLE": {
         "MORE_PROPERTIES": "Mais propriedades",
         "UNCATEGORIZED": "Não categorizado",
-        "EDITOR_PLACEHOLDER": "Write your content here. Type '/' for formatting options."
+        "EDITOR_PLACEHOLDER": "Escreva o conteúdo aqui. Digite '/' para ver as opções de formatação."
       },
       "ARTICLE_PROPERTIES": {
         "ARTICLE_PROPERTIES": "Propriedades do artigo",
