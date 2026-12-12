@@ -138,3 +138,6 @@ config/llm_models.json.published.json
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
+
+# Backups do banco trazidos da VPS pelo deploy/app/backup.sh
+/backups/
