@@ -11,9 +11,10 @@
 # A deal counts as won or lost in the period when its closing history row falls
 # inside it, so a deal created last month and won today counts today.
 class CrmPipeline::Reports::SalesService
-  # The funnel walks the history of each deal in Ruby, so the cohort is capped
-  # to keep a single report request bounded.
-  MAX_FUNNEL_DEALS = 5_000
+  # The funnel walks each deal's history in Ruby. It reads the period's deals in
+  # batches and keeps only running totals, so memory stays flat however many
+  # deals the period has.
+  BATCH_SIZE = 1_000
 
   pattr_initialize [:account!, :pipeline!, :range!]
 
@@ -36,33 +37,35 @@ class CrmPipeline::Reports::SalesService
   # ---- funnel ----
 
   def funnel
-    reached = Hash.new(0)
-    durations = Hash.new { |hash, key| hash[key] = [] }
-    cohort.each { |deal| walk(deal, reached, durations) }
-
+    reached, durations, won = tally_period_deals
     counts = open_stages.map { |stage| reached_or_beyond(stage, reached) }
     open_stages.each_with_index.map do |stage, index|
-      stage_row(stage, counts[index], counts[index + 1] || won_in_cohort, durations[stage.id])
+      stage_row(stage, counts[index], counts[index + 1] || won, durations[stage.id])
     end
   end
 
-  def stage_row(stage, entered, next_count, durations)
+  # Returns how many deals got furthest to each stage, the time spent per stage
+  # (stage id => [total seconds, number of stays]) and how many were won.
+  def tally_period_deals
+    reached = Hash.new(0)
+    durations = Hash.new { |hash, key| hash[key] = [0.0, 0] }
+    won = 0
+    pipeline.deals.where(created_at: range).includes(:deal_stage_changes).find_each(batch_size: BATCH_SIZE) do |deal|
+      walk(deal, reached, durations)
+      won += 1 if deal.won?
+    end
+    [reached, durations, won]
+  end
+
+  def stage_row(stage, entered, next_count, (total_seconds, stays))
     {
       stage_id: stage.id,
       name: stage.name,
       color: stage.color,
       entered: entered,
       conversion_rate: rate(next_count, entered),
-      average_hours: durations.empty? ? nil : (durations.sum / durations.size / 3600.0).round(1)
+      average_hours: stays.zero? ? nil : (total_seconds / stays / 3600.0).round(1)
     }
-  end
-
-  def cohort
-    @cohort ||= pipeline.deals.where(created_at: range).includes(:deal_stage_changes).limit(MAX_FUNNEL_DEALS).to_a
-  end
-
-  def won_in_cohort
-    cohort.count(&:won?)
   end
 
   # Deals can skip stages on the board, so a deal that reached a later stage
@@ -86,7 +89,8 @@ class CrmPipeline::Reports::SalesService
     visited = [current]
 
     moves.each do |move|
-      durations[current] << (move.changed_at - entered_at)
+      durations[current][0] += move.changed_at - entered_at
+      durations[current][1] += 1
       current = move.to_stage_id
       entered_at = move.changed_at
       visited << current
