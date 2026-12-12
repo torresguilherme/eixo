@@ -215,7 +215,7 @@ RSpec.describe Captain::CustomTool, type: :model do
         tool = build(:captain_custom_tool, account: account, auth_type: 'api_key', auth_config: { 'name' => name, 'key' => 'secret' })
 
         expect(tool).not_to be_valid, "expected #{name} to be rejected"
-        expect(tool.errors[:auth_config]).to include("#{name} is managed by Chatwoot and cannot be set")
+        expect(tool.errors[:auth_config]).to include("#{name} is managed by the platform and cannot be set")
       end
     end
 
