@@ -6,6 +6,36 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.5.0] — 2026-12-12
+
+Tudo em português e primeiras telas redesenhadas. A instalação na VPS passa a
+ter scripts próprios para instalar, atualizar e fazer backup.
+
+### Adicionado
+
+- **Instalação na VPS (`deploy/app`):** `instalar.sh`, `atualizar.sh` e
+  `backup.sh` sobem o EIXO e o WhatsApp (Evolution) como stacks do Swarm atrás
+  do Traefik, com volumes próprios, migração e backup antes de cada atualização.
+- **Backup diário** do banco e dos arquivos no `docker-compose.production.yaml`.
+- **Testes ponta a ponta** do fluxo da secretária (API e telas) no CI.
+
+### Alterado
+
+- **100% em português:** traduções que faltavam no painel (Configurações,
+  Conversas, Contatos, Relatórios, Integrações, Login), nas mensagens do
+  servidor, nas regras de senha e em todos os e-mails do sistema.
+- **Primeiro acesso:** tela de criação da conta em duas colunas, com o painel
+  da marca e as regras de senha explicadas.
+- **Sobre sua empresa:** campos com busca no lugar dos selects nativos que
+  quebravam, opções traduzidas, idiomas e fusos horários em português (os do
+  Brasil primeiro) e site opcional.
+- **Relatório de vendas** sem o limite de 5.000 negociações.
+
+### Corrigido
+
+- Problemas apontados na revisão do CRM e permissão de execução dos scripts
+  do container.
+
 ## [0.4.0] — 2026-12-11
 
 Os módulos do EIXO passam a fazer parte do núcleo e ficam disponíveis em toda
