@@ -881,17 +881,30 @@ en:
       default_locale: 'The default locale cannot be removed'
   installation:
     onboarding:
-      heading: 'Howdy, welcome to %{installation_name} 👋'
-      name: 'Name'
-      name_placeholder: 'Enter your full name. eg: Bruce Wayne'
-      company: 'Company Name'
-      company_placeholder: 'Enter your company name. eg: Wayne Enterprises'
-      email: 'Work Email'
-      email_placeholder: 'Enter your work email address. eg: bruce@wayne.enterprises'
+      heading: 'Welcome to %{installation_name}'
+      eyebrow: 'First access'
+      subtitle: 'Create the administrator account. You will use it to sign in and to invite your team.'
+      name: 'Your name'
+      name_placeholder: 'Full name'
+      company: 'Company name'
+      company_placeholder: 'e.g. Sunrise Bakery'
+      email: 'Work email'
+      email_placeholder: 'you@yourcompany.com'
       password: 'Password'
-      password_placeholder: 'Enter a password with 6 characters or more.'
+      password_placeholder: 'Create a strong password'
+      password_hint: 'At least 6 characters, with an uppercase letter, a lowercase letter, a number and a special character (such as !@#).'
       subscribe: 'Subscribe to release notes, newsletters & product feedback surveys.'
-      submit: 'Finish Setup'
+      submit: 'Create account and continue'
+      after_submit: 'Next, you will tell us about your company and follow a guided setup.'
+      brand:
+        title: 'Customer service, sales and finance in one place'
+        tagline: 'Set up your account in a few minutes and start serving, selling and getting paid.'
+        footer: 'Customer service, CRM and finance in a single platform.'
+        features:
+          conversations: 'Every WhatsApp, Instagram and website conversation in a single inbox'
+          pipeline: 'A sales pipeline with tasks and reminders'
+          finance: 'Proposals, Pix charges and finances connected to each customer'
+          ai: 'AI that answers, summarizes and suggests the next step'
 
   super_admin:
     billing:

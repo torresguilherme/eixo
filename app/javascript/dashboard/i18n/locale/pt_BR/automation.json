@@ -93,12 +93,12 @@
       }
     },
     "LIST": {
+      "404": "Nenhuma regra de automação encontrada",
       "TABLE_HEADER": {
         "NAME": "Nome",
         "ACTIVE": "Ativo",
         "CREATED_ON": "Criado em"
       },
-      "404": "Nenhuma regra de automação encontrada",
       "404_DELAYED": "Ainda não há regras executadas após um período de espera",
       "TABS": {
         "INSTANT": "Executadas imediatamente",
@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Selecione times",
       "EMAIL_INPUT_PLACEHOLDER": "Insira o e-mail",
       "URL_INPUT_PLACEHOLDER": "Insira a URL",
-      "INSERT_CONTACT_EMAIL": "Usar o e-mail do contato"
+      "INSERT_CONTACT_EMAIL": "Usar o e-mail do contato",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "Caixa de entrada do WhatsApp",
+        "INBOX_PLACEHOLDER": "Selecione uma caixa de entrada",
+        "INBOX_HELP": "O modelo só é enviado em conversas desta caixa de entrada, mesmo depois que a janela de resposta de 24 horas se fecha."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Ativar regra de automação",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "O valor deve ser entre 1 e 998",
       "ACTION_PARAMETERS_REQUIRED": "Os parâmetros de ação são necessários",
       "ATLEAST_ONE_CONDITION_REQUIRED": "Pelo menos uma condição é necessária",
-      "ATLEAST_ONE_ACTION_REQUIRED": "Pelo menos uma ação é necessária"
+      "ATLEAST_ONE_ACTION_REQUIRED": "Pelo menos uma ação é necessária",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Selecione uma caixa de entrada e um modelo, e preencha todos os valores do modelo"
     },
     "NONE_OPTION": "Nenhuma",
     "LAST_RESPONDING_AGENT": "Último Agente que Respondeu",
@@ -209,7 +215,7 @@
     "ACTIONS": {
       "ASSIGN_AGENT": "Atribuir ao Agente",
       "ASSIGN_TEAM": "Atribuir um Time",
-      "REMOVE_ASSIGNED_AGENT": "Remove Assigned Agent",
+      "REMOVE_ASSIGNED_AGENT": "Remover agente atribuído",
       "REMOVE_ASSIGNED_TEAM": "Remover Time Atribuído",
       "ADD_LABEL": "Adicionar uma Etiqueta",
       "REMOVE_LABEL": "Remover uma Etiqueta",
@@ -225,6 +231,7 @@
       "CREATE_DEAL": "Criar negociação (lead) do CRM na etapa",
       "CREATE_TASK": "Criar tarefa de acompanhamento",
       "MOVE_DEAL_STAGE": "Mover a negociação para a etapa",
+      "SEND_WHATSAPP_TEMPLATE": "Enviar um modelo do WhatsApp",
       "CHANGE_PRIORITY": "Alterar Prioridade",
       "ADD_SLA": "Adicionar SLA",
       "OPEN_CONVERSATION": "Abrir conversa",

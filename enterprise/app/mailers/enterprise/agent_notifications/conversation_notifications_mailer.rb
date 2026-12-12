@@ -5,7 +5,7 @@ module Enterprise::AgentNotifications::ConversationNotificationsMailer
     @agent = agent
     @conversation = conversation
     @sla_policy = sla_policy
-    subject = "Conversation [ID - #{@conversation.display_id}] missed SLA for first response"
+    subject = "Conversa [ID - #{@conversation.display_id}] descumpriu o SLA de primeira resposta"
     @action_url = app_account_conversation_url(account_id: @conversation.account_id, id: @conversation.display_id)
     send_mail_with_liquid(to: @agent.email, subject: subject) and return
   end
@@ -17,7 +17,7 @@ module Enterprise::AgentNotifications::ConversationNotificationsMailer
     @conversation = conversation
     @sla_policy = sla_policy
     @action_url = app_account_conversation_url(account_id: @conversation.account_id, id: @conversation.display_id)
-    send_mail_with_liquid(to: @agent.email, subject: "Conversation [ID - #{@conversation.display_id}] missed SLA for next response") and return
+    send_mail_with_liquid(to: @agent.email, subject: "Conversa [ID - #{@conversation.display_id}] descumpriu o SLA de próxima resposta") and return
   end
 
   def sla_missed_resolution(conversation, agent, sla_policy)
@@ -27,7 +27,7 @@ module Enterprise::AgentNotifications::ConversationNotificationsMailer
     @conversation = conversation
     @sla_policy = sla_policy
     @action_url = app_account_conversation_url(account_id: @conversation.account_id, id: @conversation.display_id)
-    send_mail_with_liquid(to: @agent.email, subject: "Conversation [ID - #{@conversation.display_id}] missed SLA for resolution time") and return
+    send_mail_with_liquid(to: @agent.email, subject: "Conversa [ID - #{@conversation.display_id}] descumpriu o SLA de tempo de resolução") and return
   end
 
   def voice_call_missed(conversation, agent, message)
@@ -36,7 +36,7 @@ module Enterprise::AgentNotifications::ConversationNotificationsMailer
     @agent = agent
     @conversation = conversation
     @message = message
-    subject = "#{@agent.available_name}, Missed call from #{@conversation.contact&.name.presence || 'a contact'} in #{@conversation.inbox.name}"
+    subject = "#{@agent.available_name}, ligação perdida de #{@conversation.contact&.name.presence || 'um contato'} em #{@conversation.inbox.name}"
     @action_url = app_account_conversation_url(account_id: @conversation.account_id, id: @conversation.display_id)
     send_mail_with_liquid(to: @agent.email, subject: subject) and return
   end

@@ -20,15 +20,15 @@ RSpec.describe Enterprise::DeviceVerificationMailer do
 
     it 'sends the code to the user with device details' do
       expect(mail.to).to eq(['agent@example.com'])
-      expect(mail.subject).to include('verification code')
+      expect(mail.subject).to include('código de verificação')
       expect(mail.body.encoded).to include('123456')
       expect(mail.body.encoded).to include('203.0.113.7')
       expect(mail.body.encoded).to include('Chrome')
-      expect(mail.body.encoded).to include('10 minutes')
+      expect(mail.body.decoded).to include('10 minutos')
     end
 
     it 'reassures without a reset pointer or accusatory language' do
-      expect(mail.body.encoded).to include("If this wasn't you, you can safely ignore this email")
+      expect(mail.body.decoded).to include('Se não foi você, pode ignorar este e-mail com segurança')
       expect(mail.body.encoded).not_to match(/knows your password/i)
       expect(mail.body.encoded).not_to include('/app/auth/reset/password')
     end
@@ -55,8 +55,8 @@ RSpec.describe Enterprise::DeviceVerificationMailer do
     end
 
     it 'labels itself as a security notification and explains why it was sent' do
-      expect(mail.body.encoded).to include('security notification')
-      expect(mail.body.encoded).to include('needs to be verified')
+      expect(mail.body.decoded).to include('aviso automático de segurança')
+      expect(mail.body.decoded).to include('precisa ser confirmado')
     end
   end
 
@@ -88,10 +88,10 @@ RSpec.describe Enterprise::DeviceVerificationMailer do
 
     it 'notifies about the new device with a reset pointer and security footer' do
       expect(mail.to).to eq(['agent@example.com'])
-      expect(mail.subject).to include('new device')
+      expect(mail.subject).to include('novo dispositivo')
       expect(mail.body.encoded).to include('203.0.113.7')
-      expect(mail.body.encoded).to include('reset your password')
-      expect(mail.body.encoded).to include('security notification')
+      expect(mail.body.decoded).to include('redefina sua senha')
+      expect(mail.body.decoded).to include('aviso automático de segurança')
     end
   end
 end
