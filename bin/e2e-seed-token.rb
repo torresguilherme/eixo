@@ -33,11 +33,19 @@ class E2eSeedToken
     administrator = e2e_administrator
     password = reset_password(administrator)
     account = e2e_account(administrator)
+    finish_installation_onboarding
 
     write_output(dotenv(account, administrator, password))
   end
 
   private
+
+  # A fresh install starts with the "first access" flag set, which sends every
+  # dashboard page (the login included) to /installation/onboarding. The stack
+  # now has an administrator, so the installation step is done.
+  def finish_installation_onboarding
+    ::Redis::Alfred.delete(::Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)
+  end
 
   def guard_production!
     return unless Rails.env.production?
