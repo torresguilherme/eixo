@@ -23,6 +23,9 @@ Edit `.env` with your Chatwoot instance URL and credentials.
 # Run all tests
 pnpm run playwright:run
 
+# Run the secretary-flow end-to-end test (needs a running EIXO stack)
+pnpm run playwright:secretary
+
 # Run tests in UI mode
 pnpm run playwright:open
 
@@ -32,6 +35,37 @@ pnpm run lint
 # Generate test code
 pnpm run playwright:codegen
 ```
+
+## The secretary-flow test
+
+`tests/e2e/api/secretary-flow.spec.ts` covers the flow a one-person secretaria
+runs to turn a sale into money, crossing the modules unit tests do not connect:
+contact -> CRM deal -> proposal -> public accept -> Pix -> paid webhook ->
+finance entry. It drives the real API with an account administrator's
+`api_access_token`.
+
+Generate the credentials against the stack under test and run it:
+
+```bash
+# On the host, against a locally running stack:
+bundle exec rails runner bin/e2e-seed-token.rb > tests/playwright/.env.e2e
+
+# Or inside the docker-compose.test stack (production image, so the script
+# needs E2E_SEED_ALLOWED=true; use a throwaway database):
+E2E_ENV_PATH=/app/tmp/e2e.env E2E_SEED_ALLOWED=true bundle exec rails runner bin/e2e-seed-token.rb
+docker compose -f docker-compose.test.yaml cp rails:/app/tmp/e2e.env tests/playwright/.env.e2e
+
+pnpm exec playwright test tests/e2e/api/secretary-flow.spec.ts
+```
+
+The script only creates and reads its own user (`e2e-admin@eixo.test`, an
+account administrator) and that user's account, so it never prints the token
+of a real user. Prepare a new database with `rails db:chatwoot_prepare`, not
+`db:schema:load` alone: without the installation config, new accounts start
+with the CRM and the other modules switched off.
+
+The CI workflow `.github/workflows/e2e-secretary.yml` runs this test against a
+real stack on every push to `main` and every pull request.
 
 ## Project Structure
 
