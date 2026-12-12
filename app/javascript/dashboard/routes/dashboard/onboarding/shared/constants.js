@@ -1,68 +1,120 @@
+// `value` is what the account stores (and what enrichment fills in), so it stays
+// stable; `labelKey` is the translated text shown in the form.
+const OPTION_PREFIX = 'ONBOARDING_NEXT.OPTIONS';
+
 export const COMPANY_SIZE_OPTIONS = [
-  { value: '1-10', label: '1 - 10' },
-  { value: '11-50', label: '11 - 50' },
-  { value: '51-200', label: '51 - 200' },
-  { value: '201-500', label: '201 - 500' },
-  { value: '500+', label: '500+' },
+  { value: '1-10', labelKey: `${OPTION_PREFIX}.COMPANY_SIZE.UP_TO_10` },
+  { value: '11-50', labelKey: `${OPTION_PREFIX}.COMPANY_SIZE.UP_TO_50` },
+  { value: '51-200', labelKey: `${OPTION_PREFIX}.COMPANY_SIZE.UP_TO_200` },
+  { value: '201-500', labelKey: `${OPTION_PREFIX}.COMPANY_SIZE.UP_TO_500` },
+  { value: '500+', labelKey: `${OPTION_PREFIX}.COMPANY_SIZE.OVER_500` },
 ];
 
 export const INDUSTRY_OPTIONS = [
-  { value: 'Aerospace & Defense', label: 'Aerospace & Defense' },
-  { value: 'Agriculture & Food', label: 'Agriculture & Food' },
+  {
+    value: 'Retail & E-commerce',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.RETAIL`,
+  },
+  {
+    value: 'Professional Services & Agencies',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.SERVICES`,
+  },
+  { value: 'Healthcare', labelKey: `${OPTION_PREFIX}.INDUSTRY.HEALTHCARE` },
+  {
+    value: 'Beauty & Wellness',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.BEAUTY`,
+  },
+  { value: 'Education', labelKey: `${OPTION_PREFIX}.INDUSTRY.EDUCATION` },
+  {
+    value: 'Real Estate & PropTech',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.REAL_ESTATE`,
+  },
   {
     value: 'Automotive & Transportation',
-    label: 'Automotive & Transportation',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.AUTOMOTIVE`,
   },
-  { value: 'Chemicals & Materials', label: 'Chemicals & Materials' },
+  {
+    value: 'Agriculture & Food',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.FOOD`,
+  },
+  {
+    value: 'Hospitality & Tourism',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.HOSPITALITY`,
+  },
   {
     value: 'Construction & Built Environment',
-    label: 'Construction & Built Environment',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.CONSTRUCTION`,
+  },
+  { value: 'Finance', labelKey: `${OPTION_PREFIX}.INDUSTRY.FINANCE` },
+  {
+    value: 'Legal & Compliance',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.LEGAL`,
+  },
+  { value: 'Technology', labelKey: `${OPTION_PREFIX}.INDUSTRY.TECHNOLOGY` },
+  {
+    value: 'Industrial & Energy',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.INDUSTRIAL`,
+  },
+  {
+    value: 'Logistics & Supply Chain',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.LOGISTICS`,
+  },
+  {
+    value: 'Luxury & Fashion',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.FASHION`,
+  },
+  {
+    value: 'Lifestyle & Leisure',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.LEISURE`,
+  },
+  { value: 'Sports', labelKey: `${OPTION_PREFIX}.INDUSTRY.SPORTS` },
+  {
+    value: 'Entertainment',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.ENTERTAINMENT`,
+  },
+  { value: 'News & Media', labelKey: `${OPTION_PREFIX}.INDUSTRY.MEDIA` },
+  {
+    value: 'Telecommunications',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.TELECOM`,
   },
   {
     value: 'Consumer Packaged Goods (CPG)',
-    label: 'Consumer Packaged Goods (CPG)',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.CONSUMER_GOODS`,
   },
-  { value: 'Education', label: 'Education' },
-  { value: 'Entertainment', label: 'Entertainment' },
-  { value: 'Finance', label: 'Finance' },
-  { value: 'Government & Nonprofit', label: 'Government & Nonprofit' },
-  { value: 'Healthcare', label: 'Healthcare' },
-  { value: 'Hospitality & Tourism', label: 'Hospitality & Tourism' },
-  { value: 'Industrial & Energy', label: 'Industrial & Energy' },
-  { value: 'Legal & Compliance', label: 'Legal & Compliance' },
-  { value: 'Lifestyle & Leisure', label: 'Lifestyle & Leisure' },
-  { value: 'Logistics & Supply Chain', label: 'Logistics & Supply Chain' },
-  { value: 'Luxury & Fashion', label: 'Luxury & Fashion' },
-  { value: 'News & Media', label: 'News & Media' },
   {
-    value: 'Professional Services & Agencies',
-    label: 'Professional Services & Agencies',
+    value: 'Chemicals & Materials',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.CHEMICALS`,
   },
-  { value: 'Real Estate & PropTech', label: 'Real Estate & PropTech' },
-  { value: 'Retail & E-commerce', label: 'Retail & E-commerce' },
-  { value: 'Sports', label: 'Sports' },
-  { value: 'Technology', label: 'Technology' },
-  { value: 'Telecommunications', label: 'Telecommunications' },
-  { value: 'Other', label: 'Other' },
+  {
+    value: 'Aerospace & Defense',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.AEROSPACE`,
+  },
+  {
+    value: 'Government & Nonprofit',
+    labelKey: `${OPTION_PREFIX}.INDUSTRY.GOVERNMENT`,
+  },
+  { value: 'Other', labelKey: `${OPTION_PREFIX}.INDUSTRY.OTHER` },
 ];
 
 export const REFERRAL_SOURCE_OPTIONS = [
-  { value: 'google', label: 'Google' },
-  { value: 'reddit', label: 'Reddit' },
-  { value: 'twitter', label: 'Twitter/X' },
-  { value: 'linkedin', label: 'LinkedIn' },
-  { value: 'friend', label: 'Friend/Colleague' },
-  { value: 'blog', label: 'Blog/Article' },
-  { value: 'github', label: 'GitHub' },
-  { value: 'other', label: 'Other' },
+  { value: 'google', labelKey: `${OPTION_PREFIX}.REFERRAL_SOURCE.GOOGLE` },
+  {
+    value: 'instagram',
+    labelKey: `${OPTION_PREFIX}.REFERRAL_SOURCE.INSTAGRAM`,
+  },
+  { value: 'youtube', labelKey: `${OPTION_PREFIX}.REFERRAL_SOURCE.YOUTUBE` },
+  { value: 'friend', labelKey: `${OPTION_PREFIX}.REFERRAL_SOURCE.FRIEND` },
+  { value: 'linkedin', labelKey: `${OPTION_PREFIX}.REFERRAL_SOURCE.LINKEDIN` },
+  { value: 'blog', labelKey: `${OPTION_PREFIX}.REFERRAL_SOURCE.BLOG` },
+  { value: 'other', labelKey: `${OPTION_PREFIX}.REFERRAL_SOURCE.OTHER` },
 ];
 
 export const USER_ROLE_OPTIONS = [
-  { value: 'founder', label: 'Founder/CEO' },
-  { value: 'product_manager', label: 'Product Manager' },
-  { value: 'engineering', label: 'Engineering' },
-  { value: 'support_lead', label: 'Support Lead' },
-  { value: 'marketing', label: 'Marketing' },
-  { value: 'sales', label: 'Sales' },
-  { value: 'other', label: 'Other' },
+  { value: 'founder', labelKey: `${OPTION_PREFIX}.USER_ROLE.FOUNDER` },
+  { value: 'manager', labelKey: `${OPTION_PREFIX}.USER_ROLE.MANAGER` },
+  { value: 'sales', labelKey: `${OPTION_PREFIX}.USER_ROLE.SALES` },
+  { value: 'support_lead', labelKey: `${OPTION_PREFIX}.USER_ROLE.SUPPORT` },
+  { value: 'marketing', labelKey: `${OPTION_PREFIX}.USER_ROLE.MARKETING` },
+  { value: 'finance', labelKey: `${OPTION_PREFIX}.USER_ROLE.FINANCE` },
+  { value: 'other', labelKey: `${OPTION_PREFIX}.USER_ROLE.OTHER` },
 ];
