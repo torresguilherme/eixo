@@ -17,6 +17,12 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 pt_BR:
+  mailers:
+    data_export:
+      subject: "Sua exportação de %{type} está pronta"
+      types:
+        contacts: contatos
+        conversations: conversas
   instagram:
     no_accounts: 'Nenhuma conta do Instagram foi compartilhada. Conecte-se novamente e selecione uma conta profissional do Instagram.'
     connection_expired: 'Esta conexão com o Instagram expirou. Por favor, inicie o processo novamente.'
@@ -101,6 +107,7 @@ pt_BR:
       truncate: '…'
   errors:
     installation_config:
+      invalid_billing_help: "A ajuda de cobrança deve ser um objeto JSON com o texto em markdown por idioma, por exemplo {\"pt_BR\": \"...\"}."
       invalid_dpa_signing_url: 'A URL de assinatura do DPA deve ser um link HTTPS para %{host}.'
     bandwidth:
       token_request_failed: "Não foi possível acessar o serviço de autenticação da Bandwidth. Por favor, tente novamente mais tarde."
@@ -151,6 +158,7 @@ pt_BR:
       not_found: Política de atribuição não encontrada
     attachments:
       invalid: Anexo inválido
+      too_many: "não pode ter mais de %{limit}"
     upload:
       missing_input: 'Nenhum arquivo ou URL fornecido'
       invalid_url: 'URL fornecida inválida'
@@ -181,6 +189,9 @@ pt_BR:
         invalid: Tipo de dado inválido
       csv:
         blank_format_marker: 'O registro %{row_number} tem um valor em branco em %{column}. Mantenha %{version} nessa coluna em todas as linhas. Importe novos contatos em um CSV separado, sem essa coluna.'
+    contact_identity:
+      signing_key:
+        limit_reached: "Uma caixa de entrada pode ter no máximo %{limit} chaves de assinatura"
     contacts:
       import:
         failed: Arquivo vazio
@@ -861,17 +872,30 @@ pt_BR:
       default_locale: 'O idioma padrão não pode ser removido'
   installation:
     onboarding:
-      heading: 'Olá, boas-vindas ao %{installation_name} 👋'
-      name: 'Nome'
-      name_placeholder: 'Digite seu nome completo. Ex.: Bruce Wayne'
+      heading: 'Boas-vindas ao %{installation_name}'
+      eyebrow: 'Primeiro acesso'
+      subtitle: 'Crie a conta de administrador. É com ela que você entra no sistema e convida a sua equipe.'
+      name: 'Seu nome'
+      name_placeholder: 'Nome completo'
       company: 'Nome da empresa'
-      company_placeholder: 'Digite o nome da sua empresa. Ex.: Wayne Enterprises'
+      company_placeholder: 'Ex.: Padaria Pão Quente'
       email: 'E-mail de trabalho'
-      email_placeholder: 'Digite seu endereço de e-mail profissional. Ex.: bruce@wayne.enterprises'
+      email_placeholder: 'voce@suaempresa.com.br'
       password: 'Senha'
-      password_placeholder: 'Digite uma senha com 6 caracteres ou mais.'
-      subscribe: 'Assine as notas de versão e newsletters e participe de pesquisas de opinião sobre o produto.'
-      submit: 'Concluir Configuração'
+      password_placeholder: 'Crie uma senha forte'
+      password_hint: 'Mínimo de 6 caracteres, com letra maiúscula, letra minúscula, número e caractere especial (como !@#).'
+      subscribe: 'Receber novidades do produto, notas de versão e pesquisas de opinião.'
+      submit: 'Criar conta e continuar'
+      after_submit: 'Em seguida, você conta sobre a sua empresa e segue uma configuração guiada.'
+      brand:
+        title: 'Atendimento, vendas e financeiro num só lugar'
+        tagline: 'Configure sua conta em poucos minutos e comece a atender, vender e receber.'
+        footer: 'Atendimento, CRM e financeiro em uma única plataforma.'
+        features:
+          conversations: 'Todas as conversas de WhatsApp, Instagram e site numa única caixa de entrada'
+          pipeline: 'Funil de vendas com tarefas e lembretes'
+          finance: 'Propostas, cobranças Pix e financeiro ligados a cada cliente'
+          ai: 'IA que responde, resume e sugere o próximo passo'
   super_admin:
     billing:
       past_due: O pagamento da sua instalação está em atraso. Atualize a forma de pagamento ou pague a fatura pendente para evitar o cancelamento da assinatura.

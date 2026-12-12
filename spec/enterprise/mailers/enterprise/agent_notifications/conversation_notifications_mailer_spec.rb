@@ -20,7 +20,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer, type: :maile
     let(:mail) { described_class.with(account: account).sla_missed_first_response(conversation, agent, sla_policy).deliver_now }
 
     it 'renders the subject' do
-      expect(mail.subject).to eq("Conversation [ID - #{conversation.display_id}] missed SLA for first response")
+      expect(mail.subject).to eq("Conversa [ID - #{conversation.display_id}] descumpriu o SLA de primeira resposta")
     end
 
     it 'renders the receiver email' do
@@ -44,7 +44,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer, type: :maile
     let(:mail) { described_class.with(account: account).voice_call_missed(conversation, agent, message).deliver_now }
 
     it 'renders the subject' do
-      expect(mail.subject).to eq("#{agent.available_name}, Missed call from #{conversation.contact.name} in #{conversation.inbox.name}")
+      expect(mail.subject).to eq("#{agent.available_name}, ligação perdida de #{conversation.contact.name} em #{conversation.inbox.name}")
     end
 
     it 'renders the receiver email' do
@@ -68,7 +68,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer, type: :maile
     let(:mail) { described_class.with(account: account).sla_missed_next_response(conversation, agent, sla_policy).deliver_now }
 
     it 'renders the subject' do
-      expect(mail.subject).to eq("Conversation [ID - #{conversation.display_id}] missed SLA for next response")
+      expect(mail.subject).to eq("Conversa [ID - #{conversation.display_id}] descumpriu o SLA de próxima resposta")
     end
 
     it 'renders the receiver email' do
@@ -92,7 +92,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer, type: :maile
     let(:mail) { described_class.with(account: account).sla_missed_resolution(conversation, agent, sla_policy).deliver_now }
 
     it 'renders the subject' do
-      expect(mail.subject).to eq("Conversation [ID - #{conversation.display_id}] missed SLA for resolution time")
+      expect(mail.subject).to eq("Conversa [ID - #{conversation.display_id}] descumpriu o SLA de tempo de resolução")
     end
 
     it 'renders the receiver email' do

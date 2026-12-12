@@ -1,35 +1,126 @@
 {
   "ONBOARDING_NEXT": {
     "GREETING": "Olá, {name}!",
-    "SUBTITLE": "Por favor, reveja os seguintes detalhes",
-    "YOUR_DETAILS": "Seus detalhes",
-    "COMPANY_DETAILS": "Detalhes da empresa",
+    "SUBTITLE": "Conte um pouco sobre você e sua empresa. Leva menos de um minuto.",
+    "YOUR_DETAILS": "Sobre você",
+    "COMPANY_DETAILS": "Sobre sua empresa",
     "FIELDS": {
       "EMAIL": "E-mail",
-      "YOUR_ROLE": "Sua Função",
+      "YOUR_ROLE": "Sua função",
       "WEBSITE": "Site",
       "LANGUAGE": "Idioma",
       "TIMEZONE": "Fuso horário",
-      "COMPANY_SIZE": "Tamanho da Empresa",
-      "INDUSTRY": "Setor",
-      "REFERRAL_SOURCE": "Onde você nos encontrou?"
+      "COMPANY_SIZE": "Tamanho da empresa",
+      "INDUSTRY": "Ramo de atividade",
+      "REFERRAL_SOURCE": "Como você conheceu o EIXO?"
     },
     "PLACEHOLDERS": {
       "SELECT_ROLE": "Selecione sua função",
-      "ENTER_WEBSITE": "Informe o site",
+      "ENTER_WEBSITE": "www.suaempresa.com.br",
       "SELECT_LANGUAGE": "Selecione o idioma",
-      "SELECT_TIMEZONE": "Selecionar fuso horário",
-      "SELECT_COMPANY_SIZE": "Selecione tamanho da empresa",
+      "SELECT_TIMEZONE": "Selecione o fuso horário",
+      "SELECT_COMPANY_SIZE": "Selecione o tamanho da empresa",
       "SELECT_INDUSTRY": "Selecione o setor",
-      "SELECT_REFERRAL_SOURCE": "Selecione a origem"
+      "SELECT_REFERRAL_SOURCE": "Selecione uma opção",
+      "SEARCH": "Buscar..."
     },
     "EMAIL_VERIFIED": "E-mail verificado",
     "SETTING_UP": "Configurando sua conta...",
     "CONTINUE": "Continuar",
     "SAVING": "Salvando...",
-    "VALIDATION_ERROR": "Por favor, preencha todos os campos obrigatórios",
-    "SUCCESS": "Detalhes salvos com sucesso",
-    "ERROR": "Não foi possível salvar os detalhes. Por favor, tente novamente."
+    "VALIDATION_ERROR": "Preencha os campos destacados para continuar",
+    "SUCCESS": "Tudo certo! Vamos para a configuração guiada.",
+    "ERROR": "Não foi possível salvar. Tente novamente.",
+    "STEP_INDICATOR": "Passo {current} de {total}",
+    "OPTIONAL": "(opcional)",
+    "CHANGE_LATER": "Você pode mudar tudo isso depois em Configurações.",
+    "HINTS": {
+      "WEBSITE": "Não tem site? Deixe em branco: você usa o WhatsApp, o Instagram e todo o resto normalmente."
+    },
+    "ERRORS": {
+      "WEBSITE_REQUIRED": "Informe o site da sua empresa"
+    },
+    "BRAND": {
+      "TITLE": "Vamos deixar o EIXO com a cara da sua empresa",
+      "SUBTITLE": "Com poucas informações, o EIXO ajusta idioma, fuso horário e sugestões ao jeito que a sua empresa vende.",
+      "STEPS": {
+        "COMPANY": {
+          "TITLE": "Sua empresa",
+          "DESCRIPTION": "Quem você é e como o seu negócio funciona"
+        },
+        "GUIDE": {
+          "TITLE": "Configuração guiada",
+          "DESCRIPTION": "WhatsApp, equipe, funil de vendas e IA, passo a passo"
+        },
+        "SELL": {
+          "TITLE": "Comece a vender",
+          "DESCRIPTION": "Atenda, feche negócios e receba num só lugar"
+        }
+      },
+      "BENEFITS_TITLE": "O que você ganha",
+      "BENEFITS": {
+        "CONVERSATIONS": "Todas as conversas de WhatsApp, Instagram e site numa única caixa de entrada",
+        "PIPELINE": "Funil de vendas com tarefas e lembretes para nenhum negócio ficar esquecido",
+        "FINANCE": "Propostas, cobranças Pix e financeiro ligados a cada cliente",
+        "AI": "IA que responde, resume e sugere o próximo passo para a sua equipe"
+      },
+      "FOOTER": "Atendimento, CRM e financeiro em uma única plataforma."
+    },
+    "OPTIONS": {
+      "COMPANY_SIZE": {
+        "UP_TO_10": "1 a 10 pessoas",
+        "UP_TO_50": "11 a 50 pessoas",
+        "UP_TO_200": "51 a 200 pessoas",
+        "UP_TO_500": "201 a 500 pessoas",
+        "OVER_500": "Mais de 500 pessoas"
+      },
+      "INDUSTRY": {
+        "RETAIL": "Varejo e e-commerce",
+        "SERVICES": "Serviços e agências",
+        "HEALTHCARE": "Saúde e clínicas",
+        "BEAUTY": "Beleza e bem-estar",
+        "EDUCATION": "Educação e cursos",
+        "REAL_ESTATE": "Imobiliário",
+        "AUTOMOTIVE": "Automotivo e transporte",
+        "FOOD": "Alimentação e agronegócio",
+        "HOSPITALITY": "Hotelaria e turismo",
+        "CONSTRUCTION": "Construção",
+        "FINANCE": "Finanças e seguros",
+        "LEGAL": "Jurídico e contabilidade",
+        "TECHNOLOGY": "Tecnologia",
+        "INDUSTRIAL": "Indústria e energia",
+        "LOGISTICS": "Logística",
+        "FASHION": "Moda e luxo",
+        "LEISURE": "Lazer e estilo de vida",
+        "SPORTS": "Esportes e academias",
+        "ENTERTAINMENT": "Entretenimento e eventos",
+        "MEDIA": "Mídia e comunicação",
+        "TELECOM": "Telecomunicações",
+        "CONSUMER_GOODS": "Bens de consumo",
+        "CHEMICALS": "Química e materiais",
+        "AEROSPACE": "Aeroespacial e defesa",
+        "GOVERNMENT": "Governo e ONGs",
+        "OTHER": "Outro"
+      },
+      "REFERRAL_SOURCE": {
+        "GOOGLE": "Google",
+        "INSTAGRAM": "Instagram",
+        "YOUTUBE": "YouTube",
+        "FRIEND": "Indicação de amigo ou colega",
+        "LINKEDIN": "LinkedIn",
+        "BLOG": "Blog ou artigo",
+        "OTHER": "Outro"
+      },
+      "USER_ROLE": {
+        "FOUNDER": "Dono(a) ou sócio(a)",
+        "MANAGER": "Gerente",
+        "SALES": "Vendas",
+        "SUPPORT": "Atendimento",
+        "MARKETING": "Marketing",
+        "FINANCE": "Financeiro",
+        "OTHER": "Outro"
+      }
+    }
   },
   "ONBOARDING_INBOX_SETUP": {
     "GREETING": "Vamos configurar algumas coisas",

@@ -1,0 +1,67 @@
+<%# locals: (heading:, subtitle:) -%>
+<% installation_name = GlobalConfig.get_value("INSTALLATION_NAME").presence || "EIXO" %>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>" class="h-full">
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= installation_name %></title>
+    <%= render "super_admin/application/theme" %>
+    <%= render "super_admin/application/font_preload", file: "Inter/InterVariable.woff2" %>
+    <%= render "super_admin/application/font_preload", file: "InterDisplay/InterDisplay-SemiBold.woff2" %>
+    <%= vite_client_tag %>
+    <%= vite_stylesheet_tag 'superadmin.scss' %>
+  </head>
+  <body class="min-h-full bg-n-background text-n-slate-12 antialiased">
+    <div class="flex min-h-screen">
+      <aside class="relative hidden w-[30rem] shrink-0 flex-col justify-between overflow-hidden bg-[#172A3B] p-12 lg:flex xl:w-[36rem]">
+        <div aria-hidden="true" class="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-[#F2A65A]/10 blur-3xl"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute -bottom-32 -left-32 size-[30rem] rounded-full bg-[#F2A65A]/5 blur-3xl"></div>
+        <img aria-hidden="true" src="/brand-assets/logo_mark_dark.svg" alt="" class="pointer-events-none absolute -right-16 bottom-14 w-[24rem] opacity-[0.05]">
+
+        <img src="/brand-assets/logo_dark.svg" alt="<%= installation_name %>" class="relative h-12 w-auto self-start">
+
+        <div class="relative max-w-md">
+          <h2 class="text-4xl font-semibold leading-tight text-white"><%= t("installation.onboarding.brand.title") %></h2>
+          <p class="mt-4 text-lg text-[#E9E5DC]/80"><%= t("installation.onboarding.brand.tagline") %></p>
+          <ul class="mt-10 space-y-5">
+            <% {
+              "conversations" => "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+              "pipeline" => "M3 3h18v18H3zM9 3v18M15 3v18",
+              "finance" => "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+              "ai" => "M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"
+            }.each do |key, path| %>
+              <li class="flex items-start gap-3">
+                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-[#F2A65A]/15 text-[#F2A65A]">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<%= path %>"/></svg>
+                </span>
+                <span class="text-base leading-snug text-[#E9E5DC]/90"><%= t("installation.onboarding.brand.features.#{key}") %></span>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+
+        <p class="relative text-sm text-[#E9E5DC]/50"><%= t("installation.onboarding.brand.footer") %></p>
+      </aside>
+
+      <main class="flex flex-1 flex-col justify-center px-4 py-10 sm:px-10 lg:px-16">
+        <div class="mx-auto w-full max-w-md">
+          <img src="/brand-assets/logo.svg" alt="<%= installation_name %>" class="mb-8 h-10 w-auto dark:hidden lg:hidden">
+          <img src="/brand-assets/logo_dark.svg" alt="<%= installation_name %>" class="mb-8 hidden h-10 w-auto dark:block dark:lg:hidden">
+          <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-n-blue-11"><%= t("installation.onboarding.eyebrow") %></p>
+          <h1 class="font-interDisplay text-3xl font-semibold tracking-tight"><%= heading %></h1>
+          <p class="mt-2 text-body-main text-n-slate-11"><%= subtitle %></p>
+          <div class="mt-8">
+            <% if flash[:error].present? %>
+              <%= render "super_admin/application/alert", extra: "mb-4" do %>
+                <%= flash[:error] %>
+              <% end %>
+            <% end %>
+            <%= yield %>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

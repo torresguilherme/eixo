@@ -1,21 +1,21 @@
 <tr>
   <td style="padding: 0 0 16px;">
-    <span style="display: inline-block; padding: 6px 10px; border-radius: 999px; background-color: #EFF6FF; color: #1D4ED8; font-size: 12px; line-height: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">Verify it's you</span>
+    <span style="display: inline-block; padding: 6px 10px; border-radius: 999px; background-color: #EFF6FF; color: #1D4ED8; font-size: 12px; line-height: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">Confirme que é você</span>
   </td>
 </tr>
 <tr>
   <td style="padding: 0 0 12px;">
-    <h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 700; color: #0F172A;">Verify this sign-in</h1>
+    <h1 style="margin: 0; font-size: 32px; line-height: 38px; font-weight: 700; color: #0F172A;">Confirme este acesso</h1>
   </td>
 </tr>
 <tr>
   <td style="padding: 0 0 8px;">
-    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #334155;">Hi {{recipient_name | escape}},</p>
+    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #334155;">Olá, {{recipient_name | escape}}!</p>
   </td>
 </tr>
 <tr>
   <td style="padding: 0 0 16px;">
-    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #475569;">We noticed a sign-in to your {{brand_name}} account from a device we haven't seen before. Enter this code to finish signing in. It expires in 10 minutes.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #475569;">Notamos um acesso à sua conta do {{brand_name}} a partir de um dispositivo novo. Digite este código para concluir o login. Ele expira em 10 minutos.</p>
   </td>
 </tr>
 <tr>
@@ -31,19 +31,19 @@
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; border: 1px solid #DCE7F5; border-radius: 16px; background-color: #F8FBFF;">
       {% if browser_name %}
         <tr><td style="padding: 16px 18px;">
-          <p style="margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B;">Browser</p>
+          <p style="margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B;">Navegador</p>
           <p style="margin: 0; font-size: 14px; line-height: 21px; font-weight: 600; color: #0F172A;">{{browser_name | escape}}{% if platform_name %} on {{platform_name | escape}}{% endif %}</p>
         </td></tr>
       {% endif %}
       {% if ip %}
         <tr><td style="padding: 16px 18px;{% if browser_name %} border-top: 1px solid #E2E8F0;{% endif %}">
-          <p style="margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B;">IP address</p>
+          <p style="margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B;">Endereço IP</p>
           <p style="margin: 0; font-size: 14px; line-height: 21px; font-weight: 600; color: #0F172A;">{{ip | escape}}</p>
         </td></tr>
       {% endif %}
       {% if location %}
         <tr><td style="padding: 16px 18px;{% if browser_name or ip %} border-top: 1px solid #E2E8F0;{% endif %}">
-          <p style="margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B;">Location</p>
+          <p style="margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B;">Localização</p>
           <p style="margin: 0; font-size: 14px; line-height: 21px; font-weight: 600; color: #0F172A;">{{location | escape}}</p>
         </td></tr>
       {% endif %}
@@ -53,11 +53,11 @@
 {% endif %}
 <tr>
   <td style="padding: 0 0 12px;">
-    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #475569;">If this wasn't you, you can safely ignore this email.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #475569;">Se não foi você, pode ignorar este e-mail com segurança.</p>
   </td>
 </tr>
 <tr>
   <td style="padding: 8px 0 0; border-top: 1px solid #E2E8F0;">
-    <p style="margin: 0; font-size: 13px; line-height: 20px; color: #64748B;">This is an automated security notification. You're receiving it because a sign-in to your account needs to be verified.</p>
+    <p style="margin: 0; font-size: 13px; line-height: 20px; color: #64748B;">Este é um aviso automático de segurança. Você está recebendo porque um acesso à sua conta precisa ser confirmado.</p>
   </td>
 </tr>

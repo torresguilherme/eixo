@@ -603,6 +603,8 @@
     "ERROR": "Não foi possível carregar ou iniciar esta exportação. Por favor, tente novamente.",
     "LOAD_ERROR": "Não foi possível carregar esta exportação. Por favor, tente novamente.",
     "RETRY": "Tentar novamente",
+    "SLOT_AVAILABLE": "Sua exportação não começou porque as duas vagas estavam em uso. Agora há uma vaga livre. Tente novamente.",
+    "RETRY_UNAVAILABLE": "Esta exportação não pode mais ser tentada de novo.",
     "LOAD_OLDER": "Carregar exportações anteriores",
     "LOAD_OLDER_ERROR": "Não foi possível carregar exportações anteriores. Tente novamente.",
     "DOWNLOAD_ERROR": "Este arquivo não está mais disponível. Atualize a página para ver o status atual.",
@@ -617,7 +619,13 @@
     "TABLE": {
       "EXPORTED": "Exportado",
       "COUNT": "Exibindo {count} exportação | Exibindo {count} exportações"
-    }
+    },
+    "EXPIRES": "Disponível até {date}.",
+    "CONTACT_COUNT": "{done} de {total} contatos",
+    "CONVERSATION_COUNT": "{done} de {total} conversas",
+    "CANCEL": "Cancelar",
+    "MOVE_UP": "Mover {column} para cima",
+    "MOVE_DOWN": "Mover {column} para baixo"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Configurações do Captain",
@@ -777,6 +785,9 @@
       "DESCRIPTION": "Veja suas faturas anteriores, edite seus detalhes de cobrança, ou cancele sua assinatura.",
       "BUTTON_TXT": "Ir para o portal de cobrança"
     },
+    "HELP": {
+      "TITLE": "Suporte dedicado"
+    },
     "LEGAL_COMPLIANCE": {
       "TITLE": "Jurídico e Conformidade",
       "DPA": {
@@ -900,7 +911,7 @@
       },
       "COPY_SUCCESS": "Código copiado para área de transferência com sucesso",
       "SP_ENTITY_ID": {
-        "LABEL": "SP Entity ID",
+        "LABEL": "ID da entidade (SP Entity ID)",
         "HELP": "Identificador exclusivo desta aplicação como provedor de serviço (gerado automaticamente).",
         "TOOLTIP": "Identificador exclusivo da plataforma como Provedor de Serviço - configure-o nas configurações do seu IdP"
       },

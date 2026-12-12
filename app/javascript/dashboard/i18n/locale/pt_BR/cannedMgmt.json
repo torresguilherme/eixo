@@ -63,6 +63,41 @@
         "ERROR_MESSAGE": "Não foi possível conectar ao servidor Woot. Por favor, tente novamente."
       }
     },
+    "FILES": {
+      "LABEL": "Anexos",
+      "ADD": "Adicionar arquivo",
+      "REMOVE": "Remover arquivo",
+      "UPLOADING": "Enviando...",
+      "UPLOAD_ERROR": "Não foi possível enviar {fileName}. Tente novamente.",
+      "TYPE_NOT_SUPPORTED": "{fileName} não é um tipo de arquivo aceito.",
+      "LIMIT": "Uma resposta pronta pode ter até {count} arquivos.",
+      "NOTE": "Formatação, imagens e arquivos são adaptados a cada canal quando esta resposta é inserida. Confira a prévia para ver o que o cliente recebe."
+    },
+    "PREVIEW": {
+      "TITLE": "Prévia para o cliente",
+      "EMPTY": "Escreva uma mensagem para ver o que o cliente recebe.",
+      "STATUS": {
+        "UNCHANGED": "Enviada como foi escrita",
+        "ADJUSTED": "Ajustada para este canal",
+        "BLOCKED": "Parte do conteúdo não pode ser enviada"
+      },
+      "SHOW_MORE": "Mostrar mais {count}",
+      "SHOW_LESS": "Mostrar menos",
+      "CHANGES": {
+        "BOLD": "O negrito é removido. As palavras ficam.",
+        "ITALIC": "O itálico é removido. As palavras ficam.",
+        "CODE": "A formatação de código é removida. O texto fica.",
+        "STRIKETHROUGH": "O tachado é removido. O texto fica.",
+        "QUOTE": "A formatação de citação é removida. O texto fica.",
+        "LINK": "Os links aparecem como texto seguido do endereço.",
+        "LIST": "As listas são enviadas como linhas simples.",
+        "IMAGE_MOVED": "As imagens saem do texto e são enviadas como mensagens separadas, depois dele.",
+        "IMAGE_ATTACHED": "As imagens saem do texto e são enviadas como anexos.",
+        "IMAGE_BLOCKED": "As imagens que este canal não aceita são removidas do texto.",
+        "FILE_SEPARATE": "Os arquivos são enviados como mensagens separadas, depois do texto.",
+        "FILE_BLOCKED": "{fileName} não pode ser enviado neste canal."
+      }
+    },
     "DELETE": {
       "BUTTON_TEXT": "Excluir",
       "API": {
