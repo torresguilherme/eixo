@@ -141,3 +141,5 @@ config/llm_models.json.published.json
 
 # Backups do banco trazidos da VPS pelo deploy/app/backup.sh
 /backups/
+# Database and upload copies made by the backup service (docker-compose.production.yaml)
+/backups
