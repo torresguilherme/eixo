@@ -1,0 +1,107 @@
+# WhatsApp não oficial do EIXO (Evolution API com a correção de pareamento do
+# Baileys, e o Postgres/Redis só dela) para o Docker Swarm da VPS.
+# É opcional: o instalar.sh só sobe esta stack (eixowhatsapp) com --whatsapp.
+#
+# Não passa pelo Traefik: o EIXO fala com a Evolution pela rede interna
+# (http://eixo-evolution:8080) e a Evolution devolve os webhooks para
+# http://eixo-rails:3000. A imagem é construída na própria VPS a partir de
+# docker/evolution (veja o Dockerfile de lá para o motivo).
+#
+# A chave da API e a senha do banco ficam em /opt/eixo-app/conf/evolution.env
+# (AUTHENTICATION_API_KEY, DATABASE_CONNECTION_URI e POSTGRES_PASSWORD).
+version: '3.8'
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  eixo-evolution:
+    image: eixo-evolution:2.3.7-baileys-pairing
+    env_file: evolution.env
+    environment:
+      - SERVER_URL=http://eixo-evolution:8080
+      - LANGUAGE=pt-BR
+      - DEL_INSTANCE=false
+      - DATABASE_ENABLED=true
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_SAVE_DATA_INSTANCE=true
+      - DATABASE_SAVE_DATA_NEW_MESSAGE=true
+      - DATABASE_SAVE_MESSAGE_UPDATE=true
+      - DATABASE_SAVE_DATA_CONTACTS=true
+      - DATABASE_SAVE_DATA_CHATS=true
+      - DATABASE_SAVE_DATA_LABELS=true
+      - DATABASE_SAVE_DATA_HISTORIC=true
+      - DATABASE_CONNECTION_CLIENT_NAME=evolution
+      - CACHE_REDIS_ENABLED=true
+      - CACHE_REDIS_URI=redis://eixo-evolution-redis:6379/6
+      - CACHE_REDIS_PREFIX_KEY=evolution
+      - CACHE_LOCAL_ENABLED=false
+      - LOG_LEVEL=ERROR,WARN,INFO
+    volumes:
+      - evolution_instances:/evolution/instances
+    networks:
+      - interno
+    logging: *logging
+    deploy:
+      placement:
+        constraints: [node.role == manager]
+      restart_policy:
+        condition: any
+        delay: 10s
+      resources:
+        limits:
+          memory: ${EVOLUTION_MEMORY_LIMIT:-512m}
+      labels:
+        - traefik.enable=false
+
+  eixo-evolution-postgres:
+    image: postgres:15-alpine
+    env_file: evolution.env
+    environment:
+      - POSTGRES_DB=evolution
+      - POSTGRES_USER=evolution
+    volumes:
+      - evolution_postgres:/var/lib/postgresql/data
+    networks:
+      - interno
+    logging: *logging
+    deploy:
+      placement:
+        constraints: [node.role == manager]
+      resources:
+        limits:
+          memory: ${EVOLUTION_POSTGRES_MEMORY_LIMIT:-256m}
+      labels:
+        - traefik.enable=false
+
+  eixo-evolution-redis:
+    image: redis:7-alpine
+    volumes:
+      - evolution_redis:/data
+    networks:
+      - interno
+    logging: *logging
+    deploy:
+      placement:
+        constraints: [node.role == manager]
+      resources:
+        limits:
+          memory: ${EVOLUTION_REDIS_MEMORY_LIMIT:-128m}
+      labels:
+        - traefik.enable=false
+
+volumes:
+  evolution_instances:
+    name: eixo_evolution_instances
+  evolution_postgres:
+    name: eixo_evolution_postgres
+  evolution_redis:
+    name: eixo_evolution_redis
+
+networks:
+  interno:
+    name: eixo_interno
+    external: true
