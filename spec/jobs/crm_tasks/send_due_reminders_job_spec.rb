@@ -25,4 +25,27 @@ RSpec.describe CrmTasks::SendDueRemindersJob do
 
     expect(ActionCableBroadcastJob).not_to have_received(:perform_later)
   end
+
+  it 'skips a task whose assignee no longer exists and still alerts the others' do
+    orphan = create(:crm_task, account: account, assignee: agent, due_at: 2.minutes.ago)
+    orphan.update_column(:assignee_id, User.maximum(:id).to_i + 1) # rubocop:disable Rails/SkipsModelValidations
+    task = create(:crm_task, account: account, assignee: agent, due_at: 1.minute.ago)
+
+    described_class.perform_now
+
+    expect(ActionCableBroadcastJob).to have_received(:perform_later).with([agent.pubsub_token], 'crm_task.due', hash_including(id: task.id))
+    expect(orphan.reload.reminded_at).to be_nil
+  end
+
+  it 'does not claim a task that was moved to later after the batch was loaded' do
+    task = create(:crm_task, account: account, assignee: agent, due_at: 1.minute.ago)
+    # The batch was selected while the task was still due; it has moved since.
+    allow(CrmTask).to receive(:pending_reminders).and_return(CrmTask.where(id: task.id))
+    task.update!(due_at: 1.day.from_now)
+
+    described_class.perform_now
+
+    expect(ActionCableBroadcastJob).not_to have_received(:perform_later)
+    expect(task.reload.reminded_at).to be_nil
+  end
 end

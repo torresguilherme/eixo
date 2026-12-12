@@ -131,10 +131,14 @@ class Deal < ApplicationRecord
     Rails.configuration.dispatcher.dispatch(DEAL_CREATED, Time.zone.now, deal: self, performed_by: Current.executed_by)
   end
 
-  # last_activity_at changes on every save, so it alone is not an update worth announcing.
+  # last_activity_at changes on every save, so it alone is not an update worth
+  # announcing. Stage and status only change through the move, close and reopen
+  # services, whose DealStageChange row already announces deal_stage_changed,
+  # deal_won or deal_lost, so those saves do not also send deal_updated.
   def dispatch_update_event
     changed_attributes = previous_changes.except('updated_at', 'last_activity_at')
     return if changed_attributes.blank?
+    return if changed_attributes.key?('pipeline_stage_id') || changed_attributes.key?('status')
 
     Rails.configuration.dispatcher.dispatch(DEAL_UPDATED, Time.zone.now, deal: self, changed_attributes: changed_attributes,
                                                                          performed_by: Current.executed_by)

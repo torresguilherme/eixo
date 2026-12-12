@@ -61,11 +61,20 @@ class AutomationRuleListener < BaseListener
     account = deal.account
     return unless account.feature_enabled?('crm_pipeline')
 
+    snapshot = deal_snapshot(event.data[:deal_stage_change])
     current_account_rules(event_name, account).each do |rule|
-      next unless ::AutomationRules::DealConditionsService.new(rule, deal).perform
+      next unless ::AutomationRules::DealConditionsService.new(rule, deal, snapshot: snapshot).perform
 
       ::AutomationRules::DealActionService.new(rule, deal).perform
     end
+  end
+
+  # The stage the deal entered with this event, which may differ from its
+  # current stage if it moved again before the job ran.
+  def deal_snapshot(stage_change)
+    return if stage_change&.to_stage_id.blank?
+
+    { 'pipeline_stage_id' => stage_change.to_stage_id }
   end
 
   def process_conversation_event(event, event_name)

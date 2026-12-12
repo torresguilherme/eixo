@@ -40,6 +40,16 @@ RSpec.describe AutomationRules::DealActionService do
     expect(deal.deal_stage_changes.last.changed_by).to be_nil
   end
 
+  it 'leaves deals of another pipeline where they are' do
+    other_stage = create(:pipeline_stage, pipeline: create(:pipeline, account: account), position: 0)
+    allow(ChatwootExceptionTracker).to receive(:new).and_call_original
+
+    run({ 'action_name' => 'move_deal_stage', 'action_params' => [other_stage.id] })
+
+    expect(deal.reload.pipeline_stage).to eq(stage)
+    expect(ChatwootExceptionTracker).not_to have_received(:new)
+  end
+
   it 'writes to the most recent conversation linked to the deal' do
     conversation = create(:conversation, account: account, contact: contact)
     deal.deal_conversations.create!(account: account, conversation: conversation)
