@@ -51,7 +51,8 @@ services:
     ports:
       - '127.0.0.1:3000:3000'
     environment: *app-environment
-    entrypoint: docker/entrypoints/rails.sh
+    # Via sh: imagens até a 0.4.0 saíram sem o bit de execução no script.
+    entrypoint: ['sh', 'docker/entrypoints/rails.sh']
     command: ['bundle', 'exec', 'rails', 's', '-p', '3000', '-b', '0.0.0.0']
     mem_limit: ${RAILS_MEMORY_LIMIT:-1g}
     healthcheck:

@@ -1,0 +1,142 @@
+# Stack do app EIXO (rails, sidekiq, postgres, redis) para o Docker Swarm da VPS,
+# atrás do Traefik, que cuida do HTTPS (Let's Encrypt).
+# Instale com ./deploy/app/instalar.sh e atualize com ./deploy/app/atualizar.sh.
+#
+# Por que os nomes têm o prefixo "eixo-": a rede VPSportainer é compartilhada
+# com outras stacks da VPS, e nela já existem serviços chamados "postgres" e
+# "redis". Como o rails está nas duas redes, um nome genérico poderia apontar
+# para o banco de outra aplicação.
+#
+# Postgres e Redis ficam só na rede interna (eixo_interno) e não publicam porta.
+# A configuração (senhas, domínio) fica em /opt/eixo-app/conf/.env na VPS.
+version: '3.8'
+
+x-app: &app
+  image: ${EIXO_IMAGE:?defina EIXO_IMAGE}
+  env_file: .env
+  volumes:
+    - eixo_storage:/app/storage
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: '10m'
+      max-file: '3'
+
+services:
+  eixo-rails:
+    <<: *app
+    # Via sh: imagens até a 0.4.0 saíram sem o bit de execução no script.
+    entrypoint: ['sh', 'docker/entrypoints/rails.sh']
+    command: ['bundle', 'exec', 'rails', 's', '-p', '3000', '-b', '0.0.0.0']
+    networks:
+      - interno
+      - VPSportainer
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/api || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      update_config:
+        failure_action: rollback
+      restart_policy:
+        condition: any
+        delay: 10s
+      resources:
+        limits:
+          memory: ${RAILS_MEMORY_LIMIT:-1g}
+      labels:
+        - traefik.enable=true
+        - traefik.swarm.network=VPSportainer
+        - traefik.http.routers.eixo_app.rule=Host(`${DOMINIO:?defina DOMINIO}`)
+        - traefik.http.routers.eixo_app.entrypoints=websecure
+        - traefik.http.routers.eixo_app.tls=true
+        - traefik.http.routers.eixo_app.tls.certresolver=${CERT_RESOLVER-letsencryptresolver}
+        - traefik.http.routers.eixo_app.service=eixo_app
+        - traefik.http.services.eixo_app.loadbalancer.server.port=3000
+
+  eixo-sidekiq:
+    <<: *app
+    command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
+    networks:
+      - interno
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      restart_policy:
+        condition: any
+        delay: 10s
+      resources:
+        limits:
+          memory: ${SIDEKIQ_MEMORY_LIMIT:-1g}
+      labels:
+        - traefik.enable=false
+
+  eixo-postgres:
+    image: pgvector/pgvector:pg16
+    env_file: .env
+    environment:
+      POSTGRES_DB: chatwoot
+      POSTGRES_USER: postgres
+    volumes:
+      - eixo_postgres:/var/lib/postgresql/data
+    networks:
+      - interno
+    logging: *logging
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d chatwoot']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      placement:
+        constraints: [node.role == manager]
+      resources:
+        limits:
+          memory: ${POSTGRES_MEMORY_LIMIT:-512m}
+      labels:
+        - traefik.enable=false
+
+  eixo-redis:
+    image: redis:7-alpine
+    env_file: .env
+    command: ['sh', '-c', 'exec redis-server --requirepass "$$REDIS_PASSWORD"']
+    volumes:
+      - eixo_redis:/data
+    networks:
+      - interno
+    logging: *logging
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      placement:
+        constraints: [node.role == manager]
+      resources:
+        limits:
+          memory: ${REDIS_MEMORY_LIMIT:-256m}
+      labels:
+        - traefik.enable=false
+
+# Nomes fixos: não dependem do nome da stack e não se confundem com os de outras stacks.
+volumes:
+  eixo_storage:
+    name: eixo_storage
+  eixo_postgres:
+    name: eixo_postgres
+  eixo_redis:
+    name: eixo_redis
+
+networks:
+  interno:
+    name: eixo_interno
+    external: true
+  VPSportainer:
+    external: true
