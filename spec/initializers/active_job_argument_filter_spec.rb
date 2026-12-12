@@ -32,8 +32,18 @@ describe ActiveJobArgumentFilter do
     expect(info).not_to include('signing-secret', 'nested-secret', 'attachment-token')
   end
 
-  it 'has no structured event subscriber that logs arguments without this filter' do
-    expect(ActiveJob.const_defined?(:StructuredEventSubscriber)).to be(false)
+  it 'filters job arguments in structured events' do
+    job = WebhookJob.new('https://example.com', payload, :account_webhook, secret: 'signing-secret')
+    reported = nil
+    allow(ActiveSupport.event_reporter).to receive(:notify) { |_name, event_payload, **| reported = event_payload }
+
+    ActiveJob::StructuredEventSubscriber.new.send(:emit_event, 'active_job.enqueued', { job_class: 'WebhookJob', arguments: job.arguments })
+
+    expect(ActiveJob::StructuredEventSubscriber.ancestors).to include(ActiveJobStructuredEventArgumentFilter)
+    expect(reported[:job_class]).to eq('WebhookJob')
+    expect(reported[:arguments].inspect).to include('[FILTERED]', 'website_token', 'widget-token')
+    expect(reported[:arguments].inspect).not_to include('signing-secret', 'nested-secret', 'attachment-token')
+    expect(job.arguments.last).to eq(secret: 'signing-secret')
   end
 
   it 'filters api keys, otp codes and certificates' do
