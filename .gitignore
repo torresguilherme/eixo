@@ -139,9 +139,7 @@ config/llm_models.json.published.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
 
-# Backups do banco trazidos da VPS pelo deploy/app/backup.sh
-/backups/
-# Database and upload copies made by the backup service (docker-compose.production.yaml)
+# Database and upload copies (backup service and deploy/app/backup.sh)
 /backups
 # EIXO test evidence: keep the written reports, not the captures. Screenshots,
 # videos and traces go to CI artifacts (or stay local) so the repo stops growing.
