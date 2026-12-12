@@ -36,6 +36,15 @@ pronta no GHCR, para instalar em uma VPS de 2 GB sem compilar.
   e taxa de ganho) e progresso das metas.
 - **Metas mensais:** metas de valor e de negociações ganhas para a equipe e
   por vendedor, configuradas em *CRM › Configurações*.
+- **Teste de ponta a ponta do fluxo da secretária:** cobre a integração entre
+  os módulos que os testes unitários não ligam — contato, negociação, proposta,
+  aceite pelo link público, cobrança Pix, confirmação por webhook assinado e o
+  lançamento automático no financeiro. Roda no CI
+  (`.github/workflows/e2e-secretary.yml`) contra a imagem de produção, com as
+  credenciais geradas por `bin/e2e-seed-token.rb` (um administrador de conta
+  dedicado ao teste; em produção só roda com `E2E_SEED_ALLOWED=true`). O
+  `docker-compose.test.yaml` passa a exigir `POSTGRES_PASSWORD` no `.env`: sem
+  senha, o Postgres nem inicia.
 
 ### Alterado
 
@@ -74,6 +83,12 @@ pronta no GHCR, para instalar em uma VPS de 2 GB sem compilar.
 - **Fim de linha dos scripts:** `.gitattributes` força LF em `*.sh`, `bin/*` e
   Dockerfiles. Um clone feito no Windows não quebra mais o container
   (`exec docker/entrypoints/rails.sh: no such file or directory`).
+- **Processo de contribuição:** o [`CONTRIBUTING.md`](./CONTRIBUTING.md) passa a
+  definir um PR por assunto, commits pequenos e com autoria real, e o que rodar
+  antes de pedir revisão. A política de acompanhamento do Chatwoot original foi
+  documentada em [`docs/upstream-sync.md`](./docs/upstream-sync.md) (ritmo
+  trimestral, como trazer, o que se aceita e a questão de licenciamento ao
+  remover `enterprise/`).
 
 ### Segurança
 
