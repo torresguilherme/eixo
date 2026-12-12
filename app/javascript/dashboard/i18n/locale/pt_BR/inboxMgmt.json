@@ -81,7 +81,8 @@
         "ERROR_MESSAGE": "Houve um erro ao conectar com o Twitter, por favor, tente novamente",
         "TWEETS": {
           "ENABLE": "Criar conversas a partir dos Tweets mencionados"
-        }
+        },
+        "SIGN_IN": "Entrar com o Twitter"
       },
       "WEBSITE_CHANNEL": {
         "TITLE": "Canal do website",
