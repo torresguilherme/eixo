@@ -24,6 +24,12 @@ vi.mock('dashboard/composables/store');
 vi.mock('dashboard/composables');
 vi.mock('vue-i18n');
 vi.mock('dashboard/helper/automationHelper');
+vi.mock('dashboard/stores/crm/pipelines', () => ({
+  useCrmPipelinesStore: () => ({
+    ensureLoaded: () => Promise.resolve(),
+    getPipelines: [],
+  }),
+}));
 
 describe('useAutomation', () => {
   beforeEach(() => {
@@ -217,8 +223,16 @@ describe('useAutomation', () => {
       2
     );
     expect(automationHelper.generateCustomAttributes).toHaveBeenCalledTimes(1);
-    Object.values(automationTypes).forEach(type => {
-      expect(type.conditions).toHaveLength(0);
+    // Deal events keep their own conditions; only these get custom attributes.
+    [
+      'message_created',
+      'conversation_created',
+      'conversation_updated',
+      'conversation_opened',
+      'conversation_resolved',
+      'monitor_matched',
+    ].forEach(event => {
+      expect(automationTypes[event].conditions).toHaveLength(0);
     });
   });
 
