@@ -1,5 +1,6 @@
 {
   "CONVERSATION": {
+    "404": "Desculpe, não conseguimos encontrar a conversa. Por favor, tente novamente",
     "REFERRAL": {
       "AD_LABEL": "Anúncio",
       "POST_LABEL": "Postagem",
@@ -10,9 +11,23 @@
     "SELECT_A_CONVERSATION": "Por favor, selecione uma conversa no painel da esquerda",
     "SELECT_OR_ASK_COPILOT": "Selecione uma conversa ou pergunte ao Copilot",
     "CSAT_REPLY_MESSAGE": "Por favor, classifique a conversa",
-    "404": "Desculpe, não conseguimos encontrar a conversa. Por favor, tente novamente",
     "SWITCH_VIEW_LAYOUT": "Alternar o layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Mensagens",
+    "UNVERIFIED_VISITOR": {
+      "BADGE": "Não verificado",
+      "TITLE": "Visitante não verificado",
+      "DESCRIPTION": "Seu site não enviou uma identidade verificada para este chat, então o EIXO não consegue confirmar quem é este visitante.",
+      "ADVICE": "Não abra links nem faça login a partir deste chat. Confirme quem é o visitante antes de passar dados da conta."
+    },
+    "UNVERIFIED_LINK": {
+      "TITLE": "Abrir este link?",
+      "DESCRIPTION": "Este link veio de um visitante não verificado. Confira para onde ele leva antes de abrir.",
+      "TEXT_MISMATCH": "O texto do link mostra {shown}, mas o link leva para {destination}.",
+      "CONFIRM": "Abrir {domain}",
+      "COPY": "Copiar link",
+      "COPIED": "Link copiado",
+      "DONT_ASK_AGAIN": "Não perguntar de novo para {domain}"
+    },
     "UNVERIFIED_SESSION": "A identidade deste usuário não foi verificada",
     "NO_MESSAGE_1": "Oh oh! Parece que não há mensagens de clientes na sua caixa de entrada.",
     "NO_MESSAGE_2": " para enviar uma mensagem para sua página!",

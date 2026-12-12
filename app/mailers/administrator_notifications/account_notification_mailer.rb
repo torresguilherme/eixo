@@ -1,6 +1,6 @@
 class AdministratorNotifications::AccountNotificationMailer < AdministratorNotifications::BaseMailer
   def account_deletion_user_initiated(account, reason)
-    subject = 'Your account deletion has been scheduled'
+    subject = 'A exclusão da sua conta foi agendada'
     action_url = settings_url('general')
     meta = {
       'account_name' => account.name,
@@ -12,7 +12,7 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
   end
 
   def account_deletion_for_inactivity(account, reason)
-    subject = 'Your account is scheduled for deletion due to inactivity'
+    subject = 'Sua conta será excluída por falta de uso'
     action_url = settings_url('general')
     meta = {
       'account_name' => account.name,
@@ -24,7 +24,7 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
   end
 
   def contact_import_complete(resource)
-    subject = 'Contact Import Completed'
+    subject = 'Importação de contatos concluída'
 
     action_url = if resource.csv_import?
                    settings_url("data/#{resource.id}")
@@ -43,12 +43,12 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
   end
 
   def contact_import_failed
-    subject = 'Contact Import Failed'
+    subject = 'A importação de contatos falhou'
     send_notification(subject)
   end
 
   def contact_export_complete(file_url, email_to)
-    subject = "Your contact's export file is available to download."
+    subject = 'A exportação dos seus contatos está pronta para baixar'
     send_notification(subject, to: email_to, action_url: file_url)
   end
 
@@ -59,7 +59,7 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
   end
 
   def automation_rule_disabled(rule)
-    subject = 'Automation rule disabled due to validation errors.'
+    subject = 'Regra de automação desativada por erros de validação'
     action_url = settings_url('automation/list')
     meta = { 'rule_name' => rule.name }
 
