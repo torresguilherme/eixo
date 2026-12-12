@@ -593,18 +593,22 @@
         "THIS_MONTH": "Este mês",
         "LAST_MONTH": "Último mês"
       },
+      "HINT_DETAILS_LABEL": "Como é contado",
       "METRICS": {
         "HANDLED": {
           "LABEL": "Conversas atendidas",
-          "HINT": "Conversas em que o Captain respondeu ao cliente ou transferiu a conversa para o seu time."
+          "HINT": "Conversas em que o Captain respondeu ao cliente ou transferiu a conversa para o seu time.",
+          "NOTE": "Cada conversa conta se o Captain respondeu ou a transferiu para sua equipe. Uma transferência pedida pelo próprio cliente também conta."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "Taxa de resolução automática",
-          "HINT": "A proporção de conversas atendidas que o Captain resolveu sem a ajuda do seu time. Quanto maior, mais conversas o Captain resolveu sozinho."
+          "HINT": "A proporção de conversas atendidas que o Captain resolveu sem a ajuda do seu time. Quanto maior, mais conversas o Captain resolveu sozinho.",
+          "NOTE": "Esta taxa divide as conversas que o Captain resolveu sozinho pelas conversas que o Captain atendeu."
         },
         "HANDOFF": {
           "LABEL": "Taxa de transferência para atendente",
-          "HINT": "A proporção de conversas atendidas que o Captain transferiu para o seu time. Quanto menor, menos conversas precisaram de um agente."
+          "HINT": "A proporção de conversas atendidas que o Captain transferiu para o seu time. Quanto menor, menos conversas precisaram de um agente.",
+          "NOTE": "Esta taxa divide as conversas transferidas para sua equipe pelas conversas que o Captain atendeu."
         },
         "HOURS_SAVED": {
           "LABEL": "Tempo economizado",
@@ -742,6 +746,7 @@
           "AUTONOMOUS_HINT": "A avaliação média dos clientes nas conversas que o Captain resolveu sem a ajuda do seu time.",
           "ASSISTED": "Conversas assistidas pelo Captain",
           "ASSISTED_HINT": "A avaliação média dos clientes quando o Captain ajudou antes de sua equipe resolver a conversa.",
+          "HINT_NOTE": "Esta nota é a média das avaliações de satisfação dos clientes nestas conversas. A comparação usa o período anterior de mesma duração.",
           "VS_HUMANS": "{value} vs humanos"
         },
         "USAGE": {
@@ -1141,7 +1146,8 @@
           "ALLOW_CONVERSATION_FAQS": "Gerar perguntas frequentes a partir de conversas resolvidas",
           "ALLOW_MEMORIES": "Capture os principais detalhes como memórias de interações do cliente.",
           "ALLOW_CITATIONS": "Incluir fonte de citações nas respostas",
-          "ALLOW_CONTACT_ATTRIBUTES": "Permitir acesso às informações do contato"
+          "ALLOW_CONTACT_ATTRIBUTES": "Permitir acesso às informações do contato",
+          "ALLOW_DOCUMENT_AUTO_SYNC": "Atualizar as páginas da web automaticamente para manter as perguntas frequentes em dia"
         },
         "AUDIENCE": {
           "EVERYONE": {
@@ -1419,7 +1425,7 @@
     "DOCUMENTS": {
       "HEADER": "Documentos",
       "ADD_NEW": "Criar um novo documento",
-      "FAQ_COUNT": "{n} FAQ | {n} FAQs",
+      "FAQ_COUNT": "{n} pergunta frequente | {n} perguntas frequentes",
       "USED_IN_CONVERSATIONS": "Usado em {n} conversa | Usado em {n} conversas",
       "NO_USED_CONVERSATIONS": "Não foi encontrada nenhuma conversa para este documento.",
       "SELECTED": "{count} selecionado",
@@ -1739,12 +1745,12 @@
         },
         "AUTH_TYPES": {
           "NONE": "Nenhuma",
-          "BEARER": "Bearer Token",
-          "BASIC": "Basic Auth",
+          "BEARER": "Token Bearer",
+          "BASIC": "Autenticação básica",
           "API_KEY": "Chave API"
         },
         "AUTH_CONFIG": {
-          "BEARER_TOKEN": "Bearer Token",
+          "BEARER_TOKEN": "Token Bearer",
           "BEARER_TOKEN_PLACEHOLDER": "Insira seu bearer token",
           "USERNAME": "Nome de usuário",
           "USERNAME_PLACEHOLDER": "Informe o nome de usuário",
@@ -1813,7 +1819,7 @@
         },
         "RESPONSE_TEMPLATE": {
           "LABEL": "Modelo de Resposta (Opcional)",
-          "PLACEHOLDER": "Order {'{{'} order_id {'}}'} status: {'{{'} status {'}}'}"
+          "PLACEHOLDER": "Pedido {'{{'} order_id {'}}'} situação: {'{{'} status {'}}'}"
         },
         "ERRORS": {
           "PARAM_NAME_REQUIRED": "O nome do parâmetro é obrigatório"

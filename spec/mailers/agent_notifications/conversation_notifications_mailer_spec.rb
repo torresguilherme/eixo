@@ -21,8 +21,8 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     let(:mail) { described_class.with(account: account).conversation_creation(conversation, agent, nil).deliver_now }
 
     it 'renders the subject' do
-      expect(mail.subject).to eq("#{agent.available_name}, A new conversation [ID - #{conversation
-        .display_id}] has been created in #{conversation.inbox&.sanitized_name}.")
+      expect(mail.subject).to eq("#{agent.available_name}, nova conversa [ID - #{conversation
+        .display_id}] criada em #{conversation.inbox&.sanitized_name}")
     end
 
     it 'renders the receiver email' do
@@ -30,7 +30,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     end
 
     it 'renders the manage notification preferences footer link' do
-      expect(mail.body.encoded).to match('Manage notification preferences')
+      expect(mail.body.decoded).to match('Gerenciar preferências de notificação')
       expect(mail.body.encoded).to include("/app/accounts/#{account.id}/profile/settings")
     end
 
@@ -47,7 +47,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
 
         expect(body).not_to include(html_name)
         expect(body).not_to include(agent_html_name)
-        expect(body).to include("Hi #{escaped_agent_html_name}")
+        expect(body).to include("Olá, #{escaped_agent_html_name}!")
         expect(body.scan(escaped_html_name).size).to eq 3
       end
     end
@@ -73,7 +73,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     let(:mail) { described_class.with(account: account).conversation_assignment(conversation, agent, nil).deliver_now }
 
     it 'renders the subject' do
-      expect(mail.subject).to eq("#{agent.available_name}, A new conversation [ID - #{conversation.display_id}] has been assigned to you.")
+      expect(mail.subject).to eq("#{agent.available_name}, uma nova conversa [ID - #{conversation.display_id}] foi atribuída a você")
     end
 
     it 'renders the receiver email' do
@@ -89,7 +89,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
 
       expect(body).not_to include(html_name)
       expect(body).not_to include(agent_html_name)
-      expect(body).to include("Hi #{escaped_agent_html_name},")
+      expect(body).to include("Olá, #{escaped_agent_html_name}!")
       expect(body).to include(escaped_html_name)
     end
   end
@@ -108,7 +108,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     end
 
     it 'renders the subject' do
-      expect(mail.subject).to eq("#{agent.available_name}, You have been mentioned in conversation [ID - #{conversation.display_id}]")
+      expect(mail.subject).to eq("#{agent.available_name}, você foi mencionado na conversa [ID - #{conversation.display_id}]")
     end
 
     it 'renders the receiver email' do
@@ -116,7 +116,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     end
 
     it 'renders the senders name' do
-      expect(mail.body.encoded).to include("You've been mentioned in a conversation. <b>#{CGI.escapeHTML(another_agent.display_name)}</b> wrote:")
+      expect(mail.body.decoded).to include("Você foi mencionado em uma conversa. <b>#{CGI.escapeHTML(another_agent.display_name)}</b> escreveu:")
     end
 
     it 'escapes the agent, sender and contact names' do
@@ -128,8 +128,8 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
 
       expect(body).not_to include(html_name)
       expect(body).not_to include(agent_html_name)
-      expect(body).to include("Hi #{escaped_agent_html_name},")
-      expect(body).to include("<b>#{escaped_html_name}</b> wrote:")
+      expect(body).to include("Olá, #{escaped_agent_html_name}!")
+      expect(body).to include("<b>#{escaped_html_name}</b> escreveu:")
       expect(body.scan(escaped_html_name).size).to eq 5
     end
 
@@ -154,7 +154,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     let(:mail) { described_class.with(account: account).assigned_conversation_new_message(conversation, agent, message).deliver_now }
 
     it 'renders the subject' do
-      expect(mail.subject).to eq("#{agent.available_name}, New message in your assigned conversation [ID - #{message.conversation.display_id}].")
+      expect(mail.subject).to eq("#{agent.available_name}, nova mensagem em uma conversa atribuída a você [ID - #{message.conversation.display_id}]")
     end
 
     it 'renders the receiver email' do
@@ -169,7 +169,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     it 'escapes the agent name' do
       agent.update!(display_name: agent_html_name)
 
-      expect(mail.body.decoded).to include("Hi #{escaped_agent_html_name},")
+      expect(mail.body.decoded).to include("Olá, #{escaped_agent_html_name}!")
     end
   end
 
@@ -178,7 +178,8 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     let(:mail) { described_class.with(account: account).participating_conversation_new_message(conversation, agent, message).deliver_now }
 
     it 'renders the subject' do
-      expect(mail.subject).to eq("#{agent.available_name}, New message in your participating conversation [ID - #{message.conversation.display_id}].")
+      expected = "#{agent.available_name}, nova mensagem em uma conversa da qual você participa [ID - #{message.conversation.display_id}]"
+      expect(mail.subject).to eq(expected)
     end
 
     it 'renders the receiver email' do
@@ -193,7 +194,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     it 'escapes the agent name' do
       agent.update!(display_name: agent_html_name)
 
-      expect(mail.body.decoded).to include("Hi #{escaped_agent_html_name},")
+      expect(mail.body.decoded).to include("Olá, #{escaped_agent_html_name}!")
     end
   end
 end

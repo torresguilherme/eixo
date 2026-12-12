@@ -1009,7 +1009,7 @@ RSpec.describe ConversationReplyMailer do
         end
 
         it 'shows the friendly sender instead of the agent email' do
-          expect(transcript).to include(CGI.escapeHTML("From: #{agent.available_name} from #{business_name} <#{email_channel.email}>"))
+          expect(transcript).to include(CGI.escapeHTML("De: #{agent.available_name} from #{business_name} <#{email_channel.email}>"))
           expect(transcript).not_to include(agent.email)
         end
 
@@ -1017,7 +1017,7 @@ RSpec.describe ConversationReplyMailer do
           inbox.update!(sender_name_type: :professional)
 
           expect(transcript).to include("<b>#{business_name}</b>")
-          expect(transcript).to include(CGI.escapeHTML("From: #{business_name} <#{email_channel.email}>"))
+          expect(transcript).to include(CGI.escapeHTML("De: #{business_name} <#{email_channel.email}>"))
           expect(transcript).not_to include(agent.available_name)
         end
       end
