@@ -1,0 +1,91 @@
+# App EIXO na VPS
+
+O EIXO roda na VPS como serviços do Docker Swarm, atrás do Traefik, que cuida
+do HTTPS (Let's Encrypt). É o mesmo esquema do site (`deploy/site`), e os scripts
+rodam no Git Bash, na raiz do repositório.
+
+| Stack | Serviços | Quando sobe |
+|---|---|---|
+| `eixoapp` | `eixo-rails`, `eixo-sidekiq`, `eixo-postgres`, `eixo-redis` | Sempre |
+| `eixowhatsapp` | `eixo-evolution`, `eixo-evolution-postgres`, `eixo-evolution-redis` | Com `--whatsapp` |
+
+Só o `eixo-rails` fica na rede do Traefik (`VPSportainer`). Os bancos ficam na
+rede interna `eixo_interno` e não abrem porta nenhuma na VPS.
+
+## Antes de instalar
+
+1. **DNS:** crie um registro A do domínio do app (ex.: `app.eixocrm.cv`)
+   apontando para o IP da VPS. Sem isso o Let's Encrypt não emite o certificado.
+2. **Memória:** o EIXO usa ~1 GB em repouso, e a Evolution mais ~300 MB. O
+   `instalar.sh` confere a memória disponível e para se não houver folga.
+
+## Instalar
+
+```bash
+./deploy/app/instalar.sh app.eixocrm.cv --whatsapp
+```
+
+Sem `--whatsapp`, a Evolution não sobe. `--versao 0.4.0` escolhe a versão da
+imagem (padrão: `latest`). Na primeira visita ao domínio, o EIXO pede para criar
+a conta de administrador.
+
+O script gera as senhas na própria VPS, em `/opt/eixo-app/conf/.env`, e as
+mantém se rodar de novo. Para mudar de domínio, rode de novo com o domínio novo.
+
+## Atualizar
+
+```bash
+./deploy/app/atualizar.sh 0.5.0      # vai para a versão 0.5.0
+./deploy/app/atualizar.sh            # baixa de novo a versão atual / aplica o .env
+./deploy/app/atualizar.sh --voltar   # volta para a versão anterior
+```
+
+Antes de migrar o banco, o `atualizar.sh` faz um backup. As versões vêm da
+imagem publicada pelo workflow **Publish Docker image** (tags `v*`).
+
+## E-mail, integrações e outras opções
+
+Edite `/opt/eixo-app/conf/.env` na VPS (`SMTP_*` para enviar convites e
+redefinição de senha; demais opções no `.env.example` do repositório) e rode
+`./deploy/app/atualizar.sh`.
+
+## Backup
+
+```bash
+./deploy/app/backup.sh               # copia o banco para ./backups/
+```
+
+Na VPS ficam as 7 cópias mais recentes, em `/opt/eixo-app/backups`. Os anexos
+ficam no volume `eixo_storage`. Para restaurar um backup do banco:
+
+```bash
+ssh -i ~/.ssh/eixo_vps root@66.94.114.136
+docker service scale eixoapp_eixo-rails=0 eixoapp_eixo-sidekiq=0
+docker exec -i $(docker ps -q -f name=eixoapp_eixo-postgres) \
+  pg_restore -U postgres -d chatwoot --clean --if-exists < /opt/eixo-app/backups/ARQUIVO.dump
+docker service scale eixoapp_eixo-rails=1 eixoapp_eixo-sidekiq=1
+```
+
+## Ver o que está acontecendo
+
+```bash
+docker service ls -f name=eixo
+docker service logs eixoapp_eixo-rails --tail 100 -f
+docker service logs eixoapp_eixo-sidekiq --tail 100 -f
+```
+
+## Onde fica cada coisa na VPS
+
+| Caminho / nome | O que é |
+|---|---|
+| `/opt/eixo-app/conf/.env` | Configuração e senhas do EIXO |
+| `/opt/eixo-app/conf/evolution.env` | Chave e senha do banco da Evolution |
+| `/opt/eixo-app/conf/stack.conf` | Domínio e versão no ar (e a anterior) |
+| `/opt/eixo-app/backups/` | Backups do banco |
+| volumes `eixo_postgres`, `eixo_redis`, `eixo_storage` | Dados do EIXO |
+| volumes `eixo_evolution_*` | Dados da Evolution (sessões do WhatsApp) |
+
+## Acesso
+
+Como no site: chave `~/.ssh/eixo_vps`. `VPS_HOST`, `VPS_PORTA` e `VPS_CHAVE`
+mudam o servidor, a porta e a chave usados.

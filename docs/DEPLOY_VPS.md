@@ -3,6 +3,11 @@
 Este guia usa o `docker-compose.production.yaml`. O mesmo arquivo serve de uma
 VPS de 2 GB até um servidor maior: o que muda são algumas variáveis do `.env`.
 
+> **VPS com Docker Swarm e Traefik (Portainer):** use os scripts de
+> `deploy/app` (veja o [README de lá](../deploy/app/README.md)). Eles instalam,
+> atualizam e fazem backup com um comando, sem conflitar com as outras
+> aplicações da VPS.
+
 ## Qual VPS escolher
 
 | Perfil | RAM / vCPU | O que roda | Ajustes no `.env` |
