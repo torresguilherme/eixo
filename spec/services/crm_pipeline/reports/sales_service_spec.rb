@@ -52,6 +52,15 @@ RSpec.describe CrmPipeline::Reports::SalesService do
     expect(funnel.find { |row| row[:name] == 'Agendado' }[:average_hours]).to eq(4.0)
   end
 
+  it 'gives the same funnel when the deals are read in many small batches' do
+    stub_const("#{described_class}::BATCH_SIZE", 1)
+    funnel = travel_to(start + 1.day) { report[:funnel] }
+
+    expect(funnel.map { |row| [row[:name], row[:entered], row[:average_hours]] })
+      .to eq([['Novo', 3, 2.0], ['Agendado', 1, 4.0], ['Proposta', 1, nil]])
+    expect(funnel.last[:conversion_rate]).to eq(100.0)
+  end
+
   it 'summarises each salesperson' do
     agents = travel_to(start + 1.day) { report[:agents] }
 
