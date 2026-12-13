@@ -1129,6 +1129,12 @@ const menuItems = computed(() => {
           to: accountScopedRoute('settings_inbox_list'),
         },
         {
+          name: 'Settings AI Agent',
+          label: t('AI_AGENT.HEADER'),
+          icon: 'i-lucide-sparkles',
+          to: accountScopedRoute('settings_ai_agent'),
+        },
+        {
           name: 'Settings Templates',
           label: t('SIDEBAR.WHATSAPP_TEMPLATES'),
           icon: 'i-lucide-layout-template',

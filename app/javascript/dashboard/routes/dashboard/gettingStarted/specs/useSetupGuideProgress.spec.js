@@ -110,7 +110,7 @@ describe('useSetupGuideProgress', () => {
 
     // account, inbox, labels and crm are done; skipped and pending don't count.
     expect(done).toBe(4);
-    expect(total).toBe(12);
+    expect(total).toBe(13);
   });
 
   it('records a configured step', async () => {

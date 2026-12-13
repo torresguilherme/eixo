@@ -6,6 +6,32 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.6.0] — 2026-12-12
+
+Página Inicial, configuração guiada e o agente de IA que responde os clientes
+no WhatsApp com os dados da empresa.
+
+### Adicionado
+
+- **Agente de IA (Configurações > Agente de IA):** responde os clientes de um
+  canal (normalmente o WhatsApp) com o que a empresa escreveu, o catálogo com
+  preços e o horário de atendimento. Usa a chave da OpenAI da própria empresa.
+  Responde 24h ou só fora do horário, para quando alguém da equipe assume e
+  passa a conversa para a equipe (com uma nota do motivo) quando não sabe a
+  resposta ou o cliente pede uma pessoa. Configuração em 5 passos com conversa
+  de teste antes de ligar.
+- **Convite para automatizar** ao terminar de conectar um WhatsApp, por
+  qualquer método.
+- **Página Inicial:** saudação, números do dia, o que precisa de atenção,
+  conversas recentes, tarefas, funil, canais e o agente de IA.
+- **Guia de configuração passo a passo**, com por que e como fazer cada etapa,
+  e um aviso (não obrigatório) do que falta configurar.
+
+### Corrigido
+
+- Contato sem telefone não trava mais o salvar (código do país vazio em
+  navegadores sem fuso do Brasil).
+
 ## [0.5.0] — 2026-12-12
 
 Tudo em português e primeiras telas redesenhadas. A instalação na VPS passa a

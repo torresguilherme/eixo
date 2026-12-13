@@ -1,0 +1,13 @@
+json.id ai_agent.id
+json.inbox_id ai_agent.inbox_id
+json.inbox_name ai_agent.inbox.name
+json.channel_type ai_agent.inbox.channel_type
+json.enabled ai_agent.enabled
+json.name ai_agent.name
+json.schedule ai_agent.schedule
+json.business_description ai_agent.business_description
+json.instructions ai_agent.instructions
+json.handoff_message ai_agent.handoff_message
+json.use_catalog ai_agent.use_catalog
+json.on_duty ai_agent.on_duty?
+json.updated_at ai_agent.updated_at.to_i

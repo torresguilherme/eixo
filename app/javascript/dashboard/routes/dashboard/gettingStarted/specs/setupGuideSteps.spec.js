@@ -13,6 +13,7 @@ describe('setupGuideSteps', () => {
       'inbox',
       'agents',
       'teams',
+      'ai_agent',
       'canned',
       'labels',
       'automation',

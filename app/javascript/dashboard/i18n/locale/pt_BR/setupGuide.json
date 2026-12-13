@@ -74,6 +74,15 @@
         "HOW_2": "Adicione os atendentes que fazem parte dela.",
         "HOW_3": "Use a equipe nas automações para distribuir as conversas."
       },
+      "AI_AGENT": {
+        "TITLE": "Ligue o agente de IA",
+        "DESCRIPTION": "Um assistente que responde os clientes no WhatsApp com as informações da sua empresa e chama a equipe quando precisa.",
+        "TIME": "10 minutos",
+        "WHY": "O cliente recebe resposta na hora, mesmo à noite e no fim de semana, e a equipe só entra quando é preciso.",
+        "HOW_1": "Cole a chave da sua conta da OpenAI (o guia mostra como conseguir).",
+        "HOW_2": "Escreva o que a empresa faz, formas de pagamento e entrega; o catálogo entra sozinho.",
+        "HOW_3": "Teste conversando como cliente e ligue no WhatsApp."
+      },
       "CANNED": {
         "TITLE": "Respostas prontas",
         "DESCRIPTION": "Crie atalhos com as respostas mais usadas pela equipe.",
