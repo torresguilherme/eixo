@@ -143,7 +143,7 @@ export const validateAuthenticateRoutePermission = async (to, next) => {
     }
     const target = needsOnboarding
       ? onboardingPath(userAccount?.onboarding_step)
-      : 'dashboard';
+      : 'inicio';
     return next(frontendURL(`accounts/${routeAccountId}/${target}`));
   }
 

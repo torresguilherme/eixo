@@ -1,23 +1,27 @@
 {
   "SETUP_GUIDE": {
     "TITLE": "Getting started",
-    "SUBTITLE": "Follow this roadmap to get your workspace ready. Complete the steps in any order and skip what you don't need right now.",
+    "SUBTITLE": "Follow the roadmap at your own pace. No step is mandatory: the ones marked essential make the biggest difference day to day.",
     "PROGRESS": "{done} of {total} steps completed",
     "REFRESH": "Check again",
-    "GO_TO_DASHBOARD": "Go to dashboard",
+    "GO_TO_DASHBOARD": "Go to home",
     "ERROR": "Couldn't save your progress. Please try again.",
     "BADGES": {
       "AUTO": "Detected",
       "DONE": "Completed",
-      "SKIPPED": "Skipped"
+      "SKIPPED": "Skipped",
+      "ESSENTIAL": "Essential",
+      "OPTIONAL": "Optional"
     },
     "ACTIONS": {
       "CONFIGURE": "Set up",
       "OPEN": "Open",
-      "DONE": "Mark as done",
-      "SKIP": "Skip",
+      "DONE": "I did this",
+      "SKIP": "Skip for now",
       "RESUME": "Resume",
-      "REOPEN": "Reopen"
+      "REOPEN": "Reopen",
+      "CONFIGURE_NOW": "Set up now",
+      "NEXT": "Next step"
     },
     "SECTIONS": {
       "WORKSPACE": {
@@ -36,52 +40,128 @@
     "STEPS": {
       "ACCOUNT": {
         "TITLE": "Company profile",
-        "DESCRIPTION": "Confirm the account name, logo, language and time zone."
+        "DESCRIPTION": "Confirm the account name, logo, language and time zone.",
+        "TIME": "1 minute",
+        "WHY": "Your name and logo show up for customers in conversations and emails. The right time zone keeps reports and due dates in line with your day.",
+        "HOW_1": "Open Settings > Account.",
+        "HOW_2": "Check the company name, language and time zone.",
+        "HOW_3": "Save. Your company's website helps the AI agent learn about your business."
       },
       "INBOX": {
         "TITLE": "Support channels",
-        "DESCRIPTION": "Connect WhatsApp, email, website or Instagram to start receiving conversations."
+        "DESCRIPTION": "Connect WhatsApp, email, website or Instagram to start receiving conversations.",
+        "TIME": "3 minutes",
+        "WHY": "Without a connected channel, no customer message reaches EIXO. WhatsApp is usually the channel that brings the most conversations.",
+        "HOW_1": "Click Set up now and pick the channel (WhatsApp is the most used).",
+        "HOW_2": "For WhatsApp, scan the QR code with the company's phone.",
+        "HOW_3": "Send a test message to the number and watch it arrive in Conversations."
       },
       "AGENTS": {
         "TITLE": "Support team",
-        "DESCRIPTION": "Invite the agents who will reply to customers."
+        "DESCRIPTION": "Invite the agents who will reply to customers.",
+        "TIME": "2 minutes",
+        "WHY": "Everyone on the team with their own login: you know who handled each customer and can share the work.",
+        "HOW_1": "Click Set up now.",
+        "HOW_2": "Enter the name and email of each person who will reply.",
+        "HOW_3": "They get an email to set a password and can sign in right away."
       },
       "TEAMS": {
         "TITLE": "Teams",
-        "DESCRIPTION": "Group agents by department to route conversations."
+        "DESCRIPTION": "Group agents by department to route conversations.",
+        "TIME": "2 minutes",
+        "WHY": "With teams (e.g. Sales, Support), conversations go straight to whoever handles the subject.",
+        "HOW_1": "Name the team.",
+        "HOW_2": "Add the agents who belong to it.",
+        "HOW_3": "Use the team in automations to route conversations."
       },
       "CANNED": {
         "TITLE": "Canned responses",
-        "DESCRIPTION": "Create shortcuts for the replies the team uses most."
+        "DESCRIPTION": "Create shortcuts for the replies the team uses most.",
+        "TIME": "3 minutes",
+        "WHY": "Canned responses save typing the same thing over and over and keep replies consistent.",
+        "HOW_1": "Create a short code, for example \"hours\".",
+        "HOW_2": "Write the full message it should insert.",
+        "HOW_3": "In a conversation, type / and the code to insert it."
       },
       "LABELS": {
         "TITLE": "Labels",
-        "DESCRIPTION": "Organize conversations with labels to filter and report."
+        "DESCRIPTION": "Organize conversations with labels to filter and report.",
+        "TIME": "2 minutes",
+        "WHY": "Labels (e.g. quote, complaint, after-sales) help filter conversations and show why customers reach out.",
+        "HOW_1": "Create 3 to 5 labels for the most common subjects.",
+        "HOW_2": "Pick a color for each.",
+        "HOW_3": "Apply them to conversations from the side panel."
       },
       "AUTOMATION": {
         "TITLE": "Automations",
-        "DESCRIPTION": "Automate actions and assignments to save time."
+        "DESCRIPTION": "Automate actions and assignments to save time.",
+        "TIME": "5 minutes",
+        "WHY": "Automations take care of repetitive work: assigning conversations, adding labels and sending messages without anyone remembering.",
+        "HOW_1": "Choose when the rule runs (e.g. conversation created).",
+        "HOW_2": "Set the conditions (e.g. channel is WhatsApp).",
+        "HOW_3": "Pick the action (e.g. assign to the Sales team)."
       },
       "HELPCENTER": {
         "TITLE": "Help center",
-        "DESCRIPTION": "Publish help articles for your customers."
+        "DESCRIPTION": "Publish help articles for your customers.",
+        "TIME": "10 minutes",
+        "WHY": "A help center answers common questions without tying up the team, and the AI agent can use its articles.",
+        "HOW_1": "Create the portal with your company name.",
+        "HOW_2": "Write the first articles with the most frequent questions.",
+        "HOW_3": "Publish it and share the link with customers."
       },
       "CRM": {
         "TITLE": "CRM (sales pipeline)",
-        "DESCRIPTION": "Set up the pipeline and stages to track deals."
+        "DESCRIPTION": "Set up the pipeline and stages to track deals.",
+        "TIME": "3 minutes",
+        "WHY": "The pipeline shows where every sale stands and how much money is in negotiation. It is the heart of the CRM.",
+        "HOW_1": "Create the pipeline with your sales stages (e.g. New lead, Proposal, Closed).",
+        "HOW_2": "Add the first deals, or create them from a conversation.",
+        "HOW_3": "Drag cards between stages as each sale moves forward."
       },
       "CATALOG": {
         "TITLE": "Catalog & inventory",
-        "DESCRIPTION": "Add products, categories and suppliers."
+        "DESCRIPTION": "Add products, categories and suppliers.",
+        "TIME": "5 minutes",
+        "WHY": "With your products registered, proposals are quick and the AI agent can quote prices and availability.",
+        "HOW_1": "Create the categories.",
+        "HOW_2": "Add products or services with prices.",
+        "HOW_3": "Track stock if you sell physical goods."
       },
       "FINANCE": {
         "TITLE": "Finance",
-        "DESCRIPTION": "Add accounts and categories to track your cash flow."
+        "DESCRIPTION": "Add accounts and categories to track your cash flow.",
+        "TIME": "5 minutes",
+        "WHY": "Finance shows what came in and what went out, tied to CRM sales.",
+        "HOW_1": "Add the bank account or cash register.",
+        "HOW_2": "Create income and expense categories.",
+        "HOW_3": "Record the first entries."
       },
       "CALENDAR": {
         "TITLE": "Calendar",
-        "DESCRIPTION": "Schedule appointments and connect your Google Calendar."
+        "DESCRIPTION": "Schedule appointments and connect your Google Calendar.",
+        "TIME": "2 minutes",
+        "WHY": "The calendar keeps appointments and follow-ups in one place so no customer is forgotten.",
+        "HOW_1": "Connect your Google Calendar if you use it.",
+        "HOW_2": "Create the first appointments.",
+        "HOW_3": "Link appointments to contacts and deals."
       }
+    },
+    "HERO": {
+      "TITLE": "Let's get EIXO ready for {company}",
+      "DONE_TITLE": "All set!",
+      "DONE_SUBTITLE": "You finished or skipped every step. Come back any time to review something."
+    },
+    "DETAIL": {
+      "POSITION": "step {position} of {total}",
+      "WHY": "Why it matters",
+      "HOW": "How to do it"
+    },
+    "REMINDER": {
+      "TITLE": "{count} essential step left for EIXO to work well. | {count} essential steps left for EIXO to work well.",
+      "MISSING": "Pending: {steps}. It is not mandatory, but without it you miss part of the system.",
+      "ACTION": "See what is missing",
+      "LATER": "Remind me later"
     }
   }
 }
