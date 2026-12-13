@@ -1,23 +1,27 @@
 {
   "SETUP_GUIDE": {
     "TITLE": "Primeiros passos",
-    "SUBTITLE": "Siga este roteiro para deixar o seu espaço pronto para o negócio. Faça as etapas na ordem que quiser e pule o que não for usar agora.",
+    "SUBTITLE": "Siga o roteiro no seu ritmo. Nenhuma etapa é obrigatória: as marcadas como essenciais são as que mais fazem diferença no dia a dia.",
     "PROGRESS": "{done} de {total} etapas concluídas",
     "REFRESH": "Verificar de novo",
-    "GO_TO_DASHBOARD": "Ir para o painel",
+    "GO_TO_DASHBOARD": "Ir para o início",
     "ERROR": "Não foi possível salvar o seu progresso. Tente novamente.",
     "BADGES": {
       "AUTO": "Detectado",
       "DONE": "Concluído",
-      "SKIPPED": "Pulado"
+      "SKIPPED": "Pulado",
+      "ESSENTIAL": "Essencial",
+      "OPTIONAL": "Opcional"
     },
     "ACTIONS": {
       "CONFIGURE": "Configurar",
       "OPEN": "Abrir",
-      "DONE": "Concluir",
-      "SKIP": "Pular",
+      "DONE": "Já fiz isso",
+      "SKIP": "Pular por enquanto",
       "RESUME": "Retomar",
-      "REOPEN": "Reabrir"
+      "REOPEN": "Reabrir",
+      "CONFIGURE_NOW": "Configurar agora",
+      "NEXT": "Próxima etapa"
     },
     "SECTIONS": {
       "WORKSPACE": {
@@ -36,52 +40,128 @@
     "STEPS": {
       "ACCOUNT": {
         "TITLE": "Perfil da empresa",
-        "DESCRIPTION": "Confirme nome, logotipo, idioma e fuso horário da conta."
+        "DESCRIPTION": "Confirme nome, logotipo, idioma e fuso horário da conta.",
+        "TIME": "1 minuto",
+        "WHY": "O nome e o logotipo aparecem para os clientes nas conversas e nos e-mails. O fuso horário certo faz os relatórios e os prazos baterem com o seu dia.",
+        "HOW_1": "Abra Configurações > Conta.",
+        "HOW_2": "Confira o nome da empresa, o idioma e o fuso horário.",
+        "HOW_3": "Salve. O site da empresa ajuda o agente de IA a conhecer o seu negócio."
       },
       "INBOX": {
         "TITLE": "Canais de atendimento",
-        "DESCRIPTION": "Conecte WhatsApp, e-mail, site ou Instagram para começar a receber conversas."
+        "DESCRIPTION": "Conecte WhatsApp, e-mail, site ou Instagram para começar a receber conversas.",
+        "TIME": "3 minutos",
+        "WHY": "Sem um canal conectado, nenhuma mensagem de cliente chega ao EIXO. O WhatsApp costuma ser o canal que mais traz conversas.",
+        "HOW_1": "Clique em Configurar agora e escolha o canal (WhatsApp é o mais usado).",
+        "HOW_2": "Para o WhatsApp, leia o QR Code com o celular da empresa.",
+        "HOW_3": "Mande uma mensagem de teste para o número e veja ela chegar em Conversas."
       },
       "AGENTS": {
         "TITLE": "Equipe de atendimento",
-        "DESCRIPTION": "Convide os agentes que vão responder os clientes."
+        "DESCRIPTION": "Convide os agentes que vão responder os clientes.",
+        "TIME": "2 minutos",
+        "WHY": "Cada pessoa da equipe com o próprio login: você sabe quem atendeu cada cliente e pode dividir o trabalho.",
+        "HOW_1": "Clique em Configurar agora.",
+        "HOW_2": "Informe o nome e o e-mail de quem vai atender.",
+        "HOW_3": "A pessoa recebe um e-mail para criar a senha e já pode entrar."
       },
       "TEAMS": {
         "TITLE": "Equipes",
-        "DESCRIPTION": "Agrupe agentes por setor para distribuir o atendimento."
+        "DESCRIPTION": "Agrupe agentes por setor para distribuir o atendimento.",
+        "TIME": "2 minutos",
+        "WHY": "Com equipes (ex.: Vendas, Suporte), as conversas vão direto para quem resolve o assunto.",
+        "HOW_1": "Dê um nome para a equipe.",
+        "HOW_2": "Adicione os atendentes que fazem parte dela.",
+        "HOW_3": "Use a equipe nas automações para distribuir as conversas."
       },
       "CANNED": {
         "TITLE": "Respostas prontas",
-        "DESCRIPTION": "Crie atalhos com as respostas mais usadas pela equipe."
+        "DESCRIPTION": "Crie atalhos com as respostas mais usadas pela equipe.",
+        "TIME": "3 minutos",
+        "WHY": "Respostas prontas evitam digitar a mesma coisa toda hora e mantêm o padrão do atendimento.",
+        "HOW_1": "Crie um atalho curto, por exemplo \"horario\".",
+        "HOW_2": "Escreva a mensagem completa que deve aparecer.",
+        "HOW_3": "Na conversa, digite / e o atalho para inserir a resposta."
       },
       "LABELS": {
         "TITLE": "Etiquetas",
-        "DESCRIPTION": "Organize as conversas com etiquetas para filtrar e relatar."
+        "DESCRIPTION": "Organize as conversas com etiquetas para filtrar e relatar.",
+        "TIME": "2 minutos",
+        "WHY": "Etiquetas (ex.: orçamento, reclamação, pós-venda) ajudam a filtrar conversas e a entender por que os clientes procuram você.",
+        "HOW_1": "Crie de 3 a 5 etiquetas com os assuntos mais comuns.",
+        "HOW_2": "Escolha uma cor para cada uma.",
+        "HOW_3": "Aplique nas conversas pelo painel lateral."
       },
       "AUTOMATION": {
         "TITLE": "Automações",
-        "DESCRIPTION": "Automatize ações e atribuições para ganhar tempo."
+        "DESCRIPTION": "Automatize ações e atribuições para ganhar tempo.",
+        "TIME": "5 minutos",
+        "WHY": "Automações fazem o trabalho repetitivo: atribuir conversas, colocar etiquetas e mandar mensagens sem ninguém precisar lembrar.",
+        "HOW_1": "Escolha quando a regra roda (ex.: conversa criada).",
+        "HOW_2": "Defina as condições (ex.: canal é WhatsApp).",
+        "HOW_3": "Escolha a ação (ex.: atribuir à equipe de Vendas)."
       },
       "HELPCENTER": {
         "TITLE": "Central de ajuda",
-        "DESCRIPTION": "Publique artigos de ajuda para os seus clientes."
+        "DESCRIPTION": "Publique artigos de ajuda para os seus clientes.",
+        "TIME": "10 minutos",
+        "WHY": "Uma central de ajuda responde as dúvidas comuns sem ocupar a equipe, e o agente de IA pode usar esses artigos.",
+        "HOW_1": "Crie o portal com o nome da empresa.",
+        "HOW_2": "Escreva os primeiros artigos com as perguntas mais frequentes.",
+        "HOW_3": "Publique e compartilhe o link com os clientes."
       },
       "CRM": {
         "TITLE": "CRM (funil de vendas)",
-        "DESCRIPTION": "Configure o funil e os estágios para acompanhar negociações."
+        "DESCRIPTION": "Configure o funil e os estágios para acompanhar negociações.",
+        "TIME": "3 minutos",
+        "WHY": "O funil mostra em que ponto está cada venda e quanto dinheiro está em negociação. É o coração do CRM.",
+        "HOW_1": "Crie o funil com as etapas da sua venda (ex.: Novo contato, Proposta, Fechado).",
+        "HOW_2": "Cadastre as primeiras negociações ou crie a partir de uma conversa.",
+        "HOW_3": "Arraste os cards entre as etapas conforme a venda avança."
       },
       "CATALOG": {
         "TITLE": "Catálogo & estoque",
-        "DESCRIPTION": "Cadastre produtos, categorias e fornecedores."
+        "DESCRIPTION": "Cadastre produtos, categorias e fornecedores.",
+        "TIME": "5 minutos",
+        "WHY": "Com os produtos cadastrados, você monta propostas rápido e o agente de IA consegue informar preços e disponibilidade.",
+        "HOW_1": "Cadastre as categorias.",
+        "HOW_2": "Adicione os produtos ou serviços com preço.",
+        "HOW_3": "Controle o estoque, se vender produtos físicos."
       },
       "FINANCE": {
         "TITLE": "Financeiro",
-        "DESCRIPTION": "Cadastre contas e categorias para acompanhar o caixa."
+        "DESCRIPTION": "Cadastre contas e categorias para acompanhar o caixa.",
+        "TIME": "5 minutos",
+        "WHY": "O financeiro mostra o que entrou e o que saiu, ligado às vendas do CRM.",
+        "HOW_1": "Cadastre a conta bancária ou o caixa.",
+        "HOW_2": "Crie as categorias de receita e despesa.",
+        "HOW_3": "Lance os primeiros movimentos."
       },
       "CALENDAR": {
         "TITLE": "Agenda",
-        "DESCRIPTION": "Agende compromissos e conecte o seu Google Agenda."
+        "DESCRIPTION": "Agende compromissos e conecte o seu Google Agenda.",
+        "TIME": "2 minutos",
+        "WHY": "A agenda reúne compromissos e retornos num só lugar e evita esquecer clientes.",
+        "HOW_1": "Conecte o seu Google Agenda, se usar.",
+        "HOW_2": "Crie os primeiros compromissos.",
+        "HOW_3": "Ligue compromissos a contatos e negociações."
       }
+    },
+    "HERO": {
+      "TITLE": "Vamos deixar o EIXO pronto para a {company}",
+      "DONE_TITLE": "Tudo pronto!",
+      "DONE_SUBTITLE": "Você concluiu ou pulou todas as etapas. Pode voltar aqui quando quiser revisar algo."
+    },
+    "DETAIL": {
+      "POSITION": "etapa {position} de {total}",
+      "WHY": "Por que isso importa",
+      "HOW": "Como fazer"
+    },
+    "REMINDER": {
+      "TITLE": "Falta {count} etapa essencial para o EIXO funcionar bem. | Faltam {count} etapas essenciais para o EIXO funcionar bem.",
+      "MISSING": "Pendente: {steps}. Não é obrigatório, mas sem isso você perde parte do sistema.",
+      "ACTION": "Ver o que falta",
+      "LATER": "Lembrar depois"
     }
   }
 }
