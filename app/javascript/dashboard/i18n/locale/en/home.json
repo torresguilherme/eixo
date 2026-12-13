@@ -1,0 +1,84 @@
+{
+  "HOME": {
+    "GREETING": {
+      "MORNING": "Good morning, {name}",
+      "AFTERNOON": "Good afternoon, {name}",
+      "EVENING": "Good evening, {name}"
+    },
+    "SUBTITLE": "Here is what is happening at {company} right now.",
+    "ACTIONS": {
+      "CONVERSATIONS": "See conversations",
+      "PIPELINE": "Open pipeline"
+    },
+    "SETUP": {
+      "EYEBROW": "Account setup",
+      "TITLE": "Your account is {percent}% set up",
+      "REMAINING": "{count} step left. It is optional, but it makes EIXO more useful. | {count} steps left. None is mandatory, but they make EIXO more useful.",
+      "CONTINUE": "Continue setup",
+      "HIDE": "Remind me later"
+    },
+    "STATS": {
+      "OPEN": "Open conversations",
+      "OPEN_HELPER": "Across all channels",
+      "MINE": "Assigned to you",
+      "MINE_HELPER": "Waiting for your reply",
+      "UNATTENDED": "No first reply",
+      "UNATTENDED_HELPER": "Customers waiting for an answer",
+      "UNASSIGNED": "Unassigned",
+      "UNASSIGNED_HELPER": "Nobody handling them yet",
+      "TASKS": "Tasks for today",
+      "TASKS_HELPER": "Overdue and due today",
+      "OVERDUE": "{count} overdue | {count} overdue"
+    },
+    "INSIGHTS": {
+      "TITLE": "What needs your attention",
+      "ALL_CLEAR": "All caught up. Nothing pending right now.",
+      "NO_INBOX": "Connect WhatsApp or another channel to start receiving customer messages.",
+      "OVERDUE_TASKS": "You have {count} overdue task | You have {count} overdue tasks",
+      "UNATTENDED": "{count} conversation has no first reply yet | {count} conversations have no first reply yet",
+      "UNASSIGNED": "{count} conversation has no assignee | {count} conversations have no assignee",
+      "TASKS_TODAY": "{count} task is due today | {count} tasks are due today",
+      "OPEN_DEALS": "{count} open deal worth {value} | {count} open deals worth {value}"
+    },
+    "CONVERSATIONS": {
+      "TITLE": "Recent conversations",
+      "SEE_ALL": "See all",
+      "ATTACHMENT": "Attachment",
+      "EMPTY_TITLE": "No open conversations",
+      "EMPTY_DESCRIPTION": "When a customer sends a message, it shows up here.",
+      "NO_INBOX_TITLE": "No channel connected",
+      "NO_INBOX_DESCRIPTION": "Connect WhatsApp, Instagram, email or the website chat to receive messages.",
+      "CONNECT_CHANNEL": "Connect channel"
+    },
+    "TASKS": {
+      "TITLE": "Your next tasks",
+      "SEE_ALL": "See tasks",
+      "TODAY_AT": "Today, {time}",
+      "OVERDUE_SINCE": "Overdue since {date}",
+      "EMPTY_TITLE": "No pending tasks",
+      "EMPTY_DESCRIPTION": "Create follow-up reminders so no customer slips through.",
+      "CREATE": "Create task"
+    },
+    "PIPELINE": {
+      "TITLE": "Sales pipeline",
+      "OPEN": "Open pipeline",
+      "OPEN_DEALS": "Open",
+      "OPEN_VALUE": "Open value",
+      "WON_VALUE": "Won",
+      "WIN_RATE": "Win rate",
+      "NO_PIPELINE_TITLE": "Your pipeline isn't set up yet",
+      "NO_PIPELINE_DESCRIPTION": "Create a pipeline with your sales stages to follow every deal.",
+      "CREATE_PIPELINE": "Create pipeline",
+      "NO_DEALS_TITLE": "No deals yet",
+      "NO_DEALS_DESCRIPTION": "Add the first deal to see the pipeline take shape.",
+      "CREATE_DEAL": "Create deal"
+    },
+    "CHANNELS": {
+      "TITLE": "Connected channels",
+      "ADD": "Add",
+      "CONNECT": "Connect channel",
+      "EMPTY_TITLE": "No channel connected",
+      "EMPTY_DESCRIPTION": "Without a channel, customers can't reach your company through EIXO."
+    }
+  }
+}

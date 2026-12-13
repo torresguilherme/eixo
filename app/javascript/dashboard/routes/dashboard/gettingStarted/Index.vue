@@ -1,12 +1,15 @@
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import SetupGuideStep from './SetupGuideStep.vue';
+import SetupGuideDetail from './SetupGuideDetail.vue';
+import ProgressRing from './ProgressRing.vue';
 import { useSetupGuideProgress } from './useSetupGuideProgress';
+import { useOpenSetupStep } from './setupReminder';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -18,110 +21,184 @@ const {
   statusFor,
   isDetected,
   progress,
+  pendingSteps,
   refreshDetection,
   toggleStep,
   markConfigured,
 } = useSetupGuideProgress(currentAccount);
 
-onMounted(refreshDetection);
+const openStep = useOpenSetupStep(accountId, statusFor);
+
+const orderedSteps = computed(() =>
+  sections.flatMap(section => section.steps.map(step => ({ step, section })))
+);
+
+// The step shown on the right. Starts on the first thing still to do, so the
+// admin always lands on "what's next" instead of a list to read.
+const selectedId = ref(null);
+const selected = computed(
+  () =>
+    orderedSteps.value.find(item => item.step.id === selectedId.value) ||
+    orderedSteps.value.find(item => statusFor(item.step.id) === 'pending') ||
+    orderedSteps.value[0]
+);
+const selectedPosition = computed(
+  () =>
+    orderedSteps.value.findIndex(
+      item => item.step.id === selected.value.step.id
+    ) + 1
+);
+
+const selectNext = () => {
+  const from = selectedPosition.value;
+  const rest = orderedSteps.value.slice(from);
+  const next =
+    rest.find(item => statusFor(item.step.id) === 'pending') || rest[0];
+  if (next) selectedId.value = next.step.id;
+};
+
+const markDoneAndAdvance = async () => {
+  const wasDone = statusFor(selected.value.step.id) === 'done';
+  await markConfigured(selected.value.step.id);
+  if (!wasDone) selectNext();
+};
+
+const toggleSkipAndAdvance = async () => {
+  const wasSkipped = statusFor(selected.value.step.id) === 'skipped';
+  await toggleStep(selected.value.step.id);
+  if (!wasSkipped) selectNext();
+};
 
 const progressPercent = computed(() =>
   progress.value.total
     ? Math.round((progress.value.done / progress.value.total) * 100)
     : 0
 );
+const isComplete = computed(() => pendingSteps.value.length === 0);
 
-// A finished step just opens the screen where the admin works. A pending step
-// lands on its create flow instead, so "Configurar" doesn't drop the admin on an
-// empty list with one more click to reach the form.
-const openStep = step => {
-  const isDone = statusFor(step.id) === 'done';
-  const shouldCreate = !isDone && (step.openRouteName || step.openQuery);
-
-  router.push({
-    name:
-      shouldCreate && step.openRouteName ? step.openRouteName : step.routeName,
-    params: { accountId: accountId.value },
-    query: shouldCreate && step.openQuery ? step.openQuery : {},
-  });
+const sectionProgress = section => {
+  const done = section.steps.filter(
+    step => statusFor(step.id) === 'done'
+  ).length;
+  return `${done}/${section.steps.length}`;
 };
 
-const goToDashboard = () =>
-  router.push({ name: 'home', params: { accountId: accountId.value } });
+const goToHome = () =>
+  router.push({ name: 'eixo_home', params: { accountId: accountId.value } });
+
+onMounted(refreshDetection);
 </script>
 
 <template>
   <section
-    class="flex flex-col w-full h-full min-h-0 overflow-hidden bg-n-surface-1"
+    class="flex flex-col w-full h-full min-h-0 overflow-y-auto bg-n-surface-1"
   >
-    <header
-      class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-n-weak"
-    >
-      <div class="min-w-0">
-        <h1 class="text-lg font-medium text-n-slate-12">
-          {{ t('SETUP_GUIDE.TITLE') }}
-        </h1>
-        <p class="text-sm text-n-slate-11">{{ t('SETUP_GUIDE.SUBTITLE') }}</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="text-sm text-n-slate-11">
-          {{
-            t('SETUP_GUIDE.PROGRESS', {
-              done: progress.done,
-              total: progress.total,
-            })
-          }}
-        </span>
-        <NextButton
-          type="button"
-          slate
-          outline
-          sm
-          :is-loading="isRefreshing"
-          @click="refreshDetection"
-        >
-          {{ t('SETUP_GUIDE.REFRESH') }}
-        </NextButton>
-        <NextButton type="button" blue sm @click="goToDashboard">
-          {{ t('SETUP_GUIDE.GO_TO_DASHBOARD') }}
-        </NextButton>
-      </div>
-    </header>
-
-    <div class="flex-1 min-h-0 overflow-auto">
-      <div class="w-full max-w-3xl px-6 py-6 mx-auto space-y-8">
-        <div class="w-full h-1.5 overflow-hidden rounded-full bg-n-weak">
-          <div
-            class="h-full transition-all bg-n-blue-9"
-            :style="{ width: `${progressPercent}%` }"
-          />
+    <div class="w-full max-w-6xl px-6 py-8 mx-auto space-y-6">
+      <header
+        class="relative overflow-hidden text-white rounded-2xl bg-[#172A3B] p-6 lg:p-8"
+      >
+        <div
+          class="absolute rounded-full pointer-events-none -top-24 -right-16 size-72 bg-[#2E6BD8] opacity-25 blur-3xl"
+        />
+        <div class="relative flex flex-wrap items-center gap-6">
+          <ProgressRing :percent="progressPercent" :size="96" light />
+          <div class="flex-1 min-w-[16rem]">
+            <p
+              class="text-xs font-medium tracking-wide uppercase text-white/60"
+            >
+              {{ t('SETUP_GUIDE.TITLE') }}
+            </p>
+            <h1 class="text-2xl font-semibold leading-snug">
+              {{
+                isComplete
+                  ? t('SETUP_GUIDE.HERO.DONE_TITLE')
+                  : t('SETUP_GUIDE.HERO.TITLE', {
+                      company: currentAccount?.name || '',
+                    })
+              }}
+            </h1>
+            <p class="max-w-2xl mt-1 text-sm text-white/70">
+              {{
+                isComplete
+                  ? t('SETUP_GUIDE.HERO.DONE_SUBTITLE')
+                  : t('SETUP_GUIDE.SUBTITLE')
+              }}
+            </p>
+            <p class="mt-2 text-sm font-medium text-[#F5B841]">
+              {{
+                t('SETUP_GUIDE.PROGRESS', {
+                  done: progress.done,
+                  total: progress.total,
+                })
+              }}
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <NextButton
+              type="button"
+              variant="ghost"
+              color="slate"
+              sm
+              icon="i-lucide-refresh-cw"
+              class="!text-white/80 hover:!text-white"
+              :is-loading="isRefreshing"
+              @click="refreshDetection"
+            >
+              {{ t('SETUP_GUIDE.REFRESH') }}
+            </NextButton>
+            <NextButton
+              type="button"
+              sm
+              class="!bg-white !text-[#172A3B]"
+              @click="goToHome"
+            >
+              {{ t('SETUP_GUIDE.GO_TO_DASHBOARD') }}
+            </NextButton>
+          </div>
         </div>
+      </header>
 
-        <section v-for="section in sections" :key="section.id">
-          <header class="flex items-center gap-2 mb-1">
-            <Icon :icon="section.icon" class="size-4 text-n-slate-11" />
-            <h2 class="text-base font-medium text-n-slate-12">
-              {{ t(section.titleKey) }}
-            </h2>
-          </header>
-          <p class="mb-3 text-sm text-n-slate-11">
-            {{ t(section.descriptionKey) }}
-          </p>
-          <div
-            class="overflow-hidden border rounded-xl border-n-weak bg-n-surface-1"
-          >
+      <div class="grid gap-6 lg:grid-cols-[20rem_1fr] items-start">
+        <nav
+          class="flex flex-col gap-5 p-3 border rounded-2xl border-n-weak bg-n-solid-1 lg:sticky lg:top-0"
+          :aria-label="t('SETUP_GUIDE.TITLE')"
+        >
+          <section v-for="section in sections" :key="section.id">
+            <header class="flex items-center justify-between px-3 mb-1">
+              <span
+                class="flex items-center gap-2 text-xs font-medium tracking-wide uppercase text-n-slate-11"
+              >
+                <Icon :icon="section.icon" class="size-3.5" />
+                {{ t(section.titleKey) }}
+              </span>
+              <span class="text-xs tabular-nums text-n-slate-10">
+                {{ sectionProgress(section) }}
+              </span>
+            </header>
             <SetupGuideStep
               v-for="step in section.steps"
               :key="step.id"
               :step="step"
               :status="statusFor(step.id)"
-              :is-detected="isDetected(step.id)"
-              @open="openStep(step)"
-              @toggle="toggleStep(step.id)"
-              @mark-done="markConfigured(step.id)"
+              :is-selected="selected.step.id === step.id"
+              @select="selectedId = step.id"
             />
-          </div>
-        </section>
+          </section>
+        </nav>
+
+        <SetupGuideDetail
+          :key="selected.step.id"
+          :step="selected.step"
+          :section="selected.section"
+          :status="statusFor(selected.step.id)"
+          :is-detected="isDetected(selected.step.id)"
+          :position="selectedPosition"
+          :total="orderedSteps.length"
+          @open="openStep(selected.step)"
+          @mark-done="markDoneAndAdvance"
+          @toggle-skip="toggleSkipAndAdvance"
+          @next="selectNext"
+        />
       </div>
     </div>
   </section>

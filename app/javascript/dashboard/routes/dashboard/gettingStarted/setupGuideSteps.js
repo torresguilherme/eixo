@@ -9,6 +9,9 @@ import { OPEN_NEW_QUERY_KEY } from 'dashboard/composables/useOpenNewFromQuery';
 // is added to the link so the target screen opens its create dialog directly,
 // which saves the "open list, click New" detour.
 //
+// `essential` steps are the minimum for the account to work; the home page and
+// the setup reminder suggest them first.
+//
 // `detect` names an entry in the detector map (see useSetupGuideProgress.js).
 // Steps without a detector rely on the admin marking them done or skipping.
 const OPEN_NEW_QUERY = { [OPEN_NEW_QUERY_KEY]: '1' };
@@ -22,6 +25,7 @@ export const SETUP_GUIDE_SECTIONS = [
     steps: [
       {
         id: 'account',
+        essential: true,
         icon: 'i-lucide-building-2',
         routeName: 'general_settings_index',
         detect: 'account',
@@ -30,6 +34,7 @@ export const SETUP_GUIDE_SECTIONS = [
       },
       {
         id: 'inbox',
+        essential: true,
         icon: 'i-lucide-inbox',
         routeName: 'settings_inbox_list',
         openRouteName: 'settings_inbox_new',
@@ -39,6 +44,7 @@ export const SETUP_GUIDE_SECTIONS = [
       },
       {
         id: 'agents',
+        essential: true,
         icon: 'i-lucide-users',
         routeName: 'agent_list',
         openQuery: OPEN_NEW_QUERY,
@@ -107,9 +113,11 @@ export const SETUP_GUIDE_SECTIONS = [
     steps: [
       {
         id: 'crm',
+        essential: true,
         icon: 'i-lucide-target',
         routeName: 'crm_pipeline_index',
         openRouteName: 'crm_settings_index',
+        detect: 'pipelines',
         openQuery: OPEN_NEW_QUERY,
         titleKey: 'SETUP_GUIDE.STEPS.CRM.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.CRM.DESCRIPTION',

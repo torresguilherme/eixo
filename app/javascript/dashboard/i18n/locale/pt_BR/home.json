@@ -1,0 +1,84 @@
+{
+  "HOME": {
+    "GREETING": {
+      "MORNING": "Bom dia, {name}",
+      "AFTERNOON": "Boa tarde, {name}",
+      "EVENING": "Boa noite, {name}"
+    },
+    "SUBTITLE": "Veja o que está acontecendo na {company} agora.",
+    "ACTIONS": {
+      "CONVERSATIONS": "Ver conversas",
+      "PIPELINE": "Abrir funil"
+    },
+    "SETUP": {
+      "EYEBROW": "Configuração da conta",
+      "TITLE": "Sua conta está {percent}% configurada",
+      "REMAINING": "Falta {count} etapa. Ela não é obrigatória, mas deixa o EIXO mais útil. | Faltam {count} etapas. Nenhuma é obrigatória, mas elas deixam o EIXO mais útil.",
+      "CONTINUE": "Continuar configuração",
+      "HIDE": "Lembrar depois"
+    },
+    "STATS": {
+      "OPEN": "Conversas abertas",
+      "OPEN_HELPER": "Em todos os canais",
+      "MINE": "Atribuídas a você",
+      "MINE_HELPER": "Aguardando o seu retorno",
+      "UNATTENDED": "Sem primeira resposta",
+      "UNATTENDED_HELPER": "Clientes esperando um retorno",
+      "UNASSIGNED": "Sem responsável",
+      "UNASSIGNED_HELPER": "Ninguém atendendo ainda",
+      "TASKS": "Tarefas para hoje",
+      "TASKS_HELPER": "Atrasadas e com prazo hoje",
+      "OVERDUE": "{count} atrasada | {count} atrasadas"
+    },
+    "INSIGHTS": {
+      "TITLE": "O que precisa da sua atenção",
+      "ALL_CLEAR": "Tudo em dia. Nenhuma pendência agora.",
+      "NO_INBOX": "Conecte o WhatsApp ou outro canal para começar a receber mensagens dos clientes.",
+      "OVERDUE_TASKS": "Você tem {count} tarefa atrasada | Você tem {count} tarefas atrasadas",
+      "UNATTENDED": "{count} conversa ainda não recebeu a primeira resposta | {count} conversas ainda não receberam a primeira resposta",
+      "UNASSIGNED": "{count} conversa está sem responsável | {count} conversas estão sem responsável",
+      "TASKS_TODAY": "{count} tarefa vence hoje | {count} tarefas vencem hoje",
+      "OPEN_DEALS": "{count} negociação aberta somando {value} | {count} negociações abertas somando {value}"
+    },
+    "CONVERSATIONS": {
+      "TITLE": "Conversas recentes",
+      "SEE_ALL": "Ver todas",
+      "ATTACHMENT": "Anexo",
+      "EMPTY_TITLE": "Nenhuma conversa aberta",
+      "EMPTY_DESCRIPTION": "Quando um cliente mandar mensagem, ela aparece aqui.",
+      "NO_INBOX_TITLE": "Nenhum canal conectado",
+      "NO_INBOX_DESCRIPTION": "Conecte o WhatsApp, Instagram, e-mail ou o chat do site para receber mensagens.",
+      "CONNECT_CHANNEL": "Conectar canal"
+    },
+    "TASKS": {
+      "TITLE": "Suas próximas tarefas",
+      "SEE_ALL": "Ver tarefas",
+      "TODAY_AT": "Hoje, {time}",
+      "OVERDUE_SINCE": "Atrasada desde {date}",
+      "EMPTY_TITLE": "Nenhuma tarefa pendente",
+      "EMPTY_DESCRIPTION": "Crie lembretes de retorno para não perder nenhum cliente.",
+      "CREATE": "Criar tarefa"
+    },
+    "PIPELINE": {
+      "TITLE": "Funil de vendas",
+      "OPEN": "Abrir funil",
+      "OPEN_DEALS": "Em aberto",
+      "OPEN_VALUE": "Valor em aberto",
+      "WON_VALUE": "Ganho",
+      "WIN_RATE": "Taxa de ganho",
+      "NO_PIPELINE_TITLE": "Seu funil ainda não foi criado",
+      "NO_PIPELINE_DESCRIPTION": "Crie o funil com as etapas da sua venda para acompanhar cada negociação.",
+      "CREATE_PIPELINE": "Criar funil",
+      "NO_DEALS_TITLE": "Nenhuma negociação ainda",
+      "NO_DEALS_DESCRIPTION": "Cadastre a primeira negociação para ver o funil ganhar forma.",
+      "CREATE_DEAL": "Criar negociação"
+    },
+    "CHANNELS": {
+      "TITLE": "Canais conectados",
+      "ADD": "Adicionar",
+      "CONNECT": "Conectar canal",
+      "EMPTY_TITLE": "Nenhum canal conectado",
+      "EMPTY_DESCRIPTION": "Sem um canal, os clientes não conseguem falar com a sua empresa pelo EIXO."
+    }
+  }
+}
