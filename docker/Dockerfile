@@ -1,5 +1,5 @@
 # pre-build stage
-FROM node:24.22.1-alpine as node
+FROM node:26.15.0-alpine as node
 
 # npm and corepack are only needed to build assets and to install pnpm in
 # non-production images; production only runs the node binary
