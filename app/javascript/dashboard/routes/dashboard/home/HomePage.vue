@@ -22,6 +22,7 @@ import HomeConversationsCard from './components/HomeConversationsCard.vue';
 import HomeTasksCard from './components/HomeTasksCard.vue';
 import HomePipelineCard from './components/HomePipelineCard.vue';
 import HomeChannelsCard from './components/HomeChannelsCard.vue';
+import HomeAiAgentCard from './components/HomeAiAgentCard.vue';
 
 const { t, locale } = useI18n();
 const { accountId, currentAccount } = useAccount();
@@ -257,6 +258,11 @@ onMounted(async () => {
         :guide-to="route('setup_guide_index')"
         @open-step="openSetupStep"
         @hide="hideSetupCard"
+      />
+
+      <HomeAiAgentCard
+        v-if="isAdmin && inboxes.length"
+        :account-id="accountId"
       />
 
       <div
