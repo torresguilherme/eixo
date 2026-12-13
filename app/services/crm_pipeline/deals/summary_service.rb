@@ -69,12 +69,19 @@ class CrmPipeline::Deals::SummaryService
     @period_to ||= parse_bound(params[:to], :end_of_day)
   end
 
+  # The dates are days of the person looking at the report: read them in their
+  # time zone (sent by the browser), so a deal created at 22:00 in Brazil counts
+  # for that day and not for the next one in UTC.
   def parse_bound(value, boundary)
     return nil if value.blank?
 
-    Date.parse(value.to_s).public_send(boundary)
+    Date.parse(value.to_s).in_time_zone(period_zone).public_send(boundary)
   rescue Date::Error
     nil
+  end
+
+  def period_zone
+    ActiveSupport::TimeZone[params[:timezone].to_s] || Time.zone
   end
 
   def available_currencies

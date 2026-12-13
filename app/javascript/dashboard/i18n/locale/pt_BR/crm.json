@@ -46,12 +46,37 @@
         "LOST_VALUE": "Valor perdido",
         "WEIGHTED_VALUE": "Previsão ponderada",
         "AVERAGE_VALUE": "Ticket médio",
-        "WIN_RATE": "Taxa de conversão"
+        "WIN_RATE": "Taxa de conversão",
+        "OPEN_HELPER": "{count} negociação aberta | {count} negociações abertas",
+        "WEIGHTED_HELPER": "O que deve entrar, pela chance de cada etapa",
+        "WON_HELPER": "{count} negociação ganha | {count} negociações ganhas",
+        "WIN_RATE_HELPER": "{won} ganhas de {closed} fechadas",
+        "LOST_HELPER": "{count} negociação perdida | {count} negociações perdidas",
+        "TOTAL_HELPER": "{count} negociação no período | {count} negociações no período"
       },
       "STAGE_BREAKDOWN": "Negociações por etapa",
       "ASSIGNEE_BREAKDOWN": "Negociações por responsável",
       "NO_DATA": "Nenhuma negociação ainda",
-      "NO_DATA_SUBTITLE": "Crie sua primeira negociação para ver as métricas aqui."
+      "NO_DATA_SUBTITLE": "Crie sua primeira negociação para ver as métricas aqui.",
+      "PERIOD": {
+        "LABEL": "Período",
+        "ALL": "Tudo",
+        "THIS_MONTH": "Este mês",
+        "LAST_30_DAYS": "Últimos 30 dias",
+        "THIS_YEAR": "Este ano",
+        "CUSTOM": "Personalizado"
+      },
+      "ATTENTION": {
+        "TITLE": "Negociações que precisam de você",
+        "COUNT": "{count} negociação | {count} negociações",
+        "EMPTY": "Tudo em dia: nenhuma negociação aberta atrasada ou parada.",
+        "REASONS": {
+          "OVERDUE": "Tarefa atrasada: {task}",
+          "CLOSE_DATE": "Data prevista de fechamento já passou",
+          "NO_NEXT_STEP": "Sem próximo passo definido",
+          "STALLED": "Parada há {days} dias na mesma etapa"
+        }
+      }
     },
     "PIPELINE": {
       "TITLE": "Funil de vendas",
