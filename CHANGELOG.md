@@ -6,6 +6,17 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.7.1] — 2026-12-13
+
+Cobertura de testes para o cartão de negociação da 0.7.0.
+
+### Adicionado
+
+- **Testes do cartão de negociação:** o cartão mostrava o próximo passo, o
+  aviso de "sem próximo passo", o tempo na etapa, a marcação de parada na etapa
+  e a data de fechamento vencida, mas só os cálculos estavam cobertos. Agora o
+  próprio cartão é testado em cada um desses estados.
+
 ## [0.7.0] — 2026-12-13
 
 CRM mais visual e útil no dia a dia, e caixas de entrada que explicam o que
