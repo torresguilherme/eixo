@@ -66,10 +66,13 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão atual é a **0.7.0**. O histórico completo de melhorias está no
+A versão atual é a **0.7.1**. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.7.1** — correções de vitrine e cobertura de testes: os arquivos voltados
+  ao público (segurança, código de conduta, modelos de issue) passam à marca
+  EIXO, e README e landing deixam explícito o que o produto faz e não faz.
 - **0.7.0** — CRM mais visual e útil no dia a dia: modelos prontos de funil,
   cartões de negociação com o próximo passo, visão geral com período e negociações
   que precisam de atenção, e caixas de entrada que explicam o que falta para cada
