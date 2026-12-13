@@ -282,8 +282,8 @@ pt_BR:
         title: 'URL do catálogo de ferramentas do Captain'
         description: 'URL base do catálogo de ferramentas do Captain. O painel anexa .json a esta URL para listar os conjuntos, então ela precisa permitir requisições entre origens.'
       CAPTAIN_CHATWOOT_DOCS_URL:
-        title: 'URL da documentação do Chatwoot'
-        description: 'URL base do portal de ajuda do Chatwoot que o Copilot consulta para responder dúvidas sobre o uso do Chatwoot, como https://www.chatwoot.com/hc/user-guide. O Copilot envia as buscas para este endereço. Deixe em branco para desativar a busca de documentação.'
+        title: 'URL da documentação (central de ajuda)'
+        description: 'URL base do portal de ajuda que o Copilot consulta para responder dúvidas sobre o produto, por exemplo https://ajuda.suaempresa.com.br. O Copilot envia as buscas para este endereço. Deixe em branco para desativar a busca de documentação.'
       CAPTAIN_EMBEDDING_MODEL:
         title: 'Modelo de embeddings (opcional)'
         description: 'Modelo de embeddings configurado para uso no Captain (IA). Padrão: text-embedding-3-small'

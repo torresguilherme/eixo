@@ -269,8 +269,8 @@
   value: 'https://www.chatwoot.com/captain/tools'
   locked: false
 - name: CAPTAIN_CHATWOOT_DOCS_URL
-  display_title: 'Chatwoot Docs URL'
-  description: 'Base URL of the Chatwoot help center portal that Copilot searches to answer questions about using Chatwoot, such as https://www.chatwoot.com/hc/user-guide. Copilot sends its search queries to this address. Leave blank to turn the docs search off.'
+  display_title: 'Help-center docs URL'
+  description: 'Base URL of the help-center portal that Copilot searches when answering product questions, for example https://help.example.com. Copilot sends its search queries to this address. Leave blank to turn the docs search off.'
   value:
   locked: false
 - name: CAPTAIN_TOOLS_GITHUB_TOKEN
