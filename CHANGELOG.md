@@ -6,6 +6,40 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.7.0] — 2026-12-13
+
+CRM mais visual e útil no dia a dia, e caixas de entrada que explicam o que
+falta para cada canal funcionar.
+
+### Adicionado
+
+- **Modelos prontos de funil:** ao abrir o CRM pela primeira vez, escolha
+  Vendas, Serviços, Varejo ou Agendamentos e o funil já vem com as etapas.
+- **Cartões de negociação com o próximo passo:** próxima tarefa (vermelha se
+  atrasada, amarela se é hoje), aviso de "sem próximo passo", dias parados na
+  etapa e data de fechamento vencida.
+- **Visão geral do CRM:** atalhos de período (hoje, 7 dias, mês, trimestre),
+  números principais em destaque e a lista de negociações que precisam de
+  atenção (tarefa atrasada, fechamento vencido, sem próximo passo, parada há
+  mais de 14 dias).
+- **Passo a passo para ligar Facebook, Instagram e TikTok**
+  (docs/CONECTAR_META.md).
+
+### Alterado
+
+- Facebook, Instagram e TikTok, quando ainda não ligados no servidor, explicam
+  o motivo e onde ligar, em vez de só aparecerem apagados.
+- WhatsApp: a conexão por QR Code vem primeiro e cada opção diz para quem é.
+
+### Corrigido
+
+- Erros de token do Telegram e de credenciais do WhatsApp agora aparecem em
+  português e dizem o que conferir.
+- No assistente de nova caixa, a lista de agentes não abre mais sozinha por
+  cima do botão "Adicionar agentes".
+- Seletor de funil ficava em branco logo depois de criar um funil.
+- O resumo do CRM considera o fuso horário da conta ao filtrar por período.
+
 ## [0.6.0] — 2026-12-12
 
 Página Inicial, configuração guiada e o agente de IA que responde os clientes

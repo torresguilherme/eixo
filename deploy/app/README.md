@@ -35,7 +35,7 @@ mantém se rodar de novo. Para mudar de domínio, rode de novo com o domínio no
 ## Atualizar
 
 ```bash
-./deploy/app/atualizar.sh 0.6.0      # vai para a versão 0.6.0
+./deploy/app/atualizar.sh 0.7.0      # vai para a versão 0.7.0
 ./deploy/app/atualizar.sh            # baixa de novo a versão atual / aplica o .env
 ./deploy/app/atualizar.sh --voltar   # volta para a versão anterior
 ```
