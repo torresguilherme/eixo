@@ -19,6 +19,7 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
     @current_page = params[:page] || 1
     @deals = fetch_deals
     @deals_count = @deals.total_count
+    @board_insights = CrmPipeline::Deals::BoardInsightsService.new(@deals).perform
   end
 
   # Server-side aggregation for the dashboard, replacing the old client-side
@@ -163,7 +164,7 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   end
 
   def summary_params
-    params.permit(:pipeline_id, :currency, :from, :to)
+    params.permit(:pipeline_id, :currency, :from, :to, :timezone)
   end
 
   def closable_status?

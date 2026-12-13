@@ -22,6 +22,13 @@ import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 import CrmPageLayout from '../components/CrmPageLayout.vue';
 import MetricCard from '../components/MetricCard.vue';
+import AttentionDeals from '../components/AttentionDeals.vue';
+import PipelineTemplatePicker from '../components/PipelineTemplatePicker.vue';
+import {
+  PERIOD_PRESETS,
+  presetRange,
+  matchPreset,
+} from 'dashboard/helper/crm/periodPresets';
 
 const router = useRouter();
 const { t } = useI18n();
@@ -52,6 +59,17 @@ const selectedPipelineId = ref(null);
 const selectedCurrency = ref('');
 const from = ref('');
 const to = ref('');
+const showCustomPeriod = ref(false);
+const activePreset = computed(() =>
+  showCustomPeriod.value ? 'custom' : matchPreset(from.value, to.value)
+);
+const choosePreset = preset => {
+  showCustomPeriod.value = preset === 'custom';
+  if (preset === 'custom') return;
+  const range = presetRange(preset);
+  from.value = range.from;
+  to.value = range.to;
+};
 
 const pipelines = computed(() => pipelinesStore.getPipelines);
 const activePipeline = computed(
@@ -83,6 +101,11 @@ const summary = computed(() => dealsStore.getSummary || EMPTY_SUMMARY);
 const currency = computed(
   () =>
     summary.value.currency || selectedCurrency.value || DEFAULT_DEAL_CURRENCY
+);
+
+const openDeals = computed(() => dealsStore.getDeals);
+const closedCount = computed(
+  () => (summary.value.wonCount || 0) + (summary.value.lostCount || 0)
 );
 
 // The API returns stages by id; reuse the pipeline's stage order so the bar
@@ -121,9 +144,30 @@ const loadSummary = async ({ silent = false } = {}) => {
   }
 };
 
+// The attention list reads the open deals of the pipeline (with their next
+// task and time in stage), the same data the board shows.
+const loadAttention = async () => {
+  if (!selectedPipelineId.value) return;
+  try {
+    await dealsStore.fetchAll(
+      { pipelineId: selectedPipelineId.value, status: 'open' },
+      { silent: true }
+    );
+  } catch {
+    // The panel just stays empty; the metrics above still load.
+  }
+};
+
 const handlePipelineChange = async value => {
   selectedPipelineId.value = Number(value);
-  await loadSummary();
+  await Promise.all([loadSummary(), loadAttention()]);
+};
+
+const openDeal = deal =>
+  router.push(accountScopedRoute('crm_deal_detail_index', { dealId: deal.id }));
+
+const handleTemplateCreated = async pipeline => {
+  await handlePipelineChange(pipeline.id);
 };
 
 const handleCurrencyChange = async value => {
@@ -139,7 +183,9 @@ const initialize = async () => {
     return;
   }
   selectedPipelineId.value = pipelinesStore.getDefaultPipeline?.id || null;
-  if (selectedPipelineId.value) await loadSummary();
+  if (selectedPipelineId.value) {
+    await Promise.all([loadSummary(), loadAttention()]);
+  }
 };
 
 watch([from, to], () => {
@@ -180,21 +226,12 @@ onMounted(initialize);
       <Spinner />
     </div>
 
-    <EmptyStateLayout
+    <PipelineTemplatePicker
       v-else-if="!hasPipelines"
-      :title="t('CRM.PIPELINE.NO_PIPELINES')"
-      :subtitle="t('CRM.PIPELINE.NO_PIPELINES_SUBTITLE')"
-      :show-backdrop="false"
-    >
-      <template #actions>
-        <Button
-          v-if="isAdmin"
-          color="blue"
-          :label="t('CRM.PIPELINE.GO_TO_SETTINGS')"
-          @click="router.push(accountScopedRoute('crm_settings_index'))"
-        />
-      </template>
-    </EmptyStateLayout>
+      :is-admin="isAdmin"
+      @created="handleTemplateCreated"
+      @customize="router.push(accountScopedRoute('crm_settings_index'))"
+    />
 
     <EmptyStateLayout
       v-else-if="!summary.totalCount"
@@ -213,64 +250,123 @@ onMounted(initialize);
 
     <div v-else class="flex flex-col gap-6 p-6">
       <div class="flex flex-wrap items-end gap-3">
-        <Input
-          v-model="from"
-          type="date"
-          size="sm"
-          :label="t('CRM.OVERVIEW.PERIOD_FROM')"
-        />
-        <Input
-          v-model="to"
-          type="date"
-          size="sm"
-          :label="t('CRM.OVERVIEW.PERIOD_TO')"
-        />
+        <div
+          class="flex flex-wrap gap-1 p-1 rounded-lg bg-n-alpha-1"
+          role="group"
+          :aria-label="t('CRM.OVERVIEW.PERIOD.LABEL')"
+        >
+          <button
+            v-for="preset in [...PERIOD_PRESETS, 'custom']"
+            :key="preset"
+            type="button"
+            class="px-3 py-1 text-sm rounded-md"
+            :class="
+              activePreset === preset
+                ? 'bg-n-solid-1 text-n-slate-12 shadow-sm font-medium'
+                : 'text-n-slate-11 hover:text-n-slate-12'
+            "
+            @click="choosePreset(preset)"
+          >
+            {{ t(`CRM.OVERVIEW.PERIOD.${preset.toUpperCase()}`) }}
+          </button>
+        </div>
+        <template v-if="activePreset === 'custom'">
+          <Input
+            v-model="from"
+            type="date"
+            size="sm"
+            :label="t('CRM.OVERVIEW.PERIOD_FROM')"
+          />
+          <Input
+            v-model="to"
+            type="date"
+            size="sm"
+            :label="t('CRM.OVERVIEW.PERIOD_TO')"
+          />
+        </template>
       </div>
 
       <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <MetricCard
-          :label="t('CRM.OVERVIEW.KPI.TOTAL_DEALS')"
-          :value="String(summary.totalCount)"
-        />
-        <MetricCard
-          :label="t('CRM.OVERVIEW.KPI.OPEN_COUNT')"
-          :value="String(summary.openCount)"
-        />
-        <MetricCard
-          :label="t('CRM.OVERVIEW.KPI.WON_COUNT')"
-          :value="String(summary.wonCount)"
-          tone="positive"
-        />
-        <MetricCard
-          :label="t('CRM.OVERVIEW.KPI.LOST_COUNT')"
-          :value="String(summary.lostCount)"
-          tone="negative"
-        />
-        <MetricCard
+          size="lg"
+          icon="i-lucide-briefcase"
           :label="t('CRM.OVERVIEW.KPI.OPEN_VALUE')"
           :value="formatDealValue(summary.openValue, currency)"
+          :helper="
+            t(
+              'CRM.OVERVIEW.KPI.OPEN_HELPER',
+              { count: summary.openCount },
+              summary.openCount
+            )
+          "
         />
         <MetricCard
-          :label="t('CRM.OVERVIEW.KPI.WON_VALUE')"
-          :value="formatDealValue(summary.wonValue, currency)"
-          tone="positive"
-        />
-        <MetricCard
-          :label="t('CRM.OVERVIEW.KPI.LOST_VALUE')"
-          :value="formatDealValue(summary.lostValue, currency)"
-          tone="negative"
-        />
-        <MetricCard
+          size="lg"
+          icon="i-lucide-target"
           :label="t('CRM.OVERVIEW.KPI.WEIGHTED_VALUE')"
           :value="formatDealValue(summary.weightedValue, currency)"
+          :helper="t('CRM.OVERVIEW.KPI.WEIGHTED_HELPER')"
         />
         <MetricCard
-          :label="t('CRM.OVERVIEW.KPI.AVERAGE_VALUE')"
-          :value="formatDealValue(summary.averageValue, currency)"
+          size="lg"
+          icon="i-lucide-trophy"
+          tone="positive"
+          :label="t('CRM.OVERVIEW.KPI.WON_VALUE')"
+          :value="formatDealValue(summary.wonValue, currency)"
+          :helper="
+            t(
+              'CRM.OVERVIEW.KPI.WON_HELPER',
+              { count: summary.wonCount },
+              summary.wonCount
+            )
+          "
         />
         <MetricCard
+          size="lg"
+          icon="i-lucide-percent"
           :label="t('CRM.OVERVIEW.KPI.WIN_RATE')"
           :value="`${Number(summary.winRate).toFixed(1)}%`"
+          :helper="
+            t('CRM.OVERVIEW.KPI.WIN_RATE_HELPER', {
+              won: summary.wonCount,
+              closed: closedCount,
+            })
+          "
+        />
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="grid grid-cols-2 gap-4 lg:col-span-1 lg:grid-cols-1">
+          <MetricCard
+            icon="i-lucide-circle-x"
+            tone="negative"
+            :label="t('CRM.OVERVIEW.KPI.LOST_VALUE')"
+            :value="formatDealValue(summary.lostValue, currency)"
+            :helper="
+              t(
+                'CRM.OVERVIEW.KPI.LOST_HELPER',
+                { count: summary.lostCount },
+                summary.lostCount
+              )
+            "
+          />
+          <MetricCard
+            icon="i-lucide-receipt"
+            :label="t('CRM.OVERVIEW.KPI.AVERAGE_VALUE')"
+            :value="formatDealValue(summary.averageValue, currency)"
+            :helper="
+              t(
+                'CRM.OVERVIEW.KPI.TOTAL_HELPER',
+                { count: summary.totalCount },
+                summary.totalCount
+              )
+            "
+          />
+        </div>
+        <AttentionDeals
+          class="lg:col-span-2"
+          :deals="openDeals"
+          @open="openDeal"
         />
       </div>
 

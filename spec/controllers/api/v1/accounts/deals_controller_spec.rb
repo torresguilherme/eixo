@@ -22,6 +22,16 @@ RSpec.describe 'CRM Deals API', type: :request do
         expect(body['meta']['count']).to eq(1)
       end
 
+      it 'tells the board how long each deal is in its stage and its next task' do
+        create(:crm_task, account: account, deal: deal, title: 'Ligar para o cliente', due_at: 1.day.from_now)
+
+        get "/api/v1/accounts/#{account.id}/deals", headers: agent.create_new_auth_token
+
+        insights = response.parsed_body['payload'].first['board_insights']
+        expect(insights).to include('next_task_title' => 'Ligar para o cliente', 'open_tasks_count' => 1)
+        expect(insights['stage_entered_at']).to be_present
+      end
+
       it 'returns unprocessable entity for an unknown status' do
         get "/api/v1/accounts/#{account.id}/deals",
             params: { status: 'nope' }, headers: agent.create_new_auth_token
