@@ -42,6 +42,18 @@ O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um
 - Central de ajuda (Help Center) integrada para artigos e perguntas frequentes.
 - Integrações com Slack, Shopify, Linear e aplicativos internos.
 
+### Limites conhecidos
+
+Para não prometer o que o EIXO ainda não faz:
+
+- **WhatsApp:** a integração usa a **Evolution API** (motor Baileys, não oficial),
+  com conexão por QR Code. A API oficial da Meta (Cloud API), os templates HSM e
+  as chamadas de voz **não** são suportados.
+- **Pix:** a cobrança (copia-e-cola e QR Code) e o webhook de confirmação já
+  funcionam; a baixa automática exige as **credenciais de um provedor (PSP)**.
+  Sem ele, a confirmação pode ser marcada à mão.
+- **Instagram:** depende de um app Meta e de uma URL HTTPS pública.
+
 ## Sobre o projeto
 
 O EIXO é um projeto em desenvolvimento ativo, criado e mantido por **Guilherme Torres**. Ele nasceu da vontade de reunir, em um só lugar, tudo o que uma equipe comercial e de atendimento precisa no dia a dia — sem depender de ferramentas desconectadas.
@@ -54,33 +66,35 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão atual é a **0.3.0**. O histórico completo de melhorias está no
+A versão atual é a **0.7.0**. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.7.0** — CRM mais visual e útil no dia a dia: modelos prontos de funil,
+  cartões de negociação com o próximo passo, visão geral com período e negociações
+  que precisam de atenção, e caixas de entrada que explicam o que falta para cada
+  canal funcionar.
+- **0.6.0** — Página Inicial com o resumo do dia, guia de configuração passo a
+  passo e o **Agente de IA** que responde os clientes no WhatsApp com os dados da
+  empresa.
+- **0.5.0** — instalação na VPS com scripts próprios (`deploy/app`), backup diário,
+  testes ponta a ponta do fluxo da secretária no CI e o painel 100% em português.
+- **0.4.0** — os módulos do EIXO passam a fazer parte do núcleo (disponíveis em
+  qualquer instalação self-hosted) e a primeira imagem pronta no GHCR, para
+  instalar em uma VPS de 2 GB sem compilar.
+- **0.3.0** — o runtime passa do Rails 8.0.5.2 para o **Rails 8.1.4.1** (série com
+  suporte de segurança até outubro de 2027).
+- **0.2.2** — telemetria e consulta de versão ao hub do Chatwoot passam a ser
+  **opt-in** (`ENABLE_CHATWOOT_TELEMETRY`).
+- **0.2.1** — acabamento: console de Super Administrador 100% em português, com
+  página "Sobre", guia de **Primeiros passos** e verificação dos recursos Premium.
+- **0.2.0** — primeiro grande salto de produto: o EIXO passa a reunir **CRM,
+  atendimento, automação e IA**, com Catálogo, Rastreamento, Propostas, Pix,
+  Financeiro, Agenda e Consultas, a integração com a **Evolution API** para
+  WhatsApp e o produto 100% em português (pt-BR).
 - **0.1.0** — versão inicial do fork sobre o Chatwoot: atendimento omnichannel com
   caixa de entrada unificada, relatórios e Help Center, além da primeira
   configuração de marca e idioma.
-- **0.2.0** — primeiro grande salto de produto: o EIXO deixa de ser só uma
-  plataforma de atendimento e passa a reunir **CRM, atendimento, automação e IA**.
-  Acrescenta os módulos de negócio próprios (Catálogo e estoque, Rastreamento,
-  Propostas com aprovação pública e PDF, Pix com QR Code, webhook e expiração,
-  Financeiro, Agenda com Google Calendar e Consultas), a integração com a
-  **Evolution API** para WhatsApp (QR Code, mídia, status e exclusão de mensagem),
-  o produto **100% em português (pt-BR)** e a **nova identidade EIXO** (logotipo,
-  landing e tela de login).
-- **0.2.1** — rodada de acabamento: console de Super Administrador 100% em
-  português, com página "Sobre", guia de **Primeiros passos** e verificação dos
-  recursos Premium; configuração de remetente por conta e SMTP global; agenda e
-  propostas por e-mail; e o WhatsApp (Evolution) passando a preencher o **nome
-  salvo e a foto** do contato.
-- **0.2.2** — fechamento das pendências do 0.2.1: telemetria e consulta de versão
-  ao hub do Chatwoot passam a ser **opt-in** (`ENABLE_CHATWOOT_TELEMETRY`), e o SDK
-  do widget é reconstruído no ambiente de desenvolvimento.
-- **0.3.0** — o runtime passa do Rails 8.0.5.2 para o **Rails 8.1.4.1** (série com
-  suporte de segurança até outubro de 2027), com as dependências acompanhando o
-  framework e a reconfirmação de e-mail corrigida. Os formatos persistidos, as
-  integrações e os defaults de framework (seguem em 7.0) não mudam.
 
 ## Início rápido (desenvolvimento)
 
