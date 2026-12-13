@@ -48,7 +48,7 @@ gem 'ssrf_filter', '~> 1.5'
 # authentication type to fetch and send mail over oauth2.0
 gem 'gmail_xoauth'
 # Lock net-smtp to 0.3.4 to avoid issues with gmail_xoauth2
-gem 'net-smtp',  '~> 0.3.4'
+gem 'net-smtp',  '~> 0.5.2'
 # Prevent CSV injection
 gem 'csv-safe'
 gem 'rubyzip', '~> 3.7', require: false

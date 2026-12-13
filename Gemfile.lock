@@ -566,7 +566,7 @@ GEM
       net-protocol
     net-protocol (0.4.0)
       timeout
-    net-smtp (0.3.4)
+    net-smtp (0.5.2)
       net-protocol
     netrc (0.11.0)
     newrelic-sidekiq-metrics (1.6.2)
@@ -1112,7 +1112,7 @@ DEPENDENCIES
   meta_request (>= 0.8.3)
   mock_redis
   neighbor
-  net-smtp (~> 0.3.4)
+  net-smtp (~> 0.5.2)
   newrelic-sidekiq-metrics (>= 1.6.2)
   newrelic_rpm
   omniauth (>= 2.1.2)
