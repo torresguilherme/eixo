@@ -392,6 +392,13 @@ const reportRoutes = computed(() => newReportRoutes());
 const menuItems = computed(() => {
   const items = [
     {
+      name: 'Home',
+      label: t('SIDEBAR.HOME'),
+      icon: 'i-lucide-house',
+      to: accountScopedRoute('eixo_home'),
+      activeOn: ['eixo_home'],
+    },
+    {
       name: 'Inbox',
       label: t('SIDEBAR.INBOX'),
       icon: 'i-lucide-inbox',

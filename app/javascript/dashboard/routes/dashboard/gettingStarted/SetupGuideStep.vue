@@ -2,15 +2,15 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
-import NextButton from 'dashboard/components-next/button/Button.vue';
 
+// One line of the roadmap on the left of the guide.
 const props = defineProps({
   step: { type: Object, required: true },
   status: { type: String, default: 'pending' },
-  isDetected: { type: Boolean, default: false },
+  isSelected: { type: Boolean, default: false },
 });
 
-defineEmits(['open', 'toggle', 'markDone']);
+defineEmits(['select']);
 
 const { t } = useI18n();
 
@@ -19,72 +19,43 @@ const isSkipped = computed(() => props.status === 'skipped');
 </script>
 
 <template>
-  <div
-    class="flex items-start gap-3 px-3 py-3 border-t border-n-weak first:border-t-0"
+  <button
+    type="button"
+    class="flex items-center w-full gap-3 px-3 py-2.5 text-left rounded-xl transition-colors"
+    :class="
+      isSelected ? 'bg-n-alpha-2 ring-1 ring-n-strong' : 'hover:bg-n-alpha-1'
+    "
+    :aria-current="isSelected ? 'step' : undefined"
+    @click="$emit('select')"
   >
-    <div
-      class="flex items-center justify-center mt-0.5 size-8 rounded-lg flex-shrink-0"
-      :class="
-        isDone ? 'bg-n-teal-3 text-n-teal-11' : 'bg-n-alpha-2 text-n-slate-11'
-      "
+    <span
+      class="flex items-center justify-center rounded-full size-6 shrink-0"
+      :class="{
+        'bg-n-teal-9 text-white': isDone,
+        'border border-dashed border-n-slate-8 text-n-slate-9': isSkipped,
+        'border-2 border-n-slate-7': !isDone && !isSkipped,
+      }"
     >
-      <Icon v-if="isDone" icon="i-lucide-check" class="size-4" />
-      <Icon v-else :icon="step.icon" class="size-4" />
-    </div>
-
-    <div class="flex-1 min-w-0">
-      <div class="flex flex-wrap items-center gap-x-2">
-        <span class="text-sm font-medium text-n-slate-12">
-          {{ t(step.titleKey) }}
-        </span>
-        <span v-if="isDone" class="text-xs text-n-teal-11">
-          {{
-            isDetected
-              ? t('SETUP_GUIDE.BADGES.AUTO')
-              : t('SETUP_GUIDE.BADGES.DONE')
-          }}
-        </span>
-        <span v-else-if="isSkipped" class="text-xs text-n-slate-10">
-          {{ t('SETUP_GUIDE.BADGES.SKIPPED') }}
-        </span>
-      </div>
-      <p class="mt-0.5 text-sm text-n-slate-11">
-        {{ t(step.descriptionKey) }}
-      </p>
-    </div>
-
-    <div class="flex items-center gap-1.5 flex-shrink-0">
-      <NextButton type="button" blue outline xs @click="$emit('open')">
-        {{
-          isDone
-            ? t('SETUP_GUIDE.ACTIONS.OPEN')
-            : t('SETUP_GUIDE.ACTIONS.CONFIGURE')
-        }}
-      </NextButton>
-
-      <template v-if="!isDone">
-        <NextButton type="button" slate ghost xs @click="$emit('markDone')">
-          {{ t('SETUP_GUIDE.ACTIONS.DONE') }}
-        </NextButton>
-        <NextButton type="button" slate ghost xs @click="$emit('toggle')">
-          {{
-            isSkipped
-              ? t('SETUP_GUIDE.ACTIONS.RESUME')
-              : t('SETUP_GUIDE.ACTIONS.SKIP')
-          }}
-        </NextButton>
-      </template>
-
-      <NextButton
-        v-else-if="!isDetected"
-        type="button"
-        slate
-        ghost
-        xs
-        @click="$emit('markDone')"
+      <Icon v-if="isDone" icon="i-lucide-check" class="size-3.5" />
+      <Icon v-else-if="isSkipped" icon="i-lucide-minus" class="size-3" />
+    </span>
+    <span class="flex-1 min-w-0">
+      <span
+        class="block text-sm truncate"
+        :class="
+          isDone || isSkipped
+            ? 'text-n-slate-11'
+            : 'font-medium text-n-slate-12'
+        "
       >
-        {{ t('SETUP_GUIDE.ACTIONS.REOPEN') }}
-      </NextButton>
-    </div>
-  </div>
+        {{ t(step.titleKey) }}
+      </span>
+    </span>
+    <span
+      v-if="step.essential && !isDone"
+      class="px-1.5 py-px text-[10px] font-medium rounded bg-n-amber-3 text-n-amber-11 shrink-0"
+    >
+      {{ t('SETUP_GUIDE.BADGES.ESSENTIAL') }}
+    </span>
+  </button>
 </template>

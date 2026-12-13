@@ -2,6 +2,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useStore } from 'dashboard/composables/store';
+import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { SETUP_GUIDE_SECTIONS } from './setupGuideSteps';
 
 // Auto-detection reads from stores the dashboard already loads elsewhere. It is
@@ -17,6 +18,17 @@ const DETECTORS = {
   labels: (_account, store) =>
     Boolean(store.getters['labels/getLabels']?.length),
   portals: (_account, store) => (store.getters['portals/count'] || 0) > 0,
+  pipelines: (_account, _store, crm) => Boolean(crm?.getPipelines?.length),
+};
+
+// The CRM pipelines live in a Pinia store. Where Pinia isn't installed (the
+// CRM module off, or a test harness) the CRM step just isn't auto-detected.
+const usePipelinesIfAvailable = () => {
+  try {
+    return useCrmPipelinesStore();
+  } catch {
+    return null;
+  }
 };
 
 export function useSetupGuideProgress(
@@ -24,6 +36,7 @@ export function useSetupGuideProgress(
   sections = SETUP_GUIDE_SECTIONS
 ) {
   const store = useStore();
+  const pipelinesStore = usePipelinesIfAvailable();
   const { t } = useI18n();
   const isRefreshing = ref(false);
 
@@ -38,7 +51,7 @@ export function useSetupGuideProgress(
   const isDetected = id => {
     const step = allSteps.value.find(item => item.id === id);
     const detector = step?.detect && DETECTORS[step.detect];
-    return detector ? detector(account.value, store) : false;
+    return detector ? detector(account.value, store, pipelinesStore) : false;
   };
 
   const statusFor = id => {
@@ -52,6 +65,20 @@ export function useSetupGuideProgress(
     return { done: done.length, total: allSteps.value.length };
   });
 
+  // Steps still to do (not done, not skipped), essential ones first, keeping
+  // the guide order otherwise.
+  const pendingSteps = computed(() =>
+    allSteps.value
+      .filter(step => statusFor(step.id) === 'pending')
+      .sort(
+        (a, b) => Number(Boolean(b.essential)) - Number(Boolean(a.essential))
+      )
+  );
+
+  const pendingEssentialSteps = computed(() =>
+    pendingSteps.value.filter(step => step.essential)
+  );
+
   const refreshDetection = async () => {
     isRefreshing.value = true;
     try {
@@ -61,6 +88,7 @@ export function useSetupGuideProgress(
         store.dispatch('teams/get'),
         store.dispatch('labels/get'),
         store.dispatch('portals/index'),
+        pipelinesStore?.ensureLoaded(),
       ]);
     } finally {
       isRefreshing.value = false;
@@ -90,6 +118,8 @@ export function useSetupGuideProgress(
     statusFor,
     isDetected,
     progress,
+    pendingSteps,
+    pendingEssentialSteps,
     refreshDetection,
     toggleStep,
     markConfigured,
