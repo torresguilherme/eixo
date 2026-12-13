@@ -1,0 +1,114 @@
+{
+  "AI_AGENT": {
+    "HEADER": "AI agent",
+    "DESCRIPTION": "An assistant that answers your customers on WhatsApp at any time, with your company's information, and calls the team when needed.",
+    "SAVED": "Changes saved",
+    "ACTIVATED": "AI agent turned on",
+    "DEACTIVATED": "AI agent turned off",
+    "SAVE_ERROR": "Could not save the agent",
+    "DEFAULTS": {
+      "NAME": "Assistant",
+      "ABOUT": "We are {name}. Describe what the company does, what it sells and to whom.",
+      "WEBSITE": "Website: {website}",
+      "ADDRESS": "Address and area we serve: ",
+      "PAYMENT": "Payment methods: ",
+      "DELIVERY": "Delivery / lead time: "
+    },
+    "NO_INBOX": {
+      "TITLE": "Connect a channel first",
+      "DESCRIPTION": "The agent answers through the company's inboxes. Connect WhatsApp (or another messaging channel) and come back to automate.",
+      "ACTION": "Connect a channel"
+    },
+    "KEY": {
+      "TITLE": "Connect your OpenAI account",
+      "DESCRIPTION": "The agent uses OpenAI's artificial intelligence. You use your own key and pay OpenAI directly (usually cents per conversation).",
+      "LABEL": "OpenAI key",
+      "PLACEHOLDER": "sk-...",
+      "SAVE": "Save key",
+      "SAVED": "Key checked and saved",
+      "INVALID": "OpenAI did not accept this key. Check that you copied all of it.",
+      "CONFIGURED": "OpenAI key connected",
+      "CHANGE": "Change key",
+      "HOW_TITLE": "How do I get the key?",
+      "HOW_1": "Sign in (or create an account) at",
+      "HOW_2": "In Billing, add a card and some credit (US$ 5 covers many conversations).",
+      "HOW_3": "Click \"Create new secret key\", give it a name (e.g. EIXO) and create it.",
+      "HOW_4": "Copy the key that starts with sk- and paste it here.",
+      "PRIVACY": "The key is stored in your EIXO account and only used for the agent's replies."
+    },
+    "INBOX": {
+      "TITLE": "Choose where the agent answers",
+      "DESCRIPTION": "Each channel can have its own agent. Start with WhatsApp.",
+      "ACTIVE": "Agent on",
+      "INACTIVE": "No agent on"
+    },
+    "COMPANY": {
+      "TITLE": "Teach the agent about your company",
+      "DESCRIPTION": "It only answers with what is written here and in your catalog. The more complete, the better the answers.",
+      "ABOUT_LABEL": "About the company",
+      "RULES_LABEL": "Rules and service style (optional)",
+      "RULES_PLACEHOLDER": "E.g.: Be friendly and informal. Offer the combo of the day. No discounts. Orders only until 6 pm.",
+      "CATALOG_LABEL": "Use the product catalog",
+      "CATALOG_HELP": "The agent shares names, prices and availability from your catalog (active products only)."
+    },
+    "BEHAVIOR": {
+      "TITLE": "Set how it answers",
+      "DESCRIPTION": "Name, when it answers and what it says when passing the customer to the team.",
+      "NAME_LABEL": "Agent name",
+      "SCHEDULE_LABEL": "When the agent answers",
+      "SCHEDULES": {
+        "always": {
+          "LABEL": "24 hours",
+          "DESCRIPTION": "Answers every new conversation until someone from the team takes over."
+        },
+        "outside_business_hours": {
+          "LABEL": "Outside business hours only",
+          "DESCRIPTION": "Answers when the team is away, following the channel's business hours."
+        }
+      },
+      "NO_HOURS": "This channel has no business hours yet. Set them in Inboxes > the channel > Business hours; until then it answers at any time.",
+      "HANDOFF_LABEL": "Message when passing to the team (optional)",
+      "HANDOFF_PLACEHOLDER": "Thanks for your message! Someone from our team will continue helping you shortly.",
+      "RULE_HANDOFF": "When it doesn't know the answer or the customer asks for a person, it passes the conversation to the team with a note explaining why.",
+      "RULE_TEAM": "When someone from the team replies or takes the conversation, the agent stops answering it.",
+      "RULE_FACTS": "It doesn't make up prices, lead times or policies that aren't written here."
+    },
+    "ACTIVATE": {
+      "TITLE": "Test and turn on",
+      "DESCRIPTION": "Chat with the agent on the side as if you were a customer. When you like the answers, turn it on.",
+      "NEEDS_KEY": "Connect the OpenAI key (step 1) to test and turn on the agent.",
+      "ON": "Turn on the agent in {inbox}",
+      "OFF": "Turn off the agent",
+      "SAVE_CHANGES": "Save changes",
+      "SAVE_DRAFT": "Save without turning on",
+      "RUNNING": "The agent is answering customers in {inbox}."
+    },
+    "TEST": {
+      "SUBTITLE": "Test: nothing is sent to customers",
+      "RESTART": "Restart",
+      "EMPTY": "Write as if you were a customer to see how the agent answers.",
+      "NEEDS_KEY": "Connect the OpenAI key to test the agent.",
+      "SUGGESTION_1": "Hi, what products do you have?",
+      "SUGGESTION_2": "What are your opening hours?",
+      "SUGGESTION_3": "I want to talk to a person",
+      "PLACEHOLDER": "Customer message...",
+      "THINKING": "Typing...",
+      "HANDOFF": "Would pass to the team: {reason}",
+      "ERROR": "Could not test right now",
+      "NOTE": "The test uses the text on screen, even unsaved."
+    },
+    "OFFER": {
+      "TITLE": "Automate this WhatsApp",
+      "DESCRIPTION": "Turn on an AI agent that answers your customers right away, with your company's information, and calls the team when needed.",
+      "ACTION": "Set up AI agent",
+      "LATER": "Not now"
+    },
+    "HOME": {
+      "TITLE": "AI agent",
+      "ACTIVE": "Answering in {inboxes}",
+      "INACTIVE": "Answer customers on WhatsApp 24/7 with your company's information.",
+      "SETUP": "Set up",
+      "MANAGE": "Adjust"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "AI_AGENT": {
+    "HEADER": "Agente de IA",
+    "DESCRIPTION": "Um assistente que responde seus clientes no WhatsApp a qualquer hora, com as informações da sua empresa, e chama a equipe quando precisa.",
+    "SAVED": "Alterações salvas",
+    "ACTIVATED": "Agente de IA ligado",
+    "DEACTIVATED": "Agente de IA desligado",
+    "SAVE_ERROR": "Não foi possível salvar o agente",
+    "DEFAULTS": {
+      "NAME": "Assistente",
+      "ABOUT": "Somos a {name}. Conte aqui o que a empresa faz, o que vende e para quem.",
+      "WEBSITE": "Site: {website}",
+      "ADDRESS": "Endereço e região que atendemos: ",
+      "PAYMENT": "Formas de pagamento: ",
+      "DELIVERY": "Entrega / prazo: "
+    },
+    "NO_INBOX": {
+      "TITLE": "Conecte um canal primeiro",
+      "DESCRIPTION": "O agente responde pelas caixas de entrada da empresa. Conecte o WhatsApp (ou outro canal de mensagens) e volte aqui para automatizar.",
+      "ACTION": "Conectar um canal"
+    },
+    "KEY": {
+      "TITLE": "Conecte a sua conta da OpenAI",
+      "DESCRIPTION": "O agente usa a inteligência artificial da OpenAI. Você usa a sua própria chave e paga o uso direto para a OpenAI (normalmente centavos por conversa).",
+      "LABEL": "Chave da OpenAI",
+      "PLACEHOLDER": "sk-...",
+      "SAVE": "Salvar chave",
+      "SAVED": "Chave conferida e salva",
+      "INVALID": "A OpenAI não aceitou essa chave. Confira se copiou inteira.",
+      "CONFIGURED": "Chave da OpenAI conectada",
+      "CHANGE": "Trocar chave",
+      "HOW_TITLE": "Como conseguir a chave?",
+      "HOW_1": "Entre (ou crie a conta) em",
+      "HOW_2": "Em Billing, adicione um cartão e algum crédito (US$ 5 já dá para muitas conversas).",
+      "HOW_3": "Clique em \"Create new secret key\", dê um nome (ex.: EIXO) e crie.",
+      "HOW_4": "Copie a chave que começa com sk- e cole aqui.",
+      "PRIVACY": "A chave fica guardada na sua conta do EIXO e só é usada para as respostas do agente."
+    },
+    "INBOX": {
+      "TITLE": "Escolha onde o agente vai responder",
+      "DESCRIPTION": "Cada canal pode ter o seu agente. Comece pelo WhatsApp.",
+      "ACTIVE": "Agente ligado",
+      "INACTIVE": "Sem agente ligado"
+    },
+    "COMPANY": {
+      "TITLE": "Ensine o agente sobre a sua empresa",
+      "DESCRIPTION": "Ele só responde com o que estiver escrito aqui e no seu catálogo. Quanto mais completo, melhores as respostas.",
+      "ABOUT_LABEL": "Sobre a empresa",
+      "RULES_LABEL": "Regras e jeito de atender (opcional)",
+      "RULES_PLACEHOLDER": "Ex.: Trate o cliente por você. Ofereça o combo do dia. Não dê desconto. Pedidos só até as 18h.",
+      "CATALOG_LABEL": "Usar o catálogo de produtos",
+      "CATALOG_HELP": "O agente informa nomes, preços e disponibilidade do seu catálogo (só produtos ativos)."
+    },
+    "BEHAVIOR": {
+      "TITLE": "Defina como ele responde",
+      "DESCRIPTION": "Nome, quando ele atende e o que ele diz ao passar o cliente para a equipe.",
+      "NAME_LABEL": "Nome do agente",
+      "SCHEDULE_LABEL": "Quando o agente responde",
+      "SCHEDULES": {
+        "always": {
+          "LABEL": "24 horas",
+          "DESCRIPTION": "Responde todas as novas conversas, até alguém da equipe assumir."
+        },
+        "outside_business_hours": {
+          "LABEL": "Só fora do horário",
+          "DESCRIPTION": "Responde quando a equipe não está, conforme o horário de atendimento do canal."
+        }
+      },
+      "NO_HOURS": "Este canal ainda não tem horário de atendimento. Configure em Caixas de entrada > o canal > Horário de atendimento; até lá ele responde a qualquer hora.",
+      "HANDOFF_LABEL": "Mensagem ao passar para a equipe (opcional)",
+      "HANDOFF_PLACEHOLDER": "Obrigado pela mensagem! Uma pessoa da nossa equipe vai continuar o seu atendimento em instantes.",
+      "RULE_HANDOFF": "Quando não sabe a resposta ou o cliente pede uma pessoa, ele passa a conversa para a equipe com uma nota explicando o motivo.",
+      "RULE_TEAM": "Quando alguém da equipe responde ou assume a conversa, o agente para de responder nela.",
+      "RULE_FACTS": "Ele não inventa preços, prazos ou políticas que não estejam escritos aqui."
+    },
+    "ACTIVATE": {
+      "TITLE": "Teste e ligue",
+      "DESCRIPTION": "Converse com o agente ao lado como se fosse um cliente. Quando gostar das respostas, ligue.",
+      "NEEDS_KEY": "Conecte a chave da OpenAI (passo 1) para testar e ligar o agente.",
+      "ON": "Ligar o agente em {inbox}",
+      "OFF": "Desligar o agente",
+      "SAVE_CHANGES": "Salvar alterações",
+      "SAVE_DRAFT": "Salvar sem ligar",
+      "RUNNING": "O agente está respondendo os clientes em {inbox}."
+    },
+    "TEST": {
+      "SUBTITLE": "Teste: nada é enviado aos clientes",
+      "RESTART": "Recomeçar",
+      "EMPTY": "Escreva como se fosse um cliente para ver como o agente responde.",
+      "NEEDS_KEY": "Conecte a chave da OpenAI para testar o agente.",
+      "SUGGESTION_1": "Oi, quais produtos vocês têm?",
+      "SUGGESTION_2": "Qual o horário de atendimento?",
+      "SUGGESTION_3": "Quero falar com uma pessoa",
+      "PLACEHOLDER": "Mensagem do cliente...",
+      "THINKING": "Escrevendo...",
+      "HANDOFF": "Passaria para a equipe: {reason}",
+      "ERROR": "Não foi possível testar agora",
+      "NOTE": "O teste usa o texto que está na tela, mesmo sem salvar."
+    },
+    "OFFER": {
+      "TITLE": "Automatize o atendimento deste WhatsApp",
+      "DESCRIPTION": "Ligue um agente de IA que responde seus clientes na hora, com os dados da sua empresa, e chama a equipe quando precisar.",
+      "ACTION": "Configurar agente de IA",
+      "LATER": "Agora não"
+    },
+    "HOME": {
+      "TITLE": "Agente de IA",
+      "ACTIVE": "Respondendo em {inboxes}",
+      "INACTIVE": "Responda os clientes no WhatsApp 24h com as informações da sua empresa.",
+      "SETUP": "Configurar",
+      "MANAGE": "Ajustar"
+    }
+  }
+}

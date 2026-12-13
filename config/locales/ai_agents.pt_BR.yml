@@ -1,0 +1,8 @@
+pt_BR:
+  ai_agents:
+    default_handoff_message: 'Obrigado pela mensagem! Uma pessoa da nossa equipe vai continuar o seu atendimento em instantes.'
+    handoff_note: '%{name} (agente de IA) passou esta conversa para a equipe. Motivo: %{reason}'
+    attachment: '[O cliente enviou um anexo: %{type}]'
+    errors:
+      missing_api_key: 'O agente de IA precisa da chave da OpenAI da empresa. Cadastre em Configurações > Agente de IA.'
+      reply_failed: 'O agente de IA não conseguiu responder agora (falha ao falar com a OpenAI).'

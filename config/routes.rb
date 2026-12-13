@@ -216,6 +216,12 @@ Rails.application.routes.draw do
           resources :deal_loss_reasons, only: [:index, :create, :update, :destroy]
           resources :crm_tasks, only: [:index, :create, :update, :destroy]
           resources :crm_goals, only: [:index, :create, :update, :destroy]
+          resources :ai_agents, only: [:index, :create, :update, :destroy] do
+            collection do
+              post :preview
+              put :api_key
+            end
+          end
           resource :crm_report, only: [:show]
           namespace :catalog do
             resources :categories, only: [:index, :create, :show, :update, :destroy]

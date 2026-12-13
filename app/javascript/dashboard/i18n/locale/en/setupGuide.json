@@ -74,6 +74,15 @@
         "HOW_2": "Add the agents who belong to it.",
         "HOW_3": "Use the team in automations to route conversations."
       },
+      "AI_AGENT": {
+        "TITLE": "Turn on the AI agent",
+        "DESCRIPTION": "An assistant that answers customers on WhatsApp with your company's information and calls the team when needed.",
+        "TIME": "10 minutes",
+        "WHY": "Customers get an answer right away, even at night and on weekends, and the team only steps in when needed.",
+        "HOW_1": "Paste your OpenAI account key (the guide shows how to get one).",
+        "HOW_2": "Write what the company does, payment and delivery; the catalog is included automatically.",
+        "HOW_3": "Test by chatting as a customer and turn it on for WhatsApp."
+      },
       "CANNED": {
         "TITLE": "Canned responses",
         "DESCRIPTION": "Create shortcuts for the replies the team uses most.",
