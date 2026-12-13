@@ -1,78 +1,72 @@
-name: 🐞 Bug report
-description: Create a report to help us improve
+name: 🐞 Relatar um bug
+description: Crie um relato para nos ajudar a melhorar
 labels: 'Bug'
 body:
   - type: textarea
     attributes:
-      label: Describe the bug
-      description: A concise description of what you expected to happen along with screenshots if applicable.
+      label: Descreva o bug
+      description: O que aconteceu e o que você esperava que acontecesse. Inclua capturas de tela se ajudar.
     validations:
       required: true
   - type: textarea
     attributes:
-      label: To Reproduce
-      description: Steps to reproduce the behavior.
+      label: Como reproduzir
+      description: Passo a passo para reproduzir o comportamento.
       placeholder: |
-        1. In this environment...
-        2. With this config...
-        3. Run '...'
-        4. See error...
+        1. Nesta tela...
+        2. Com esta configuração...
+        3. Ao clicar em '...'
+        4. Aparece o erro...
     validations:
       required: true
   - type: textarea
     attributes:
-      label: Expected behavior
-      description: A concise description of what you expected to happen.
+      label: Comportamento esperado
+      description: O que você esperava que acontecesse.
+  - type: input
+    attributes:
+      label: Versão do EIXO
+      description: A versão da sua instalação. Veja o CHANGELOG.md ou a página Sobre do Super Admin.
+      placeholder: "0.7.0"
+    validations:
+      required: true
   - type: dropdown
     id: environment
     attributes:
-      label: Environment
-      description: Describe whether you are using Chatwoot Cloud (app.chatwoot.com) or a self-hosted installation of Chatwoot. If you are using a self-hosted installation of Chatwoot, describe the type of deployment (Docker/Linux VM installation/Heroku/Kubernetes/Other).
+      label: Ambiente
+      description: Como o EIXO está instalado.
       options:
-        - app.chatwoot.com
-        - Linux VM
-        - Docker
-        - Kubernetes
-        - Heroku
-        - Other [please specify in the description]
+        - Docker (docker-compose.production.yaml)
+        - VPS com Docker Swarm + Traefik (deploy/app)
+        - VM Linux sem Docker
+        - Ambiente de desenvolvimento
+        - Outro [descreva abaixo]
     validations:
       required: true
   - type: dropdown
-    id: provider
-    attributes:
-      label: Cloud Provider
-      description:
-      options:
-        - AWS
-        - GCP
-        - Azure
-        - DigitalOcean
-        - Other [please specify in the description]
-  - type: dropdown
     id: platform
     attributes:
-      label: Platform
-      description: Describe the platform you are using
+      label: Plataforma
+      description: Onde você usa o EIXO.
       options:
-        - Browser
-        - Mobile
+        - Navegador (desktop)
+        - Navegador (celular)
   - type: input
     attributes:
-      label: Operating system
-      description: The operating system and the version you are using.
+      label: Sistema operacional
+      description: O sistema operacional e a versão que você usa.
   - type: input
     attributes:
-      label: Browser and version
-      description: The name of the browser and version you are using.
+      label: Navegador e versão
+      description: O navegador e a versão que você usa.
   - type: textarea
     attributes:
-      label: Docker (if applicable)
+      label: Docker (se aplicável)
       description: |
-        Please share the output of the following. 
+        Se estiver usando Docker, cole a saída de:
         - `docker version`
-        - `docker info`
-        - `docker-compose version`
+        - `docker compose version`
   - type: textarea
     attributes:
-      label: Additional context
-      description: Add any other context about the problem here.
+      label: Contexto adicional
+      description: Qualquer outra informação sobre o problema (logs, mensagens de erro, etc.).

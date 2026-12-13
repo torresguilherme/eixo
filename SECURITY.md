@@ -1,56 +1,75 @@
-Chatwoot is looking forward to working with security researchers worldwide to keep Chatwoot and our users safe. If you have found an issue in our systems/applications, please reach out to us.
+# Política de segurança
 
-## Reporting a Vulnerability
+O EIXO é um projeto de código aberto e leva a segurança a sério. Se você
+encontrou uma vulnerabilidade em uma instalação do EIXO, agradecemos o aviso e
+vamos trabalhar com você para entender e corrigir o problema.
 
-We use Github to track the security issues that affect our project. If you believe you have found a vulnerability, please disclose it via this [form](https://github.com/chatwoot/chatwoot/security/advisories/new). This will enable us to review the vulnerability, fix it promptly, and reward you for your efforts.
+## Como relatar uma vulnerabilidade
 
-If you have any questions about the process, contact security@chatwoot.com. 
+Use os [avisos de segurança do GitHub](https://github.com/torresguilherme/eixo/security/advisories/new)
+para relatar de forma privada. O relato fica visível apenas para o mantenedor
+até que a correção seja publicada.
 
-Please try your best to describe a clear and realistic impact for your report, and please don't open any public issues on GitHub or social media; we're doing our best to respond through Github as quickly as possible.
+**Não abra uma issue pública nem publique o problema em redes sociais** antes de
+combinarmos um prazo para a correção. Assim protegemos quem já usa o sistema.
 
-> Note: Please use the email for questions related to the process. Disclosures should be done via [Github](https://github.com/chatwoot/chatwoot/security/advisories/new)
-## Supported versions
+Descreva, se possível:
 
-| Version | Supported        |
-| ------- | --------------   |
-| latest   | ️✅               |
-| <latest   | ❌               |
+- o que aconteceu e em qual tela/endpoint;
+- o passo a passo para reproduzir;
+- o impacto que você imagina (o que um atacante conseguiria fazer);
+- a versão do EIXO (veja o `CHANGELOG.md`) e como a instalação está no ar
+  (Docker, VPS, etc.).
 
+## Versões com suporte
 
-## Vulnerabilities we care about 🫣
-> Note: Please do not perform testing against Chatwoot production services. Use a `self-hosted instance` to perform tests.
-- Remote command execution
-- SQL Injection
-- Authentication bypass
-- Privilege Escalation
+| Versão | Suporte |
+| --- | --- |
+| Última release | ✅ |
+| Releases anteriores | ❌ |
+
+Correções de segurança saem na release seguinte. Recomendamos manter a
+instalação atualizada (veja `docs/DEPLOY_VPS.md`).
+
+## Vulnerabilidades de interesse
+
+Categorias que tratamos como prioritárias:
+
+- Execução remota de comando
+- Injeção de SQL
+- Bypass de autenticação
+- Escalada de privilégio
 - Cross-site scripting (XSS)
-- Performing limited admin actions without authorization
+- Ações administrativas sem autorização
 - CSRF
+- Exposição de dados entre contas (isolamento entre contas)
 
-You can learn more about our triaging process [here](https://www.chatwoot.com/docs/contributing-guide/security-reports).
+## Fora de escopo
 
-## Non-Qualifying Vulnerabilities
+Salvo exceções justificadas, consideramos fora de escopo:
 
-We consider the following out of scope, though there may be exceptions.
-
-- Missing HTTP security headers
-- Incomplete/Missing SPF/DKIM
-- Reports from automated tools or scanners
-- Theoretical attacks without proof of exploitability
-- Social engineering
+- Cabeçalhos de segurança HTTP ausentes
+- SPF/DKIM ausentes ou incompletos
+- Relatórios gerados por ferramentas ou scanners automáticos
+- Ataques teóricos sem prova de exploração
+- Engenharia social
 - Reflected file download
-- Physical attacks
-- Weak SSL/TLS/SSH algorithms or protocols
-- Attacks involving physical access to a user's device or a device or network that's already seriously compromised (e.g., man-in-the-middle).
-- The user attacks themselves
-- Incomplete/Missing SPF/DKIM
-- Denial of Service attacks
-- Brute force attacks
+- Ataques físicos
+- Algoritmos ou protocolos fracos de SSL/TLS/SSH
+- Ataques que exigem acesso físico ao dispositivo ou um dispositivo/rede já
+  comprometidos
+- Ataques de negação de serviço (DoS) e de força bruta
 - DNSSEC
 
-If you are unsure about the scope, please create a [report](https://github.com/chatwoot/chatwoot/security/advisories/new).
+Em caso de dúvida sobre o escopo, abra um
+[aviso de segurança](https://github.com/torresguilherme/eixo/security/advisories/new)
+e conversamos.
 
+## Teste em produção
 
-## Thanks
+Não faça testes contra instalações que não sejam suas. Use uma instalação
+própria (Docker ou VPS) para validar seu relato.
 
-Thank you for keeping Chatwoot and our users safe. 🙇
+## Agradecimentos
+
+Obrigado por ajudar a manter o EIXO e quem o usa em segurança. 🙇

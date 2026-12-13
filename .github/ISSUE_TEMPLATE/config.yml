@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Report a security issue
-    url: https://www.chatwoot.com/docs/contributing-guide/security-reports/
-    about: Guidelines and steps to report a security vulnerability. Please report security vulnerabilities here.
-  - name: Product Documentation
-    url: https://www.chatwoot.com/help-center
-    about: If you have questions, are confused, or just want to understand our product better, please check out our documentation.
+  - name: Relatar um problema de segurança
+    url: https://github.com/torresguilherme/eixo/security/advisories/new
+    about: Relate vulnerabilidades de forma privada. Veja o SECURITY.md do projeto.
+  - name: Documentação e guias
+    url: https://github.com/torresguilherme/eixo/tree/main/docs
+    about: Guias de instalação, deploy em VPS, WhatsApp (Evolution), CRM e mais.
+  - name: Como contribuir
+    url: https://github.com/torresguilherme/eixo/blob/main/CONTRIBUTING.md
+    about: Regras do EIXO para abrir um PR e o que rodar antes de pedir revisão.

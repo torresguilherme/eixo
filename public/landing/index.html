@@ -259,7 +259,7 @@
           <p class="ex-sub" data-i18n="mod.sub">Nenhum módulo é vendido à parte. Você liga o que faz sentido para a sua operação e deixa o resto de lado.</p>
         </div>
         <ul class="ex-modulos" data-animar data-cascata>
-          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><b data-i18n="mod.1.h">Atendimento omnicanal</b><span data-i18n="mod.1.d">Dez canais numa caixa de entrada. WhatsApp pela API oficial ou por QR Code.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><b data-i18n="mod.1.h">Atendimento omnicanal</b><span data-i18n="mod.1.d">Dez canais numa caixa de entrada. No WhatsApp, conexão por QR Code (Evolution API).</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg><b data-i18n="mod.2.h">Funil de vendas</b><span data-i18n="mod.2.d">Quadro por etapa, com valores, prazos e responsáveis.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b data-i18n="mod.13.h">Tarefas</b><span data-i18n="mod.13.d">Prazo e responsável em cada negociação, com aviso na tela quando vence.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/></svg><b data-i18n="mod.3.h">Propostas</b><span data-i18n="mod.3.d">Aceite por link ou e-mail, com PDF e validade.</span></li>
@@ -486,7 +486,7 @@
         <div class="ex-perguntas">
           <details open>
             <summary><span data-i18n="faq.1.q">É gratuito mesmo?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n-html="faq.1.a">Sim. A licença é MIT e não existe cobrança por usuário. Você paga só o <b>servidor</b> e, se usar a API oficial do WhatsApp, as tarifas da Meta por mensagem.</p>
+            <p data-i18n-html="faq.1.a">Sim. A licença é MIT e não existe cobrança por usuário. Você paga só o <b>servidor</b>. O WhatsApp pelo Evolution (QR Code) não tem tarifa por mensagem da Meta.</p>
           </details>
           <details>
             <summary><span data-i18n="faq.2.q">Que servidor eu preciso?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
@@ -498,11 +498,11 @@
           </details>
           <details>
             <summary><span data-i18n="faq.4.q">Quais canais posso conectar?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.4.a">Chat do site, WhatsApp (API oficial ou não oficial), Instagram, Facebook Messenger, Telegram, TikTok, LINE, SMS e e-mail, além de canais próprios pela API.</p>
+            <p data-i18n="faq.4.a">Chat do site, WhatsApp (conexão por QR Code via Evolution API), Instagram, Facebook Messenger, Telegram, TikTok, LINE, SMS e e-mail, além de canais próprios pela API. A API oficial do WhatsApp (Meta Cloud API) não é suportada.</p>
           </details>
           <details>
             <summary><span data-i18n="faq.5.q">Como funciona a cobrança por Pix?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.5.a">Quando o cliente aprova a proposta, o EIXO gera o Pix copia-e-cola e o QR Code com validade. A baixa pode chegar por webhook ou ser marcada à mão, e o valor entra no financeiro.</p>
+            <p data-i18n="faq.5.a">Quando o cliente aprova a proposta, o EIXO gera o Pix copia-e-cola e o QR Code com validade. A confirmação chega por webhook do seu provedor (PSP) ou pode ser marcada à mão, e o valor entra no financeiro. A cobrança funciona sem PSP; a baixa automática exige as credenciais de um provedor.</p>
           </details>
           <details>
             <summary><span data-i18n="faq.6.q">Consigo trazer meus contatos?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
@@ -555,7 +555,7 @@
         <a href="#duvidas" data-i18n="nav.duvidas">Dúvidas</a>
         <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://github.com/torresguilherme/eixo/blob/develop/LICENSE" target="_blank" rel="noopener" data-i18n="rodape.licenca">Licença MIT</a>
+        <a href="https://github.com/torresguilherme/eixo/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="rodape.licenca">Licença MIT</a>
       </nav>
     </div>
     <div class="ex-dentro ex-rodape-base">
