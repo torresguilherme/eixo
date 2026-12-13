@@ -90,6 +90,20 @@ describe('useSetupGuideProgress', () => {
     expect(wrapper.vm.statusFor('agents')).toBe('pending');
   });
 
+  it('lists the pending steps with the essential ones first', () => {
+    const { wrapper } = mountProgress();
+    const ids = wrapper.vm.pendingSteps.map(step => step.id);
+
+    // agents is the only essential step still pending (account, inbox and crm
+    // are done); finance is skipped, so it is not pending.
+    expect(ids[0]).toBe('agents');
+    expect(ids).not.toContain('finance');
+    expect(ids).not.toContain('inbox');
+    expect(wrapper.vm.pendingEssentialSteps.map(step => step.id)).toEqual([
+      'agents',
+    ]);
+  });
+
   it('counts only done steps in the progress total', () => {
     const { wrapper } = mountProgress();
     const { done, total } = wrapper.vm.progress;
