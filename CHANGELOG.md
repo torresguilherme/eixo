@@ -6,6 +6,26 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.7.2] — 2026-12-13
+
+Fechamento de resíduos da marca original em links que ainda apareciam para o
+usuário, e licença explicada para quem distribui.
+
+### Corrigido
+
+- **Botão de upgrade de atribuição:** em instalação self-hosted, abria a página
+  de planos do Chatwoot. Agora aponta para o repositório do EIXO.
+- **Ajuda do SDK de identidade (chat do site):** o link "ver documentação"
+  abria o portal do Chatwoot. Agora aponta para a documentação do EIXO.
+
+### Alterado
+
+- **URL de documentação do Copilot (Super Admin):** o rótulo e a descrição
+  deixam de citar o Chatwoot.
+- **Licença no README:** nova seção explica, em linguagem direta, o que a
+  licença MIT cobre e o que a `enterprise/` (licença comercial do Chatwoot)
+  exige de quem usa em produção ou distribui.
+
 ## [0.7.1] — 2026-12-13
 
 Cobertura de testes para o cartão de negociação da 0.7.0 e alinhamento da
@@ -464,6 +484,7 @@ automação e IA** com os módulos de negócio próprios, tudo em português.
   caixa de entrada unificada, relatórios e Help Center, com a primeira
   configuração de marca e idioma.
 
+[0.7.2]: https://github.com/torresguilherme/eixo/releases/tag/v0.7.2
 [0.7.1]: https://github.com/torresguilherme/eixo/releases/tag/v0.7.1
 [0.4.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.4.0
 [0.3.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.3.0
