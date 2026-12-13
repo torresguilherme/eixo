@@ -3,6 +3,22 @@ require 'rails_helper'
 RSpec.describe Channel::Telegram do
   let(:telegram_channel) { create(:channel_telegram) }
 
+  describe 'bot token validation' do
+    it 'explains an invalid token in the account language' do
+      stub_request(:get, %r{api.telegram.org/botwrong-token/getMe}).to_return(status: 401, body: '{}')
+      channel = described_class.new(account: create(:account), bot_token: 'wrong-token')
+
+      I18n.with_locale(:pt_BR) do
+        channel.valid?
+        expect(channel.errors.full_messages).to include(a_string_starting_with('Token do bot inválido'))
+      end
+      I18n.with_locale(:en) do
+        channel.valid?
+        expect(channel.errors[:bot_token]).to include('invalid token')
+      end
+    end
+  end
+
   describe '#convert_markdown_to_telegram_html' do
     subject { telegram_channel.send(:convert_markdown_to_telegram_html, text) }
 

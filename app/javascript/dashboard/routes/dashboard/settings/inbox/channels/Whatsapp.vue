@@ -68,7 +68,15 @@ const shouldUseManualSetup = computed(
     isWhatsappEmbeddedSignupDisabled.value || !hasWhatsappEmbeddedSignup.value
 );
 
+// The QR code (Evolution) comes first: it is the one a small business can do
+// alone, with the number it already has.
 const availableProviders = computed(() => [
+  {
+    key: PROVIDER_TYPES.EVOLUTION,
+    title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION'),
+    description: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION_DESC'),
+    icon: 'i-lucide-qr-code',
+  },
   {
     key: PROVIDER_TYPES.WHATSAPP,
     title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.WHATSAPP_CLOUD'),
@@ -82,12 +90,6 @@ const availableProviders = computed(() => [
     title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.TWILIO'),
     description: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.TWILIO_DESC'),
     icon: 'i-woot-twilio',
-  },
-  {
-    key: PROVIDER_TYPES.EVOLUTION,
-    title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION'),
-    description: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION_DESC'),
-    icon: 'i-lucide-server',
   },
 ]);
 
