@@ -86,5 +86,19 @@ RSpec.describe CrmPipeline::Deals::SummaryService do
 
       expect(summary[:total_count]).to eq(3)
     end
+
+    it 'reads the period days in the viewer time zone' do
+      create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, value: 70, currency: 'USD',
+                    created_at: Time.utc(2026, 12, 11, 1, 30))
+      # 22:30 on 10/12 in São Paulo is already 11/12 in UTC.
+
+      in_brazil = described_class.new(
+        account: account, params: { currency: 'USD', from: '2026-12-10', to: '2026-12-10', timezone: 'America/Sao_Paulo' }
+      ).perform
+      in_utc = described_class.new(account: account, params: { currency: 'USD', from: '2026-12-10', to: '2026-12-10' }).perform
+
+      expect(in_brazil[:total_count]).to eq(1)
+      expect(in_utc[:total_count]).to eq(0)
+    end
   end
 end

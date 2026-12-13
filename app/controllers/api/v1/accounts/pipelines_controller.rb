@@ -11,8 +11,16 @@ class Api::V1::Accounts::PipelinesController < Api::V1::Accounts::BaseController
 
   def show; end
 
+  # Optional `stages` create the pipeline already set up (from a template), in
+  # one transaction: either the pipeline and all its stages, or nothing.
   def create
-    @pipeline = Current.account.pipelines.create!(permitted_params)
+    ActiveRecord::Base.transaction do
+      @pipeline = Current.account.pipelines.create!(permitted_params)
+      stage_params.each_with_index do |stage, index|
+        @pipeline.pipeline_stages.create!(stage.merge(account: Current.account, position: index))
+      end
+    end
+    @pipeline.reload
   end
 
   def update
@@ -28,6 +36,12 @@ class Api::V1::Accounts::PipelinesController < Api::V1::Accounts::BaseController
 
   def permitted_params
     params.require(:pipeline).permit(:name, :description, :is_default, :position)
+  end
+
+  def stage_params
+    Array(params.dig(:pipeline, :stages)).first(20).map do |stage|
+      stage.permit(:name, :stage_type, :probability, :color).to_h.symbolize_keys
+    end
   end
 
   def fetch_pipeline

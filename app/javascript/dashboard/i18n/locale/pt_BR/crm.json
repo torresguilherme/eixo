@@ -46,12 +46,37 @@
         "LOST_VALUE": "Valor perdido",
         "WEIGHTED_VALUE": "Previsão ponderada",
         "AVERAGE_VALUE": "Ticket médio",
-        "WIN_RATE": "Taxa de conversão"
+        "WIN_RATE": "Taxa de conversão",
+        "OPEN_HELPER": "{count} negociação aberta | {count} negociações abertas",
+        "WEIGHTED_HELPER": "O que deve entrar, pela chance de cada etapa",
+        "WON_HELPER": "{count} negociação ganha | {count} negociações ganhas",
+        "WIN_RATE_HELPER": "{won} ganhas de {closed} fechadas",
+        "LOST_HELPER": "{count} negociação perdida | {count} negociações perdidas",
+        "TOTAL_HELPER": "{count} negociação no período | {count} negociações no período"
       },
       "STAGE_BREAKDOWN": "Negociações por etapa",
       "ASSIGNEE_BREAKDOWN": "Negociações por responsável",
       "NO_DATA": "Nenhuma negociação ainda",
-      "NO_DATA_SUBTITLE": "Crie sua primeira negociação para ver as métricas aqui."
+      "NO_DATA_SUBTITLE": "Crie sua primeira negociação para ver as métricas aqui.",
+      "PERIOD": {
+        "LABEL": "Período",
+        "ALL": "Tudo",
+        "THIS_MONTH": "Este mês",
+        "LAST_30_DAYS": "Últimos 30 dias",
+        "THIS_YEAR": "Este ano",
+        "CUSTOM": "Personalizado"
+      },
+      "ATTENTION": {
+        "TITLE": "Negociações que precisam de você",
+        "COUNT": "{count} negociação | {count} negociações",
+        "EMPTY": "Tudo em dia: nenhuma negociação aberta atrasada ou parada.",
+        "REASONS": {
+          "OVERDUE": "Tarefa atrasada: {task}",
+          "CLOSE_DATE": "Data prevista de fechamento já passou",
+          "NO_NEXT_STEP": "Sem próximo passo definido",
+          "STALLED": "Parada há {days} dias na mesma etapa"
+        }
+      }
     },
     "PIPELINE": {
       "TITLE": "Funil de vendas",
@@ -353,6 +378,60 @@
         "DEALS": "{achieved} de {target} negociações",
         "EMPTY": "Nenhuma meta definida para este mês.",
         "SET_GOALS": "Definir metas"
+      }
+    },
+    "CARD": {
+      "TASK_OVERDUE": "Atrasada",
+      "TASK_TODAY": "Hoje",
+      "NO_NEXT_STEP": "Sem próximo passo: crie uma tarefa",
+      "IN_STAGE_TODAY": "Entrou hoje na etapa",
+      "IN_STAGE_DAYS": "{count} dia na etapa | {count} dias na etapa",
+      "STALLED_HINT": "Parada há muito tempo nesta etapa"
+    },
+    "TEMPLATES": {
+      "TITLE": "Monte seu funil de vendas em 1 clique",
+      "SUBTITLE": "Escolha o modelo mais parecido com o seu negócio. As etapas podem ser renomeadas, reordenadas ou removidas depois.",
+      "SUBTITLE_AGENT": "O funil de vendas ainda não foi criado. Peça para um administrador escolher um modelo.",
+      "USE": "Usar este modelo",
+      "CUSTOM": "Prefiro montar do zero",
+      "CREATED": "Funil criado. Agora é só adicionar as negociações.",
+      "SALES": {
+        "TITLE": "Vendas consultivas",
+        "DESCRIPTION": "Para quem prospecta, qualifica e negocia antes de fechar (B2B, imóveis, serviços de valor alto).",
+        "PIPELINE_NAME": "Vendas"
+      },
+      "SERVICES": {
+        "TITLE": "Prestação de serviços",
+        "DESCRIPTION": "Do pedido de orçamento ao fechamento: agências, reformas, consultorias, oficinas.",
+        "PIPELINE_NAME": "Orçamentos"
+      },
+      "RETAIL": {
+        "TITLE": "Loja e varejo",
+        "DESCRIPTION": "Venda rápida pelo WhatsApp: interesse, orçamento e pagamento.",
+        "PIPELINE_NAME": "Pedidos"
+      },
+      "APPOINTMENTS": {
+        "TITLE": "Clínicas e agendamentos",
+        "DESCRIPTION": "Para quem vende consultas, aulas ou sessões: do primeiro contato ao atendimento.",
+        "PIPELINE_NAME": "Agendamentos"
+      },
+      "STAGES": {
+        "NEW_LEAD": "Novo contato",
+        "CONTACTED": "Primeiro contato",
+        "QUALIFIED": "Qualificado",
+        "PROPOSAL": "Proposta enviada",
+        "NEGOTIATION": "Negociação",
+        "REQUEST": "Pedido de orçamento",
+        "DIAGNOSIS": "Visita / diagnóstico",
+        "QUOTE_SENT": "Orçamento enviado",
+        "FOLLOW_UP": "Acompanhamento",
+        "INTEREST": "Interessado",
+        "AWAITING_PAYMENT": "Aguardando pagamento",
+        "SCHEDULING": "Agendando",
+        "SCHEDULED": "Agendado",
+        "ATTENDED": "Compareceu",
+        "WON": "Ganho",
+        "LOST": "Perdido"
       }
     }
   }
