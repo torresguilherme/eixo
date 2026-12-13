@@ -1,0 +1,32 @@
+EIXO
+Copyright (c) 2026 Guilherme Torres
+
+Este produto é um fork do Chatwoot (https://github.com/chatwoot/chatwoot),
+Copyright (c) 2017-2026 Chatwoot Inc.
+
+O EIXO é um projeto independente. Não é afiliado, patrocinado nem endossado
+pela Chatwoot Inc. "Chatwoot" é marca de seu respectivo titular e é usada aqui
+apenas para atribuir a origem do código.
+
+## Licenciamento
+
+- O código sob a licença **MIT (Expat)** está descrito no arquivo `LICENSE`.
+  O aviso de copyright original da Chatwoot Inc. é preservado, como exige a
+  licença.
+- Todo o conteúdo do diretório `enterprise/`, quando presente, é regido pela
+  **Chatwoot Enterprise License** (`enterprise/LICENSE`) e não pela MIT. Ele
+  pode ser copiado e modificado para desenvolvimento e teste, mas o uso em
+  produção exige uma assinatura válida do Chatwoot. Não mova código de
+  `enterprise/` para fora da pasta para escapar desses termos.
+- Os módulos próprios do EIXO (CRM/funil, Pix, propostas, financeiro, catálogo,
+  agenda e consultas) foram escritos para este projeto e estão sob MIT. O
+  registro técnico de que nenhum deles derivou do código enterprise do Chatwoot
+  está em `docs/LICENCA.md`.
+
+## Componentes de terceiros
+
+Componentes de terceiros incorporados mantêm suas licenças originais. Consulte
+o arquivo `LICENSE` e os avisos dos respectivos pacotes.
+
+Antes de vender ou distribuir o EIXO comercialmente, faça uma revisão jurídica.
+Este arquivo é um registro de origem, não um parecer legal.

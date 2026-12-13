@@ -1,2 +1,4 @@
-## All enterprise related files should be reviewed by sojan before merging
-/enterprise/* @sojan-official
+# Revisores do EIXO. Ajuste os @handles para quem mantém o projeto.
+# O diretório enterprise/ segue a licença comercial do Chatwoot e merece
+# revisão atenta (ver docs/LICENCA.md).
+/enterprise/* @torresguilherme
