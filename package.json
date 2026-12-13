@@ -120,7 +120,7 @@
     "@iconify-json/logos": "^1.2.10",
     "@iconify-json/lucide": "^1.2.82",
     "@iconify-json/ph": "^1.2.2",
-    "@iconify-json/ri": "^1.2.6",
+    "@iconify-json/ri": "^1.2.10",
     "@iconify-json/teenyicons": "^1.2.2",
     "@intlify/eslint-plugin-vue-i18n": "^3.2.0",
     "@rollup/plugin-yaml": "^4.1.2",
