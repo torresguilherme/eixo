@@ -78,13 +78,24 @@ const isBeta = computed(() => {
   return ['tiktok', 'voice', 'whatsapp_call'].includes(props.channel.key);
 });
 
+// Channels that need an app registered by the installation admin (Meta,
+// TikTok): say so instead of just greying them out.
+const MISSING_APP = {
+  facebook: hasFbConfigured,
+  instagram: hasInstagramConfigured,
+  tiktok: hasTiktokConfigured,
+};
+
 const unavailableReason = computed(() => {
-  if (
-    props.channel.key === 'voice' &&
-    Object.keys(props.enabledFeatures).length > 0 &&
-    !isActive.value
-  ) {
+  const { key } = props.channel;
+  if (Object.keys(props.enabledFeatures).length === 0 || isActive.value) {
+    return null;
+  }
+  if (key === 'voice') {
     return t('INBOX_MGMT.ADD.AUTH.CHANNEL.VOICE.NOT_ENABLED');
+  }
+  if (MISSING_APP[key] && !MISSING_APP[key].value) {
+    return t(`INBOX_MGMT.ADD.AUTH.CHANNEL.${key.toUpperCase()}.NOT_CONFIGURED`);
   }
   return null;
 });

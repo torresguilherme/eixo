@@ -49,7 +49,7 @@ const { t } = useI18n();
 
     <div class="flex flex-col items-start gap-1.5">
       <div class="flex items-center gap-2">
-        <h3 class="text-n-slate-12 text-sm text-start font-medium capitalize">
+        <h3 class="text-n-slate-12 text-sm text-start font-medium">
           {{ title }}
         </h3>
         <Label
