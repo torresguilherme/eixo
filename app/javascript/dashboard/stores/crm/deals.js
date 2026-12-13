@@ -28,11 +28,6 @@ const buildQueryParams = (filters = {}) => {
   if (filters.search) params.q = filters.search;
   if (filters.from) params.from = filters.from;
   if (filters.to) params.to = filters.to;
-  // The period is in the viewer's days: let the server use their time zone.
-  if (filters.from || filters.to) {
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (timezone) params.timezone = timezone;
-  }
   return params;
 };
 
@@ -42,6 +37,11 @@ const buildSummaryParams = (filters = {}) => {
   if (filters.currency) params.currency = filters.currency;
   if (filters.from) params.from = filters.from;
   if (filters.to) params.to = filters.to;
+  // The period is in the viewer's days: let the server use their time zone.
+  if (filters.from || filters.to) {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (timezone) params.timezone = timezone;
+  }
   return params;
 };
 
