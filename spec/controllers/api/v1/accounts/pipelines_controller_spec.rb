@@ -79,6 +79,34 @@ RSpec.describe 'CRM Pipelines API', type: :request do
         expect(response.parsed_body['payload']).to include('name' => 'Support')
       end
 
+      it 'creates the pipeline with its stages from a template' do
+        stages = [
+          { name: 'Novo contato', stage_type: 'open', probability: 10, color: '#3B82F6' },
+          { name: 'Proposta', stage_type: 'open', probability: 50 },
+          { name: 'Ganho', stage_type: 'won', probability: 100 },
+          { name: 'Perdido', stage_type: 'lost', probability: 0 }
+        ]
+
+        post "/api/v1/accounts/#{account.id}/pipelines",
+             params: { pipeline: { name: 'Vendas', stages: stages } }, headers: administrator.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        pipeline = account.pipelines.find_by(name: 'Vendas')
+        expect(pipeline.pipeline_stages.order(:position).pluck(:name, :stage_type))
+          .to eq([['Novo contato', 'open'], %w[Proposta open], %w[Ganho won], %w[Perdido lost]])
+        expect(response.parsed_body['payload']['pipeline_stages'].size).to eq(4)
+      end
+
+      it 'creates nothing when one of the template stages is invalid' do
+        expect do
+          post "/api/v1/accounts/#{account.id}/pipelines",
+               params: { pipeline: { name: 'Vendas', stages: [{ name: 'Ok' }, { name: '' }] } },
+               headers: administrator.create_new_auth_token, as: :json
+        end.not_to change(Pipeline, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
       it 'returns unprocessable entity for invalid data' do
         post "/api/v1/accounts/#{account.id}/pipelines",
              params: { pipeline: { name: '' } }, headers: administrator.create_new_auth_token, as: :json
