@@ -49,6 +49,16 @@ export const buildPipelineParams = form => ({
     ...(form.position !== undefined
       ? { position: toNullableNumber(form.position) ?? 0 }
       : {}),
+    ...(form.stages?.length
+      ? {
+          stages: form.stages.map(stage => ({
+            name: stage.name,
+            stage_type: stage.stageType || 'open',
+            probability: toNullableNumber(stage.probability),
+            color: stage.color || null,
+          })),
+        }
+      : {}),
   },
 });
 
