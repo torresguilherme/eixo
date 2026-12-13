@@ -66,10 +66,13 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão atual é a **0.7.1**. O histórico completo de melhorias está no
+A versão atual é a **0.7.2**. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.7.2** — fechamento de resíduos da marca original em links visíveis ao
+  usuário e licença explicada, em linguagem direta, para quem usa em produção ou
+  distribui.
 - **0.7.1** — correções de vitrine e cobertura de testes: os arquivos voltados
   ao público (segurança, código de conduta, modelos de issue) passam à marca
   EIXO, e README e landing deixam explícito o que o produto faz e não faz.
@@ -139,5 +142,13 @@ O EIXO é construído sobre o [Chatwoot](https://github.com/chatwoot/chatwoot), 
 ## Licença
 
 Este projeto é distribuído sob a licença **MIT (Expat)**, com uma exceção herdada do Chatwoot: todo o conteúdo do diretório [`enterprise/`](./enterprise) é regido pela **Chatwoot Enterprise License**, descrita em [`enterprise/LICENSE`](./enterprise/LICENSE), e não pela MIT. Componentes de terceiros mantêm suas licenças originais. Consulte o arquivo [LICENSE](./LICENSE) para os termos completos.
+
+### O que isso significa na prática
+
+- **Todo o código do EIXO e o núcleo do Chatwoot** (fora de `enterprise/`) estão sob MIT: você pode usar, modificar e redistribuir, mantendo o aviso de copyright.
+- **A pasta `enterprise/`** (recursos Premium herdados: SAML, marca personalizada, auditoria, capacidade de agente, chamadas de voz) segue a licença comercial do Chatwoot. Ela **pode ser copiada e modificada para desenvolvimento e teste**, mas o **uso em produção exige uma assinatura válida do Chatwoot** — e o código dela **não pode ser movido para fora da pasta** para escapar desses termos.
+- O registro técnico de que nenhum arquivo do `enterprise/` do Chatwoot foi copiado para o núcleo está em [`docs/LICENCA.md`](./docs/LICENCA.md).
+
+O EIXO é um projeto independente e **não é afiliado, patrocinado ou endossado pela Chatwoot Inc.** Se você pretende **vender ou distribuir o EIXO comercialmente**, providencie uma revisão jurídica da sua situação — esta seção é uma descrição técnica, não um parecer legal.
 
 *Chatwoot* &copy; 2017-2026, Chatwoot Inc. *EIXO* &copy; 2026.
