@@ -29,6 +29,7 @@ import conversationWorkflow from './conversationWorkflow/conversationWorkflow.ro
 import captain from './captain/captain.routes';
 import copilot from './copilot/copilot.routes';
 import data from './data/data.routes';
+import aiAgent from './aiAgent/aiAgent.routes';
 
 export default {
   routes: [
@@ -53,6 +54,7 @@ export default {
     ...agent.routes,
     ...assignmentPolicy.routes,
     ...agentBot.routes,
+    ...aiAgent.routes,
     ...attributes.routes,
     ...automation.routes,
     ...auditlogs.routes,
