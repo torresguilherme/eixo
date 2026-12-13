@@ -216,7 +216,7 @@ class Channel::Whatsapp < ApplicationRecord
   def validate_provider_config
     return if errors.any?
 
-    errors.add(:provider_config, 'Invalid Credentials') unless provider_service.validate_provider_config?
+    errors.add(:provider_config, :invalid_credentials) unless provider_service.validate_provider_config?
   end
 
   def manual_cloud_setup?
@@ -232,7 +232,7 @@ class Channel::Whatsapp < ApplicationRecord
   end
 
   def validate_app_secret
-    errors.add(:provider_config, 'App secret is required') if provider_config['app_secret'].blank?
+    errors.add(:provider_config, :app_secret_required) if provider_config['app_secret'].blank?
   end
 
   # Logs only the embedded signup → manual migration (the save drops the

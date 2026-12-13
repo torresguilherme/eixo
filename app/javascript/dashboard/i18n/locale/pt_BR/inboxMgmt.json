@@ -287,18 +287,18 @@
           "LABEL": "Provedor de API",
           "WHATSAPP_EMBEDDED": "WhatsApp Business",
           "TWILIO": "Twilio",
-          "WHATSAPP_CLOUD": "Cloud do WhatsApp",
-          "WHATSAPP_CLOUD_DESC": "Configuração rápida via Meta",
-          "WHATSAPP_CLOUD_MANUAL_SETUP_DESC": "Configuração manual com credenciais da Cloud API",
-          "TWILIO_DESC": "Conectar através de credenciais Twilio",
+          "WHATSAPP_CLOUD": "API oficial da Meta",
+          "WHATSAPP_CLOUD_DESC": "Conexão oficial, feita pela própria Meta em poucos cliques.",
+          "WHATSAPP_CLOUD_MANUAL_SETUP_DESC": "Conexão oficial. Exige uma conta no Meta for Developers e as credenciais da Cloud API.",
+          "TWILIO_DESC": "Para quem já tem um número de WhatsApp na Twilio.",
           "360_DIALOG": "360Dialog",
-          "EVOLUTION": "Evolution API",
-          "EVOLUTION_DESC": "Conecte uma instância externa da Evolution API"
+          "EVOLUTION": "WhatsApp por QR Code",
+          "EVOLUTION_DESC": "O jeito mais fácil: escaneie um QR Code com o celular, como no WhatsApp Web."
         },
         "SELECT_PROVIDER": {
-          "TITLE": "Selecione seu provedor de API",
-          "DESCRIPTION": "Escolha seu provedor do WhatsApp. Você pode se conectar diretamente através de metade, que não requer nenhuma configuração ou se conectar pelo Twilio usando as credenciais da sua conta.",
-          "RESTRICTION_DESCRIPTION": "Escolha seu provedor do WhatsApp. Você pode conectar o WhatsApp Cloud manualmente usando suas credenciais da Cloud API ou conectar por meio da Twilio utilizando as credenciais da sua conta."
+          "TITLE": "Como você quer conectar o WhatsApp?",
+          "DESCRIPTION": "Para começar rápido, use o QR Code com o número que você já tem. A API oficial da Meta é indicada para empresas que já têm conta verificada na Meta.",
+          "RESTRICTION_DESCRIPTION": "Para começar rápido, use o QR Code com o número que você já tem. A API oficial da Meta e a Twilio exigem uma conta e credenciais nesses serviços."
         },
         "INBOX_NAME": {
           "LABEL": "Nome da Caixa de Entrada",
@@ -643,7 +643,8 @@
           },
           "FACEBOOK": {
             "TITLE": "Facebook",
-            "DESCRIPTION": "Conectar sua página do Facebook"
+            "DESCRIPTION": "Conectar sua página do Facebook",
+            "NOT_CONFIGURED": "Ainda não disponível: o administrador do EIXO precisa conectar um aplicativo da Meta (Super Admin › Configurações do app › Facebook)."
           },
           "WHATSAPP": {
             "TITLE": "WhatsApp",
@@ -675,12 +676,14 @@
           },
           "INSTAGRAM": {
             "TITLE": "Instagram",
-            "DESCRIPTION": "Conecte sua conta do Instagram"
+            "DESCRIPTION": "Conecte sua conta do Instagram",
+            "NOT_CONFIGURED": "Ainda não disponível: o administrador do EIXO precisa conectar um aplicativo da Meta com Instagram (Super Admin › Configurações do app › Instagram)."
           },
           "TIKTOK": {
             "TITLE": "TikTok",
             "DESCRIPTION": "Conecte sua conta do TikTok",
-            "ACCESS_REQUEST_DESCRIPTION": "Entre em contato com nossa equipe de suporte para solicitar acesso ao TikTok"
+            "ACCESS_REQUEST_DESCRIPTION": "Entre em contato com nossa equipe de suporte para solicitar acesso ao TikTok",
+            "NOT_CONFIGURED": "Ainda não disponível: o administrador do EIXO precisa conectar um aplicativo do TikTok (Super Admin › Configurações do app)."
           },
           "VOICE": {
             "TITLE": "Voz",
