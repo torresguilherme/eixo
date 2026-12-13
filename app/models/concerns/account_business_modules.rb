@@ -13,6 +13,7 @@ module AccountBusinessModules
     has_many :deal_loss_reasons, dependent: :destroy_async
     has_many :crm_tasks, dependent: :destroy_async
     has_many :crm_goals, dependent: :destroy_async
+    has_many :ai_agents, dependent: :destroy_async
 
     has_many :catalog_categories, dependent: :destroy_async
     has_many :catalog_suppliers, dependent: :destroy_async
