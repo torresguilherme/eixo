@@ -57,8 +57,16 @@ describe('WhatsApp inbox setup', () => {
 
   it('describes the available setup and routes accounts without the flag to manual setup', () => {
     const wrapper = mountSetup({ quickSetupEnabled: false, query: {} });
-    const cloudProvider = wrapper.findComponent({ name: 'ChannelSelector' });
+    const selectors = wrapper.findAllComponents({ name: 'ChannelSelector' });
+    const cloudProvider = selectors.find(
+      selector =>
+        selector.props('title') ===
+        'INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.WHATSAPP_CLOUD'
+    );
 
+    expect(selectors[0].props('title')).toBe(
+      'INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION'
+    );
     expect(cloudProvider.props('description')).toBe(
       'INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.WHATSAPP_CLOUD_MANUAL_SETUP_DESC'
     );
