@@ -70,6 +70,13 @@ export const SETUP_GUIDE_SECTIONS = [
     descriptionKey: 'SETUP_GUIDE.SECTIONS.SERVICE.DESCRIPTION',
     steps: [
       {
+        id: 'ai_agent',
+        icon: 'i-lucide-sparkles',
+        routeName: 'settings_ai_agent',
+        titleKey: 'SETUP_GUIDE.STEPS.AI_AGENT.TITLE',
+        descriptionKey: 'SETUP_GUIDE.STEPS.AI_AGENT.DESCRIPTION',
+      },
+      {
         id: 'canned',
         icon: 'i-lucide-message-square-quote',
         routeName: 'canned_list',

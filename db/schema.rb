@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -178,6 +178,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_120100) do
     t.index ["document_ids"], name: "index_agent_sessions_on_document_ids", using: :gin
     t.index ["used_faq_ids"], name: "index_agent_sessions_on_used_faq_ids", using: :gin
     t.index ["user_id"], name: "index_agent_sessions_on_user_id"
+  end
+
+  create_table "ai_agents", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "inbox_id", null: false
+    t.boolean "enabled", default: false, null: false
+    t.string "name", default: "Assistente", null: false
+    t.string "schedule", default: "always", null: false
+    t.text "business_description"
+    t.text "instructions"
+    t.text "handoff_message"
+    t.boolean "use_catalog", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_ai_agents_on_account_id"
+    t.index ["inbox_id"], name: "index_ai_agents_on_inbox_id", unique: true
   end
 
   create_table "applied_slas", force: :cascade do |t|

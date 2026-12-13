@@ -8,6 +8,7 @@ import EmptyState from '../../../../components/widgets/EmptyState.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import DuplicateInboxBanner from './channels/instagram/DuplicateInboxBanner.vue';
 import EmailInboxFinish from './channels/emailChannels/EmailInboxFinish.vue';
+import AiAgentOffer from '../aiAgent/components/AiAgentOffer.vue';
 import WhatsappChannelAPI from 'dashboard/api/channel/whatsappChannel';
 import { useAlert } from 'dashboard/composables';
 import { useInbox } from 'dashboard/composables/useInbox';
@@ -24,6 +25,9 @@ const qrCodes = reactive({
   telegram: '',
 });
 const isRetryingWebhook = ref(false);
+const isAdmin = computed(
+  () => store.getters.getCurrentRole === 'administrator'
+);
 
 const currentInbox = computed(() =>
   store.getters['inboxes/getInbox'](route.params.inbox_id)
@@ -350,6 +354,10 @@ watch(
             />
           </div>
         </div>
+        <AiAgentOffer
+          v-if="isAWhatsAppChannel && isAdmin"
+          :inbox-id="$route.params.inbox_id"
+        />
         <div class="flex gap-2 justify-center mt-4">
           <router-link
             :to="{
