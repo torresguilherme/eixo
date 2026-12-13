@@ -14,10 +14,10 @@ import { CRM_STAGE_TYPES } from 'dashboard/helper/crm/constants';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
-import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 import CrmPageLayout from '../components/CrmPageLayout.vue';
 import KanbanBoard from '../components/KanbanBoard.vue';
+import PipelineTemplatePicker from '../components/PipelineTemplatePicker.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
 import LoseDealDialog from '../components/deal-detail/LoseDealDialog.vue';
 
@@ -109,6 +109,10 @@ const handlePipelineChange = async value => {
   await loadDeals(selectedPipelineId.value);
 };
 
+const handleTemplateCreated = async pipeline => {
+  await handlePipelineChange(pipeline.id);
+};
+
 const moveDealToStage = async (deal, stage, extra = {}) => {
   try {
     await dealsStore.move(deal.id, { pipelineStageId: stage.id, ...extra });
@@ -193,6 +197,7 @@ onMounted(initialize);
     <template #actions>
       <Select
         v-if="pipelineOptions.length"
+        :key="selectedPipelineId"
         :model-value="selectedPipelineId"
         :options="pipelineOptions"
         :aria-label="t('CRM.PIPELINE.SELECTOR_LABEL')"
@@ -214,21 +219,12 @@ onMounted(initialize);
       <Spinner />
     </div>
 
-    <EmptyStateLayout
+    <PipelineTemplatePicker
       v-else-if="!hasPipelines"
-      :title="t('CRM.PIPELINE.NO_PIPELINES')"
-      :subtitle="t('CRM.PIPELINE.NO_PIPELINES_SUBTITLE')"
-      :show-backdrop="false"
-    >
-      <template #actions>
-        <Button
-          v-if="isAdmin"
-          color="blue"
-          :label="t('CRM.PIPELINE.GO_TO_SETTINGS')"
-          @click="router.push(accountScopedRoute('crm_settings_index'))"
-        />
-      </template>
-    </EmptyStateLayout>
+      :is-admin="isAdmin"
+      @created="handleTemplateCreated"
+      @customize="router.push(accountScopedRoute('crm_settings_index'))"
+    />
 
     <div v-else class="relative h-full">
       <div

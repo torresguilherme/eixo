@@ -354,6 +354,60 @@
         "EMPTY": "No goals set for this month.",
         "SET_GOALS": "Set goals"
       }
+    },
+    "CARD": {
+      "TASK_OVERDUE": "Overdue",
+      "TASK_TODAY": "Today",
+      "NO_NEXT_STEP": "No next step: create a task",
+      "IN_STAGE_TODAY": "Entered the stage today",
+      "IN_STAGE_DAYS": "{count} day in stage | {count} days in stage",
+      "STALLED_HINT": "Stuck in this stage for a long time"
+    },
+    "TEMPLATES": {
+      "TITLE": "Set up your sales funnel in 1 click",
+      "SUBTITLE": "Pick the template closest to your business. Stages can be renamed, reordered or removed later.",
+      "SUBTITLE_AGENT": "The sales funnel has not been created yet. Ask an administrator to pick a template.",
+      "USE": "Use this template",
+      "CUSTOM": "I would rather build it from scratch",
+      "CREATED": "Funnel created. Now just add your deals.",
+      "SALES": {
+        "TITLE": "Consultative sales",
+        "DESCRIPTION": "For teams that prospect, qualify and negotiate before closing (B2B, real estate, high-value services).",
+        "PIPELINE_NAME": "Sales"
+      },
+      "SERVICES": {
+        "TITLE": "Services",
+        "DESCRIPTION": "From quote request to closing: agencies, renovations, consulting, repair shops.",
+        "PIPELINE_NAME": "Quotes"
+      },
+      "RETAIL": {
+        "TITLE": "Store and retail",
+        "DESCRIPTION": "Quick WhatsApp sales: interest, quote and payment.",
+        "PIPELINE_NAME": "Orders"
+      },
+      "APPOINTMENTS": {
+        "TITLE": "Clinics and appointments",
+        "DESCRIPTION": "For businesses selling appointments, classes or sessions: from first contact to attendance.",
+        "PIPELINE_NAME": "Appointments"
+      },
+      "STAGES": {
+        "NEW_LEAD": "New lead",
+        "CONTACTED": "First contact",
+        "QUALIFIED": "Qualified",
+        "PROPOSAL": "Proposal sent",
+        "NEGOTIATION": "Negotiation",
+        "REQUEST": "Quote request",
+        "DIAGNOSIS": "Visit / diagnosis",
+        "QUOTE_SENT": "Quote sent",
+        "FOLLOW_UP": "Follow-up",
+        "INTEREST": "Interested",
+        "AWAITING_PAYMENT": "Awaiting payment",
+        "SCHEDULING": "Scheduling",
+        "SCHEDULED": "Scheduled",
+        "ATTENDED": "Attended",
+        "WON": "Won",
+        "LOST": "Lost"
+      }
     }
   }
 }
