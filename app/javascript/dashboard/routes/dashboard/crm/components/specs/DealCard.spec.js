@@ -141,9 +141,7 @@ describe('DealCard', () => {
 
     expect(wrapper.classes()).toContain('border-n-amber-6');
     expect(age.exists()).toBe(true);
-    expect(age.attributes('title')).toBe(
-      'Stuck in this stage for a long time'
-    );
+    expect(age.attributes('title')).toBe('Stuck in this stage for a long time');
   });
 
   it('flags an expected close date that has already passed', () => {
@@ -158,7 +156,9 @@ describe('DealCard', () => {
   });
 
   it('falls back to the update date when there is no stage age or close date', () => {
-    const deal = buildDeal({ boardInsights: buildInsights({ stageEnteredAt: null }) });
+    const deal = buildDeal({
+      boardInsights: buildInsights({ stageEnteredAt: null }),
+    });
 
     expect(mountCard(deal).text()).toContain('2024');
   });
