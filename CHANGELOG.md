@@ -8,7 +8,8 @@ e o versionamento semântico.
 
 ## [0.7.1] — 2026-12-13
 
-Cobertura de testes para o cartão de negociação da 0.7.0.
+Cobertura de testes para o cartão de negociação da 0.7.0 e alinhamento da
+vitrine pública à marca EIXO.
 
 ### Adicionado
 
@@ -16,6 +17,16 @@ Cobertura de testes para o cartão de negociação da 0.7.0.
   aviso de "sem próximo passo", o tempo na etapa, a marcação de parada na etapa
   e a data de fechamento vencida, mas só os cálculos estavam cobertos. Agora o
   próprio cartão é testado em cada um desses estados.
+
+### Corrigido
+
+- **Vitrine sem resíduos da marca original:** `SECURITY.md`, o código de
+  conduta, os modelos de issue e o `app.json` deixam de citar o Chatwoot e
+  passam ao EIXO, em português.
+- **Versão no README:** passa a apontar a versão atual (antes travada em 0.3.0).
+- **O que a interface promete:** README e landing deixam claro que o WhatsApp é
+  por QR Code via Evolution API (a API oficial da Meta não é suportada) e que a
+  baixa automática de Pix exige as credenciais de um provedor (PSP).
 
 ## [0.7.0] — 2026-12-13
 
@@ -453,6 +464,7 @@ automação e IA** com os módulos de negócio próprios, tudo em português.
   caixa de entrada unificada, relatórios e Help Center, com a primeira
   configuração de marca e idioma.
 
+[0.7.1]: https://github.com/torresguilherme/eixo/releases/tag/v0.7.1
 [0.4.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.4.0
 [0.3.0]: https://github.com/torresguilherme/eixo/releases/tag/v0.3.0
 [0.2.2]: https://github.com/torresguilherme/eixo/releases/tag/v0.2.2
