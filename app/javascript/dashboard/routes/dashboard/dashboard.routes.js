@@ -25,6 +25,7 @@ import ShopifySelectAccount from './shopify/SelectAccount.vue';
 import OnboardingAccountDetails from './onboarding/Index.vue';
 import OnboardingInboxSetup from './onboarding/InboxSetup.vue';
 import SetupGuide from './gettingStarted/Index.vue';
+import { routes as homeRoutes } from './home/home.routes';
 
 export default {
   routes: [
@@ -45,6 +46,7 @@ export default {
           },
           component: SetupGuide,
         },
+        ...homeRoutes,
         ...captainRoutes,
         ...copilotRoutes,
         ...crmRoutes,
