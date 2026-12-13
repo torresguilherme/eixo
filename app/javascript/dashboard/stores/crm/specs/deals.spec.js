@@ -162,6 +162,18 @@ describe('crm deals store', () => {
   });
 
   describe('fetchSummary', () => {
+    it('sends the viewer time zone along with a period', async () => {
+      CrmDealsAPI.summary.mockResolvedValue({ data: { payload: {} } });
+
+      await store.fetchSummary({ from: '2026-12-01', to: '2026-12-12' });
+
+      expect(CrmDealsAPI.summary).toHaveBeenCalledWith({
+        from: '2026-12-01',
+        to: '2026-12-12',
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      });
+    });
+
     it('stores the camelized summary payload from the metrics endpoint', async () => {
       CrmDealsAPI.summary.mockResolvedValue({
         data: {
