@@ -4,7 +4,7 @@ import parsePhoneNumber from 'libphonenumber-js';
 import { useI18n } from 'vue-i18n';
 import countries from 'shared/constants/countries.js';
 import { useVuelidate } from '@vuelidate/core';
-import { required, minLength, numeric } from '@vuelidate/validators';
+import { requiredIf, minLength, numeric } from '@vuelidate/validators';
 import {
   getActiveCountryCode,
   getActiveDialCode,
@@ -47,11 +47,13 @@ const rules = {
     minLength: minLength(2),
     numeric,
   },
+  // The phone is optional, so the dial code only matters once a number is
+  // typed. Requiring it always made every form that embeds this field (new
+  // contact, for one) unsavable when the browser couldn't guess the country.
   activeDialCode: {
-    required,
-    validDialCode: value => {
-      return countries.some(country => country.dial_code === value);
-    },
+    required: requiredIf(() => Boolean(phoneNumber.value)),
+    validDialCode: value =>
+      !value || countries.some(country => country.dial_code === value),
   },
 };
 
