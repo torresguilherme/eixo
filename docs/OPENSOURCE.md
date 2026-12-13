@@ -23,6 +23,33 @@ impeçam a abertura.
 | Caminhos pessoais (`C:\Users\…`, `/home/…`) e IPs internos | Nenhum em arquivo versionado. |
 | Capturas de tela/evidências | Fora do versionamento (ficam em artefato de CI). |
 
+## Verificação do `SECRET_KEY_BASE` local (2026-12-13)
+
+O `.env` deste ambiente de desenvolvimento carrega um `SECRET_KEY_BASE` real,
+que **não** está sob a versão do Git. Foi checado se essa chave já vazou em
+algum ponto do repositório. O resultado é **negativo em todas as frentes**: a
+chave existe apenas no arquivo `.env` local e nunca foi versionada.
+
+| Verificação | Ferramenta | Resultado |
+| --- | --- | --- |
+| Valor completo no conteúdo versionado | `git grep` | Não encontrado |
+| Valor completo no histórico de todos os refs | `git log --all -S "<valor>"` | Não encontrado |
+| Prefixo curto (pega cópias truncadas) | `git log --all -S "<prefixo>"` | Não encontrado |
+| Projeto inteiro (`*.env*`, `*.yml`, `*.json`, `*.sh`, `*.md`) | busca em arquivos | Só aparece no `.env` local (ignorado) |
+| Stash e reflog | `git stash list`, `git reflog` | Nenhuma menção |
+| Conteúdo compactado do histórico | varredura binária nos `.pack` de `.git/objects` | Nenhum pacote contém a string |
+
+**Conclusão:** a chave **não está comprometida** e **pode ser mantida como
+está**; não é preciso rotacioná-la. A varredura binária dos pacotes é a prova
+mais forte: ela lê o conteúdo comprimido de cada objeto do histórico, então
+confirma que a chave nunca esteve em um commit, branch ou tag.
+
+**Ressalva:** ela só é segura de manter porque nunca foi publicada. Se o `.env`
+for copiado para um servidor, backup compartilhado, chat ou paste público,
+rotacione-a (`openssl rand -hex 64`). Trocar a chave invalida as sessões ativas,
+o que é esperado. Manter ativados *Secret scanning* e *Push protection* no
+GitHub (ver "Ações manuais") impede vazamento futuro.
+
 ## Ajustes feitos nesta rodada
 
 - **`NOTICE`** (novo): declara a origem do fork, a divisão MIT × Enterprise e
