@@ -164,7 +164,7 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   end
 
   def summary_params
-    params.permit(:pipeline_id, :currency, :from, :to)
+    params.permit(:pipeline_id, :currency, :from, :to, :timezone)
   end
 
   def closable_status?

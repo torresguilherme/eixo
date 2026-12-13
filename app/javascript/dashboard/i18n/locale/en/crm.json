@@ -46,12 +46,37 @@
         "LOST_VALUE": "Lost value",
         "WEIGHTED_VALUE": "Weighted pipeline",
         "AVERAGE_VALUE": "Average deal",
-        "WIN_RATE": "Win rate"
+        "WIN_RATE": "Win rate",
+        "OPEN_HELPER": "{count} open deal | {count} open deals",
+        "WEIGHTED_HELPER": "Expected revenue, by each stage chance",
+        "WON_HELPER": "{count} deal won | {count} deals won",
+        "WIN_RATE_HELPER": "{won} won out of {closed} closed",
+        "LOST_HELPER": "{count} deal lost | {count} deals lost",
+        "TOTAL_HELPER": "{count} deal in the period | {count} deals in the period"
       },
       "STAGE_BREAKDOWN": "Deals by stage",
       "ASSIGNEE_BREAKDOWN": "Deals by owner",
       "NO_DATA": "No deals yet",
-      "NO_DATA_SUBTITLE": "Create your first deal to see metrics here."
+      "NO_DATA_SUBTITLE": "Create your first deal to see metrics here.",
+      "PERIOD": {
+        "LABEL": "Period",
+        "ALL": "All time",
+        "THIS_MONTH": "This month",
+        "LAST_30_DAYS": "Last 30 days",
+        "THIS_YEAR": "This year",
+        "CUSTOM": "Custom"
+      },
+      "ATTENTION": {
+        "TITLE": "Deals that need you",
+        "COUNT": "{count} deal | {count} deals",
+        "EMPTY": "All good: no open deal is overdue or stuck.",
+        "REASONS": {
+          "OVERDUE": "Overdue task: {task}",
+          "CLOSE_DATE": "Expected close date has passed",
+          "NO_NEXT_STEP": "No next step defined",
+          "STALLED": "Stuck for {days} days in the same stage"
+        }
+      }
     },
     "PIPELINE": {
       "TITLE": "Sales pipeline",
