@@ -49,6 +49,9 @@ Edite `/opt/eixo-app/conf/.env` na VPS (`SMTP_*` para enviar convites e
 redefinição de senha; demais opções no `.env.example` do repositório) e rode
 `./deploy/app/atualizar.sh`.
 
+Facebook, Instagram e TikTok ficam apagados até você conectar um aplicativo
+de cada plataforma: veja o passo a passo em [docs/CONECTAR_META.md](../../docs/CONECTAR_META.md).
+
 ## Backup
 
 ```bash

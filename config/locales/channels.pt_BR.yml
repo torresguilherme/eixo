@@ -1,0 +1,19 @@
+pt_BR:
+  activerecord:
+    attributes:
+      channel/telegram:
+        bot_token: 'Token do bot'
+      channel/whatsapp:
+        provider_config: 'Conexão com o WhatsApp'
+    errors:
+      models:
+        channel/telegram:
+          attributes:
+            bot_token:
+              invalid_token: 'inválido: confira se copiou o token inteiro que o BotFather enviou'
+              webhook_setup_failed: 'aceito, mas o Telegram não conseguiu avisar o EIXO das mensagens novas (confira se o endereço do EIXO está acessível pela internet)'
+        channel/whatsapp:
+          attributes:
+            provider_config:
+              invalid_credentials: 'recusada: o número, o token ou a chave informados não foram aceitos pelo provedor'
+              app_secret_required: 'precisa da chave secreta do aplicativo (App Secret) da Meta'

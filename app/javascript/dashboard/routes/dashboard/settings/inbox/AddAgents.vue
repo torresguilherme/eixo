@@ -112,6 +112,7 @@ export default {
                 :placeholder="$t('INBOX_MGMT.ADD.AGENTS.PICK_AGENTS')"
                 :menu-items="agentMenuItems"
                 show-dropdown
+                :auto-open-dropdown="false"
                 skip-label-dedup
                 @add="handleAgentAdd"
                 @remove="handleAgentRemove"

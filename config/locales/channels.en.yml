@@ -1,0 +1,14 @@
+en:
+  activerecord:
+    errors:
+      models:
+        channel/telegram:
+          attributes:
+            bot_token:
+              invalid_token: 'invalid token'
+              webhook_setup_failed: 'error setting up the webook'
+        channel/whatsapp:
+          attributes:
+            provider_config:
+              invalid_credentials: 'Invalid Credentials'
+              app_secret_required: 'App secret is required'
