@@ -15,8 +15,12 @@ Site: **https://eixocrm.cv/**
 - [ ] Você **não commitou** a pasta `enterprise/` (ela está no `.gitignore`; o
       repositório é o **Community Edition**, sob MIT — isso é o que te dá
       tranquilidade para divulgar).
-- [ ] As imagens de capa do repositório (`.github/screenshots/`) aparecem
-      bonitas na pré-visualização do link.
+- [ ] As **Discussions** estão habilitadas (já estão) — é o canal mais amigável
+      para dúvidas e feedback do lançamento.
+- [ ] O link abre bonito na pré-visualização (título, descrição, imagem de capa).
+- [ ] A descrição do repositório reflete o produto: *"CRM, atendimento
+      omnichannel, automação e IA em um só lugar. Open source (MIT),
+      self-hosted, em português."*
 - [ ] Você tem uma frase de resposta pronta para "não consegui instalar" — a
       primeira impressão de um post técnico costuma ser isso (veja o FAQ abaixo).
 

@@ -106,16 +106,41 @@ atualização dirigida:
   vulneráveis: `brace-expansion`, `cross-spawn`, `fast-uri`, `glob`, `js-yaml`,
   `prosemirror-view`/`prosemirror-model`, `terser`, `ws`, `@xmldom/xmldom`,
   `follow-redirects`, `postcss-selector-parser`, `browserslist`,
-  `@babel/runtime`, `flatted`, `linkify-it`, `lodash`, `source-map-js`,
-  `@vue/server-renderer`, entre outras. O `vite` e o `vitest` também foram
-  subidos para as versões corrigidas dentro do *major* atual (6.4.3 e 3.2.6).
+  `@babel/runtime`, `flatted`, `launch-editor`, `minimatch`, `linkify-it`,
+  `lodash`, `source-map-js`, `@intlify/core-base`, `@vue/server-renderer`, entre
+  outras. O `vite` e o `vitest` também foram subidos para as versões corrigidas
+  dentro do *major* atual (`vite` 6.4.2 → **6.4.5**, `vitest` 3.0.5 → 3.2.6).
+  O `markdown-it` transitivo (que vinha do `histoire` em 12.3.2) foi forçado a
+  **14.3.3** por override, então a mesma versão corrigida serve para o projeto e
+  para as ferramentas.
   Um override **global** em `prosemirror-model` foi necessário para unificar a
   versão que o `prosemirror-view` moderno puxa, evitando o erro clássico
   *"multiple versions of prosemirror-model were loaded"*.
 
-Resultado: **de 138 para 24 vulnerabilidades** no geral, e **nenhuma crítica em
-produção** (as que restam são de ferramentas de desenvolvimento: lint, vitest,
-bundler). A suíte de testes do frontend foi comparada com o estado anterior —
+Resultado: **de 138 para 49 alertas** no GitHub (a análise do Dependabot é
+assíncrona e ainda reconcilia parte dos antigos), com **zero vulnerabilidades em
+dependências de produção** (`pnpm audit --prod` reporta
+`{info:0, low:0, moderate:0, high:0, critical:0}`). O que resta no painel são
+alertas de **ferramentas de desenvolvimento** (lint, vitest, bundler) e da suíte
+E2E separada (`tests/playwright/`), que não afetam o servidor.
+
+### O que não foi subido de propósito
+
+- **`vitest` 3 → 4.** É um *major* que faz **8 arquivos de teste falharem**
+  (`useWhatsappCallSession`, `useExactTimestamp`, `useFileUpload`,
+  `editorContentHelper`, `widget/api/endPoints`, `AnalyticsHelper`, `useDarkMode`
+  e `widget store/conversation/actions`) — nenhum falha hoje. O único alerta que
+  o vitest 4 resolve é *moderate* e **apenas em ferramenta de teste**, que não
+  roda em produção. Trocar estabilidade de suíte por um advisory não explorável
+  não se paga; fica no radar para quando o 4.x amadurecer.
+- **`markdown-it` 12 → 15 (via lockfile).** Resolvido sem major arriscado: o
+  12.3.2 era transitivo do `histoire` (docs de componentes, dev-only) e foi
+  fixado em 14.3.3 por override.
+- **PRs do Dependabot com salto de major** (`hashie` 6, `line-bot-api` 2,
+  `wavesurfer` 8, Node 26, Ruby 4.0): fechados e documentados; revisitar de forma
+  dirigida.
+
+A suíte de testes do frontend foi comparada com o estado anterior —
 **mesmas falhas pré-existentes, nenhuma regressão nova**. Para refazer:
 
 ```sh
