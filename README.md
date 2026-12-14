@@ -142,6 +142,15 @@ distribui publicamente é o **EIXO Community Edition**, sob a licença MIT. O pa
 a passo para publicar o repositório e oferecer o EIXO comercialmente está em
 [`docs/DIVULGACAO.md`](./docs/DIVULGACAO.md).
 
+## Comunidade e contribuição
+
+Dúvidas, ideias e relatos de uso são bem-vindos nas
+[Discussions](https://github.com/torresguilherme/eixo/discussions).
+
+- **Bug ou pedido de recurso:** abra uma [issue](https://github.com/torresguilherme/eixo/issues).
+- **Vulnerabilidade de segurança:** siga o [SECURITY.md](./SECURITY.md) (não use issue pública).
+- **Contribuir com código:** veja [`docs/DESENVOLVIMENTO.md`](./docs/DESENVOLVIMENTO.md) e o [código de conduta](./CODE_OF_CONDUCT.md).
+
 ## Baseado no Chatwoot
 
 O EIXO é construído sobre o [Chatwoot](https://github.com/chatwoot/chatwoot), uma plataforma de atendimento ao cliente de código aberto, e distribui o trabalho original sob a licença MIT. Obrigado à equipe e à comunidade do Chatwoot.
