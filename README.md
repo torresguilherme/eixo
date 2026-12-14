@@ -66,10 +66,12 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão atual é a **0.7.3**. O histórico completo de melhorias está no
+A versão estável publicada é a **0.7.3**. A **0.7.4-beta.1** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.7.4-beta.1** — backup do banco usado pelo Rails, restauração verificada,
+  instalação sem WhatsApp por padrão e links de instalação corrigidos.
 - **0.7.3** — preparação para a divulgação pública: o repositório passa a ser o
   **Community Edition** (MIT) e as vulnerabilidades de dependências de produção
   são zeradas. Detalhes abaixo e em [`docs/OPENSOURCE.md`](./docs/OPENSOURCE.md).

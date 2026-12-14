@@ -6,6 +6,22 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.7.4-beta.1] — 2026-12-14
+
+Primeira beta para pilotos com dados de teste.
+
+### Corrigido
+
+- O backup do Docker Compose usa o mesmo banco do Rails e rejeita bancos sem o esquema do EIXO.
+- A suíte de ponta a ponta restaura um backup e verifica a conta de teste recuperada.
+- Os links da landing para instalação e licença apontam para a branch `main`.
+
+### Alterado
+
+- A integração opcional com WhatsApp usa a imagem da Evolution compilada localmente com a correção de pareamento.
+- Os builds da Community Edition excluem `enterprise/` e `spec/enterprise/`.
+- A imagem da beta tem uma tag própria no GHCR e preserva a tag `latest` para versões estáveis.
+
 ## [0.7.3] — 2026-12-14
 
 Preparação para a divulgação pública: o repositório passa a ser distribuído como
