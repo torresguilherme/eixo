@@ -1,5 +1,5 @@
-<img src="./.github/screenshots/header.png?v=0.3.0b#gh-light-mode-only" width="100%" alt="EIXO"/>
-<img src="./.github/screenshots/header-dark.png?v=0.3.0b#gh-dark-mode-only" width="100%" alt="EIXO"/>
+<img src="./.github/screenshots/header.png?v=0.7.2#gh-light-mode-only" width="100%" alt="EIXO"/>
+<img src="./.github/screenshots/header-dark.png?v=0.7.2#gh-dark-mode-only" width="100%" alt="EIXO"/>
 
 ___
 
@@ -9,8 +9,8 @@ ___
 
 O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
 
-<img src="./.github/screenshots/dashboard.png?v=0.3.0c#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
-<img src="./.github/screenshots/dashboard-dark.png?v=0.3.0c#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard.png?v=0.7.2#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard-dark.png?v=0.7.2#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
 
 ---
 
@@ -134,6 +134,13 @@ Para colocar no ar em uma VPS (a partir de 2 GB de RAM, x86 ou ARM), siga o guia
 ## Segurança
 
 Encontrou uma vulnerabilidade? Consulte o arquivo [SECURITY.md](./SECURITY.md).
+
+## Divulgar e usar comercialmente
+
+O EIXO pode ser usado, modificado, distribuído e **vendido** — desde que a pasta
+`enterprise/` seja tratada conforme a licença comercial herdada do Chatwoot.
+O passo a passo para publicar o repositório e oferecer o EIXO comercialmente está
+em [`docs/DIVULGACAO.md`](./docs/DIVULGACAO.md).
 
 ## Baseado no Chatwoot
 
