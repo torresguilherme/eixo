@@ -167,12 +167,13 @@ para os termos completos.
 
 ### Community Edition e a pasta `enterprise/`
 
-O repositório público é o **EIXO Community Edition**: **não inclui** a pasta
+O checkout atual e a imagem da **EIXO Community Edition** excluem a pasta
 `enterprise/` do Chatwoot, cuja licença comercial ("Chatwoot Enterprise License")
 proíbe publicar, distribuir ou vender sem assinatura válida. Ela fica apenas no
 ambiente local de desenvolvimento e **não é versionada** (está no `.gitignore`).
 
-- **Todo o código versionado aqui** (o EIXO e o núcleo do Chatwoot) está sob MIT.
+- A Community Edition inclui o EIXO e o núcleo MIT do Chatwoot. Para a
+  distribuição de versões anteriores, veja o [checklist](./docs/DIVULGACAO.md#antes-de-divulgar-checklist).
 - Quem quiser os recursos Premium herdados (SAML, marca personalizada, auditoria,
   capacidade de agente, chamadas de voz) precisaria adicionar a pasta
   `enterprise/` por conta própria — e, para usá-la em **produção**, precisa de

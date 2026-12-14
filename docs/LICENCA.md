@@ -10,12 +10,16 @@ O EIXO é um fork do Chatwoot. O arquivo `LICENSE` divide o código em duas part
 
 ## Remoção do `enterprise/` da distribuição pública (2026-12-14)
 
-Para publicar o EIXO sem risco de reivindicação da Chatwoot, a pasta
-`enterprise/` **deixou de ser versionada** no repositório público (entrou no
-`.gitignore`). A licença `enterprise/LICENSE` proíbe explicitamente *"copiar,
+Desde a `v0.7.3`, o checkout da versão Community Edition exclui a pasta
+`enterprise/`. O `.gitignore` também mantém a pasta fora de novos commits, e o
+`.dockerignore` a exclui das imagens construídas localmente. A licença
+`enterprise/LICENSE` proíbe explicitamente *"copiar,
 mesclar, publicar, distribuir, sublicenciar e/ou vender"* o Software Enterprise
 sem uma assinatura válida da Chatwoot — mantê-la num repositório público é
-justamente o cenário que essa cláusula veda.
+justamente o cenário que essa cláusula veda. A ausência da pasta na versão
+atual não comprova a limpeza do histórico, das referências de PR e dos
+artefatos publicados anteriormente. Confira essas cópias no
+[checklist de divulgação](./DIVULGACAO.md#antes-de-divulgar-checklist).
 
 O que isso significa na prática:
 

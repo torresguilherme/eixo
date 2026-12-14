@@ -13,14 +13,24 @@ set -eu
 BACKUP_HOUR="${BACKUP_HOUR:-3}"
 BACKUP_KEEP_DAYS="${BACKUP_KEEP_DAYS:-7}"
 DIR=/backups
+export PGHOST="${POSTGRES_HOST:?POSTGRES_HOST is required}"
+export PGPORT="${POSTGRES_PORT:?POSTGRES_PORT is required}"
+export PGUSER="${POSTGRES_USERNAME:?POSTGRES_USERNAME is required}"
 export PGPASSWORD="${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+database="${DATABASE_URL:-${POSTGRES_DATABASE:?POSTGRES_DATABASE is required}}"
 
 run_backup() {
-  stamp=$(date +%Y-%m-%d_%H%M)
-  pg_dump -h postgres -U postgres -d chatwoot -Fc -f "$DIR/chatwoot_$stamp.dump.part"
-  mv "$DIR/chatwoot_$stamp.dump.part" "$DIR/chatwoot_$stamp.dump"
-  tar -czf "$DIR/storage_$stamp.tar.gz.part" -C /storage .
-  mv "$DIR/storage_$stamp.tar.gz.part" "$DIR/storage_$stamp.tar.gz"
+  if [ "$(psql --dbname="$database" -XAt -v ON_ERROR_STOP=1 -c "SELECT to_regclass('accounts') IS NOT NULL")" != t ]; then
+    echo "EIXO backup failed: the configured database does not contain the accounts table" >&2
+    return 1
+  fi
+
+  stamp=$(date +%Y-%m-%d_%H%M%S)
+  pg_dump --dbname="$database" -Fc -f "$DIR/chatwoot_$stamp.dump.part" || return 1
+  tar -czf "$DIR/storage_$stamp.tar.gz.part" -C /storage . || return 1
+  mv "$DIR/chatwoot_$stamp.dump.part" "$DIR/chatwoot_$stamp.dump" || return 1
+  mv "$DIR/storage_$stamp.tar.gz.part" "$DIR/storage_$stamp.tar.gz" || return 1
+  touch "$DIR/.last-successful-backup" || return 1
   find "$DIR" -maxdepth 1 \( -name 'chatwoot_*.dump' -o -name 'storage_*.tar.gz' \) \
     -mtime +"$((BACKUP_KEEP_DAYS - 1))" -delete
   find "$DIR" -maxdepth 1 -name '*.part' -mmin +720 -delete

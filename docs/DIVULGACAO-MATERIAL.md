@@ -7,20 +7,25 @@ Site: **https://eixocrm.cv/**
 
 ---
 
-## Estado atual (já pronto)
+## Estado atual
 
 Tudo abaixo **já foi feito** no repositório:
 
 - ✅ Repositório **público**, com descrição, tópicos e homepage (`https://eixocrm.cv/`).
-- ✅ **Community Edition (MIT)**: a pasta `enterprise/` não é versionada — o maior
-  risco jurídico para divulgar está eliminado.
+- ✅ **Community Edition (MIT)**: a árvore atual da `main` e a imagem `0.7.3`
+  excluem `enterprise/`. A regularização dos artefatos históricos está no checklist.
 - ✅ **Discussions**, **Issues** e **Secret scanning + Push protection** ativados.
-- ✅ CI rodando no modo Community; **0 PRs/issues abertos**.
-- ✅ **0 vulnerabilidades em dependências de produção** (`pnpm audit --prod`).
+- ✅ CI executado no modo Community.
+- ✅ **0 vulnerabilidades conhecidas nas dependências npm de produção** na revisão
+  da `0.7.3` (`pnpm audit --prod`).
 - ✅ **Releases publicadas** até a **v0.7.3** (a página de Releases bate com o README).
 - ✅ Material de post pronto (LinkedIn, X, grupos, Reddit) e FAQ deste documento.
 
-## O que falta a você (2 minutos, só na interface do GitHub)
+## Antes de publicar os textos
+
+- [ ] Confirmar a retirada do código Enterprise das referências e imagens públicas
+      históricas. Veja o [checklist técnico](./DIVULGACAO.md#antes-de-divulgar-checklist).
+- [ ] Validar a instalação e a restauração de um backup da versão que será divulgada.
 
 - [ ] **Social preview do repositório** (a imagem que aparece quando o link é
       compartilhado no LinkedIn/WhatsApp). Não há endpoint de API; faça em

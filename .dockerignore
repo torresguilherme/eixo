@@ -1,6 +1,8 @@
 .bundle
 .env
 .env.*
+/enterprise/
+/spec/enterprise/
 docker-compose.*
 docker/Dockerfile
 docker/dockerfiles

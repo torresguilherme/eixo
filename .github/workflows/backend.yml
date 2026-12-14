@@ -52,6 +52,17 @@ jobs:
           fi
           bundle exec rubocop --force-exclusion "${FILES[@]}"
 
+  community-edition:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Reject tracked Enterprise files
+        run: |
+          if [ -n "$(git ls-files -- enterprise/ spec/enterprise/)" ]; then
+            echo '::error::The Community Edition must not contain tracked Enterprise files.'
+            exit 1
+          fi
+
   audit:
     runs-on: ubuntu-24.04
     steps:
@@ -121,26 +132,19 @@ jobs:
       - name: Install libvips
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64
 
-      - name: Enforce Community Edition (no enterprise code)
-        # The public repo must not carry Chatwoot Enterprise code. If the
-        # directory is ever reintroduced, this removes it so the suite runs as a
-        # self-hosted owner would (see docs/LICENCA.md).
-        run: |
-          if [ -d enterprise ]; then
-            echo "::warning::enterprise/ is present; the EIXO public repo is Community Edition. Removing it for this run."
-            rm -rf enterprise spec/enterprise
-          fi
-
       - name: Prepare database
         run: bundle exec rake db:create db:schema:load
 
       - name: Run RSpec (sharded)
+        env:
+          RSPEC_SHARD_INDEX: ${{ matrix.ci_node_index }}
+          RSPEC_SHARD_COUNT: ${{ matrix.ci_node_total }}
         run: |
           # Round-robin split keeps slow specs spread across the shards.
           mapfile -t SPEC_FILES < <(find spec -name '*_spec.rb' | sort)
           TESTS=()
           for i in "${!SPEC_FILES[@]}"; do
-            if [ $(( i % ${{ matrix.ci_node_total }} )) -eq ${{ matrix.ci_node_index }} ]; then
+            if (( i % RSPEC_SHARD_COUNT == RSPEC_SHARD_INDEX )); then
               TESTS+=("${SPEC_FILES[$i]}")
             fi
           done
