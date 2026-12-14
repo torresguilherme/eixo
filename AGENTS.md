@@ -82,6 +82,13 @@
 
 ## Enterprise Compatibility
 
+> **Nota do EIXO:** o repositório público é a **Community Edition** e **não
+> versiona** a pasta `enterprise/` (nem `spec/enterprise/`), por questão de
+> licença — ver [`docs/LICENCA.md`](docs/LICENCA.md). Elas podem existir no
+> ambiente local de desenvolvimento. O código do núcleo funciona sem elas, e a
+> CI roda nesse modo. As orientações abaixo continuam válidas para quem
+> desenvolve com a pasta presente.
+
 - Before changing core logic or public APIs, search both `app/` and `enterprise/` for related implementations. Keep request/response contracts compatible and mirror shared-code renames/moves where needed.
 - Extend existing OSS functionality for Enterprise through modules (`prepend_mod_with` / `include_mod_with`), hooks, flags, or configuration instead of hardcoding plan/instance-specific behavior in OSS. Put Enterprise-exclusive functionality under `enterprise/`.
 - For new endpoints, services, and models, consider the extension points Enterprise needs to avoid hard forks. Put Enterprise specs under `spec/enterprise`, mirroring OSS layout where applicable.

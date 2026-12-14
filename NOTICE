@@ -18,6 +18,8 @@ apenas para atribuir a origem do código.
   pode ser copiado e modificado para desenvolvimento e teste, mas o uso em
   produção exige uma assinatura válida do Chatwoot. Não mova código de
   `enterprise/` para fora da pasta para escapar desses termos.
+  **Este repositório é distribuído como Community Edition e NÃO inclui a pasta
+  `enterprise/`** (ver `docs/LICENCA.md`).
 - Os módulos próprios do EIXO (CRM/funil, Pix, propostas, financeiro, catálogo,
   agenda e consultas) foram escritos para este projeto e estão sob MIT. O
   registro técnico de que nenhum deles derivou do código enterprise do Chatwoot

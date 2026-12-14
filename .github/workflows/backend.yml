@@ -1,13 +1,13 @@
 name: Backend Lint & Test
 
 # Runs RuboCop, the dependency audit and the full RSpec suite on every push to
-# main and every pull request. The suite runs twice:
+# main and every pull request.
 #
-# - `community`: with `enterprise/` removed, the way a self-hosted owner can run
-#   EIXO without any Chatwoot Enterprise code. All EIXO modules (CRM, catalog,
-#   tracking, proposals, Pix, finance, calendar, consultations) live in the core
-#   and must pass here.
-# - `full`: with `enterprise/` present, covering the enterprise overlays.
+# The EIXO public repository is the Community Edition: it ships without the
+# Chatwoot `enterprise/` directory (see docs/LICENCA.md), so the suite runs once
+# as a self-hosted owner would: all EIXO modules (CRM, catalog, tracking,
+# proposals, Pix, finance, calendar, consultations) live in the core and must
+# pass without any Chatwoot Enterprise code.
 
 on:
   push:
@@ -65,12 +65,11 @@ jobs:
           bundle exec bundle-audit check
 
   rspec:
-    name: rspec (${{ matrix.edition }} ${{ matrix.ci_node_index }})
+    name: rspec (${{ matrix.ci_node_index }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        edition: [community, full]
         ci_node_total: [8]
         ci_node_index: [0, 1, 2, 3, 4, 5, 6, 7]
 
@@ -122,9 +121,15 @@ jobs:
       - name: Install libvips
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips42t64
 
-      - name: Remove enterprise code
-        if: matrix.edition == 'community'
-        run: rm -rf enterprise spec/enterprise
+      - name: Enforce Community Edition (no enterprise code)
+        # The public repo must not carry Chatwoot Enterprise code. If the
+        # directory is ever reintroduced, this removes it so the suite runs as a
+        # self-hosted owner would (see docs/LICENCA.md).
+        run: |
+          if [ -d enterprise ]; then
+            echo "::warning::enterprise/ is present; the EIXO public repo is Community Edition. Removing it for this run."
+            rm -rf enterprise spec/enterprise
+          fi
 
       - name: Prepare database
         run: bundle exec rake db:create db:schema:load
@@ -147,5 +152,5 @@ jobs:
         uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: rails-log-${{ matrix.edition }}-${{ matrix.ci_node_index }}
+          name: rails-log-${{ matrix.ci_node_index }}
           path: log

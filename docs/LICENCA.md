@@ -8,9 +8,32 @@ O EIXO é um fork do Chatwoot. O arquivo `LICENSE` divide o código em duas part
 - **Todo o resto**: licença MIT, que permite usar, modificar e redistribuir,
   mantendo o aviso de copyright.
 
-No PR #2 (commit `2b5003c2e`), 329 arquivos foram movidos de `enterprise/` para o
-núcleo (`app/`, `spec/`) e 10 foram apagados. Este documento registra a
-verificação de que nenhum deles veio do código enterprise do Chatwoot.
+## Remoção do `enterprise/` da distribuição pública (2026-12-14)
+
+Para publicar o EIXO sem risco de reivindicação da Chatwoot, a pasta
+`enterprise/` **deixou de ser versionada** no repositório público (entrou no
+`.gitignore`). A licença `enterprise/LICENSE` proíbe explicitamente *"copiar,
+mesclar, publicar, distribuir, sublicenciar e/ou vender"* o Software Enterprise
+sem uma assinatura válida da Chatwoot — mantê-la num repositório público é
+justamente o cenário que essa cláusula veda.
+
+O que isso significa na prática:
+
+- **O produto continua 100% funcional.** O código do núcleo não referencia
+  `Enterprise::` diretamente (0 ocorrências); a integração é feita pela flag
+  `ChatwootApp.enterprise?`, que só é verdadeira quando a pasta existe
+  (`lib/chatwoot_app.rb`). Sem a pasta, o EIXO roda como **Community Edition**,
+  sob MIT.
+- **Perde-se as features premium** que viviam em `enterprise/` (Captain,
+  relatórios avançados, papéis customizados, chamadas, etc.) para quem clona o
+  repositório público. Elas não fazem parte da oferta open-source.
+- **Localmente**, a pasta pode continuar no seu disco (não versionada) para
+  desenvolvimento. Uma cópia de segurança foi feita antes da remoção.
+- **O que é original do EIXO permanece no núcleo.** A auditoria de 10/12/2026
+  (abaixo) confirma que nenhum dos 329 arquivos movidos de `enterprise/` para o
+  núcleo deriva do código enterprise do Chatwoot — são módulos escritos para o
+  EIXO (CRM/funil, Pix, propostas, financeiro, catálogo, agenda, campanhas) e
+  já estão sob MIT.
 
 ## Como foi verificado (10/12/2026)
 

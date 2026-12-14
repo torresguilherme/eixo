@@ -52,6 +52,16 @@ GitHub (ver "Ações manuais") impede vazamento futuro.
 
 ## Ajustes feitos nesta rodada
 
+- **Community Edition (2026-12-14): a pasta `enterprise/` deixou de ser
+  versionada** (assim como `spec/enterprise/`). Decisão de licença: a
+  `enterprise/LICENSE` da Chatwoot proíbe publicar/distribuir esse código sem
+  assinatura válida, e o repositório é público. O código do núcleo não referencia
+  `Enterprise::` (a integração é por `ChatwootApp.enterprise?`, que só é
+  verdadeira quando a pasta existe), então o produto roda como **Community
+  Edition (MIT)**. As pastas seguem no ambiente local (fora do git) para
+  desenvolvimento. Detalhes em [`docs/LICENCA.md`](./LICENCA.md). O workflow
+  `backend.yml` foi simplificado para rodar só nesse modo, com um guard que
+  remove `enterprise/` caso alguém o reintroduza por engano.
 - **`NOTICE`** (novo): declara a origem do fork, a divisão MIT × Enterprise e
   que o EIXO **não é afiliado, patrocinado ou endossado pela Chatwoot Inc.**
 - **`.github/FUNDING.yml`**: doava para o Open Collective e o GitHub **do

@@ -18,6 +18,12 @@ e [`LICENSE`](../LICENSE).
 | Tudo **fora** de `enterprise/` | **MIT (Expat)** | Usar, modificar, distribuir e **vender** livremente, mantendo o aviso de copyright. |
 | A pasta **`enterprise/`** | **Chatwoot Enterprise License** | Copiar/modificar para **desenvolvimento e teste**. **Uso em produção exige assinatura válida do Chatwoot**; o código não pode ser movido para fora da pasta. |
 
+> **Atualização (2026-12-14):** a pasta `enterprise/` **não é mais versionada**
+> no repositório público (está no `.gitignore`). O que se distribui publicamente
+> é **apenas o núcleo MIT**, ou seja, o **EIXO Community Edition**. Assim o
+> repositório não carrega código sob a licença Enterprise da Chatwoot, o que
+> elimina o risco de reivindicação. Detalhes em [`docs/LICENCA.md`](./LICENCA.md).
+
 O registro técnico de que o código do EIXO (CRM, Pix, propostas, financeiro,
 catálogo, agenda/consultas) foi escrito para o projeto e **não** deriva do
 `enterprise/` do Chatwoot está em [`docs/LICENCA.md`](./LICENCA.md).
@@ -25,12 +31,13 @@ catálogo, agenda/consultas) foi escrito para o projeto e **não** deriva do
 ### O que isso significa na prática
 
 - **Vender suporte, hospedagem ou implantação do EIXO:** permitido, sem
-  obstáculo de licença — o que você entrega é código MIT (próprio ou herdado do
-  núcleo do Chatwoot). Você não está revendendo o `enterprise/` do Chatwoot.
-- **Se a instalação do cliente incluir a pasta `enterprise/`** (recursos Premium
-  herdados: SAML, marca personalizada, auditoria, capacidade de agente, chamadas
-  de voz), o **cliente** precisa de uma assinatura válida do Chatwoot para usar
-  esses recursos em produção. Deixe isso explícito na proposta.
+  obstáculo de licença — o que você entrega é código MIT. Você não está
+  revendendo o `enterprise/` do Chatwoot.
+- **O repositório público é Community Edition.** Quem clona recebe só o núcleo
+  MIT. Se algum cliente precisar dos recursos Premium herdados (SAML, marca
+  personalizada, auditoria, capacidade de agente, chamadas de voz), a pasta
+  `enterprise/` teria de ser adicionada **por ele**, e aí o **cliente** precisa de
+  uma assinatura válida do Chatwoot para usá-la em produção.
 - **Não copie arquivos de `enterprise/` para fora da pasta** para "esconder" a
   dependência. O código do EIXO fica no núcleo (`app/`, `lib/`, `spec/`).
 
@@ -85,11 +92,22 @@ catálogo, agenda/consultas) foi escrito para o projeto e **não** deriva do
 - Dados de clientes ficam no servidor de quem instala — use isso como argumento
   de privacidade (LGPD), mas **não** prometa conformidade automática.
 
-## Se você pretende vender/distribuir com `enterprise/`
+## Vender/distribuir com tranquilidade
 
-Providencie uma **revisão jurídica** da sua situação antes de faturar. Este
-documento e o [`NOTICE`](../NOTICE) registram a origem e a divisão de licenças,
-mas a decisão legal é do mantenedor. Um caminho mais simples, se a intenção
-comercial for forte, é **remover a pasta `enterprise/`** do repositório público
-e oferecer só o núcleo MIT — o que elimina o risco, ao custo dos recursos Premium
-herdados.
+A pasta `enterprise/` **já foi removida** do repositório público (ver topo deste
+documento). O que se distribui é o **EIXO Community Edition**, sob MIT — sem
+código sujeito à licença Enterprise da Chatwoot. Isso **elimina o principal risco
+jurídico** da divulgação comercial.
+
+Ainda assim, para faturar com segurança:
+
+1. **Não reintroduza o `enterprise/` no repositório público.** Ele pode viver no
+   seu ambiente local (já está no `.gitignore`), mas não deve voltar ao remoto.
+2. **Deixe claro na proposta** que o que você entrega é o núcleo MIT e que
+   recursos Premium herdados do Chatwoot exigiriam, do lado do cliente, uma
+   assinatura própria com a Chatwoot.
+3. **Mantenha o `LICENSE` e o `NOTICE`** intactos (a MIT exige o aviso de
+   copyright do Chatwoot). O `NOTICE` reconhece a origem e a marca.
+4. Se a operação crescer, uma **revisão jurídica leve** das suas condições de
+   venda/suporte continua sendo boa prática — mas não é mais bloqueante para
+   divulgar, porque o objeto da oferta é código MIT.

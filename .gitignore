@@ -150,3 +150,12 @@ config/llm_models.json.published.json
 /eixo-e2e-evidence/**/*.gif
 /eixo-e2e-evidence/**/*.webm
 /eixo-e2e-evidence/**/*.zip
+
+
+# EIXO: a pasta enterprise/ e distribuida pela Chatwoot sob a licenca
+# "Chatwoot Enterprise", que proibe publicar/distribuir sem assinatura valida.
+# Por isso ela NAO e versionada aqui (apenas no ambiente local de desenvolvimento).
+# O codigo OSS do EIXO nao depende desta pasta: sem ela, o produto roda como
+# Community Edition (MIT). Ver docs/LICENCA.md.
+/enterprise
+/spec/enterprise

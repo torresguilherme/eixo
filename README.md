@@ -93,7 +93,7 @@ A versão atual é a **0.7.2**. O histórico completo de melhorias está no
 - **0.2.2** — telemetria e consulta de versão ao hub do Chatwoot passam a ser
   **opt-in** (`ENABLE_CHATWOOT_TELEMETRY`).
 - **0.2.1** — acabamento: console de Super Administrador 100% em português, com
-  página "Sobre", guia de **Primeiros passos** e verificação dos recursos Premium.
+  página "Sobre", guia de **Primeiros passos** e verificação do estado dos recursos.
 - **0.2.0** — primeiro grande salto de produto: o EIXO passa a reunir **CRM,
   atendimento, automação e IA**, com Catálogo, Rastreamento, Propostas, Pix,
   Financeiro, Agenda e Consultas, a integração com a **Evolution API** para
@@ -137,10 +137,10 @@ Encontrou uma vulnerabilidade? Consulte o arquivo [SECURITY.md](./SECURITY.md).
 
 ## Divulgar e usar comercialmente
 
-O EIXO pode ser usado, modificado, distribuído e **vendido** — desde que a pasta
-`enterprise/` seja tratada conforme a licença comercial herdada do Chatwoot.
-O passo a passo para publicar o repositório e oferecer o EIXO comercialmente está
-em [`docs/DIVULGACAO.md`](./docs/DIVULGACAO.md).
+O EIXO pode ser usado, modificado, distribuído e **vendido** livremente: o que se
+distribui publicamente é o **EIXO Community Edition**, sob a licença MIT. O passo
+a passo para publicar o repositório e oferecer o EIXO comercialmente está em
+[`docs/DIVULGACAO.md`](./docs/DIVULGACAO.md).
 
 ## Baseado no Chatwoot
 
@@ -148,14 +148,26 @@ O EIXO é construído sobre o [Chatwoot](https://github.com/chatwoot/chatwoot), 
 
 ## Licença
 
-Este projeto é distribuído sob a licença **MIT (Expat)**, com uma exceção herdada do Chatwoot: todo o conteúdo do diretório [`enterprise/`](./enterprise) é regido pela **Chatwoot Enterprise License**, descrita em [`enterprise/LICENSE`](./enterprise/LICENSE), e não pela MIT. Componentes de terceiros mantêm suas licenças originais. Consulte o arquivo [LICENSE](./LICENSE) para os termos completos.
+Este projeto é distribuído sob a licença **MIT (Expat)**. Você pode usar,
+modificar, distribuir e **vender**, mantendo o aviso de copyright. Componentes de
+terceiros mantêm suas licenças originais. Consulte o arquivo [LICENSE](./LICENSE)
+para os termos completos.
 
-### O que isso significa na prática
+### Community Edition e a pasta `enterprise/`
 
-- **Todo o código do EIXO e o núcleo do Chatwoot** (fora de `enterprise/`) estão sob MIT: você pode usar, modificar e redistribuir, mantendo o aviso de copyright.
-- **A pasta `enterprise/`** (recursos Premium herdados: SAML, marca personalizada, auditoria, capacidade de agente, chamadas de voz) segue a licença comercial do Chatwoot. Ela **pode ser copiada e modificada para desenvolvimento e teste**, mas o **uso em produção exige uma assinatura válida do Chatwoot** — e o código dela **não pode ser movido para fora da pasta** para escapar desses termos.
-- O registro técnico de que nenhum arquivo do `enterprise/` do Chatwoot foi copiado para o núcleo está em [`docs/LICENCA.md`](./docs/LICENCA.md).
+O repositório público é o **EIXO Community Edition**: **não inclui** a pasta
+`enterprise/` do Chatwoot, cuja licença comercial ("Chatwoot Enterprise License")
+proíbe publicar, distribuir ou vender sem assinatura válida. Ela fica apenas no
+ambiente local de desenvolvimento e **não é versionada** (está no `.gitignore`).
 
-O EIXO é um projeto independente e **não é afiliado, patrocinado ou endossado pela Chatwoot Inc.** Se você pretende **vender ou distribuir o EIXO comercialmente**, providencie uma revisão jurídica da sua situação — esta seção é uma descrição técnica, não um parecer legal.
+- **Todo o código versionado aqui** (o EIXO e o núcleo do Chatwoot) está sob MIT.
+- Quem quiser os recursos Premium herdados (SAML, marca personalizada, auditoria,
+  capacidade de agente, chamadas de voz) precisaria adicionar a pasta
+  `enterprise/` por conta própria — e, para usá-la em **produção**, precisa de
+  uma assinatura válida com a Chatwoot.
+- O registro técnico de que nenhum arquivo do `enterprise/` do Chatwoot foi
+  copiado para o núcleo está em [`docs/LICENCA.md`](./docs/LICENCA.md).
+
+O EIXO é um projeto independente e **não é afiliado, patrocinado ou endossado pela Chatwoot Inc.**
 
 *Chatwoot* &copy; 2017-2026, Chatwoot Inc. *EIXO* &copy; 2026.
