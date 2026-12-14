@@ -38,11 +38,13 @@ catálogo, agenda/consultas) foi escrito para o projeto e **não** deriva do
 
 ### Repositório
 
-- [ ] Repositório **público** em *Settings → General → Danger Zone*.
-- [ ] **Code security** ativo em *Settings → Code security*: *Dependabot alerts*,
-      *Secret scanning* e *Push protection*.
-- [ ] Histórico enxuto (sem vídeos/capturas pesados — ver `docs/OPENSOURCE.md`).
-- [ ] `NOTICE`, `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`
+- [x] Repositório **público** em *Settings → General → Danger Zone*. *(feito)*
+- [x] **Code security** ativo em *Settings → Code security*: *Dependabot alerts*,
+      *Secret scanning* e *Push protection*. *(Dependabot security updates,
+      secret scanning e push protection ativos desde 2026-12-14.)*
+- [x] Histórico enxuto (sem vídeos/capturas pesados — ver `docs/OPENSOURCE.md`).
+      *(feito: ~675 MB → 284 MB.)*
+- [x] `NOTICE`, `LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`
       presentes e com a marca EIXO.
 
 ### Produto
