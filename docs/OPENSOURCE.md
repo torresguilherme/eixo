@@ -80,6 +80,40 @@ GitHub (ver "Ações manuais") impede vazamento futuro.
   quem já tinha o repositório clonado precisa refazer o clone (ou
   `git fetch --all && git reset --hard origin/main`).
 
+## Correções de segurança de dependências (2026-12-14)
+
+Depois de ativar o *Dependabot security updates*, o GitHub passou a reportar
+**138 vulnerabilidades** no frontend (5 críticas, 69 altas; a maioria em
+dependências transitivas de ferramentas de desenvolvimento). Foi feita uma
+atualização dirigida:
+
+- **Diretas de produção**: `vue-i18n` 9.14.5 → 11.5.0 (a linha 9.x tinha
+  vulnerabilidades altas **sem correção** disponível — o upgrade para a v11 é
+  obrigatório; a API de composição usada pelo EIXO é estável e o *Legacy API
+  mode*, único ponto depreciado, não é usado no código), `dompurify` 3.4.16 →
+  3.5.1, `markdown-it` 14.3.2 → 14.3.3, `js-cookie` 3.0.5 → 3.0.8.
+- **Overrides em `package.json`** (`pnpm.overrides`) para as transitivas
+  vulneráveis: `brace-expansion`, `cross-spawn`, `fast-uri`, `glob`, `js-yaml`,
+  `prosemirror-view`/`prosemirror-model`, `terser`, `ws`, `@xmldom/xmldom`,
+  `follow-redirects`, `postcss-selector-parser`, `browserslist`,
+  `@babel/runtime`, `flatted`, `linkify-it`, `lodash`, `source-map-js`,
+  `@vue/server-renderer`, entre outras. O `vite` e o `vitest` também foram
+  subidos para as versões corrigidas dentro do *major* atual (6.4.3 e 3.2.6).
+  Um override **global** em `prosemirror-model` foi necessário para unificar a
+  versão que o `prosemirror-view` moderno puxa, evitando o erro clássico
+  *"multiple versions of prosemirror-model were loaded"*.
+
+Resultado: **de 138 para 24 vulnerabilidades** no geral, e **nenhuma crítica em
+produção** (as que restam são de ferramentas de desenvolvimento: lint, vitest,
+bundler). A suíte de testes do frontend foi comparada com o estado anterior —
+**mesmas falhas pré-existentes, nenhuma regressão nova**. Para refazer:
+
+```sh
+pnpm audit                       # visão geral
+pnpm audit --prod                # só produção (o que roda no servidor)
+pnpm why <pacote>                # quem puxa a versão vulnerável
+```
+
 ## O que depende de você (ações manuais)
 
 1. **Visibilidade do repositório.** Está **público** (verificado em 2026-12-13).
