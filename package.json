@@ -200,7 +200,11 @@
       "linkify-it@<5.0.1": "5.0.1",
       "source-map-js@<1.2.2": "1.2.2",
       "@vue/server-renderer@<3.5.42": "3.5.42",
-      "markdown-it": "14.3.3"
+      "markdown-it": "14.3.3",
+      "flatted": "3.4.2",
+      "js-yaml": "4.3.2",
+      "launch-editor": "2.14.2",
+      "@intlify/core-base": "11.5.0"
     }
   },
   "lint-staged": {
