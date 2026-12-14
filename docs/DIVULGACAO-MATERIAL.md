@@ -1,28 +1,34 @@
 # Material de divulgação do EIXO
 
-Textos prontos para copiar e colar. Ajuste o tom conforme o canal. Antes de
-postar, confira a seção **"Antes de publicar"** no fim.
+Textos prontos para copiar e colar. Ajuste o tom conforme o canal.
 
 Link principal: **https://github.com/torresguilherme/eixo**
 Site: **https://eixocrm.cv/**
 
 ---
 
-## Antes de publicar (checklist rápido)
+## Estado atual (já pronto)
 
-- [ ] O CI do commit atual está **verde** (veja a aba *Actions* do repositório).
-- [ ] O repositório está **público** e abre para quem não está logado.
-- [ ] Você **não commitou** a pasta `enterprise/` (ela está no `.gitignore`; o
-      repositório é o **Community Edition**, sob MIT — isso é o que te dá
-      tranquilidade para divulgar).
-- [ ] As **Discussions** estão habilitadas (já estão) — é o canal mais amigável
-      para dúvidas e feedback do lançamento.
-- [ ] O link abre bonito na pré-visualização (título, descrição, imagem de capa).
-- [ ] A descrição do repositório reflete o produto: *"CRM, atendimento
-      omnichannel, automação e IA em um só lugar. Open source (MIT),
-      self-hosted, em português."*
-- [ ] Você tem uma frase de resposta pronta para "não consegui instalar" — a
-      primeira impressão de um post técnico costuma ser isso (veja o FAQ abaixo).
+Tudo abaixo **já foi feito** no repositório:
+
+- ✅ Repositório **público**, com descrição, tópicos e homepage (`https://eixocrm.cv/`).
+- ✅ **Community Edition (MIT)**: a pasta `enterprise/` não é versionada — o maior
+  risco jurídico para divulgar está eliminado.
+- ✅ **Discussions**, **Issues** e **Secret scanning + Push protection** ativados.
+- ✅ CI rodando no modo Community; **0 PRs/issues abertos**.
+- ✅ **0 vulnerabilidades em dependências de produção** (`pnpm audit --prod`).
+- ✅ **Releases publicadas** até a **v0.7.3** (a página de Releases bate com o README).
+- ✅ Material de post pronto (LinkedIn, X, grupos, Reddit) e FAQ deste documento.
+
+## O que falta a você (2 minutos, só na interface do GitHub)
+
+- [ ] **Social preview do repositório** (a imagem que aparece quando o link é
+      compartilhado no LinkedIn/WhatsApp). Não há endpoint de API; faça em
+      *Settings → General → Social preview* e suba
+      `.github/screenshots/header.png` (1200×630 é o ideal).
+- [ ] **Conferir o CI** do commit atual na aba *Actions* (deve estar verde antes
+      de postar).
+- [ ] **Adaptar/escolher o texto** abaixo conforme o canal e postar.
 
 ---
 
