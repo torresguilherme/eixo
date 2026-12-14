@@ -88,15 +88,18 @@ GitHub (ver "Ações manuais") impede vazamento futuro.
    valor real (não versionado, então sem vazamento). Se essa mesma chave já foi
    usada em uma instalação em produção, gere uma nova (`openssl rand -hex 64`) —
    trocar a chave **invalida as sessões** ativas, o que é esperado.
-3. **Avisos de segurança do GitHub.** Ative *Settings → Code security* →
-   *Dependabot alerts*, *Secret scanning* e *Push protection*, para o GitHub
-   barrar segredo no futuro.
+3. ~~**Avisos de segurança do GitHub.**~~ **Feito (2026-12-14):** *Secret scanning*,
+   *Push protection* e *Dependabot security updates* estão **ativos**. As duas
+   opções que ainda aparecem como desativadas (*Secret scanning* para padrões não
+   suportados por provedor e *Validity checks*) exigem **GitHub Advanced
+   Security** (recurso pago) e não são necessárias para o básico.
 4. **Revisão jurídica.** Antes de **vender ou distribuir** com a pasta
    `enterprise/` presente, confirme com um advogado a sua situação. O EIXO é um
    projeto independente; o registro técnico do código próprio está em
    `docs/LICENCA.md`.
-5. **Domínio e nome de compartilhamento.** A landing usa `https://eixocrm.cv/`
-   nas metatags (OG/canonical). Confirme que é o domínio oficial do projeto.
+5. ~~**Domínio e nome de compartilhamento.**~~ **Confirmado (2026-12-14):**
+   `https://eixocrm.cv/` responde HTTP 200 e serve o asset `eixo-og.png`
+   referenciado nas metatags. O domínio está correto.
 
 ## Como refazer a verificação de vazamento
 
