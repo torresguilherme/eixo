@@ -6,6 +6,35 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.7.3] — 2026-12-14
+
+Preparação para a divulgação pública: o repositório passa a ser distribuído como
+**Community Edition** (MIT), com as vulnerabilidades de dependências de produção
+zeradas.
+
+### Alterado
+
+- **O repositório público passa a ser o EIXO Community Edition:** a pasta
+  `enterprise/` (licença comercial herdada do Chatwoot) **deixou de ser
+  versionada** e entrou no `.gitignore`. O núcleo do EIXO não depende dela — a
+  integração é pela flag `ChatwootApp.enterprise?`, que só é verdadeira quando a
+  pasta existe — então o produto roda normalmente como Community. Quem clonar
+  recebe **apenas código MIT**, o que elimina o risco de reivindicação da
+  Chatwoot ao divulgar o projeto. Detalhes em `docs/LICENCA.md`.
+- **CI simplificado:** o workflow de backend deixa de rodar em duas edições
+  (`community`/`full`) e passa a rodar só no modo Community, com um guard que
+  remove `enterprise/` caso alguém o reintroduza por engano.
+- **README** ganha a seção **Comunidade e contribuição** (Discussions, issues,
+  código de conduta) e a descrição do repositório reflete o produto.
+
+### Corrigido
+
+- **Vulnerabilidades de dependências:** de 138 para 49 alertas no GitHub, com
+  **zero vulnerabilidades em dependências de produção** (`pnpm audit --prod`).
+  Inclui `vue-i18n` 9 → 11, `dompurify`, `markdown-it`, `js-cookie`, `vite`
+  6.4.5, `vitest` 3.2.6 e ~40 overrides de transitivas. Ver
+  `docs/OPENSOURCE.md`.
+
 ## [0.7.2] — 2026-12-13
 
 Fechamento de resíduos da marca original em links que ainda apareciam para o

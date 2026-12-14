@@ -1,5 +1,5 @@
-<img src="./.github/screenshots/header.png?v=0.7.2#gh-light-mode-only" width="100%" alt="EIXO"/>
-<img src="./.github/screenshots/header-dark.png?v=0.7.2#gh-dark-mode-only" width="100%" alt="EIXO"/>
+<img src="./.github/screenshots/header.png?v=0.7.3#gh-light-mode-only" width="100%" alt="EIXO"/>
+<img src="./.github/screenshots/header-dark.png?v=0.7.3#gh-dark-mode-only" width="100%" alt="EIXO"/>
 
 ___
 
@@ -9,8 +9,8 @@ ___
 
 O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um só lugar. Centralize as conversas dos seus clientes em uma única caixa de entrada — site, WhatsApp, e-mail, Instagram, Facebook, Telegram, SMS e outros canais —, organize o funil comercial e automatize o atendimento com IA.
 
-<img src="./.github/screenshots/dashboard.png?v=0.7.2#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
-<img src="./.github/screenshots/dashboard-dark.png?v=0.7.2#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard.png?v=0.7.3#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard-dark.png?v=0.7.3#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
 
 ---
 
@@ -66,10 +66,13 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão atual é a **0.7.2**. O histórico completo de melhorias está no
+A versão atual é a **0.7.3**. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.7.3** — preparação para a divulgação pública: o repositório passa a ser o
+  **Community Edition** (MIT) e as vulnerabilidades de dependências de produção
+  são zeradas. Detalhes abaixo e em [`docs/OPENSOURCE.md`](./docs/OPENSOURCE.md).
 - **0.7.2** — fechamento de resíduos da marca original em links visíveis ao
   usuário e licença explicada, em linguagem direta, para quem usa em produção ou
   distribui.
