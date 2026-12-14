@@ -65,12 +65,25 @@ GitHub (ver "Ações manuais") impede vazamento futuro.
   com revisores do Chatwoot) foi removido.
 - **Resíduos de marca** em vários arquivos voltados ao público (ver os commits
   de vitrine das releases 0.7.1 e 0.7.2).
+- **Histórico enxuto** (2026-12-13). O repositório carregava binários pesados
+  herdados do fork. Foi feita uma reescrita do histórico com `git filter-repo`
+  (`--invert-paths`) removendo, de **toda** a história:
+  - `vendor/db/sentiment-analysis.onnx` (67 MB, modelo do Captain sem uso);
+  - `brand/*.png`, `brand/*.mp4` (filme e frames de produção de marca);
+  - `eixo-e2e-evidence/**/*.png` (capturas das rodadas de validação em GUI).
+  Foram preservados os assets que o produto e os testes usam
+  (`public/videos/whatsapp/manual-setup/*.mp4`, `spec/assets/*`) e os relatórios
+  `.md` de `eixo-e2e-evidence/`. Também foram removidas as ~180 tags e ~900 refs
+  de branches do Chatwoot herdadas pelo fork, deixando só as tags do EIXO
+  (`v0.1.0`–`v0.7.2`) — o repositório tem hoje cerca de 280 MB.
+  Observação: por ser uma reescrita de histórico, os hashes de commit mudaram;
+  quem já tinha o repositório clonado precisa refazer o clone (ou
+  `git fetch --all && git reset --hard origin/main`).
 
 ## O que depende de você (ações manuais)
 
-1. **Visibilidade do repositório.** Trocar para público em
-   *Settings → General → Danger Zone → Change visibility*. Só faça depois de
-   conferir os itens abaixo.
+1. **Visibilidade do repositório.** Está **público** (verificado em 2026-12-13).
+   Confira os itens abaixo periodicamente.
 2. **`SECRET_KEY_BASE` da `.env` local.** A `.env` do seu disco ainda carrega um
    valor real (não versionado, então sem vazamento). Se essa mesma chave já foi
    usada em uma instalação em produção, gere uma nova (`openssl rand -hex 64`) —
