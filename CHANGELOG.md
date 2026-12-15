@@ -6,6 +6,17 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.2] — 2026-12-15
+
+### Corrigido
+
+- Conectar uma página do Facebook falhava com "Algo deu errado" em apps Meta
+  criados como **Empresa**, que só aceitam o Login do Facebook para Empresas.
+  O Super Admin ganhou o campo **ID de configuração do Login do Facebook para
+  Empresas**; preenchido, o EIXO conecta a página por essa configuração.
+- A versão padrão da API do Facebook passa de `v18.0` (desativada pela Meta)
+  para `v22.0`.
+
 ## [0.8.0-beta.1] — 2026-12-15
 
 Robô de vendas no CRM e preparação para as APIs oficiais (WhatsApp da Meta e
