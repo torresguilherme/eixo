@@ -135,7 +135,8 @@ class AutomationRuleListener < BaseListener
   end
 
   def performed_by_automation?(event)
-    event.data[:performed_by].present? && event.data[:performed_by].instance_of?(AutomationRule)
+    performer = event.data[:performed_by]
+    performer.instance_of?(AutomationRule) || performer.instance_of?(AutomationFlow)
   end
 
   def ignore_auto_reply_event?(event)

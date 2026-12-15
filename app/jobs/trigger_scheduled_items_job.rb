@@ -20,6 +20,9 @@ class TriggerScheduledItemsJob < ApplicationJob
     # Job to trigger pending executions
     AutomationRules::TriggerPendingExecutionsJob.perform_later
 
+    # Resumes Salesbot runs whose wait is over (backs up the scheduled resume job)
+    AutomationFlows::SweepJob.perform_later
+
     # Emails upcoming calendar events to the contacts who asked for a reminder
     Calendar::SendEventRemindersJob.perform_later
 

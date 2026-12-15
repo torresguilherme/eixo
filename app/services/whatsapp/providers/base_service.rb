@@ -68,10 +68,16 @@ class Whatsapp::Providers::BaseService
     end
   end
 
+  # WhatsApp rejects the whole message when a reply button title is over 20 characters or a
+  # list row title over 24 (and a row description over 72), so the text is cut to fit.
+  BUTTON_TITLE_LIMIT = 20
+  ROW_TITLE_LIMIT = 24
+  ROW_DESCRIPTION_LIMIT = 72
+
   def create_buttons(items)
     buttons = []
     items.each do |item|
-      button = { :type => 'reply', 'reply' => { 'id' => item['value'], 'title' => item['title'] } }
+      button = { :type => 'reply', 'reply' => { 'id' => item['value'], 'title' => item['title'].to_s.truncate(BUTTON_TITLE_LIMIT) } }
       buttons << button
     end
     buttons
@@ -82,10 +88,10 @@ class Whatsapp::Providers::BaseService
     items.each do |item|
       row = {
         'id' => item['value'] || item[:value],
-        'title' => item['title'] || item[:title]
+        'title' => (item['title'] || item[:title]).to_s.truncate(ROW_TITLE_LIMIT)
       }
       description = item_description(item)
-      row['description'] = description if description.present?
+      row['description'] = description.to_s.truncate(ROW_DESCRIPTION_LIMIT) if description.present?
       rows << row
     end
     rows

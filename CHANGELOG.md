@@ -6,6 +6,50 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.1] — 2026-12-15
+
+Robô de vendas no CRM e preparação para as APIs oficiais (WhatsApp da Meta e
+Pix dos bancos). As integrações oficiais têm testes automáticos, mas ainda não
+foram validadas com uma conta real.
+
+### Adicionado
+
+- **Salesbot** (CRM › Salesbot), um robô de vendas visual no estilo do Kommo:
+  - dispara quando uma conversa é criada, aberta, atualizada ou resolvida,
+    quando chega uma mensagem ou a primeira mensagem do dia, e quando a
+    negociação é criada, muda de etapa, é ganha ou perdida;
+  - etapas de mensagem (com botões e links), pergunta que guarda a resposta,
+    condição se/senão (pela negociação ou pela resposta), espera, pesquisa de
+    satisfação, ir para outra etapa e todas as ações das automações (mover
+    etapa, atribuir, etiquetar, criar tarefa);
+  - para sozinho quando um atendente responde (configurável por robô), não
+    duplica a execução para a mesma conversa ou negociação e não entra em laço
+    com as automações;
+  - modelos prontos: qualificação com faixa de orçamento, pós-venda e
+    reconquista de cliente perdido;
+  - simulação para testar o fluxo antes de ativar.
+- No WhatsApp e nos outros canais, a resposta por botão, pelo número da opção
+  ou pelo texto é convertida no valor da opção; links viram texto onde não há
+  botão de link; títulos longos são cortados no limite da Meta.
+- **Pacote por segmento no cadastro:** a partir do ramo escolhido, o EIXO cria o
+  funil, as respostas prontas e esconde os módulos que o segmento não usa.
+- **Pix pelo banco:** endereço de webhook no padrão da API Pix do Banco Central
+  (Efí, Inter, Sicoob e outros), que dá baixa na cobrança pelo `txid`. O
+  endereço aparece em Pix › Configurações. Guia em `docs/CONECTAR_PIX_BANCO.md`.
+- Guia do WhatsApp oficial (Cloud API) em `docs/CONECTAR_WHATSAPP_OFICIAL.md`.
+
+### Corrigido
+
+- `devise` 5.0.4 e `devise-secure_password` 2.2.3 corrigem dois alertas de
+  segurança do login.
+- `vitest` 4.1.12 e `minimatch` 11.0.13 zeram os alertas das ferramentas de
+  teste (`pnpm audit` sem vulnerabilidades conhecidas).
+
+### Alterado
+
+- README e site deixam de dizer que a API oficial do WhatsApp não é suportada:
+  o EIXO conecta por QR Code (Evolution) ou pela API oficial da Meta.
+
 ## [0.7.4-beta.1] — 2026-12-14
 
 Primeira beta para pilotos com dados de teste.

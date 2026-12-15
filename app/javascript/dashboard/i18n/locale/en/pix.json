@@ -118,7 +118,9 @@
       "SAVE_SUCCESS": "Receiver updated",
       "SAVE_ERROR": "Could not save the receiver",
       "ROTATE_SUCCESS": "Webhook secret rotated",
-      "ROTATE_ERROR": "Could not rotate the webhook secret"
+      "ROTATE_ERROR": "Could not rotate the webhook secret",
+      "BACEN_TITLE": "URL for your bank (Banco Central Pix API standard)",
+      "BACEN_DESCRIPTION": "Register this address as the webhook of your Pix key at your bank or payment provider (Efí, Inter, Sicoob and others). When the Pix lands, the charge with the same txid is marked as paid. If the provider asks for mTLS, choose the option that skips it."
     }
   }
 }

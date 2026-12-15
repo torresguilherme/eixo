@@ -17,6 +17,7 @@ const isRotating = ref(false);
 const form = reactive({ pixKey: '', receiverName: '', receiverCity: '' });
 
 const secret = computed(() => chargesStore.getWebhookSecret);
+const bacenUrl = computed(() => chargesStore.getBacenWebhookUrl);
 
 const syncFromStore = () => {
   const receiver = chargesStore.getReceiver;
@@ -72,14 +73,16 @@ const handleRotate = async () => {
   }
 };
 
-const copySecret = async () => {
+const copyText = async text => {
   try {
-    await navigator.clipboard.writeText(secret.value);
+    await navigator.clipboard.writeText(text);
     useAlert(t('PIX.COMMON.COPIED'));
   } catch {
     useAlert(t('PIX.COMMON.GENERIC_ERROR'));
   }
 };
+
+const copySecret = () => copyText(secret.value);
 
 defineExpose({ open, close });
 </script>
@@ -141,6 +144,29 @@ defineExpose({ open, close });
         <span v-else class="text-sm text-n-slate-11">
           {{ t('PIX.SETTINGS.WEBHOOK_LOADING') }}
         </span>
+        <template v-if="bacenUrl">
+          <span class="mt-2 text-sm font-medium text-n-slate-12">
+            {{ t('PIX.SETTINGS.BACEN_TITLE') }}
+          </span>
+          <span class="text-sm text-n-slate-11">
+            {{ t('PIX.SETTINGS.BACEN_DESCRIPTION') }}
+          </span>
+          <div class="flex items-center gap-2">
+            <input
+              readonly
+              :value="bacenUrl"
+              class="flex-1 p-2 font-mono text-xs reset-base border rounded-lg border-n-weak bg-n-alpha-black2 text-n-slate-12"
+            />
+            <Button
+              variant="outline"
+              color="slate"
+              size="sm"
+              icon="i-lucide-copy"
+              :aria-label="t('PIX.COMMON.COPY')"
+              @click="copyText(bacenUrl)"
+            />
+          </div>
+        </template>
       </div>
     </div>
 

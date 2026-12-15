@@ -1,6 +1,6 @@
 {
   "name": "eixo",
-  "version": "0.7.4-beta.1",
+  "version": "0.8.0-beta.1",
   "license": "MIT",
   "scripts": {
     "eslint": "eslint app/**/*.{js,vue}",
@@ -168,7 +168,7 @@
       "vite": "6.4.5",
       "vitest": "4.1.12",
       "minimatch@<4": "3.1.5",
-      "minimatch@>=9.0.0 <11.0.1": "11.0.1",
+      "minimatch@>=9.0.0 <11.0.8": "11.0.13",
       "rollup": ">=4.59.0",
       "brace-expansion@<2": "1.1.21",
       "brace-expansion@>=2.0.0 <2.1.6": "2.1.6",

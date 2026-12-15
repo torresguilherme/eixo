@@ -7,6 +7,10 @@ module Liquidable
     before_create :process_liquid_in_template_params
   end
 
+  # Extra drops a builder may attach before saving, merged over the standard ones. A
+  # Salesbot step uses it to expose the deal it is driving and the values it captured.
+  attr_accessor :additional_liquid_drops
+
   private
 
   def message_drops
@@ -16,7 +20,7 @@ module Liquidable
       'conversation' => ConversationDrop.new(conversation),
       'inbox' => InboxDrop.new(inbox),
       'account' => AccountDrop.new(conversation.account)
-    }
+    }.merge(additional_liquid_drops || {})
   end
 
   def liquid_processable_message?
