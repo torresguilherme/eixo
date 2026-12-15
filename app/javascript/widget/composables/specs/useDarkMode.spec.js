@@ -12,6 +12,8 @@ describe('useDarkMode', () => {
   beforeEach(() => {
     mockDarkMode = { value: 'light' };
     vi.mocked(useMapGetter).mockReturnValue(mockDarkMode);
+    // jsdom has no matchMedia; vi.spyOn needs an existing function to wrap.
+    window.matchMedia ||= () => ({ matches: false });
   });
 
   it('returns darkMode, prefersDarkMode', () => {
