@@ -212,10 +212,14 @@
   description: 'The verify token used for Instagram Webhook'
   locked: false
   type: secret
+- name: FB_CONFIGURATION_ID
+  display_title: 'Facebook Login for Business Configuration ID'
+  description: 'Required for Meta apps of the Business type: the Facebook Login for Business configuration with the page messaging permissions. Leave blank to use the classic permission list.'
+  locked: false
 - name: FACEBOOK_API_VERSION
   display_title: 'Facebook API Version'
   description: 'Configure this if you want to use a different Facebook API version. Make sure its prefixed with `v`'
-  value: 'v18.0'
+  value: 'v22.0'
   locked: false
 - name: ENABLE_MESSENGER_CHANNEL_HUMAN_AGENT
   display_title: 'Enable human agent'

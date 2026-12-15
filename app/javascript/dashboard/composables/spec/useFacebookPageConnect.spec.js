@@ -75,6 +75,17 @@ describe('useFacebookPageConnect', () => {
     });
   });
 
+  it('uses the Login for Business configuration when one is set', async () => {
+    window.chatwootConfig.fbConfigurationId = 'cfg-123';
+    const { loginAndFetchPages } = useFacebookPageConnect();
+
+    await loginAndFetchPages();
+
+    expect(window.FB.login).toHaveBeenCalledWith(expect.any(Function), {
+      config_id: 'cfg-123',
+    });
+  });
+
   it('resolves null when the user is not authorized', async () => {
     stubLogin({ status: 'not_authorized' });
     const { loginAndFetchPages } = useFacebookPageConnect();

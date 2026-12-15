@@ -35,20 +35,27 @@ export function useFacebookPageConnect() {
     return sdkSetupPromise;
   };
 
+  // Meta apps of the Business type only accept Facebook Login for Business,
+  // which takes a configuration id instead of a scope list; older apps keep the
+  // classic scopes.
+  const loginOptions = () => {
+    const configId = window.chatwootConfig?.fbConfigurationId;
+    return configId
+      ? { config_id: configId }
+      : { scope: buildFacebookLoginScopes() };
+  };
+
   // FB.login never rejects; resolve the user access token on success and null
   // for any other status (closed popup, not_authorized, unknown).
   const login = () =>
     new Promise(resolve => {
-      window.FB.login(
-        response => {
-          resolve(
-            response.status === 'connected'
-              ? response.authResponse?.accessToken || null
-              : null
-          );
-        },
-        { scope: buildFacebookLoginScopes() }
-      );
+      window.FB.login(response => {
+        resolve(
+          response.status === 'connected'
+            ? response.authResponse?.accessToken || null
+            : null
+        );
+      }, loginOptions());
     });
 
   // Resolves { userAccessToken, pages } on success, null when the user cancels,
