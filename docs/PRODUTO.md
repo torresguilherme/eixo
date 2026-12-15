@@ -42,7 +42,10 @@ Regras:
 1. **Confiabilidade do núcleo:** CI verde, backup diário
    (`docs/DEPLOY_VPS.md`), teste E2E rodando a cada PR.
 2. **Primeiro uso guiado por segmento:** cadastro → nicho → funil, respostas e
-   automações prontos.
+   automações prontos. *Feito em parte:* o ramo escolhido no onboarding
+   (`Onboarding::SegmentSetupService`) cria o funil do segmento, respostas
+   prontas e esconde os módulos que o segmento não usa (religáveis no Super
+   Admin). Ramo "Outro" não muda nada. Faltam as automações por segmento.
 3. **Salesbot (chatbot de vendas):** é o maior diferencial do Kommo (ver
    abaixo). Já existe trabalho em andamento na branch
    `feat/consolidar-crm-pipeline`; o próximo passo é revisar e trazer para a

@@ -48,6 +48,18 @@ RSpec.describe 'Onboarding API', type: :request do
         expect(account.locale).to eq('fr')
       end
 
+      it 'applies the segment package for the chosen industry' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { industry: 'Healthcare', onboarding_step: 'account_details' },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        account.reload
+        expect(account.custom_attributes['segment']).to eq('clinic')
+        expect(account.pipelines.sole.name).to eq('Agendamentos')
+        expect(account.feature_enabled?('catalog')).to be(false)
+      end
+
       it 'merges custom_attributes' do
         patch "/api/v1/accounts/#{account.id}/onboarding",
               params: { website: 'acme.com', industry: 'tech', company_size: '10-50', onboarding_step: 'account_details' },

@@ -47,6 +47,9 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
 
     @account.assign_attributes(account_params)
     @account.custom_attributes.merge!(custom_attributes_params)
+    # The chosen industry brings its segment package: pipeline, canned
+    # responses and only the modules that segment uses.
+    Onboarding::SegmentSetupService.new(@account).perform
 
     # inbox_setup is a cloud-only step (DEPLOYMENT_ENV config, not a hardcoded
     # environment check); self-hosted finishes onboarding here. Self-hosted
