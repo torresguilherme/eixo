@@ -18,6 +18,16 @@ describe '/app/login', type: :request do
     end
   end
 
+  context 'with a Facebook Login for Business configuration' do
+    it 'exposes the configuration id to the dashboard' do
+      create(:installation_config, name: 'FB_CONFIGURATION_ID', value: '2232770494315253')
+
+      get '/app/login'
+
+      expect(response.body).to include "fbConfigurationId: '2232770494315253'"
+    end
+  end
+
   context 'with non-HTML format' do
     it 'returns not acceptable for JSON with error message' do
       get '/app/login', headers: { 'Accept' => 'application/json' }

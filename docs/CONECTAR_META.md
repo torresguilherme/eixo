@@ -31,6 +31,28 @@ Endereço usado nos exemplos: `https://app.eixocrm.cv`. Troque pelo seu.
    como URL de redirecionamento `https://app.eixocrm.cv/instagram/callback` e
    anote o **ID do app do Instagram** e a **chave secreta do Instagram**.
 
+### Apps novos (tipo Empresa): Login do Facebook para Empresas
+
+Apps criados hoje na Meta são do tipo **Empresa** e só aceitam o *Login do
+Facebook para Empresas*. Sem a configuração abaixo, o botão "Continuar com
+Facebook" do EIXO volta com "Algo deu errado, por favor, atualize a página".
+
+1. **Login do Facebook para Empresas › Configurações**: ligue "Entrar com o SDK
+   do JavaScript", coloque `https://app.eixocrm.cv/` em "URIs de
+   redirecionamento do OAuth válidos" e em "Domínios permitidos para o SDK do
+   JavaScript".
+2. **Login do Facebook para Empresas › Configurações › Criar configuração**:
+   variação *Geral*, token *Token de acesso do usuário*, permissões
+   `business_management`, `pages_manage_metadata`, `pages_messaging` e
+   `pages_show_list`. Anote a **identificação da configuração**.
+3. No Super Admin, aba **Facebook**, preencha **ID de configuração do Login do
+   Facebook para Empresas** com esse número.
+4. **Instagram:** em **Casos de uso › Instagram › Configuração da API com login
+   unificado**, registre `https://app.eixocrm.cv/instagram/callback` e crie a
+   configuração sugerida. No Super Admin, aba **Instagram**, escolha
+   "Login unificado" e preencha o ID do app, a chave secreta e o ID dessa
+   configuração.
+
 ## 2. Colocar as chaves no EIXO
 
 Entre como Super Admin em `https://app.eixocrm.cv/super_admin` ›

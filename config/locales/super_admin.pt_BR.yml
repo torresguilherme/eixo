@@ -79,6 +79,9 @@ pt_BR:
         description: 'Limites diários de envio de e-mail por plano, em JSON'
       FB_APP_ID:
         title: 'ID do app Facebook'
+      FB_CONFIGURATION_ID:
+        title: 'ID de configuração do Login do Facebook para Empresas'
+        description: 'Obrigatório em apps Meta do tipo Empresa: a configuração do Login do Facebook para Empresas com as permissões de mensagens da página. Deixe vazio para usar a lista de permissões clássica.'
       FB_VERIFY_TOKEN:
         title: 'Token de verificação do Facebook'
         description: 'Token de verificação usado pelo webhook do Messenger'
