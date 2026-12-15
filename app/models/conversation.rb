@@ -139,6 +139,7 @@ class Conversation < ApplicationRecord
   has_many :reporting_events, dependent: :destroy_async
   has_many :automation_rule_pending_executions, dependent: :delete_all
   has_many :deal_conversations, dependent: :destroy_async
+  has_many :automation_flow_runs, dependent: :destroy_async
   has_many :deals, through: :deal_conversations
   has_many :crm_tasks, dependent: :nullify
 

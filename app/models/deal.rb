@@ -61,6 +61,7 @@ class Deal < ApplicationRecord
   has_many :finance_transactions, dependent: :nullify
   has_many :calendar_events, dependent: :nullify
   has_many :crm_tasks, dependent: :destroy_async
+  has_many :automation_flow_runs, dependent: :destroy_async
 
   enum :status, STATUSES, validate: true
 

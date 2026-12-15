@@ -11,6 +11,7 @@ class AsyncDispatcher < BaseDispatcher
   def listeners
     [
       AutomationRuleListener.instance,
+      AutomationFlowListener.instance,
       CampaignListener.instance,
       CsatSurveyListener.instance,
       HookListener.instance,

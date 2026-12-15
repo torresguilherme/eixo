@@ -8,7 +8,7 @@ overrides:
   vite: 6.4.5
   vitest: 4.1.12
   minimatch@<4: 3.1.5
-  minimatch@>=9.0.0 <11.0.1: 11.0.1
+  minimatch@>=9.0.0 <11.0.8: 11.0.13
   rollup: '>=4.59.0'
   brace-expansion@<2: 1.1.21
   brace-expansion@>=2.0.0 <2.1.6: 2.1.6
@@ -3425,10 +3425,6 @@ packages:
 
   min-document@2.19.1:
     resolution: {integrity: sha512-8lqe85PkqQJzIcs2iD7xW/WSxcncC3/DPVbTOafKNJDIMXwGfwXS350mH4SJslomntN2iYtFBuC0yNO3CEap6g==}
-
-  minimatch@11.0.1:
-    resolution: {integrity: sha512-t+Vn6DX4wPCxS23y03C0uhF7S1jpi1GfqPrnlEipCJaA2ykiNbMkVlDutZtmvLfRcUN6R8AYVlzTsQrT4RZoLQ==}
-    engines: {node: 18 || 20 || >=22}
 
   minimatch@11.0.13:
     resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
@@ -7022,7 +7018,7 @@ snapshots:
     dependencies:
       '@one-ini/wasm': 0.1.1
       commander: 10.0.1
-      minimatch: 11.0.1
+      minimatch: 11.0.13
       semver: 7.6.3
 
   ee-first@1.1.1: {}
@@ -8323,11 +8319,6 @@ snapshots:
   min-document@2.19.1:
     dependencies:
       dom-walk: 0.1.2
-
-  minimatch@11.0.1:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.4
 
   minimatch@11.0.13:
     dependencies:

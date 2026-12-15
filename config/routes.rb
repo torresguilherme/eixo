@@ -184,6 +184,9 @@ Rails.application.routes.draw do
           resources :automation_rules, only: [:index, :create, :show, :update, :destroy] do
             post :clone
           end
+          resources :automation_flows, only: [:index, :create, :show, :update, :destroy] do
+            post :simulate, on: :member
+          end
           resources :macros, only: [:index, :create, :show, :update, :destroy] do
             post :execute, on: :member
           end
@@ -845,6 +848,9 @@ Rails.application.routes.draw do
 
   # Payment providers (or account automations) confirm Pix charges here.
   post 'webhooks/pix/:webhook_token', to: 'webhooks/pix#process_payload', as: :pix_webhook, format: false
+  # Banco Central "API Pix" format; the standard posts to the registered URL plus "/pix".
+  post 'webhooks/pix/bacen/:account_id/:token', to: 'webhooks/pix_bacen#process_payload', format: false
+  post 'webhooks/pix/bacen/:account_id/:token/pix', to: 'webhooks/pix_bacen#process_payload', format: false
 
   get 'hc/:slug', to: 'public/api/v1/portals#show'
   get 'hc/:slug/sitemap.xml', to: 'public/api/v1/portals#sitemap'

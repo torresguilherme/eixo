@@ -23,6 +23,7 @@ export const usePixChargesStore = defineStore('pixCharges', {
     meta: { count: 0, currentPage: 1 },
     receiver: { ...emptyReceiver },
     webhookSecret: '',
+    bacenWebhookUrl: '',
     uiFlags: {
       fetchingList: false,
       fetchingItem: false,
@@ -42,6 +43,7 @@ export const usePixChargesStore = defineStore('pixCharges', {
     getUIFlags: state => state.uiFlags,
     getReceiver: state => state.receiver,
     getWebhookSecret: state => state.webhookSecret,
+    getBacenWebhookUrl: state => state.bacenWebhookUrl,
   },
 
   actions: {
@@ -162,6 +164,7 @@ export const usePixChargesStore = defineStore('pixCharges', {
       try {
         const { data } = await PixChargesAPI.getWebhook();
         this.webhookSecret = data.payload?.secret || '';
+        this.bacenWebhookUrl = data.payload?.bacen_url || '';
         return this.webhookSecret;
       } catch (error) {
         return throwErrorMessage(error);
@@ -172,6 +175,7 @@ export const usePixChargesStore = defineStore('pixCharges', {
       try {
         const { data } = await PixChargesAPI.rotateWebhook();
         this.webhookSecret = data.payload?.secret || '';
+        this.bacenWebhookUrl = data.payload?.bacen_url || '';
         return this.webhookSecret;
       } catch (error) {
         return throwErrorMessage(error);

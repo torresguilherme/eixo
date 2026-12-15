@@ -118,7 +118,9 @@
       "SAVE_SUCCESS": "Recebedor atualizado",
       "SAVE_ERROR": "Não foi possível salvar o recebedor",
       "ROTATE_SUCCESS": "Segredo do webhook rotacionado",
-      "ROTATE_ERROR": "Não foi possível rotacionar o segredo do webhook"
+      "ROTATE_ERROR": "Não foi possível rotacionar o segredo do webhook",
+      "BACEN_TITLE": "Endereço para o seu banco (padrão API Pix do Banco Central)",
+      "BACEN_DESCRIPTION": "Cadastre este endereço como webhook da sua chave Pix no banco ou provedor de pagamento (Efí, Inter, Sicoob e outros). Quando o Pix cair, a cobrança com o mesmo txid fica paga sozinha. Se o provedor pedir mTLS, escolha a opção que dispensa."
     }
   }
 }

@@ -36,6 +36,22 @@ module AccountPix
     pix_webhook_secret
   end
 
+  # The token in the account's Banco Central-format webhook URL (see
+  # Webhooks::PixBacenController). Derived from the signing secret, so rotating the secret
+  # also retires the old URL.
+  def pix_bacen_webhook_token
+    return if pix_webhook_secret.blank?
+
+    OpenSSL::HMAC.hexdigest('SHA256', pix_webhook_secret, "bacen:#{id}")[0, 40]
+  end
+
+  def pix_bacen_webhook_url
+    token = pix_bacen_webhook_token
+    return if token.blank?
+
+    "#{ENV.fetch('FRONTEND_URL', '')}/webhooks/pix/bacen/#{id}/#{token}"
+  end
+
   def rotate_pix_webhook_secret!
     update!(pix_webhook_secret: SecureRandom.hex(32))
     pix_webhook_secret

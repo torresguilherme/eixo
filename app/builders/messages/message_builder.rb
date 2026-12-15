@@ -23,6 +23,7 @@ class Messages::MessageBuilder
 
   def perform
     @message = @conversation.messages.build(message_params)
+    @message.additional_liquid_drops = @params[:liquid_drops] if @params[:liquid_drops].present?
     process_attachments
     process_emails
     # When the message has no quoted content, it will just be rendered as a regular message

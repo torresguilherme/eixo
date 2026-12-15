@@ -340,6 +340,8 @@ pt_BR:
     filter:
       invalid: 'Valor de filtro inválido'
     crm_pipeline:
+      automation_flows:
+        answer_invalid: 'Essa resposta não é válida. Por favor, tente novamente.'
       pipeline_has_deals: 'Não é possível excluir um funil que ainda tem negociações'
       stage_has_deals: 'Não é possível excluir uma etapa que ainda tem negociações'
       pipeline_stage_id_required: 'pipeline_stage_id é obrigatório'

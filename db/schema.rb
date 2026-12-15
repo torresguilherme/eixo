@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_190000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -306,6 +306,65 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
     t.index ["created_at"], name: "index_audits_on_created_at"
     t.index ["request_uuid"], name: "index_audits_on_request_uuid"
     t.index ["user_id", "user_type"], name: "user_index"
+  end
+
+  create_table "automation_flow_inboxes", force: :cascade do |t|
+    t.bigint "automation_flow_id", null: false
+    t.bigint "inbox_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["automation_flow_id", "inbox_id"], name: "idx_on_automation_flow_id_inbox_id_303bfd4463", unique: true
+  end
+
+  create_table "automation_flow_runs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "automation_flow_id", null: false
+    t.bigint "conversation_id"
+    t.bigint "deal_id"
+    t.integer "next_position", default: 0, null: false
+    t.string "status", default: "running", null: false
+    t.string "skip_reason"
+    t.datetime "resume_at"
+    t.jsonb "branch_path", default: [], null: false
+    t.bigint "awaiting_message_id"
+    t.jsonb "variables", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_automation_flow_runs_on_account_id"
+    t.index ["automation_flow_id"], name: "index_automation_flow_runs_on_automation_flow_id"
+    t.index ["awaiting_message_id"], name: "index_automation_flow_runs_on_awaiting_message_id"
+    t.index ["conversation_id"], name: "index_automation_flow_runs_on_conversation_id"
+    t.index ["deal_id"], name: "index_automation_flow_runs_on_deal_id"
+    t.index ["status", "resume_at"], name: "index_automation_flow_runs_on_status_and_resume_at"
+  end
+
+  create_table "automation_flow_steps", force: :cascade do |t|
+    t.bigint "automation_flow_id", null: false
+    t.integer "position", null: false
+    t.string "kind", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.integer "position_x"
+    t.integer "position_y"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["automation_flow_id", "position"], name: "index_automation_flow_steps_on_automation_flow_id_and_position", unique: true
+    t.index ["automation_flow_id"], name: "index_automation_flow_steps_on_automation_flow_id"
+  end
+
+  create_table "automation_flows", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "description"
+    t.string "event_name", null: false
+    t.jsonb "conditions", default: [], null: false
+    t.boolean "active", default: true, null: false
+    t.jsonb "active_hours"
+    t.boolean "stop_on_agent_reply", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "active"], name: "index_automation_flows_on_account_id_and_active"
+    t.index ["account_id", "event_name"], name: "index_automation_flows_on_account_id_and_event_name"
+    t.index ["account_id"], name: "index_automation_flows_on_account_id"
   end
 
   create_table "automation_rule_pending_executions", force: :cascade do |t|
@@ -2531,6 +2590,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_220000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "automation_flow_inboxes", "automation_flows", on_delete: :cascade
+  add_foreign_key "automation_flow_inboxes", "inboxes", on_delete: :cascade
   add_foreign_key "campaign_recipients", "accounts", on_delete: :cascade
   add_foreign_key "campaign_recipients", "campaigns", on_delete: :cascade
   add_foreign_key "campaign_recipients", "contacts", on_delete: :cascade

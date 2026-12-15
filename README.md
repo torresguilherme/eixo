@@ -39,6 +39,11 @@ O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um
 #### Automação, IA e integrações
 - Agente de IA para automatizar respostas e reduzir o trabalho repetitivo.
 - Automações e fluxos para padronizar o atendimento.
+- **Salesbot:** robô de vendas visual no CRM (no estilo do Kommo). Dispara quando
+  chega uma conversa ou mensagem, ou quando a negociação é criada, muda de etapa,
+  é ganha ou perdida; manda mensagens com botões, faz perguntas e guarda a
+  resposta, decide o caminho (se/senão), espera, move a negociação e cria
+  tarefas. Para sozinho quando um atendente assume a conversa.
 - Central de ajuda (Help Center) integrada para artigos e perguntas frequentes.
 - Integrações com Slack, Shopify, Linear e aplicativos internos.
 
@@ -46,13 +51,19 @@ O EIXO reúne **CRM, atendimento, automação e inteligência artificial** em um
 
 Para não prometer o que o EIXO ainda não faz:
 
-- **WhatsApp:** a integração usa a **Evolution API** (motor Baileys, não oficial),
-  com conexão por QR Code. A API oficial da Meta (Cloud API), os templates HSM e
-  as chamadas de voz **não** são suportados.
-- **Pix:** a cobrança (copia-e-cola e QR Code) e o webhook de confirmação já
-  funcionam; a baixa automática exige as **credenciais de um provedor (PSP)**.
-  Sem ele, a confirmação pode ser marcada à mão.
-- **Instagram:** depende de um app Meta e de uma URL HTTPS pública.
+- **WhatsApp:** duas formas de conectar. A **Evolution API** (motor Baileys, não
+  oficial) liga por QR Code. A **API oficial da Meta (Cloud API)**, com modelos de
+  mensagem aprovados (HSM), vem do Chatwoot e está pronta para uso, mas **ainda
+  não foi validada pelo EIXO com um número real** (passo a passo em
+  [`docs/CONECTAR_WHATSAPP_OFICIAL.md`](./docs/CONECTAR_WHATSAPP_OFICIAL.md)).
+  Chamadas de voz **não** são suportadas.
+- **Pix:** a cobrança (copia-e-cola e QR Code) funciona sem banco integrado. A
+  baixa automática recebe o webhook no **padrão da API Pix do Banco Central**
+  (Efí, Inter, Sicoob e outros), casando pelo `txid`; ainda **não foi validada
+  com um banco real** ([`docs/CONECTAR_PIX_BANCO.md`](./docs/CONECTAR_PIX_BANCO.md)).
+  Sem banco, a confirmação pode ser marcada à mão.
+- **Instagram e Facebook:** dependem de um app Meta aprovado e de uma URL HTTPS
+  pública ([`docs/CONECTAR_META.md`](./docs/CONECTAR_META.md)).
 
 ## Sobre o projeto
 
@@ -66,10 +77,13 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão estável publicada é a **0.7.3**. A **0.7.4-beta.1** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
+A versão estável publicada é a **0.7.3**. A **0.8.0-beta.1** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.8.0-beta.1** — **Salesbot** no CRM (robô de vendas visual no estilo do
+  Kommo), pacote por segmento no cadastro, baixa do Pix pelo padrão do Banco
+  Central, guia do WhatsApp oficial e dependências sem vulnerabilidades conhecidas.
 - **0.7.4-beta.1** — backup do banco usado pelo Rails, restauração verificada,
   instalação sem WhatsApp por padrão e links de instalação corrigidos.
 - **0.7.3** — preparação para a divulgação pública: o repositório passa a ser o
