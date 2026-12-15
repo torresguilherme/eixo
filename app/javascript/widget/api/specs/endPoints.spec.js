@@ -2,9 +2,13 @@ import endPoints from '../endPoints';
 
 describe('#sendMessage', () => {
   it('returns correct payload', () => {
-    const spy = vi.spyOn(global, 'Date').mockImplementation(() => ({
-      toString: () => 'mock date',
-    }));
+    const spy = vi
+      .spyOn(global, 'Date')
+      .mockImplementation(function mockConstructor() {
+        return {
+          toString: () => 'mock date',
+        };
+      });
     vi.spyOn(window, 'location', 'get').mockReturnValue({
       ...window.location,
       search: '?param=1',
@@ -34,9 +38,13 @@ describe('#sendMessage', () => {
 
 describe('#createConversation', () => {
   it('includes contact custom attributes in the payload', () => {
-    const spy = vi.spyOn(global, 'Date').mockImplementation(() => ({
-      toString: () => 'mock date',
-    }));
+    const spy = vi
+      .spyOn(global, 'Date')
+      .mockImplementation(function mockConstructor() {
+        return {
+          toString: () => 'mock date',
+        };
+      });
     vi.spyOn(window, 'location', 'get').mockReturnValue({
       ...window.location,
       search: '?param=1',
@@ -78,9 +86,13 @@ describe('#createConversation', () => {
 
 describe('#sendMessage with pending metadata', () => {
   it('includes custom_attributes and labels in payload', () => {
-    const spy = vi.spyOn(global, 'Date').mockImplementation(() => ({
-      toString: () => 'mock date',
-    }));
+    const spy = vi
+      .spyOn(global, 'Date')
+      .mockImplementation(function mockConstructor() {
+        return {
+          toString: () => 'mock date',
+        };
+      });
     vi.spyOn(window, 'location', 'get').mockReturnValue({
       ...window.location,
       search: '?param=1',
@@ -101,9 +113,13 @@ describe('#sendMessage with pending metadata', () => {
   });
 
   it('does not include metadata keys when not provided', () => {
-    const spy = vi.spyOn(global, 'Date').mockImplementation(() => ({
-      toString: () => 'mock date',
-    }));
+    const spy = vi
+      .spyOn(global, 'Date')
+      .mockImplementation(function mockConstructor() {
+        return {
+          toString: () => 'mock date',
+        };
+      });
     vi.spyOn(window, 'location', 'get').mockReturnValue({
       ...window.location,
       search: '?param=1',
@@ -137,9 +153,13 @@ describe('#getConversation', () => {
 
 describe('#triggerCampaign', () => {
   it('should returns correct payload', () => {
-    const spy = vi.spyOn(global, 'Date').mockImplementation(() => ({
-      toString: () => 'mock date',
-    }));
+    const spy = vi
+      .spyOn(global, 'Date')
+      .mockImplementation(function mockConstructor() {
+        return {
+          toString: () => 'mock date',
+        };
+      });
     vi.spyOn(window, 'location', 'get').mockReturnValue({
       ...window.location,
       search: '',
@@ -174,9 +194,13 @@ describe('#triggerCampaign', () => {
 
 describe('#getConversation', () => {
   it('should returns correct payload', () => {
-    const spy = vi.spyOn(global, 'Date').mockImplementation(() => ({
-      toString: () => 'mock date',
-    }));
+    const spy = vi
+      .spyOn(global, 'Date')
+      .mockImplementation(function mockConstructor() {
+        return {
+          toString: () => 'mock date',
+        };
+      });
     vi.spyOn(window, 'location', 'get').mockReturnValue({
       ...window.location,
       search: '',

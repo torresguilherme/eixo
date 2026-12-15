@@ -111,10 +111,9 @@ describe('useExactTimestamp', () => {
     const exactTimestampIn = async (timeZone, options) => {
       dateTimeFormatSpy = vi
         .spyOn(Intl, 'DateTimeFormat')
-        .mockImplementation(
-          (locale, formatOptions) =>
-            new RealDateTimeFormat(locale, { ...formatOptions, timeZone })
-        );
+        .mockImplementation(function MockDateTimeFormat(locale, formatOptions) {
+          return new RealDateTimeFormat(locale, { ...formatOptions, timeZone });
+        });
       vi.resetModules();
       const { useExactTimestamp: freshComposable } = await import(
         '../useExactTimestamp'
@@ -202,13 +201,14 @@ describe('useExactTimestamp', () => {
     });
 
     it('leaves the default format without a zone label', async () => {
-      dateTimeFormatSpy = vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(
-        (locale, formatOptions) =>
-          new RealDateTimeFormat(locale, {
+      dateTimeFormatSpy = vi
+        .spyOn(Intl, 'DateTimeFormat')
+        .mockImplementation(function MockDateTimeFormat(locale, formatOptions) {
+          return new RealDateTimeFormat(locale, {
             ...formatOptions,
             timeZone: 'Asia/Kolkata',
-          })
-      );
+          });
+        });
       vi.resetModules();
       const { useExactTimestamp: freshComposable } = await import(
         '../useExactTimestamp'

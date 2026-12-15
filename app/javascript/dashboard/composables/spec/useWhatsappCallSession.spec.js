@@ -35,11 +35,15 @@ describe('sendWhatsappDigits', () => {
 
     vi.stubGlobal(
       'MediaStream',
-      vi.fn(() => remoteStream)
+      vi.fn(function mockConstructor() {
+        return remoteStream;
+      })
     );
     vi.stubGlobal(
       'RTCPeerConnection',
-      vi.fn(() => peerConnection)
+      vi.fn(function mockConstructor() {
+        return peerConnection;
+      })
     );
     vi.stubGlobal('navigator', {
       mediaDevices: {
@@ -196,7 +200,7 @@ describe('setWhatsappCallOnHold', () => {
 
     vi.stubGlobal(
       'AudioContext',
-      vi.fn(() => {
+      vi.fn(function MockAudioContext() {
         const context = {
           createBufferSource: vi.fn(() => source),
           createMediaStreamDestination: vi.fn(() => ({
@@ -216,11 +220,15 @@ describe('setWhatsappCallOnHold', () => {
     );
     vi.stubGlobal(
       'MediaStream',
-      vi.fn(() => ({ getTracks: () => [], getAudioTracks: () => [] }))
+      vi.fn(function mockConstructor() {
+        return { getTracks: () => [], getAudioTracks: () => [] };
+      })
     );
     vi.stubGlobal(
       'RTCPeerConnection',
-      vi.fn(() => peerConnection)
+      vi.fn(function mockConstructor() {
+        return peerConnection;
+      })
     );
     vi.stubGlobal('navigator', {
       mediaDevices: {
