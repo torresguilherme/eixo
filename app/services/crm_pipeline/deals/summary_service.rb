@@ -1,5 +1,5 @@
 class CrmPipeline::Deals::SummaryService
-  pattr_initialize [:account!, { params: {} }]
+  pattr_initialize [:account!, { params: {}, account_user: nil }]
 
   # Computes every dashboard metric with database aggregates instead of walking
   # the paginated list on the client. Value metrics are scoped to a single
@@ -50,7 +50,7 @@ class CrmPipeline::Deals::SummaryService
   end
 
   def filtered_scope
-    scope = account.deals
+    scope = account.deals.visible_to(account_user)
     scope = scope.where(pipeline_id: params[:pipeline_id]) if params[:pipeline_id].present?
     apply_period(scope)
   end

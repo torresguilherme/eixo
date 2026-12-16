@@ -341,6 +341,16 @@
         "DELETED": "Meta excluída",
         "SAVE_ERROR": "Não foi possível salvar a meta",
         "EMPTY": "Ainda não há metas para este mês."
+      },
+      "VISIBILITY": {
+        "TITLE": "Quem vê cada negociação",
+        "SUBTITLE": "Administradores sempre veem todas.",
+        "ALL": "Toda a equipe vê tudo",
+        "ALL_HINT": "Bom para times pequenos que dividem os clientes.",
+        "OWN": "Cada agente vê as suas",
+        "OWN_HINT": "O agente vê as negociações dele e as sem responsável.",
+        "SAVED": "Visibilidade das negociações atualizada",
+        "ERROR": "Não foi possível salvar. Tente de novo."
       }
     },
     "TASKS": {
@@ -800,6 +810,17 @@
       "SAVE": "Salvar",
       "SAVED": "Visão “{name}” salva",
       "REMOVE": "Remover visão {name}"
+    },
+    "AI_SUMMARY": {
+      "TITLE": "Resumo com IA",
+      "GENERATE": "Gerar resumo",
+      "REFRESH": "Atualizar",
+      "NEXT_STEP": "Próximo passo:",
+      "CHECK": "Gerado por IA a partir da linha do tempo e das mensagens. Confira antes de agir.",
+      "HINT": "Lê a linha do tempo e as últimas mensagens e sugere o próximo passo.",
+      "NO_KEY": "Para usar, conecte a integração OpenAI da empresa.",
+      "CONNECT": "Conectar",
+      "FAILED": "Não foi possível gerar o resumo agora. Tente de novo."
     }
   }
 }

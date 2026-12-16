@@ -37,6 +37,10 @@ class CrmDealsAPI extends ApiClient {
   timeline(id) {
     return axios.get(`${this.url}/${id}/timeline`);
   }
+
+  aiSummary(id) {
+    return axios.post(`${this.url}/${id}/ai_summary`);
+  }
 }
 
 export default new CrmDealsAPI();

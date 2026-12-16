@@ -10,7 +10,7 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   filter_values :status, Deal::STATUSES.keys
 
   before_action :check_authorization
-  before_action :fetch_deal, only: [:show, :update, :destroy, :move, :close, :reopen, :timeline]
+  before_action :fetch_deal, only: [:show, :update, :destroy, :move, :close, :reopen, :timeline, :ai_summary]
 
   def index
     return render_invalid_filter_value if invalid_filter_value?
@@ -27,7 +27,9 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   def summary
     return render_invalid_period_error if invalid_period?
 
-    @summary = CrmPipeline::Deals::SummaryService.new(account: Current.account, params: summary_params).perform
+    @summary = CrmPipeline::Deals::SummaryService.new(
+      account: Current.account, params: summary_params, account_user: Current.account_user
+    ).perform
   end
 
   def show; end
@@ -35,6 +37,16 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   # Everything that happened around the deal in one list (see TimelineService).
   def timeline
     render json: { payload: CrmPipeline::Deals::TimelineService.new(deal: @deal).perform }
+  end
+
+  # A short AI summary and next step, with the company's OpenAI key.
+  def ai_summary
+    render json: { payload: CrmPipeline::Deals::AiSummaryService.new(deal: @deal).perform }
+  rescue CrmPipeline::Deals::AiSummaryService::MissingApiKeyError
+    render json: { error: 'missing_api_key' }, status: :unprocessable_entity
+  rescue CrmPipeline::Deals::AiSummaryService::SummaryError => e
+    Rails.logger.warn("[DealAiSummary] deal=#{@deal.id}: #{e.message}")
+    render json: { error: 'failed' }, status: :unprocessable_entity
   end
 
   def create
@@ -107,7 +119,7 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   end
 
   def base_deals
-    Current.account.deals.ordered.includes(:pipeline, :pipeline_stage, :contact, :company, :assignee, :lost_reason)
+    Current.account.deals.visible_to(Current.account_user).ordered.includes(:pipeline, :pipeline_stage, :contact, :company, :assignee, :lost_reason)
   end
 
   # Optional filters are applied only when present, keeping the listing scoped to
@@ -177,7 +189,7 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   end
 
   def fetch_deal
-    @deal = Current.account.deals.find(params[:id])
+    @deal = Current.account.deals.visible_to(Current.account_user).find(params[:id])
   end
 
   def permitted_params

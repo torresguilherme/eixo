@@ -9,6 +9,7 @@ import {
   describeTimelineEvent,
 } from 'dashboard/helper/crm/dealTimeline';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import DealAiSummary from './DealAiSummary.vue';
 
 // The deal's whole story in one list (conversations, sale, money, robots),
 // newest first, grouped by day and filterable by area.
@@ -105,6 +106,7 @@ watch(() => [props.deal.id, props.deal.updatedAt], load, { immediate: true });
 
 <template>
   <section class="flex flex-col gap-4">
+    <DealAiSummary :deal-id="deal.id" />
     <div
       class="flex flex-wrap gap-1.5"
       role="tablist"

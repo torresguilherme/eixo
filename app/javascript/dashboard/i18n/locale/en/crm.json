@@ -355,6 +355,16 @@
         "DELETED": "Goal deleted",
         "SAVE_ERROR": "Could not save the goal",
         "EMPTY": "No goals for this month yet."
+      },
+      "VISIBILITY": {
+        "TITLE": "Who sees each deal",
+        "SUBTITLE": "Administrators always see every deal.",
+        "ALL": "The whole team sees everything",
+        "ALL_HINT": "Good for small teams that share customers.",
+        "OWN": "Each agent sees their own",
+        "OWN_HINT": "Agents see their deals and the unassigned ones.",
+        "SAVED": "Deal visibility updated",
+        "ERROR": "Could not save. Try again."
       }
     },
     "TASKS": {
@@ -800,6 +810,17 @@
       "SAVE": "Save",
       "SAVED": "View “{name}” saved",
       "REMOVE": "Remove view {name}"
+    },
+    "AI_SUMMARY": {
+      "TITLE": "AI summary",
+      "GENERATE": "Summarize",
+      "REFRESH": "Refresh",
+      "NEXT_STEP": "Next step:",
+      "CHECK": "AI-generated from the timeline and messages. Double-check before acting.",
+      "HINT": "Reads the timeline and latest messages and suggests the next step.",
+      "NO_KEY": "To use it, connect the company's OpenAI integration.",
+      "CONNECT": "Connect",
+      "FAILED": "Could not summarize right now. Try again."
     }
   }
 }
