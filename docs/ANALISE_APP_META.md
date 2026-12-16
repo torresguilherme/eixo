@@ -21,11 +21,15 @@ precisa de **acesso avançado** às permissões abaixo e depois ser **publicado*
 1. **Verificar a empresa** no Business Suite: **Configurações › Central de
    segurança › Verificação da empresa** (portfólio EIXO). A Meta pede nome
    jurídico, endereço, telefone, site (`eixocrm.cv`) e um documento da empresa.
-2. **Gravar o vídeo** de cada permissão (roteiro abaixo).
-3. **Enviar a análise**: no painel do app, **Análise do app › Permissões e
+2. **Tornar-se Provedor de Tecnologia**: no **Painel** do app, clique em
+   **Torne-se um Provedor de Tecnologia**. A Meta exige isso de apps que atendem
+   outras empresas, como o EIXO, e só libera depois da verificação da empresa.
+   Envolve aceitar termos da Meta.
+3. **Gravar o vídeo** de cada permissão (roteiro abaixo).
+4. **Enviar a análise**: no painel do app, **Análise do app › Permissões e
    recursos**, clique em **Solicitar acesso avançado** em cada permissão,
    cole o texto da seção correspondente e anexe o vídeo.
-4. Quando aprovado, **Publicar** o app (menu lateral **Publicar**).
+5. Quando aprovado, **Publicar** o app (menu lateral **Publicar**).
 
 ## Texto para cada permissão
 
