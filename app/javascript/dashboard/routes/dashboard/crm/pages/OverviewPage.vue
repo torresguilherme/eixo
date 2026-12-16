@@ -202,6 +202,7 @@ onMounted(initialize);
 
 <template>
   <CrmPageLayout
+    icon="i-lucide-layout-dashboard"
     :title="t('CRM.OVERVIEW.TITLE')"
     :subtitle="t('CRM.OVERVIEW.SUBTITLE')"
   >

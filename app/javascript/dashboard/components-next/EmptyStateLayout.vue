@@ -66,14 +66,14 @@ const isRich = computed(() => Boolean(props.icon || props.steps.length));
         >
           <span
             v-if="icon"
-            class="flex items-center justify-center rounded-2xl size-14 bg-n-brand/10 text-n-brand"
+            class="flex items-center justify-center rounded-2xl size-14 text-n-brand bg-gradient-to-b from-n-brand/15 to-n-brand/5 outline outline-1 -outline-offset-1 outline-n-brand/20 shadow-[0_8px_24px_-12px_rgb(var(--brand)/0.5)]"
             aria-hidden="true"
           >
             <span :class="icon" class="size-7" />
           </span>
           <div class="flex flex-col items-center justify-center gap-3">
             <h2
-              class="font-medium text-center text-n-slate-12"
+              class="font-semibold tracking-tight text-center text-n-slate-12"
               :class="icon || steps.length ? 'text-2xl' : 'text-3xl'"
             >
               {{ title }}

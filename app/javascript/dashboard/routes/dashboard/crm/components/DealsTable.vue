@@ -34,30 +34,32 @@ const { t } = useI18n();
 
     <div class="flex-1 min-h-0 overflow-auto">
       <table class="w-full text-sm border-separate border-spacing-0">
-        <thead class="sticky top-0 z-[1] bg-n-surface-1">
-          <tr class="text-start text-n-slate-11">
-            <th class="px-4 py-3 font-medium text-start">
+        <thead class="sticky top-0 z-[1] bg-n-surface-1/95 backdrop-blur">
+          <tr
+            class="text-start text-[11px] uppercase tracking-wide text-n-slate-10 border-b border-n-weak"
+          >
+            <th class="px-4 py-2.5 font-medium text-start">
               {{ t('CRM.DEALS.COLUMNS.NAME') }}
             </th>
-            <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
+            <th class="hidden px-4 py-2.5 font-medium text-start lg:table-cell">
               {{ t('CRM.DEALS.COLUMNS.CONTACT') }}
             </th>
-            <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
+            <th class="hidden px-4 py-2.5 font-medium text-start xl:table-cell">
               {{ t('CRM.DEALS.COLUMNS.COMPANY') }}
             </th>
-            <th class="px-4 py-3 font-medium text-end">
+            <th class="px-4 py-2.5 font-medium text-end">
               {{ t('CRM.DEALS.COLUMNS.VALUE') }}
             </th>
-            <th class="hidden px-4 py-3 font-medium text-start md:table-cell">
+            <th class="hidden px-4 py-2.5 font-medium text-start md:table-cell">
               {{ t('CRM.DEALS.COLUMNS.STAGE') }}
             </th>
-            <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
+            <th class="hidden px-4 py-2.5 font-medium text-start xl:table-cell">
               {{ t('CRM.DEALS.COLUMNS.OWNER') }}
             </th>
-            <th class="px-4 py-3 font-medium text-start">
+            <th class="px-4 py-2.5 font-medium text-start">
               {{ t('CRM.DEALS.COLUMNS.STATUS') }}
             </th>
-            <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
+            <th class="hidden px-4 py-2.5 font-medium text-start lg:table-cell">
               {{ t('CRM.DEALS.COLUMNS.UPDATED_AT') }}
             </th>
             <th class="w-24 px-4 py-3" />

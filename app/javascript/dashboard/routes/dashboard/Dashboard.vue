@@ -142,7 +142,7 @@ export default {
     />
 
     <main
-      class="relative flex flex-1 h-full w-full min-h-0 px-0 overflow-hidden bg-n-surface-1"
+      class="relative flex flex-1 h-full w-full min-h-0 px-0 overflow-hidden bg-n-surface-1 md:h-auto md:self-stretch md:my-2 md:me-2 md:rounded-xl md:outline md:outline-1 md:outline-n-weak md:shadow-[0_1px_3px_rgba(0,0,0,0.06),0_8px_24px_-12px_rgba(0,0,0,0.08)]"
     >
       <UpgradePage
         v-show="showUpgradePage"

@@ -19,7 +19,7 @@ defineProps({
 
 <template>
   <div
-    class="flex flex-col gap-1 border rounded-xl border-n-weak bg-n-solid-1"
+    class="flex flex-col gap-1.5 border rounded-xl border-n-weak bg-n-solid-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-[0_4px_12px_-6px_rgba(0,0,0,0.12)]"
     :class="size === 'lg' ? 'p-5' : 'p-4'"
   >
     <span class="flex items-center gap-2 text-xs truncate text-n-slate-11">
@@ -27,7 +27,7 @@ defineProps({
         v-if="icon"
         class="flex items-center justify-center rounded-md size-6 shrink-0"
         :class="{
-          'bg-n-alpha-2 text-n-slate-11': tone === 'default',
+          'bg-n-brand/10 text-n-brand': tone === 'default',
           'bg-n-teal-3 text-n-teal-11': tone === 'positive',
           'bg-n-ruby-3 text-n-ruby-11': tone === 'negative',
         }"
@@ -37,7 +37,7 @@ defineProps({
       {{ label }}
     </span>
     <span
-      class="font-semibold truncate"
+      class="font-semibold tracking-tight truncate tabular-nums"
       :class="[
         size === 'lg' ? 'text-2xl' : 'text-xl',
         {

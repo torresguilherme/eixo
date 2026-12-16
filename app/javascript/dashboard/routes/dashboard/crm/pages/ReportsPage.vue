@@ -129,6 +129,7 @@ onMounted(async () => {
 
 <template>
   <CrmPageLayout
+    icon="i-lucide-chart-column"
     :title="t('CRM.REPORTS.TITLE')"
     :subtitle="t('CRM.REPORTS.SUBTITLE')"
   >

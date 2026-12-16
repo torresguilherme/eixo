@@ -331,6 +331,7 @@ onMounted(initialize);
 
 <template>
   <CrmPageLayout
+    icon="i-lucide-kanban-square"
     :title="t('CRM.PIPELINE.TITLE')"
     :subtitle="t('CRM.PIPELINE.SUBTITLE')"
   >

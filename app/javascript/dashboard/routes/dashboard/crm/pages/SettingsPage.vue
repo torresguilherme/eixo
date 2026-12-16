@@ -139,6 +139,7 @@ onMounted(initialize);
 
 <template>
   <CrmPageLayout
+    icon="i-lucide-sliders-horizontal"
     :title="t('CRM.SETTINGS.TITLE')"
     :subtitle="t('CRM.SETTINGS.SUBTITLE')"
   >
