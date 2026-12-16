@@ -1,5 +1,6 @@
 json.meta do
   json.api_key_configured @api_key_configured
+  json.provider @provider
 end
 
 json.payload do

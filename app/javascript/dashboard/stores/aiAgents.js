@@ -20,12 +20,13 @@ const toPayload = agent => ({
   ),
 });
 
-// The AI agents of the account (one per inbox) and whether the company's
-// OpenAI key is set.
+// The AI agents of the account (one per inbox) and the company's AI provider
+// (which AI, model and whether a key is set; the key itself never comes back).
 export const useAiAgentsStore = defineStore('aiAgents', {
   state: () => ({
     records: [],
     apiKeyConfigured: false,
+    provider: { configured: false, providers: [] },
     hasLoaded: false,
     uiFlags: { fetching: false, saving: false },
   }),
@@ -44,6 +45,9 @@ export const useAiAgentsStore = defineStore('aiAgents', {
         const { data } = await AiAgentsAPI.get();
         this.records = camelcaseKeys(data.payload || [], { deep: true });
         this.apiKeyConfigured = Boolean(data.meta?.api_key_configured);
+        if (data.meta?.provider) {
+          this.provider = camelcaseKeys(data.meta.provider, { deep: true });
+        }
         this.hasLoaded = true;
         return this.records;
       } catch (error) {
@@ -78,6 +82,26 @@ export const useAiAgentsStore = defineStore('aiAgents', {
         this.apiKeyConfigured = true;
       } catch (error) {
         throwErrorMessage(error);
+      }
+    },
+
+    async saveProvider(settings) {
+      try {
+        const { data } = await AiAgentsAPI.saveProvider(settings);
+        this.provider = camelcaseKeys(data, { deep: true });
+        this.apiKeyConfigured = true;
+        return this.provider;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async listModels(settings) {
+      try {
+        const { data } = await AiAgentsAPI.models(settings);
+        return { status: data.status, models: data.models || [] };
+      } catch {
+        return { status: 'unavailable', models: [] };
       }
     },
 

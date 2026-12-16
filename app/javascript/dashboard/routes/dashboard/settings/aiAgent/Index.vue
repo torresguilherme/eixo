@@ -9,12 +9,13 @@ import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
-import Input from 'dashboard/components-next/input/Input.vue';
+import AutocompleteInput from 'dashboard/components-next/autocomplete/AutocompleteInput.vue';
+import { suggestionList } from 'dashboard/helper/suggestions';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import RadioCard from 'dashboard/components-next/radioCard/RadioCard.vue';
 import StepCard from './components/StepCard.vue';
-import ApiKeyStep from './components/ApiKeyStep.vue';
+import ProviderStep from './components/ProviderStep.vue';
 import TestChat from './components/TestChat.vue';
 import {
   newAgent,
@@ -23,6 +24,9 @@ import {
 } from './aiAgentDefaults';
 
 const { t } = useI18n();
+const agentNameSuggestions = computed(() =>
+  suggestionList(t, 'CRM.SUGGESTIONS.AGENT_NAMES')
+);
 const route = useRoute();
 const router = useRouter();
 const store = useAiAgentsStore();
@@ -161,9 +165,10 @@ const inboxIcon = inbox =>
 
       <div v-else class="grid gap-6 pb-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div class="flex flex-col gap-4">
-          <ApiKeyStep
-            :configured="store.apiKeyConfigured"
-            :save-key="store.saveApiKey"
+          <ProviderStep
+            :provider="store.provider"
+            :save-provider="store.saveProvider"
+            :list-models="store.listModels"
           />
 
           <StepCard
@@ -256,8 +261,9 @@ const inboxIcon = inbox =>
             :title="t('AI_AGENT.BEHAVIOR.TITLE')"
             :description="t('AI_AGENT.BEHAVIOR.DESCRIPTION')"
           >
-            <Input
+            <AutocompleteInput
               v-model="form.name"
+              :suggestions="agentNameSuggestions"
               :label="t('AI_AGENT.BEHAVIOR.NAME_LABEL')"
               :placeholder="t('AI_AGENT.DEFAULTS.NAME')"
             />

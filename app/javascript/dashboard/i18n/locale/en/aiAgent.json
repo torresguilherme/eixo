@@ -19,23 +19,6 @@
       "DESCRIPTION": "The agent answers through the company's inboxes. Connect WhatsApp (or another messaging channel) and come back to automate.",
       "ACTION": "Connect a channel"
     },
-    "KEY": {
-      "TITLE": "Connect your OpenAI account",
-      "DESCRIPTION": "The agent uses OpenAI's artificial intelligence. You use your own key and pay OpenAI directly (usually cents per conversation).",
-      "LABEL": "OpenAI key",
-      "PLACEHOLDER": "sk-...",
-      "SAVE": "Save key",
-      "SAVED": "Key checked and saved",
-      "INVALID": "OpenAI did not accept this key. Check that you copied all of it.",
-      "CONFIGURED": "OpenAI key connected",
-      "CHANGE": "Change key",
-      "HOW_TITLE": "How do I get the key?",
-      "HOW_1": "Sign in (or create an account) at",
-      "HOW_2": "In Billing, add a card and some credit (US$ 5 covers many conversations).",
-      "HOW_3": "Click \"Create new secret key\", give it a name (e.g. EIXO) and create it.",
-      "HOW_4": "Copy the key that starts with sk- and paste it here.",
-      "PRIVACY": "The key is stored in your EIXO account and only used for the agent's replies."
-    },
     "INBOX": {
       "TITLE": "Choose where the agent answers",
       "DESCRIPTION": "Each channel can have its own agent. Start with WhatsApp.",
@@ -76,7 +59,7 @@
     "ACTIVATE": {
       "TITLE": "Test and turn on",
       "DESCRIPTION": "Chat with the agent on the side as if you were a customer. When you like the answers, turn it on.",
-      "NEEDS_KEY": "Connect the OpenAI key (step 1) to test and turn on the agent.",
+      "NEEDS_KEY": "Connect an AI (step 1) to test and turn on the agent.",
       "ON": "Turn on the agent in {inbox}",
       "OFF": "Turn off the agent",
       "SAVE_CHANGES": "Save changes",
@@ -87,7 +70,7 @@
       "SUBTITLE": "Test: nothing is sent to customers",
       "RESTART": "Restart",
       "EMPTY": "Write as if you were a customer to see how the agent answers.",
-      "NEEDS_KEY": "Connect the OpenAI key to test the agent.",
+      "NEEDS_KEY": "Connect an AI to test the agent.",
       "SUGGESTION_1": "Hi, what products do you have?",
       "SUGGESTION_2": "What are your opening hours?",
       "SUGGESTION_3": "I want to talk to a person",
@@ -109,6 +92,40 @@
       "INACTIVE": "Answer customers on WhatsApp 24/7 with your company's information.",
       "SETUP": "Set up",
       "MANAGE": "Adjust"
+    },
+    "PROVIDER": {
+      "TITLE": "Choose the agent's AI",
+      "DESCRIPTION": "Use any AI provider with your own key. You pay the provider directly (usually cents per conversation).",
+      "WHICH": "Provider",
+      "RECOMMENDED": "Recommended",
+      "HINTS": {
+        "OPENROUTER": "Many AIs (GPT, Claude, Gemini, Llama…) with a single key.",
+        "OPENAI": "GPT models straight from OpenAI.",
+        "ANTHROPIC": "Claude models straight from Anthropic.",
+        "GEMINI": "Gemini models straight from Google."
+      },
+      "ADDRESS": "API address",
+      "ADDRESS_HINT": "Any service compatible with the OpenAI API. Must start with https://.",
+      "KEY": "{name} key",
+      "KEY_PLACEHOLDER": "Paste the key here",
+      "KEY_KEEP": "Key saved ({key}). Leave empty to keep it.",
+      "WHERE_KEY": "Where do I get the {name} key?",
+      "MODEL": "Model",
+      "MODEL_PLACEHOLDER": "Type to search",
+      "MODEL_HINT": "Paste the key to see the available models, or type the model name.",
+      "MODELS_LOADING": "Fetching the provider's models…",
+      "MODELS_OK": "{count} models available. Type to filter.",
+      "MODELS_UNAUTHORIZED": "The provider refused this key.",
+      "MODELS_UNSAFE": "Address not allowed: use a public HTTPS address.",
+      "MODELS_UNAVAILABLE": "Could not list the models. Type the model name.",
+      "SAVE": "Check and save",
+      "CANCEL": "Cancel",
+      "SAVED": "AI connected",
+      "INVALID": "The provider did not accept this key. Check that you copied all of it.",
+      "CONNECTED": "{name} connected",
+      "CONNECTED_DETAIL": "Model {model} · key {key}",
+      "CHANGE": "Change AI",
+      "PRIVACY": "The key is stored in your EIXO account, never shown again and only used by the AI agent and the CRM summary."
     }
   }
 }

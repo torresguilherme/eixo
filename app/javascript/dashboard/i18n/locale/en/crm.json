@@ -818,9 +818,16 @@
       "NEXT_STEP": "Next step:",
       "CHECK": "AI-generated from the timeline and messages. Double-check before acting.",
       "HINT": "Reads the timeline and latest messages and suggests the next step.",
-      "NO_KEY": "To use it, connect the company's OpenAI integration.",
-      "CONNECT": "Connect",
+      "NO_KEY": "To use it, connect the company's AI (any provider).",
+      "CONNECT": "Connect AI",
       "FAILED": "Could not summarize right now. Try again."
+    },
+    "SUGGESTIONS": {
+      "STAGES": "New lead|First contact|Qualified|Discovery|Meeting scheduled|Quote sent|Proposal sent|Negotiation|Awaiting payment|Closing|After sales",
+      "PIPELINES": "Sales|After sales|Renewals|Partnerships|Support|Quotes|Referrals",
+      "LOSS_REASONS": "Price|Chose a competitor|No response|No budget|Not a fit|Delivery time|Gave up|Bought elsewhere|Changed their mind",
+      "SOURCES": "WhatsApp|Instagram|Facebook|Referral|Website|Google|Paid ad|Phone call|Email|Store|Event",
+      "AGENT_NAMES": "Lia|Sofia|Ana|Bia|Duda|Assistant|Support"
     }
   }
 }

@@ -49,6 +49,29 @@ openai:
         'validation': 'required',
       },
     ]
+# The company's AI provider (any OpenAI-compatible API), set up in the AI
+# agent settings rather than the integrations list.
+ai_provider:
+  id: ai_provider
+  logo: openai.png
+  i18n_key: ai_provider
+  action: /ai_provider
+  hook_type: account
+  allow_multiple_hooks: false
+  settings_json_schema:
+    {
+      'type': 'object',
+      'properties':
+        {
+          'provider': { 'type': 'string' },
+          'api_base': { 'type': 'string' },
+          'api_key': { 'type': 'string' },
+          'model': { 'type': 'string' },
+        },
+      'required': ['provider', 'api_key'],
+      'additionalProperties': false,
+    }
+  settings_form_schema: []
 stripe:
   id: stripe
   logo: stripe.svg

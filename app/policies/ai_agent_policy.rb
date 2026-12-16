@@ -24,4 +24,12 @@ class AiAgentPolicy < ApplicationPolicy
   def api_key?
     @account_user.administrator?
   end
+
+  def provider?
+    @account_user.administrator?
+  end
+
+  def models?
+    @account_user.administrator?
+  end
 end

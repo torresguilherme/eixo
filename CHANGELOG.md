@@ -6,6 +6,30 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.5] — 2026-12-16
+
+IA de qualquer provedor, campos que sugerem respostas e um visual mais moderno.
+
+### Adicionado
+
+- **IA de qualquer provedor**: o Agente de IA e o Resumo com IA do CRM usam o
+  provedor que a empresa escolher (OpenRouter, com várias IAs numa chave só,
+  OpenAI, Anthropic, Gemini, Groq, DeepSeek, Mistral, xAI ou qualquer endereço
+  compatível com a OpenAI) e o modelo escolhido. A chave é conferida antes de
+  salvar e nunca volta para a tela. Endereços próprios precisam ser HTTPS
+  públicos.
+- **Modelo com autocompletar**: a lista de modelos vem do provedor e é filtrada
+  enquanto se digita; também dá para digitar qualquer modelo.
+- **Autocompletar nas configurações**: nome da etapa, nome do funil, motivos de
+  perda, origem da negociação e nome do Agente de IA sugerem respostas comuns.
+
+### Alterado
+
+- Visual: conteúdo em painel arredondado separado do menu, item ativo do menu
+  em destaque, cabeçalhos do CRM com ícone na cor da marca, botões com leve
+  relevo, indicadores e tabela de negociações mais limpos.
+- Empresas que já usavam a chave da OpenAI continuam funcionando sem mudar nada.
+
 ## [0.8.0-beta.4] — 2026-12-16
 
 O funil segue o dinheiro, a negociação conta a própria história e o time

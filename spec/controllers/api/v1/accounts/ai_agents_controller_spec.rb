@@ -74,12 +74,72 @@ RSpec.describe 'AI agents API', type: :request do
       expect(account.ai_agents).to be_empty
     end
 
-    it 'explains when the OpenAI key is missing' do
+    it 'explains when no AI provider is set up' do
       post "#{base_url}/preview", params: { ai_agent: { inbox_id: inbox.id }, messages: [{ role: 'user', content: 'Oi' }] },
                                   headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body['error']).to include('OpenAI')
+      expect(response.parsed_body['error']).to include('provedor de IA').or include('AI provider')
+    end
+  end
+
+  describe 'AI provider' do
+    let(:provider_url) { "#{base_url}/provider" }
+
+    def models_answer(status, ids = [])
+      stub_request(:get, 'https://openrouter.ai/api/v1/models').to_return(status: status, body: { data: ids.map { |id| { id: id } } }.to_json)
+    end
+
+    it 'lists the providers and says none is configured yet' do
+      get provider_url, headers: administrator.create_new_auth_token
+
+      expect(response.parsed_body['configured']).to be(false)
+      expect(response.parsed_body['providers'].pluck('id')).to include('openrouter', 'anthropic', 'custom')
+    end
+
+    it 'saves provider, key and model after the provider accepts the key, never returning the key' do
+      models_answer(200, ['openai/gpt-4.1'])
+
+      put provider_url, params: { provider: 'openrouter', api_key: 'or-secret-1234', model: 'openai/gpt-4.1' },
+                        headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body).to include('configured' => true, 'provider' => 'openrouter', 'model' => 'openai/gpt-4.1',
+                                              'key_hint' => '…1234')
+      expect(response.body).not_to include('or-secret-1234')
+      expect(AiProviders::Config.for(account).api_key).to eq('or-secret-1234')
+    end
+
+    it 'refuses a key the provider rejects' do
+      models_answer(401)
+
+      put provider_url, params: { provider: 'openrouter', api_key: 'bad' }, headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(account.hooks.find_by(app_id: 'ai_provider')).to be_nil
+    end
+
+    it 'changes only the model keeping the saved key' do
+      models_answer(200)
+      create(:integrations_hook, account: account, app_id: 'ai_provider', settings: { provider: 'openrouter', api_key: 'saved' })
+
+      put provider_url, params: { provider: 'openrouter', model: 'google/gemini-2.5-pro' },
+                        headers: administrator.create_new_auth_token, as: :json
+
+      expect(AiProviders::Config.for(account)).to have_attributes(api_key: 'saved', model: 'google/gemini-2.5-pro')
+    end
+
+    it 'lists the models of the provider for the picker' do
+      models_answer(200, %w[b/model a/model])
+
+      post "#{base_url}/models", params: { provider: 'openrouter', api_key: 'k' }, headers: administrator.create_new_auth_token, as: :json
+
+      expect(response.parsed_body).to eq('status' => 'ok', 'models' => %w[a/model b/model])
+    end
+
+    it 'is only for administrators' do
+      get provider_url, headers: agent_user.create_new_auth_token
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 end

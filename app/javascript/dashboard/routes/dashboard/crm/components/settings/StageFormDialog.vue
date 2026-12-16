@@ -3,6 +3,8 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import AutocompleteInput from 'dashboard/components-next/autocomplete/AutocompleteInput.vue';
+import { suggestionList } from 'dashboard/helper/suggestions';
 import Select from 'dashboard/components-next/select/Select.vue';
 import ColorPicker from 'dashboard/components-next/colorpicker/ColorPicker.vue';
 import {
@@ -10,13 +12,18 @@ import {
   STAGE_COLOR_FALLBACK,
 } from 'dashboard/helper/crm/constants';
 
-defineProps({
+const props = defineProps({
   isSubmitting: { type: Boolean, default: false },
+  // Names of the stages already in the funnel, left out of the suggestions.
+  existingNames: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits(['submit']);
 
 const { t } = useI18n();
+const nameSuggestions = computed(() =>
+  suggestionList(t, 'CRM.SUGGESTIONS.STAGES', props.existingNames)
+);
 
 const dialogRef = ref(null);
 const stage = ref(null);
@@ -91,8 +98,9 @@ defineExpose({ open, close });
     @confirm="handleConfirm"
   >
     <div class="flex flex-col gap-4">
-      <Input
+      <AutocompleteInput
         v-model="form.name"
+        :suggestions="nameSuggestions"
         :label="t('CRM.SETTINGS.STAGE_FORM.NAME')"
         :placeholder="t('CRM.SETTINGS.STAGE_FORM.NAME_PLACEHOLDER')"
         :message="nameError"

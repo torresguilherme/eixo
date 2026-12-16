@@ -1,8 +1,9 @@
 <script setup>
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
-import Input from 'dashboard/components-next/input/Input.vue';
+import AutocompleteInput from 'dashboard/components-next/autocomplete/AutocompleteInput.vue';
+import { suggestionList } from 'dashboard/helper/suggestions';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 
@@ -13,6 +14,9 @@ defineProps({
 const emit = defineEmits(['submit']);
 
 const { t } = useI18n();
+const nameSuggestions = computed(() =>
+  suggestionList(t, 'CRM.SUGGESTIONS.PIPELINES')
+);
 
 const dialogRef = ref(null);
 const pipeline = ref(null);
@@ -72,8 +76,9 @@ defineExpose({ open, close });
     @confirm="handleConfirm"
   >
     <div class="flex flex-col gap-4">
-      <Input
+      <AutocompleteInput
         v-model="form.name"
+        :suggestions="nameSuggestions"
         :label="t('CRM.SETTINGS.PIPELINE_FORM.NAME')"
         :placeholder="t('CRM.SETTINGS.PIPELINE_FORM.NAME_PLACEHOLDER')"
         :message="nameError"

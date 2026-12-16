@@ -8,6 +8,7 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
   def index
     @ai_agents = Current.account.ai_agents.includes(:inbox).order(:id)
     @api_key_configured = AiAgents::ReplyService.api_key_for(Current.account).present?
+    @provider = provider_payload
   end
 
   def create
@@ -46,7 +47,61 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
     head :ok
   end
 
+  # GET: the AI in use (never the key itself). PUT: choose provider, key and
+  # model; the key is checked with the provider before it is saved.
+  def provider
+    return render(json: provider_payload) if request.get?
+
+    settings = provider_settings
+    result = AiProviders::ModelsService.new(provider: settings[:provider], api_base: endpoint_for(settings),
+                                            api_key: settings[:api_key]).perform
+    return render_could_not_create_error(I18n.t("ai_agents.errors.provider_#{result[:status]}")) if %i[unauthorized unsafe].include?(result[:status])
+
+    hook = Current.account.hooks.find_or_initialize_by(app_id: AiProviders::Config::APP_ID)
+    hook.assign_attributes(settings: settings.compact_blank, status: 'enabled')
+    hook.save!
+    render json: provider_payload
+  end
+
+  # The models a provider offers, for the model picker. Uses the key being
+  # typed, or the saved one when the provider did not change.
+  def models
+    settings = provider_settings(require_key: false)
+    result = AiProviders::ModelsService.new(provider: settings[:provider], api_base: endpoint_for(settings),
+                                            api_key: settings[:api_key]).perform
+    render json: { status: result[:status], models: result[:models] }
+  end
+
   private
+
+  def provider_payload
+    config = AiProviders::Config.for(Current.account)
+    return { configured: false, providers: AiProviders::Catalog.as_json } if config.nil?
+
+    { configured: true, provider: config.provider, api_base: config.custom? ? config.api_base : nil, model: config.model,
+      key_hint: "…#{config.api_key.to_s.last(4)}", providers: AiProviders::Catalog.as_json }
+  end
+
+  def provider_settings(require_key: true)
+    provider = params.require(:provider).to_s
+    raise ActionController::BadRequest, 'unknown provider' unless AiProviders::Catalog.ids.include?(provider)
+
+    key = params[:api_key].to_s.strip.presence || saved_key_for(provider)
+    raise ActionController::ParameterMissing, :api_key if require_key && key.blank?
+
+    { provider: provider, api_base: provider == 'custom' ? params[:api_base].to_s.strip : nil,
+      api_key: key.to_s, model: params[:model].to_s.strip.presence }
+  end
+
+  # Changing only the model keeps the saved key (it is never sent back).
+  def saved_key_for(provider)
+    config = AiProviders::Config.for(Current.account)
+    config&.api_key if config&.provider == provider
+  end
+
+  def endpoint_for(settings)
+    settings[:api_base].presence || AiProviders::Catalog.fetch(settings[:provider])&.dig(:api_base)
+  end
 
   def fetch_ai_agent
     @ai_agent = Current.account.ai_agents.find(params[:id])

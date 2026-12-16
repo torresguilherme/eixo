@@ -83,6 +83,7 @@ onMounted(load);
 
 <template>
   <CrmPageLayout
+    icon="i-lucide-list-checks"
     :title="t('CRM.TASKS.TITLE')"
     :subtitle="t('CRM.TASKS.SUBTITLE')"
   >

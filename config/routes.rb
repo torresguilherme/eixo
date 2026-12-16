@@ -225,6 +225,9 @@ Rails.application.routes.draw do
             collection do
               post :preview
               put :api_key
+              get :provider
+              put :provider
+              post :models
             end
           end
           resource :crm_report, only: [:show]

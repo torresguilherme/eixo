@@ -210,6 +210,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
 <template>
   <CrmPageLayout
+    icon="i-lucide-hand-coins"
     :title="t('CRM.DEALS.TITLE')"
     :subtitle="t('CRM.DEALS.SUBTITLE')"
   >

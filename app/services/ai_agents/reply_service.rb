@@ -1,9 +1,9 @@
-# Asks the company's OpenAI account what the agent should answer, given the
-# conversation so far. Returns the reply text and whether to hand the
-# conversation to the team.
+# Asks the company's AI what the agent should answer, given the conversation
+# so far. Returns the reply text and whether to hand the conversation to the
+# team.
 #
-# The key is the company's own (the OpenAI integration of the account), so the
-# usage is billed to the company. Without a key the agent can't run.
+# The provider, key and model are the company's own (AiProviders::Config), so
+# the usage is billed to the company. Without a key the agent can't run.
 class AiAgents::ReplyService
   class MissingApiKeyError < StandardError; end
   class ReplyError < StandardError; end
@@ -29,57 +29,33 @@ class AiAgents::ReplyService
   end
 
   def perform
-    raise MissingApiKeyError if api_key.blank?
+    raise MissingApiKeyError if config.nil?
     raise ReplyError, 'empty conversation' if @history.empty?
 
     parsed = ask_model
     {
-      reply: parsed['reply'].to_s.strip,
+      reply: (parsed['reply'] || parsed['text']).to_s.strip,
       handoff: ActiveModel::Type::Boolean.new.cast(parsed['handoff']) || false,
       handoff_reason: parsed['handoff_reason'].to_s.strip
     }
   end
 
+  # Whether the company has an AI configured (any provider).
   def self.api_key_for(account)
-    account.hooks.find_by(app_id: 'openai', status: 'enabled')&.settings&.dig('api_key').presence
+    AiProviders::Config.for(account)&.api_key
   end
 
   private
 
   def ask_model
-    Llm::Config.with_api_key(api_key, api_base: api_base) do |context|
-      chat = context.chat(model: model, **Llm::Models.chat_options_for(model))
-      chat.with_instructions(AiAgents::PromptBuilder.new(@agent).perform)
-      chat.with_schema(SCHEMA)
-      @history[0...-1].each { |message| chat.add_message(role: message[:role].to_sym, content: message[:content]) }
-      parse(chat.ask(@history.last[:content]).content)
-    end
-  rescue MissingApiKeyError, ReplyError
-    raise
-  rescue StandardError => e
+    chat = AiProviders::Chat.new(config: config, instructions: AiAgents::PromptBuilder.new(@agent).perform, schema: SCHEMA)
+    chat.ask(@history.last[:content], history: @history[0...-1])
+  rescue AiProviders::Chat::Error => e
     raise ReplyError, e.message
   end
 
-  def parse(content)
-    return content.stringify_keys if content.is_a?(Hash)
-
-    JSON.parse(content.to_s)
-  rescue JSON::ParserError
-    # A model that ignored the format still wrote an answer: send it as is.
-    { 'reply' => content.to_s, 'handoff' => false, 'handoff_reason' => '' }
-  end
-
-  def api_key
-    @api_key ||= self.class.api_key_for(@agent.account)
-  end
-
-  def model
-    Llm::Config::DEFAULT_MODEL
-  end
-
-  # The key belongs to the company's OpenAI account, so it always goes to
-  # OpenAI itself, never to an endpoint the installation set for its own key.
-  def api_base
-    'https://api.openai.com/v1'
+  # The company's own AI (provider, key and model chosen in the AI settings).
+  def config
+    @config ||= AiProviders::Config.for(@agent.account)
   end
 end

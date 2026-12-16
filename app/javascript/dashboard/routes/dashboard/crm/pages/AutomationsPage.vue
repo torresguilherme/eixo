@@ -89,6 +89,7 @@ onMounted(initialize);
 
 <template>
   <CrmPageLayout
+    icon="i-lucide-workflow"
     :title="t('CRM.AUTOMATIONS.TITLE')"
     :subtitle="t('CRM.AUTOMATIONS.SUBTITLE')"
   >

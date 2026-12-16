@@ -1,7 +1,7 @@
 # Reads the deal's story (TimelineService) and the latest messages of its
-# conversations and asks the company's OpenAI account for a short summary and
-# the next step. Same key and endpoint rules as the AI agent: the company's
-# own key, always against OpenAI itself. Nothing is stored.
+# conversations and asks the company's AI (the provider chosen in the AI
+# settings, same as the AI agent) for a short summary and the next step.
+# Nothing is stored.
 class CrmPipeline::Deals::AiSummaryService
   class MissingApiKeyError < StandardError; end
   class SummaryError < StandardError; end
@@ -30,32 +30,15 @@ class CrmPipeline::Deals::AiSummaryService
   pattr_initialize [:deal!]
 
   def perform
-    raise MissingApiKeyError if api_key.blank?
+    raise MissingApiKeyError if config.nil?
 
-    parsed = ask_model
-    { summary: parsed['summary'].to_s.strip, next_step: parsed['next_step'].to_s.strip }
-  end
-
-  private
-
-  def ask_model
-    Llm::Config.with_api_key(api_key, api_base: 'https://api.openai.com/v1') do |context|
-      chat = context.chat(model: model, **Llm::Models.chat_options_for(model))
-      chat.with_instructions(INSTRUCTIONS)
-      chat.with_schema(SCHEMA)
-      parse(chat.ask(context_text).content)
-    end
-  rescue StandardError => e
+    parsed = AiProviders::Chat.new(config: config, instructions: INSTRUCTIONS, schema: SCHEMA).ask(context_text)
+    { summary: (parsed['summary'] || parsed['text']).to_s.strip, next_step: parsed['next_step'].to_s.strip }
+  rescue AiProviders::Chat::Error => e
     raise SummaryError, e.message
   end
 
-  def parse(content)
-    return content.stringify_keys if content.is_a?(Hash)
-
-    JSON.parse(content.to_s)
-  rescue JSON::ParserError
-    { 'summary' => content.to_s, 'next_step' => '' }
-  end
+  private
 
   def context_text
     [deal_text, "Linha do tempo (mais recente primeiro):\n#{timeline_text}", "Mensagens:\n#{messages_text}"].join("\n\n")
@@ -85,11 +68,7 @@ class CrmPipeline::Deals::AiSummaryService
     end.join("\n").presence || '—'
   end
 
-  def api_key
-    @api_key ||= AiAgents::ReplyService.api_key_for(deal.account)
-  end
-
-  def model
-    Llm::Config::DEFAULT_MODEL
+  def config
+    @config ||= AiProviders::Config.for(deal.account)
   end
 end

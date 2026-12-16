@@ -818,9 +818,16 @@
       "NEXT_STEP": "Próximo passo:",
       "CHECK": "Gerado por IA a partir da linha do tempo e das mensagens. Confira antes de agir.",
       "HINT": "Lê a linha do tempo e as últimas mensagens e sugere o próximo passo.",
-      "NO_KEY": "Para usar, conecte a integração OpenAI da empresa.",
-      "CONNECT": "Conectar",
+      "NO_KEY": "Para usar, conecte uma IA da empresa (qualquer provedor).",
+      "CONNECT": "Conectar IA",
       "FAILED": "Não foi possível gerar o resumo agora. Tente de novo."
+    },
+    "SUGGESTIONS": {
+      "STAGES": "Novo contato|Primeiro contato|Qualificação|Diagnóstico|Visita agendada|Orçamento enviado|Proposta enviada|Negociação|Aguardando pagamento|Fechamento|Pós-venda",
+      "PIPELINES": "Vendas|Pós-venda|Renovações|Parcerias|Atendimento|Orçamentos|Indicações",
+      "LOSS_REASONS": "Preço|Escolheu um concorrente|Sem resposta|Sem orçamento|Fora do perfil|Prazo de entrega|Desistiu da compra|Comprou em outro lugar|Mudou de ideia",
+      "SOURCES": "WhatsApp|Instagram|Facebook|Indicação|Site|Google|Anúncio pago|Ligação|E-mail|Loja física|Evento",
+      "AGENT_NAMES": "Lia|Sofia|Ana|Bia|Duda|Assistente|Atendimento"
     }
   }
 }

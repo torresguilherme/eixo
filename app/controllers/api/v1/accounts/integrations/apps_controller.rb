@@ -1,4 +1,7 @@
 class Api::V1::Accounts::Integrations::AppsController < Api::V1::Accounts::BaseController
+  # Set up elsewhere: the AI provider lives in the AI agent settings.
+  HIDDEN_APPS = %w[ai_provider].freeze
+
   before_action :check_admin_authorization?, except: [:index, :show]
   before_action :fetch_apps, only: [:index]
   before_action :fetch_app, only: [:show]
@@ -11,6 +14,8 @@ class Api::V1::Accounts::Integrations::AppsController < Api::V1::Accounts::BaseC
 
   def fetch_apps
     @apps = Integrations::App.all.select do |app|
+      next false if HIDDEN_APPS.include?(app.id)
+
       app.active?(Current.account) ||
         (app.id == 'stripe' && Current.account_user&.administrator? && Current.account.hooks.exists?(app_id: 'stripe'))
     end
@@ -18,6 +23,7 @@ class Api::V1::Accounts::Integrations::AppsController < Api::V1::Accounts::BaseC
 
   def fetch_app
     @app = Integrations::App.find(id: params[:id])
+    raise ActiveRecord::RecordNotFound if HIDDEN_APPS.include?(@app&.id)
     return unless %w[shopify stripe].include?(@app&.id)
 
     # Keep direct lookups subject to the same availability checks as the integrations list.
