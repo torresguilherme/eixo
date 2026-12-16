@@ -5,9 +5,9 @@
       "OVERVIEW": "Visão geral",
       "PIPELINE": "Funil de vendas",
       "DEALS": "Negociações",
-      "SETTINGS": "Configurações do funil",
+      "SETTINGS": "Ajustes do funil",
       "TASKS": "Tarefas",
-      "REPORTS": "Relatórios de vendas",
+      "REPORTS": "Relatórios",
       "AUTOMATIONS": "Salesbot"
     },
     "COMMON": {
@@ -97,8 +97,8 @@
       "SUBTITLE": "Todas as negociações dos seus funis.",
       "SEARCH_PLACEHOLDER": "Buscar pelo nome da negociação",
       "NEW_DEAL": "Nova negociação",
-      "EMPTY": "Nenhuma negociação encontrada",
-      "EMPTY_SUBTITLE": "Ajuste os filtros ou crie uma nova negociação.",
+      "EMPTY": "Nenhuma negociação ainda",
+      "EMPTY_SUBTITLE": "Cada oportunidade de venda vira uma negociação, ligada ao contato e à conversa.",
       "COLUMNS": {
         "NAME": "Negociação",
         "CONTACT": "Contato",
@@ -110,7 +110,10 @@
         "UPDATED_AT": "Atualizado"
       },
       "DELETE_SUCCESS": "Negociação excluída",
-      "DELETE_ERROR": "Não foi possível excluir a negociação"
+      "DELETE_ERROR": "Não foi possível excluir a negociação",
+      "EMPTY_STEP_1": "Crie a negociação a partir de uma conversa ou aqui.",
+      "EMPTY_STEP_2": "Arraste pelas etapas do funil conforme avança.",
+      "EMPTY_STEP_3": "Marque como ganha ou perdida e veja nos relatórios."
     },
     "DEAL_DETAIL": {
       "BACK": "Voltar para negociações",
@@ -396,6 +399,11 @@
       "USE": "Usar este modelo",
       "CUSTOM": "Prefiro montar do zero",
       "CREATED": "Funil criado. Agora é só adicionar as negociações.",
+      "NO_STAGES_TITLE": "O funil “{name}” ainda não tem etapas",
+      "NO_STAGES_SUBTITLE": "Sem etapas não há onde colocar as negociações. Escolha um modelo para criar as etapas neste funil; depois você pode renomear, reordenar ou remover.",
+      "NO_STAGES_AGENT": "Este funil ainda não tem etapas. Peça para um administrador escolher um modelo.",
+      "USE_STAGES": "Criar estas etapas",
+      "STAGES_CREATED": "Etapas criadas. Agora é só adicionar as negociações.",
       "SALES": {
         "TITLE": "Vendas consultivas",
         "DESCRIPTION": "Para quem prospecta, qualifica e negocia antes de fechar (B2B, imóveis, serviços de valor alto).",

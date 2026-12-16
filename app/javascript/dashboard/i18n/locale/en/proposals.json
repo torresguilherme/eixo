@@ -1,7 +1,7 @@
 {
   "PROPOSALS": {
     "NAV": {
-      "TITLE": "Proposals & Documents",
+      "TITLE": "Proposals",
       "PROPOSALS": "Proposals",
       "TEMPLATES": "Templates",
       "DOCUMENTS": "Documents"
@@ -74,7 +74,10 @@
         "VALID_UNTIL": "Valid until",
         "UPDATED_AT": "Updated at",
         "ACTIONS": "Actions"
-      }
+      },
+      "EMPTY_STEP_1": "Pick the contact and add items, from the catalog or by hand.",
+      "EMPTY_STEP_2": "Send the proposal link in the conversation or by email.",
+      "EMPTY_STEP_3": "Track its status and mark it accepted to close the sale."
     },
     "DETAIL": {
       "TITLE": "Proposal",

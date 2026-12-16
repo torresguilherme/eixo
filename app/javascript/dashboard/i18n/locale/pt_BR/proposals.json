@@ -1,7 +1,7 @@
 {
   "PROPOSALS": {
     "NAV": {
-      "TITLE": "Propostas & Documentos",
+      "TITLE": "Propostas",
       "PROPOSALS": "Propostas",
       "TEMPLATES": "Modelos",
       "DOCUMENTS": "Documentos"
@@ -74,7 +74,10 @@
         "VALID_UNTIL": "Válida até",
         "UPDATED_AT": "Atualizada em",
         "ACTIONS": "Ações"
-      }
+      },
+      "EMPTY_STEP_1": "Escolha o contato e adicione os itens, do catálogo ou à mão.",
+      "EMPTY_STEP_2": "Envie o link da proposta pela conversa ou por e-mail.",
+      "EMPTY_STEP_3": "Acompanhe a situação e marque como aceita para fechar a venda."
     },
     "DETAIL": {
       "TITLE": "Proposta",

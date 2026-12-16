@@ -4,7 +4,8 @@
     "LOAD_MORE_CONVERSATIONS": "Load more conversations",
     "EOF": "All conversations loaded 🎉",
     "LIST": {
-      "404": "There are no active conversations in this group."
+      "404": "There are no active conversations in this group.",
+      "SEE_UNASSIGNED": "See {count} unassigned"
     },
     "FAILED_TO_SEND": "Failed to send",
     "FETCH_ERROR": "Couldn't load conversations. Please try again.",

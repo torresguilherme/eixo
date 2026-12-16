@@ -53,7 +53,12 @@
         "EXPIRES_AT": "Expira em",
         "CREATED_AT": "Criada em",
         "ACTIONS": "Ações"
-      }
+      },
+      "EMPTY_STEP_1": "Cadastre sua chave Pix em Configurar recebedor.",
+      "EMPTY_STEP_2": "Crie a cobrança com valor e descrição: o EIXO gera o QR Code e o copia e cola.",
+      "EMPTY_STEP_3": "Envie ao cliente pela conversa e acompanhe aqui quando for pago.",
+      "SETUP_RECEIVER": "Configurar recebedor",
+      "EMPTY_NO_RECEIVER": "Antes da primeira cobrança, informe a chave Pix que vai receber os pagamentos."
     },
     "DETAIL": {
       "TITLE": "Cobrança Pix",

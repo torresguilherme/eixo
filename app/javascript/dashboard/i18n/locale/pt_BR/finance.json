@@ -85,7 +85,10 @@
         "NOTES": "Observações",
         "REQUIRED_ACCOUNT": "Selecione a conta financeira",
         "INVALID_AMOUNT": "O valor deve ser maior ou igual a zero"
-      }
+      },
+      "EMPTY_STEP_1": "Lance receitas e despesas, com vencimento e categoria.",
+      "EMPTY_STEP_2": "Cobranças Pix pagas entram aqui sozinhas.",
+      "EMPTY_STEP_3": "Veja o saldo do período e exporte para o contador."
     },
     "ACCOUNTS": {
       "TITLE": "Contas financeiras",

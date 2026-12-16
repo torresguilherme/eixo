@@ -39,6 +39,7 @@ import { useConversationRequiredAttributes } from 'dashboard/composables/useConv
 import { emitter } from 'shared/helpers/mitt';
 
 import wootConstants from 'dashboard/constants/globals';
+import Button from 'dashboard/components-next/button/Button.vue';
 import advancedFilterOptions from './widgets/conversation/advancedFilterItems';
 import filterQueryGenerator from '../helper/filterQueryGenerator.js';
 import { parseRouteFilters } from 'dashboard/helper/validations';
@@ -195,6 +196,16 @@ const assigneeTabItems = computed(() => {
     name: t(`CHAT_LIST.ASSIGNEE_TYPE_TABS.${key}`),
     count: conversationStats.value[countKey] || 0,
   }));
+});
+
+// Unassigned conversations to offer when the "Mine" tab comes up empty.
+const unassignedWaitingCount = computed(() => {
+  if (hasAppliedFiltersOrActiveFolders.value) return 0;
+  if (activeAssigneeTab.value !== wootConstants.ASSIGNEE_TYPE.ME) return 0;
+  const tab = assigneeTabItems.value.find(
+    item => item.key === wootConstants.ASSIGNEE_TYPE.UNASSIGNED
+  );
+  return tab?.count || 0;
 });
 
 const showAssigneeInConversationCard = computed(() => {
@@ -978,12 +989,25 @@ watch(appliedFilters, () => resetBulkActions());
       @chat-tab-change="updateAssigneeTab"
     />
 
-    <p
+    <div
       v-if="!chatListLoading && !conversationList.length"
-      class="flex overflow-auto justify-center items-center p-4"
+      class="flex flex-col gap-3 overflow-auto justify-center items-center p-4 text-center"
     >
-      {{ $t('CHAT_LIST.LIST.404') }}
-    </p>
+      <p class="mb-0">{{ $t('CHAT_LIST.LIST.404') }}</p>
+      <!-- "Mine" is empty while others wait for someone: point there. -->
+      <Button
+        v-if="unassignedWaitingCount"
+        sm
+        faded
+        icon="i-lucide-inbox"
+        :label="
+          $t('CHAT_LIST.LIST.SEE_UNASSIGNED', {
+            count: unassignedWaitingCount,
+          })
+        "
+        @click="updateAssigneeTab(wootConstants.ASSIGNEE_TYPE.UNASSIGNED)"
+      />
+    </div>
     <ConversationBulkActions
       :conversations="selectedConversations"
       :all-conversations-selected="allConversationsSelected"

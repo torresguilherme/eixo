@@ -50,10 +50,20 @@ const page = ref(1);
 
 const filters = reactive({ search: '', status: '' });
 
+// With a filter on, an empty list means "nothing matches", not "nothing yet".
+const hasFilters = computed(() => Object.values(filters).some(Boolean));
+const emptySteps = computed(() => [
+  t('PIX.LIST.EMPTY_STEP_1'),
+  t('PIX.LIST.EMPTY_STEP_2'),
+  t('PIX.LIST.EMPTY_STEP_3'),
+]);
+
 const charges = computed(() => chargesStore.getCharges);
 const meta = computed(() => chargesStore.getMeta);
 const uiFlags = computed(() => chargesStore.getUIFlags);
 const receiver = computed(() => chargesStore.getReceiver);
+// No Pix key yet: the first step is the receiver, not a charge.
+const needsReceiver = computed(() => !receiver.value?.pixKey);
 const isLoading = computed(
   () => uiFlags.value.fetchingList && !charges.value.length
 );
@@ -141,6 +151,11 @@ onMounted(() => {
   fetchCharges();
   chargesStore.fetchReceiver();
 });
+
+const clearFilters = () => {
+  Object.assign(filters, { search: '', status: '' });
+  fetchCharges();
+};
 </script>
 
 <template>
@@ -200,16 +215,44 @@ onMounted(() => {
 
       <EmptyStateLayout
         v-else-if="!charges.length"
-        :title="t('PIX.LIST.EMPTY')"
-        :subtitle="t('PIX.LIST.EMPTY_SUBTITLE')"
+        :title="
+          hasFilters ? t('GENERAL.EMPTY_FILTERED.TITLE') : t('PIX.LIST.EMPTY')
+        "
+        :subtitle="
+          hasFilters
+            ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
+            : needsReceiver && isAdmin
+              ? t('PIX.LIST.EMPTY_NO_RECEIVER')
+              : t('PIX.LIST.EMPTY_SUBTITLE')
+        "
         :show-backdrop="false"
+        :icon="hasFilters ? 'i-lucide-search-x' : 'i-lucide-qr-code'"
+        :steps="hasFilters ? [] : emptySteps"
       >
         <template #actions>
           <Button
-            color="blue"
-            :label="t('PIX.LIST.NEW')"
-            @click="handleCreate"
+            v-if="hasFilters"
+            variant="faded"
+            color="slate"
+            icon="i-lucide-filter-x"
+            :label="t('GENERAL.EMPTY_FILTERED.CLEAR')"
+            @click="clearFilters"
           />
+          <template v-else-if="needsReceiver && isAdmin">
+            <Button
+              color="blue"
+              icon="i-lucide-settings-2"
+              :label="t('PIX.LIST.SETUP_RECEIVER')"
+              @click="openReceiverSettings"
+            />
+          </template>
+          <template v-else>
+            <Button
+              color="blue"
+              :label="t('PIX.LIST.NEW')"
+              @click="handleCreate"
+            />
+          </template>
         </template>
       </EmptyStateLayout>
 

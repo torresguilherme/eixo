@@ -51,6 +51,14 @@ const filters = reactive({
   to: '',
 });
 
+// With a filter on, an empty list means "nothing matches", not "nothing yet".
+const hasFilters = computed(() => Object.values(filters).some(Boolean));
+const emptySteps = computed(() => [
+  t('CRM.DEALS.EMPTY_STEP_1'),
+  t('CRM.DEALS.EMPTY_STEP_2'),
+  t('CRM.DEALS.EMPTY_STEP_3'),
+]);
+
 const pipelines = computed(() => pipelinesStore.getPipelines);
 const deals = computed(() => dealsStore.getDeals);
 const meta = computed(() => dealsStore.getMeta);
@@ -222,16 +230,36 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
       <div v-if="!isLoading && !deals.length" class="flex-1 min-h-0">
         <EmptyStateLayout
-          :title="t('CRM.DEALS.EMPTY')"
-          :subtitle="t('CRM.DEALS.EMPTY_SUBTITLE')"
+          :title="
+            hasFilters
+              ? t('GENERAL.EMPTY_FILTERED.TITLE')
+              : t('CRM.DEALS.EMPTY')
+          "
+          :subtitle="
+            hasFilters
+              ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
+              : t('CRM.DEALS.EMPTY_SUBTITLE')
+          "
           :show-backdrop="false"
+          :icon="hasFilters ? 'i-lucide-search-x' : 'i-lucide-handshake'"
+          :steps="hasFilters ? [] : emptySteps"
         >
           <template #actions>
             <Button
-              color="blue"
-              :label="t('CRM.DEALS.NEW_DEAL')"
-              @click="handleCreate"
+              v-if="hasFilters"
+              variant="faded"
+              color="slate"
+              icon="i-lucide-filter-x"
+              :label="t('GENERAL.EMPTY_FILTERED.CLEAR')"
+              @click="handleClear"
             />
+            <template v-else>
+              <Button
+                color="blue"
+                :label="t('CRM.DEALS.NEW_DEAL')"
+                @click="handleCreate"
+              />
+            </template>
           </template>
         </EmptyStateLayout>
       </div>

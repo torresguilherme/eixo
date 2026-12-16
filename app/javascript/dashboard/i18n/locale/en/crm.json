@@ -97,8 +97,8 @@
       "SUBTITLE": "Every deal across your pipelines.",
       "SEARCH_PLACEHOLDER": "Search by deal name",
       "NEW_DEAL": "New deal",
-      "EMPTY": "No deals found",
-      "EMPTY_SUBTITLE": "Try adjusting your filters or create a new deal.",
+      "EMPTY": "No deals yet",
+      "EMPTY_SUBTITLE": "Each sales opportunity becomes a deal, linked to the contact and the conversation.",
       "COLUMNS": {
         "NAME": "Deal",
         "CONTACT": "Contact",
@@ -110,7 +110,10 @@
         "UPDATED_AT": "Updated"
       },
       "DELETE_SUCCESS": "Deal deleted",
-      "DELETE_ERROR": "Could not delete the deal"
+      "DELETE_ERROR": "Could not delete the deal",
+      "EMPTY_STEP_1": "Create the deal from a conversation or here.",
+      "EMPTY_STEP_2": "Drag it through the pipeline stages as it moves forward.",
+      "EMPTY_STEP_3": "Mark it won or lost and see it in the reports."
     },
     "DEAL_DETAIL": {
       "BACK": "Back to opportunities",
@@ -396,6 +399,11 @@
       "USE": "Use this template",
       "CUSTOM": "I would rather build it from scratch",
       "CREATED": "Funnel created. Now just add your deals.",
+      "NO_STAGES_TITLE": "The “{name}” pipeline has no stages yet",
+      "NO_STAGES_SUBTITLE": "Without stages there is nowhere to put deals. Pick a template to create the stages in this pipeline; you can rename, reorder or remove them later.",
+      "NO_STAGES_AGENT": "This pipeline has no stages yet. Ask an administrator to pick a template.",
+      "USE_STAGES": "Create these stages",
+      "STAGES_CREATED": "Stages created. Now just add your deals.",
       "SALES": {
         "TITLE": "Consultative sales",
         "DESCRIPTION": "For teams that prospect, qualify and negotiate before closing (B2B, real estate, high-value services).",

@@ -85,7 +85,10 @@
         "NOTES": "Notes",
         "REQUIRED_ACCOUNT": "Select the financial account",
         "INVALID_AMOUNT": "The amount must be zero or greater"
-      }
+      },
+      "EMPTY_STEP_1": "Record income and expenses, with due date and category.",
+      "EMPTY_STEP_2": "Paid Pix charges show up here on their own.",
+      "EMPTY_STEP_3": "See the period balance and export it for your accountant."
     },
     "ACCOUNTS": {
       "TITLE": "Financial accounts",

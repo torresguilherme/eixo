@@ -61,6 +61,14 @@ const filters = reactive({
   active: '',
 });
 
+// With a filter on, an empty list means "nothing matches", not "nothing yet".
+const hasFilters = computed(() => Object.values(filters).some(Boolean));
+const emptySteps = computed(() => [
+  t('CATALOG.PRODUCTS.EMPTY_STEP_1'),
+  t('CATALOG.PRODUCTS.EMPTY_STEP_2'),
+  t('CATALOG.PRODUCTS.EMPTY_STEP_3'),
+]);
+
 const products = computed(() => productsStore.getProducts);
 const uiFlags = computed(() => productsStore.getUIFlags);
 const categories = computed(() => categoriesStore.getCategories);
@@ -301,17 +309,37 @@ onMounted(async () => {
 
       <div v-if="!isLoading && !products.length" class="flex-1 min-h-0">
         <EmptyStateLayout
-          :title="t('CATALOG.PRODUCTS.EMPTY')"
-          :subtitle="t('CATALOG.PRODUCTS.EMPTY_SUBTITLE')"
+          :title="
+            hasFilters
+              ? t('GENERAL.EMPTY_FILTERED.TITLE')
+              : t('CATALOG.PRODUCTS.EMPTY')
+          "
+          :subtitle="
+            hasFilters
+              ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
+              : t('CATALOG.PRODUCTS.EMPTY_SUBTITLE')
+          "
           :show-backdrop="false"
+          :icon="hasFilters ? 'i-lucide-search-x' : 'i-lucide-package'"
+          :steps="hasFilters ? [] : emptySteps"
         >
           <template #actions>
             <Button
-              v-if="isAdmin"
-              color="blue"
-              :label="t('CATALOG.PRODUCTS.NEW')"
-              @click="handleCreate"
+              v-if="hasFilters"
+              variant="faded"
+              color="slate"
+              icon="i-lucide-filter-x"
+              :label="t('GENERAL.EMPTY_FILTERED.CLEAR')"
+              @click="handleClear"
             />
+            <template v-else>
+              <Button
+                v-if="isAdmin"
+                color="blue"
+                :label="t('CATALOG.PRODUCTS.NEW')"
+                @click="handleCreate"
+              />
+            </template>
           </template>
         </EmptyStateLayout>
       </div>

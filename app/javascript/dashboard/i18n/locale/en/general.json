@@ -10,7 +10,12 @@
     "BETA_DESCRIPTION": "This feature is in beta and may change as we improve it.",
     "ACCEPT": "Accept",
     "DISCARD": "Discard",
-    "PREFERRED": "Preferred"
+    "PREFERRED": "Preferred",
+    "EMPTY_FILTERED": {
+      "TITLE": "Nothing matches these filters",
+      "SUBTITLE": "Change the search or clear the filters to see everything.",
+      "CLEAR": "Clear filters"
+    }
   },
   "CHOICE_TOGGLE": {
     "YES": "Yes",

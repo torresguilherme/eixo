@@ -48,6 +48,14 @@ const page = ref(1);
 
 const filters = reactive({ search: '', status: '' });
 
+// With a filter on, an empty list means "nothing matches", not "nothing yet".
+const hasFilters = computed(() => Object.values(filters).some(Boolean));
+const emptySteps = computed(() => [
+  t('PROPOSALS.LIST.EMPTY_STEP_1'),
+  t('PROPOSALS.LIST.EMPTY_STEP_2'),
+  t('PROPOSALS.LIST.EMPTY_STEP_3'),
+]);
+
 const proposals = computed(() => proposalsStore.getProposals);
 const meta = computed(() => proposalsStore.getMeta);
 const uiFlags = computed(() => proposalsStore.getUIFlags);
@@ -141,6 +149,11 @@ watch(() => filters.search, scheduleSearch);
 onBeforeUnmount(() => clearTimeout(searchTimer));
 
 onMounted(fetchProposals);
+
+const clearFilters = () => {
+  Object.assign(filters, { search: '', status: '' });
+  fetchProposals();
+};
 </script>
 
 <template>
@@ -200,16 +213,36 @@ onMounted(fetchProposals);
 
       <EmptyStateLayout
         v-else-if="!proposals.length"
-        :title="t('PROPOSALS.LIST.EMPTY')"
-        :subtitle="t('PROPOSALS.LIST.EMPTY_SUBTITLE')"
+        :title="
+          hasFilters
+            ? t('GENERAL.EMPTY_FILTERED.TITLE')
+            : t('PROPOSALS.LIST.EMPTY')
+        "
+        :subtitle="
+          hasFilters
+            ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
+            : t('PROPOSALS.LIST.EMPTY_SUBTITLE')
+        "
         :show-backdrop="false"
+        :icon="hasFilters ? 'i-lucide-search-x' : 'i-lucide-file-signature'"
+        :steps="hasFilters ? [] : emptySteps"
       >
         <template #actions>
           <Button
-            color="blue"
-            :label="t('PROPOSALS.LIST.NEW')"
-            @click="handleCreate"
+            v-if="hasFilters"
+            variant="faded"
+            color="slate"
+            icon="i-lucide-filter-x"
+            :label="t('GENERAL.EMPTY_FILTERED.CLEAR')"
+            @click="clearFilters"
           />
+          <template v-else>
+            <Button
+              color="blue"
+              :label="t('PROPOSALS.LIST.NEW')"
+              @click="handleCreate"
+            />
+          </template>
         </template>
       </EmptyStateLayout>
 

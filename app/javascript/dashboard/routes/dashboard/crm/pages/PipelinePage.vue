@@ -61,6 +61,8 @@ const isSubmitting = computed(
   () => dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
 );
 const hasPipelines = computed(() => pipelines.value.length > 0);
+// A pipeline without stages has no board to show: offer the templates instead.
+const hasStages = computed(() => stages.value.length > 0);
 const lossReasons = computed(() => lossReasonsStore.getLossReasons);
 const isMoving = computed(() => dealsStore.getUIFlags.movingItem);
 
@@ -204,7 +206,7 @@ onMounted(initialize);
         @update:model-value="handlePipelineChange"
       />
       <Button
-        v-if="hasPipelines"
+        v-if="hasPipelines && hasStages"
         color="blue"
         icon="i-lucide-plus"
         :label="t('CRM.PIPELINE.ADD_DEAL')"
@@ -220,8 +222,10 @@ onMounted(initialize);
     </div>
 
     <PipelineTemplatePicker
-      v-else-if="!hasPipelines"
+      v-else-if="!hasPipelines || !hasStages"
+      :key="hasPipelines ? activePipeline?.id : 'new'"
       :is-admin="isAdmin"
+      :pipeline="hasPipelines ? activePipeline : null"
       @created="handleTemplateCreated"
       @customize="router.push(accountScopedRoute('crm_settings_index'))"
     />

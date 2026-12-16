@@ -58,6 +58,14 @@ const filters = reactive({
   endDate: '',
 });
 
+// With a filter on, an empty list means "nothing matches", not "nothing yet".
+const hasFilters = computed(() => Object.values(filters).some(Boolean));
+const emptySteps = computed(() => [
+  t('FINANCE.TRANSACTIONS.EMPTY_STEP_1'),
+  t('FINANCE.TRANSACTIONS.EMPTY_STEP_2'),
+  t('FINANCE.TRANSACTIONS.EMPTY_STEP_3'),
+]);
+
 const transactions = computed(() => transactionsStore.getTransactions);
 const meta = computed(() => transactionsStore.getMeta);
 const summary = computed(() => transactionsStore.getSummary);
@@ -249,6 +257,19 @@ onMounted(() => {
   if (!accountsStore.getAccounts.length) accountsStore.get();
   refresh();
 });
+
+const clearFilters = () => {
+  Object.assign(filters, {
+    search: '',
+    kind: '',
+    status: '',
+    financeAccountId: '',
+    startDate: '',
+    endDate: '',
+  });
+  fetchTransactions();
+  fetchSummary();
+};
 </script>
 
 <template>
@@ -372,17 +393,37 @@ onMounted(() => {
 
       <EmptyStateLayout
         v-else-if="!transactions.length"
-        :title="t('FINANCE.TRANSACTIONS.EMPTY')"
-        :subtitle="t('FINANCE.TRANSACTIONS.EMPTY_SUBTITLE')"
+        :title="
+          hasFilters
+            ? t('GENERAL.EMPTY_FILTERED.TITLE')
+            : t('FINANCE.TRANSACTIONS.EMPTY')
+        "
+        :subtitle="
+          hasFilters
+            ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
+            : t('FINANCE.TRANSACTIONS.EMPTY_SUBTITLE')
+        "
         :show-backdrop="false"
+        :icon="hasFilters ? 'i-lucide-search-x' : 'i-lucide-wallet'"
+        :steps="hasFilters ? [] : emptySteps"
       >
         <template #actions>
           <Button
-            v-if="isAdmin"
-            color="blue"
-            :label="t('FINANCE.TRANSACTIONS.NEW')"
-            @click="handleCreate"
+            v-if="hasFilters"
+            variant="faded"
+            color="slate"
+            icon="i-lucide-filter-x"
+            :label="t('GENERAL.EMPTY_FILTERED.CLEAR')"
+            @click="clearFilters"
           />
+          <template v-else>
+            <Button
+              v-if="isAdmin"
+              color="blue"
+              :label="t('FINANCE.TRANSACTIONS.NEW')"
+              @click="handleCreate"
+            />
+          </template>
         </template>
       </EmptyStateLayout>
 

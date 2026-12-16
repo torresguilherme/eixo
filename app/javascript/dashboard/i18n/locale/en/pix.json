@@ -53,7 +53,12 @@
         "EXPIRES_AT": "Expires at",
         "CREATED_AT": "Created at",
         "ACTIONS": "Actions"
-      }
+      },
+      "EMPTY_STEP_1": "Add your Pix key under Receiver settings.",
+      "EMPTY_STEP_2": "Create the charge with amount and description: EIXO generates the QR code and copy-paste code.",
+      "EMPTY_STEP_3": "Send it in the conversation and track here when it is paid.",
+      "SETUP_RECEIVER": "Set up receiver",
+      "EMPTY_NO_RECEIVER": "Before the first charge, enter the Pix key that will receive payments."
     },
     "DETAIL": {
       "TITLE": "Pix charge",

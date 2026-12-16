@@ -1,7 +1,7 @@
 {
   "CATALOG": {
     "NAV": {
-      "TITLE": "Catalog & Inventory",
+      "TITLE": "Catalog",
       "PRODUCTS": "Products",
       "CATEGORIES": "Categories",
       "SUPPLIERS": "Suppliers"
@@ -34,8 +34,8 @@
       "SUBTITLE": "Manage your catalog, prices and stock.",
       "NEW": "New product",
       "SEARCH_PLACEHOLDER": "Search by name or SKU",
-      "EMPTY": "No products found",
-      "EMPTY_SUBTITLE": "Try adjusting your filters or create a new product.",
+      "EMPTY": "No products yet",
+      "EMPTY_SUBTITLE": "Add what you sell to use it in proposals, charges and stock.",
       "KPI": {
         "TOTAL": "Products",
         "LOW_STOCK": "Low stock",
@@ -64,7 +64,10 @@
       "LOW_STOCK": "Low",
       "NOT_TRACKED": "Not tracked",
       "DELETE_SUCCESS": "Product deleted",
-      "DELETE_ERROR": "Could not delete the product"
+      "DELETE_ERROR": "Could not delete the product",
+      "EMPTY_STEP_1": "Add products or services with price and photo.",
+      "EMPTY_STEP_2": "Use them in proposals without retyping.",
+      "EMPTY_STEP_3": "Track stock and know when to restock."
     },
     "FORM": {
       "CREATE_TITLE": "New product",

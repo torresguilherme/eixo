@@ -1,7 +1,7 @@
 {
   "CATALOG": {
     "NAV": {
-      "TITLE": "Catálogo & Estoque",
+      "TITLE": "Catálogo",
       "PRODUCTS": "Produtos",
       "CATEGORIES": "Categorias",
       "SUPPLIERS": "Fornecedores"
@@ -34,8 +34,8 @@
       "SUBTITLE": "Gerencie seu catálogo, preços e estoque.",
       "NEW": "Novo produto",
       "SEARCH_PLACEHOLDER": "Buscar por nome ou SKU",
-      "EMPTY": "Nenhum produto encontrado",
-      "EMPTY_SUBTITLE": "Ajuste os filtros ou crie um novo produto.",
+      "EMPTY": "Nenhum produto ainda",
+      "EMPTY_SUBTITLE": "Cadastre o que você vende para usar em propostas, cobranças e no estoque.",
       "KPI": {
         "TOTAL": "Produtos",
         "LOW_STOCK": "Estoque baixo",
@@ -64,7 +64,10 @@
       "LOW_STOCK": "Baixo",
       "NOT_TRACKED": "Não controlado",
       "DELETE_SUCCESS": "Produto excluído",
-      "DELETE_ERROR": "Não foi possível excluir o produto"
+      "DELETE_ERROR": "Não foi possível excluir o produto",
+      "EMPTY_STEP_1": "Cadastre produtos ou serviços com preço e foto.",
+      "EMPTY_STEP_2": "Use nas propostas sem digitar de novo.",
+      "EMPTY_STEP_3": "Controle o estoque e saiba quando repor."
     },
     "FORM": {
       "CREATE_TITLE": "Novo produto",
