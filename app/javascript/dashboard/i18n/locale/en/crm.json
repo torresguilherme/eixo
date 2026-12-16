@@ -789,6 +789,17 @@
       "AUTOMATION_SKIPPED": "Automation “{flow}” skipped",
       "AUTOMATION_RUNNING": "Automation “{flow}” in progress",
       "SKIP_REASON": "Reason: {reason}"
+    },
+    "VIEWS": {
+      "LABEL": "Saved views",
+      "MINE_OPEN": "My open",
+      "OPEN": "Open",
+      "WON": "Won",
+      "SAVE_CURRENT": "Save view",
+      "NAME_PLACEHOLDER": "View name",
+      "SAVE": "Save",
+      "SAVED": "View “{name}” saved",
+      "REMOVE": "Remove view {name}"
     }
   }
 }

@@ -789,6 +789,17 @@
       "AUTOMATION_SKIPPED": "Automação “{flow}” pulada",
       "AUTOMATION_RUNNING": "Automação “{flow}” em andamento",
       "SKIP_REASON": "Motivo: {reason}"
+    },
+    "VIEWS": {
+      "LABEL": "Visões salvas",
+      "MINE_OPEN": "Minhas abertas",
+      "OPEN": "Abertas",
+      "WON": "Ganhas",
+      "SAVE_CURRENT": "Salvar visão",
+      "NAME_PLACEHOLDER": "Nome da visão",
+      "SAVE": "Salvar",
+      "SAVED": "Visão “{name}” salva",
+      "REMOVE": "Remover visão {name}"
     }
   }
 }
