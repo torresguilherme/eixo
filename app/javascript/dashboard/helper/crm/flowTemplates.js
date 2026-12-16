@@ -41,6 +41,29 @@ const actionFor = (actionName, params = []) => {
   return step;
 };
 
+const segmentTaskTemplate = ({
+  key,
+  icon,
+  segments,
+  eventName,
+  translation,
+}) => {
+  const prefix = `CRM.AUTOMATIONS.TEMPLATES.${translation}`;
+  return {
+    key,
+    icon,
+    segments,
+    eventName,
+    titleKey: `${prefix}.TITLE`,
+    subtitleKey: `${prefix}.SUBTITLE`,
+    nameKey: `${prefix}.NAME`,
+    build: t => [
+      actionFor('create_task', [t(`${prefix}.TASK`)]),
+      buildEndStep(),
+    ],
+  };
+};
+
 // An ask step answered with buttons: each option stores its `value` into `name`, so a
 // later if step can branch on the choice (as a Kommo bot does with its buttons).
 const askWithButtons = (t, contentKey, name, options) => {
@@ -80,6 +103,27 @@ const ifAnswer = (name, value, thenSteps, elseSteps) => {
 // The templates offered on flow creation. Labels live under `CRM.AUTOMATIONS.TEMPLATES`, so a
 // template localizes exactly like the rest of the builder.
 export const flowTemplates = [
+  segmentTaskTemplate({
+    key: 'clinic_schedule',
+    icon: 'i-lucide-calendar-check',
+    segments: ['clinic'],
+    eventName: 'conversation_created',
+    translation: 'CLINIC_SCHEDULE',
+  }),
+  segmentTaskTemplate({
+    key: 'retail_order',
+    icon: 'i-lucide-package-check',
+    segments: ['retail'],
+    eventName: 'deal_won',
+    translation: 'RETAIL_ORDER',
+  }),
+  segmentTaskTemplate({
+    key: 'unanswered_proposal',
+    icon: 'i-lucide-clock-alert',
+    segments: ['services', 'sales'],
+    eventName: 'proposal_unanswered',
+    translation: 'UNANSWERED_PROPOSAL',
+  }),
   {
     key: 'welcome',
     icon: 'i-lucide-hand-heart',

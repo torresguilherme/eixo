@@ -24,6 +24,7 @@ import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import CrmPageLayout from '../components/CrmPageLayout.vue';
 import DealFilters from '../components/DealFilters.vue';
 import DealsTable from '../components/DealsTable.vue';
+import DealPreviewPanel from '../components/DealPreviewPanel.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -154,6 +155,9 @@ const handleDelete = async deal => {
 const handleRowClick = deal =>
   router.push(accountScopedRoute('crm_deal_detail_index', { dealId: deal.id }));
 
+const previewRef = ref(null);
+const handlePreview = deal => previewRef.value?.open(deal, deals.value);
+
 const handleSubmit = async payload => {
   try {
     if (payload.id) {
@@ -272,6 +276,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
         :is-deleting="isDeleting"
         :can-delete="isAdmin"
         @row-click="handleRowClick"
+        @preview="handlePreview"
         @edit="handleEdit"
         @delete="handleDelete"
       />
@@ -291,5 +296,6 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
+    <DealPreviewPanel ref="previewRef" />
   </CrmPageLayout>
 </template>

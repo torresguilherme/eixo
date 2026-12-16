@@ -18,7 +18,7 @@ defineProps({
   canDelete: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['row-click', 'edit', 'delete']);
+const emit = defineEmits(['row-click', 'preview', 'edit', 'delete']);
 
 const { t } = useI18n();
 </script>
@@ -133,9 +133,17 @@ const { t } = useI18n();
             </td>
             <td class="px-4 py-3 border-t border-n-weak">
               <div
-                class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+                class="flex items-center justify-end gap-1 md:opacity-0 md:group-hover:opacity-100 focus-within:!opacity-100"
                 @click.stop
               >
+                <Button
+                  variant="ghost"
+                  color="slate"
+                  size="sm"
+                  icon="i-lucide-panel-right-open"
+                  :aria-label="t('CRM.PREVIEW.OPEN_FOR', { name: deal.name })"
+                  @click="emit('preview', deal)"
+                />
                 <Button
                   variant="ghost"
                   color="slate"

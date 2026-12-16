@@ -6,8 +6,18 @@ class PixChargesAPI extends ApiClient {
     super('pix_charges', { accountScoped: true });
   }
 
-  get(params = {}) {
-    return axios.get(this.url, { params });
+  get(params = {}, { signal } = {}) {
+    return axios.get(this.url, { params, signal });
+  }
+
+  activeForProposal(proposalId) {
+    return axios.get(`${this.url}/active_for_proposal`, {
+      params: { proposal_id: proposalId },
+    });
+  }
+
+  createForProposal(data) {
+    return axios.post(`${this.url}/for_proposal`, data);
   }
 
   // The account-level Pix receiver is readable by every member but only an

@@ -71,6 +71,16 @@ const load = async () => {
 };
 
 const funnel = computed(() => report.value?.funnel || []);
+const reviewRoute = stageId =>
+  accountScopedRoute(
+    'crm_pipeline_index',
+    {},
+    {
+      pipelineId: report.value.pipeline.id,
+      review: 'open',
+      stageId,
+    }
+  );
 const funnelMax = computed(() =>
   Math.max(1, ...funnel.value.map(row => row.entered))
 );
@@ -233,13 +243,21 @@ onMounted(async () => {
       </section>
 
       <section class="flex flex-col gap-3" data-test="crm-report-funnel">
-        <div>
-          <h2 class="mb-0 text-base font-medium text-n-slate-12">
-            {{ t('CRM.REPORTS.FUNNEL.TITLE') }}
-          </h2>
-          <p class="mb-0 text-sm text-n-slate-11">
-            {{ t('CRM.REPORTS.FUNNEL.SUBTITLE') }}
-          </p>
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="mb-0 text-base font-medium text-n-slate-12">
+              {{ t('CRM.REPORTS.FUNNEL.TITLE') }}
+            </h2>
+            <p class="mb-0 text-sm text-n-slate-11">
+              {{ t('CRM.REPORTS.FUNNEL.SUBTITLE') }}
+            </p>
+          </div>
+          <router-link
+            :to="reviewRoute()"
+            class="text-sm text-n-blue-11 hover:underline"
+          >
+            {{ t('CRM.REPORTS.FUNNEL.REVIEW_OPEN') }}
+          </router-link>
         </div>
         <p
           v-if="!funnel.some(row => row.entered)"
@@ -270,7 +288,17 @@ onMounted(async () => {
               :key="row.stageId"
               class="border-t border-n-weak"
             >
-              <td class="py-2 text-n-slate-12">{{ row.name }}</td>
+              <td class="py-2">
+                <router-link
+                  :to="reviewRoute(row.stageId)"
+                  :aria-label="
+                    t('CRM.REPORTS.FUNNEL.REVIEW_STAGE', { stage: row.name })
+                  "
+                  class="text-n-blue-11 hover:underline"
+                >
+                  {{ row.name }}
+                </router-link>
+              </td>
               <td class="py-2">
                 <div class="flex items-center gap-2">
                   <div

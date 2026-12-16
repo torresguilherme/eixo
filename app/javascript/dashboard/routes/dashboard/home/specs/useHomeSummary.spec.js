@@ -74,15 +74,35 @@ describe('useHomeSummary', () => {
     });
     await summary.load();
 
-    expect(CrmTasksAPI.get).toHaveBeenCalledWith({
-      mine: true,
-      status: 'open',
-    });
+    expect(CrmTasksAPI.get).toHaveBeenCalledWith(
+      { mine: true, status: 'open', due: 'through_today' },
+      { signal: expect.any(AbortSignal) }
+    );
     expect(CrmDealsAPI.summary).toHaveBeenCalledWith({ pipeline_id: 5 });
     expect(summary.overdueTasks.value).toBe(1);
     expect(summary.dueTodayTasks.value).toBe(2);
     expect(summary.tasks.value.records[0].dueAt).toBe(10);
     expect(summary.dealsSummary.value.openValue).toBe(900);
+  });
+
+  it('removes a changed task even when the list refresh fails, then reloads the next task', async () => {
+    const summary = useHomeSummary({
+      canSeeCrm: ref(true),
+      pipelineId: ref(null),
+    });
+    await summary.loadTasks();
+    CrmTasksAPI.get.mockRejectedValueOnce(new Error('offline'));
+    await summary.refreshAfterTaskChange(1);
+
+    expect(summary.tasks.value.records).toEqual([]);
+    expect(summary.taskLoadFailed.value).toBe(true);
+
+    CrmTasksAPI.get.mockResolvedValueOnce({
+      data: { payload: [{ id: 2, due_at: 20 }] },
+    });
+    await summary.loadTasks();
+    expect(summary.tasks.value.records).toEqual([{ id: 2, dueAt: 20 }]);
+    expect(summary.taskLoadFailed.value).toBe(false);
   });
 
   it('keeps the rest of the page when one block fails', async () => {

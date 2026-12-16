@@ -80,16 +80,8 @@ const buildColumns = () => {
   }));
 };
 
-// Rebuild when the pipeline changes or a deal's stage/status changes, so the
-// board always reflects the store after a move is confirmed.
-const dealsSignature = computed(() =>
-  props.deals
-    .map(deal => `${deal.id}:${deal.pipelineStageId}:${deal.status}`)
-    .join('|')
-);
-
 watch(
-  [() => props.stages, () => props.showClosed, dealsSignature],
+  [() => props.stages, () => props.showClosed, () => props.deals],
   buildColumns,
   {
     immediate: true,
@@ -130,6 +122,7 @@ defineExpose({ rebuild: buildColumns });
         <Draggable
           v-model="column.deals"
           :group="{ name: 'crm-deals' }"
+          :sort="!isFiltered"
           item-key="id"
           class="flex flex-col gap-2 min-h-[4rem]"
           filter=".crm-deal-locked"

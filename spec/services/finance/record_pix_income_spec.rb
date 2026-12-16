@@ -5,9 +5,9 @@ RSpec.describe Finance::RecordPixIncome do
 
   describe '#perform' do
     it 'creates a paid income transaction linked to the charge' do
-      finance_account = create(:finance_account, account: account)
       proposal = create(:proposal, account: account, currency: 'BRL')
-      charge = create(:pix_charge, account: account, proposal: proposal, amount: 300, description: 'Sinal 50%')
+      charge = create(:pix_charge, account: account, proposal: proposal, amount: 300, description: 'Sinal 50%', status: :paid)
+      finance_account = create(:finance_account, account: account)
 
       transaction = described_class.new(pix_charge: charge).perform
 
@@ -20,9 +20,9 @@ RSpec.describe Finance::RecordPixIncome do
     end
 
     it 'falls back to the contact name when the charge has no description' do
-      create(:finance_account, account: account)
       contact = create(:contact, account: account, name: 'Maria Souza')
-      charge = create(:pix_charge, account: account, contact: contact, description: '')
+      charge = create(:pix_charge, account: account, contact: contact, description: '', status: :paid)
+      create(:finance_account, account: account)
 
       transaction = described_class.new(pix_charge: charge).perform
 
@@ -30,20 +30,20 @@ RSpec.describe Finance::RecordPixIncome do
     end
 
     it 'prefers the finance account in the proposal currency' do
-      create(:finance_account, account: account, name: 'Dólar', currency: 'USD')
-      real = create(:finance_account, account: account, name: 'Real', currency: 'BRL')
-      proposal = create(:proposal, account: account, currency: 'BRL')
-      charge = create(:pix_charge, account: account, proposal: proposal)
+      proposal = create(:proposal, account: account, currency: 'USD')
+      charge = create(:pix_charge, account: account, proposal: proposal, status: :paid)
+      dollar = create(:finance_account, account: account, name: 'Dólar', currency: 'USD')
+      create(:finance_account, account: account, name: 'Real', currency: 'BRL')
 
       transaction = described_class.new(pix_charge: charge).perform
 
-      expect(transaction.finance_account).to eq(real)
+      expect(transaction.finance_account).to eq(dollar)
     end
 
     it 'defaults to the BRL account when the charge has no proposal currency hint' do
+      charge = create(:pix_charge, account: account, status: :paid)
       create(:finance_account, account: account, name: 'Dólar', currency: 'USD')
       real = create(:finance_account, account: account, name: 'Real', currency: 'BRL')
-      charge = create(:pix_charge, account: account)
 
       transaction = described_class.new(pix_charge: charge).perform
 
@@ -51,8 +51,8 @@ RSpec.describe Finance::RecordPixIncome do
     end
 
     it 'keeps the linked transaction when called again for the same charge' do
+      charge = create(:pix_charge, account: account, status: :paid)
       create(:finance_account, account: account)
-      charge = create(:pix_charge, account: account)
       transaction = described_class.new(pix_charge: charge).perform
 
       expect { described_class.new(pix_charge: charge).perform }
@@ -61,6 +61,13 @@ RSpec.describe Finance::RecordPixIncome do
     end
 
     it 'skips when the account has no finance account to receive the money' do
+      charge = create(:pix_charge, account: account, status: :paid)
+      expect(described_class.new(pix_charge: charge).perform).to be_nil
+      expect(charge.reload.finance_transaction).to be_nil
+    end
+
+    it 'skips an unpaid charge even with a receiving account' do
+      create(:finance_account, account: account)
       charge = create(:pix_charge, account: account)
 
       expect(described_class.new(pix_charge: charge).perform).to be_nil

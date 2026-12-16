@@ -6,6 +6,22 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+### Adicionado
+
+- A negociação reúne as propostas e cobranças Pix vinculadas, com acesso aos
+  detalhes, cópia do link de pagamento e indicação do lançamento financeiro.
+- O Financeiro lista os Pix pagos sem lançamento e permite que um administrador
+  registre cada recebimento. A ação pode ser repetida sem duplicar o lançamento.
+- O Salesbot oferece modelos revisáveis por segmento, incluindo um fluxo que
+  cria uma tarefa quando uma proposta vinculada fica 24 horas sem decisão.
+
+### Alterado
+
+- Abrir o Pix da proposta aceita reaproveita a cobrança pendente válida quando
+  ela já existe.
+- Em telas estreitas, a conversa ganha atalho para as tarefas da negociação e
+  as abas do detalhe podem ser roladas horizontalmente.
+
 ## [0.8.0-beta.3] — 2026-12-16
 
 Funil de vendas no estilo do Kommo e telas mais claras para quem está começando.

@@ -52,6 +52,25 @@ export const dealCardInsights = (deal, now = Date.now()) => {
   };
 };
 
+export const dealAttentionReasons = insights => [
+  ...(insights.nextTaskState === 'overdue' ? ['overdue'] : []),
+  ...(insights.closeDatePast ? ['close_date'] : []),
+  ...(insights.needsNextStep ? ['no_next_step'] : []),
+  ...(insights.isStalled ? ['stalled'] : []),
+];
+
+export const matchesDealReview = (deal, review, now) => {
+  if (deal.status !== 'open') return false;
+  if (review === 'open') return true;
+
+  const reasons = dealAttentionReasons(dealCardInsights(deal, now));
+  if (review === 'attention') return reasons.length > 0;
+  if (review === 'overdue') {
+    return reasons.includes('overdue') || reasons.includes('close_date');
+  }
+  return reasons.includes(review);
+};
+
 // Short day + month for the card ("15 de dez."). Dates without time
 // ("2026-12-15") are read as local days, not UTC midnight.
 export const shortCardDate = value => {

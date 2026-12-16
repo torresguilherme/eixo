@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { Login } from '@components/ui';
-import { ACCOUNT_ID, ensurePipeline } from '@utils/secretary-api';
+import { ACCOUNT_ID, accountPath, apiOk, ensurePipeline } from '@utils/secretary-api';
 
 // The secretary's day through the screens. The API test covers the money flow;
 // this one covers what only shows up in the browser, where the bugs of the
@@ -85,5 +85,86 @@ test.describe('Secretary screens', () => {
 
     await expect(page.getByText('Para a próxima etapa').first()).toBeVisible();
     await expect(page.getByText('Vendedores').first()).toBeVisible();
+  });
+
+  test('opens a linked proposal and copies its Pix link on a narrow screen', async ({ page, request }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    const pipeline = await ensurePipeline(request);
+    const deal = await apiOk(request, 'post', accountPath('/deals'), {
+      deal: { name: 'Mobile follow-up', pipeline_id: pipeline.id, pipeline_stage_id: pipeline.pipeline_stages[0].id },
+    });
+    const proposal = await apiOk(request, 'post', accountPath('/proposals'), {
+      proposal: { title: 'Mobile proposal', status: 'accepted', deal_id: deal.payload.id },
+    });
+    const charge = await apiOk(request, 'post', accountPath('/pix_charges/for_proposal'), {
+      pix_charge: {
+        description: 'Mobile payment', amount: 100, proposal_id: proposal.payload.id,
+        pix_key: 'financeiro@eixo.test', receiver_name: 'EIXO TESTE', receiver_city: 'SAO PAULO',
+      },
+    });
+    await apiOk(request, 'post', accountPath('/crm_tasks'), {
+      crm_task: { title: 'Mobile reminder', deal_id: deal.payload.id, due_at: new Date().toISOString() },
+    });
+
+    await page.goto(accountUrl(`/crm/deals/${deal.payload.id}?tab=tasks`));
+    const task = page.locator('[data-test="crm-task"]', { hasText: 'Mobile reminder' });
+    await task.locator('[data-test="crm-task-toggle"]').click();
+    await expect(task.locator('[data-test="crm-task-toggle"]')).toHaveAccessibleName(/reabrir/i);
+    await page.getByRole('button', { name: /proposals and payments/i }).click();
+    const proposalLink = page.getByRole('link', { name: 'Mobile proposal', exact: true });
+    await expect(proposalLink).toHaveAttribute('href', accountUrl(`/proposals/${proposal.payload.id}`));
+    await page.getByRole('button', { name: /copy pix link/i }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(charge.payload.public_path);
+    await proposalLink.click();
+    await page.getByRole('button', { name: /open or create pix charge/i }).click();
+    await expect(page).toHaveURL(accountUrl(`/pix/${charge.payload.id}`));
+  });
+
+  test('works a task through the board preview and the home queue', async ({ page, request }) => {
+    const pipeline = await ensurePipeline(request);
+    const label = `Deal preview ${Date.now()}`;
+    const deal = await apiOk(request, 'post', accountPath('/deals'), {
+      deal: { name: label, pipeline_id: pipeline.id, pipeline_stage_id: pipeline.pipeline_stages[0].id },
+    });
+    const task = `Follow-up ${deal.payload.id}`;
+    await apiOk(request, 'post', accountPath('/crm_tasks'), {
+      crm_task: { title: task, deal_id: deal.payload.id, due_at: new Date(Date.now() - 60_000).toISOString() },
+    });
+
+    const boardUrl = accountUrl(`/crm/pipeline?pipelineId=${pipeline.id}`);
+    await page.goto(boardUrl);
+    const card = page.getByRole('button', { name: label, exact: true });
+    await card.press('Enter');
+    const preview = page.getByRole('dialog', { name: label });
+    await expect(preview.getByText(task, { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(boardUrl);
+    await page.keyboard.press('Escape');
+    await expect(preview).toBeHidden();
+    await expect(card).toBeFocused();
+
+    await page.goto(accountUrl('/inicio'));
+    await expect(page.getByText('Pix received this month', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: `Complete ${task}` }).click();
+    await expect(page.getByRole('button', { name: `Complete ${task}` })).toBeHidden();
+  });
+
+  test('opens the exact ledger entry from a paid charge on a deal', async ({ page, request }) => {
+    const pipeline = await ensurePipeline(request);
+    const deal = await apiOk(request, 'post', accountPath('/deals'), {
+      deal: { name: 'Ledger navigation', pipeline_id: pipeline.id, pipeline_stage_id: pipeline.pipeline_stages[0].id },
+    });
+    await apiOk(request, 'get', accountPath('/finance/accounts'));
+    await apiOk(request, 'post', accountPath('/pix_charges'), {
+      pix_charge: {
+        description: 'Linked paid receipt', amount: 129.5, deal_id: deal.payload.id, status: 'paid',
+        pix_key: 'financeiro@eixo.test', receiver_name: 'EIXO TESTE', receiver_city: 'SAO PAULO',
+      },
+    });
+
+    await page.goto(accountUrl(`/crm/deals/${deal.payload.id}?tab=commercial`));
+    await page.getByRole('link', { name: 'View financial entry' }).click();
+    await expect(page).toHaveURL(/\/finance\/transactions\/\d+$/);
+    await expect(page.getByRole('heading', { name: 'Linked paid receipt' })).toBeVisible();
   });
 });

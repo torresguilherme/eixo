@@ -148,6 +148,7 @@
       "TERMS": "Terms",
       "REQUIRED_TITLE": "Proposal title is required",
       "CREATE_SUCCESS": "Proposal created",
+      "DEAL_LOAD_ERROR": "Could not load the linked deal. Select a deal before saving to keep the proposal linked.",
       "UPDATE_SUCCESS": "Proposal updated",
       "SAVE_ERROR": "Could not save the proposal",
       "ITEMS": {

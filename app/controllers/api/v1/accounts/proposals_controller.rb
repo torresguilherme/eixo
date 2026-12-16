@@ -23,7 +23,7 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::BaseController
     return render_invalid_filter_value if invalid_filter_value?
 
     @current_page = params[:page] || 1
-    @proposals = filtered_proposals.page(@current_page).per(RESULTS_PER_PAGE)
+    @proposals = filtered_proposals.includes(:proposal_items).page(@current_page).per(RESULTS_PER_PAGE)
     @proposals_count = @proposals.total_count
   end
 

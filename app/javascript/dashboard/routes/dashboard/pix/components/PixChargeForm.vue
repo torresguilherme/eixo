@@ -15,6 +15,7 @@ import { PIX_STATUS_OPTIONS } from 'dashboard/helper/pix/constants';
 const props = defineProps({
   charge: { type: Object, default: null },
   isSubmitting: { type: Boolean, default: false },
+  proposalBound: { type: Boolean, default: false },
   // The account-level receiver: members cannot change where money lands, only
   // administrators can (see the account Pix settings).
   receiver: { type: Object, default: () => ({}) },
@@ -253,7 +254,7 @@ const buildPayload = () => {
   // Only administrators choose the payment destination and the status; a
   // member's charge inherits the account receiver and stays pending.
   if (isAdmin.value) {
-    payload.status = form.status;
+    if (!props.proposalBound) payload.status = form.status;
     payload.pix_key = form.pixKey;
     payload.receiver_name = form.receiverName;
     payload.receiver_city = form.receiverCity;
@@ -287,7 +288,7 @@ const handleSubmit = () => {
         :message="amountError"
         :message-type="amountError ? 'error' : 'info'"
       />
-      <label v-if="isAdmin" class="flex flex-col gap-1">
+      <label v-if="isAdmin && !proposalBound" class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
           {{ t('PIX.FORM.STATUS') }}
         </span>
@@ -353,7 +354,7 @@ const handleSubmit = () => {
       />
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div v-if="!proposalBound" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <div class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
           {{ t('PIX.FORM.CONTACT') }}

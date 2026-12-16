@@ -208,7 +208,7 @@ class AutomationFlows::RunService
   end
 
   def deal_flow?
-    run.deal.present? && AutomationRule::DEAL_EVENTS.include?(run.automation_flow.event_name)
+    run.deal.present? && AutomationFlow::DEAL_EVENTS.include?(run.automation_flow.event_name)
   end
 
   def deal_action?(action_name)

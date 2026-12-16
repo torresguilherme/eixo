@@ -27,7 +27,7 @@ defineExpose({ scrollToTabs });
 </script>
 
 <template>
-  <section class="w-full h-full px-6 overflow-y-auto bg-n-surface-1">
+  <section class="w-full h-full px-4 overflow-y-auto sm:px-6 bg-n-surface-1">
     <div class="flex flex-col w-full max-w-5xl gap-8 pt-6 pb-24 mx-auto">
       <Button
         :label="backLabel"
@@ -57,14 +57,16 @@ defineExpose({ scrollToTabs });
             ref="tabsRef"
             class="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 py-3 border-b bg-n-surface-1 border-n-weak"
           >
-            <TabBar
-              :tabs="tabs"
-              class="min-w-0 max-w-full"
-              :initial-active-tab="
-                tabs.findIndex(tab => tab.value === activeTab)
-              "
-              @tab-changed="tab => (activeTab = tab.value)"
-            />
+            <div class="min-w-0 max-w-full overflow-x-auto">
+              <TabBar
+                :tabs="tabs"
+                class="min-w-max"
+                :initial-active-tab="
+                  tabs.findIndex(tab => tab.value === activeTab)
+                "
+                @tab-changed="tab => (activeTab = tab.value)"
+              />
+            </div>
             <div class="flex items-center w-full gap-2 sm:w-auto">
               <slot name="actions" />
             </div>

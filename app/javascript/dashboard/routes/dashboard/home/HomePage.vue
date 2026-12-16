@@ -47,6 +47,12 @@ const pipeline = computed(() =>
   canSeeCrm.value ? pipelinesStore.getDefaultPipeline : null
 );
 const pipelineId = computed(() => pipeline.value?.id || null);
+const canSeePixSummary = computed(
+  () =>
+    isAdmin.value &&
+    isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.PIX) &&
+    isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.FINANCE)
+);
 
 const summary = useHomeSummary({ canSeeCrm, pipelineId });
 const {
@@ -56,6 +62,7 @@ const {
   unattendedCount,
   recentConversations,
   tasks,
+  taskLoadFailed,
   overdueTasks,
   dueTodayTasks,
   dealsSummary,
@@ -112,20 +119,7 @@ const insights = computed(() => {
       to: route('settings_inbox_new'),
     });
   }
-  if (overdueTasks.value) {
-    items.push({
-      id: 'overdue',
-      icon: 'i-lucide-alarm-clock',
-      tone: 'ruby',
-      text: t(
-        'HOME.INSIGHTS.OVERDUE_TASKS',
-        { count: overdueTasks.value },
-        overdueTasks.value
-      ),
-      to: route('crm_tasks_index'),
-    });
-  }
-  if (unattendedCount.value) {
+  if (!canSeeCrm.value && unattendedCount.value) {
     items.push({
       id: 'unattended',
       icon: 'i-lucide-message-circle-warning',
@@ -145,19 +139,6 @@ const insights = computed(() => {
       tone: 'amber',
       text: t('HOME.INSIGHTS.UNASSIGNED', { count: unassigned }, unassigned),
       to: route('home'),
-    });
-  }
-  if (dueTodayTasks.value) {
-    items.push({
-      id: 'today',
-      icon: 'i-lucide-calendar-clock',
-      tone: 'blue',
-      text: t(
-        'HOME.INSIGHTS.TASKS_TODAY',
-        { count: dueTodayTasks.value },
-        dueTodayTasks.value
-      ),
-      to: route('crm_tasks_index'),
     });
   }
   if (dealsSummary.value?.openCount) {
@@ -221,7 +202,7 @@ onMounted(async () => {
   <section
     class="flex flex-col w-full h-full min-h-0 overflow-y-auto bg-n-surface-1"
   >
-    <div class="w-full max-w-6xl px-6 py-8 mx-auto space-y-6">
+    <div class="w-full px-4 py-6 mx-auto space-y-6 max-w-7xl sm:px-6 lg:py-8">
       <header class="flex flex-wrap items-end justify-between gap-4">
         <div class="min-w-0">
           <p class="text-sm text-n-slate-11">{{ today }}</p>
@@ -273,6 +254,34 @@ onMounted(async () => {
       </div>
 
       <template v-else>
+        <div class="grid gap-4 lg:grid-cols-5">
+          <HomeTasksCard
+            v-if="canSeeCrm"
+            :key="accountId"
+            class="lg:col-span-3"
+            :tasks="tasks?.records"
+            :account-id="accountId"
+            :unattended-count="unattendedCount || 0"
+            :load-failed="taskLoadFailed"
+            @changed="summary.refreshAfterTaskChange"
+            @retry="summary.loadTasks"
+          />
+          <HomeConversationsCard
+            :class="canSeeCrm ? 'lg:col-span-2' : 'lg:col-span-3'"
+            :conversations="recentConversations"
+            :account-id="accountId"
+            :has-inboxes="inboxes.length > 0"
+            :is-admin="isAdmin"
+          />
+          <HomeChannelsCard
+            v-if="!canSeeCrm"
+            class="lg:col-span-2"
+            :inboxes="inboxes"
+            :account-id="accountId"
+            :is-admin="isAdmin"
+          />
+        </div>
+
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <HomeStatCard
             :label="t('HOME.STATS.OPEN')"
@@ -358,38 +367,16 @@ onMounted(async () => {
           </p>
         </section>
 
-        <div class="grid gap-4 lg:grid-cols-3">
-          <HomeConversationsCard
-            class="lg:col-span-2"
-            :conversations="recentConversations"
-            :account-id="accountId"
-            :has-inboxes="inboxes.length > 0"
-            :is-admin="isAdmin"
-          />
-          <HomeTasksCard
-            v-if="tasks"
-            :tasks="tasks.records"
-            :account-id="accountId"
-          />
-          <HomeChannelsCard
-            v-else
-            :inboxes="inboxes"
-            :account-id="accountId"
-            :is-admin="isAdmin"
-          />
-        </div>
-
-        <div class="grid gap-4 lg:grid-cols-3">
+        <div v-if="canSeeCrm" class="grid gap-4 lg:grid-cols-3">
           <HomePipelineCard
-            v-if="canSeeCrm"
             class="lg:col-span-2"
             :summary="dealsSummary"
             :pipeline="pipeline"
             :account-id="accountId"
             :is-admin="isAdmin"
+            :show-pix-summary="canSeePixSummary"
           />
           <HomeChannelsCard
-            v-if="tasks"
             :inboxes="inboxes"
             :account-id="accountId"
             :is-admin="isAdmin"

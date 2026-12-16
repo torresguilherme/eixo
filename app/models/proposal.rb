@@ -30,6 +30,7 @@ class Proposal < ApplicationRecord
   before_validation :normalize_currency
   before_validation :recalculate_totals
   before_save :record_status_timestamps
+  after_commit :schedule_unanswered_flow, on: [:create, :update], if: :just_sent?
 
   scope :ordered, -> { order(created_at: :desc) }
 
@@ -105,9 +106,21 @@ class Proposal < ApplicationRecord
 
   def record_status_timestamps
     now = Time.current
-    self.sent_at ||= now if sent?
+    self.sent_at = now if sent? && will_save_change_to_status?
     self.accepted_at ||= now if accepted?
     self.rejected_at ||= now if rejected?
+  end
+
+  def just_sent?
+    sent? && saved_change_to_status? && deal_id.present?
+  end
+
+  def schedule_unanswered_flow
+    return unless account.feature_enabled?('proposals') && account.feature_enabled?('crm_pipeline')
+    return unless deal&.open?
+    return unless account.automation_flows.active.exists?(event_name: AutomationFlow::PROPOSAL_UNANSWERED)
+
+    AutomationFlows::TriggerService.new(account: account, event_name: AutomationFlow::PROPOSAL_UNANSWERED, deal: deal, proposal: self).perform
   end
 
   def associations_must_belong_to_account

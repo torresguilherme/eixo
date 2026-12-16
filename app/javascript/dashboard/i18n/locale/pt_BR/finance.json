@@ -146,6 +146,24 @@
         "ACTIVE": "Ativo",
         "REQUIRED_NAME": "O nome da categoria é obrigatório"
       }
+    },
+    "TRANSACTION_DETAIL": {
+      "TITLE": "Lançamento financeiro",
+      "OPEN": "Ver lançamento",
+      "BACK": "Voltar ao Financeiro",
+      "DUE_DATE": "Vencimento",
+      "PAID_AT": "Pago em",
+      "LOAD_ERROR": "Não foi possível carregar este lançamento."
+    },
+    "PIX_RECEIPTS": {
+      "TITLE": "Pix recebidos aguardando conciliação",
+      "FIRST_PAGE": "Voltar à primeira página",
+      "NEXT_PAGE": "Próxima página",
+      "LOAD_ERROR": "Não foi possível carregar os pagamentos Pix.",
+      "RETRY": "Tentar de novo",
+      "RECONCILE": "Registrar recebimento",
+      "RECONCILED": "Pagamento Pix registrado no Financeiro.",
+      "RECONCILE_ERROR": "Não foi possível registrar este pagamento Pix."
     }
   }
 }

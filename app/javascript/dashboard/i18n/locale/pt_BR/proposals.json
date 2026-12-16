@@ -166,7 +166,8 @@
         "SUBTOTAL": "Subtotal",
         "DISCOUNT_TOTAL": "Desconto",
         "GRAND_TOTAL": "Total"
-      }
+      },
+      "DEAL_LOAD_ERROR": "Não foi possível carregar a negociação vinculada. Selecione uma negociação antes de salvar para manter o vínculo."
     },
     "TEMPLATES": {
       "TITLE": "Modelos de proposta",

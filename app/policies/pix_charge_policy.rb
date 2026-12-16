@@ -11,6 +11,9 @@ class PixChargePolicy < ApplicationPolicy
     member?
   end
 
+  alias active_for_proposal? show?
+  alias create_for_proposal? create?
+
   def update?
     member?
   end

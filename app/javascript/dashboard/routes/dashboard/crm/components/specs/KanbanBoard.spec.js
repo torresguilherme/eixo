@@ -108,6 +108,29 @@ describe('KanbanBoard', () => {
     expect(columns[1].props('count')).toBe(2);
   });
 
+  it('refreshes a card’s next step without requiring its stage to change', async () => {
+    const wrapper = mountBoard();
+    await wrapper.setProps({
+      deals: [
+        { ...deals[0], boardInsights: { nextTaskTitle: 'Call customer' } },
+        ...deals.slice(1),
+      ],
+    });
+
+    expect(
+      wrapper.findAllComponents(DealCard)[0].props('deal').boardInsights
+    ).toEqual({ nextTaskTitle: 'Call customer' });
+  });
+
+  it('does not save a partial column order during a review', () => {
+    const wrapper = mountBoard({ isFiltered: true });
+    const column = wrapper.findAllComponents({ name: 'DraggableStub' })[0];
+
+    expect(column.attributes('sort')).toBe('false');
+    column.vm.$emit('change', { moved: { element: deals[1] } });
+    expect(wrapper.emitted('reorder')).toBeUndefined();
+  });
+
   it('emits deal-click when a card is clicked', async () => {
     const wrapper = mountBoard();
 

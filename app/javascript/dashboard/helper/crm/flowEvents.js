@@ -6,6 +6,7 @@ export const FLOW_EVENTS = [
   { value: 'deal_stage_changed', i18nKey: 'DEAL_STAGE_CHANGED' },
   { value: 'deal_won', i18nKey: 'DEAL_WON' },
   { value: 'deal_lost', i18nKey: 'DEAL_LOST' },
+  { value: 'proposal_unanswered', i18nKey: 'PROPOSAL_UNANSWERED' },
   { value: 'conversation_created', i18nKey: 'CONVERSATION_CREATED' },
   { value: 'message_created', i18nKey: 'MESSAGE_CREATED' },
   { value: 'first_message_of_day', i18nKey: 'FIRST_MESSAGE_OF_DAY' },

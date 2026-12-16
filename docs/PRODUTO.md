@@ -19,6 +19,41 @@ Fluxo que o núcleo precisa fazer sem atrito, de ponta a ponta (e que o teste E2
 da secretária cobre): **mensagem → contato → negociação → proposta → aceite →
 Pix → lançamento no financeiro**.
 
+### Revisão semanal do funil
+
+Comece com poucas etapas e dê a cada uma um critério concreto de avanço, como
+a resposta do cliente ou o aceite da proposta. Registre o valor da negociação
+e crie uma tarefa com prazo para o próximo contato.
+
+No quadro, combine a busca e o filtro por responsável com a revisão de
+negociações abertas. É possível priorizar prazos vencidos, negócios sem próximo
+passo ou negócios há pelo menos 14 dias na mesma etapa. Use o relatório de
+vendas para comparar conversão e tempo médio. Ao abrir uma etapa pelo relatório,
+o quadro mostra as negociações abertas atualmente naquela etapa. Revise quais
+retomar, quais podem avançar e quais devem ser encerradas com um motivo
+registrado. Se o funil passar do limite de 500 negociações carregadas, o
+quadro indica que a revisão é parcial.
+
+### Direção de design do CRM
+
+- **Contexto preservado.** O quadro abre uma prévia da negociação. A lista
+  também oferece esse atalho. O painel reúne valor, contato, responsável e
+  próximo passo e permite percorrer as negociações visíveis.
+- **Ações perto dos dados.** A tela inicial traz as tarefas vencidas ou que
+  vencem hoje, com conclusão e reagendamento na própria fila. O painel da
+  negociação reúne os atalhos para conversar, criar proposta e cobrar.
+- **Estados comerciais claros.** A proposta, a cobrança Pix e o lançamento
+  têm estados próprios. Um Pix registrado abre o lançamento exato, com o
+  valor, a conta financeira e a data do pagamento. A visão inicial separa
+  o valor em negociação dos Pix a receber e dos recebidos no mês.
+- **Identidade do EIXO.** Superfícies discretas, bordas leves e texto com
+  contraste. Use a cor da marca em ações principais e combine texto e cor
+  para sinalizar estados. Em telas estreitas, mantenha as ações ao alcance do
+  toque. O painel funciona por teclado e devolve o foco ao ser fechado.
+
+O padrão de prévia usa como referência a
+[navegação de registros do Attio](https://attio.com/help/reference/managing-your-data/records/create-and-view-records).
+
 ## Pacotes por segmento
 
 | Segmento | Liga | Por quê |
@@ -45,14 +80,19 @@ Regras:
    automações prontos. *Feito em parte:* o ramo escolhido no onboarding
    (`Onboarding::SegmentSetupService`) cria o funil do segmento, respostas
    prontas e esconde os módulos que o segmento não usa (religáveis no Super
-   Admin). Ramo "Outro" não muda nada. Faltam as automações por segmento.
-3. **Salesbot (chatbot de vendas):** é o maior diferencial do Kommo (ver
-   abaixo). Já existe trabalho em andamento na branch
-   `feat/consolidar-crm-pipeline`; o próximo passo é revisar e trazer para a
-   `main`.
-4. **Celular:** hoje o EIXO roda no navegador do celular. Antes de um app
-   nativo, deixar as telas de CRM e tarefas boas no celular (e, se fizer
-   sentido, um PWA com notificações).
+   Admin). Ramo "Outro" não muda nada. Ao criar um fluxo no Salesbot, o
+   administrador pode revisar o modelo sugerido para o segmento e ativá-lo
+   quando estiver pronto. Clínicas recebem um modelo de triagem, lojas um de
+   preparação de pedidos e serviços e vendas um de retorno de proposta. O
+   retorno cria uma tarefa quando a proposta de uma negociação aberta passa
+   24 horas como enviada, dentro da validade e sem aceite ou recusa.
+3. **Jornada comercial:** acompanhar propostas, Pix e lançamentos dentro da
+   negociação. Em Financeiro, administradores podem regularizar recebimentos
+   Pix que ficaram sem lançamento, inclusive os pagos antes de configurar a
+   conta financeira.
+4. **Celular:** testar no navegador o fluxo da conversa até a mudança de etapa,
+   a conclusão de tarefas e a cópia do link Pix. A negociação permite acessar
+   as abas em telas estreitas e a conversa oferece um atalho para as tarefas.
 
 ## Comparação com o Kommo (dezembro de 2026)
 
@@ -60,7 +100,7 @@ O Kommo é a referência de "CRM para WhatsApp". O que ele tem e o EIXO ainda n�
 
 | Kommo | EIXO hoje | Próximo passo |
 | --- | --- | --- |
-| **Salesbot**: robô sem código, editor visual com gatilhos, ações e modelos prontos; saúda o lead e faz perguntas de qualificação | Automações por evento (conversa e etapa do funil), sem fluxo de conversa | Trazer o Salesbot da branch `feat/consolidar-crm-pipeline` |
+| **Salesbot**: robô sem código, editor visual com gatilhos, ações e modelos prontos; saúda o lead e faz perguntas de qualificação | Editor visual, simulação e modelos disponíveis desde a 0.8.0-beta.1 | Validar os modelos por segmento em pilotos |
 | **App para celular** (iOS e Android): responder, ver leads, criar tarefas e notas, mudar etapa | Navegador do celular | Telas de CRM responsivas, depois PWA |
 | **IA**: agentes de IA, copiloto, reconhecimento de emoção | Captain/Copilot herdado do Chatwoot (edição enterprise) | Avaliar o que da IA faz sentido no núcleo |
 | **Planos por usuário** (Base, Advanced, Pro, Enterprise; Salesbot e automação de funil a partir do Advanced) | Auto-hospedado, sem custo por usuário | Usar isso como argumento de venda |

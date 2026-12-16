@@ -22,6 +22,7 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  trapFocus: { type: Boolean, default: false },
 });
 
 // `afterLeave` fires once the slide-out transition finishes, so consumers
@@ -73,6 +74,28 @@ const onOverlayClick = () => {
   if (props.closeOnClickOutside) close();
 };
 
+const onTab = event => {
+  if (!props.trapFocus) return;
+  const focusable = Array.from(
+    panelRef.value.querySelectorAll(
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]'
+    )
+  ).filter(element => element.tabIndex >= 0 && element.getClientRects().length);
+  const first = focusable[0];
+  const last = focusable.at(-1);
+  const current = document.activeElement;
+  if (
+    !first ||
+    (event.shiftKey && (current === first || current === panelRef.value))
+  ) {
+    event.preventDefault();
+    (last || panelRef.value).focus();
+  } else if (!event.shiftKey && current === last) {
+    event.preventDefault();
+    first.focus();
+  }
+};
+
 onKeyStroke('Escape', event => {
   if (!isOpen.value) return;
   // A dialog opened on top of the panel (e.g. the editor's link prompt) handles Escape itself.
@@ -121,6 +144,7 @@ defineExpose({ open, close });
         tabindex="-1"
         class="fixed z-50 flex flex-col w-[calc(100%-1.5rem)] overflow-hidden rounded-xl shadow-lg outline outline-1 outline-n-container inset-y-3 end-3 bg-n-solid-1 will-change-transform"
         :class="maxWidthClass"
+        @keydown.tab="onTab"
       >
         <header
           class="flex justify-between flex-shrink-0 gap-4 px-6 py-5 border-b border-n-weak"

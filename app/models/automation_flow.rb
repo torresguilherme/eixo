@@ -30,7 +30,9 @@ class AutomationFlow < ApplicationRecord
   CONVERSATION_EVENTS = %w[conversation_created conversation_opened conversation_updated conversation_resolved
                            message_created].freeze
   EXTRA_EVENTS = %w[first_message_of_day].freeze
-  FLOW_EVENTS = (CONVERSATION_EVENTS + AutomationRule::DEAL_EVENTS + EXTRA_EVENTS).freeze
+  PROPOSAL_UNANSWERED = 'proposal_unanswered'.freeze
+  DEAL_EVENTS = (AutomationRule::DEAL_EVENTS + [PROPOSAL_UNANSWERED]).freeze
+  FLOW_EVENTS = (CONVERSATION_EVENTS + DEAL_EVENTS + EXTRA_EVENTS).freeze
 
   belongs_to :account
   has_many :steps, -> { order(:position) }, class_name: 'AutomationFlowStep', dependent: :destroy_async, inverse_of: :automation_flow
@@ -87,7 +89,7 @@ class AutomationFlow < ApplicationRecord
   # A deal flow only fires when the CRM pipeline is on for the account; without it the
   # event is never dispatched, so the flow would sit inert.
   def validate_deal_event
-    return unless AutomationRule::DEAL_EVENTS.include?(event_name)
+    return unless DEAL_EVENTS.include?(event_name)
     return if account&.feature_enabled?('crm_pipeline')
 
     errors.add(:event_name, 'requires the CRM pipeline feature to be enabled')

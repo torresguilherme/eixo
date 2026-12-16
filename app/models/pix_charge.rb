@@ -35,6 +35,11 @@ class PixCharge < ApplicationRecord
   after_commit :record_finance_income, on: %i[create update], if: :just_paid?
 
   scope :ordered, -> { order(created_at: :desc) }
+  scope :payable, -> { pending.where(expires_at: nil).or(pending.where(expires_at: Time.current..)) }
+  scope :unreconciled, lambda {
+    linked_entry = FinanceTransaction.where(FinanceTransaction.arel_table[:pix_charge_id].eq(arel_table[:id]))
+    paid.where(linked_entry.arel.exists.not)
+  }
 
   def public_path
     "/pix/#{public_token}"

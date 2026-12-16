@@ -2,7 +2,10 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { formatDealValue } from 'dashboard/helper/crm/dealFormatters';
-import { dealCardInsights } from 'dashboard/helper/crm/dealCardInsights';
+import {
+  dealAttentionReasons,
+  dealCardInsights,
+} from 'dashboard/helper/crm/dealCardInsights';
 
 // The open deals that need someone now: overdue task, no next step, stalled in
 // the stage or past the expected close date. The most urgent come first.
@@ -19,25 +22,21 @@ const REASONS = [
     key: 'overdue',
     icon: 'i-lucide-calendar-x',
     tone: 'text-n-ruby-11',
-    test: i => i.nextTaskState === 'overdue',
   },
   {
     key: 'close_date',
     icon: 'i-lucide-flag',
     tone: 'text-n-ruby-11',
-    test: i => i.closeDatePast,
   },
   {
     key: 'no_next_step',
     icon: 'i-lucide-circle-alert',
     tone: 'text-n-amber-11',
-    test: i => i.needsNextStep,
   },
   {
     key: 'stalled',
     icon: 'i-lucide-hourglass',
     tone: 'text-n-amber-11',
-    test: i => i.isStalled,
   },
 ];
 
@@ -46,7 +45,8 @@ const items = computed(() =>
     .filter(deal => deal.status === 'open')
     .map(deal => {
       const insights = dealCardInsights(deal);
-      const rank = REASONS.findIndex(reason => reason.test(insights));
+      const [firstReason] = dealAttentionReasons(insights);
+      const rank = REASONS.findIndex(reason => reason.key === firstReason);
       return { deal, insights, rank, reason: REASONS[rank] };
     })
     .filter(item => item.rank >= 0)
@@ -79,6 +79,7 @@ const reasonText = item =>
           )
         }}
       </span>
+      <slot name="actions" />
     </header>
     <p
       v-if="!items.length"

@@ -3,6 +3,7 @@ import camelcaseKeys from 'camelcase-keys';
 import ConversationAPI from 'dashboard/api/inbox/conversation';
 import CrmTasksAPI from 'dashboard/api/crm/tasks';
 import CrmDealsAPI from 'dashboard/api/crm/deals';
+import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 
 const RECENT_CONVERSATIONS = 5;
 const UPCOMING_TASKS = 5;
@@ -25,6 +26,9 @@ export function useHomeSummary({ canSeeCrm, pipelineId }) {
   const unattendedCount = ref(null);
   const recentConversations = ref([]);
   const tasks = ref(null);
+  const taskLoadFailed = ref(false);
+  const { run: runTaskRequest, abort: abortTaskRequest } =
+    useAbortableRequest();
   const dealsSummary = ref(null);
 
   const fetchConversationCounts = async () => {
@@ -54,8 +58,11 @@ export function useHomeSummary({ canSeeCrm, pipelineId }) {
     return (data.data?.payload || []).slice(0, RECENT_CONVERSATIONS);
   };
 
-  const fetchTasks = async () => {
-    const { data } = await CrmTasksAPI.get({ mine: true, status: 'open' });
+  const fetchTasks = async signal => {
+    const { data } = await CrmTasksAPI.get(
+      { mine: true, status: 'open', due: 'through_today' },
+      { signal }
+    );
     return camelcaseKeys(
       {
         meta: data.meta || {},
@@ -63,6 +70,28 @@ export function useHomeSummary({ canSeeCrm, pipelineId }) {
       },
       { deep: true }
     );
+  };
+
+  const loadTasks = async () => {
+    taskLoadFailed.value = false;
+    if (!canSeeCrm.value) {
+      abortTaskRequest();
+      tasks.value = null;
+      return;
+    }
+    try {
+      const result = await runTaskRequest(fetchTasks);
+      if (result && canSeeCrm.value) tasks.value = result;
+    } catch {
+      taskLoadFailed.value = true;
+    }
+  };
+
+  const refreshAfterTaskChange = async id => {
+    if (tasks.value) {
+      tasks.value.records = tasks.value.records.filter(task => task.id !== id);
+    }
+    await loadTasks();
   };
 
   const fetchDealsSummary = async () => {
@@ -90,15 +119,15 @@ export function useHomeSummary({ canSeeCrm, pipelineId }) {
   // once they allow the CRM.
   const loadCrm = async () => {
     if (!canSeeCrm.value) {
-      tasks.value = null;
+      await loadTasks();
       dealsSummary.value = null;
       return;
     }
-    const results = await Promise.allSettled([
-      fetchTasks(),
+    const [, result] = await Promise.allSettled([
+      loadTasks(),
       fetchDealsSummary(),
     ]);
-    [tasks.value, dealsSummary.value] = results.map(settledValue);
+    dealsSummary.value = settledValue(result);
   };
 
   const load = async () => {
@@ -118,10 +147,13 @@ export function useHomeSummary({ canSeeCrm, pipelineId }) {
     unattendedCount,
     recentConversations,
     tasks,
+    taskLoadFailed,
     overdueTasks,
     dueTodayTasks,
     dealsSummary,
     load,
     loadCrm,
+    loadTasks,
+    refreshAfterTaskChange,
   };
 }

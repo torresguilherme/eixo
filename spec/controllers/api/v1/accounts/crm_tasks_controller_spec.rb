@@ -35,6 +35,15 @@ RSpec.describe 'CRM tasks API', type: :request do
       expect(response.parsed_body['payload'].pluck('id')).to eq([theirs.id])
     end
 
+    it 'includes overdue and due-today tasks at the day boundary without including future items' do
+      due_today = create(:crm_task, account: account, assignee: agent, due_at: Time.zone.today.end_of_day)
+
+      get base_url, params: { mine: true, status: 'open', due: 'through_today' }, headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['payload'].pluck('id')).to eq([overdue.id, due_today.id])
+    end
+
     it 'rejects an unknown status' do
       get base_url, params: { status: 'late' }, headers: agent.create_new_auth_token
 

@@ -70,12 +70,17 @@ const stageAgeLabel = computed(() => {
 
 <template>
   <article
-    class="flex flex-col gap-2 p-3 transition-colors border rounded-lg cursor-pointer bg-n-solid-1 hover:border-n-slate-6"
+    role="button"
+    tabindex="0"
+    :aria-label="deal.name"
+    class="flex flex-col gap-2 p-3 transition-colors border rounded-lg cursor-pointer bg-n-solid-1 hover:border-n-slate-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
     :class="[
       { 'crm-deal-locked': isClosed },
       insights.isStalled ? 'border-n-amber-6' : 'border-n-weak',
     ]"
     @click="emit('click', deal)"
+    @keydown.enter.prevent="emit('click', deal)"
+    @keydown.space.prevent="emit('click', deal)"
   >
     <div class="flex items-start justify-between gap-2">
       <p class="mb-0 text-sm font-medium text-n-slate-12 line-clamp-2">

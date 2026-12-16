@@ -84,4 +84,54 @@ RSpec.describe AutomationFlows::ResumeJob do
     expect(run.skip_reason).to eq('reply_timeout')
     expect(deal.crm_tasks.pluck(:title)).to eq([])
   end
+
+  context 'with an unanswered proposal flow' do
+    let(:flow) do
+      create(:automation_flow, account: account, event_name: 'proposal_unanswered',
+                               steps_attributes: [{ kind: 'action', payload: { action_name: 'create_task', action_params: ['Follow up'] } }])
+    end
+
+    before do
+      account.enable_features!('proposals')
+      flow
+    end
+
+    it 'waits 24 hours and creates one task only for the proposal still awaiting a decision' do
+      first = create(:proposal, account: account, deal: deal, status: :sent)
+      second = create(:proposal, account: account, deal: deal, status: :sent)
+      answered_run, awaiting_run = flow.runs.order(:id).to_a
+      expect(awaiting_run.resume_at).to eq(second.sent_at + 1.day)
+
+      described_class.new.perform(awaiting_run)
+      expect(awaiting_run.reload).to be_waiting
+      expect(deal.crm_tasks).to be_empty
+
+      first.update!(status: :accepted)
+      travel 25.hours do
+        described_class.new.perform(answered_run)
+        described_class.new.perform(awaiting_run)
+        described_class.new.perform(awaiting_run)
+      end
+
+      expect(answered_run.reload).to be_skipped
+      expect(awaiting_run.reload).to be_completed
+      expect(deal.crm_tasks.pluck(:title)).to eq(['Follow up'])
+    end
+
+    it 'ignores the first deadline when a proposal is reopened and sent again' do
+      proposal = create(:proposal, account: account, deal: deal, status: :sent)
+      original_run = flow.runs.sole
+      travel 12.hours do
+        proposal.update!(status: :draft)
+        proposal.update!(status: :sent)
+      end
+
+      travel 25.hours do
+        described_class.new.perform(original_run)
+        expect(original_run.reload).to be_skipped
+        expect(deal.crm_tasks).to be_empty
+      end
+      expect(flow.runs.last).to be_waiting
+    end
+  end
 end

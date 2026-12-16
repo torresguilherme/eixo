@@ -123,6 +123,7 @@ export const useCrmDealsStore = defineStore('crmDeals', {
       if (!silent) this.setUIFlag({ fetchingList: true });
       try {
         const all = [];
+        let meta;
         let page = 1;
         let more = true;
 
@@ -132,12 +133,14 @@ export const useCrmDealsStore = defineStore('crmDeals', {
             buildQueryParams({ ...filters, page })
           );
           const pageDeals = data.payload || [];
+          if (page === 1) meta = normalizeMeta(data.meta);
           all.push(...camelizeDeal(pageDeals));
           more = pageDeals.length === CRM_DEALS_PER_PAGE;
           page += 1;
         }
 
         this.records = all;
+        this.meta = meta;
         return all;
       } catch (error) {
         return throwErrorMessage(error);

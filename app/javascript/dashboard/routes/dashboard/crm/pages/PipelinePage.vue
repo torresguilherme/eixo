@@ -12,10 +12,13 @@ import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
 import { useCrmDealLossReasonsStore } from 'dashboard/stores/crm/dealLossReasons';
 import {
   CRM_DEAL_STATUSES,
+  CRM_DEALS_MAX_PAGES,
+  CRM_DEALS_PER_PAGE,
   CRM_STAGE_TYPES,
   DEFAULT_DEAL_CURRENCY,
 } from 'dashboard/helper/crm/constants';
 import { formatDealValue } from 'dashboard/helper/crm/dealFormatters';
+import { matchesDealReview } from 'dashboard/helper/crm/dealCardInsights';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -27,6 +30,7 @@ import PipelineTemplatePicker from '../components/PipelineTemplatePicker.vue';
 import AutoDealToggle from '../components/AutoDealToggle.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
 import LoseDealDialog from '../components/deal-detail/LoseDealDialog.vue';
+import DealPreviewPanel from '../components/DealPreviewPanel.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -39,6 +43,7 @@ const dealsStore = useCrmDealsStore();
 const lossReasonsStore = useCrmDealLossReasonsStore();
 
 const boardRef = ref(null);
+const previewRef = ref(null);
 const formRef = ref(null);
 const loseDialogRef = ref(null);
 const pendingLostMove = ref(null);
@@ -51,21 +56,57 @@ const activePipeline = computed(
     pipelinesStore.getDefaultPipeline
 );
 const stages = computed(() => activePipeline.value?.pipelineStages || []);
-const allDeals = computed(() => dealsStore.getDeals);
+const allDeals = computed(() =>
+  dealsStore.getDeals.filter(
+    deal => deal.pipelineId === activePipeline.value?.id
+  )
+);
 const currentUser = useMapGetter('getCurrentUser');
 
 // Board filters, applied in the browser over the deals already loaded.
 const search = ref('');
 const onlyMine = ref(false);
 const showClosed = ref(false);
+const reviewOptions = computed(() => [
+  { value: '', label: t('CRM.PIPELINE.REVIEW.ALL_DEALS') },
+  { value: 'attention', label: t('CRM.PIPELINE.REVIEW.ATTENTION') },
+  { value: 'overdue', label: t('CRM.PIPELINE.REVIEW.OVERDUE') },
+  { value: 'no_next_step', label: t('CRM.PIPELINE.REVIEW.NO_NEXT_STEP') },
+  { value: 'stalled', label: t('CRM.PIPELINE.REVIEW.STALLED') },
+  { value: 'open', label: t('CRM.PIPELINE.REVIEW.OPEN') },
+]);
+const review = computed(
+  () =>
+    reviewOptions.value.find(option => option.value === route.query.review)
+      ?.value || ''
+);
+const openStages = computed(() =>
+  stages.value.filter(stage => stage.stageType === CRM_STAGE_TYPES.OPEN)
+);
+const stageOptions = computed(() => [
+  { value: '', label: t('CRM.PIPELINE.REVIEW.ALL_STAGES') },
+  ...openStages.value.map(stage => ({
+    value: String(stage.id),
+    label: stage.name,
+  })),
+]);
+const reviewStage = computed(() =>
+  openStages.value.find(stage => String(stage.id) === route.query.stageId)
+);
 const isFiltered = computed(() =>
-  Boolean(search.value.trim() || onlyMine.value)
+  Boolean(search.value.trim() || onlyMine.value || review.value)
 );
 const deals = computed(() => {
   const query = search.value.trim().toLowerCase();
+  const now = Date.now();
   return allDeals.value.filter(deal => {
     if (onlyMine.value && deal.assigneeId !== currentUser.value?.id) {
       return false;
+    }
+    if (review.value) {
+      if (reviewStage.value && deal.pipelineStageId !== reviewStage.value.id)
+        return false;
+      if (!matchesDealReview(deal, review.value, now)) return false;
     }
     if (!query) return true;
     return [
@@ -111,6 +152,10 @@ const isInitialLoading = computed(
   () => pipelinesStore.getUIFlags.fetchingList && !pipelines.value.length
 );
 const isBoardLoading = computed(() => dealsStore.getUIFlags.fetchingList);
+const boardLimit = CRM_DEALS_MAX_PAGES * CRM_DEALS_PER_PAGE;
+const isBoardIncomplete = computed(
+  () => dealsStore.getMeta.totalCount > boardLimit
+);
 const isSubmitting = computed(
   () => dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
 );
@@ -140,8 +185,7 @@ const initialize = async () => {
     useAlert(error.message || t('CRM.COMMON.GENERIC_ERROR'));
     return;
   }
-  const pipelineId =
-    selectedPipelineId.value || pipelinesStore.getDefaultPipeline?.id;
+  const pipelineId = activePipeline.value?.id;
   selectedPipelineId.value = pipelineId || null;
   if (pipelineId) {
     pipelinesStore.setActivePipelineId(pipelineId);
@@ -160,10 +204,26 @@ const handlePipelineChange = async value => {
   selectedPipelineId.value = Number(value);
   pipelinesStore.setActivePipelineId(selectedPipelineId.value);
   router.replace({
-    query: { ...route.query, pipelineId: selectedPipelineId.value },
+    query: {
+      ...route.query,
+      pipelineId: selectedPipelineId.value,
+      stageId: undefined,
+    },
   });
   await loadDeals(selectedPipelineId.value);
 };
+
+const changeReview = value =>
+  router.replace({
+    query: {
+      ...route.query,
+      review: value || undefined,
+      stageId: value ? route.query.stageId : undefined,
+    },
+  });
+
+const changeReviewStage = value =>
+  router.replace({ query: { ...route.query, stageId: value || undefined } });
 
 const handleTemplateCreated = async pipeline => {
   await handlePipelineChange(pipeline.id);
@@ -238,7 +298,17 @@ const handleQuickAdd = async ({ stage, name, value }) => {
 };
 
 const handleDealClick = deal => {
-  router.push(accountScopedRoute('crm_deal_detail_index', { dealId: deal.id }));
+  const reviewQuery = review.value
+    ? {
+        review: review.value,
+        pipelineId: deal.pipelineId,
+        stageId: reviewStage.value?.id,
+      }
+    : undefined;
+  const stageDeals = deals.value.filter(
+    item => item.pipelineStageId === deal.pipelineStageId
+  );
+  previewRef.value?.open(deal, stageDeals, reviewQuery);
 };
 
 const handleSubmit = async payload => {
@@ -324,6 +394,7 @@ onMounted(initialize);
           @click="onlyMine = !onlyMine"
         />
         <Button
+          v-if="!review"
           size="sm"
           :variant="showClosed ? 'faded' : 'ghost'"
           :color="showClosed ? 'blue' : 'slate'"
@@ -331,6 +402,19 @@ onMounted(initialize);
           :label="t('CRM.PIPELINE.SHOW_CLOSED')"
           :aria-pressed="showClosed"
           @click="showClosed = !showClosed"
+        />
+        <Select
+          :model-value="review"
+          :options="reviewOptions"
+          :aria-label="t('CRM.PIPELINE.REVIEW.LABEL')"
+          @update:model-value="changeReview"
+        />
+        <Select
+          v-if="review && openStages.length > 1"
+          :model-value="reviewStage ? String(reviewStage.id) : ''"
+          :options="stageOptions"
+          :aria-label="t('CRM.PIPELINE.REVIEW.STAGE')"
+          @update:model-value="changeReviewStage"
         />
         <AutoDealToggle
           v-if="isAdmin && activePipeline"
@@ -350,6 +434,19 @@ onMounted(initialize);
           </strong>
         </span>
       </div>
+      <p
+        v-if="review && !isBoardLoading && isBoardIncomplete"
+        class="px-4 pt-3 mb-0 text-sm text-n-slate-11"
+        role="status"
+      >
+        {{ t('CRM.PIPELINE.REVIEW.PARTIAL', { count: boardLimit }) }}
+      </p>
+      <p
+        v-else-if="review && !isBoardLoading && !deals.length"
+        class="px-4 pt-3 mb-0 text-sm text-n-slate-11"
+      >
+        {{ t('CRM.PIPELINE.REVIEW.EMPTY') }}
+      </p>
       <div
         v-if="isBoardLoading"
         class="absolute inset-0 z-10 flex items-center justify-center bg-n-surface-1"
@@ -362,7 +459,7 @@ onMounted(initialize);
         :stages="stages"
         :deals="deals"
         :is-filtered="isFiltered"
-        :show-closed="showClosed"
+        :show-closed="showClosed && !review"
         @quick-add="handleQuickAdd"
         @move="handleMove"
         @reorder="handleReorder"
@@ -377,6 +474,7 @@ onMounted(initialize);
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
+    <DealPreviewPanel ref="previewRef" />
     <LoseDealDialog
       ref="loseDialogRef"
       :loss-reasons="lossReasons"

@@ -4,7 +4,9 @@
 # flat AutomationRules of the same event: they are a separate, ordered builder and never
 # replace the existing rule engine.
 class AutomationFlows::TriggerService
-  pattr_initialize [:account!, :event_name!, :conversation, :deal]
+  PROPOSAL_RESPONSE_WINDOW = 1.day
+
+  pattr_initialize [:account!, :event_name!, :conversation, :deal, :proposal]
 
   def perform
     account.automation_flows.active.where(event_name: event_name).find_each do |flow|
@@ -22,6 +24,8 @@ class AutomationFlows::TriggerService
   # Like a sales bot, a flow does not start a second time for the same customer while an
   # earlier run of it is still walking or parked on a wait or question.
   def already_running?(flow)
+    return false if proposal.present?
+
     scope = flow.runs.where(status: %w[running waiting])
     return scope.exists?(deal_id: run_deal.id) if deal.present?
     return scope.exists?(conversation_id: run_conversation.id) if run_conversation.present?
@@ -30,8 +34,19 @@ class AutomationFlows::TriggerService
   end
 
   def start(flow)
+    return schedule_proposal_run(flow) if proposal.present?
+
     run = account.automation_flow_runs.create!(automation_flow: flow, conversation: run_conversation, deal: run_deal)
     AutomationFlows::RunService.new(run: run).perform
+  end
+
+  def schedule_proposal_run(flow)
+    run = account.automation_flow_runs.create!(
+      automation_flow: flow, conversation: run_conversation, deal: run_deal,
+      status: :waiting, resume_at: proposal.sent_at + PROPOSAL_RESPONSE_WINDOW,
+      variables: { _proposal_followup: { id: proposal.id, sent_at: proposal.sent_at.iso8601(6) } }
+    )
+    AutomationFlows::ResumeJob.set(wait_until: run.resume_at).perform_later(run)
   end
 
   # A deal flow talks to the customer in the deal's latest conversation (or the contact's),

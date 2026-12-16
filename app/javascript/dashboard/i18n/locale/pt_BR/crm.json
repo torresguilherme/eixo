@@ -101,7 +101,22 @@
         "CANCEL": "Cancelar",
         "MORE": "Mais detalhes"
       },
-      "SHOW_CLOSED": "Mostrar fechadas"
+      "SHOW_CLOSED": "Mostrar fechadas",
+      "REVIEW": {
+        "LABEL": "Filtrar negociações pelo acompanhamento",
+        "ALL_DEALS": "Todas as negociações",
+        "ATTENTION": "Pedem atenção",
+        "OVERDUE": "Tarefa ou fechamento atrasado",
+        "NO_NEXT_STEP": "Sem próximo passo",
+        "STALLED": "Paradas na etapa",
+        "OPEN": "Negociações abertas",
+        "STAGE": "Filtrar por etapa",
+        "ALL_STAGES": "Todas as etapas",
+        "EMPTY": "Nenhuma negociação aberta com esses filtros.",
+        "PARTIAL": "Esta revisão considera as primeiras {count} negociações carregadas no quadro. Pode haver outras.",
+        "OPEN_REVIEW": "Revisar no quadro",
+        "BACK": "Voltar à revisão do quadro"
+      }
     },
     "DEALS": {
       "TITLE": "Negociações",
@@ -133,7 +148,8 @@
         "CONVERSATIONS": "Conversas",
         "HISTORY": "Histórico",
         "ACTIONS": "Ações",
-        "TASKS": "Tarefas"
+        "TASKS": "Tarefas",
+        "COMMERCIAL": "Propostas e pagamentos"
       },
       "FIELDS": {
         "NAME": "Nome",
@@ -215,7 +231,17 @@
       "ACTION_ERROR": "Não foi possível atualizar a negociação",
       "DELETE_SUCCESS": "Negociação excluída",
       "DELETE_ERROR": "Não foi possível excluir a negociação",
-      "LOAD_ERROR": "Não foi possível carregar a negociação"
+      "LOAD_ERROR": "Não foi possível carregar a negociação",
+      "COMMERCIAL": {
+        "LOAD_ERROR": "Não foi possível carregar propostas e pagamentos.",
+        "RETRY": "Tentar de novo",
+        "NO_PROPOSALS": "Nenhuma proposta vinculada a esta negociação.",
+        "NO_CHARGES": "Nenhuma cobrança Pix vinculada a esta negociação.",
+        "COPY_PIX": "Copiar link Pix",
+        "OPEN_OR_GENERATE_PIX": "Abrir ou gerar cobrança Pix",
+        "POSTED": "Lançado no Financeiro",
+        "UNPOSTED": "Aguardando conciliação"
+      }
     },
     "FORM": {
       "NAME": "Nome da negociação",
@@ -372,7 +398,9 @@
         "AVERAGE_TIME": "Tempo médio na etapa",
         "HOURS": "{n} h",
         "DAYS": "{n} d",
-        "EMPTY": "Nenhuma negociação foi criada neste período."
+        "EMPTY": "Nenhuma negociação foi criada neste período.",
+        "REVIEW_OPEN": "Revisar abertas no quadro",
+        "REVIEW_STAGE": "Revisar abertas em {stage}"
       },
       "AGENTS": {
         "TITLE": "Vendedores",
@@ -479,7 +507,8 @@
         "DEAL_WON": "Negociação ganha",
         "DEAL_LOST": "Negociação perdida",
         "CONVERSATION_OPENED": "Conversa reaberta",
-        "MESSAGE_CREATED": "Mensagem recebida"
+        "MESSAGE_CREATED": "Mensagem recebida",
+        "PROPOSAL_UNANSWERED": "Proposta vinculada sem decisão há 24 horas"
       },
       "FORM": {
         "CREATE_TITLE": "Novo fluxo",
@@ -654,6 +683,24 @@
           "NAME": "Reconquista",
           "MESSAGE": "Oi, {name}! Faz um tempo que conversamos. Podemos te ajudar com algo agora?",
           "TASK": "Acompanhar a mensagem de reconquista"
+        },
+        "CLINIC_SCHEDULE": {
+          "TITLE": "Revisar pedidos de agendamento",
+          "SUBTITLE": "Cria uma tarefa de agendamento para cada conversa nova",
+          "NAME": "Revisar pedidos de agendamento",
+          "TASK": "Ver se este contato precisa agendar"
+        },
+        "RETAIL_ORDER": {
+          "TITLE": "Preparar pedido vendido",
+          "SUBTITLE": "Cria uma tarefa de separação quando a negociação é ganha",
+          "NAME": "Preparar pedidos vendidos",
+          "TASK": "Confirmar separação e entrega do pedido"
+        },
+        "UNANSWERED_PROPOSAL": {
+          "TITLE": "Cobrar propostas sem resposta",
+          "SUBTITLE": "Cria uma tarefa quando a proposta vinculada fica 24 horas sem decisão",
+          "NAME": "Cobrar propostas sem resposta",
+          "TASK": "Retomar contato sobre a proposta pendente"
         }
       },
       "TEST": {
@@ -692,6 +739,20 @@
       "OFF": "Conversas novas não vão mais criar negociação",
       "RULE_NAME": "Conversa nova vira negociação ({pipeline})",
       "RULE_DESCRIPTION": "Criada pelo funil de vendas. Desligue por lá ou aqui."
+    },
+    "PREVIEW": {
+      "TITLE": "Prévia da negociação",
+      "OPEN_FOR": "Ver prévia de {name}",
+      "OPEN_FULL": "Abrir negociação completa",
+      "OPEN_CONVERSATION": "Abrir conversa",
+      "PREVIOUS": "Negociação anterior",
+      "NEXT": "Próxima negociação",
+      "NEXT_STEP": "Próximo passo",
+      "EDIT_NEXT_STEP": "Editar próximo passo",
+      "NO_NEXT_STEP": "Nenhuma tarefa aberta nesta negociação.",
+      "TASK_LOAD_ERROR": "Não foi possível carregar o próximo passo.",
+      "NO_CONTACT": "Sem contato vinculado",
+      "OVERDUE": "Atrasada desde {time}"
     }
   }
 }

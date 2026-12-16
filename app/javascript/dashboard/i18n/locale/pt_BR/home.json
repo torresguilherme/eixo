@@ -57,7 +57,13 @@
       "OVERDUE_SINCE": "Atrasada desde {date}",
       "EMPTY_TITLE": "Nenhuma tarefa pendente",
       "EMPTY_DESCRIPTION": "Crie lembretes de retorno para não perder nenhum cliente.",
-      "CREATE": "Criar tarefa"
+      "CREATE": "Criar tarefa",
+      "QUEUE_TITLE": "Trabalho de hoje",
+      "QUEUE_EMPTY": "Nenhuma tarefa para hoje",
+      "LOAD_ERROR": "Não foi possível atualizar suas tarefas.",
+      "RESCHEDULE": "Reagendar",
+      "RESCHEDULE_FOR": "Reagendar {task}",
+      "COMPLETE_FOR": "Concluir {task}"
     },
     "PIPELINE": {
       "TITLE": "Funil de vendas",
@@ -71,7 +77,11 @@
       "CREATE_PIPELINE": "Criar funil",
       "NO_DEALS_TITLE": "Nenhuma negociação ainda",
       "NO_DEALS_DESCRIPTION": "Cadastre a primeira negociação para ver o funil ganhar forma.",
-      "CREATE_DEAL": "Criar negociação"
+      "CREATE_DEAL": "Criar negociação",
+      "PIX_TITLE": "Pix da conta",
+      "OPEN_FINANCE": "Abrir Financeiro",
+      "PIX_PAYABLE": "Pix a receber",
+      "PIX_RECEIVED": "Pix recebido no mês"
     },
     "CHANNELS": {
       "TITLE": "Canais conectados",

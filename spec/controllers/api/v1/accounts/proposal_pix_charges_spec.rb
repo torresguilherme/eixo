@@ -1,0 +1,63 @@
+require 'rails_helper'
+
+RSpec.describe 'Pix charges from a proposal', type: :request do
+  let(:account) { create(:account) }
+  let(:agent) { create(:user, account: account) }
+  let(:deal) { create(:deal, account: account) }
+  let(:proposal) { create(:proposal, account: account, deal: deal, status: :accepted) }
+  let(:path) { "/api/v1/accounts/#{account.id}/pix_charges" }
+
+  before do
+    account.enable_features!('pix', 'proposals')
+    account.update!(pix_key: 'financeiro@eixo.test', pix_receiver_name: 'EIXO LTDA', pix_receiver_city: 'SAO PAULO')
+  end
+
+  it 'reuses a payable charge across repeated attempts and provides its public link' do
+    create(:pix_charge, account: account, proposal: proposal, expires_at: 1.minute.ago)
+    headers = agent.create_new_auth_token
+    params = { pix_charge: { proposal_id: proposal.id, amount: 100 } }
+
+    expect { post "#{path}/for_proposal", params: params, headers: headers, as: :json }.to change(PixCharge, :count).by(1)
+    expect(response).to have_http_status(:ok)
+    charge = proposal.pix_charges.order(:id).last
+    expect(charge.deal).to eq(deal)
+
+    expect { post "#{path}/for_proposal", params: params, headers: headers, as: :json }.not_to change(PixCharge, :count)
+    expect(response.parsed_body.dig('payload', 'id')).to eq(charge.id)
+
+    get "#{path}/active_for_proposal", params: { proposal_id: proposal.id }, headers: headers
+    expect(response.parsed_body['payload']).to include('id' => charge.id, 'public_path' => charge.public_path)
+    expect(response.parsed_body['payload']).not_to have_key('webhook_token')
+  end
+
+  it 'lists legacy charges linked through a proposal alongside charges linked directly to the deal' do
+    account.enable_features!('finance')
+    create(:finance_account, account: account)
+    legacy = create(:pix_charge, account: account, proposal: proposal)
+    direct = create(:pix_charge, account: account, deal: deal, status: :paid)
+    create(:pix_charge, account: account)
+
+    get path, params: { deal_id: deal.id }, headers: agent.create_new_auth_token
+
+    charges = response.parsed_body['payload'].index_by { |item| item['id'] }
+    expect(charges.keys).to contain_exactly(legacy.id, direct.id)
+    expect(charges[direct.id]['finance_transaction_id']).to eq(direct.finance_transaction.id)
+  end
+
+  it 'rejects creation for a proposal that has not been accepted' do
+    proposal.update!(status: :sent)
+
+    post "#{path}/for_proposal", params: { pix_charge: { proposal_id: proposal.id, amount: 100 } }, headers: agent.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(proposal.pix_charges).to be_empty
+  end
+
+  it 'does not look up charges for another account’s proposal' do
+    foreign_proposal = create(:proposal)
+
+    get "#{path}/active_for_proposal", params: { proposal_id: foreign_proposal.id }, headers: agent.create_new_auth_token
+
+    expect(response).to have_http_status(:not_found)
+  end
+end

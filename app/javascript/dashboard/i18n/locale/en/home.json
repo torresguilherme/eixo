@@ -51,6 +51,12 @@
       "CONNECT_CHANNEL": "Connect channel"
     },
     "TASKS": {
+      "QUEUE_TITLE": "Today's work",
+      "QUEUE_EMPTY": "No tasks due today",
+      "LOAD_ERROR": "Could not refresh your task list.",
+      "RESCHEDULE": "Reschedule",
+      "RESCHEDULE_FOR": "Reschedule {task}",
+      "COMPLETE_FOR": "Complete {task}",
       "TITLE": "Your next tasks",
       "SEE_ALL": "See tasks",
       "TODAY_AT": "Today, {time}",
@@ -60,6 +66,10 @@
       "CREATE": "Create task"
     },
     "PIPELINE": {
+      "PIX_TITLE": "Account Pix payments",
+      "OPEN_FINANCE": "Open Finance",
+      "PIX_PAYABLE": "Pix awaiting payment",
+      "PIX_RECEIVED": "Pix received this month",
       "TITLE": "Sales pipeline",
       "OPEN": "Open pipeline",
       "OPEN_DEALS": "Open",

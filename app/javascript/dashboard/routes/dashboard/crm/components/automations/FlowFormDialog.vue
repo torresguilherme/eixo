@@ -1,5 +1,8 @@
 <script setup>
 import { flowEventOptions } from 'dashboard/helper/crm/flowEvents';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { useMapGetter } from 'dashboard/composables/store';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { reactive, ref, watch, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
@@ -30,6 +33,21 @@ defineProps({
 
 const emit = defineEmits(['submit']);
 const { t } = useI18n();
+const { currentAccount, accountId } = useAccount();
+const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
+const showProposals = computed(() =>
+  isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.PROPOSALS)
+);
+const availableTemplates = computed(() =>
+  flowTemplates.filter(template => {
+    if (!template.segments) return true;
+    const segment = currentAccount.value?.custom_attributes?.segment;
+    return (
+      template.segments.includes(segment) &&
+      (template.eventName !== 'proposal_unanswered' || showProposals.value)
+    );
+  })
+);
 
 // Stage options for the move-stage action come from the CRM pipelines already loaded by
 // the page; the composable reads them reactively.
@@ -68,7 +86,14 @@ const form = reactive({
 
 // The conversational triggers sit alongside the deal ones; a flow may start when a
 // conversation is created or resolved, or on the contact's first message of the day.
-const eventOptions = computed(() => flowEventOptions(t));
+const eventOptions = computed(() =>
+  flowEventOptions(t).filter(
+    option =>
+      option.value !== 'proposal_unanswered' ||
+      showProposals.value ||
+      option.value === flow.value?.eventName
+  )
+);
 
 // Action definitions are translated once; the action input consumes them per step.
 const actionTypes = computed(() =>
@@ -94,6 +119,8 @@ const applyTemplate = template => {
   form.name = t(template.nameKey);
   form.eventName = template.eventName;
   form.steps = template.build(t);
+  form.active = !template.segments;
+  form.stopOnAgentReply = template.eventName !== 'proposal_unanswered';
 };
 
 const nameError = computed(() =>
@@ -190,7 +217,7 @@ const dialogWidth = computed(() =>
       </span>
       <div class="flex flex-wrap gap-2">
         <button
-          v-for="template in flowTemplates"
+          v-for="template in availableTemplates"
           :key="template.key"
           type="button"
           class="flex items-start gap-2 p-3 text-start border rounded-lg min-w-52 grow basis-0 bg-n-surface-1 border-n-weak hover:border-n-brand"

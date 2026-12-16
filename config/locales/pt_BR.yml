@@ -824,6 +824,8 @@ pt_BR:
       default_name: 'Conversa #%{display_id}'
   finance:
     default_account_name: 'Caixa'
+    pix_receipts:
+      account_required: 'Cadastre uma conta financeira ativa antes de registrar este pagamento.'
   crm:
     default_loss_reasons:
       - 'Preço'

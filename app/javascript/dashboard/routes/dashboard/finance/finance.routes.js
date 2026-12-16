@@ -4,6 +4,7 @@ import { frontendURL } from '../../../helper/URLHelper';
 import FinanceOverviewPage from './pages/FinanceOverviewPage.vue';
 import FinanceAccountsPage from './pages/FinanceAccountsPage.vue';
 import FinanceCategoriesPage from './pages/FinanceCategoriesPage.vue';
+import FinanceTransactionPage from './pages/FinanceTransactionPage.vue';
 
 const meta = {
   permissions: ['administrator', 'agent'],
@@ -33,6 +34,14 @@ export const routes = [
     path: frontendURL('accounts/:accountId/finance/categories'),
     name: 'finance_categories_index',
     component: FinanceCategoriesPage,
+    meta,
+  },
+  {
+    path: frontendURL(
+      'accounts/:accountId/finance/transactions/:transactionId(\\d+)'
+    ),
+    name: 'finance_transaction_index',
+    component: FinanceTransactionPage,
     meta,
   },
 ];

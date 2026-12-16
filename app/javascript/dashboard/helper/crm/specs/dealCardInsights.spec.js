@@ -3,6 +3,7 @@ import {
   taskState,
   isCloseDatePast,
   dealCardInsights,
+  matchesDealReview,
 } from '../dealCardInsights';
 
 const NOW = new Date(2026, 11, 12, 15, 0).getTime();
@@ -66,6 +67,39 @@ describe('dealCardInsights', () => {
       needsNextStep: false,
       closeDatePast: false,
     });
+  });
+});
+
+describe('matchesDealReview', () => {
+  it('finds each reason separately when the same deal has several problems', () => {
+    const deal = {
+      status: 'open',
+      expectedCloseDate: '2026-12-11',
+      boardInsights: {
+        openTasksCount: 0,
+        stageEnteredAt: seconds(new Date(2026, 10, 27)),
+      },
+    };
+    expect(matchesDealReview(deal, 'attention', NOW)).toBe(true);
+    expect(matchesDealReview(deal, 'overdue', NOW)).toBe(true);
+    expect(matchesDealReview(deal, 'stalled', NOW)).toBe(true);
+    expect(matchesDealReview(deal, 'no_next_step', NOW)).toBe(true);
+  });
+
+  it('keeps a healthy open deal visible in a stage review and excludes closed deals', () => {
+    const healthy = {
+      status: 'open',
+      boardInsights: {
+        openTasksCount: 1,
+        stageEnteredAt: seconds(new Date(2026, 11, 10)),
+        nextTaskDueAt: seconds(new Date(2026, 11, 13)),
+      },
+    };
+    expect(matchesDealReview(healthy, 'open', NOW)).toBe(true);
+    expect(matchesDealReview(healthy, 'attention', NOW)).toBe(false);
+    expect(matchesDealReview({ ...healthy, status: 'lost' }, 'open', NOW)).toBe(
+      false
+    );
   });
 });
 

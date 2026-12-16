@@ -182,7 +182,7 @@ watch(() => props.contactId, load, { immediate: true });
             :value="deal.pipelineStageId"
             :disabled="movingId === deal.id"
             :aria-label="t('CONVERSATION_DEALS.STAGE')"
-            class="flex-1 h-7 px-2 py-0 mb-0 text-xs rounded-md bg-n-alpha-1 text-n-slate-12 outline-none border-0"
+            class="flex-1 min-w-0 h-10 px-2 py-0 mb-0 text-sm rounded-md sm:h-8 bg-n-alpha-1 text-n-slate-12 border-0"
             @change="moveDeal(deal, $event.target.value)"
           >
             <option
@@ -211,6 +211,18 @@ watch(() => props.contactId, load, { immediate: true });
               : t('CONVERSATION_DEALS.LOST')
           }}
         </p>
+        <router-link
+          class="inline-flex items-center min-h-10 text-sm text-n-blue-11 sm:hidden"
+          :to="
+            accountScopedRoute(
+              'crm_deal_detail_index',
+              { dealId: deal.id },
+              { tab: 'tasks' }
+            )
+          "
+        >
+          {{ t('CRM.DEAL_DETAIL.TABS.TASKS') }}
+        </router-link>
       </article>
       <Button
         v-if="contactId"

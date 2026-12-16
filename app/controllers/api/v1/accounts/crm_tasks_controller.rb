@@ -6,7 +6,7 @@ class Api::V1::Accounts::CrmTasksController < Api::V1::Accounts::BaseController
   RELATION_PARAMS = %i[deal_id contact_id conversation_id assignee_id].freeze
 
   filter_values :status, %w[open completed all]
-  filter_values :due, %w[overdue today upcoming]
+  filter_values :due, %w[overdue today through_today upcoming]
 
   before_action :fetch_crm_task, only: [:update, :destroy]
   before_action -> { check_authorization(@crm_task || CrmTask) }
@@ -73,6 +73,7 @@ class Api::V1::Accounts::CrmTasksController < Api::V1::Accounts::BaseController
     case params[:due]
     when 'overdue' then tasks.where(due_at: ...Time.current)
     when 'today' then tasks.where(due_at: today.all_day)
+    when 'through_today' then tasks.where(due_at: ..today.end_of_day)
     when 'upcoming' then tasks.where(due_at: today.end_of_day..)
     else tasks
     end

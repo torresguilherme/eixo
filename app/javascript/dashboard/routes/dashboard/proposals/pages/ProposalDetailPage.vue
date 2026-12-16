@@ -3,6 +3,9 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useMapGetter } from 'dashboard/composables/store';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import PixChargesAPI from 'dashboard/api/pix/charges';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
@@ -28,8 +31,12 @@ import PixChargeFormDialog from '../../pix/components/PixChargeFormDialog.vue';
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
-const { accountScopedRoute } = useAccount();
+const { accountScopedRoute, accountId } = useAccount();
 const { isAdmin } = useAdmin();
+const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
+const showPix = computed(() =>
+  isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.PIX)
+);
 
 const proposalsStore = useProposalsStore();
 const pixChargesStore = usePixChargesStore();
@@ -46,10 +53,13 @@ const receiver = computed(() => pixChargesStore.getReceiver);
 const isLoading = computed(() => uiFlags.value.fetchingItem && !proposal.value);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isEmailSubmitting = computed(() => uiFlags.value.sendingEmail);
-const isPixSubmitting = computed(() => pixChargesStore.getUIFlags.creatingItem);
+const isPixSubmitting = ref(false);
+const isCheckingPix = ref(false);
 
 // A Pix is only meaningful once the client accepted the proposal.
-const canGeneratePix = computed(() => proposal.value?.status === 'accepted');
+const canGeneratePix = computed(
+  () => showPix.value && proposal.value?.status === 'accepted'
+);
 
 // A member may only edit a draft and move it to "sent"; recording the customer
 // decision or reopening a proposal that was already sent is administrative.
@@ -143,24 +153,48 @@ const pixPrefill = computed(() => {
   return {
     description: record.title,
     amount: record.total,
-    contactId: record.contactId,
-    dealId: record.dealId,
+    pixKey: receiver.value.pixKey,
+    receiverName: receiver.value.receiverName,
+    receiverCity: receiver.value.receiverCity,
     proposalId: record.id,
-    contact: record.contact,
-    deal: record.deal,
-    proposal: record,
   };
 });
 
-const openPixForm = () => pixFormRef.value?.open({ charge: pixPrefill.value });
+const openCharge = chargeId =>
+  router.push(accountScopedRoute('pix_detail_index', { chargeId }));
+
+const openPixForm = async () => {
+  const id = proposalId.value;
+  isCheckingPix.value = true;
+  try {
+    const { data } = await PixChargesAPI.activeForProposal(id);
+    if (id !== proposalId.value) return;
+    if (data?.payload) {
+      await openCharge(data.payload.id);
+      return;
+    }
+    pixFormRef.value?.open({ charge: pixPrefill.value });
+  } catch {
+    useAlert(t('PROPOSALS.DETAIL.GENERATE_PIX_ERROR'));
+  } finally {
+    isCheckingPix.value = false;
+  }
+};
 
 const handlePixSubmit = async ({ payload }) => {
+  isPixSubmitting.value = true;
   try {
-    await pixChargesStore.create({ pix_charge: payload });
-    useAlert(t('PROPOSALS.DETAIL.GENERATE_PIX_SUCCESS'));
+    const { data } = await PixChargesAPI.createForProposal({
+      pix_charge: payload,
+    });
     pixFormRef.value?.close();
+    await openCharge(data.payload.id);
   } catch (error) {
-    useAlert(error.message || t('PROPOSALS.DETAIL.GENERATE_PIX_ERROR'));
+    useAlert(
+      error.response?.data?.error || t('PROPOSALS.DETAIL.GENERATE_PIX_ERROR')
+    );
+  } finally {
+    isPixSubmitting.value = false;
   }
 };
 
@@ -181,12 +215,18 @@ const handleEmailSubmit = async ({ email, subject, message }) => {
   }
 };
 
-onMounted(() => {
-  loadProposal();
-  pixChargesStore.fetchReceiver();
-});
-
+onMounted(loadProposal);
 watch(proposalId, loadProposal);
+watch(
+  [showPix, accountId],
+  ([enabled]) => {
+    if (enabled)
+      pixChargesStore.fetchReceiver().catch(() => {
+        useAlert(t('PIX.COMMON.GENERIC_ERROR'));
+      });
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
@@ -210,7 +250,8 @@ watch(proposalId, loadProposal);
           color="slate"
           size="sm"
           icon="i-lucide-qr-code"
-          :label="t('PROPOSALS.DETAIL.GENERATE_PIX')"
+          :label="t('CRM.DEAL_DETAIL.COMMERCIAL.OPEN_OR_GENERATE_PIX')"
+          :is-loading="isCheckingPix"
           @click="openPixForm"
         />
         <Button
@@ -480,6 +521,7 @@ watch(proposalId, loadProposal);
 
     <PixChargeFormDialog
       ref="pixFormRef"
+      proposal-bound
       :is-submitting="isPixSubmitting"
       :receiver="receiver"
       @submit="handlePixSubmit"

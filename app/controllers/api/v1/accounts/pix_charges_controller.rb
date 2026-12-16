@@ -8,11 +8,13 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
 
   before_action -> { check_authorization(PixCharge) }
   before_action :fetch_charge, only: [:show, :update, :destroy]
+  before_action :ensure_proposals_available, only: [:active_for_proposal, :create_for_proposal]
 
   def index
     return render_invalid_filter_value if invalid_filter_value?
 
     @current_page = params[:page] || 1
+    @include_finance = params[:deal_id].present? && Current.account.feature_enabled?('finance')
     @pix_charges = filtered_charges
     @pix_charges_count = @pix_charges.total_count
   end
@@ -21,6 +23,29 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
 
   def create
     @pix_charge = Current.account.pix_charges.create!(permitted_params.merge(created_by: Current.user))
+  end
+
+  def active_for_proposal
+    proposal = Current.account.proposals.find(params[:proposal_id])
+    @pix_charge = active_charge(proposal)
+    return head :no_content unless @pix_charge
+
+    render :create
+  end
+
+  def create_for_proposal
+    attributes = permitted_params
+    proposal = Current.account.proposals.find(attributes.require(:proposal_id))
+    proposal.with_lock do
+      next unless proposal.accepted?
+
+      @pix_charge = active_charge(proposal) || Current.account.pix_charges.create!(
+        attributes.merge(created_by: Current.user, contact_id: proposal.contact_id, deal_id: proposal.deal_id, proposal: proposal, status: :pending)
+      )
+    end
+    return render :create if @pix_charge
+
+    render json: { error: I18n.t('pix.proposal_not_accepted') }, status: :unprocessable_entity
   end
 
   def update
@@ -60,16 +85,30 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
 
   private
 
+  def ensure_proposals_available
+    raise Pundit::NotAuthorizedError unless Current.account.feature_enabled?('proposals')
+  end
+
+  def active_charge(proposal)
+    Current.account.pix_charges.payable.where(proposal: proposal).ordered.first
+  end
+
   def filtered_charges
     charges = base_charges
     charges = charges.where(status: params[:status]) if params[:status].present?
     charges = charges.where(contact_id: params[:contact_id]) if params[:contact_id].present?
-    charges = charges.where(deal_id: params[:deal_id]) if params[:deal_id].present?
+    charges = charges_for_deal(charges) if params[:deal_id].present?
     apply_search_filter(charges).page(@current_page).per(RESULTS_PER_PAGE)
   end
 
   def base_charges
-    Current.account.pix_charges.ordered.includes(:contact, :deal, :proposal, :created_by)
+    charges = Current.account.pix_charges.ordered.includes(:contact, :deal, :proposal, :created_by)
+    @include_finance ? charges.includes(:finance_transaction) : charges
+  end
+
+  def charges_for_deal(charges)
+    proposals = Current.account.proposals.where(deal_id: params[:deal_id])
+    charges.where(deal_id: params[:deal_id]).or(charges.where(deal_id: nil, proposal_id: proposals.select(:id)))
   end
 
   # Free-text search across the description, the receiver key and the contact name.

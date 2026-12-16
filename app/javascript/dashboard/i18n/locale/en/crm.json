@@ -94,6 +94,21 @@
       "SEARCH": "Search deal, contact or company",
       "ONLY_MINE": "Only mine",
       "OPEN_SUMMARY": "None open | 1 open | {count} open",
+      "REVIEW": {
+        "LABEL": "Filter deals by follow-up",
+        "ALL_DEALS": "All deals",
+        "ATTENTION": "Needs attention",
+        "OVERDUE": "Overdue task or closing date",
+        "NO_NEXT_STEP": "No next step",
+        "STALLED": "Stalled in stage",
+        "OPEN": "Open deals",
+        "STAGE": "Filter by stage",
+        "ALL_STAGES": "All stages",
+        "EMPTY": "No open deals match these filters.",
+        "PARTIAL": "This review covers the first {count} deals loaded for the board. Other deals may match.",
+        "OPEN_REVIEW": "Review on board",
+        "BACK": "Back to board review"
+      },
       "QUICK_ADD": {
         "NAME": "Deal name",
         "VALUE": "Value (optional)",
@@ -126,6 +141,20 @@
       "EMPTY_STEP_2": "Drag it through the pipeline stages as it moves forward.",
       "EMPTY_STEP_3": "Mark it won or lost and see it in the reports."
     },
+    "PREVIEW": {
+      "TITLE": "Deal preview",
+      "OPEN_FOR": "Preview {name}",
+      "OPEN_FULL": "Open full deal",
+      "OPEN_CONVERSATION": "Open conversation",
+      "PREVIOUS": "Previous deal",
+      "NEXT": "Next deal",
+      "NEXT_STEP": "Next step",
+      "EDIT_NEXT_STEP": "Edit next step",
+      "NO_NEXT_STEP": "No open task for this deal.",
+      "TASK_LOAD_ERROR": "Could not load the next step.",
+      "NO_CONTACT": "No contact linked",
+      "OVERDUE": "Overdue since {time}"
+    },
     "DEAL_DETAIL": {
       "BACK": "Back to opportunities",
       "TABS": {
@@ -133,7 +162,18 @@
         "CONVERSATIONS": "Conversations",
         "HISTORY": "History",
         "ACTIONS": "Actions",
-        "TASKS": "Tasks"
+        "TASKS": "Tasks",
+        "COMMERCIAL": "Proposals and payments"
+      },
+      "COMMERCIAL": {
+        "LOAD_ERROR": "Could not load proposals and payments.",
+        "RETRY": "Try again",
+        "NO_PROPOSALS": "No proposals linked to this opportunity.",
+        "NO_CHARGES": "No Pix charges linked to this opportunity.",
+        "COPY_PIX": "Copy Pix link",
+        "OPEN_OR_GENERATE_PIX": "Open or create Pix charge",
+        "POSTED": "Recorded in Finance",
+        "UNPOSTED": "Awaiting reconciliation"
       },
       "FIELDS": {
         "NAME": "Name",
@@ -370,6 +410,8 @@
         "ENTERED": "Reached",
         "CONVERSION": "To next stage",
         "AVERAGE_TIME": "Average time in stage",
+        "REVIEW_OPEN": "Review open deals on board",
+        "REVIEW_STAGE": "Review open deals in {stage}",
         "HOURS": "{n} h",
         "DAYS": "{n} d",
         "EMPTY": "No deals were created in this period."
@@ -478,6 +520,7 @@
         "FIRST_MESSAGE_OF_DAY": "First message of the day",
         "DEAL_WON": "Deal won",
         "DEAL_LOST": "Deal lost",
+        "PROPOSAL_UNANSWERED": "Linked proposal still awaiting a decision after 24 hours",
         "CONVERSATION_OPENED": "Conversation reopened",
         "MESSAGE_CREATED": "Message received"
       },
@@ -618,6 +661,24 @@
       },
       "TEMPLATES": {
         "LABEL": "Start from a template",
+        "CLINIC_SCHEDULE": {
+          "TITLE": "Review new appointment requests",
+          "SUBTITLE": "Creates a scheduling task for each new conversation",
+          "NAME": "Review appointment requests",
+          "TASK": "Check whether this contact needs an appointment"
+        },
+        "RETAIL_ORDER": {
+          "TITLE": "Prepare a sold order",
+          "SUBTITLE": "Creates a fulfillment task when a deal is won",
+          "NAME": "Prepare sold orders",
+          "TASK": "Confirm order fulfillment and delivery"
+        },
+        "UNANSWERED_PROPOSAL": {
+          "TITLE": "Follow up on unanswered proposals",
+          "SUBTITLE": "Creates a task when a linked proposal has been awaiting a decision for 24 hours",
+          "NAME": "Follow up on unanswered proposals",
+          "TASK": "Follow up on the pending proposal"
+        },
         "WELCOME": {
           "TITLE": "Welcome",
           "SUBTITLE": "Greets the contact and asks their name",

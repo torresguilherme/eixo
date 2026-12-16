@@ -1,9 +1,12 @@
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import camelcaseKeys from 'camelcase-keys';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
+import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
+import CrmDealsAPI from 'dashboard/api/crm/deals';
 import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
 import { useProposalTemplatesStore } from 'dashboard/stores/proposals/templates';
 
@@ -15,27 +18,74 @@ import ProposalForm from '../components/ProposalForm.vue';
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
-const { accountScopedRoute } = useAccount();
+const { accountId, accountScopedRoute } = useAccount();
 
 const proposalsStore = useProposalsStore();
 const templatesStore = useProposalTemplatesStore();
 
 const proposalId = computed(() => route.params.proposalId);
 const isEdit = computed(() => Boolean(proposalId.value));
+const linkedDealId = computed(() =>
+  !isEdit.value &&
+  typeof route.query.dealId === 'string' &&
+  /^\d+$/.test(route.query.dealId)
+    ? route.query.dealId
+    : null
+);
+const dealDefaults = ref(null);
+const { run: runDealRequest, isPending: isLoadingDeal } = useAbortableRequest();
 
 const proposal = computed(() =>
-  isEdit.value ? proposalsStore.getProposalById(proposalId.value) : null
+  isEdit.value
+    ? proposalsStore.getProposalById(proposalId.value)
+    : dealDefaults.value
 );
 const templates = computed(() => templatesStore.getTemplates);
 const uiFlags = computed(() => proposalsStore.getUIFlags);
 const isLoading = computed(
-  () => isEdit.value && uiFlags.value.fetchingItem && !proposal.value
+  () =>
+    isLoadingDeal.value ||
+    (isEdit.value && uiFlags.value.fetchingItem && !proposal.value)
 );
 const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
 );
 
-const goToList = () => router.push(accountScopedRoute('proposals_index'));
+const goToList = () =>
+  router.push(
+    dealDefaults.value
+      ? accountScopedRoute(
+          'crm_deal_detail_index',
+          { dealId: dealDefaults.value.dealId },
+          { tab: 'commercial' }
+        )
+      : accountScopedRoute('proposals_index')
+  );
+
+watch(
+  [linkedDealId, accountId],
+  async ([id]) => {
+    dealDefaults.value = null;
+    if (!id) return;
+    try {
+      const response = await runDealRequest(signal =>
+        CrmDealsAPI.show(id, { signal })
+      );
+      if (!response || linkedDealId.value !== id) return;
+      const deal = camelcaseKeys(response.data.payload, { deep: true });
+      dealDefaults.value = {
+        currency: deal.currency,
+        contactId: deal.contactId,
+        contact: deal.contact,
+        dealId: deal.id,
+        deal: { name: deal.name },
+      };
+    } catch {
+      useAlert(t('PROPOSALS.FORM.DEAL_LOAD_ERROR'));
+    }
+  },
+  { immediate: true }
+);
 
 const loadTemplates = async () => {
   try {

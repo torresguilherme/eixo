@@ -1,11 +1,14 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   DEFAULT_DEAL_CURRENCY,
   STAGE_COLOR_FALLBACK,
 } from 'dashboard/helper/crm/constants';
 import { formatDealValue } from 'dashboard/helper/crm/dealFormatters';
+import { formatPixCurrency } from 'dashboard/helper/pix/constants';
+import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
+import PixReceiptsAPI from 'dashboard/api/finance/pixReceipts';
 import HomeCard from './HomeCard.vue';
 import HomeEmptyState from './HomeEmptyState.vue';
 
@@ -14,9 +17,30 @@ const props = defineProps({
   pipeline: { type: Object, default: null },
   accountId: { type: [Number, String], required: true },
   isAdmin: { type: Boolean, default: false },
+  showPixSummary: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
+const pixSummary = ref(null);
+const { run, abort } = useAbortableRequest();
+
+watch(
+  [() => props.showPixSummary, () => props.accountId],
+  async ([enabled]) => {
+    pixSummary.value = null;
+    if (!enabled) {
+      abort();
+      return;
+    }
+    try {
+      const response = await run(signal => PixReceiptsAPI.summary({ signal }));
+      if (response?.data.payload) pixSummary.value = response.data.payload;
+    } catch {
+      // Pipeline figures remain available when Finance is unavailable.
+    }
+  },
+  { immediate: true }
+);
 
 const currency = computed(
   () => props.summary?.currency || DEFAULT_DEAL_CURRENCY
@@ -124,5 +148,36 @@ const hasDeals = computed(() => (props.summary?.totalCount || 0) > 0);
         :action-to="{ name: 'crm_pipeline_index', params: { accountId } }"
       />
     </template>
+    <section v-if="pixSummary" class="pt-4 mt-4 border-t border-n-weak">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="mb-0 text-sm font-medium text-n-slate-12">
+          {{ t('HOME.PIPELINE.PIX_TITLE') }}
+        </h3>
+        <router-link
+          :to="{ name: 'finance_overview_index', params: { accountId } }"
+          class="text-sm font-medium text-n-blue-11 hover:underline"
+        >
+          {{ t('HOME.PIPELINE.OPEN_FINANCE') }}
+        </router-link>
+      </div>
+      <dl class="grid grid-cols-2 gap-3 mb-0">
+        <div>
+          <dt class="text-xs text-n-slate-11">
+            {{ t('HOME.PIPELINE.PIX_PAYABLE') }}
+          </dt>
+          <dd class="mb-0 text-base font-semibold tabular-nums text-n-slate-12">
+            {{ formatPixCurrency(pixSummary.payable_amount) }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs text-n-slate-11">
+            {{ t('HOME.PIPELINE.PIX_RECEIVED') }}
+          </dt>
+          <dd class="mb-0 text-base font-semibold tabular-nums text-n-slate-12">
+            {{ formatPixCurrency(pixSummary.received_this_month) }}
+          </dd>
+        </div>
+      </dl>
+    </section>
   </HomeCard>
 </template>

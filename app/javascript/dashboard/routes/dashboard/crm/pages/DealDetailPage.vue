@@ -3,6 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useMapGetter } from 'dashboard/composables/store';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useAlert } from 'dashboard/composables';
 import { useCrmRefreshOnFocus } from 'dashboard/composables/crm/useCrmRefreshOnFocus';
 import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
@@ -21,11 +23,13 @@ import ConversationsTab from '../components/deal-detail/ConversationsTab.vue';
 import HistoryTab from '../components/deal-detail/HistoryTab.vue';
 import ActionsTab from '../components/deal-detail/ActionsTab.vue';
 import TasksTab from '../components/deal-detail/TasksTab.vue';
+import CommercialTab from '../components/deal-detail/CommercialTab.vue';
 
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
-const { accountScopedRoute } = useAccount();
+const { accountScopedRoute, accountId } = useAccount();
+const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
 
 const dealsStore = useCrmDealsStore();
 const pipelinesStore = useCrmPipelinesStore();
@@ -33,6 +37,15 @@ const lossReasonsStore = useCrmDealLossReasonsStore();
 
 const formRef = ref(null);
 const activeTab = ref('details');
+const showProposals = computed(() =>
+  isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.PROPOSALS)
+);
+const showPix = computed(() =>
+  isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.PIX)
+);
+const showFinance = computed(() =>
+  isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.FINANCE)
+);
 
 const dealId = computed(() => Number(route.params.dealId));
 const deal = computed(() => dealsStore.getDealById(dealId.value));
@@ -44,6 +57,9 @@ const isSubmitting = computed(() => dealsStore.getUIFlags.updatingItem);
 const tabs = computed(() => [
   { label: t('CRM.DEAL_DETAIL.TABS.DETAILS'), value: 'details' },
   { label: t('CRM.DEAL_DETAIL.TABS.TASKS'), value: 'tasks' },
+  ...(showProposals.value || showPix.value
+    ? [{ label: t('CRM.DEAL_DETAIL.TABS.COMMERCIAL'), value: 'commercial' }]
+    : []),
   { label: t('CRM.DEAL_DETAIL.TABS.CONVERSATIONS'), value: 'conversations' },
   { label: t('CRM.DEAL_DETAIL.TABS.HISTORY'), value: 'history' },
   { label: t('CRM.DEAL_DETAIL.TABS.ACTIONS'), value: 'actions' },
@@ -59,7 +75,17 @@ const openStages = computed(() => {
 
 const lossReasons = computed(() => lossReasonsStore.getLossReasons);
 
-const goBack = () => router.push(accountScopedRoute('crm_deals_index'));
+const goBack = () => {
+  const { review, pipelineId, stageId } = route.query;
+  const destination = review
+    ? accountScopedRoute(
+        'crm_pipeline_index',
+        {},
+        { review, pipelineId, stageId }
+      )
+    : accountScopedRoute('crm_deals_index');
+  router.push(destination);
+};
 
 const loadDeal = async () => {
   try {
@@ -97,6 +123,16 @@ watch(dealId, async () => {
   await loadDeal();
 });
 
+watch(
+  [() => route.query.tab, tabs],
+  ([tab, availableTabs]) => {
+    activeTab.value = availableTabs.some(item => item.value === tab)
+      ? tab
+      : 'details';
+  },
+  { immediate: true }
+);
+
 // Coming back to the tab refetches the deal so external edits show up.
 useCrmRefreshOnFocus(loadDeal);
 </script>
@@ -105,7 +141,11 @@ useCrmRefreshOnFocus(loadDeal);
   <DetailsPageLayout
     v-if="deal || isLoading"
     v-model:active-tab="activeTab"
-    :back-label="t('CRM.DEAL_DETAIL.BACK')"
+    :back-label="
+      route.query.review
+        ? t('CRM.PIPELINE.REVIEW.BACK')
+        : t('CRM.DEAL_DETAIL.BACK')
+    "
     :is-loading="isLoading"
     :tabs="tabs"
     @back="goBack"
@@ -141,6 +181,14 @@ useCrmRefreshOnFocus(loadDeal);
     <template v-if="deal">
       <DetailsTab v-show="activeTab === 'details'" :deal="deal" />
       <TasksTab v-if="activeTab === 'tasks'" :deal-id="deal.id" />
+      <CommercialTab
+        v-if="activeTab === 'commercial'"
+        :key="deal.id"
+        :deal-id="deal.id"
+        :show-proposals="showProposals"
+        :show-pix="showPix"
+        :show-finance="showFinance"
+      />
       <ConversationsTab
         v-show="activeTab === 'conversations'"
         :deal-id="deal.id"

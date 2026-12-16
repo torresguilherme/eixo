@@ -833,6 +833,10 @@ en:
       default_name: 'Conversation #%{display_id}'
   finance:
     default_account_name: 'Cash'
+    pix_receipts:
+      account_required: 'Set up an active financial account before reconciling this payment.'
+  pix:
+    proposal_not_accepted: 'The proposal must be accepted before creating a Pix charge.'
   crm:
     default_loss_reasons:
       - 'Price'

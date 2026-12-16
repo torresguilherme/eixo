@@ -34,6 +34,17 @@ describe('flowTemplates', () => {
     });
   });
 
+  it('uses the proposal deadline to create an internal task for services and sales', () => {
+    const template = flowTemplates.find(
+      item => item.key === 'unanswered_proposal'
+    );
+
+    expect(template.segments).toEqual(['services', 'sales']);
+    expect(template.eventName).toBe('proposal_unanswered');
+    expect(template.build(t).map(step => step.kind)).toEqual(['action', 'end']);
+    expect(template.build(t)[0].payload.action_name).toBe('create_task');
+  });
+
   it('resolves message content through the translate function', () => {
     const welcome = flowTemplates.find(template => template.key === 'welcome');
     const [greeting] = welcome.build(t);

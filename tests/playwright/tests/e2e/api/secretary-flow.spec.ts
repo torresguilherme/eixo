@@ -104,19 +104,20 @@ test('Secretary flow - from a contact to received payment', async ({ request }) 
       },
     });
 
-    const charge = await apiOk(request, 'post', accountPath('/pix_charges'), {
+    const chargeInput = {
       pix_charge: {
         amount: 250.5,
         description: `Pix proposta ${unique}`,
-        contact_id: contactId,
-        deal_id: dealId,
         proposal_id: proposalId,
       },
-    });
+    };
+    const charge = await apiOk(request, 'post', accountPath('/pix_charges/for_proposal'), chargeInput);
     chargeId = charge.payload.id;
     expect(charge.payload.status).toBe('pending');
     expect(charge.payload.br_code, 'the BR Code must be generated').toBeTruthy();
     expect(charge.payload.amount).toBe(250.5);
+    const reused = await apiOk(request, 'post', accountPath('/pix_charges/for_proposal'), chargeInput);
+    expect(reused.payload.id).toBe(chargeId);
 
     // The webhook token (needed to confirm the payment) is only exposed on the
     // charge detail, never in the list.

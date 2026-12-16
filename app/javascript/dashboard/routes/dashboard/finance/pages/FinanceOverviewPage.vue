@@ -10,6 +10,9 @@ import {
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { useMapGetter } from 'dashboard/composables/store';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { downloadBlobFile } from 'dashboard/helper/downloadHelper';
 import { useFinanceAccountsStore } from 'dashboard/stores/finance/accounts';
 import { useFinanceTransactionsStore } from 'dashboard/stores/finance/transactions';
@@ -34,12 +37,18 @@ import FinancePageLayout from '../components/FinancePageLayout.vue';
 import FinanceStatusBadge from '../components/FinanceStatusBadge.vue';
 import FinanceKindBadge from '../components/FinanceKindBadge.vue';
 import FinanceTransactionFormDialog from '../components/FinanceTransactionFormDialog.vue';
+import PixReceipts from '../components/PixReceipts.vue';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const TRANSACTIONS_PER_PAGE = 25;
 
 const { t } = useI18n();
 const { isAdmin } = useAdmin();
+const { accountId } = useAccount();
+const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
+const showPix = computed(() =>
+  isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.PIX)
+);
 
 const accountsStore = useFinanceAccountsStore();
 const transactionsStore = useFinanceTransactionsStore();
@@ -304,6 +313,12 @@ const clearFilters = () => {
     </template>
 
     <div class="flex flex-col h-full min-h-0">
+      <PixReceipts
+        v-if="showPix"
+        :key="accountId"
+        :can-reconcile="isAdmin"
+        @reconciled="refresh"
+      />
       <div class="grid grid-cols-1 gap-4 px-6 pt-4 sm:grid-cols-3">
         <div class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak">
           <span class="text-xs font-medium uppercase text-n-slate-10">

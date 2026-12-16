@@ -367,7 +367,22 @@ onMounted(initialize);
           class="lg:col-span-2"
           :deals="openDeals"
           @open="openDeal"
-        />
+        >
+          <template #actions>
+            <router-link
+              class="text-sm text-n-blue-11 hover:underline"
+              :to="
+                accountScopedRoute(
+                  'crm_pipeline_index',
+                  {},
+                  { pipelineId: selectedPipelineId, review: 'attention' }
+                )
+              "
+            >
+              {{ t('CRM.PIPELINE.REVIEW.OPEN_REVIEW') }}
+            </router-link>
+          </template>
+        </AttentionDeals>
       </div>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">

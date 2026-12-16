@@ -21,6 +21,24 @@
       "EXPENSE": "Expense",
       "BOTH": "Both"
     },
+    "TRANSACTION_DETAIL": {
+      "TITLE": "Financial entry",
+      "OPEN": "View financial entry",
+      "BACK": "Back to Finance",
+      "DUE_DATE": "Due date",
+      "PAID_AT": "Paid at",
+      "LOAD_ERROR": "Could not load this financial entry."
+    },
+    "PIX_RECEIPTS": {
+      "TITLE": "Pix payments awaiting reconciliation",
+      "FIRST_PAGE": "Back to first page",
+      "NEXT_PAGE": "Next page",
+      "LOAD_ERROR": "Could not load Pix payments.",
+      "RETRY": "Try again",
+      "RECONCILE": "Record payment",
+      "RECONCILED": "Pix payment recorded in Finance.",
+      "RECONCILE_ERROR": "Could not record this Pix payment."
+    },
     "STATUSES": {
       "PLANNED": "Planned",
       "PAID": "Paid"

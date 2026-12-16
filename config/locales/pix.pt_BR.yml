@@ -1,6 +1,7 @@
 pt_BR:
   pix:
     not_found: 'Cobrança Pix não encontrada.'
+    proposal_not_accepted: 'A proposta precisa estar aceita antes de gerar a cobrança Pix.'
     statuses:
       pending: 'Pendente'
       paid: 'Pago'

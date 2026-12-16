@@ -5,6 +5,6 @@ end
 
 json.payload do
   json.array! @pix_charges do |pix_charge|
-    json.partial! 'api/v1/models/pix_charge', formats: [:json], pix_charge: pix_charge
+    json.partial! 'api/v1/models/pix_charge', formats: [:json], pix_charge: pix_charge, include_finance: @include_finance
   end
 end

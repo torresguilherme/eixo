@@ -259,6 +259,8 @@ Rails.application.routes.draw do
           end
           resources :pix_charges, only: [:index, :create, :show, :update, :destroy] do
             collection do
+              get :active_for_proposal
+              post :for_proposal, action: :create_for_proposal
               get :receiver
               patch :receiver, action: :update_receiver
               get :webhook
@@ -267,6 +269,10 @@ Rails.application.routes.draw do
           end
           resources :consultations, only: [:index, :create, :show, :update, :destroy]
           namespace :finance do
+            resources :pix_receipts, only: [:index] do
+              get :summary, on: :collection
+              post :reconcile, on: :member
+            end
             resources :accounts, only: [:index, :create, :show, :update, :destroy]
             resources :categories, only: [:index, :create, :show, :update, :destroy]
             resources :transactions, only: [:index, :create, :show, :update, :destroy] do

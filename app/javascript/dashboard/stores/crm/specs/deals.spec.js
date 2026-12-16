@@ -122,7 +122,7 @@ describe('crm deals store', () => {
 
       CrmDealsAPI.get
         .mockResolvedValueOnce({
-          data: { payload: fullPage, meta: { count: 25, current_page: 1 } },
+          data: { payload: fullPage, meta: { count: 26, current_page: 1 } },
         })
         .mockResolvedValueOnce({
           data: {
@@ -135,6 +135,7 @@ describe('crm deals store', () => {
 
       expect(all).toHaveLength(26);
       expect(store.getDeals).toHaveLength(26);
+      expect(store.getMeta).toEqual({ totalCount: 26, page: 1 });
       expect(CrmDealsAPI.get).toHaveBeenCalledTimes(2);
       expect(CrmDealsAPI.get).toHaveBeenNthCalledWith(2, {
         page: 2,
@@ -156,6 +157,7 @@ describe('crm deals store', () => {
       const all = await store.fetchAll();
 
       expect(all).toHaveLength(CRM_DEALS_PER_PAGE * CRM_DEALS_MAX_PAGES);
+      expect(store.getMeta.totalCount).toBe(1000);
       expect(CrmDealsAPI.get).toHaveBeenCalledTimes(CRM_DEALS_MAX_PAGES);
       expect(store.getUIFlags.fetchingList).toBe(false);
     });

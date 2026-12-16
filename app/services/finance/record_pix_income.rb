@@ -9,13 +9,20 @@ class Finance::RecordPixIncome
   pattr_initialize [:pix_charge!]
 
   def perform
-    return if pix_charge.finance_transaction.present?
+    pix_charge.with_lock do
+      next unless pix_charge.paid?
+
+      pix_charge.finance_transaction || create_income
+    end
+  end
+
+  private
+
+  def create_income
     return if receiving_account.blank?
 
     pix_charge.create_finance_transaction!(transaction_attributes)
   end
-
-  private
 
   def transaction_attributes
     {

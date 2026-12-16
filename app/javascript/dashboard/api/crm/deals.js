@@ -10,6 +10,10 @@ class CrmDealsAPI extends ApiClient {
     return axios.get(this.url, { params });
   }
 
+  show(id, { signal } = {}) {
+    return axios.get(`${this.url}/${id}`, { signal });
+  }
+
   summary(params = {}) {
     return axios.get(`${this.url}/summary`, { params });
   }
