@@ -580,6 +580,10 @@ en:
       name: 'Google Translate'
       short_description: 'Automatically translate customer messages for agents.'
       description: "Integrate Google Translate to help agents easily translate customer messages. This integration automatically detects the language and converts it to the agent's or admin's preferred language."
+    ai_provider:
+      name: 'AI provider'
+      short_description: 'The AI the AI agent and the CRM use.'
+      description: 'Any OpenAI-compatible AI provider, chosen in the AI agent settings.'
     openai:
       name: 'OpenAI'
       short_description: 'AI-powered reply suggestions, summarization, and message enhancement.'

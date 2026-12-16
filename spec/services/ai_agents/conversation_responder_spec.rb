@@ -88,7 +88,7 @@ RSpec.describe AiAgents::ConversationResponder do
     described_class.new(customer_says('Oi')).perform
 
     expect(conversation.messages.where(private: false).outgoing.last.content).to eq(agent.handoff_text)
-    expect(conversation.messages.where(private: true).last.content).to include('chave da OpenAI')
+    expect(conversation.messages.where(private: true).last.content).to include('provedor de IA')
   end
 
   it 'hands over when OpenAI fails' do

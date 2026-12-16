@@ -4,5 +4,7 @@ pt_BR:
     handoff_note: '%{name} (agente de IA) passou esta conversa para a equipe. Motivo: %{reason}'
     attachment: '[O cliente enviou um anexo: %{type}]'
     errors:
-      missing_api_key: 'O agente de IA precisa da chave da OpenAI da empresa. Cadastre em Configurações > Agente de IA.'
-      reply_failed: 'O agente de IA não conseguiu responder agora (falha ao falar com a OpenAI).'
+      missing_api_key: 'O agente de IA precisa de um provedor de IA com chave. Configure em Configurações > Agente de IA.'
+      reply_failed: 'O agente de IA não conseguiu responder agora (falha ao falar com o provedor de IA).'
+      provider_unauthorized: 'O provedor de IA recusou esta chave. Confira e tente de novo.'
+      provider_unsafe: 'Este endereço não pode ser usado: precisa ser um endereço HTTPS público.'

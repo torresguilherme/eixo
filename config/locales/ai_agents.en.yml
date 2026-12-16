@@ -4,5 +4,7 @@ en:
     handoff_note: '%{name} (AI agent) handed this conversation to the team. Reason: %{reason}'
     attachment: '[The customer sent an attachment: %{type}]'
     errors:
-      missing_api_key: "The AI agent needs the company's OpenAI key. Add it in Settings > AI agent."
-      reply_failed: 'The AI agent could not reply right now (OpenAI request failed).'
+      missing_api_key: 'The AI agent needs an AI provider with a key. Set it up in Settings > AI agent.'
+      reply_failed: 'The AI agent could not answer right now (failed to reach the AI provider).'
+      provider_unauthorized: 'The AI provider refused this key. Check it and try again.'
+      provider_unsafe: "This address can't be used: it must be a public HTTPS address."
