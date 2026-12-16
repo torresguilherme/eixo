@@ -33,6 +33,7 @@ class PixCharge < ApplicationRecord
   # (for example no financial account set up yet) from rolling back the payment
   # the payer already made.
   after_commit :record_finance_income, on: %i[create update], if: :just_paid?
+  after_commit :win_deal, on: %i[create update], if: :just_paid?
 
   scope :ordered, -> { order(created_at: :desc) }
   scope :payable, -> { pending.where(expires_at: nil).or(pending.where(expires_at: Time.current..)) }
@@ -124,6 +125,12 @@ class PixCharge < ApplicationRecord
   # charge do not append a second income entry.
   def just_paid?
     paid? && saved_change_to_paid_at? && paid_at_before_last_save.nil?
+  end
+
+  # The charge's own deal, or the deal of the proposal it was generated from.
+  def win_deal
+    target = deal || proposal&.deal
+    CrmPipeline::Deals::FollowMoneyService.new(deal: target, event: :pix_paid).perform if target
   end
 
   def record_finance_income

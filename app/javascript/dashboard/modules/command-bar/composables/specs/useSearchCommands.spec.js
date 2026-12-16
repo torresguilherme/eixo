@@ -4,6 +4,8 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import SearchAPI from 'dashboard/api/search';
+import CrmDealsAPI from 'dashboard/api/crm/deals';
+import ProposalsAPI from 'dashboard/api/proposals/proposals';
 import { useSearchCommands } from '../useSearchCommands';
 
 vi.mock('vue-i18n');
@@ -11,6 +13,8 @@ vi.mock('vue-router');
 vi.mock('dashboard/composables/store');
 vi.mock('dashboard/composables/usePolicy');
 vi.mock('dashboard/api/search');
+vi.mock('dashboard/api/crm/deals');
+vi.mock('dashboard/api/proposals/proposals');
 
 const conversation = {
   id: 12,
@@ -171,5 +175,80 @@ describe('useSearchCommands', () => {
     userPermissions = ['knowledge_base_manage'];
     const { searchEverything } = useSearchCommands();
     expect(searchEverything({ text: 'sarah' })).toHaveLength(1);
+  });
+
+  it('finds deals by name and opens the deal', async () => {
+    CrmDealsAPI.get.mockResolvedValue({
+      data: {
+        payload: [
+          {
+            id: 9,
+            name: 'Implante Ana',
+            value: 1500,
+            currency: 'BRL',
+            contact: { name: 'Ana' },
+            pipeline_stage: { name: 'Proposta' },
+          },
+        ],
+      },
+    });
+    const { searchDeals } = useSearchCommands();
+    const [item] = await searchDeals({ text: 'impl' });
+
+    expect(CrmDealsAPI.get).toHaveBeenCalledWith(
+      { q: 'impl' },
+      { signal: undefined }
+    );
+    expect(item).toMatchObject({
+      id: 'deal-9',
+      title: 'Implante Ana',
+      subtitle: 'Ana · Proposta',
+      section: 'COMMAND_BAR.SECTIONS.DEALS',
+    });
+    item.run();
+    expect(useRouter().push).toHaveBeenCalledWith(
+      '/app/accounts/1/crm/deals/9'
+    );
+  });
+
+  it('finds proposals by number and opens the proposal', async () => {
+    ProposalsAPI.get.mockResolvedValue({
+      data: {
+        payload: [
+          {
+            id: 4,
+            number: 'P-0004',
+            title: 'Clareamento',
+            total: 800,
+            currency: 'BRL',
+            contact: { name: 'Bia' },
+          },
+        ],
+      },
+    });
+    const { searchProposals } = useSearchCommands();
+    const [item] = await searchProposals({ text: 'P-00' });
+
+    expect(item).toMatchObject({
+      title: 'P-0004 · Clareamento',
+      subtitle: 'Bia',
+      section: 'COMMAND_BAR.SECTIONS.PROPOSALS',
+    });
+    item.run();
+    expect(useRouter().push).toHaveBeenCalledWith(
+      '/app/accounts/1/proposals/4'
+    );
+  });
+
+  it('leaves deals and proposals alone when their modules are off', async () => {
+    CrmDealsAPI.get.mockClear();
+    ProposalsAPI.get.mockClear();
+    disabledFeatures = [FEATURE_FLAGS.CRM_PIPELINE, FEATURE_FLAGS.PROPOSALS];
+    const { searchDeals, searchProposals } = useSearchCommands();
+
+    expect(await searchDeals({ text: 'impl' })).toEqual([]);
+    expect(await searchProposals({ text: 'impl' })).toEqual([]);
+    expect(CrmDealsAPI.get).not.toHaveBeenCalled();
+    expect(ProposalsAPI.get).not.toHaveBeenCalled();
   });
 });

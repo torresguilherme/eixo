@@ -654,6 +654,12 @@
     "DEFAULT_NAME": "Nova negociação",
     "STAGE": "Etapa da negociação",
     "WON": "Ganha",
-    "LOST": "Perdida"
+    "LOST": "Perdida",
+    "PIX_BUTTON": "Enviar Pix",
+    "PIX_CONFIRM": "Gerar uma cobrança Pix de {amount} e enviar o link nesta conversa?",
+    "PIX_SEND": "Enviar",
+    "PIX_CANCEL": "Cancelar",
+    "PIX_SENT": "Cobrança Pix enviada na conversa",
+    "PIX_ERROR": "Não foi possível gerar o Pix. Confira o recebedor em Pix > Configurar recebedor."
   }
 }

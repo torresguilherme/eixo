@@ -653,6 +653,12 @@
     "DEFAULT_NAME": "New deal",
     "STAGE": "Deal stage",
     "WON": "Won",
-    "LOST": "Lost"
+    "LOST": "Lost",
+    "PIX_BUTTON": "Send Pix",
+    "PIX_CONFIRM": "Create a Pix charge of {amount} and send the link in this conversation?",
+    "PIX_SEND": "Send",
+    "PIX_CANCEL": "Cancel",
+    "PIX_SENT": "Pix charge sent in the conversation",
+    "PIX_ERROR": "Could not create the Pix. Check the receiver in Pix > Set up receiver."
   }
 }

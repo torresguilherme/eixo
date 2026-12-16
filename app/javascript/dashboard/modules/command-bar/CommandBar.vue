@@ -66,6 +66,8 @@ const {
   searchLoadedConversations,
   searchConversations,
   searchContacts,
+  searchDeals,
+  searchProposals,
   searchArticles,
   searchEverything,
 } = useSearchCommands();
@@ -151,6 +153,13 @@ const sources = computed(() => {
         search: searchConversations,
       },
       { id: 'contacts', minQuery: 3, debounce: 300, search: searchContacts },
+      { id: 'deals', minQuery: 2, debounce: 300, search: searchDeals },
+      {
+        id: 'proposals',
+        minQuery: 2,
+        debounce: 300,
+        search: searchProposals,
+      },
       { id: 'articles', minQuery: 3, debounce: 300, search: searchArticles },
       { id: 'everything', minQuery: 3, search: searchEverything },
     ].map(source => ({ ...source, when: atRoot })),

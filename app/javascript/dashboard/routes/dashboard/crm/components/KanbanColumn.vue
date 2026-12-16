@@ -67,17 +67,22 @@ const totalsText = computed(() =>
   <section
     class="flex flex-col w-72 min-w-[18rem] max-w-[18rem] h-full rounded-xl bg-n-solid-2 border border-n-weak"
   >
-    <header class="flex items-center gap-2 px-3 py-2 border-b border-n-weak">
-      <span
-        class="rounded-full size-2 shrink-0"
-        :style="{ background: dealStageColor(stage) }"
-      />
-      <h3 class="flex-1 mb-0 text-sm font-medium truncate text-n-slate-12">
+    <header
+      class="flex items-center gap-2 px-3 pt-2.5 pb-1 border-t-2 rounded-t-xl"
+      :style="{ borderTopColor: dealStageColor(stage) }"
+    >
+      <h3 class="flex-1 mb-0 text-sm font-semibold truncate text-n-slate-12">
         {{ stage.name }}
       </h3>
-      <span class="text-xs text-n-slate-11">{{ count }}</span>
+      <span
+        class="px-1.5 text-xs font-medium rounded-md tabular-nums bg-n-alpha-2 text-n-slate-11"
+      >
+        {{ count }}
+      </span>
     </header>
-    <div class="px-3 py-1 text-xs text-n-slate-10">
+    <div
+      class="px-3 pb-2 text-xs border-b tabular-nums text-n-slate-10 border-n-weak"
+    >
       {{ totalsText }}
     </div>
     <div class="flex-1 min-h-0 p-2 overflow-y-auto">

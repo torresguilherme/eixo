@@ -20,7 +20,7 @@ import DealStatusBadge from '../components/DealStatusBadge.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
 import DetailsTab from '../components/deal-detail/DetailsTab.vue';
 import ConversationsTab from '../components/deal-detail/ConversationsTab.vue';
-import HistoryTab from '../components/deal-detail/HistoryTab.vue';
+import TimelineTab from '../components/deal-detail/TimelineTab.vue';
 import ActionsTab from '../components/deal-detail/ActionsTab.vue';
 import TasksTab from '../components/deal-detail/TasksTab.vue';
 import CommercialTab from '../components/deal-detail/CommercialTab.vue';
@@ -61,7 +61,7 @@ const tabs = computed(() => [
     ? [{ label: t('CRM.DEAL_DETAIL.TABS.COMMERCIAL'), value: 'commercial' }]
     : []),
   { label: t('CRM.DEAL_DETAIL.TABS.CONVERSATIONS'), value: 'conversations' },
-  { label: t('CRM.DEAL_DETAIL.TABS.HISTORY'), value: 'history' },
+  { label: t('CRM.DEAL_DETAIL.TABS.TIMELINE'), value: 'history' },
   { label: t('CRM.DEAL_DETAIL.TABS.ACTIONS'), value: 'actions' },
 ]);
 
@@ -193,7 +193,7 @@ useCrmRefreshOnFocus(loadDeal);
         v-show="activeTab === 'conversations'"
         :deal-id="deal.id"
       />
-      <HistoryTab v-show="activeTab === 'history'" :deal="deal" />
+      <TimelineTab v-if="activeTab === 'history'" :deal="deal" />
       <ActionsTab
         v-show="activeTab === 'actions'"
         :deal="deal"

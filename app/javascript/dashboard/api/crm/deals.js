@@ -6,8 +6,8 @@ class CrmDealsAPI extends ApiClient {
     super('deals', { accountScoped: true });
   }
 
-  get(params = {}) {
-    return axios.get(this.url, { params });
+  get(params = {}, { signal } = {}) {
+    return axios.get(this.url, { params, signal });
   }
 
   show(id, { signal } = {}) {
@@ -32,6 +32,14 @@ class CrmDealsAPI extends ApiClient {
 
   reopen(id, data) {
     return axios.post(`${this.url}/${id}/reopen`, data);
+  }
+
+  timeline(id) {
+    return axios.get(`${this.url}/${id}/timeline`);
+  }
+
+  aiSummary(id) {
+    return axios.post(`${this.url}/${id}/ai_summary`);
   }
 }
 

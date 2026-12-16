@@ -89,6 +89,16 @@ class Deal < ApplicationRecord
 
   scope :ordered, -> { order(:position, :id) }
 
+  # With the account's "each agent sees their own deals" option on, agents see
+  # the deals assigned to them plus the unassigned ones (so new leads are never
+  # hidden from everybody); administrators always see everything.
+  def self.visible_to(account_user)
+    return all if account_user.nil? || account_user.administrator?
+    return all unless account_user.account.crm_deals_visibility == 'own'
+
+    where(assignee_id: [account_user.user_id, nil])
+  end
+
   def webhook_data
     {
       id: id,

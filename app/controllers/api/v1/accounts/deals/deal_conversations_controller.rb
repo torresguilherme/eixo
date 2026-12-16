@@ -29,7 +29,7 @@ class Api::V1::Accounts::Deals::DealConversationsController < Api::V1::Accounts:
   private
 
   def fetch_deal
-    @deal = Current.account.deals.find(params[:deal_id])
+    @deal = Current.account.deals.visible_to(Current.account_user).find(params[:deal_id])
   end
 
   def fetch_deal_conversation

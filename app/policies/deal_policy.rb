@@ -11,6 +11,14 @@ class DealPolicy < ApplicationPolicy
     member?
   end
 
+  def timeline?
+    member?
+  end
+
+  def ai_summary?
+    member?
+  end
+
   def create?
     member?
   end

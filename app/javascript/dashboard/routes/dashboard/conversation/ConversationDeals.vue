@@ -2,11 +2,15 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
 import camelcaseKeys from 'camelcase-keys';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
 import CrmDealsAPI from 'dashboard/api/crm/deals';
 import CrmDealConversationsAPI from 'dashboard/api/crm/dealConversations';
+import PixChargesAPI from 'dashboard/api/pix/charges';
+import { createPendingMessage } from 'dashboard/helper/commons';
+import { pixChargeShareParams } from 'dashboard/helper/sharing/linkMessages';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import {
   CRM_DEAL_STATUSES,
@@ -31,17 +35,23 @@ const props = defineProps({
   conversationId: { type: [Number, String], required: true },
   contactId: { type: [Number, String], default: null },
   contactName: { type: String, default: '' },
+  // Pix enabled on the account: open deals with a value offer "Send Pix".
+  isPixEnabled: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
 const router = useRouter();
 const { accountScopedRoute } = useAccount();
 const pipelinesStore = useCrmPipelinesStore();
+const store = useStore();
 
 const deals = ref([]);
 const isLoading = ref(false);
 const isCreating = ref(false);
 const movingId = ref(null);
+// The deal whose "Send Pix" is waiting for confirmation, and the one sending.
+const pixConfirmId = ref(null);
+const pixSendingId = ref(null);
 
 const camelize = data =>
   camelcaseKeys(data || {}, { deep: true, stopPaths: ['custom_attributes'] });
@@ -141,6 +151,48 @@ const createDeal = async () => {
   }
 };
 
+const canSendPix = deal =>
+  props.isPixEnabled &&
+  deal.status === CRM_DEAL_STATUSES.OPEN &&
+  Number(deal.value) > 0;
+
+// Charge the deal's value and post the payment link in this conversation, so
+// the seller never leaves the chat. The charge inherits the account receiver.
+const sendPix = async deal => {
+  pixSendingId.value = deal.id;
+  try {
+    const { data } = await PixChargesAPI.create({
+      pix_charge: {
+        description: deal.name,
+        amount: Number(deal.value),
+        contact_id: props.contactId,
+        deal_id: deal.id,
+      },
+    });
+    const charge = camelize(data.payload);
+    await store.dispatch(
+      'sendMessageWithData',
+      createPendingMessage({
+        conversationId: Number(props.conversationId),
+        message: t(
+          'PIX.SHARE.MESSAGE',
+          pixChargeShareParams(charge, window.location.origin)
+        ),
+      })
+    );
+    useAlert(t('CONVERSATION_DEALS.PIX_SENT'));
+    pixConfirmId.value = null;
+  } catch (error) {
+    useAlert(
+      error?.response?.data?.error ||
+        error?.response?.data?.message ||
+        t('CONVERSATION_DEALS.PIX_ERROR')
+    );
+  } finally {
+    pixSendingId.value = null;
+  }
+};
+
 watch(() => props.contactId, load, { immediate: true });
 </script>
 
@@ -211,6 +263,47 @@ watch(() => props.contactId, load, { immediate: true });
               : t('CONVERSATION_DEALS.LOST')
           }}
         </p>
+        <template v-if="canSendPix(deal)">
+          <div
+            v-if="pixConfirmId === deal.id"
+            class="flex flex-col gap-2 p-2 rounded-md bg-n-alpha-1"
+          >
+            <p class="mb-0 text-xs text-n-slate-12">
+              {{
+                t('CONVERSATION_DEALS.PIX_CONFIRM', {
+                  amount: formatDealValue(deal.value, deal.currency),
+                })
+              }}
+            </p>
+            <div class="flex gap-2">
+              <Button
+                xs
+                color="teal"
+                icon="i-lucide-send"
+                :is-loading="pixSendingId === deal.id"
+                :label="t('CONVERSATION_DEALS.PIX_SEND')"
+                @click="sendPix(deal)"
+              />
+              <Button
+                xs
+                ghost
+                slate
+                :label="t('CONVERSATION_DEALS.PIX_CANCEL')"
+                @click="pixConfirmId = null"
+              />
+            </div>
+          </div>
+          <Button
+            v-else
+            xs
+            faded
+            teal
+            icon="i-lucide-qr-code"
+            :label="t('CONVERSATION_DEALS.PIX_BUTTON')"
+            class="self-start"
+            @click="pixConfirmId = deal.id"
+          />
+        </template>
         <router-link
           class="inline-flex items-center min-h-10 text-sm text-n-blue-11 sm:hidden"
           :to="

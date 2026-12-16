@@ -23,6 +23,7 @@ import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 import CrmPageLayout from '../components/CrmPageLayout.vue';
 import DealFilters from '../components/DealFilters.vue';
+import SavedViews from '../components/SavedViews.vue';
 import DealsTable from '../components/DealsTable.vue';
 import DealPreviewPanel from '../components/DealPreviewPanel.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
@@ -51,6 +52,8 @@ const filters = reactive({
   from: '',
   to: '',
 });
+
+const VIEW_KEYS = Object.keys(filters);
 
 // With a filter on, an empty list means "nothing matches", not "nothing yet".
 const hasFilters = computed(() => Object.values(filters).some(Boolean));
@@ -221,6 +224,13 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 
     <div class="flex flex-col h-full min-h-0">
       <div class="px-6 py-4 border-b border-n-weak">
+        <SavedViews
+          class="mb-3"
+          :filters="filters"
+          :keys="VIEW_KEYS"
+          storage-key="crm_deals_saved_views"
+          @apply="handleFiltersUpdate"
+        />
         <DealFilters
           :filters="filters"
           :pipelines="pipelines"

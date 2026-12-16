@@ -60,7 +60,7 @@ class Account < ApplicationRecord
   store_accessor :settings, :audio_transcriptions, :auto_resolve_label, :auto_translate, :translation_provider
   store_accessor :settings, :captain_models, :captain_features, :captain_auto_resolve_mode
   store_accessor :settings, :reporting_timezone
-  store_accessor :settings, :keep_pending_on_bot_failure, :copilot_classic_layout, :enforce_mfa
+  store_accessor :settings, :keep_pending_on_bot_failure, :copilot_classic_layout, :enforce_mfa, :crm_deals_visibility
   include AccountCaptainAutoResolve
 
   has_many :account_users, dependent: :destroy_async

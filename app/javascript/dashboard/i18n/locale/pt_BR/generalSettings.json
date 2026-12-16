@@ -231,7 +231,9 @@
       "HELP": "Ajuda",
       "PAGE": "Esta página",
       "CREATE": "Criar",
-      "LIST": "Lista de conversas"
+      "LIST": "Lista de conversas",
+      "DEALS": "Negociações",
+      "PROPOSALS": "Propostas"
     },
     "COMMANDS": {
       "GO_TO_MY_INBOX": "Ir para Minha Caixa de Entrada",

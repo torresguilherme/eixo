@@ -6,7 +6,36 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.4] — 2026-12-16
+
+O funil segue o dinheiro, a negociação conta a própria história e o time
+trabalha com visões, busca e permissões, no nível dos CRMs de referência.
+
 ### Adicionado
+
+- **Funil segue o dinheiro**: proposta aceita leva a negociação à última etapa
+  aberta e Pix pago a marca como ganha, com o registro "Automático" no
+  histórico. A mudança nunca bloqueia o pagamento.
+- **Enviar Pix na conversa**: botão na negociação, dentro da conversa, que gera
+  a cobrança com o valor da negociação e envia o link após confirmação.
+- **Linha do tempo única** na negociação: etapas, tarefas, conversas com a
+  última mensagem, propostas, Pix, lançamentos e execuções do Salesbot (com o
+  motivo quando pulou), com filtros Conversas, Vendas, Financeiro e Automações.
+  Substitui a aba Histórico.
+- **Resumo com IA** na linha do tempo: sob demanda, com a chave OpenAI da
+  empresa, resume a negociação e sugere o próximo passo.
+- **Visões salvas** na lista de negociações: Minhas abertas, Abertas, Ganhas e
+  visões próprias com nome, que acompanham o usuário em qualquer aparelho.
+- **Busca Ctrl+K** encontra negociações e propostas.
+- **Quem vê cada negociação** (Configurações do CRM): o agente pode ver só as
+  negociações dele e as sem responsável. Administradores veem todas.
+
+### Alterado
+
+- Cartões do funil mais limpos (sombra leve, valor alinhado, selo só quando
+  fechada) e coluna com a cor da etapa no topo.
+
+### Também nesta versão
 
 - A negociação reúne as propostas e cobranças Pix vinculadas, com acesso aos
   detalhes, cópia do link de pagamento e indicação do lançamento financeiro.
