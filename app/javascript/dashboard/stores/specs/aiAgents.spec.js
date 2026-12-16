@@ -9,6 +9,8 @@ vi.mock('dashboard/api/aiAgents', () => ({
     update: vi.fn(),
     preview: vi.fn(),
     saveApiKey: vi.fn(),
+    saveProvider: vi.fn(),
+    models: vi.fn(),
   },
 }));
 
@@ -69,5 +71,59 @@ describe('aiAgents store', () => {
 
     await expect(store.saveApiKey('sk-x')).rejects.toThrow('Chave inválida');
     expect(store.apiKeyConfigured).toBe(false);
+  });
+
+  it('keeps the provider from the list and after saving, without any key', async () => {
+    AiAgentsAPI.get.mockResolvedValue({
+      data: {
+        meta: {
+          api_key_configured: true,
+          provider: {
+            configured: true,
+            provider: 'openrouter',
+            key_hint: '…1234',
+          },
+        },
+        payload: [],
+      },
+    });
+    const store = useAiAgentsStore();
+    await store.fetch();
+    expect(store.provider).toMatchObject({
+      provider: 'openrouter',
+      keyHint: '…1234',
+    });
+
+    AiAgentsAPI.saveProvider.mockResolvedValue({
+      data: {
+        configured: true,
+        provider: 'groq',
+        model: 'llama',
+        key_hint: '…9999',
+      },
+    });
+    await store.saveProvider({ provider: 'groq', api_key: 'k' });
+    expect(store.provider).toMatchObject({
+      provider: 'groq',
+      keyHint: '…9999',
+    });
+    expect(store.apiKeyConfigured).toBe(true);
+  });
+
+  it('lists models, and degrades to an empty list when it fails', async () => {
+    AiAgentsAPI.models.mockResolvedValue({
+      data: { status: 'ok', models: ['a'] },
+    });
+    const store = useAiAgentsStore();
+    expect(await store.listModels({ provider: 'openrouter' })).toEqual({
+      status: 'ok',
+      models: ['a'],
+    });
+
+    AiAgentsAPI.models.mockRejectedValue(new Error('down'));
+    expect(await store.listModels({ provider: 'openrouter' })).toEqual({
+      status: 'unavailable',
+      models: [],
+    });
   });
 });

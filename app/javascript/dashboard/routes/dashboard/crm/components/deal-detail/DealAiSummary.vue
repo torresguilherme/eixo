@@ -91,7 +91,7 @@ watch(
       {{ t('CRM.AI_SUMMARY.NO_KEY') }}
       <router-link
         v-if="isAdmin"
-        :to="accountScopedRoute('settings_applications')"
+        :to="accountScopedRoute('settings_ai_agent')"
         class="font-medium text-n-blue-11 hover:underline"
       >
         {{ t('CRM.AI_SUMMARY.CONNECT') }}

@@ -818,8 +818,8 @@
       "NEXT_STEP": "Próximo passo:",
       "CHECK": "Gerado por IA a partir da linha do tempo e das mensagens. Confira antes de agir.",
       "HINT": "Lê a linha do tempo e as últimas mensagens e sugere o próximo passo.",
-      "NO_KEY": "Para usar, conecte a integração OpenAI da empresa.",
-      "CONNECT": "Conectar",
+      "NO_KEY": "Para usar, conecte uma IA da empresa (qualquer provedor).",
+      "CONNECT": "Conectar IA",
       "FAILED": "Não foi possível gerar o resumo agora. Tente de novo."
     }
   }

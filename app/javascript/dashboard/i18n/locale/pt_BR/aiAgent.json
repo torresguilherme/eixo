@@ -19,23 +19,6 @@
       "DESCRIPTION": "O agente responde pelas caixas de entrada da empresa. Conecte o WhatsApp (ou outro canal de mensagens) e volte aqui para automatizar.",
       "ACTION": "Conectar um canal"
     },
-    "KEY": {
-      "TITLE": "Conecte a sua conta da OpenAI",
-      "DESCRIPTION": "O agente usa a inteligência artificial da OpenAI. Você usa a sua própria chave e paga o uso direto para a OpenAI (normalmente centavos por conversa).",
-      "LABEL": "Chave da OpenAI",
-      "PLACEHOLDER": "sk-...",
-      "SAVE": "Salvar chave",
-      "SAVED": "Chave conferida e salva",
-      "INVALID": "A OpenAI não aceitou essa chave. Confira se copiou inteira.",
-      "CONFIGURED": "Chave da OpenAI conectada",
-      "CHANGE": "Trocar chave",
-      "HOW_TITLE": "Como conseguir a chave?",
-      "HOW_1": "Entre (ou crie a conta) em",
-      "HOW_2": "Em Billing, adicione um cartão e algum crédito (US$ 5 já dá para muitas conversas).",
-      "HOW_3": "Clique em \"Create new secret key\", dê um nome (ex.: EIXO) e crie.",
-      "HOW_4": "Copie a chave que começa com sk- e cole aqui.",
-      "PRIVACY": "A chave fica guardada na sua conta do EIXO e só é usada para as respostas do agente."
-    },
     "INBOX": {
       "TITLE": "Escolha onde o agente vai responder",
       "DESCRIPTION": "Cada canal pode ter o seu agente. Comece pelo WhatsApp.",
@@ -76,7 +59,7 @@
     "ACTIVATE": {
       "TITLE": "Teste e ligue",
       "DESCRIPTION": "Converse com o agente ao lado como se fosse um cliente. Quando gostar das respostas, ligue.",
-      "NEEDS_KEY": "Conecte a chave da OpenAI (passo 1) para testar e ligar o agente.",
+      "NEEDS_KEY": "Conecte uma IA (passo 1) para testar e ligar o agente.",
       "ON": "Ligar o agente em {inbox}",
       "OFF": "Desligar o agente",
       "SAVE_CHANGES": "Salvar alterações",
@@ -87,7 +70,7 @@
       "SUBTITLE": "Teste: nada é enviado aos clientes",
       "RESTART": "Recomeçar",
       "EMPTY": "Escreva como se fosse um cliente para ver como o agente responde.",
-      "NEEDS_KEY": "Conecte a chave da OpenAI para testar o agente.",
+      "NEEDS_KEY": "Conecte uma IA para testar o agente.",
       "SUGGESTION_1": "Oi, quais produtos vocês têm?",
       "SUGGESTION_2": "Qual o horário de atendimento?",
       "SUGGESTION_3": "Quero falar com uma pessoa",
@@ -109,6 +92,40 @@
       "INACTIVE": "Responda os clientes no WhatsApp 24h com as informações da sua empresa.",
       "SETUP": "Configurar",
       "MANAGE": "Ajustar"
+    },
+    "PROVIDER": {
+      "TITLE": "Escolha a IA do agente",
+      "DESCRIPTION": "Use qualquer provedor de IA com a sua própria chave. Você paga o uso direto ao provedor (normalmente centavos por conversa).",
+      "WHICH": "Provedor",
+      "RECOMMENDED": "Recomendado",
+      "HINTS": {
+        "OPENROUTER": "Várias IAs (GPT, Claude, Gemini, Llama…) com uma chave só.",
+        "OPENAI": "Modelos GPT direto da OpenAI.",
+        "ANTHROPIC": "Modelos Claude direto da Anthropic.",
+        "GEMINI": "Modelos Gemini direto do Google."
+      },
+      "ADDRESS": "Endereço da API",
+      "ADDRESS_HINT": "Qualquer serviço compatível com a API da OpenAI. Precisa começar com https://.",
+      "KEY": "Chave da {name}",
+      "KEY_PLACEHOLDER": "Cole a chave aqui",
+      "KEY_KEEP": "Chave salva ({key}). Deixe em branco para manter.",
+      "WHERE_KEY": "Onde pego a chave da {name}?",
+      "MODEL": "Modelo",
+      "MODEL_PLACEHOLDER": "Digite para buscar",
+      "MODEL_HINT": "Cole a chave para ver os modelos disponíveis, ou digite o nome do modelo.",
+      "MODELS_LOADING": "Buscando os modelos do provedor…",
+      "MODELS_OK": "{count} modelos disponíveis. Digite para filtrar.",
+      "MODELS_UNAUTHORIZED": "O provedor recusou esta chave.",
+      "MODELS_UNSAFE": "Endereço não permitido: use um endereço HTTPS público.",
+      "MODELS_UNAVAILABLE": "Não deu para listar os modelos. Digite o nome do modelo.",
+      "SAVE": "Conferir e salvar",
+      "CANCEL": "Cancelar",
+      "SAVED": "IA conectada",
+      "INVALID": "O provedor não aceitou essa chave. Confira se copiou inteira.",
+      "CONNECTED": "{name} conectado",
+      "CONNECTED_DETAIL": "Modelo {model} · chave {key}",
+      "CHANGE": "Alterar IA",
+      "PRIVACY": "A chave fica guardada na sua conta do EIXO, nunca aparece de novo na tela e só é usada pelo Agente de IA e pelo resumo do CRM."
     }
   }
 }

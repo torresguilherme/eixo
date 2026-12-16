@@ -14,7 +14,7 @@ import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import RadioCard from 'dashboard/components-next/radioCard/RadioCard.vue';
 import StepCard from './components/StepCard.vue';
-import ApiKeyStep from './components/ApiKeyStep.vue';
+import ProviderStep from './components/ProviderStep.vue';
 import TestChat from './components/TestChat.vue';
 import {
   newAgent,
@@ -161,9 +161,10 @@ const inboxIcon = inbox =>
 
       <div v-else class="grid gap-6 pb-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div class="flex flex-col gap-4">
-          <ApiKeyStep
-            :configured="store.apiKeyConfigured"
-            :save-key="store.saveApiKey"
+          <ProviderStep
+            :provider="store.provider"
+            :save-provider="store.saveProvider"
+            :list-models="store.listModels"
           />
 
           <StepCard
