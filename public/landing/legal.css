@@ -1,0 +1,14 @@
+/* Páginas legais (privacidade, termos, exclusão de dados): texto corrido sobre o estilo da landing. */
+.ex-legal { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; box-sizing: border-box; }
+.ex-legal h1 { font-family: var(--f-titulo); font-size: clamp(30px, 4vw, 40px); line-height: 1.15; margin-bottom: 8px; }
+.ex-legal .ex-legal-data { color: var(--suave); font-size: 15px; margin-bottom: 32px; }
+.ex-legal h2 { font-family: var(--f-titulo); font-size: 22px; line-height: 1.3; margin: 40px 0 12px; }
+.ex-legal p, .ex-legal li { font-size: 17px; line-height: 1.7; color: var(--texto); }
+.ex-legal p + p { margin-top: 12px; }
+.ex-legal ul, .ex-legal ol { margin: 12px 0 0; padding-left: 22px; }
+.ex-legal ul { list-style: disc; }
+.ex-legal li + li { margin-top: 6px; }
+.ex-legal a { color: var(--laranja-texto); }
+.ex-legal strong { color: var(--tinta); }
+.ex-legal-aviso { background: var(--concreto); border-radius: var(--raio); padding: 20px 24px; margin-top: 24px; }
+.ex-rodape-base a { color: inherit; }
