@@ -6,6 +6,33 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.3] — 2026-12-16
+
+Funil de vendas no estilo do Kommo e telas mais claras para quem está começando.
+
+### Adicionado
+
+- **Negociações dentro da conversa**: o painel lateral mostra as negociações do
+  contato, troca a etapa ali mesmo e cria uma negociação já ligada à conversa.
+- **Conversa nova vira negociação**: interruptor no funil que liga uma
+  automação (conversa criada → negociação na primeira etapa). Um contato com
+  negociação aberta no funil não ganha outra.
+- Funil: **adição rápida** na coluna (nome + valor, Enter), **busca**,
+  **"Só as minhas"** e resumo das abertas com o valor total.
+- Funil: ganhas e perdidas ficam ocultas por padrão; ao arrastar um cartão
+  aparece a barra **Ganho / Perdido** para fechar soltando.
+- Cartão do funil mostra o **canal** da conversa (WhatsApp, Instagram…) e há
+  quanto tempo ela teve atividade.
+- Funil sem etapas oferece os modelos prontos em vez de uma tela em branco.
+- Telas vazias de Pix, Propostas, Catálogo, Financeiro e Negociações explicam
+  o módulo em 3 passos; com filtro ativo, oferecem limpar os filtros. Pix sem
+  chave leva primeiro a **Configurar recebedor**.
+- Conversas: com "Minhas" vazia, atalho para as conversas sem responsável.
+
+### Alterado
+
+- Menu com nomes curtos: Catálogo, Propostas, Rastreamento e Notificações.
+
 ## [0.8.0-beta.2] — 2026-12-15
 
 ### Corrigido

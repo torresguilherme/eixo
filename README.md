@@ -77,10 +77,13 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão estável publicada é a **0.7.3**. A **0.8.0-beta.2** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
+A versão estável publicada é a **0.7.3**. A **0.8.0-beta.3** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.8.0-beta.3** — funil no estilo Kommo: negociação dentro da conversa,
+  adição rápida, fechar arrastando, conversa nova vira negociação e telas
+  vazias que explicam cada módulo.
 - **0.8.0-beta.2** — conexão de páginas do Facebook em apps Meta novos
   (Login do Facebook para Empresas).
 - **0.8.0-beta.1** — **Salesbot** no CRM (robô de vendas visual no estilo do
