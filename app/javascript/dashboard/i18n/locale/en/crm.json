@@ -163,7 +163,8 @@
         "HISTORY": "History",
         "ACTIONS": "Actions",
         "TASKS": "Tasks",
-        "COMMERCIAL": "Proposals and payments"
+        "COMMERCIAL": "Proposals and payments",
+        "TIMELINE": "Timeline"
       },
       "COMMERCIAL": {
         "LOAD_ERROR": "Could not load proposals and payments.",
@@ -753,6 +754,41 @@
       "OFF": "New conversations will no longer create deals",
       "RULE_NAME": "New conversation becomes a deal ({pipeline})",
       "RULE_DESCRIPTION": "Created from the sales pipeline. Turn it off there or here."
+    },
+    "TIMELINE": {
+      "FILTERS": {
+        "LABEL": "Filter timeline",
+        "ALL": "All",
+        "CONVERSATIONS": "Conversations",
+        "SALES": "Sales",
+        "FINANCE": "Finance",
+        "AUTOMATIONS": "Automations"
+      },
+      "LOAD_ERROR": "Could not load the timeline.",
+      "EMPTY": "Nothing here yet.",
+      "DEAL_CREATED": "Deal created",
+      "SOURCE": "Source: {source}",
+      "BY": "by {name}",
+      "STAGE_CHANGED": "Moved from {from} to {to}",
+      "WON": "Marked as won",
+      "LOST": "Marked as lost",
+      "REOPENED": "Reopened in {to}",
+      "TASK_CREATED": "Task created: {title}",
+      "TASK_COMPLETED": "Task completed: {title}",
+      "CONVERSATION_LINKED": "Conversation #{id} linked to the deal",
+      "CUSTOMER_WROTE": "Customer wrote",
+      "TEAM_REPLIED": "Team replied",
+      "PROPOSAL_CREATED": "Proposal {number} created",
+      "PROPOSAL_SENT": "Proposal {number} sent",
+      "PROPOSAL_ACCEPTED": "Proposal {number} accepted",
+      "PROPOSAL_REJECTED": "Proposal {number} rejected",
+      "PIX_CREATED": "Pix charge of {amount} created",
+      "PIX_PAID": "Pix of {amount} paid",
+      "FINANCE_RECORDED": "Payment of {amount} recorded in Finance",
+      "AUTOMATION_COMPLETED": "Automation “{flow}” ran",
+      "AUTOMATION_SKIPPED": "Automation “{flow}” skipped",
+      "AUTOMATION_RUNNING": "Automation “{flow}” in progress",
+      "SKIP_REASON": "Reason: {reason}"
     }
   }
 }

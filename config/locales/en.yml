@@ -838,6 +838,9 @@ en:
   pix:
     proposal_not_accepted: 'The proposal must be accepted before creating a Pix charge.'
   crm:
+    follow_money:
+      proposal_accepted: 'Automatic: proposal accepted'
+      pix_paid: 'Automatic: Pix paid'
     default_loss_reasons:
       - 'Price'
       - 'Chose a competitor'

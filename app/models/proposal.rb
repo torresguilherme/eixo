@@ -31,6 +31,7 @@ class Proposal < ApplicationRecord
   before_validation :recalculate_totals
   before_save :record_status_timestamps
   after_commit :schedule_unanswered_flow, on: [:create, :update], if: :just_sent?
+  after_commit :advance_deal_to_closing, on: [:create, :update], if: :just_accepted?
 
   scope :ordered, -> { order(created_at: :desc) }
 
@@ -113,6 +114,14 @@ class Proposal < ApplicationRecord
 
   def just_sent?
     sent? && saved_change_to_status? && deal_id.present?
+  end
+
+  def just_accepted?
+    accepted? && saved_change_to_status? && deal_id.present?
+  end
+
+  def advance_deal_to_closing
+    CrmPipeline::Deals::FollowMoneyService.new(deal: deal, event: :proposal_accepted).perform
   end
 
   def schedule_unanswered_flow

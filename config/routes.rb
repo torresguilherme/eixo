@@ -212,6 +212,7 @@ Rails.application.routes.draw do
               post :move
               post :close
               post :reopen
+              get :timeline
             end
             resources :deal_conversations, only: [:index, :create, :destroy], module: :deals
             resources :deal_stage_changes, only: [:index], module: :deals

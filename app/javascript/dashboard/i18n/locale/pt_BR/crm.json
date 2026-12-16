@@ -149,7 +149,8 @@
         "HISTORY": "Histórico",
         "ACTIONS": "Ações",
         "TASKS": "Tarefas",
-        "COMMERCIAL": "Propostas e pagamentos"
+        "COMMERCIAL": "Propostas e pagamentos",
+        "TIMELINE": "Linha do tempo"
       },
       "FIELDS": {
         "NAME": "Nome",
@@ -753,6 +754,41 @@
       "TASK_LOAD_ERROR": "Não foi possível carregar o próximo passo.",
       "NO_CONTACT": "Sem contato vinculado",
       "OVERDUE": "Atrasada desde {time}"
+    },
+    "TIMELINE": {
+      "FILTERS": {
+        "LABEL": "Filtrar linha do tempo",
+        "ALL": "Tudo",
+        "CONVERSATIONS": "Conversas",
+        "SALES": "Vendas",
+        "FINANCE": "Financeiro",
+        "AUTOMATIONS": "Automações"
+      },
+      "LOAD_ERROR": "Não foi possível carregar a linha do tempo.",
+      "EMPTY": "Nada aqui ainda.",
+      "DEAL_CREATED": "Negociação criada",
+      "SOURCE": "Origem: {source}",
+      "BY": "por {name}",
+      "STAGE_CHANGED": "Movida de {from} para {to}",
+      "WON": "Marcada como ganha",
+      "LOST": "Marcada como perdida",
+      "REOPENED": "Reaberta em {to}",
+      "TASK_CREATED": "Tarefa criada: {title}",
+      "TASK_COMPLETED": "Tarefa concluída: {title}",
+      "CONVERSATION_LINKED": "Conversa #{id} ligada à negociação",
+      "CUSTOMER_WROTE": "Cliente escreveu",
+      "TEAM_REPLIED": "Equipe respondeu",
+      "PROPOSAL_CREATED": "Proposta {number} criada",
+      "PROPOSAL_SENT": "Proposta {number} enviada",
+      "PROPOSAL_ACCEPTED": "Proposta {number} aceita",
+      "PROPOSAL_REJECTED": "Proposta {number} recusada",
+      "PIX_CREATED": "Cobrança Pix de {amount} gerada",
+      "PIX_PAID": "Pix de {amount} pago",
+      "FINANCE_RECORDED": "Recebimento de {amount} lançado no Financeiro",
+      "AUTOMATION_COMPLETED": "Automação “{flow}” executada",
+      "AUTOMATION_SKIPPED": "Automação “{flow}” pulada",
+      "AUTOMATION_RUNNING": "Automação “{flow}” em andamento",
+      "SKIP_REASON": "Motivo: {reason}"
     }
   }
 }

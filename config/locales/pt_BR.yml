@@ -827,6 +827,9 @@ pt_BR:
     pix_receipts:
       account_required: 'Cadastre uma conta financeira ativa antes de registrar este pagamento.'
   crm:
+    follow_money:
+      proposal_accepted: 'Automático: proposta aceita'
+      pix_paid: 'Automático: Pix pago'
     default_loss_reasons:
       - 'Preço'
       - 'Escolheu um concorrente'

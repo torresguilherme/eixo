@@ -7,6 +7,8 @@ const dealsApi = vi.hoisted(() => ({
   move: vi.fn(),
 }));
 const dealConversationsApi = vi.hoisted(() => ({ create: vi.fn() }));
+const pixApi = vi.hoisted(() => ({ create: vi.fn() }));
+const dispatch = vi.hoisted(() => vi.fn());
 const push = vi.fn();
 
 const stages = [
@@ -28,6 +30,8 @@ vi.mock('dashboard/stores/crm/pipelines', () => ({
     getPipeline: id => (Number(id) === 1 ? pipeline : null),
   }),
 }));
+vi.mock('dashboard/api/pix/charges', () => ({ default: pixApi }));
+vi.mock('vuex', () => ({ useStore: () => ({ dispatch }) }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/composables/useAccount', () => ({
   useAccount: () => ({
@@ -124,5 +128,72 @@ describe('ConversationDeals', () => {
       conversation_id: 7,
     });
     expect(wrapper.text()).toContain('Implante');
+  });
+
+  describe('send Pix', () => {
+    const PixButton = {
+      props: ['label'],
+      emits: ['click'],
+      template:
+        '<button class="btn" :data-label="label" @click="$emit(\'click\')">{{ label }}</button>',
+    };
+    const mountWithPix = isPixEnabled =>
+      mount(ConversationDeals, {
+        props: { conversationId: 7, contactId: 3, isPixEnabled },
+        global: { stubs: { Spinner: true, Button: PixButton } },
+      });
+    const byLabel = (wrapper, label) =>
+      wrapper.find(`button[data-label="${label}"]`);
+
+    beforeEach(() => {
+      pixApi.create.mockReset();
+      dispatch.mockReset();
+    });
+
+    it('is hidden when Pix is off or the deal has no value', async () => {
+      dealsApi.get.mockResolvedValue({
+        data: { payload: [apiDeal(), apiDeal({ id: 6, value: 0 })] },
+      });
+      const off = mountWithPix(false);
+      await flushPromises();
+      expect(byLabel(off, 'CONVERSATION_DEALS.PIX_BUTTON').exists()).toBe(
+        false
+      );
+
+      const on = mountWithPix(true);
+      await flushPromises();
+      expect(
+        on.findAll('button[data-label="CONVERSATION_DEALS.PIX_BUTTON"]')
+      ).toHaveLength(1);
+    });
+
+    it('asks first, then charges the deal value and posts the link', async () => {
+      dealsApi.get.mockResolvedValue({ data: { payload: [apiDeal()] } });
+      pixApi.create.mockResolvedValue({
+        data: { payload: { id: 1, amount: 1500, public_path: '/pix/abc' } },
+      });
+      dispatch.mockResolvedValue({});
+      const wrapper = mountWithPix(true);
+      await flushPromises();
+
+      await byLabel(wrapper, 'CONVERSATION_DEALS.PIX_BUTTON').trigger('click');
+      expect(pixApi.create).not.toHaveBeenCalled();
+      expect(wrapper.text()).toContain('CONVERSATION_DEALS.PIX_CONFIRM');
+
+      await byLabel(wrapper, 'CONVERSATION_DEALS.PIX_SEND').trigger('click');
+      await flushPromises();
+
+      expect(pixApi.create).toHaveBeenCalledWith({
+        pix_charge: {
+          description: 'Implante',
+          amount: 1500,
+          contact_id: 3,
+          deal_id: 5,
+        },
+      });
+      const [action, message] = dispatch.mock.calls[0];
+      expect(action).toBe('sendMessageWithData');
+      expect(message.conversationId).toBe(7);
+    });
   });
 });

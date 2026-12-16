@@ -84,6 +84,9 @@ const currentAccountId = useMapGetter('getCurrentAccountId');
 const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
+const isPixEnabled = computed(() =>
+  isFeatureEnabledonAccount.value(currentAccountId.value, FEATURE_FLAGS.PIX)
+);
 const isCrmEnabled = computed(() =>
   isFeatureEnabledonAccount.value(
     currentAccountId.value,
@@ -210,6 +213,7 @@ onMounted(() => {
                 :conversation-id="conversationId"
                 :contact-id="contactId"
                 :contact-name="contact.name || ''"
+                :is-pix-enabled="isPixEnabled"
               />
             </AccordionItem>
           </div>

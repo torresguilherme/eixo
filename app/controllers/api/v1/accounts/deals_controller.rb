@@ -10,7 +10,7 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   filter_values :status, Deal::STATUSES.keys
 
   before_action :check_authorization
-  before_action :fetch_deal, only: [:show, :update, :destroy, :move, :close, :reopen]
+  before_action :fetch_deal, only: [:show, :update, :destroy, :move, :close, :reopen, :timeline]
 
   def index
     return render_invalid_filter_value if invalid_filter_value?
@@ -31,6 +31,11 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   end
 
   def show; end
+
+  # Everything that happened around the deal in one list (see TimelineService).
+  def timeline
+    render json: { payload: CrmPipeline::Deals::TimelineService.new(deal: @deal).perform }
+  end
 
   def create
     return render_could_not_create_error(I18n.t('errors.crm_pipeline.pipeline_stage_id_required')) if permitted_params[:pipeline_stage_id].blank?
