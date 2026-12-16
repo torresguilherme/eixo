@@ -9,9 +9,18 @@ import { DEFAULT_DEAL_CURRENCY } from 'dashboard/helper/crm/constants';
 const props = defineProps({
   stages: { type: Array, default: () => [] },
   deals: { type: Array, default: () => [] },
+  // While the board is filtered a column shows only part of its deals, so a
+  // reorder would save a partial order: only moves between stages count then.
+  isFiltered: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['move', 'reorder', 'add-deal', 'deal-click']);
+const emit = defineEmits([
+  'move',
+  'reorder',
+  'add-deal',
+  'quick-add',
+  'deal-click',
+]);
 
 const { t } = useI18n();
 
@@ -57,7 +66,7 @@ const handleChange = (change, column) => {
 
   // Reordering inside the same stage: persist the new column order so it
   // survives a reload.
-  if (change.moved) {
+  if (change.moved && !props.isFiltered) {
     emit('reorder', {
       stage: column.stage,
       dealIds: column.deals.map(deal => deal.id),
@@ -77,6 +86,7 @@ defineExpose({ rebuild: buildColumns });
       :count="column.deals.length"
       :totals="columnTotals(column.deals)"
       @add="stage => emit('add-deal', stage)"
+      @quick-add="payload => emit('quick-add', payload)"
     >
       <Draggable
         v-model="column.deals"

@@ -536,7 +536,8 @@
       "MACROS": "Macros",
       "LINEAR_ISSUES": "Problemas do Linear vinculados",
       "SHOPIFY_ORDERS": "Pedidos do Shopify",
-      "SHARED_FILES": "Anexos"
+      "SHARED_FILES": "Anexos",
+      "DEALS": "Negociações"
     },
     "SHARED_FILES": {
       "EMPTY": "Nenhum anexo ainda",
@@ -645,5 +646,14 @@
   },
   "GALLERY_VIEW": {
     "ERROR_DOWNLOADING": "Não foi possível baixar o anexo. Por favor, tente novamente"
+  },
+  "CONVERSATION_DEALS": {
+    "EMPTY": "Este contato ainda não tem negociação.",
+    "CREATE": "Criar negociação",
+    "CREATED": "Negociação criada e ligada a esta conversa",
+    "DEFAULT_NAME": "Nova negociação",
+    "STAGE": "Etapa da negociação",
+    "WON": "Ganha",
+    "LOST": "Perdida"
   }
 }

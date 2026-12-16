@@ -5,11 +5,17 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
+import { useMapGetter } from 'dashboard/composables/store';
 import { useCrmRefreshOnFocus } from 'dashboard/composables/crm/useCrmRefreshOnFocus';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
 import { useCrmDealLossReasonsStore } from 'dashboard/stores/crm/dealLossReasons';
-import { CRM_STAGE_TYPES } from 'dashboard/helper/crm/constants';
+import {
+  CRM_DEAL_STATUSES,
+  CRM_STAGE_TYPES,
+  DEFAULT_DEAL_CURRENCY,
+} from 'dashboard/helper/crm/constants';
+import { formatDealValue } from 'dashboard/helper/crm/dealFormatters';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -44,7 +50,53 @@ const activePipeline = computed(
     pipelinesStore.getDefaultPipeline
 );
 const stages = computed(() => activePipeline.value?.pipelineStages || []);
-const deals = computed(() => dealsStore.getDeals);
+const allDeals = computed(() => dealsStore.getDeals);
+const currentUser = useMapGetter('getCurrentUser');
+
+// Board filters, applied in the browser over the deals already loaded.
+const search = ref('');
+const onlyMine = ref(false);
+const isFiltered = computed(() =>
+  Boolean(search.value.trim() || onlyMine.value)
+);
+const deals = computed(() => {
+  const query = search.value.trim().toLowerCase();
+  return allDeals.value.filter(deal => {
+    if (onlyMine.value && deal.assigneeId !== currentUser.value?.id) {
+      return false;
+    }
+    if (!query) return true;
+    return [
+      deal.name,
+      deal.contact?.name,
+      deal.contact?.email,
+      deal.company?.name,
+    ]
+      .filter(Boolean)
+      .some(text => text.toLowerCase().includes(query));
+  });
+});
+
+// "12 abertas · R$ 45.000": what is still in play, one total per currency.
+const openSummary = computed(() => {
+  const open = deals.value.filter(
+    deal => deal.status === CRM_DEAL_STATUSES.OPEN
+  );
+  const totals = new Map();
+  open.forEach(deal => {
+    const currency = deal.currency || DEFAULT_DEAL_CURRENCY;
+    totals.set(
+      currency,
+      (totals.get(currency) || 0) + (Number(deal.value) || 0)
+    );
+  });
+  return {
+    count: open.length,
+    value: [...totals.entries()]
+      .map(([currency, amount]) => formatDealValue(amount, currency))
+      .join(' · '),
+  };
+});
 
 const pipelineOptions = computed(() =>
   pipelines.value.map(pipeline => ({
@@ -169,6 +221,20 @@ const handleAddDeal = stage => {
   });
 };
 
+const handleQuickAdd = async ({ stage, name, value }) => {
+  try {
+    await dealsStore.create({
+      name,
+      value,
+      pipelineId: activePipeline.value?.id,
+      pipelineStageId: stage.id,
+    });
+    useAlert(t('CRM.FORM.CREATE_SUCCESS'));
+  } catch (error) {
+    useAlert(error.message || t('CRM.FORM.SAVE_ERROR'));
+  }
+};
+
 const handleDealClick = deal => {
   router.push(accountScopedRoute('crm_deal_detail_index', { dealId: deal.id }));
 };
@@ -230,7 +296,44 @@ onMounted(initialize);
       @customize="router.push(accountScopedRoute('crm_settings_index'))"
     />
 
-    <div v-else class="relative h-full">
+    <div v-else class="relative flex flex-col h-full">
+      <div
+        class="flex flex-wrap items-center gap-2 px-4 pt-4 text-sm text-n-slate-11"
+      >
+        <label
+          class="flex items-center gap-2 h-8 px-2 rounded-lg bg-n-alpha-1 w-full sm:w-64"
+        >
+          <span class="i-lucide-search size-4 shrink-0 text-n-slate-10" />
+          <input
+            v-model="search"
+            type="search"
+            :placeholder="t('CRM.PIPELINE.SEARCH')"
+            :aria-label="t('CRM.PIPELINE.SEARCH')"
+            class="flex-1 min-w-0 h-full p-0 mb-0 text-sm bg-transparent border-0 outline-none text-n-slate-12"
+          />
+        </label>
+        <Button
+          size="sm"
+          :variant="onlyMine ? 'faded' : 'ghost'"
+          :color="onlyMine ? 'blue' : 'slate'"
+          icon="i-lucide-user-round"
+          :label="t('CRM.PIPELINE.ONLY_MINE')"
+          :aria-pressed="onlyMine"
+          @click="onlyMine = !onlyMine"
+        />
+        <span class="ml-auto">
+          {{
+            t(
+              'CRM.PIPELINE.OPEN_SUMMARY',
+              { count: openSummary.count },
+              openSummary.count
+            )
+          }}
+          <strong v-if="openSummary.count" class="text-n-slate-12">
+            · {{ openSummary.value }}
+          </strong>
+        </span>
+      </div>
       <div
         v-if="isBoardLoading"
         class="absolute inset-0 z-10 flex items-center justify-center bg-n-surface-1"
@@ -239,8 +342,11 @@ onMounted(initialize);
       </div>
       <KanbanBoard
         ref="boardRef"
+        class="flex-1 min-h-0"
         :stages="stages"
         :deals="deals"
+        :is-filtered="isFiltered"
+        @quick-add="handleQuickAdd"
         @move="handleMove"
         @reorder="handleReorder"
         @add-deal="handleAddDeal"

@@ -90,7 +90,17 @@
       "GO_TO_SETTINGS": "Go to settings",
       "MOVE_SUCCESS": "Deal moved",
       "MOVE_ERROR": "Could not move the deal",
-      "REORDER_ERROR": "Could not reorder the deals"
+      "REORDER_ERROR": "Could not reorder the deals",
+      "SEARCH": "Search deal, contact or company",
+      "ONLY_MINE": "Only mine",
+      "OPEN_SUMMARY": "None open | 1 open | {count} open",
+      "QUICK_ADD": {
+        "NAME": "Deal name",
+        "VALUE": "Value (optional)",
+        "SAVE": "Add",
+        "CANCEL": "Cancel",
+        "MORE": "More details"
+      }
     },
     "DEALS": {
       "TITLE": "Opportunities",

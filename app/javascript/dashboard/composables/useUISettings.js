@@ -4,6 +4,7 @@ import wootConstants from 'dashboard/constants/globals';
 
 export const DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER = Object.freeze([
   { name: 'conversation_actions' },
+  { name: 'crm_deals' },
   { name: 'macros' },
   { name: 'conversation_info' },
   { name: 'contact_attributes' },
@@ -45,11 +46,16 @@ const useConversationSidebarItemsOrder = uiSettings => {
     }
     // Create a copy of itemsOrder to avoid mutating the original store object.
     const itemsOrderCopy = [...itemsOrder];
-    // If the sidebar order doesn't have the new elements, then add them to the list.
-    DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER.forEach(item => {
-      if (!itemsOrderCopy.find(i => i.name === item.name)) {
-        itemsOrderCopy.push(item);
-      }
+    // If the sidebar order doesn't have the new elements, then add them to the
+    // list: right after the item that precedes them by default, else at the end.
+    DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER.forEach((item, index) => {
+      if (itemsOrderCopy.find(i => i.name === item.name)) return;
+      const previous = DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER[index - 1];
+      const at = previous
+        ? itemsOrderCopy.findIndex(i => i.name === previous.name)
+        : -1;
+      if (at === -1) itemsOrderCopy.push(item);
+      else itemsOrderCopy.splice(at + 1, 0, item);
     });
     return itemsOrderCopy;
   });

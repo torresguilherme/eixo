@@ -17,6 +17,7 @@ import ConversationParticipant from './ConversationParticipant.vue';
 import ContactInfo from './contact/ContactInfo.vue';
 import UnverifiedVisitorBadge from 'dashboard/components-next/Conversation/UnverifiedVisitorBadge.vue';
 import ContactNotes from './contact/ContactNotes.vue';
+import ConversationDeals from './ConversationDeals.vue';
 import ConversationInfo from './ConversationInfo.vue';
 import CustomAttributes from './customAttributes/CustomAttributes.vue';
 import SharedFiles from './SharedFiles.vue';
@@ -79,6 +80,16 @@ const isLinearConnected = computed(
 );
 
 const store = useStore();
+const currentAccountId = useMapGetter('getCurrentAccountId');
+const isFeatureEnabledonAccount = useMapGetter(
+  'accounts/isFeatureEnabledonAccount'
+);
+const isCrmEnabled = computed(() =>
+  isFeatureEnabledonAccount.value(
+    currentAccountId.value,
+    FEATURE_FLAGS.CRM_PIPELINE
+  )
+);
 const stripeIntegration = useFunctionGetter(
   'integrations/getIntegration',
   'stripe'
@@ -148,6 +159,7 @@ onMounted(() => {
 </script>
 
 <template>
+  <!-- Deals start open (the key stores "closed"): sales context first. -->
   <div class="w-full">
     <SidebarActionsHeader
       :title="$t('CONVERSATION.SIDEBAR.CONTACT')"
@@ -184,6 +196,20 @@ onMounted(() => {
               <ConversationAction
                 :conversation-id="conversationId"
                 :inbox-id="inboxId"
+              />
+            </AccordionItem>
+          </div>
+          <div v-else-if="element.name === 'crm_deals' && isCrmEnabled">
+            <AccordionItem
+              :title="$t('CONVERSATION_SIDEBAR.ACCORDION.DEALS')"
+              :is-open="!isContactSidebarItemOpen('is_crm_deals_closed')"
+              compact
+              @toggle="toggleSidebarUIState('is_crm_deals_closed')"
+            >
+              <ConversationDeals
+                :conversation-id="conversationId"
+                :contact-id="contactId"
+                :contact-name="contact.name || ''"
               />
             </AccordionItem>
           </div>

@@ -76,6 +76,30 @@ describe('useUISettings', () => {
     );
   });
 
+  it('inserts a missing item after its default neighbour in a saved order', () => {
+    const saved = getUISettingsMock.value.conversation_sidebar_items_order;
+    getUISettingsMock.value.conversation_sidebar_items_order = [
+      { name: 'contact_notes' },
+      { name: 'conversation_actions' },
+    ];
+    try {
+      const { conversationSidebarItemsOrder } = useUISettings();
+      const names = conversationSidebarItemsOrder.value.map(item => item.name);
+      const at = names.indexOf('conversation_actions');
+      expect(names[0]).toBe('contact_notes');
+      expect(names.slice(at, at + 3)).toEqual([
+        'conversation_actions',
+        'crm_deals',
+        'macros',
+      ]);
+      expect(names).toHaveLength(
+        DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER.length
+      );
+    } finally {
+      getUISettingsMock.value.conversation_sidebar_items_order = saved;
+    }
+  });
+
   it('returns correct contact sidebar items order', () => {
     const { contactSidebarItemsOrder } = useUISettings();
     expect(contactSidebarItemsOrder.value).toEqual(

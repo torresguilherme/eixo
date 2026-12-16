@@ -40,11 +40,41 @@ describe('KanbanColumn', () => {
     expect(wrapper.text()).toContain('·');
   });
 
-  it('emits add with the stage when the footer button is clicked', async () => {
+  it('opens the quick add form from the footer and emits quickAdd', async () => {
     const wrapper = mountColumn();
 
-    await wrapper.find('button').trigger('click');
+    await wrapper.find('footer button').trigger('click');
+    const inputs = wrapper.findAll('form input');
+    expect(inputs).toHaveLength(2);
+
+    await inputs[0].setValue('Implante Maria');
+    await inputs[1].setValue('1500');
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('quickAdd')).toEqual([
+      [{ stage, name: 'Implante Maria', value: 1500 }],
+    ]);
+    // The form stays open and clean for the next deal.
+    expect(wrapper.find('form input').element.value).toBe('');
+  });
+
+  it('does not emit quickAdd without a name', async () => {
+    const wrapper = mountColumn();
+
+    await wrapper.find('footer button').trigger('click');
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('quickAdd')).toBeUndefined();
+  });
+
+  it('opens the full form from "more details" with the stage', async () => {
+    const wrapper = mountColumn();
+
+    await wrapper.find('footer button').trigger('click');
+    const buttons = wrapper.findAll('form button');
+    await buttons[buttons.length - 1].trigger('click');
 
     expect(wrapper.emitted('add')).toEqual([[stage]]);
+    expect(wrapper.find('form').exists()).toBe(false);
   });
 });

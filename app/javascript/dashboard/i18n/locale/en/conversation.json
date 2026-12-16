@@ -535,7 +535,8 @@
       "MACROS": "Macros",
       "LINEAR_ISSUES": "Linked Linear Issues",
       "SHOPIFY_ORDERS": "Shopify Orders",
-      "SHARED_FILES": "Attachments"
+      "SHARED_FILES": "Attachments",
+      "DEALS": "Deals"
     },
     "SHARED_FILES": {
       "EMPTY": "No attachments yet",
@@ -644,5 +645,14 @@
   },
   "GALLERY_VIEW": {
     "ERROR_DOWNLOADING": "Unable to download attachment. Please try again"
+  },
+  "CONVERSATION_DEALS": {
+    "EMPTY": "This contact has no deal yet.",
+    "CREATE": "Create deal",
+    "CREATED": "Deal created and linked to this conversation",
+    "DEFAULT_NAME": "New deal",
+    "STAGE": "Deal stage",
+    "WON": "Won",
+    "LOST": "Lost"
   }
 }

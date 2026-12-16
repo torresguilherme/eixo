@@ -90,7 +90,17 @@
       "GO_TO_SETTINGS": "Ir para configurações",
       "MOVE_SUCCESS": "Negociação movida",
       "MOVE_ERROR": "Não foi possível mover a negociação",
-      "REORDER_ERROR": "Não foi possível reordenar as negociações"
+      "REORDER_ERROR": "Não foi possível reordenar as negociações",
+      "SEARCH": "Buscar negociação, contato ou empresa",
+      "ONLY_MINE": "Só as minhas",
+      "OPEN_SUMMARY": "Nenhuma aberta | 1 aberta | {count} abertas",
+      "QUICK_ADD": {
+        "NAME": "Nome da negociação",
+        "VALUE": "Valor (opcional)",
+        "SAVE": "Adicionar",
+        "CANCEL": "Cancelar",
+        "MORE": "Mais detalhes"
+      }
     },
     "DEALS": {
       "TITLE": "Negociações",
