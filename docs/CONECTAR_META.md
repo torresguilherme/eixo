@@ -53,6 +53,21 @@ Facebook" do EIXO volta com "Algo deu errado, por favor, atualize a página".
    "Login unificado" e preencha o ID do app, a chave secreta e o ID dessa
    configuração.
 
+### Testar antes da aprovação da Meta
+
+Enquanto o app está **em desenvolvimento**, a Meta só entrega ao EIXO mensagens
+de contas com função no app. Para testar o Instagram:
+
+1. Em **Funções do app › Funções › Adicionar pessoas**, escolha **Testador do
+   Instagram** e informe o usuário que vai mandar a DM de teste.
+2. Esse usuário aceita o convite em `https://www.instagram.com/accounts/manage_access/`,
+   aba **Convites de testador**. Não chega notificação: é preciso abrir a tela.
+3. Mande a DM desse perfil para a conta conectada. Ela aparece no EIXO em
+   segundos, e a resposta enviada pelo EIXO chega no Instagram.
+
+Para atender qualquer cliente, envie o app para a **Análise de App** pedindo
+acesso avançado a `instagram_manage_messages` e `pages_messaging`, e publique-o.
+
 ## 2. Colocar as chaves no EIXO
 
 Entre como Super Admin em `https://app.eixocrm.cv/super_admin` ›
