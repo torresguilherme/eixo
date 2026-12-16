@@ -143,4 +143,36 @@ describe('KanbanBoard', () => {
 
     expect(wrapper.emitted('move')[0]).toEqual([deals[0], stages[1]]);
   });
+
+  describe('closing by drop', () => {
+    const withClosed = [
+      ...stages,
+      { id: 3, name: 'Won', color: '#0a0', stageType: 'won' },
+      { id: 4, name: 'Lost', color: '#a00', stageType: 'lost' },
+    ];
+
+    it('hides won and lost columns when showClosed is off', () => {
+      const wrapper = mountBoard({ stages: withClosed, showClosed: false });
+      const names = wrapper
+        .findAllComponents(KanbanColumn)
+        .map(column => column.props('stage').name);
+      expect(names).toEqual(['Qualify', 'Proposal']);
+    });
+
+    it('keeps every column by default', () => {
+      const wrapper = mountBoard({ stages: withClosed });
+      expect(wrapper.findAllComponents(KanbanColumn)).toHaveLength(4);
+    });
+
+    it('emits move with the won stage when a card is dropped on its zone', async () => {
+      const wrapper = mountBoard({ stages: withClosed, showClosed: false });
+      const zone = wrapper
+        .findAllComponents(DraggableStub)
+        .find(draggable => draggable.attributes('data-stage-type') === 'won');
+
+      await zone.vm.$emit('change', { added: { element: deals[0] } });
+
+      expect(wrapper.emitted('move')).toEqual([[deals[0], withClosed[2]]]);
+    });
+  });
 });

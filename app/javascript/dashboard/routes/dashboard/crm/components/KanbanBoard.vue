@@ -4,7 +4,11 @@ import { useI18n } from 'vue-i18n';
 import Draggable from 'vuedraggable';
 import KanbanColumn from './KanbanColumn.vue';
 import DealCard from './DealCard.vue';
-import { DEFAULT_DEAL_CURRENCY } from 'dashboard/helper/crm/constants';
+import {
+  CRM_STAGE_TYPES,
+  DEFAULT_DEAL_CURRENCY,
+} from 'dashboard/helper/crm/constants';
+import { dealStageColor } from 'dashboard/helper/crm/dealFormatters';
 
 const props = defineProps({
   stages: { type: Array, default: () => [] },
@@ -12,6 +16,9 @@ const props = defineProps({
   // While the board is filtered a column shows only part of its deals, so a
   // reorder would save a partial order: only moves between stages count then.
   isFiltered: { type: Boolean, default: false },
+  // Won/lost columns only fill up over time: hidden, a deal is closed by
+  // dropping it on the bar that shows up at the bottom while dragging.
+  showClosed: { type: Boolean, default: true },
 });
 
 const emit = defineEmits([
@@ -25,6 +32,30 @@ const emit = defineEmits([
 const { t } = useI18n();
 
 const columns = ref([]);
+const isDragging = ref(false);
+
+const isClosedStage = stage =>
+  [CRM_STAGE_TYPES.WON, CRM_STAGE_TYPES.LOST].includes(stage.stageType);
+const visibleStages = computed(() =>
+  props.showClosed
+    ? props.stages
+    : props.stages.filter(stage => !isClosedStage(stage))
+);
+
+// Drop targets for closing a deal, one per won/lost stage. Each holds the
+// dropped card only until the move is emitted.
+const closeZones = ref([]);
+const buildCloseZones = () => {
+  closeZones.value = props.stages
+    .filter(isClosedStage)
+    .map(stage => ({ stage, deals: [] }));
+};
+
+const handleZoneChange = (change, zone) => {
+  if (!change.added) return;
+  zone.deals = [];
+  emit('move', change.added.element, zone.stage);
+};
 
 // Deals in a column can carry different currencies, so each column keeps one
 // total per currency instead of summing them into a single misleading figure.
@@ -42,7 +73,8 @@ const columnTotals = deals => {
 };
 
 const buildColumns = () => {
-  columns.value = props.stages.map(stage => ({
+  buildCloseZones();
+  columns.value = visibleStages.value.map(stage => ({
     stage,
     deals: props.deals.filter(deal => deal.pipelineStageId === stage.id),
   }));
@@ -56,7 +88,13 @@ const dealsSignature = computed(() =>
     .join('|')
 );
 
-watch([() => props.stages, dealsSignature], buildColumns, { immediate: true });
+watch(
+  [() => props.stages, () => props.showClosed, dealsSignature],
+  buildColumns,
+  {
+    immediate: true,
+  }
+);
 
 const handleChange = (change, column) => {
   if (change.added) {
@@ -78,38 +116,81 @@ defineExpose({ rebuild: buildColumns });
 </script>
 
 <template>
-  <div class="flex h-full gap-4 p-4 overflow-x-auto">
-    <KanbanColumn
-      v-for="column in columns"
-      :key="column.stage.id"
-      :stage="column.stage"
-      :count="column.deals.length"
-      :totals="columnTotals(column.deals)"
-      @add="stage => emit('add-deal', stage)"
-      @quick-add="payload => emit('quick-add', payload)"
+  <div class="relative h-full">
+    <div class="flex h-full gap-4 p-4 overflow-x-auto">
+      <KanbanColumn
+        v-for="column in columns"
+        :key="column.stage.id"
+        :stage="column.stage"
+        :count="column.deals.length"
+        :totals="columnTotals(column.deals)"
+        @add="stage => emit('add-deal', stage)"
+        @quick-add="payload => emit('quick-add', payload)"
+      >
+        <Draggable
+          v-model="column.deals"
+          :group="{ name: 'crm-deals' }"
+          item-key="id"
+          class="flex flex-col gap-2 min-h-[4rem]"
+          filter=".crm-deal-locked"
+          :prevent-on-filter="false"
+          ghost-class="opacity-50"
+          @start="isDragging = true"
+          @end="isDragging = false"
+          @change="change => handleChange(change, column)"
+        >
+          <template #item="{ element }">
+            <DealCard
+              :deal="element"
+              @click="deal => emit('deal-click', deal)"
+            />
+          </template>
+          <template #footer>
+            <p
+              v-if="!column.deals.length"
+              class="py-6 mb-0 text-xs text-center text-n-slate-10"
+            >
+              {{ t('CRM.PIPELINE.NO_DEALS') }}
+            </p>
+          </template>
+        </Draggable>
+      </KanbanColumn>
+    </div>
+    <div
+      v-show="isDragging && closeZones.length"
+      class="absolute inset-x-4 bottom-4 z-20 flex gap-3"
     >
       <Draggable
-        v-model="column.deals"
-        :group="{ name: 'crm-deals' }"
+        v-for="zone in closeZones"
+        :key="zone.stage.id"
+        v-model="zone.deals"
+        :group="{ name: 'crm-deals', pull: false, put: true }"
         item-key="id"
-        class="flex flex-col gap-2 min-h-[4rem]"
-        filter=".crm-deal-locked"
-        :prevent-on-filter="false"
-        ghost-class="opacity-50"
-        @change="change => handleChange(change, column)"
+        class="flex items-center justify-center flex-1 h-16 text-sm font-medium border-2 border-dashed rounded-xl bg-n-solid-1/95 backdrop-blur [&>article]:hidden"
+        :style="{
+          borderColor: dealStageColor(zone.stage),
+          color: dealStageColor(zone.stage),
+        }"
+        :data-stage-type="zone.stage.stageType"
+        @change="change => handleZoneChange(change, zone)"
       >
-        <template #item="{ element }">
-          <DealCard :deal="element" @click="deal => emit('deal-click', deal)" />
+        <template #item>
+          <span />
         </template>
-        <template #footer>
-          <p
-            v-if="!column.deals.length"
-            class="py-6 mb-0 text-xs text-center text-n-slate-10"
-          >
-            {{ t('CRM.PIPELINE.NO_DEALS') }}
-          </p>
+        <template #header>
+          <span class="flex items-center gap-2 pointer-events-none">
+            <span
+              :class="
+                zone.stage.stageType === 'won'
+                  ? 'i-lucide-trophy'
+                  : 'i-lucide-circle-x'
+              "
+              class="size-4"
+            />
+            {{ zone.stage.name }}
+          </span>
         </template>
       </Draggable>
-    </KanbanColumn>
+    </div>
   </div>
 </template>

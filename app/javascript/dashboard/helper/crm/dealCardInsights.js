@@ -47,6 +47,8 @@ export const dealCardInsights = (deal, now = Date.now()) => {
     openTasksCount: insights.openTasksCount || 0,
     needsNextStep: isOpen && deal?.boardInsights && !insights.openTasksCount,
     closeDatePast: isOpen && isCloseDatePast(deal?.expectedCloseDate, now),
+    // The linked conversation that moved last: its channel and activity.
+    lastConversation: insights.lastConversation || null,
   };
 };
 

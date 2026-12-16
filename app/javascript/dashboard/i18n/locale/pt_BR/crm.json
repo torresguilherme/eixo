@@ -100,7 +100,8 @@
         "SAVE": "Adicionar",
         "CANCEL": "Cancelar",
         "MORE": "Mais detalhes"
-      }
+      },
+      "SHOW_CLOSED": "Mostrar fechadas"
     },
     "DEALS": {
       "TITLE": "Negociações",
@@ -400,7 +401,8 @@
       "NO_NEXT_STEP": "Sem próximo passo: crie uma tarefa",
       "IN_STAGE_TODAY": "Entrou hoje na etapa",
       "IN_STAGE_DAYS": "{count} dia na etapa | {count} dias na etapa",
-      "STALLED_HINT": "Parada há muito tempo nesta etapa"
+      "STALLED_HINT": "Parada há muito tempo nesta etapa",
+      "LAST_CONVERSATION": "Última atividade na conversa"
     },
     "TEMPLATES": {
       "TITLE": "Monte seu funil de vendas em 1 clique",
@@ -682,6 +684,14 @@
           "TOO_MANY_STEPS": "interrompido: passos demais"
         }
       }
+    },
+    "AUTO_DEAL": {
+      "LABEL": "Conversa nova vira negociação",
+      "HINT": "Cada conversa nova entra na primeira etapa deste funil. Se o contato já tem uma negociação aberta aqui, a conversa é ligada a ela.",
+      "ON": "Pronto: conversas novas vão entrar no funil",
+      "OFF": "Conversas novas não vão mais criar negociação",
+      "RULE_NAME": "Conversa nova vira negociação ({pipeline})",
+      "RULE_DESCRIPTION": "Criada pelo funil de vendas. Desligue por lá ou aqui."
     }
   }
 }

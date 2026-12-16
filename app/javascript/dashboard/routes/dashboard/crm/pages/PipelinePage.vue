@@ -24,6 +24,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import CrmPageLayout from '../components/CrmPageLayout.vue';
 import KanbanBoard from '../components/KanbanBoard.vue';
 import PipelineTemplatePicker from '../components/PipelineTemplatePicker.vue';
+import AutoDealToggle from '../components/AutoDealToggle.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
 import LoseDealDialog from '../components/deal-detail/LoseDealDialog.vue';
 
@@ -56,6 +57,7 @@ const currentUser = useMapGetter('getCurrentUser');
 // Board filters, applied in the browser over the deals already loaded.
 const search = ref('');
 const onlyMine = ref(false);
+const showClosed = ref(false);
 const isFiltered = computed(() =>
   Boolean(search.value.trim() || onlyMine.value)
 );
@@ -321,6 +323,20 @@ onMounted(initialize);
           :aria-pressed="onlyMine"
           @click="onlyMine = !onlyMine"
         />
+        <Button
+          size="sm"
+          :variant="showClosed ? 'faded' : 'ghost'"
+          :color="showClosed ? 'blue' : 'slate'"
+          icon="i-lucide-archive"
+          :label="t('CRM.PIPELINE.SHOW_CLOSED')"
+          :aria-pressed="showClosed"
+          @click="showClosed = !showClosed"
+        />
+        <AutoDealToggle
+          v-if="isAdmin && activePipeline"
+          :pipeline="activePipeline"
+          class="ml-2"
+        />
         <span class="ml-auto">
           {{
             t(
@@ -346,6 +362,7 @@ onMounted(initialize);
         :stages="stages"
         :deals="deals"
         :is-filtered="isFiltered"
+        :show-closed="showClosed"
         @quick-add="handleQuickAdd"
         @move="handleMove"
         @reorder="handleReorder"

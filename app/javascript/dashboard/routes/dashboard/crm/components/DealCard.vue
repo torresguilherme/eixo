@@ -12,6 +12,8 @@ import {
   shortCardDate,
 } from 'dashboard/helper/crm/dealCardInsights';
 import { CRM_DEAL_STATUSES } from 'dashboard/helper/crm/constants';
+import { getInboxIconByType } from 'dashboard/helper/inbox';
+import { dynamicTime } from 'shared/helpers/timeHelper';
 
 const props = defineProps({
   deal: { type: Object, required: true },
@@ -45,6 +47,17 @@ const taskLabel = computed(() => {
   if (nextTaskState === 'today') return t('CRM.CARD.TASK_TODAY');
   return shortCardDate(nextTaskDueAt);
 });
+
+// "WhatsApp icon · há 2 horas": where the lead talks and how fresh it is.
+const lastConversation = computed(() => insights.value.lastConversation);
+const channelIcon = computed(() =>
+  lastConversation.value
+    ? getInboxIconByType(lastConversation.value.channelType, null, 'line')
+    : ''
+);
+const lastActivityLabel = computed(() =>
+  dynamicTime(lastConversation.value?.lastActivityAt)
+);
 
 const stageAgeLabel = computed(() => {
   const days = insights.value.daysInStage;
@@ -125,7 +138,15 @@ const stageAgeLabel = computed(() => {
         {{ shortCardDate(deal.expectedCloseDate) }}
       </span>
       <span
-        v-if="!stageAgeLabel && !deal.expectedCloseDate"
+        v-if="lastConversation"
+        class="flex items-center gap-1"
+        :title="t('CRM.CARD.LAST_CONVERSATION')"
+      >
+        <span :class="channelIcon" class="size-3" />
+        {{ lastActivityLabel }}
+      </span>
+      <span
+        v-if="!stageAgeLabel && !deal.expectedCloseDate && !lastConversation"
         class="flex items-center gap-1"
       >
         {{ formatDealDate(deal.updatedAt) }}

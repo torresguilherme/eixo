@@ -100,7 +100,8 @@
         "SAVE": "Add",
         "CANCEL": "Cancel",
         "MORE": "More details"
-      }
+      },
+      "SHOW_CLOSED": "Show closed"
     },
     "DEALS": {
       "TITLE": "Opportunities",
@@ -400,7 +401,8 @@
       "NO_NEXT_STEP": "No next step: create a task",
       "IN_STAGE_TODAY": "Entered the stage today",
       "IN_STAGE_DAYS": "{count} day in stage | {count} days in stage",
-      "STALLED_HINT": "Stuck in this stage for a long time"
+      "STALLED_HINT": "Stuck in this stage for a long time",
+      "LAST_CONVERSATION": "Last conversation activity"
     },
     "TEMPLATES": {
       "TITLE": "Set up your sales funnel in 1 click",
@@ -682,6 +684,14 @@
           "TOO_MANY_STEPS": "stopped: too many steps"
         }
       }
+    },
+    "AUTO_DEAL": {
+      "LABEL": "New conversation becomes a deal",
+      "HINT": "Each new conversation enters the first stage of this pipeline. If the contact already has an open deal here, the conversation is linked to it.",
+      "ON": "Done: new conversations will enter the pipeline",
+      "OFF": "New conversations will no longer create deals",
+      "RULE_NAME": "New conversation becomes a deal ({pipeline})",
+      "RULE_DESCRIPTION": "Created from the sales pipeline. Turn it off there or here."
     }
   }
 }

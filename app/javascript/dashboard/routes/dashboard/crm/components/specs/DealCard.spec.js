@@ -163,6 +163,22 @@ describe('DealCard', () => {
     expect(mountCard(deal).text()).toContain('2024');
   });
 
+  it('shows the channel and last activity of the linked conversation', () => {
+    const deal = buildDeal({
+      boardInsights: buildInsights({
+        lastConversation: {
+          id: 4,
+          channelType: 'Channel::Whatsapp',
+          lastActivityAt: seconds(new Date(Date.now() - 2 * 60 * 60 * 1000)),
+        },
+      }),
+    });
+
+    const wrapper = mountCard(deal);
+    expect(wrapper.find('.i-woot-whatsapp').exists()).toBe(true);
+    expect(wrapper.text()).toMatch(/2 hours ago|há 2 horas/);
+  });
+
   it('does not nag about a closed deal', () => {
     const deal = buildDeal({
       status: 'won',
