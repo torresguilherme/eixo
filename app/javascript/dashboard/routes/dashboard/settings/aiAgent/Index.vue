@@ -9,7 +9,8 @@ import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
-import Input from 'dashboard/components-next/input/Input.vue';
+import AutocompleteInput from 'dashboard/components-next/autocomplete/AutocompleteInput.vue';
+import { suggestionList } from 'dashboard/helper/suggestions';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import RadioCard from 'dashboard/components-next/radioCard/RadioCard.vue';
@@ -23,6 +24,9 @@ import {
 } from './aiAgentDefaults';
 
 const { t } = useI18n();
+const agentNameSuggestions = computed(() =>
+  suggestionList(t, 'CRM.SUGGESTIONS.AGENT_NAMES')
+);
 const route = useRoute();
 const router = useRouter();
 const store = useAiAgentsStore();
@@ -257,8 +261,9 @@ const inboxIcon = inbox =>
             :title="t('AI_AGENT.BEHAVIOR.TITLE')"
             :description="t('AI_AGENT.BEHAVIOR.DESCRIPTION')"
           >
-            <Input
+            <AutocompleteInput
               v-model="form.name"
+              :suggestions="agentNameSuggestions"
               :label="t('AI_AGENT.BEHAVIOR.NAME_LABEL')"
               :placeholder="t('AI_AGENT.DEFAULTS.NAME')"
             />

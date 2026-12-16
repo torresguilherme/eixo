@@ -7,6 +7,8 @@ import { useCrmDealLossReasonsStore } from 'dashboard/stores/crm/dealLossReasons
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import AutocompleteInput from 'dashboard/components-next/autocomplete/AutocompleteInput.vue';
+import { suggestionList } from 'dashboard/helper/suggestions';
 
 const { t } = useI18n();
 const store = useCrmDealLossReasonsStore();
@@ -18,6 +20,13 @@ const drafts = ref({});
 const renaming = new Set();
 
 const reasons = computed(() => store.getLossReasons);
+const reasonSuggestions = computed(() =>
+  suggestionList(
+    t,
+    'CRM.SUGGESTIONS.LOSS_REASONS',
+    reasons.value.map(reason => reason.name)
+  )
+);
 const isSaving = computed(() => store.getUIFlags.savingItem);
 
 const draftOf = reason => drafts.value[reason.id] ?? reason.name;
@@ -121,10 +130,10 @@ onMounted(async () => {
     </ul>
 
     <form class="flex items-center gap-2" @submit.prevent="addReason">
-      <Input
+      <AutocompleteInput
         v-model="newName"
+        :suggestions="reasonSuggestions"
         :placeholder="t('CRM.SETTINGS.LOSS_REASONS.NEW_PLACEHOLDER')"
-        :aria-label="t('CRM.SETTINGS.LOSS_REASONS.NEW_PLACEHOLDER')"
         class="flex-1"
       />
       <Button

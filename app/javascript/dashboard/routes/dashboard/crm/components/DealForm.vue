@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
-import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import AutocompleteInput from 'dashboard/components-next/autocomplete/AutocompleteInput.vue';
+import { suggestionList } from 'dashboard/helper/suggestions';
 import RelationSelect from './RelationSelect.vue';
 import {
   DEFAULT_DEAL_CURRENCY,
@@ -22,6 +23,9 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const sourceSuggestions = computed(() =>
+  suggestionList(t, 'CRM.SUGGESTIONS.SOURCES')
+);
 
 const isEdit = computed(() => Boolean(props.deal?.id));
 
@@ -248,11 +252,11 @@ const handleSubmit = () => {
       </label>
     </div>
 
-    <TextArea
+    <AutocompleteInput
       v-model="form.source"
+      :suggestions="sourceSuggestions"
       :label="t('CRM.FORM.SOURCE')"
-      :max-length="255"
-      show-character-count
+      :maxlength="255"
     />
 
     <div class="flex items-center justify-end gap-2">

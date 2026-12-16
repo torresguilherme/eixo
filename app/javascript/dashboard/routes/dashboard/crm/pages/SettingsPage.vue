@@ -339,6 +339,7 @@ onMounted(initialize);
     <StageFormDialog
       ref="stageDialogRef"
       :is-submitting="isSubmitting"
+      :existing-names="localStages.map(stage => stage.name)"
       @submit="handleStageSubmit"
     />
   </CrmPageLayout>

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, useId, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue';
 
 // A text field that suggests as you type. The value stays free text (pick a
 // suggestion or keep what you wrote), unlike a select. Arrow keys move through
@@ -11,6 +11,9 @@ const props = defineProps({
   label: { type: String, default: '' },
   placeholder: { type: String, default: '' },
   message: { type: String, default: '' },
+  messageType: { type: String, default: 'info' },
+  autofocus: { type: Boolean, default: false },
+  maxlength: { type: Number, default: null },
   loading: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   maxResults: { type: Number, default: 8 },
@@ -21,6 +24,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'select']);
 
 const id = useId();
+const inputRef = ref(null);
 const isOpen = ref(false);
 const activeIndex = ref(-1);
 
@@ -97,6 +101,14 @@ const onFocus = () => {
   if (props.openOnFocus) isOpen.value = true;
 };
 
+// Dialogs mount their content after open, so the autofocus attribute alone
+// is not enough.
+onMounted(async () => {
+  if (!props.autofocus) return;
+  await nextTick();
+  inputRef.value?.focus();
+});
+
 // Let a click on a suggestion land before the list closes.
 const onBlur = () => {
   setTimeout(() => {
@@ -117,6 +129,7 @@ const onBlur = () => {
     <div class="relative">
       <input
         :id="id"
+        ref="inputRef"
         :value="modelValue"
         type="text"
         role="combobox"
@@ -128,6 +141,8 @@ const onBlur = () => {
         "
         :placeholder="placeholder"
         :disabled="disabled"
+        :autofocus="autofocus"
+        :maxlength="maxlength"
         class="block w-full h-10 px-3 mb-0 text-sm border-0 rounded-lg outline outline-1 -outline-offset-1 outline-n-weak bg-n-alpha-black2 text-n-slate-12 placeholder:text-n-slate-10 focus:outline-n-brand disabled:opacity-50 pe-8"
         @input="update($event.target.value)"
         @keydown="onKeydown"
@@ -170,6 +185,12 @@ const onBlur = () => {
         </span>
       </li>
     </ul>
-    <p v-if="message" class="mb-0 text-xs text-n-slate-11">{{ message }}</p>
+    <p
+      v-if="message"
+      class="mb-0 text-xs"
+      :class="messageType === 'error' ? 'text-n-ruby-11' : 'text-n-slate-11'"
+    >
+      {{ message }}
+    </p>
   </div>
 </template>
