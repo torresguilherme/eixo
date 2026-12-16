@@ -73,7 +73,7 @@ const stageAgeLabel = computed(() => {
     role="button"
     tabindex="0"
     :aria-label="deal.name"
-    class="flex flex-col gap-2 p-3 transition-colors border rounded-lg cursor-pointer bg-n-solid-1 hover:border-n-slate-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+    class="flex flex-col gap-2 p-3 transition-[border-color,box-shadow,transform] duration-150 border rounded-xl cursor-pointer bg-n-solid-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-n-slate-6 hover:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.12)] hover:-translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
     :class="[
       { 'crm-deal-locked': isClosed },
       insights.isStalled ? 'border-n-amber-6' : 'border-n-weak',
@@ -86,13 +86,15 @@ const stageAgeLabel = computed(() => {
       <p class="mb-0 text-sm font-medium text-n-slate-12 line-clamp-2">
         {{ deal.name }}
       </p>
-      <DealStatusBadge :status="deal.status" />
+      <DealStatusBadge v-if="isClosed" :status="deal.status" />
     </div>
     <p v-if="secondaryLine" class="mb-0 text-xs truncate text-n-slate-11">
       {{ secondaryLine }}
     </p>
     <div class="flex items-center justify-between gap-2">
-      <span class="text-sm font-semibold text-n-slate-12">
+      <span
+        class="text-sm font-semibold tracking-tight tabular-nums text-n-slate-12"
+      >
         {{ formatDealValue(deal.value, deal.currency) }}
       </span>
       <Avatar

@@ -3,6 +3,9 @@ import { useRouter } from 'vue-router';
 import { useMapGetter } from 'dashboard/composables/store';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 import SearchAPI from 'dashboard/api/search';
+import CrmDealsAPI from 'dashboard/api/crm/deals';
+import ProposalsAPI from 'dashboard/api/proposals/proposals';
+import { formatDealValue } from 'dashboard/helper/crm/dealFormatters';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import {
   ROLES,
@@ -29,6 +32,10 @@ export function useSearchCommands() {
   const canSearchContacts = () =>
     isFeatureFlagEnabled(FEATURE_FLAGS.CRM) &&
     checkPermissions([...ROLES, CONTACT_PERMISSIONS]);
+  const canSearchDeals = () =>
+    isFeatureFlagEnabled(FEATURE_FLAGS.CRM_PIPELINE) && checkPermissions(ROLES);
+  const canSearchProposals = () =>
+    isFeatureFlagEnabled(FEATURE_FLAGS.PROPOSALS) && checkPermissions(ROLES);
   const canSearchArticles = () =>
     isFeatureFlagEnabled(FEATURE_FLAGS.HELP_CENTER) &&
     checkPermissions([...ROLES, PORTAL_PERMISSIONS]);
@@ -103,6 +110,44 @@ export function useSearchCommands() {
     }));
   };
 
+  const searchDeals = async ({ text, signal }) => {
+    if (!canSearchDeals()) return [];
+
+    const { data } = await CrmDealsAPI.get({ q: text }, { signal });
+    return (data.payload || []).slice(0, LIMIT).map(deal => ({
+      id: `deal-${deal.id}`,
+      title: deal.name,
+      subtitle: [deal.contact?.name, deal.pipeline_stage?.name]
+        .filter(Boolean)
+        .join(' · '),
+      badge: formatDealValue(deal.value, deal.currency),
+      section: t('COMMAND_BAR.SECTIONS.DEALS'),
+      icon: 'i-lucide-handshake',
+      run: () =>
+        router.push(
+          frontendURL(`accounts/${accountId.value}/crm/deals/${deal.id}`)
+        ),
+    }));
+  };
+
+  const searchProposals = async ({ text, signal }) => {
+    if (!canSearchProposals()) return [];
+
+    const { data } = await ProposalsAPI.get({ q: text }, { signal });
+    return (data.payload || []).slice(0, LIMIT).map(proposal => ({
+      id: `proposal-${proposal.id}`,
+      title: [proposal.number, proposal.title].filter(Boolean).join(' · '),
+      subtitle: proposal.contact?.name,
+      badge: formatDealValue(proposal.total, proposal.currency),
+      section: t('COMMAND_BAR.SECTIONS.PROPOSALS'),
+      icon: 'i-lucide-file-text',
+      run: () =>
+        router.push(
+          frontendURL(`accounts/${accountId.value}/proposals/${proposal.id}`)
+        ),
+    }));
+  };
+
   const searchArticles = async ({ text, signal }) => {
     if (!canSearchArticles()) return [];
 
@@ -145,6 +190,8 @@ export function useSearchCommands() {
     searchLoadedConversations,
     searchConversations,
     searchContacts,
+    searchDeals,
+    searchProposals,
     searchArticles,
     searchEverything,
   };

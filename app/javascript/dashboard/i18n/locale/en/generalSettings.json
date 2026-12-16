@@ -231,7 +231,9 @@
       "HELP": "Help",
       "PAGE": "This page",
       "CREATE": "Create",
-      "LIST": "Conversation list"
+      "LIST": "Conversation list",
+      "DEALS": "Deals",
+      "PROPOSALS": "Proposals"
     },
     "COMMANDS": {
       "GO_TO_MY_INBOX": "Go to My Inbox",
