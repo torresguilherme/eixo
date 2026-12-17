@@ -338,6 +338,7 @@ onMounted(initialize);
       <Select
         v-if="pipelineOptions.length"
         :key="selectedPipelineId"
+        size="sm"
         :model-value="selectedPipelineId"
         :options="pipelineOptions"
         :aria-label="t('CRM.PIPELINE.SELECTOR_LABEL')"
@@ -345,6 +346,7 @@ onMounted(initialize);
       />
       <Button
         v-if="hasPipelines && hasStages"
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('CRM.PIPELINE.ADD_DEAL')"
@@ -370,7 +372,7 @@ onMounted(initialize);
 
     <div v-else class="relative flex flex-col h-full">
       <div
-        class="flex flex-wrap items-center gap-2 px-4 pt-4 text-sm text-n-slate-11"
+        class="flex flex-wrap items-center gap-2 px-4 pt-3 text-sm sm:px-6 text-n-slate-11"
       >
         <label
           class="flex items-center gap-2 h-8 px-2 rounded-lg bg-n-alpha-1 w-full sm:w-64"
@@ -404,6 +406,7 @@ onMounted(initialize);
           @click="showClosed = !showClosed"
         />
         <Select
+          size="sm"
           :model-value="review"
           :options="reviewOptions"
           :aria-label="t('CRM.PIPELINE.REVIEW.LABEL')"
@@ -411,6 +414,7 @@ onMounted(initialize);
         />
         <Select
           v-if="review && openStages.length > 1"
+          size="sm"
           :model-value="reviewStage ? String(reviewStage.id) : ''"
           :options="stageOptions"
           :aria-label="t('CRM.PIPELINE.REVIEW.STAGE')"
@@ -436,14 +440,14 @@ onMounted(initialize);
       </div>
       <p
         v-if="review && !isBoardLoading && isBoardIncomplete"
-        class="px-4 pt-3 mb-0 text-sm text-n-slate-11"
+        class="px-4 pt-3 mb-0 text-sm sm:px-6 text-n-slate-11"
         role="status"
       >
         {{ t('CRM.PIPELINE.REVIEW.PARTIAL', { count: boardLimit }) }}
       </p>
       <p
         v-else-if="review && !isBoardLoading && !deals.length"
-        class="px-4 pt-3 mb-0 text-sm text-n-slate-11"
+        class="px-4 pt-3 mb-0 text-sm sm:px-6 text-n-slate-11"
       >
         {{ t('CRM.PIPELINE.REVIEW.EMPTY') }}
       </p>

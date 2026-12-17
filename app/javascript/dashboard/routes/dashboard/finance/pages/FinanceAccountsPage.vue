@@ -83,6 +83,7 @@ onMounted(fetchAccounts);
     <template #actions>
       <Button
         v-if="isAdmin"
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('FINANCE.ACCOUNTS.NEW')"

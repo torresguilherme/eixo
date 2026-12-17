@@ -170,6 +170,7 @@ onMounted(() => {
   >
     <template #actions>
       <Button
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('CONSULTATIONS.PAGE.NEW')"

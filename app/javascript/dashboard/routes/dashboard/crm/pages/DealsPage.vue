@@ -215,6 +215,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
   >
     <template #actions>
       <Button
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('CRM.DEALS.NEW_DEAL')"

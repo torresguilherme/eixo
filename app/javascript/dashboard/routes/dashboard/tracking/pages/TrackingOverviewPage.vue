@@ -100,6 +100,7 @@ onMounted(fetchOverview);
     <template #actions>
       <Select
         v-model="windowDays"
+        size="sm"
         :options="windowOptions"
         :aria-label="t('TRACKING.OVERVIEW.TITLE')"
       />

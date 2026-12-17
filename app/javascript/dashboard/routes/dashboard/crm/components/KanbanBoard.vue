@@ -109,7 +109,7 @@ defineExpose({ rebuild: buildColumns });
 
 <template>
   <div class="relative h-full">
-    <div class="flex h-full gap-4 p-4 overflow-x-auto">
+    <div class="flex h-full gap-3 p-3 overflow-x-auto sm:px-6">
       <KanbanColumn
         v-for="column in columns"
         :key="column.stage.id"
@@ -141,7 +141,7 @@ defineExpose({ rebuild: buildColumns });
           <template #footer>
             <p
               v-if="!column.deals.length"
-              class="py-6 mb-0 text-xs text-center text-n-slate-10"
+              class="py-3 mb-0 text-xs text-center text-n-slate-10"
             >
               {{ t('CRM.PIPELINE.NO_DEALS') }}
             </p>
@@ -159,7 +159,7 @@ defineExpose({ rebuild: buildColumns });
         v-model="zone.deals"
         :group="{ name: 'crm-deals', pull: false, put: true }"
         item-key="id"
-        class="flex items-center justify-center flex-1 h-16 text-sm font-medium border-2 border-dashed rounded-lg bg-n-solid-1/95 backdrop-blur [&>article]:hidden"
+        class="flex items-center justify-center flex-1 h-16 text-sm font-medium border-2 border-dashed rounded-lg bg-n-solid-1 [&>article]:hidden"
         :style="{
           borderColor: dealStageColor(zone.stage),
           color: dealStageColor(zone.stage),
