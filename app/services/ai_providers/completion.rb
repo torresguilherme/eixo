@@ -16,7 +16,7 @@ class AiProviders::Completion
   Response = Struct.new(:content, :input_tokens, :output_tokens, :model, :latency_ms, :structured, keyword_init: true)
 
   # kind: :auth, :rate_limit, :timeout, :unavailable, :bad_request,
-  #       :unsupported_format, :invalid_response
+  #       :unsupported_format, :invalid_response, :unsafe_endpoint
   class Error < StandardError
     attr_reader :kind, :retry_after
 
@@ -42,16 +42,15 @@ class AiProviders::Completion
   attr_reader :capabilities
 
   def call(messages:, schema:, max_output_tokens:)
-    AiProviders::EndpointGuard.check!(@config.api_base) if @config.custom?
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     response = post(payload(messages, schema, max_output_tokens))
     parse(response, started)
-  rescue Faraday::TimeoutError
+  rescue AiProviders::Http::TimeoutError
     raise Error.new(:timeout, 'provider timeout')
-  rescue Faraday::ConnectionFailed, Faraday::SSLError
+  rescue AiProviders::Http::UnsafeError => e
+    raise Error.new(:unsafe_endpoint, "unsafe endpoint: #{e.message}")
+  rescue AiProviders::Http::Error
     raise Error.new(:unavailable, 'provider unreachable')
-  rescue AiProviders::EndpointGuard::UnsafeEndpointError
-    raise Error.new(:bad_request, 'unsafe endpoint')
   end
 
   private
@@ -72,15 +71,10 @@ class AiProviders::Completion
   end
 
   def post(body)
-    connection.post('chat/completions') do |request|
-      request.headers['Authorization'] = "Bearer #{@config.api_key}"
-      request.headers['Content-Type'] = 'application/json'
-      request.body = body.to_json
-    end
-  end
-
-  def connection
-    Faraday.new(url: "#{@config.api_base.chomp('/')}/", request: { timeout: @timeout, open_timeout: 5 })
+    AiProviders::Http.post("#{@config.api_base.chomp('/')}/chat/completions",
+                           headers: { 'Authorization' => "Bearer #{@config.api_key}", 'Content-Type' => 'application/json',
+                                      'Accept' => 'application/json' },
+                           body: body.to_json, timeout: @timeout, guarded: @config.custom?)
   end
 
   def parse(response, started)
@@ -106,7 +100,7 @@ class AiProviders::Completion
     message = error_message(response)
     case response.status
     when 401, 403 then raise Error.new(:auth, message)
-    when 429 then raise Error.new(:rate_limit, message, retry_after: response.headers['retry-after'].to_i)
+    when 429 then raise Error.new(:rate_limit, message, retry_after: Array(response.headers['retry-after']).first.to_i)
     when 400, 404, 422 then raise Error.new(message.match?(FORMAT_HINT) ? :unsupported_format : :bad_request, message)
     else raise Error.new(:unavailable, "#{response.status} #{message}")
     end

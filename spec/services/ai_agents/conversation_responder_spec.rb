@@ -486,6 +486,17 @@ RSpec.describe AiAgents::ConversationResponder do
 
       expect(notes.last).to include('não estava avançando')
     end
+
+    it 'answers even when the job holds a stale, modified copy of the conversation' do
+      message = customer_says('Oi')
+      message.conversation.display_id = -1 # in-memory change the agent must neither save nor trip over
+      provider.reply(reply: 'Olá! Como posso ajudar?')
+
+      respond_to(message)
+
+      expect(sent).to eq(['Olá! Como posso ajudar?'])
+      expect(conversation.reload.display_id).to be_positive
+    end
   end
 
   describe 'isolation' do
