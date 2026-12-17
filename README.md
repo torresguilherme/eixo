@@ -77,10 +77,11 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão estável publicada é a **0.7.3**. A **0.8.0-beta.7** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
+A versão estável publicada é a **0.7.3**. A **0.8.0-beta.8** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.8.0-beta.8** — Início com o trabalho do dia primeiro, funil mais denso, carregamento com esqueleto.
 - **0.8.0-beta.7** — fase 1 do acabamento visual: cabeçalho único, estados vazios diretos, cantos e filtros padronizados.
 - **0.8.0-beta.6** — Agente de IA respondendo no WhatsApp, modelos prontos
   por ramo, perguntas frequentes, jeito de falar e regras prontas; ícones mais
