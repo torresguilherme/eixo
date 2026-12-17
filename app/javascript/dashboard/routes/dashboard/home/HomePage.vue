@@ -103,6 +103,15 @@ const today = computed(() => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 });
 
+const todayLine = computed(() =>
+  [
+    today.value,
+    t('HOME.SUBTITLE', { company: currentAccount.value?.name || '' }),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+);
+
 const count = value => (value === null || value === undefined ? '—' : value);
 
 // "What's happening": one line per thing that needs attention, in order of
@@ -163,11 +172,12 @@ const insights = computed(() => {
   return items;
 });
 
+// Only the icon carries the tone: no colored tiles (see DESIGN.md).
 const INSIGHT_TONES = {
-  blue: 'bg-n-blue-3 text-n-blue-11',
-  teal: 'bg-n-teal-3 text-n-teal-11',
-  amber: 'bg-n-amber-3 text-n-amber-11',
-  ruby: 'bg-n-ruby-3 text-n-ruby-11',
+  blue: 'text-n-blue-11',
+  teal: 'text-n-teal-11',
+  amber: 'text-n-amber-11',
+  ruby: 'text-n-ruby-11',
 };
 
 const taskHelper = computed(() =>
@@ -202,21 +212,20 @@ onMounted(async () => {
   <section
     class="flex flex-col w-full h-full min-h-0 overflow-y-auto bg-n-surface-1"
   >
-    <div class="w-full px-4 py-6 mx-auto space-y-6 max-w-7xl sm:px-6 lg:py-8">
-      <header class="flex flex-wrap items-end justify-between gap-4">
+    <div class="w-full px-4 py-5 mx-auto space-y-4 max-w-7xl sm:px-6">
+      <header class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
-          <p class="text-sm text-n-slate-11">{{ today }}</p>
-          <h1 class="text-2xl font-semibold tracking-tight text-n-slate-12">
+          <h1 class="mb-0 text-lg font-semibold text-n-slate-12">
             {{ greeting }}
           </h1>
-          <p class="text-sm text-n-slate-11">
-            {{ t('HOME.SUBTITLE', { company: currentAccount?.name || '' }) }}
+          <p class="mb-0 text-sm text-n-slate-11">
+            {{ todayLine }}
           </p>
         </div>
         <div class="flex items-center gap-2">
           <router-link
             :to="route('home')"
-            class="inline-flex items-center h-9 gap-2 px-3 text-sm font-medium border rounded-lg border-n-weak text-n-slate-12 hover:bg-n-alpha-1"
+            class="inline-flex items-center h-8 gap-2 px-3 text-sm font-medium rounded-lg outline outline-1 -outline-offset-1 outline-n-weak text-n-slate-12 hover:bg-n-alpha-1"
           >
             <Icon icon="i-lucide-message-circle" class="size-4" />
             {{ t('HOME.ACTIONS.CONVERSATIONS') }}
@@ -224,27 +233,13 @@ onMounted(async () => {
           <router-link
             v-if="canSeeCrm"
             :to="route('crm_pipeline_index')"
-            class="inline-flex items-center h-9 gap-2 px-3 text-sm font-medium text-white rounded-lg bg-n-brand hover:brightness-110"
+            class="inline-flex items-center h-8 gap-2 px-3 text-sm font-medium text-white rounded-lg bg-n-brand hover:brightness-110"
           >
             <Icon icon="i-lucide-kanban-square" class="size-4" />
             {{ t('HOME.ACTIONS.PIPELINE') }}
           </router-link>
         </div>
       </header>
-
-      <HomeSetupCard
-        v-if="showSetupCard"
-        :progress="setup.progress.value"
-        :next-steps="setup.pendingSteps.value.slice(0, 3)"
-        :guide-to="route('setup_guide_index')"
-        @open-step="openSetupStep"
-        @hide="hideSetupCard"
-      />
-
-      <HomeAiAgentCard
-        v-if="isAdmin && inboxes.length"
-        :account-id="accountId"
-      />
 
       <div
         v-if="isLoading && !hasLoaded"
@@ -282,7 +277,9 @@ onMounted(async () => {
           />
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          class="grid overflow-hidden border rounded-lg sm:grid-cols-2 lg:grid-cols-4 border-n-weak bg-n-solid-1 divide-y sm:divide-y-0 lg:divide-x divide-n-weak"
+        >
           <HomeStatCard
             :label="t('HOME.STATS.OPEN')"
             :value="count(conversationCounts?.all_count)"
@@ -295,7 +292,6 @@ onMounted(async () => {
             :value="count(conversationCounts?.mine_count)"
             :helper="t('HOME.STATS.MINE_HELPER')"
             icon="i-lucide-user-round-check"
-            tone="teal"
             :to="route('home')"
           />
           <HomeStatCard
@@ -321,50 +317,42 @@ onMounted(async () => {
             :value="count(conversationCounts?.unassigned_count)"
             :helper="t('HOME.STATS.UNASSIGNED_HELPER')"
             icon="i-lucide-user-round-x"
-            tone="amber"
+            :tone="conversationCounts?.unassigned_count ? 'amber' : 'blue'"
             :to="route('home')"
           />
         </div>
 
         <section
-          class="p-5 border rounded-lg border-n-weak bg-n-solid-1"
+          v-if="insights.length"
+          class="border rounded-lg border-n-weak bg-n-solid-1"
           :aria-label="t('HOME.INSIGHTS.TITLE')"
         >
           <h2
-            class="flex items-center gap-2 mb-3 text-sm font-medium text-n-slate-12"
+            class="px-4 pt-3.5 pb-1 mb-0 text-sm font-semibold text-n-slate-12"
           >
-            <Icon icon="i-lucide-lightbulb" class="size-4 text-n-slate-11" />
             {{ t('HOME.INSIGHTS.TITLE') }}
           </h2>
-          <ul
-            v-if="insights.length"
-            class="grid gap-2 list-none md:grid-cols-2"
-          >
+          <ul class="flex flex-col py-1.5 m-0 list-none">
             <li v-for="item in insights" :key="item.id">
               <router-link
                 :to="item.to"
-                class="flex items-center gap-3 p-3 transition-colors rounded-lg bg-n-alpha-1 hover:bg-n-alpha-2"
+                class="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-n-alpha-1 focus-visible:bg-n-alpha-1"
               >
-                <span
-                  class="flex items-center justify-center rounded-lg size-8 shrink-0"
+                <Icon
+                  :icon="item.icon"
+                  class="size-4 shrink-0"
                   :class="INSIGHT_TONES[item.tone]"
-                >
-                  <Icon :icon="item.icon" class="size-4" />
+                />
+                <span class="flex-1 text-sm text-n-slate-12">
+                  {{ item.text }}
                 </span>
-                <span class="flex-1 text-sm text-n-slate-12">{{
-                  item.text
-                }}</span>
                 <Icon
                   icon="i-lucide-chevron-right"
-                  class="size-4 text-n-slate-10"
+                  class="size-4 text-n-slate-9"
                 />
               </router-link>
             </li>
           </ul>
-          <p v-else class="flex items-center gap-2 text-sm text-n-slate-11">
-            <Icon icon="i-lucide-circle-check" class="size-4 text-n-teal-11" />
-            {{ t('HOME.INSIGHTS.ALL_CLEAR') }}
-          </p>
         </section>
 
         <div v-if="canSeeCrm" class="grid gap-4 lg:grid-cols-3">
@@ -380,6 +368,25 @@ onMounted(async () => {
             :inboxes="inboxes"
             :account-id="accountId"
             :is-admin="isAdmin"
+          />
+        </div>
+
+        <div
+          v-if="showSetupCard || (isAdmin && inboxes.length)"
+          class="grid items-start gap-4 lg:grid-cols-3"
+        >
+          <HomeSetupCard
+            v-if="showSetupCard"
+            class="lg:col-span-2"
+            :progress="setup.progress.value"
+            :next-steps="setup.pendingSteps.value.slice(0, 3)"
+            :guide-to="route('setup_guide_index')"
+            @open-step="openSetupStep"
+            @hide="hideSetupCard"
+          />
+          <HomeAiAgentCard
+            v-if="isAdmin && inboxes.length"
+            :account-id="accountId"
           />
         </div>
       </template>
