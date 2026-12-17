@@ -58,6 +58,15 @@ services:
         - traefik.http.routers.eixo_app.tls.certresolver=${CERT_RESOLVER-letsencryptresolver}
         - traefik.http.routers.eixo_app.service=eixo_app
         - traefik.http.services.eixo_app.loadbalancer.server.port=3000
+        # Brotli/gzip on this router only (the shared Traefik and the other
+        # stacks are untouched). The JS bundle goes from ~25 MB to ~3.6 MB.
+        # Rollback without a redeploy:
+        #   docker service update --label-rm traefik.http.routers.eixo_app.middlewares \
+        #     --label-rm traefik.http.middlewares.eixo_compress.compress \
+        #     --label-rm traefik.http.middlewares.eixo_compress.compress.encodings eixoapp_eixo-rails
+        - traefik.http.middlewares.eixo_compress.compress=true
+        - traefik.http.middlewares.eixo_compress.compress.encodings=br,gzip
+        - traefik.http.routers.eixo_app.middlewares=eixo_compress
 
   eixo-sidekiq:
     <<: *app
