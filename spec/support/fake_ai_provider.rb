@@ -75,7 +75,7 @@ class FakeAiProvider
       requests << JSON.parse(request.body).merge('authorization' => request.headers['Authorization'])
       hooks.shift&.call
       response = queue.shift
-      raise Faraday::TimeoutError, 'timeout' if response == :timeout
+      raise Net::ReadTimeout if response == :timeout
       raise 'FakeAiProvider: no scripted answer left' if response.nil?
 
       response

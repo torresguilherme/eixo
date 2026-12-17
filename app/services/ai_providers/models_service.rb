@@ -9,27 +9,20 @@ class AiProviders::ModelsService
   pattr_initialize [:provider!, :api_base!, :api_key!]
 
   def perform
-    AiProviders::EndpointGuard.check!(api_base) if provider == 'custom'
-    response = connection.get("#{api_base.to_s.chomp('/')}/models") { |request| request.headers.merge!(headers) }
+    response = AiProviders::Http.get("#{api_base.to_s.chomp('/')}/models", headers: headers, timeout: TIMEOUT_SECONDS,
+                                                                           guarded: provider == 'custom')
     return { status: :unauthorized, models: [] } if [401, 403].include?(response.status)
     return { status: :unavailable, models: [] } unless response.success?
 
     { status: :ok, models: model_ids(response.body) }
-  rescue AiProviders::EndpointGuard::UnsafeEndpointError
+  rescue AiProviders::Http::UnsafeError, AiProviders::EndpointGuard::UnsafeEndpointError
     { status: :unsafe, models: [] }
-  rescue Faraday::Error, JSON::ParserError => e
-    Rails.logger.warn("[AiProviders::Models] #{provider}: #{e.class} #{e.message}")
+  rescue AiProviders::Http::Error, JSON::ParserError => e
+    Rails.logger.warn("[AiProviders::Models] #{provider}: #{e.class}")
     { status: :unavailable, models: [] }
   end
 
   private
-
-  def connection
-    Faraday.new do |faraday|
-      faraday.options.timeout = TIMEOUT_SECONDS
-      faraday.options.open_timeout = TIMEOUT_SECONDS
-    end
-  end
 
   # Anthropic reads its key from x-api-key; everyone else from the bearer token.
   def headers

@@ -2,39 +2,47 @@ require 'rails_helper'
 
 RSpec.describe AiProviders::Chat do
   let(:config) { AiProviders::Config.new(provider: 'deepseek', api_base: 'https://api.deepseek.com/v1', api_key: 'k', model: 'deepseek-chat') }
-  let(:schema) { { type: 'object', properties: { summary: { type: 'string' } }, required: ['summary'] } }
-  let(:chat) { instance_double(RubyLLM::Chat, with_instructions: nil, with_schema: nil, add_message: nil) }
-  let(:context) { instance_double(RubyLLM::Context, chat: chat) }
-
-  before { allow(Llm::Config).to receive(:with_api_key).and_yield(context) }
+  let(:schema) { { type: 'object', properties: { summary: { type: 'string' } }, required: ['summary'], additionalProperties: false } }
+  let(:provider) { FakeAiProvider.new(self) }
 
   def ask
     described_class.new(config: config, instructions: 'Resuma.', schema: schema).ask('Oi')
   end
 
-  it 'calls the provider address with any model, through the OpenAI API' do
-    allow(chat).to receive(:ask).and_return(instance_double(RubyLLM::Message, content: { 'summary' => 'ok' }))
+  it 'asks the provider once, through the same client as the agent' do
+    provider.respond_with('{"summary": "ok"}')
 
     expect(ask).to eq('summary' => 'ok')
-    expect(Llm::Config).to have_received(:with_api_key).with('k', api_base: 'https://api.deepseek.com/v1')
-    expect(context).to have_received(:chat).with(model: 'deepseek-chat', provider: :openai, assume_model_exists: true)
+    expect(provider.calls).to eq(1)
+    expect(provider.requests.last).to include('model' => 'deepseek-chat', 'response_format' => { 'type' => 'json_object' })
+    expect(provider.last_messages.map { |message| message['role'] }).to eq(%w[system user])
   end
 
-  it 'asks again without structured output when the provider refuses it' do
-    calls = 0
-    allow(chat).to receive(:ask) do
-      calls += 1
-      raise RubyLLM::BadRequestError, 'response_format not supported' if calls == 1
+  it 'asks once more with the next format when the provider refuses the structured one' do
+    with_memory_cache do
+      provider.error(400, 'This response_format type is unavailable now').respond_with("```json\n{\"summary\": \"ok\"}\n```")
 
-      instance_double(RubyLLM::Message, content: "```json\n{\"summary\": \"ok\"}\n```")
+      expect(ask).to eq('summary' => 'ok')
+      expect(provider.calls).to eq(2)
+      expect(provider.requests.last).not_to have_key('response_format')
     end
-
-    expect(ask).to eq('summary' => 'ok')
-    expect(chat).to have_received(:with_instructions).with(include('Responda somente com um objeto JSON'))
   end
 
   it 'keeps a plain-text answer' do
-    allow(chat).to receive(:ask).and_return(instance_double(RubyLLM::Message, content: 'Tudo certo.'))
+    provider.respond_with('Tudo certo.')
     expect(ask).to eq('text' => 'Tudo certo.')
+  end
+
+  it 'wraps provider failures' do
+    provider.error(503)
+    expect { ask }.to raise_error(described_class::Error)
+  end
+
+  def with_memory_cache
+    original = Rails.cache
+    Rails.cache = ActiveSupport::Cache::MemoryStore.new
+    yield
+  ensure
+    Rails.cache = original
   end
 end
