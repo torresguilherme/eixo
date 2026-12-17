@@ -294,6 +294,26 @@ contexto. Painéis laterais em vez de diálogos para editar sem perder o
 contexto. Tarefas recorrentes (mover etapa, concluir tarefa, copiar Pix)
 precisam caber em um clique a partir da lista.
 
+### Formulários e ações destrutivas
+
+- Um só estilo de campo: texto, seletor e busca com fundo `bg-n-alpha-black2`
+  e contorno `outline-n-weak`; transição de 150ms.
+- Erro aparece **depois** de a pessoa sair do campo ou tentar salvar
+  (`useRevealErrors`), nunca num formulário recém-aberto. O botão Salvar não
+  fica desabilitado sem explicação: ao clicar, os erros aparecem.
+- Com uma única opção possível (ex.: uma conta financeira), ela já vem marcada.
+- Excluir pede um segundo clique que **diz em palavras** o que faz
+  (“Confirmar”), não só muda de cor (`ConfirmButton`).
+- Ações de linha que aparecem no hover também aparecem no foco do teclado e
+  ficam sempre visíveis em telas de toque.
+- Botões só com ícone têm `aria-label` e `title`; o ícone corresponde à ação.
+
+### Cor da marca
+
+- `n-brand` para texto, contorno e foco; `n-brand-solid` para superfícies
+  preenchidas com texto branco (botão primário). No tema escuro as duas
+  diferem para manter 4,5:1 nos dois usos.
+
 ### Anti-padrões (a “cara de IA” que o EIXO evita)
 - Degradês, brilho, vidro fosco e sombras grandes como enfeite.
 - Ícone em quadradinho colorido em todo cartão; roxo/brilhinho (✨) para IA.

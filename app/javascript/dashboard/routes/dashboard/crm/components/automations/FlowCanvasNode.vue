@@ -112,7 +112,7 @@ const isCondition = computed(() => model.value.kind === 'if');
       <div v-else class="flex items-center justify-between px-2 pb-2">
         <button
           type="button"
-          class="flex items-center justify-center size-4 rounded-full border-0 bg-n-brand text-white"
+          class="flex items-center justify-center size-4 rounded-full border-0 bg-n-brand-solid text-white"
           :aria-label="$t('CRM.AUTOMATIONS.CANVAS.CONNECT')"
           @pointerdown.stop="emit('connect-start', $event)"
         >

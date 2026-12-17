@@ -276,18 +276,10 @@ watch(
           variant="outline"
           color="slate"
           size="sm"
-          icon="i-lucide-copy"
-          :aria-label="t('PROPOSALS.COMMON.COPY')"
+          icon="i-lucide-link"
+          :aria-label="t('PROPOSALS.DETAIL.COPY_LINK')"
+          :title="t('PROPOSALS.DETAIL.COPY_LINK')"
           @click="copyPublicLink"
-        />
-        <Button
-          v-if="publicUrl"
-          variant="outline"
-          color="slate"
-          size="sm"
-          icon="i-lucide-printer"
-          :aria-label="t('PROPOSALS.DETAIL.PRINT')"
-          @click="openPublicLink"
         />
         <ConfirmButton
           v-if="isAdmin"

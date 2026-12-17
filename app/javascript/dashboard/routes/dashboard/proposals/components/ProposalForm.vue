@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -25,6 +26,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { touch, reveal, attempt } = useRevealErrors();
 const { isAdmin } = useAdmin();
 
 const emptyItem = () => ({
@@ -210,6 +212,7 @@ const buildPayload = () => ({
 });
 
 const handleSubmit = () => {
+  attempt();
   if (titleError.value) return;
   emit('submit', { payload: buildPayload(), isEdit: isEdit.value });
 };
@@ -221,9 +224,10 @@ const handleSubmit = () => {
       v-model="form.title"
       :label="t('PROPOSALS.FORM.TITLE')"
       :placeholder="t('PROPOSALS.FORM.TITLE_PLACEHOLDER')"
-      :message="titleError"
-      :message-type="titleError ? 'error' : 'info'"
+      :message="reveal('title', titleError)"
+      :message-type="reveal('title', titleError) ? 'error' : 'info'"
       autofocus
+      @blur="touch('title')"
     />
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -355,7 +359,6 @@ const handleSubmit = () => {
         color="blue"
         :label="t('PROPOSALS.COMMON.SAVE')"
         :is-loading="isSubmitting"
-        :disabled="Boolean(titleError)"
       />
     </div>
   </form>

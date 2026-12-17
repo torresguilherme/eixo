@@ -35,7 +35,7 @@ const toggleInbox = id => {
         class="px-2 text-xs rounded-md border-0 outline outline-1 outline-n-weak h-7"
         :class="
           inboxIds.includes(inbox.id)
-            ? 'bg-n-brand text-white'
+            ? 'bg-n-brand-solid text-white'
             : 'bg-n-alpha-black2 text-n-slate-11'
         "
         @click="toggleInbox(inbox.id)"

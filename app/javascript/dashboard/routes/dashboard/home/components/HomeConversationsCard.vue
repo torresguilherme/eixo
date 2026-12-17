@@ -70,7 +70,7 @@ const lastMessage = conversation => {
             </span>
             <span
               v-if="conversation.unread_count"
-              class="min-w-5 px-1.5 text-[11px] font-medium leading-5 text-center text-white rounded-full bg-n-brand"
+              class="min-w-5 px-1.5 text-[11px] font-medium leading-5 text-center text-white rounded-full bg-n-brand-solid"
             >
               {{ conversation.unread_count }}
             </span>

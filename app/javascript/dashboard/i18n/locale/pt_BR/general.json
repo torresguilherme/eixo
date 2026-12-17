@@ -1,5 +1,7 @@
 {
   "GENERAL": {
+    "CONFIRM_AGAIN": "Confirmar",
+    "UNDO": "Desfazer",
     "SHOWING_RESULTS": "Mostrando {firstIndex}—{lastIndex} de {totalCount} itens",
     "PHONE_INPUT": {
       "PLACEHOLDER": "Pesquisar",

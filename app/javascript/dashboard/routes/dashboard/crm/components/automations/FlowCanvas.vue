@@ -503,7 +503,7 @@ onBeforeUnmount(() => {
           :style="{ left: `${AUTO_LAYOUT_CENTER_X}px`, top: `${TRIGGER_Y}px` }"
         >
           <span
-            class="flex items-center justify-center rounded-full size-7 bg-n-brand text-white shrink-0"
+            class="flex items-center justify-center rounded-full size-7 bg-n-brand-solid text-white shrink-0"
           >
             <i class="i-lucide-zap size-4" />
           </span>

@@ -72,6 +72,7 @@ export const SETUP_GUIDE_SECTIONS = [
       {
         id: 'ai_agent',
         icon: 'i-lucide-headset',
+        detect: 'aiAgent',
         routeName: 'settings_ai_agent',
         titleKey: 'SETUP_GUIDE.STEPS.AI_AGENT.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.AI_AGENT.DESCRIPTION',
@@ -79,6 +80,7 @@ export const SETUP_GUIDE_SECTIONS = [
       {
         id: 'canned',
         icon: 'i-lucide-message-square-quote',
+        detect: 'canned',
         routeName: 'canned_list',
         openQuery: OPEN_NEW_QUERY,
         titleKey: 'SETUP_GUIDE.STEPS.CANNED.TITLE',

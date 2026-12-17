@@ -31,9 +31,11 @@ export const FINANCE_STATUS_COLORS = {
   paid: 'teal',
 };
 
+// The amount already carries green/red: the kind badge stays neutral so it
+// does not compete with the status badge next to it.
 export const FINANCE_KIND_COLORS = {
-  income: 'teal',
-  expense: 'ruby',
+  income: 'slate',
+  expense: 'slate',
   both: 'slate',
 };
 

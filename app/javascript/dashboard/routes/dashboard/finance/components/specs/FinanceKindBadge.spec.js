@@ -6,11 +6,12 @@ withFullI18n();
 
 describe('FinanceKindBadge', () => {
   it.each([
-    ['income', 'Income', 'bg-n-teal-2'],
-    ['expense', 'Expense', 'bg-n-ruby-2'],
+    // The amount carries green/red; the kind badge stays neutral.
+    ['income', 'Income', 'bg-n-label-color'],
+    ['expense', 'Expense', 'bg-n-label-color'],
     ['both', 'Both', 'bg-n-label-color'],
   ])(
-    'renders the %s kind with its label and color',
+    'renders the %s kind with its label in a neutral color',
     (kind, label, colorClass) => {
       const wrapper = mount(FinanceKindBadge, { props: { kind } });
 

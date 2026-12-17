@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, useAttrs } from 'vue';
+import { useI18n } from 'vue-i18n';
 import Button from './Button.vue';
 
 const props = defineProps({
@@ -19,11 +20,28 @@ const props = defineProps({
 
 const emit = defineEmits(['click']);
 
+// The button's own attributes (aria-label, title, data-*) belong on the
+// <button>; only class and style stay on the wrapper.
+defineOptions({ inheritAttrs: false });
+
+const { t } = useI18n();
+const attrs = useAttrs();
+const wrapperAttrs = computed(() => ({
+  class: attrs.class,
+  style: attrs.style,
+}));
+const buttonAttrs = computed(() => {
+  const { class: _class, style: _style, ...rest } = attrs;
+  return rest;
+});
+
 const isConfirmMode = ref(false);
 const isClicked = ref(false);
 
+// An icon-only button still says in words what the second click does.
 const currentLabel = computed(() => {
-  return isConfirmMode.value ? props.confirmLabel : props.label;
+  if (!isConfirmMode.value) return props.label;
+  return props.confirmLabel || t('GENERAL.CONFIRM_AGAIN');
 });
 
 const currentColor = computed(() => {
@@ -47,12 +65,14 @@ const handleClick = () => {
 
 <template>
   <div
+    v-bind="wrapperAttrs"
     class="relative"
     :class="{
       'animate-bounce-complete': isClicked,
     }"
   >
     <Button
+      v-bind="buttonAttrs"
       type="button"
       :label="currentLabel"
       :color="currentColor"

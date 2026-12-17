@@ -49,7 +49,21 @@ describe('FinanceTransactionForm', () => {
     expect(payload.finance_account_id).toBe(1);
   });
 
-  it('does not submit without an account', async () => {
+  it('starts a new entry on the only account there is', async () => {
+    const wrapper = mountForm();
+
+    await inputByLabel(wrapper, 'Amount').setValue('150');
+    await wrapper.find('form').trigger('submit');
+
+    const [{ payload }] = wrapper.emitted('submit')[0];
+    expect(payload.finance_account_id).toBe(1);
+  });
+
+  it('does not submit without an account when there are several', async () => {
+    useFinanceAccountsStore().records = [
+      { id: 1, name: 'Banco Aurora' },
+      { id: 2, name: 'Caixa' },
+    ];
     const wrapper = mountForm();
 
     await inputByLabel(wrapper, 'Amount').setValue('150');

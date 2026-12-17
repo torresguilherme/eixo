@@ -169,6 +169,17 @@ export default {
 <style lang="scss">
 @import './assets/scss/app';
 
+// Filled brand surfaces (primary buttons) use their own shade. In the dark
+// theme the brand color is light enough to read as text, but white text on it
+// gave only 4.2:1; this deeper shade keeps 6:1 (WCAG AA).
+:root {
+  --brand-solid: var(--brand);
+}
+
+.dark {
+  --brand-solid: 52 98 143;
+}
+
 // People who ask the system for less motion get state changes without
 // animation: transitions and loops collapse to an instant.
 @media (prefers-reduced-motion: reduce) {

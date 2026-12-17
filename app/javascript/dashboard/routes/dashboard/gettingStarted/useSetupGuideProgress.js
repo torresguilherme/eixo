@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useStore } from 'dashboard/composables/store';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
+import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import { SETUP_GUIDE_SECTIONS } from './setupGuideSteps';
 
 // Auto-detection reads from stores the dashboard already loads elsewhere. It is
@@ -19,6 +20,9 @@ const DETECTORS = {
     Boolean(store.getters['labels/getLabels']?.length),
   portals: (_account, store) => (store.getters['portals/count'] || 0) > 0,
   pipelines: (_account, _store, crm) => Boolean(crm?.getPipelines?.length),
+  aiAgent: (_account, _store, _crm, ai) => Boolean(ai?.getActiveAgents?.length),
+  canned: (_account, store) =>
+    Boolean(store.getters.getCannedResponses?.length),
 };
 
 // The CRM pipelines live in a Pinia store. Where Pinia isn't installed (the
@@ -31,12 +35,22 @@ const usePipelinesIfAvailable = () => {
   }
 };
 
+// Same for the AI agent: without Pinia the step is simply not detected.
+const useAiAgentsIfAvailable = () => {
+  try {
+    return useAiAgentsStore();
+  } catch {
+    return null;
+  }
+};
+
 export function useSetupGuideProgress(
   account,
   sections = SETUP_GUIDE_SECTIONS
 ) {
   const store = useStore();
   const pipelinesStore = usePipelinesIfAvailable();
+  const aiAgentsStore = useAiAgentsIfAvailable();
   const { t } = useI18n();
   const isRefreshing = ref(false);
 
@@ -51,7 +65,9 @@ export function useSetupGuideProgress(
   const isDetected = id => {
     const step = allSteps.value.find(item => item.id === id);
     const detector = step?.detect && DETECTORS[step.detect];
-    return detector ? detector(account.value, store, pipelinesStore) : false;
+    return detector
+      ? detector(account.value, store, pipelinesStore, aiAgentsStore)
+      : false;
   };
 
   const statusFor = id => {
@@ -89,6 +105,8 @@ export function useSetupGuideProgress(
         store.dispatch('labels/get'),
         store.dispatch('portals/index'),
         pipelinesStore?.ensureLoaded(),
+        aiAgentsStore?.fetch(),
+        store.dispatch('getCannedResponse'),
       ]);
     } finally {
       isRefreshing.value = false;

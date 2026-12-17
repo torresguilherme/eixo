@@ -67,6 +67,16 @@ const fetchProducts = async () => {
   }
 };
 
+// The picker names the catalog product actually chosen, never the free text
+// typed in the item name.
+const productLabel = item => {
+  if (!item.catalogProductId) return '';
+  const option = productOptions.value.find(
+    product => product.value === item.catalogProductId
+  );
+  return option?.label || item.name;
+};
+
 const handleProductChange = (item, value) => {
   item.catalogProductId = value;
   if (!value) return;
@@ -136,7 +146,7 @@ onMounted(fetchProducts);
           :model-value="item.catalogProductId"
           :options="productOptions"
           :placeholder="t('PROPOSALS.FORM.ITEMS.PRODUCT')"
-          :display-label="item.name"
+          :display-label="productLabel(item)"
           @update:model-value="value => handleProductChange(item, value)"
         />
         <Input

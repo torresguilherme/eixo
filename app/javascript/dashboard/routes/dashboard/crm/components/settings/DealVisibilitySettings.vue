@@ -67,7 +67,7 @@ const choose = async value => {
           class="flex items-center justify-center rounded-lg size-8 shrink-0"
           :class="
             visibility === option.value
-              ? 'bg-n-brand text-white'
+              ? 'bg-n-brand-solid text-white'
               : 'bg-n-alpha-2 text-n-slate-11'
           "
         >
