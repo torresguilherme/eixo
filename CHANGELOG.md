@@ -6,6 +6,17 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.12] — 2026-12-17
+
+Correção do acesso.
+
+### Corrigido
+
+- O botão principal das telas de acesso voltou a aparecer: **Entrar** no
+  login e **Enviar** na recuperação e na troca de senha. Desde a beta.9 ele
+  ficava transparente (branco sobre branco no tema claro), embora continuasse
+  funcionando. O mesmo valia para os botões primários do portal de ajuda.
+
 ## [0.8.0-beta.11] — 2026-12-17
 
 Desempenho e correções do fluxo conectado.
