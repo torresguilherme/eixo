@@ -138,8 +138,9 @@ RSpec.describe 'Contact commercial context, history and message refs', type: :re
       account.update!(crm_deals_visibility: 'own')
       keys = history_for(agent)['payload'].pluck('key')
       expect(keys).to include("deal_created:#{mine.id}", "pix_created:#{my_charge.id}")
-      expect(keys.grep(/#{theirs.id}\z|:#{their_proposal.id}\z|:#{their_charge.id}\z|:#{their_task.id}\z/)
-                 .grep(/deal_created|proposal_|pix_|task_/)).to be_empty
+      hidden = [/\Adeal_\w+:#{theirs.id}\z/, /\Aproposal_\w+:#{their_proposal.id}\z/,
+                /\Apix_\w+:#{their_charge.id}\z/, /\Atask_\w+:#{their_task.id}\z/]
+      expect(keys.select { |key| hidden.any? { |pattern| key.match?(pattern) } }).to be_empty
     end
 
     it 'only shows conversations from inboxes the agent belongs to' do
