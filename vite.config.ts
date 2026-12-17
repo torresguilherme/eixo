@@ -14,4 +14,18 @@ export default defineConfig({
     },
   },
   resolve: { alias: aliases },
+  build: {
+    rollupOptions: {
+      output: {
+        // Each lazily loaded dashboard language becomes one chunk instead of
+        // one per JSON file (see app/javascript/dashboard/i18n/index.js).
+        manualChunks(id) {
+          const lazyLocale = id.match(
+            /dashboard\/i18n\/locale\/(?!en\/|pt_BR\/)([^/]+)\//
+          );
+          return lazyLocale ? `locale-${lazyLocale[1]}` : undefined;
+        },
+      },
+    },
+  },
 });

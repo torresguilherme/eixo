@@ -1,5 +1,5 @@
 import languagesConfig from '../../../../../config/initializers/languages.rb?raw';
-import messages from '../index';
+import messages, { LOCALES } from '../index';
 
 const localeFiles = import.meta.glob('../locale/*/*.json', {
   eager: true,
@@ -7,13 +7,13 @@ const localeFiles = import.meta.glob('../locale/*/*.json', {
 });
 
 describe('dashboard i18n', () => {
-  it('bundles exactly the locales enabled in the backend', () => {
+  it('registers exactly the locales enabled in the backend', () => {
     const enabledLocales = Array.from(
       languagesConfig.matchAll(/iso_639_1_code: '([^']+)', enabled: true/g),
       match => match[1]
     );
 
-    expect(Object.keys(messages).sort()).toEqual(enabledLocales.sort());
+    expect(LOCALES).toEqual(enabledLocales.sort());
   });
 
   it('merges every file of a bundled locale without overwriting a key', () => {

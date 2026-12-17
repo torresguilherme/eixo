@@ -1,6 +1,17 @@
+import { watch } from 'vue';
+
 // One line per dashboard locale enabled in config/initializers/languages.rb.
 // A locale enabled there but missing here renders in English until its line is added.
-const localeFiles = import.meta.glob(
+//
+// English (the fallback) and Brazilian Portuguese (EIXO's default) ship in the
+// main bundle. Every other language is a separate chunk, fetched the first time
+// someone switches to it: bundling all of them made the dashboard ~20 MB.
+const bundledFiles = import.meta.glob(
+  ['./locale/en/*.json', './locale/pt_BR/*.json'],
+  { eager: true, import: 'default' }
+);
+
+const lazyFiles = import.meta.glob(
   [
     './locale/ar/*.json',
     './locale/bg/*.json',
@@ -9,7 +20,6 @@ const localeFiles = import.meta.glob(
     './locale/da/*.json',
     './locale/de/*.json',
     './locale/el/*.json',
-    './locale/en/*.json',
     './locale/es/*.json',
     './locale/et/*.json',
     './locale/fa/*.json',
@@ -30,7 +40,6 @@ const localeFiles = import.meta.glob(
     './locale/no/*.json',
     './locale/pl/*.json',
     './locale/pt/*.json',
-    './locale/pt_BR/*.json',
     './locale/ro/*.json',
     './locale/ru/*.json',
     './locale/sk/*.json',
@@ -46,14 +55,55 @@ const localeFiles = import.meta.glob(
     './locale/zh_CN/*.json',
     './locale/zh_TW/*.json',
   ],
-  { eager: true, import: 'default' }
+  { import: 'default' }
 );
+
+const localeOf = path => path.split('/')[2];
 
 const messages = {};
 
-Object.entries(localeFiles).forEach(([path, translations]) => {
-  const locale = path.split('/')[2];
+Object.entries(bundledFiles).forEach(([path, translations]) => {
+  const locale = localeOf(path);
   messages[locale] = { ...messages[locale], ...translations };
 });
+
+const lazyLoaders = {};
+Object.entries(lazyFiles).forEach(([path, load]) => {
+  const locale = localeOf(path);
+  (lazyLoaders[locale] ||= []).push(load);
+});
+
+// Every locale the dashboard can show, bundled or not.
+export const LOCALES = [
+  ...new Set([...Object.keys(messages), ...Object.keys(lazyLoaders)]),
+].sort();
+
+const pending = {};
+
+// Fetches a locale's messages into the i18n instance, once. Until they arrive
+// the screen shows the English fallback; unknown locales resolve to nothing.
+export const loadLocaleMessages = (i18n, locale) => {
+  const loaders = lazyLoaders[locale];
+  if (!loaders || i18n.availableLocales.includes(locale)) {
+    return Promise.resolve();
+  }
+  pending[locale] ||= Promise.all(loaders.map(load => load()))
+    .then(parts => {
+      i18n.setLocaleMessage(locale, Object.assign({}, ...parts));
+    })
+    .catch(() => {
+      delete pending[locale];
+    });
+  return pending[locale];
+};
+
+// Loads the messages of whatever locale the app switches to.
+export const autoLoadLocales = i18n => {
+  watch(
+    () => i18n.global.locale.value,
+    locale => loadLocaleMessages(i18n.global, locale),
+    { immediate: true }
+  );
+};
 
 export default messages;
