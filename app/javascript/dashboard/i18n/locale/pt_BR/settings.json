@@ -318,6 +318,12 @@
     }
   },
   "SIDEBAR": {
+    "SECTIONS": {
+      "SERVICE": "Atendimento",
+      "SALES": "Vendas",
+      "FINANCE": "Financeiro",
+      "MANAGEMENT": "Gestão"
+    },
     "NO_ITEMS": "Nenhum item",
     "CURRENTLY_VIEWING_ACCOUNT": "Visualização atual:",
     "SWITCH": "Trocar",

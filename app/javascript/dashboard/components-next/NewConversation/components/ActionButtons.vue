@@ -139,7 +139,12 @@ const { onFileUpload } = useFileUpload({
 });
 
 const sendButtonLabel = computed(() => {
-  const keyCode = isEditorHotKeyEnabled('cmd_enter') ? '⌘ + ↵' : '↵';
+  const modKey = /mac|iphone|ipad/i.test(
+    navigator.userAgentData?.platform || navigator.platform || ''
+  )
+    ? '⌘'
+    : 'Ctrl';
+  const keyCode = isEditorHotKeyEnabled('cmd_enter') ? `${modKey} + ↵` : '↵';
   return t('COMPOSE_NEW_CONVERSATION.FORM.ACTION_BUTTONS.SEND', {
     keyCode,
   });

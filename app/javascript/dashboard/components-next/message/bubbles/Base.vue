@@ -44,8 +44,12 @@ const varaintBaseMap = {
     'bg-n-solid-amber text-n-amber-12 [&_.prosemirror-mention-node]:font-semibold',
   [MESSAGE_VARIANTS.USER]: 'bg-n-slate-4 text-n-slate-12',
   [MESSAGE_VARIANTS.ACTIVITY]: 'bg-n-alpha-1 text-n-slate-11 text-sm',
-  [MESSAGE_VARIANTS.BOT]: 'bg-n-solid-iris text-n-slate-12',
-  [MESSAGE_VARIANTS.TEMPLATE]: 'bg-n-solid-iris text-n-slate-12',
+  // Automated replies (AI agent, bots) stay neutral with an outline, so the
+  // team's own replies are the only colored bubbles.
+  [MESSAGE_VARIANTS.BOT]:
+    'bg-n-solid-2 text-n-slate-12 outline outline-1 -outline-offset-1 outline-n-weak',
+  [MESSAGE_VARIANTS.TEMPLATE]:
+    'bg-n-solid-2 text-n-slate-12 outline outline-1 -outline-offset-1 outline-n-weak',
   [MESSAGE_VARIANTS.ERROR]: 'bg-n-ruby-4 text-n-ruby-12',
   [MESSAGE_VARIANTS.EMAIL]: 'w-full',
   [MESSAGE_VARIANTS.UNSUPPORTED]:

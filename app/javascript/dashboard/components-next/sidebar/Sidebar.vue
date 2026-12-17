@@ -20,6 +20,7 @@ import { useWindowSize, useEventListener } from '@vueuse/core';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import SidebarGroup from './SidebarGroup.vue';
+import SidebarSectionHeading from './SidebarSectionHeading.vue';
 import SidebarProfileMenu from './SidebarProfileMenu.vue';
 import SidebarChangelogCard from './SidebarChangelogCard.vue';
 import SidebarChangelogButton from './SidebarChangelogButton.vue';
@@ -388,6 +389,28 @@ const newReportRoutes = () => [
 ];
 
 const reportRoutes = computed(() => newReportRoutes());
+
+// The menu reads as the work it supports: talking to customers, selling,
+// getting paid, running the business. Home stays on top, without a heading.
+const MENU_SECTIONS = {
+  Inbox: 'SERVICE',
+  Conversation: 'SERVICE',
+  Captain: 'SERVICE',
+  Contacts: 'SERVICE',
+  Companies: 'SERVICE',
+  CRM: 'SALES',
+  Catalog: 'SALES',
+  Tracking: 'SALES',
+  Proposals: 'SALES',
+  Calendar: 'SALES',
+  Consultations: 'SALES',
+  Pix: 'FINANCE',
+  Finance: 'FINANCE',
+  Reports: 'MANAGEMENT',
+  Campaigns: 'MANAGEMENT',
+  Portals: 'MANAGEMENT',
+  Settings: 'MANAGEMENT',
+};
 
 const menuItems = computed(() => {
   const items = [
@@ -875,6 +898,41 @@ const menuItems = computed(() => {
       ],
     },
     {
+      name: 'Calendar',
+      label: t('CALENDAR.NAV.TITLE'),
+      icon: 'i-lucide-calendar-days',
+      children: [
+        {
+          name: 'Calendar Events',
+          label: t('CALENDAR.NAV.EVENTS'),
+          icon: 'i-lucide-calendar',
+          to: accountScopedRoute('calendar_events_index'),
+          activeOn: ['calendar_events_index'],
+        },
+        {
+          name: 'Calendar Connections',
+          label: t('CALENDAR.NAV.CONNECTIONS'),
+          icon: 'i-lucide-link',
+          to: accountScopedRoute('calendar_connections_index'),
+          activeOn: ['calendar_connections_index'],
+        },
+      ],
+    },
+    {
+      name: 'Consultations',
+      label: t('CONSULTATIONS.NAV.TITLE'),
+      icon: 'i-lucide-stethoscope',
+      children: [
+        {
+          name: 'Consultations List',
+          label: t('CONSULTATIONS.PAGE.TITLE'),
+          icon: 'i-lucide-clipboard-list',
+          to: accountScopedRoute('consultations_index'),
+          activeOn: ['consultations_index'],
+        },
+      ],
+    },
+    {
       name: 'Pix',
       label: t('PIX.NAV.TITLE'),
       icon: 'i-lucide-qr-code',
@@ -913,41 +971,6 @@ const menuItems = computed(() => {
           icon: 'i-lucide-tags',
           to: accountScopedRoute('finance_categories_index'),
           activeOn: ['finance_categories_index'],
-        },
-      ],
-    },
-    {
-      name: 'Calendar',
-      label: t('CALENDAR.NAV.TITLE'),
-      icon: 'i-lucide-calendar-days',
-      children: [
-        {
-          name: 'Calendar Events',
-          label: t('CALENDAR.NAV.EVENTS'),
-          icon: 'i-lucide-calendar',
-          to: accountScopedRoute('calendar_events_index'),
-          activeOn: ['calendar_events_index'],
-        },
-        {
-          name: 'Calendar Connections',
-          label: t('CALENDAR.NAV.CONNECTIONS'),
-          icon: 'i-lucide-link',
-          to: accountScopedRoute('calendar_connections_index'),
-          activeOn: ['calendar_connections_index'],
-        },
-      ],
-    },
-    {
-      name: 'Consultations',
-      label: t('CONSULTATIONS.NAV.TITLE'),
-      icon: 'i-lucide-stethoscope',
-      children: [
-        {
-          name: 'Consultations List',
-          label: t('CONSULTATIONS.PAGE.TITLE'),
-          icon: 'i-lucide-clipboard-list',
-          to: accountScopedRoute('consultations_index'),
-          activeOn: ['consultations_index'],
         },
       ],
     },
@@ -1248,6 +1271,15 @@ const menuItems = computed(() => {
     return !featureFlag || isForkModuleEnabled(featureFlag);
   });
 });
+
+const sectionStartsAt = index => {
+  const section = MENU_SECTIONS[menuItems.value[index].name];
+  const previous = menuItems.value[index - 1];
+  return Boolean(section) && MENU_SECTIONS[previous?.name] !== section;
+};
+
+const sectionItems = section =>
+  menuItems.value.filter(item => MENU_SECTIONS[item.name] === section);
 </script>
 
 <template>
@@ -1363,11 +1395,14 @@ const menuItems = computed(() => {
         class="flex flex-col gap-1 m-0 list-none min-w-0"
         :class="{ 'items-center': isEffectivelyCollapsed }"
       >
-        <SidebarGroup
-          v-for="item in menuItems"
-          :key="item.name"
-          v-bind="item"
-        />
+        <template v-for="(item, index) in menuItems" :key="item.name">
+          <SidebarSectionHeading
+            v-if="sectionStartsAt(index)"
+            :label="t(`SIDEBAR.SECTIONS.${MENU_SECTIONS[item.name]}`)"
+            :items="sectionItems(MENU_SECTIONS[item.name])"
+          />
+          <SidebarGroup v-bind="item" />
+        </template>
       </ul>
     </nav>
     <section

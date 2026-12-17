@@ -13,7 +13,12 @@ export default {
   },
   data() {
     return {
-      commandKey: '⌘',
+      // Windows and Linux show Ctrl; ⌘ only means something on a Mac.
+      commandKey: /mac|iphone|ipad/i.test(
+        navigator.userAgentData?.platform || navigator.platform || ''
+      )
+        ? '⌘'
+        : 'Ctrl',
       keyShortcuts: [
         {
           key: 'K',
