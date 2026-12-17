@@ -6,6 +6,20 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.14] — 2026-12-17
+
+Correção emergencial do agente de IA.
+
+### Corrigido
+
+- O agente de IA recebia a conversa de trás para frente e, passadas 20
+  mensagens, só as primeiras. Por isso se apresentava de novo e voltava a
+  perguntar o que o cliente já tinha respondido, como o nome. Agora recebe
+  as mensagens mais recentes, da mais antiga para a mais nova, terminando
+  na que o cliente acabou de enviar.
+- Se um atendente responde, ou o cliente escreve de novo, enquanto o agente
+  prepara a resposta, a resposta preparada não é enviada.
+
 ## [0.8.0-beta.13] — 2026-12-17
 
 Conversa em telas menores e endereços inválidos.
