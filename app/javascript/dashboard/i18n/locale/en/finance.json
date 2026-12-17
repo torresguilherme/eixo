@@ -61,6 +61,8 @@
       "BALANCE_BREAKDOWN": "Income: {income} · Expense: {expense}"
     },
     "TRANSACTIONS": {
+      "MARK_PAID": "Mark as paid",
+      "MARK_PAID_SUCCESS": "Entry marked as paid",
       "NEW": "New entry",
       "SEARCH_PLACEHOLDER": "Search entries",
       "KIND_ALL": "All types",

@@ -43,6 +43,8 @@
       "BALANCE_BREAKDOWN": "Receitas: {income} · Despesas: {expense}"
     },
     "TRANSACTIONS": {
+      "MARK_PAID": "Marcar como pago",
+      "MARK_PAID_SUCCESS": "Lançamento marcado como pago",
       "NEW": "Novo lançamento",
       "SEARCH_PLACEHOLDER": "Buscar lançamentos",
       "KIND_ALL": "Todos os tipos",

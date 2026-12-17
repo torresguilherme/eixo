@@ -80,6 +80,7 @@
       "EMPTY_STEP_3": "Track its status and mark it accepted to close the sale."
     },
     "DETAIL": {
+      "COPY_LINK": "Copy proposal link",
       "TITLE": "Proposal",
       "LOAD_ERROR": "Could not load the proposal",
       "CHANGE_STATUS": "Change status",

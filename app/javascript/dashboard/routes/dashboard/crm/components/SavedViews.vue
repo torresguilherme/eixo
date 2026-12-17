@@ -124,7 +124,7 @@ const remove = view =>
       class="inline-flex items-center h-7 text-xs font-medium rounded-full"
       :class="
         activeId === view.id
-          ? 'bg-n-brand text-white'
+          ? 'bg-n-brand-solid text-white'
           : 'bg-n-brand/10 text-n-blue-11'
       "
     >

@@ -19,15 +19,11 @@ const goToAction = () => router.push(props.actionTo);
 
 <template>
   <div
-    class="flex flex-col items-center justify-center flex-1 gap-2 px-4 py-6 text-center border border-dashed rounded-lg border-n-weak"
+    class="flex flex-col items-center justify-center flex-1 gap-1.5 px-4 py-6 text-center"
   >
-    <span
-      class="flex items-center justify-center size-10 rounded-full bg-n-alpha-2 text-n-slate-11"
-    >
-      <Icon :icon="icon" class="size-5" />
-    </span>
-    <p class="text-sm font-medium text-n-slate-12">{{ title }}</p>
-    <p v-if="description" class="max-w-xs text-xs text-n-slate-11">
+    <Icon :icon="icon" class="size-5 text-n-slate-10" />
+    <p class="mb-0 text-sm font-medium text-n-slate-12">{{ title }}</p>
+    <p v-if="description" class="max-w-xs mb-0 text-xs text-n-slate-11">
       {{ description }}
     </p>
     <Button
@@ -35,8 +31,9 @@ const goToAction = () => router.push(props.actionTo);
       :label="actionLabel"
       icon="i-lucide-arrow-right"
       sm
+      faded
       trailing-icon
-      class="mt-1"
+      class="mt-1.5"
       @click="goToAction"
     />
   </div>

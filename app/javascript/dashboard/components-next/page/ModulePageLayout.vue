@@ -33,7 +33,7 @@ defineProps({
         <slot name="actions" />
       </div>
     </header>
-    <div class="flex-1 min-h-0 overflow-auto">
+    <div class="flex-1 min-h-0 pb-16 overflow-auto md:pb-0">
       <slot />
     </div>
   </section>

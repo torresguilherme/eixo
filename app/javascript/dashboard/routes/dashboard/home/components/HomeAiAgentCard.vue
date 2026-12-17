@@ -30,7 +30,7 @@ onMounted(() => {
 <template>
   <router-link
     :to="setupRoute"
-    class="flex items-center gap-3 px-4 py-3 transition-colors border rounded-lg border-n-weak bg-n-solid-1 hover:bg-n-alpha-1"
+    class="flex items-center gap-3 px-4 py-3 transition-colors border rounded-lg border-n-weak bg-n-solid-1 hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
   >
     <span class="i-lucide-headset size-4 shrink-0 text-n-slate-11" />
     <span class="flex flex-col flex-1 min-w-0">

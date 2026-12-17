@@ -1,5 +1,7 @@
 {
   "GENERAL": {
+    "CONFIRM_AGAIN": "Confirm",
+    "UNDO": "Undo",
     "SHOWING_RESULTS": "Showing {firstIndex}-{lastIndex} of {totalCount} items",
     "PHONE_INPUT": {
       "PLACEHOLDER": "Search",

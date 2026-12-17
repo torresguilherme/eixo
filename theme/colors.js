@@ -229,6 +229,8 @@ export const colors = {
     // EIXO brand palette: navy #172A3B in light mode and a lighter steel
     // navy in dark mode so primary buttons keep enough contrast on both.
     brand: 'rgb(var(--brand) / <alpha-value>)',
+    // Filled surfaces with white text (see App.vue).
+    'brand-solid': 'rgb(var(--brand-solid) / <alpha-value>)',
     portal: 'var(--dynamic-portal-color)',
     'portal-soft': 'var(--dynamic-portal-color-soft)',
     'portal-faint': 'var(--dynamic-portal-color-faint)',

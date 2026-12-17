@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -24,6 +25,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { touch, reveal, attempt } = useRevealErrors();
 const { isAdmin } = useAdmin();
 
 const receiverConfigured = computed(() => Boolean(props.receiver?.configured));
@@ -263,6 +265,7 @@ const buildPayload = () => {
 };
 
 const handleSubmit = () => {
+  attempt();
   if (hasValidationError.value) return;
   emit('submit', { payload: buildPayload(), isEdit: isEdit.value });
 };
@@ -285,8 +288,9 @@ const handleSubmit = () => {
         type="number"
         min="0"
         :label="t('PIX.FORM.AMOUNT')"
-        :message="amountError"
-        :message-type="amountError ? 'error' : 'info'"
+        :message="reveal('amount', amountError)"
+        :message-type="reveal('amount', amountError) ? 'error' : 'info'"
+        @blur="touch('amount')"
       />
       <label v-if="isAdmin && !proposalBound" class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
@@ -321,22 +325,29 @@ const handleSubmit = () => {
       v-if="isAdmin"
       v-model="form.pixKey"
       :label="t('PIX.FORM.PIX_KEY')"
-      :message="pixKeyError"
-      :message-type="pixKeyError ? 'error' : 'info'"
+      :message="reveal('pixKey', pixKeyError)"
+      :message-type="reveal('pixKey', pixKeyError) ? 'error' : 'info'"
+      @blur="touch('pixKey')"
     />
 
     <div v-if="isAdmin" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Input
         v-model="form.receiverName"
         :label="t('PIX.FORM.RECEIVER_NAME')"
-        :message="receiverNameError"
-        :message-type="receiverNameError ? 'error' : 'info'"
+        :message="reveal('receiverName', receiverNameError)"
+        :message-type="
+          reveal('receiverName', receiverNameError) ? 'error' : 'info'
+        "
+        @blur="touch('receiverName')"
       />
       <Input
         v-model="form.receiverCity"
         :label="t('PIX.FORM.RECEIVER_CITY')"
-        :message="receiverCityError"
-        :message-type="receiverCityError ? 'error' : 'info'"
+        :message="reveal('receiverCity', receiverCityError)"
+        :message-type="
+          reveal('receiverCity', receiverCityError) ? 'error' : 'info'
+        "
+        @blur="touch('receiverCity')"
       />
     </div>
 
@@ -344,8 +355,9 @@ const handleSubmit = () => {
       <Input
         v-model="form.txid"
         :label="t('PIX.FORM.TXID')"
-        :message="txidError"
-        :message-type="txidError ? 'error' : 'info'"
+        :message="reveal('txid', txidError)"
+        :message-type="reveal('txid', txidError) ? 'error' : 'info'"
+        @blur="touch('txid')"
       />
       <Input
         v-model="form.expiresAt"
@@ -418,7 +430,6 @@ const handleSubmit = () => {
         color="blue"
         :label="t('PIX.COMMON.SAVE')"
         :is-loading="isSubmitting"
-        :disabled="hasValidationError"
       />
     </div>
   </form>

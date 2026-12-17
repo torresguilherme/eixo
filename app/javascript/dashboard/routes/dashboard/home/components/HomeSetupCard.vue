@@ -30,8 +30,8 @@ const remaining = computed(() => props.progress.total - props.progress.done);
   <section
     class="flex flex-col min-w-0 border rounded-lg border-n-weak bg-n-solid-1"
   >
-    <header class="flex flex-wrap items-start justify-between gap-3 px-4 pt-4">
-      <div class="min-w-0">
+    <header class="flex items-start justify-between gap-3 px-4 pt-4">
+      <div class="flex-1 min-w-0">
         <h2 class="mb-0 text-sm font-semibold text-n-slate-12">
           {{ t('HOME.SETUP.TITLE', { percent }) }}
         </h2>
@@ -39,7 +39,7 @@ const remaining = computed(() => props.progress.total - props.progress.done);
           {{ t('HOME.SETUP.REMAINING', { count: remaining }, remaining) }}
         </p>
       </div>
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-1 shrink-0">
         <Button
           xs
           ghost
@@ -72,7 +72,7 @@ const remaining = computed(() => props.progress.total - props.progress.done);
       <li v-for="step in nextSteps" :key="step.id">
         <button
           type="button"
-          class="flex items-center w-full gap-3 px-4 py-2 text-start transition-colors hover:bg-n-alpha-1 focus-visible:bg-n-alpha-1 focus-visible:outline-none"
+          class="flex items-center w-full gap-3 px-4 py-2 text-start transition-colors hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
           @click="emit('openStep', step)"
         >
           <Icon :icon="step.icon" class="size-4 shrink-0 text-n-slate-11" />

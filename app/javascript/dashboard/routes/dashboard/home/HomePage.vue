@@ -6,7 +6,6 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
-import { formatDealValue } from 'dashboard/helper/crm/dealFormatters';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import SkeletonBlock from 'dashboard/components-next/skeleton/SkeletonBlock.vue';
 import { useSetupGuideProgress } from '../gettingStarted/useSetupGuideProgress';
@@ -114,8 +113,9 @@ const todayLine = computed(() =>
 
 const count = value => (value === null || value === undefined ? '—' : value);
 
-// "What's happening": one line per thing that needs attention, in order of
-// urgency, each linking to where it gets solved.
+// "What needs your attention": only what no other block of the page already
+// shows (the tasks card lists unanswered conversations, the pipeline card the
+// open deals), so the same number is never repeated three times.
 const insights = computed(() => {
   const items = [];
   const unassigned = conversationCounts.value?.unassigned_count || 0;
@@ -128,45 +128,14 @@ const insights = computed(() => {
       to: route('settings_inbox_new'),
     });
   }
-  if (!canSeeCrm.value && unattendedCount.value) {
-    items.push({
-      id: 'unattended',
-      icon: 'i-lucide-message-circle-warning',
-      tone: 'amber',
-      text: t(
-        'HOME.INSIGHTS.UNATTENDED',
-        { count: unattendedCount.value },
-        unattendedCount.value
-      ),
-      to: route('conversation_unattended'),
-    });
-  }
-  if (unassigned) {
+  // Without the CRM the stats strip shows unassigned instead of tasks.
+  if (unassigned && tasks.value) {
     items.push({
       id: 'unassigned',
       icon: 'i-lucide-user-round-x',
       tone: 'amber',
       text: t('HOME.INSIGHTS.UNASSIGNED', { count: unassigned }, unassigned),
       to: route('home'),
-    });
-  }
-  if (dealsSummary.value?.openCount) {
-    items.push({
-      id: 'deals',
-      icon: 'i-lucide-hand-coins',
-      tone: 'teal',
-      text: t(
-        'HOME.INSIGHTS.OPEN_DEALS',
-        {
-          count: dealsSummary.value.openCount,
-          value: formatDealValue(
-            dealsSummary.value.openValue,
-            dealsSummary.value.currency
-          ),
-        },
-        dealsSummary.value.openCount
-      ),
-      to: route('crm_pipeline_index'),
     });
   }
   return items;
@@ -212,7 +181,9 @@ onMounted(async () => {
   <section
     class="flex flex-col w-full h-full min-h-0 overflow-y-auto bg-n-surface-1"
   >
-    <div class="w-full px-4 py-5 mx-auto space-y-4 max-w-7xl sm:px-6">
+    <div
+      class="w-full px-4 pt-5 pb-20 mx-auto space-y-4 md:pb-5 max-w-7xl sm:px-6"
+    >
       <header class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
           <h1 class="mb-0 text-lg font-semibold text-n-slate-12">
@@ -233,7 +204,7 @@ onMounted(async () => {
           <router-link
             v-if="canSeeCrm"
             :to="route('crm_pipeline_index')"
-            class="inline-flex items-center h-8 gap-2 px-3 text-sm font-medium text-white rounded-lg bg-n-brand hover:brightness-110"
+            class="inline-flex items-center h-8 gap-2 px-3 text-sm font-medium text-white rounded-lg bg-n-brand-solid hover:brightness-110"
           >
             <Icon icon="i-lucide-kanban-square" class="size-4" />
             {{ t('HOME.ACTIONS.PIPELINE') }}
@@ -255,7 +226,7 @@ onMounted(async () => {
       </div>
 
       <template v-else>
-        <div class="grid gap-4 lg:grid-cols-5">
+        <div class="grid items-start gap-4 lg:grid-cols-5">
           <HomeTasksCard
             v-if="canSeeCrm"
             :key="accountId"
@@ -284,7 +255,7 @@ onMounted(async () => {
         </div>
 
         <div
-          class="grid overflow-hidden border rounded-lg sm:grid-cols-2 lg:grid-cols-4 border-n-weak bg-n-solid-1 divide-y sm:divide-y-0 lg:divide-x divide-n-weak"
+          class="grid grid-cols-2 overflow-hidden border rounded-lg lg:grid-cols-4 border-n-weak bg-n-solid-1 [&>*]:border-n-weak [&>*:nth-child(odd)]:border-e [&>*:nth-child(-n+2)]:border-b lg:[&>*]:!border-b-0 lg:[&>*:not(:last-child)]:border-e"
         >
           <HomeStatCard
             :label="t('HOME.STATS.OPEN')"
@@ -342,7 +313,7 @@ onMounted(async () => {
             <li v-for="item in insights" :key="item.id">
               <router-link
                 :to="item.to"
-                class="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-n-alpha-1 focus-visible:bg-n-alpha-1"
+                class="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
               >
                 <Icon
                   :icon="item.icon"
@@ -361,7 +332,7 @@ onMounted(async () => {
           </ul>
         </section>
 
-        <div v-if="canSeeCrm" class="grid gap-4 lg:grid-cols-3">
+        <div v-if="canSeeCrm" class="grid items-start gap-4 lg:grid-cols-3">
           <HomePipelineCard
             class="lg:col-span-2"
             :summary="dealsSummary"

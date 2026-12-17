@@ -233,6 +233,17 @@ const handleSubmit = async ({ payload, id }) => {
   }
 };
 
+// The most common edit, settling a planned entry, in one click.
+const handleMarkPaid = async transaction => {
+  try {
+    await transactionsStore.updateStatus(transaction.id, 'paid');
+    useAlert(t('FINANCE.TRANSACTIONS.MARK_PAID_SUCCESS'));
+    refresh();
+  } catch (error) {
+    useAlert(error.message || t('FINANCE.TRANSACTIONS.SAVE_ERROR'));
+  }
+};
+
 const handleDelete = async transaction => {
   try {
     await transactionsStore.delete(transaction.id);
@@ -321,39 +332,53 @@ const clearFilters = () => {
         :can-reconcile="isAdmin"
         @reconciled="refresh"
       />
-      <div class="grid grid-cols-1 gap-4 px-6 pt-4 sm:grid-cols-3">
-        <div class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak">
-          <span class="text-xs font-medium uppercase text-n-slate-10">
+      <div
+        class="grid grid-cols-3 mx-4 mt-4 overflow-hidden border rounded-lg sm:mx-6 border-n-weak divide-x divide-n-weak"
+      >
+        <div class="flex flex-col min-w-0 gap-0.5 px-3 py-3 sm:px-4">
+          <span class="text-xs truncate text-n-slate-11">
             {{ t('FINANCE.OVERVIEW.INCOME') }}
           </span>
-          <span class="text-2xl font-semibold tabular-nums text-n-teal-11">
+          <span
+            class="text-base font-semibold truncate sm:text-xl tabular-nums text-n-teal-11"
+          >
             {{ formatFinanceCurrency(summary.income.total, currency) }}
           </span>
-          <span class="text-xs text-n-slate-11">{{ incomeBreakdown }}</span>
+          <span class="hidden text-xs truncate sm:block text-n-slate-11">{{
+            incomeBreakdown
+          }}</span>
         </div>
 
-        <div class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak">
-          <span class="text-xs font-medium uppercase text-n-slate-10">
+        <div class="flex flex-col min-w-0 gap-0.5 px-3 py-3 sm:px-4">
+          <span class="text-xs truncate text-n-slate-11">
             {{ t('FINANCE.OVERVIEW.EXPENSE') }}
           </span>
-          <span class="text-2xl font-semibold tabular-nums text-n-ruby-11">
+          <span
+            class="text-base font-semibold truncate sm:text-xl tabular-nums text-n-ruby-11"
+          >
             {{ formatFinanceCurrency(summary.expense.total, currency) }}
           </span>
-          <span class="text-xs text-n-slate-11">{{ expenseBreakdown }}</span>
+          <span class="hidden text-xs truncate sm:block text-n-slate-11">{{
+            expenseBreakdown
+          }}</span>
         </div>
 
-        <div class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak">
-          <span class="text-xs font-medium uppercase text-n-slate-10">
+        <div class="flex flex-col min-w-0 gap-0.5 px-3 py-3 sm:px-4">
+          <span class="text-xs truncate text-n-slate-11">
             {{ t('FINANCE.OVERVIEW.BALANCE') }}
           </span>
-          <span class="text-2xl font-semibold tabular-nums text-n-slate-12">
+          <span
+            class="text-base font-semibold truncate sm:text-xl tabular-nums text-n-slate-12"
+          >
             {{ formatFinanceCurrency(summary.balance.total, currency) }}
           </span>
-          <span class="text-xs text-n-slate-11">{{ balanceBreakdown }}</span>
+          <span class="hidden text-xs truncate sm:block text-n-slate-11">{{
+            balanceBreakdown
+          }}</span>
         </div>
       </div>
 
-      <div class="px-6 py-4 border-b border-n-weak">
+      <div class="px-4 py-3 border-b sm:px-6 border-n-weak">
         <div class="flex flex-wrap items-center gap-2">
           <div class="min-w-[14rem]">
             <Input
@@ -392,14 +417,16 @@ const clearFilters = () => {
             :aria-label="t('FINANCE.TRANSACTIONS.FORM.ACCOUNT')"
             @update:model-value="handleFilterChange"
           />
-          <label class="flex items-center gap-2 text-sm text-n-slate-11">
-            {{ t('FINANCE.TRANSACTIONS.FROM') }}
-            <Input v-model="filters.startDate" type="date" size="sm" />
-          </label>
-          <label class="flex items-center gap-2 text-sm text-n-slate-11">
-            {{ t('FINANCE.TRANSACTIONS.TO') }}
-            <Input v-model="filters.endDate" type="date" size="sm" />
-          </label>
+          <div class="flex items-center gap-2 text-sm text-n-slate-11">
+            <label class="flex items-center gap-2">
+              {{ t('FINANCE.TRANSACTIONS.FROM') }}
+              <Input v-model="filters.startDate" type="date" size="sm" />
+            </label>
+            <label class="flex items-center gap-2">
+              {{ t('FINANCE.TRANSACTIONS.TO') }}
+              <Input v-model="filters.endDate" type="date" size="sm" />
+            </label>
+          </div>
         </div>
       </div>
 
@@ -450,6 +477,11 @@ const clearFilters = () => {
               <th class="px-4 py-3 font-medium text-start">
                 {{ t('FINANCE.TRANSACTIONS.COLUMNS.DESCRIPTION') }}
               </th>
+              <th
+                class="hidden px-4 py-3 font-medium text-start md:table-cell whitespace-nowrap"
+              >
+                {{ t('FINANCE.TRANSACTIONS.COLUMNS.DUE_DATE') }}
+              </th>
               <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
                 {{ t('FINANCE.TRANSACTIONS.COLUMNS.ACCOUNT') }}
               </th>
@@ -465,9 +497,6 @@ const clearFilters = () => {
               <th class="px-4 py-3 font-medium text-end">
                 {{ t('FINANCE.TRANSACTIONS.COLUMNS.AMOUNT') }}
               </th>
-              <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
-                {{ t('FINANCE.TRANSACTIONS.COLUMNS.DUE_DATE') }}
-              </th>
               <th class="w-24 px-4 py-3">
                 {{ t('FINANCE.TRANSACTIONS.COLUMNS.ACTIONS') }}
               </th>
@@ -482,6 +511,13 @@ const clearFilters = () => {
               <td class="px-4 py-3 border-t border-n-weak">
                 <span class="font-medium text-n-slate-12 line-clamp-1">
                   {{ transaction.description || `#${transaction.id}` }}
+                </span>
+              </td>
+              <td
+                class="hidden px-4 py-3 border-t border-n-weak md:table-cell whitespace-nowrap tabular-nums"
+              >
+                <span class="text-n-slate-11">
+                  {{ formatFinanceDate(transaction.dueDate) }}
                 </span>
               </td>
               <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
@@ -515,15 +551,20 @@ const clearFilters = () => {
                   )
                 }}
               </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
-                <span class="text-n-slate-11">
-                  {{ formatFinanceDate(transaction.dueDate) }}
-                </span>
-              </td>
               <td class="px-4 py-3 border-t border-n-weak">
                 <div
-                  class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+                  class="flex items-center justify-end gap-1 transition-opacity opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
                 >
+                  <Button
+                    v-if="isAdmin && transaction.status === 'planned'"
+                    variant="ghost"
+                    color="slate"
+                    size="xs"
+                    icon="i-lucide-check"
+                    :aria-label="t('FINANCE.TRANSACTIONS.MARK_PAID')"
+                    :title="t('FINANCE.TRANSACTIONS.MARK_PAID')"
+                    @click="handleMarkPaid(transaction)"
+                  />
                   <Button
                     v-if="isAdmin"
                     variant="ghost"

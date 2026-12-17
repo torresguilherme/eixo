@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -24,6 +25,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { touch, reveal, attempt } = useRevealErrors();
 
 const accountsStore = useFinanceAccountsStore();
 const categoriesStore = useFinanceCategoriesStore();
@@ -160,6 +162,16 @@ const resetForm = () => {
 
 watch(() => props.transaction, resetForm, { immediate: true });
 
+// With a single account there is nothing to choose: a new entry starts on it.
+watch(
+  () => accountsStore.getAccounts,
+  accounts => {
+    if (props.transaction?.id || form.financeAccountId) return;
+    if (accounts.length === 1) form.financeAccountId = accounts[0].id;
+  },
+  { immediate: true }
+);
+
 // Drop a category that no longer matches after the kind changes.
 watch(
   () => form.kind,
@@ -193,6 +205,7 @@ const buildPayload = () => ({
 });
 
 const handleSubmit = () => {
+  attempt();
   if (accountError.value || amountError.value) return;
   emit('submit', { payload: buildPayload(), id: props.transaction?.id });
 };
@@ -232,8 +245,9 @@ const handleSubmit = () => {
         step="0.01"
         min="0"
         :label="t('FINANCE.TRANSACTIONS.FORM.AMOUNT')"
-        :message="amountError"
-        :message-type="amountError ? 'error' : 'info'"
+        :message="reveal('amount', amountError)"
+        :message-type="reveal('amount', amountError) ? 'error' : 'info'"
+        @blur="touch('amount')"
       />
       <Input
         v-model="form.dueDate"
@@ -253,7 +267,10 @@ const handleSubmit = () => {
           :aria-label="t('FINANCE.TRANSACTIONS.FORM.ACCOUNT')"
           class="w-full"
         />
-        <span v-if="accountError" class="text-xs text-n-ruby-11">
+        <span
+          v-if="reveal('account', accountError)"
+          class="text-xs text-n-ruby-11"
+        >
           {{ accountError }}
         </span>
       </label>
@@ -336,7 +353,6 @@ const handleSubmit = () => {
         color="blue"
         :label="t('FINANCE.COMMON.SAVE')"
         :is-loading="isSubmitting"
-        :disabled="Boolean(accountError || amountError)"
       />
     </div>
   </form>

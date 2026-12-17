@@ -75,7 +75,7 @@ const toggleDay = day => {
             class="px-2 text-xs rounded-md border-0 outline outline-1 outline-n-weak h-7 min-w-10"
             :class="
               (hours.days || []).includes(day.value)
-                ? 'bg-n-brand text-white'
+                ? 'bg-n-brand-solid text-white'
                 : 'bg-n-alpha-black2 text-n-slate-11'
             "
             @click="toggleDay(day.value)"

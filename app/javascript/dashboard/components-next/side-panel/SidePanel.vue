@@ -163,6 +163,7 @@ defineExpose({ open, close });
           <div class="flex items-center gap-1 shrink-0 -me-2">
             <slot name="header-actions" />
             <Button
+              type="button"
               ghost
               slate
               sm

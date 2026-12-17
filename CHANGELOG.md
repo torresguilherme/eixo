@@ -6,6 +6,26 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.9] — 2026-12-17
+
+Fase A da auditoria de produto: formulários, financeiro, Início e acessibilidade.
+
+### Alterado
+
+- **Formulários** (proposta, lançamento, Pix): os erros só aparecem depois de
+  sair do campo ou tentar salvar; a conta financeira já vem marcada quando só
+  existe uma; campos de texto e seletores com o mesmo visual.
+- **Excluir** pede um segundo clique que diz “Confirmar”, em vez de só ficar
+  vermelho.
+- **Financeiro**: coluna de vencimento visível, “Marcar como pago” num clique,
+  ações também em telas de toque e indicadores numa faixa.
+- **Início**: sem números repetidos, foco de teclado visível, cartões sem
+  espaço vazio; as etapas “agente de IA” e “respostas prontas” são
+  reconhecidas como feitas.
+- **Tema escuro**: botão principal com contraste adequado para leitura.
+- **Proposta**: sem botão duplicado; “Copiar link da proposta” claro; o
+  seletor de catálogo mostra só o produto escolhido.
+
 ## [0.8.0-beta.8] — 2026-12-17
 
 Fases 2 a 4 do novo acabamento visual: Início, funil e estados de carregamento.

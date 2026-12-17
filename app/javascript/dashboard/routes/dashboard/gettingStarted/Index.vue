@@ -95,7 +95,7 @@ onMounted(refreshDetection);
   >
     <div class="w-full max-w-6xl px-6 py-8 mx-auto space-y-6">
       <header
-        class="relative overflow-hidden text-white rounded-lg bg-n-brand p-6 lg:p-8"
+        class="relative overflow-hidden text-white rounded-lg bg-n-brand-solid p-6 lg:p-8"
       >
         <div
           class="absolute rounded-full pointer-events-none -top-24 -right-16 size-72 bg-[#2E6BD8] opacity-25 blur-3xl"
