@@ -77,7 +77,19 @@
       "THINKING": "Typing...",
       "HANDOFF": "Would pass to the team: {reason}",
       "ERROR": "Could not test right now",
-      "NOTE": "The test uses the text on screen, even unsaved."
+      "NOTE": "The test uses the text on screen, even unsaved.",
+      "DETAILS": "Details",
+      "DIAG": {
+        "CALLS": "AI calls",
+        "CALLS_REWRITTEN": "{calls} · rewritten {count}x",
+        "SECONDS": "{value} s",
+        "TOKENS_VALUE": "{input} / {output}",
+        "TIME": "Time",
+        "TOKENS": "Tokens (in / out)",
+        "SOURCES": "Sources cited",
+        "LEARNED": "Learned",
+        "BLOCKED": "Blocked by validation"
+      }
     },
     "OFFER": {
       "TITLE": "Automate this WhatsApp",
@@ -262,8 +274,17 @@
     "STYLE": {
       "TONE_LABEL": "Tone of voice",
       "LENGTH_LABEL": "Reply length",
-      "EMOJIS_LABEL": "Use emojis",
-      "EMOJIS_HELP": "Sparingly, like a WhatsApp chat.",
+      "EMOJIS_LABEL": "Emojis",
+      "EMOJI_MODES": {
+        "never": "Never",
+        "moderate": "Sparingly",
+        "natural": "Freely"
+      },
+      "EMOJI_HELP": {
+        "never": "No automated message will have emojis, not even the handover one.",
+        "moderate": "At most two per message.",
+        "natural": "Like a WhatsApp chat."
+      },
       "TONES": {
         "friendly": {
           "LABEL": "Friendly",

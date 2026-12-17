@@ -3,6 +3,13 @@ en:
     default_handoff_message: 'Thanks for your message! Someone from our team will continue helping you shortly.'
     handoff_note: '%{name} (AI agent) handed this conversation to the team. Reason: %{reason}'
     attachment: '[The customer sent an attachment: %{type}]'
+    delayed_note: '%{name} (AI agent) did not answer this message because it waited too long in the queue. A person needs to reply.'
+    reasons:
+      no_progress: 'the conversation was not moving forward (repeated answers or questions)'
+      limit_conversation: 'daily AI reply limit for this conversation reached'
+      limit_account: 'daily AI reply limit for the company reached'
+      provider_auth: 'the AI provider refused the configured key'
+      provider_failed: 'the AI provider did not answer (failure or outage)'
     errors:
       missing_api_key: 'The AI agent needs an AI provider with a key. Set it up in Settings > AI agent.'
       reply_failed: 'The AI agent could not answer right now (failed to reach the AI provider).'

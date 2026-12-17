@@ -37,7 +37,8 @@ module Llm::Config
         config.openai_api_base = "#{openai_endpoint.chomp('/')}/v1" if openai_endpoint.present?
         config.model_registry_file = Rails.root.join('config/llm_models.json').to_s
         config.openai_protocol = :chat_completions
-        config.logger = Rails.logger
+        # Never at debug level: RubyLLM would log prompts and customer messages.
+        config.logger = Llm::SafeLogger.new(Rails.logger)
       end
     end
 

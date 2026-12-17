@@ -75,18 +75,33 @@ RSpec.describe 'AI agents API', type: :request do
   end
 
   describe 'preview' do
-    it 'answers a sample conversation with unsaved settings' do
-      service = instance_double(AiAgents::ReplyService, perform: { reply: 'Oi!', handoff: false, handoff_reason: '' })
-      allow(AiAgents::ReplyService).to receive(:new).and_return(service)
+    it 'answers a sample conversation with unsaved settings through the real pipeline, without side effects' do
+      create(:integrations_hook, account: account, app_id: 'ai_provider',
+                                 settings: { provider: 'deepseek', api_key: 'sk-test-0000000000', model: 'deepseek-chat' })
+      provider = FakeAiProvider.new(self)
+      provider.reply(reply: 'Oi, Ana! 😀', facts: [{ key: 'name', value: 'Ana', kind: 'stated' }], intent: 'saudação')
 
-      post "#{base_url}/preview", params: { ai_agent: { inbox_id: inbox.id, name: 'Teste' },
-                                            messages: [{ role: 'user', content: 'Oi' }] },
+      post "#{base_url}/preview", params: { ai_agent: { inbox_id: inbox.id, name: 'Teste', settings: { emoji_mode: 'never' } },
+                                            messages: [{ role: 'user', content: 'Oi, sou a Ana' }] },
                                   headers: administrator.create_new_auth_token, as: :json
 
-      expect(response.parsed_body['payload']).to include('reply' => 'Oi!', 'handoff' => false)
-      expect(AiAgents::ReplyService).to have_received(:new)
-        .with(agent: having_attributes(name: 'Teste', persisted?: false), history: [{ role: 'user', content: 'Oi' }])
-      expect(account.ai_agents).to be_empty
+      payload = response.parsed_body['payload']
+      expect(payload).to include('reply' => 'Oi, Ana!', 'handoff' => false)
+      expect(payload['memory']['facts']['name']).to include('value' => 'Ana', 'status' => 'confirmed')
+      expect(payload['diagnostics']).to include('calls' => 1, 'input_tokens' => 120, 'model' => 'deepseek-chat')
+      expect(provider.requests.last['messages'].first['content']).to include('Você é Teste')
+      expect([account.ai_agents.count, Message.count]).to eq([0, 0])
+      expect(AiAgentRun.last).to have_attributes(sandbox: true, status: 'sent', conversation_id: nil)
+
+      provider.reply(reply: 'Claro, Ana.')
+      post "#{base_url}/preview", params: { ai_agent: { inbox_id: inbox.id, name: 'Teste' },
+                                            messages: [{ role: 'user', content: 'Oi, sou a Ana' },
+                                                       { role: 'assistant', content: 'Oi, Ana!' },
+                                                       { role: 'user', content: 'Pode me ajudar?' }],
+                                            memory: payload['memory'] },
+                                  headers: administrator.create_new_auth_token, as: :json
+
+      expect(provider.requests.last['messages'].first['content']).to include('"Ana" — informado pelo cliente')
     end
 
     it 'explains when no AI provider is set up' do

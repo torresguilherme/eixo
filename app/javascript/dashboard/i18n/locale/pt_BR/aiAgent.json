@@ -77,7 +77,19 @@
       "THINKING": "Escrevendo...",
       "HANDOFF": "Passaria para a equipe: {reason}",
       "ERROR": "Não foi possível testar agora",
-      "NOTE": "O teste usa o texto que está na tela, mesmo sem salvar."
+      "NOTE": "O teste usa o texto que está na tela, mesmo sem salvar.",
+      "DETAILS": "Detalhes",
+      "DIAG": {
+        "CALLS": "Chamadas à IA",
+        "CALLS_REWRITTEN": "{calls} · reescrita {count}x",
+        "SECONDS": "{value} s",
+        "TOKENS_VALUE": "{input} / {output}",
+        "TIME": "Tempo",
+        "TOKENS": "Tokens (entrada / saída)",
+        "SOURCES": "Fontes citadas",
+        "LEARNED": "Aprendeu",
+        "BLOCKED": "Barrado na validação"
+      }
     },
     "OFFER": {
       "TITLE": "Automatize o atendimento deste WhatsApp",
@@ -262,8 +274,17 @@
     "STYLE": {
       "TONE_LABEL": "Jeito de falar",
       "LENGTH_LABEL": "Tamanho das respostas",
-      "EMOJIS_LABEL": "Usar emojis",
-      "EMOJIS_HELP": "Com moderação, como numa conversa de WhatsApp.",
+      "EMOJIS_LABEL": "Emojis",
+      "EMOJI_MODES": {
+        "never": "Nunca",
+        "moderate": "Com moderação",
+        "natural": "À vontade"
+      },
+      "EMOJI_HELP": {
+        "never": "Nenhuma mensagem automática terá emojis, nem a de transferência.",
+        "moderate": "No máximo dois por mensagem.",
+        "natural": "Como numa conversa de WhatsApp."
+      },
       "TONES": {
         "friendly": {
           "LABEL": "Simpático",

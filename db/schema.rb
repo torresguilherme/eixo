@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -180,6 +180,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_030000) do
     t.index ["user_id"], name: "index_agent_sessions_on_user_id"
   end
 
+  create_table "ai_agent_runs", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "inbox_id"
+    t.bigint "ai_agent_id"
+    t.bigint "conversation_id"
+    t.bigint "trigger_message_id"
+    t.boolean "sandbox", default: false, null: false
+    t.string "status", default: "running", null: false
+    t.string "outcome_reason"
+    t.string "claimed_by"
+    t.string "provider"
+    t.string "model"
+    t.string "channel_type"
+    t.integer "calls_count", default: 0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.integer "regenerations", default: 0, null: false
+    t.integer "input_tokens", default: 0, null: false
+    t.integer "output_tokens", default: 0, null: false
+    t.integer "latency_ms"
+    t.jsonb "guard_codes", default: [], null: false
+    t.bigint "reply_message_id"
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "created_at"], name: "index_ai_agent_runs_on_account_id_and_created_at"
+    t.index ["conversation_id", "created_at"], name: "index_ai_agent_runs_on_conversation_id_and_created_at"
+    t.index ["conversation_id", "trigger_message_id"], name: "index_ai_agent_runs_on_trigger", unique: true, where: "(conversation_id IS NOT NULL)"
+  end
+
   create_table "ai_agents", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "inbox_id", null: false
@@ -195,6 +225,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_030000) do
     t.jsonb "settings", default: {}, null: false
     t.index ["account_id"], name: "index_ai_agents_on_account_id"
     t.index ["inbox_id"], name: "index_ai_agents_on_inbox_id", unique: true
+  end
+
+  create_table "ai_contact_memories", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id", null: false
+    t.jsonb "facts", default: {}, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contact_id"], name: "index_ai_contact_memories_on_contact_id", unique: true
+  end
+
+  create_table "ai_conversation_states", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "contact_id"
+    t.jsonb "state", default: {}, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_ai_conversation_states_on_conversation_id", unique: true
   end
 
   create_table "applied_slas", force: :cascade do |t|

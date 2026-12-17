@@ -31,6 +31,7 @@ export const DEFAULT_RULES = [
 ];
 export const TONES = ['friendly', 'formal', 'casual'];
 export const LENGTHS = ['short', 'medium', 'detailed'];
+export const EMOJI_MODES = ['never', 'moderate', 'natural'];
 export const PROFILE_FIELDS = [
   'address',
   'serviceArea',
@@ -39,6 +40,13 @@ export const PROFILE_FIELDS = [
   'extraContact',
 ];
 export const FAQ_LIMIT = 30;
+
+// Agents saved before the three emoji modes had an on/off switch.
+export const withEmojiMode = (settings = {}) => {
+  const { useEmojis, ...rest } = settings;
+  if (rest.emojiMode) return rest;
+  return { ...rest, emojiMode: useEmojis === false ? 'never' : 'moderate' };
+};
 
 export const newSettings = () => ({
   businessType: '',
@@ -49,7 +57,7 @@ export const newSettings = () => ({
   extraContact: '',
   tone: 'friendly',
   replyLength: 'short',
-  useEmojis: true,
+  emojiMode: 'moderate',
   rules: [...DEFAULT_RULES],
   faq: [],
 });
@@ -62,7 +70,7 @@ export const TEMPLATES = [
     icon: 'i-lucide-store',
     tone: 'friendly',
     replyLength: 'short',
-    useEmojis: true,
+    emojiMode: 'moderate',
     rules: [
       'ask_name',
       'one_question',
@@ -78,7 +86,7 @@ export const TEMPLATES = [
     icon: 'i-lucide-utensils',
     tone: 'casual',
     replyLength: 'short',
-    useEmojis: true,
+    emojiMode: 'moderate',
     rules: [
       'one_question',
       'handoff_purchase',
@@ -93,7 +101,7 @@ export const TEMPLATES = [
     icon: 'i-lucide-stethoscope',
     tone: 'formal',
     replyLength: 'short',
-    useEmojis: false,
+    emojiMode: 'never',
     rules: [
       'ask_name',
       'one_question',
@@ -108,7 +116,7 @@ export const TEMPLATES = [
     icon: 'i-lucide-scissors',
     tone: 'friendly',
     replyLength: 'short',
-    useEmojis: true,
+    emojiMode: 'moderate',
     rules: [
       'ask_name',
       'one_question',
@@ -122,7 +130,7 @@ export const TEMPLATES = [
     icon: 'i-lucide-wrench',
     tone: 'friendly',
     replyLength: 'short',
-    useEmojis: false,
+    emojiMode: 'never',
     rules: [
       'ask_name',
       'one_question',
@@ -137,7 +145,7 @@ export const TEMPLATES = [
     icon: 'i-lucide-house',
     tone: 'formal',
     replyLength: 'medium',
-    useEmojis: false,
+    emojiMode: 'never',
     rules: [
       'ask_name',
       'qualify_lead',
@@ -151,7 +159,7 @@ export const TEMPLATES = [
     icon: 'i-lucide-graduation-cap',
     tone: 'friendly',
     replyLength: 'medium',
-    useEmojis: true,
+    emojiMode: 'moderate',
     rules: [
       'ask_name',
       'one_question',
@@ -165,7 +173,7 @@ export const TEMPLATES = [
     icon: 'i-lucide-dumbbell',
     tone: 'casual',
     replyLength: 'short',
-    useEmojis: true,
+    emojiMode: 'moderate',
     rules: [
       'ask_name',
       'one_question',
@@ -197,7 +205,7 @@ export const applyTemplate = (t, form, template, account) => {
       businessType: template.key,
       tone: template.tone,
       replyLength: template.replyLength,
-      useEmojis: template.useEmojis,
+      emojiMode: template.emojiMode,
       rules: [...template.rules],
       faq,
     },

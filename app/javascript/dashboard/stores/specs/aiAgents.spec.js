@@ -126,4 +126,41 @@ describe('aiAgents store', () => {
       models: [],
     });
   });
+
+  it('sends the test memory back untouched and reads the diagnostics', async () => {
+    const memory = {
+      facts: { name: { value: 'Ana', status: 'confirmed', updated_at: 'x' } },
+      state: { introduced_at: 'y' },
+    };
+    AiAgentsAPI.preview.mockResolvedValue({
+      data: {
+        payload: {
+          reply: 'Oi, Ana!',
+          handoff: false,
+          handoff_reason: '',
+          memory,
+          diagnostics: { calls: 1, input_tokens: 120, changed_facts: ['name'] },
+        },
+      },
+    });
+    const store = useAiAgentsStore();
+
+    const result = await store.preview(
+      { inboxId: 4, settings: { emojiMode: 'never' } },
+      [{ role: 'user', content: 'Oi' }],
+      memory
+    );
+
+    expect(AiAgentsAPI.preview).toHaveBeenCalledWith(
+      expect.objectContaining({ settings: { emoji_mode: 'never' } }),
+      [{ role: 'user', content: 'Oi' }],
+      memory
+    );
+    expect(result.memory).toBe(memory);
+    expect(result.diagnostics).toEqual({
+      calls: 1,
+      inputTokens: 120,
+      changedFacts: ['name'],
+    });
+  });
 });

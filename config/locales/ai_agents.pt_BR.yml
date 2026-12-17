@@ -3,6 +3,13 @@ pt_BR:
     default_handoff_message: 'Obrigado pela mensagem! Uma pessoa da nossa equipe vai continuar o seu atendimento em instantes.'
     handoff_note: '%{name} (agente de IA) passou esta conversa para a equipe. Motivo: %{reason}'
     attachment: '[O cliente enviou um anexo: %{type}]'
+    delayed_note: '%{name} (agente de IA) não respondeu esta mensagem porque ela ficou tempo demais na fila. Uma pessoa precisa responder.'
+    reasons:
+      no_progress: 'a conversa não estava avançando (respostas ou perguntas repetidas)'
+      limit_conversation: 'limite diário de respostas da IA nesta conversa atingido'
+      limit_account: 'limite diário de respostas da IA da empresa atingido'
+      provider_auth: 'o provedor de IA recusou a chave configurada'
+      provider_failed: 'o provedor de IA não respondeu (falha ou indisponibilidade)'
     errors:
       missing_api_key: 'O agente de IA precisa de um provedor de IA com chave. Configure em Configurações > Agente de IA.'
       reply_failed: 'O agente de IA não conseguiu responder agora (falha ao falar com o provedor de IA).'

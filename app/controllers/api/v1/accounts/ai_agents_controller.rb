@@ -7,7 +7,7 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
 
   def index
     @ai_agents = Current.account.ai_agents.includes(:inbox).order(:id)
-    @api_key_configured = AiAgents::ReplyService.api_key_for(Current.account).present?
+    @api_key_configured = AiProviders::Config.for(Current.account)&.api_key.present?
     @provider = provider_payload
   end
 
@@ -31,10 +31,12 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
     agent.assign_attributes(permitted_params.except(:inbox_id))
     return render_could_not_create_error(agent.errors.full_messages.join(', ')) unless agent.valid?
 
-    @result = AiAgents::ReplyService.new(agent: agent, history: preview_history).perform
-  rescue AiAgents::ReplyService::MissingApiKeyError
+    @result = AiAgents::Sandbox.new(agent: agent, messages: preview_history, memory: preview_memory).perform
+  rescue AiAgents::Sandbox::MissingApiKeyError
     render_could_not_create_error(I18n.t('ai_agents.errors.missing_api_key'))
-  rescue AiAgents::ReplyService::ReplyError
+  rescue AiAgents::Sandbox::LimitError
+    render_could_not_create_error(I18n.t('ai_agents.reasons.limit_account'))
+  rescue AiProviders::Completion::Error
     render_could_not_create_error(I18n.t('ai_agents.errors.reply_failed'))
   end
 
@@ -110,12 +112,21 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
   def permitted_params
     params.require(:ai_agent).permit(:inbox_id, :enabled, :name, :schedule, :business_description,
                                      :instructions, :handoff_message, :use_catalog,
-                                     settings: [:tone, :reply_length, :use_emojis, :business_type,
+                                     settings: [:tone, :reply_length, :use_emojis, :emoji_mode, :business_type,
+                                                { limits: AiAgents::Limits::DEFAULTS.keys },
                                                 *AiAgent::PROFILE_FIELDS, { rules: [] }, { faq: %i[question answer] }])
   end
 
+  # What the previous test answer returned as memory; only plain data is kept.
+  def preview_memory
+    memory = params[:memory]
+    return {} if memory.blank?
+
+    memory.permit!.to_h.slice('facts', 'state')
+  end
+
   def preview_history
-    Array(params[:messages]).last(AiAgents::ReplyService::HISTORY_LIMIT).filter_map do |message|
+    Array(params[:messages]).last(AiAgents::Sandbox::HISTORY_LIMIT).filter_map do |message|
       role = message[:role].to_s == 'assistant' ? 'assistant' : 'user'
       content = message[:content].to_s.strip.truncate(2000)
       { role: role, content: content } if content.present?

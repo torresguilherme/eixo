@@ -29,6 +29,8 @@ import {
   countBrackets,
   TONES,
   LENGTHS,
+  EMOJI_MODES,
+  withEmojiMode,
   PROFILE_FIELDS,
 } from './aiAgentDefaults';
 
@@ -56,7 +58,7 @@ const savedAgent = computed(() =>
 );
 const withSettings = agent => ({
   ...agent,
-  settings: { ...newSettings(), ...(agent.settings || {}) },
+  settings: { ...newSettings(), ...withEmojiMode(agent.settings || {}) },
 });
 const isDirty = computed(() => {
   const saved = savedAgent.value;
@@ -171,7 +173,8 @@ const save = async ({ enabled } = {}) => {
   }
 };
 
-const runPreview = messages => store.preview(form.value, messages);
+const runPreview = (messages, memory) =>
+  store.preview(form.value, messages, memory);
 
 const inboxIcon = inbox =>
   inbox.channel_type === 'Channel::Whatsapp'
@@ -401,17 +404,43 @@ const inboxIcon = inbox =>
                   </button>
                 </div>
               </div>
-              <label class="flex items-center gap-3 cursor-pointer">
-                <span class="flex flex-col gap-0.5 text-end">
-                  <span class="text-sm font-medium text-n-slate-12">
-                    {{ t('AI_AGENT.STYLE.EMOJIS_LABEL') }}
-                  </span>
-                  <span class="text-xs text-n-slate-11">
-                    {{ t('AI_AGENT.STYLE.EMOJIS_HELP') }}
-                  </span>
+              <div class="flex flex-col gap-2">
+                <span
+                  id="ai-agent-emoji-label"
+                  class="text-sm font-medium text-n-slate-12"
+                >
+                  {{ t('AI_AGENT.STYLE.EMOJIS_LABEL') }}
                 </span>
-                <Switch v-model="form.settings.useEmojis" />
-              </label>
+                <div
+                  class="inline-flex p-0.5 rounded-lg bg-n-alpha-2"
+                  role="radiogroup"
+                  aria-labelledby="ai-agent-emoji-label"
+                >
+                  <button
+                    v-for="mode in EMOJI_MODES"
+                    :key="mode"
+                    type="button"
+                    role="radio"
+                    :aria-checked="form.settings.emojiMode === mode"
+                    class="px-3 py-1 text-sm rounded-md transition-colors"
+                    :class="
+                      form.settings.emojiMode === mode
+                        ? 'bg-n-solid-1 text-n-slate-12 font-medium shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                        : 'text-n-slate-11 hover:text-n-slate-12'
+                    "
+                    @click="form.settings.emojiMode = mode"
+                  >
+                    {{ t(`AI_AGENT.STYLE.EMOJI_MODES.${mode}`) }}
+                  </button>
+                </div>
+                <span class="text-xs text-n-slate-11">
+                  {{
+                    t(
+                      `AI_AGENT.STYLE.EMOJI_HELP.${form.settings.emojiMode || 'moderate'}`
+                    )
+                  }}
+                </span>
+              </div>
             </div>
             <div class="flex flex-col gap-2">
               <span class="text-sm font-medium text-n-slate-12">
