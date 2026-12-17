@@ -1,7 +1,8 @@
 # Answers a customer's message with the inbox's AI agent, when the agent is on
 # duty and the conversation is still the agent's to handle:
 #
-# - nobody from the team is assigned and no person from the team has replied;
+# - no person from the team has replied (being assigned is not enough: inboxes
+#   assign new conversations automatically, before anyone has read them);
 # - the agent hasn't handed it over yet;
 # - the message is still the customer's latest (several quick messages get one
 #   answer, from the job of the last one).
@@ -43,10 +44,9 @@ class AiAgents::ConversationResponder
     @message.incoming? && !@message.private?
   end
 
-  # Open, with nobody from the team on it, and not handed over yet.
+  # Open, not handed over yet, and no person from the team has answered it.
   def agent_owns_conversation?
-    (@conversation.open? || @conversation.pending?) &&
-      @conversation.assignee_id.nil? && !handed_off? && !team_replied?
+    (@conversation.open? || @conversation.pending?) && !handed_off? && !team_replied?
   end
 
   def handed_off?

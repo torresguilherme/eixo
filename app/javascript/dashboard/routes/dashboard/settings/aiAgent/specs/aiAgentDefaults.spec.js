@@ -2,6 +2,11 @@ import {
   newAgent,
   agentInboxes,
   buildBusinessDescription,
+  applyTemplate,
+  countBrackets,
+  DEFAULT_RULES,
+  RULES,
+  TEMPLATES,
 } from '../aiAgentDefaults';
 
 const t = (key, params = {}) =>
@@ -36,5 +41,51 @@ describe('aiAgentDefaults', () => {
     ];
 
     expect(agentInboxes(inboxes).map(inbox => inbox.id)).toEqual([3, 1]);
+  });
+  it('starts new agents with the default rules and a friendly tone', () => {
+    expect(newAgent(t, null, 1).settings).toMatchObject({
+      tone: 'friendly',
+      replyLength: 'short',
+      useEmojis: true,
+      rules: DEFAULT_RULES,
+      faq: [],
+    });
+  });
+
+  it('only uses known rules in the templates', () => {
+    TEMPLATES.forEach(template => {
+      expect(template.rules.every(rule => RULES.includes(rule))).toBe(true);
+    });
+  });
+
+  it('applies a template keeping the profile the company already filled', () => {
+    const form = newAgent(t, { name: 'Bella' }, 1);
+    form.settings.address = 'Rua A, 1';
+    const beauty = TEMPLATES.find(template => template.key === 'beauty');
+
+    const result = applyTemplate(t, form, beauty, { name: 'Bella' });
+
+    expect(result.businessDescription).toBe(
+      'AI_AGENT.TEMPLATES.beauty.ABOUT:Bella'
+    );
+    expect(result.instructions).toBe('AI_AGENT.TEMPLATES.beauty.INSTRUCTIONS');
+    expect(result.settings).toMatchObject({
+      address: 'Rua A, 1',
+      businessType: 'beauty',
+      rules: beauty.rules,
+    });
+    expect(result.settings.faq).toHaveLength(3);
+    expect(form.settings.businessType).toBe('');
+  });
+
+  it('counts the parts left in brackets', () => {
+    expect(
+      countBrackets({
+        businessDescription: 'Somos a [nome] em [cidade].',
+        instructions: '',
+        settings: { faq: [{ question: 'Prazo?', answer: '[prazo]' }] },
+      })
+    ).toBe(3);
+    expect(countBrackets({ businessDescription: 'Tudo certo' })).toBe(0);
   });
 });

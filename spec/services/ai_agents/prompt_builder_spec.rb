@@ -39,4 +39,29 @@ RSpec.describe AiAgents::PromptBuilder do
 
     expect(described_class.new(agent).perform).to include('Horário de atendimento da equipe')
   end
+
+  it 'adds the company profile, the frequent questions and the rules it turned on' do
+    agent.update!(settings: {
+                    'address' => 'Rua das Flores, 10', 'payment_methods' => 'Pix e cartão',
+                    'faq' => [{ 'question' => 'Abre domingo?', 'answer' => 'Sim, das 7h às 12h.' }],
+                    'rules' => %w[ask_name handoff_discount], 'tone' => 'formal', 'reply_length' => 'short',
+                    'use_emojis' => false
+                  })
+
+    prompt = described_class.new(agent).perform
+
+    expect(prompt).to include('Endereço: Rua das Flores, 10', 'Formas de pagamento: Pix e cartão')
+    expect(prompt).to include("P: Abre domingo?\nR: Sim, das 7h às 12h.")
+    expect(prompt).to include(AiAgents::Rules::RULES['ask_name'], AiAgents::Rules::RULES['handoff_discount'])
+    expect(prompt).not_to include(AiAgents::Rules::RULES['no_competitors'])
+    expect(prompt).to include('"senhor" ou "senhora"', 'Não use emojis.')
+    expect(prompt).to include('- Ofereça o café da manhã.')
+  end
+
+  it 'uses the default rules and a friendly tone for agents saved before settings existed' do
+    prompt = described_class.new(agent).perform
+
+    expect(prompt).to include(*AiAgents::Rules::DEFAULT_RULES.map { |key| AiAgents::Rules::RULES[key] })
+    expect(prompt).to include('tratando o cliente por "você"', 'Pode usar emojis')
+  end
 end

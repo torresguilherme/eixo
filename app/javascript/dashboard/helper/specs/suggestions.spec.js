@@ -1,7 +1,7 @@
 import { suggestionList } from '../suggestions';
 
 describe('suggestionList', () => {
-  const t = () => 'Preço| Sem resposta |Prazo';
+  const t = () => 'Preço; Sem resposta ;Prazo';
 
   it('splits the locale list', () => {
     expect(suggestionList(t, 'X')).toEqual(['Preço', 'Sem resposta', 'Prazo']);

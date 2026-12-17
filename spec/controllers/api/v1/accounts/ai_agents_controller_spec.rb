@@ -28,6 +28,21 @@ RSpec.describe 'AI agents API', type: :request do
     expect(account.ai_agents.last).to have_attributes(inbox: inbox, enabled: true, schedule: 'outside_business_hours')
   end
 
+  it 'saves the profile, frequent questions, tone and rules and returns them' do
+    ai_agent = create(:ai_agent, account: account, inbox: inbox)
+    settings = { address: 'Rua A, 1', tone: 'casual', reply_length: 'medium', use_emojis: false,
+                 rules: %w[schedule_collect], faq: [{ question: 'Abre sábado?', answer: 'Sim' }] }
+
+    patch "#{base_url}/#{ai_agent.id}", params: { ai_agent: { settings: settings } },
+                                        headers: administrator.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:success)
+    expect(response.parsed_body.dig('payload', 'settings')).to include(
+      'address' => 'Rua A, 1', 'tone' => 'casual', 'reply_length' => 'medium', 'use_emojis' => false,
+      'rules' => %w[schedule_collect], 'faq' => [{ 'question' => 'Abre sábado?', 'answer' => 'Sim' }]
+    )
+  end
+
   it 'updates an agent without moving it to another inbox' do
     ai_agent = create(:ai_agent, account: account, inbox: inbox)
     other_inbox = create(:inbox, account: account)
