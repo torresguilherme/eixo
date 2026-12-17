@@ -109,8 +109,10 @@ const generateQrCode = async () => {
 const loadCharge = async () => {
   try {
     await chargesStore.getById(chargeId.value);
-  } catch (error) {
-    useAlert(error.message || t('PIX.DETAIL.LOAD_ERROR'));
+  } catch {
+    // Without the charge the page shows its own not-found state; a toast
+    // only helps when a refresh fails over a charge already on screen.
+    if (charge.value) useAlert(t('PIX.DETAIL.LOAD_ERROR'));
   }
 };
 

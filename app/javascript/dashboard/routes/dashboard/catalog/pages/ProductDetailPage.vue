@@ -143,8 +143,9 @@ const goBack = () => router.push(accountScopedRoute('catalog_products_index'));
 const loadProduct = async ({ silent = false } = {}) => {
   try {
     await productsStore.show(productId.value);
-  } catch (error) {
-    if (!silent) useAlert(error.message || t('CATALOG.DETAIL.LOAD_ERROR'));
+  } catch {
+    // Without the product the page shows its own not-found state.
+    if (!silent && product.value) useAlert(t('CATALOG.DETAIL.LOAD_ERROR'));
   }
 };
 

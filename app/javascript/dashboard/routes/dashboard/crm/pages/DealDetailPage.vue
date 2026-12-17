@@ -105,8 +105,9 @@ const handleDelete = async () => {
 const loadDeal = async () => {
   try {
     await dealsStore.show(dealId.value);
-  } catch (error) {
-    useAlert(error.message || t('CRM.DEAL_DETAIL.LOAD_ERROR'));
+  } catch {
+    // Without the deal the page shows its own not-found state.
+    if (deal.value) useAlert(t('CRM.DEAL_DETAIL.LOAD_ERROR'));
   }
 };
 

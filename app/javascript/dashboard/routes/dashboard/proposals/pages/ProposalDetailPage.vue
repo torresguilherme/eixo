@@ -114,8 +114,9 @@ const handleEdit = () =>
 const loadProposal = async () => {
   try {
     await proposalsStore.getById(proposalId.value);
-  } catch (error) {
-    useAlert(error.message || t('PROPOSALS.DETAIL.LOAD_ERROR'));
+  } catch {
+    // Without the proposal the page shows its own not-found state.
+    if (proposal.value) useAlert(t('PROPOSALS.DETAIL.LOAD_ERROR'));
   }
 };
 
