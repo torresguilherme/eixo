@@ -80,6 +80,7 @@
       }
     },
     "PIPELINE": {
+      "LOADING": "Carregando o funil",
       "TITLE": "Funil de vendas",
       "SUBTITLE": "Arraste as negociações entre as etapas para atualizar o progresso.",
       "ADD_DEAL": "Adicionar negociação",

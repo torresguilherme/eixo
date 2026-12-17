@@ -1,5 +1,6 @@
 {
   "HOME": {
+    "LOADING": "Loading the home page",
     "GREETING": {
       "MORNING": "Good morning, {name}",
       "AFTERNOON": "Good afternoon, {name}",

@@ -216,7 +216,7 @@
             "BODY": "Personalizar portal"
           },
           "FINISH": {
-            "TITLE": "Pronto! 🎉",
+            "TITLE": "Pronto!",
             "BODY": "Está tudo pronto!"
           }
         },
@@ -233,7 +233,7 @@
             "UPDATE_PORTAL_BUTTON": "Atualizar configurações do portal"
           },
           "FINISH_PAGE": {
-            "TITLE": "Muito bem!🎉 Está tudo pronto!",
+            "TITLE": "Muito bem! Está tudo pronto!",
             "MESSAGE": "Agora você pode ver este portal criado na página de todos os portais.",
             "FINISH": "Ir para a página de todos os portais"
           }
@@ -341,7 +341,7 @@
       }
     },
     "TABLE": {
-      "404": "Nenhum artigo corresponde à sua pesquisa 🔍",
+      "404": "Nenhum artigo corresponde à sua pesquisa",
       "LOADING_MESSAGE": "Carregando artigos...",
       "NO_ARTICLES": "Não há artigos disponíveis",
       "HEADERS": {

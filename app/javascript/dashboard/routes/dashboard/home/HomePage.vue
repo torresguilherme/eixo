@@ -8,7 +8,7 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { formatDealValue } from 'dashboard/helper/crm/dealFormatters';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
-import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import SkeletonBlock from 'dashboard/components-next/skeleton/SkeletonBlock.vue';
 import { useSetupGuideProgress } from '../gettingStarted/useSetupGuideProgress';
 import {
   isSetupReminderSnoozed,
@@ -243,9 +243,15 @@ onMounted(async () => {
 
       <div
         v-if="isLoading && !hasLoaded"
-        class="flex items-center justify-center py-20"
+        class="space-y-4"
+        role="status"
+        :aria-label="t('HOME.LOADING')"
       >
-        <Spinner />
+        <div class="grid gap-4 lg:grid-cols-5">
+          <SkeletonBlock class="h-64 rounded-lg lg:col-span-3" />
+          <SkeletonBlock class="h-64 rounded-lg lg:col-span-2" />
+        </div>
+        <SkeletonBlock class="h-20 rounded-lg" />
       </div>
 
       <template v-else>
