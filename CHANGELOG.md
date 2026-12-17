@@ -6,6 +6,14 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+### Desempenho
+
+- O painel abre mais rápido: português e inglês vêm no pacote principal e os
+  outros 41 idiomas só são baixados quando alguém escolhe um deles. O JavaScript
+  principal caiu de ~28 MB para ~6 MB (≈1,3 MB com Brotli). Ao trocar para um
+  desses idiomas, a tela fica em inglês por um instante até a tradução chegar.
+- Compressão Brotli/gzip ativa no servidor.
+
 ## [0.8.0-beta.10] — 2026-12-17
 
 Fases B, C e D da auditoria de produto: negociação e funil, fluxo conectado,
