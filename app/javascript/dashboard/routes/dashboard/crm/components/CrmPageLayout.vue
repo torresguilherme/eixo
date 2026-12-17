@@ -17,7 +17,7 @@ defineProps({
       <div class="flex items-center min-w-0 gap-3">
         <span
           v-if="icon"
-          class="flex items-center justify-center rounded-lg size-8 shrink-0 text-n-brand bg-gradient-to-b from-n-brand/15 to-n-brand/5 outline outline-1 -outline-offset-1 outline-n-brand/20"
+          class="flex items-center justify-center rounded-md size-7 shrink-0 text-n-slate-11 bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak"
           aria-hidden="true"
         >
           <span :class="icon" class="size-4" />

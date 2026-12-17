@@ -17,10 +17,19 @@ import RadioCard from 'dashboard/components-next/radioCard/RadioCard.vue';
 import StepCard from './components/StepCard.vue';
 import ProviderStep from './components/ProviderStep.vue';
 import TestChat from './components/TestChat.vue';
+import TemplatePicker from './components/TemplatePicker.vue';
+import FaqEditor from './components/FaqEditor.vue';
+import RulesPicker from './components/RulesPicker.vue';
 import {
   newAgent,
+  newSettings,
   agentInboxes,
   buildBusinessDescription,
+  applyTemplate,
+  countBrackets,
+  TONES,
+  LENGTHS,
+  PROFILE_FIELDS,
 } from './aiAgentDefaults';
 
 const { t } = useI18n();
@@ -45,23 +54,35 @@ const selectedInbox = computed(() =>
 const savedAgent = computed(() =>
   form.value.inboxId ? store.getAgentForInbox(form.value.inboxId) : null
 );
+const withSettings = agent => ({
+  ...agent,
+  settings: { ...newSettings(), ...(agent.settings || {}) },
+});
 const isDirty = computed(() => {
   const saved = savedAgent.value;
   if (!saved) return true;
-  return [
-    'name',
-    'schedule',
-    'businessDescription',
-    'instructions',
-    'handoffMessage',
-    'useCatalog',
-  ].some(key => (saved[key] ?? '') !== (form.value[key] ?? ''));
+  const settingsChanged =
+    JSON.stringify(withSettings(saved).settings) !==
+    JSON.stringify(form.value.settings);
+  return (
+    settingsChanged ||
+    [
+      'name',
+      'schedule',
+      'businessDescription',
+      'instructions',
+      'handoffMessage',
+      'useCatalog',
+    ].some(key => (saved[key] ?? '') !== (form.value[key] ?? ''))
+  );
 });
 // Done once the company wrote something of its own over the starting text.
 const companyDone = computed(() => {
   const text = (form.value.businessDescription || '').trim();
   const template = buildBusinessDescription(t, currentAccount.value).trim();
-  return text.length > 40 && text !== template;
+  return (
+    text.length > 40 && text !== template && countBrackets(form.value) === 0
+  );
 });
 const resetKey = computed(() =>
   JSON.stringify([
@@ -70,14 +91,35 @@ const resetKey = computed(() =>
     form.value.instructions,
     form.value.useCatalog,
     form.value.name,
+    form.value.settings,
   ])
 );
+
+const profileKey = field => field.replace(/[A-Z]/g, c => `_${c}`).toUpperCase();
+const PROFILE_SUGGESTIONS = ['serviceArea', 'paymentMethods', 'deliveryInfo'];
+const profileSuggestions = field =>
+  PROFILE_SUGGESTIONS.includes(field)
+    ? suggestionList(t, `AI_AGENT.PROFILE.SUGGESTIONS.${profileKey(field)}`)
+    : [];
+const bracketCount = computed(() => countBrackets(form.value));
+
+// The form before the last template, so applying one can be undone.
+const beforeTemplate = ref(null);
+const useTemplate = template => {
+  beforeTemplate.value = JSON.parse(JSON.stringify(form.value));
+  form.value = applyTemplate(t, form.value, template, currentAccount.value);
+};
+const undoTemplate = () => {
+  form.value = beforeTemplate.value;
+  beforeTemplate.value = null;
+};
 
 const loadInbox = inboxId => {
   const saved = inboxId ? store.getAgentForInbox(inboxId) : null;
   form.value = saved
-    ? { ...saved }
+    ? withSettings(saved)
     : newAgent(t, currentAccount.value, inboxId);
+  beforeTemplate.value = null;
 };
 
 const pickInbox = inboxId => {
@@ -117,7 +159,8 @@ const save = async ({ enabled } = {}) => {
       ...form.value,
       enabled: enabled ?? form.value.enabled,
     });
-    form.value = { ...saved };
+    form.value = withSettings(saved);
+    beforeTemplate.value = null;
     useAlert(
       enabled === undefined
         ? t('AI_AGENT.SAVED')
@@ -222,24 +265,72 @@ const inboxIcon = inbox =>
             :title="t('AI_AGENT.COMPANY.TITLE')"
             :description="t('AI_AGENT.COMPANY.DESCRIPTION')"
           >
+            <TemplatePicker
+              :current="form.settings.businessType"
+              @apply="useTemplate"
+            />
+            <p
+              v-if="beforeTemplate"
+              class="flex flex-wrap items-center gap-2 px-3 py-2 m-0 text-xs rounded-lg bg-n-alpha-1 text-n-slate-11"
+            >
+              <span class="flex-1 min-w-0">
+                {{
+                  t('AI_AGENT.TEMPLATES.APPLIED', {
+                    name: t(
+                      `AI_AGENT.TEMPLATES.${form.settings.businessType}.NAME`
+                    ),
+                  })
+                }}
+              </span>
+              <Button
+                link
+                xs
+                :label="t('AI_AGENT.TEMPLATES.UNDO')"
+                @click="undoTemplate"
+              />
+            </p>
             <TextArea
               v-model="form.businessDescription"
               :label="t('AI_AGENT.COMPANY.ABOUT_LABEL')"
-              :max-length="8000"
-              min-height="10rem"
+              :placeholder="t('AI_AGENT.COMPANY.ABOUT_PLACEHOLDER')"
+              :max-length="6000"
+              min-height="8rem"
               max-height="24rem"
               auto-height
               resize
             />
-            <TextArea
-              v-model="form.instructions"
-              :label="t('AI_AGENT.COMPANY.RULES_LABEL')"
-              :placeholder="t('AI_AGENT.COMPANY.RULES_PLACEHOLDER')"
-              :max-length="4000"
-              min-height="6rem"
-              auto-height
-              resize
-            />
+            <div class="flex flex-col gap-2">
+              <div class="flex flex-col gap-0.5">
+                <span class="text-sm font-medium text-n-slate-12">
+                  {{ t('AI_AGENT.PROFILE.TITLE') }}
+                </span>
+                <span class="text-xs text-n-slate-11">
+                  {{ t('AI_AGENT.PROFILE.HELP') }}
+                </span>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <AutocompleteInput
+                  v-for="field in PROFILE_FIELDS"
+                  :key="field"
+                  v-model="form.settings[field]"
+                  :class="{ 'sm:col-span-2': field === 'address' }"
+                  :suggestions="profileSuggestions(field)"
+                  :label="t(`AI_AGENT.PROFILE.${profileKey(field)}`)"
+                  :placeholder="
+                    t(`AI_AGENT.PROFILE.${profileKey(field)}_PLACEHOLDER`)
+                  "
+                  :maxlength="1000"
+                />
+              </div>
+            </div>
+            <FaqEditor v-model="form.settings.faq" />
+            <p
+              v-if="bracketCount"
+              class="flex items-start gap-2 p-3 m-0 text-xs rounded-lg bg-n-amber-2 text-n-amber-11"
+            >
+              <span class="i-lucide-pencil-line size-4 flex-shrink-0" />
+              {{ t('AI_AGENT.COMPANY.BRACKETS', { count: bracketCount }) }}
+            </p>
             <label
               class="flex items-start justify-between gap-4 cursor-pointer"
             >
@@ -269,6 +360,61 @@ const inboxIcon = inbox =>
             />
             <div class="flex flex-col gap-2">
               <span class="text-sm font-medium text-n-slate-12">
+                {{ t('AI_AGENT.STYLE.TONE_LABEL') }}
+              </span>
+              <div class="grid gap-2 sm:grid-cols-3">
+                <RadioCard
+                  v-for="tone in TONES"
+                  :id="`tone-${tone}`"
+                  :key="tone"
+                  :label="t(`AI_AGENT.STYLE.TONES.${tone}.LABEL`)"
+                  :description="t(`AI_AGENT.STYLE.TONES.${tone}.DESCRIPTION`)"
+                  :is-active="form.settings.tone === tone"
+                  @select="form.settings.tone = tone"
+                />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span class="text-sm font-medium text-n-slate-12">
+                  {{ t('AI_AGENT.STYLE.LENGTH_LABEL') }}
+                </span>
+                <div
+                  class="inline-flex p-0.5 rounded-lg bg-n-alpha-2"
+                  role="radiogroup"
+                >
+                  <button
+                    v-for="length in LENGTHS"
+                    :key="length"
+                    type="button"
+                    role="radio"
+                    :aria-checked="form.settings.replyLength === length"
+                    class="px-3 py-1 text-sm rounded-md transition-colors"
+                    :class="
+                      form.settings.replyLength === length
+                        ? 'bg-n-solid-1 text-n-slate-12 font-medium shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                        : 'text-n-slate-11 hover:text-n-slate-12'
+                    "
+                    @click="form.settings.replyLength = length"
+                  >
+                    {{ t(`AI_AGENT.STYLE.LENGTHS.${length}`) }}
+                  </button>
+                </div>
+              </div>
+              <label class="flex items-center gap-3 cursor-pointer">
+                <span class="flex flex-col gap-0.5 text-end">
+                  <span class="text-sm font-medium text-n-slate-12">
+                    {{ t('AI_AGENT.STYLE.EMOJIS_LABEL') }}
+                  </span>
+                  <span class="text-xs text-n-slate-11">
+                    {{ t('AI_AGENT.STYLE.EMOJIS_HELP') }}
+                  </span>
+                </span>
+                <Switch v-model="form.settings.useEmojis" />
+              </label>
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="text-sm font-medium text-n-slate-12">
                 {{ t('AI_AGENT.BEHAVIOR.SCHEDULE_LABEL') }}
               </span>
               <div class="grid gap-2 sm:grid-cols-2">
@@ -296,6 +442,16 @@ const inboxIcon = inbox =>
                 {{ t('AI_AGENT.BEHAVIOR.NO_HOURS') }}
               </p>
             </div>
+            <RulesPicker v-model="form.settings.rules" />
+            <TextArea
+              v-model="form.instructions"
+              :label="t('AI_AGENT.COMPANY.RULES_LABEL')"
+              :placeholder="t('AI_AGENT.COMPANY.RULES_PLACEHOLDER')"
+              :max-length="4000"
+              min-height="4rem"
+              auto-height
+              resize
+            />
             <TextArea
               v-model="form.handoffMessage"
               :label="t('AI_AGENT.BEHAVIOR.HANDOFF_LABEL')"

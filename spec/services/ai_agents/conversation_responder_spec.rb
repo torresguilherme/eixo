@@ -41,12 +41,13 @@ RSpec.describe AiAgents::ConversationResponder do
     expect(conversation.messages.outgoing).to be_empty
   end
 
-  it 'stays quiet once someone from the team is assigned' do
+  it 'still answers when the inbox assigned the conversation but nobody replied yet' do
     conversation.update!(assignee: create(:user, account: account))
+    answer(reply: 'Oi! Como posso ajudar?')
 
     described_class.new(customer_says('Oi')).perform
 
-    expect(AiAgents::ReplyService).not_to have_received(:new)
+    expect(AiAgents::ReplyService).to have_received(:new)
   end
 
   it 'stays quiet once a person from the team has replied' do

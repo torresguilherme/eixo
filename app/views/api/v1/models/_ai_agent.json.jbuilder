@@ -9,5 +9,14 @@ json.business_description ai_agent.business_description
 json.instructions ai_agent.instructions
 json.handoff_message ai_agent.handoff_message
 json.use_catalog ai_agent.use_catalog
+json.settings do
+  json.merge! ai_agent.profile
+  json.business_type ai_agent.settings['business_type']
+  json.tone ai_agent.tone
+  json.reply_length ai_agent.reply_length
+  json.use_emojis ai_agent.use_emojis?
+  json.rules ai_agent.rules
+  json.faq ai_agent.faq
+end
 json.on_duty ai_agent.on_duty?
 json.updated_at ai_agent.updated_at.to_i

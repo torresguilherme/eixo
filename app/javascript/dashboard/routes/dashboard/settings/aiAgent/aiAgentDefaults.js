@@ -4,11 +4,215 @@ export const buildBusinessDescription = (t, account) => {
   const lines = [t('AI_AGENT.DEFAULTS.ABOUT', { name: account?.name || '' })];
   const website = account?.custom_attributes?.website;
   if (website) lines.push(t('AI_AGENT.DEFAULTS.WEBSITE', { website }));
-  lines.push(t('AI_AGENT.DEFAULTS.ADDRESS'));
-  lines.push(t('AI_AGENT.DEFAULTS.PAYMENT'));
-  lines.push(t('AI_AGENT.DEFAULTS.DELIVERY'));
   return lines.join('\n');
 };
+
+// Mirrors AiAgents::Rules on the server.
+export const RULES = [
+  'ask_name',
+  'one_question',
+  'qualify_lead',
+  'handoff_purchase',
+  'handoff_discount',
+  'handoff_complaint',
+  'schedule_collect',
+  'catalog_prices_only',
+  'no_payment_confirmation',
+  'no_competitors',
+  'out_of_hours_notice',
+  'no_medical_advice',
+];
+export const DEFAULT_RULES = [
+  'ask_name',
+  'one_question',
+  'handoff_discount',
+  'handoff_complaint',
+  'no_payment_confirmation',
+];
+export const TONES = ['friendly', 'formal', 'casual'];
+export const LENGTHS = ['short', 'medium', 'detailed'];
+export const PROFILE_FIELDS = [
+  'address',
+  'serviceArea',
+  'paymentMethods',
+  'deliveryInfo',
+  'extraContact',
+];
+export const FAQ_LIMIT = 30;
+
+export const newSettings = () => ({
+  businessType: '',
+  address: '',
+  serviceArea: '',
+  paymentMethods: '',
+  deliveryInfo: '',
+  extraContact: '',
+  tone: 'friendly',
+  replyLength: 'short',
+  useEmojis: true,
+  rules: [...DEFAULT_RULES],
+  faq: [],
+});
+
+// Ready-made starting points by kind of business: the texts live in the
+// locale files (AI_AGENT.TEMPLATES.<key>), the choices here.
+export const TEMPLATES = [
+  {
+    key: 'store',
+    icon: 'i-lucide-store',
+    tone: 'friendly',
+    replyLength: 'short',
+    useEmojis: true,
+    rules: [
+      'ask_name',
+      'one_question',
+      'handoff_purchase',
+      'handoff_discount',
+      'handoff_complaint',
+      'catalog_prices_only',
+      'no_payment_confirmation',
+    ],
+  },
+  {
+    key: 'food',
+    icon: 'i-lucide-utensils',
+    tone: 'casual',
+    replyLength: 'short',
+    useEmojis: true,
+    rules: [
+      'one_question',
+      'handoff_purchase',
+      'handoff_complaint',
+      'catalog_prices_only',
+      'no_payment_confirmation',
+      'out_of_hours_notice',
+    ],
+  },
+  {
+    key: 'health',
+    icon: 'i-lucide-stethoscope',
+    tone: 'formal',
+    replyLength: 'short',
+    useEmojis: false,
+    rules: [
+      'ask_name',
+      'one_question',
+      'schedule_collect',
+      'no_medical_advice',
+      'handoff_complaint',
+      'no_payment_confirmation',
+    ],
+  },
+  {
+    key: 'beauty',
+    icon: 'i-lucide-scissors',
+    tone: 'friendly',
+    replyLength: 'short',
+    useEmojis: true,
+    rules: [
+      'ask_name',
+      'one_question',
+      'schedule_collect',
+      'handoff_discount',
+      'handoff_complaint',
+    ],
+  },
+  {
+    key: 'services',
+    icon: 'i-lucide-wrench',
+    tone: 'friendly',
+    replyLength: 'short',
+    useEmojis: false,
+    rules: [
+      'ask_name',
+      'one_question',
+      'qualify_lead',
+      'handoff_discount',
+      'handoff_complaint',
+      'no_payment_confirmation',
+    ],
+  },
+  {
+    key: 'real_estate',
+    icon: 'i-lucide-house',
+    tone: 'formal',
+    replyLength: 'medium',
+    useEmojis: false,
+    rules: [
+      'ask_name',
+      'qualify_lead',
+      'schedule_collect',
+      'handoff_discount',
+      'no_competitors',
+    ],
+  },
+  {
+    key: 'education',
+    icon: 'i-lucide-graduation-cap',
+    tone: 'friendly',
+    replyLength: 'medium',
+    useEmojis: true,
+    rules: [
+      'ask_name',
+      'one_question',
+      'qualify_lead',
+      'handoff_purchase',
+      'handoff_discount',
+    ],
+  },
+  {
+    key: 'fitness',
+    icon: 'i-lucide-dumbbell',
+    tone: 'casual',
+    replyLength: 'short',
+    useEmojis: true,
+    rules: [
+      'ask_name',
+      'one_question',
+      'schedule_collect',
+      'handoff_purchase',
+      'handoff_discount',
+    ],
+  },
+];
+
+// The form with a template applied: its texts, questions, tone and rules.
+// What the company already filled in its profile fields is kept.
+export const applyTemplate = (t, form, template, account) => {
+  const base = `AI_AGENT.TEMPLATES.${template.key}`;
+  const faq = [1, 2, 3].map(n => ({
+    question: t(`${base}.FAQ_${n}_Q`),
+    answer: t(`${base}.FAQ_${n}_A`),
+  }));
+  const website = account?.custom_attributes?.website;
+  const about = [t(`${base}.ABOUT`, { name: account?.name || '' })];
+  if (website) about.push(t('AI_AGENT.DEFAULTS.WEBSITE', { website }));
+  return {
+    ...form,
+    businessDescription: about.join('\n'),
+    instructions: t(`${base}.INSTRUCTIONS`),
+    settings: {
+      ...newSettings(),
+      ...(form.settings || {}),
+      businessType: template.key,
+      tone: template.tone,
+      replyLength: template.replyLength,
+      useEmojis: template.useEmojis,
+      rules: [...template.rules],
+      faq,
+    },
+  };
+};
+
+// Parts like "[prazo]" left for the company to fill in.
+export const countBrackets = form =>
+  [
+    form.businessDescription,
+    form.instructions,
+    ...(form.settings?.faq || []).flatMap(item => [item.question, item.answer]),
+  ]
+    .join('\n')
+    .match(/\[[^\]\n]{1,80}\]/g)?.length || 0;
 
 export const newAgent = (t, account, inboxId) => ({
   id: null,
@@ -20,6 +224,7 @@ export const newAgent = (t, account, inboxId) => ({
   instructions: '',
   handoffMessage: '',
   useCatalog: true,
+  settings: newSettings(),
 });
 
 // The inboxes an agent makes most sense on come first: WhatsApp, then the

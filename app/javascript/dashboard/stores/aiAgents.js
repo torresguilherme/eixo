@@ -5,19 +5,22 @@ import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { throwErrorMessage } from 'dashboard/store/utils/api';
 
 const toPayload = agent => ({
-  ai_agent: snakecaseKeys(
-    {
-      inboxId: agent.inboxId,
-      enabled: agent.enabled,
-      name: agent.name,
-      schedule: agent.schedule,
-      businessDescription: agent.businessDescription,
-      instructions: agent.instructions,
-      handoffMessage: agent.handoffMessage,
-      useCatalog: agent.useCatalog,
-    },
-    { deep: false }
-  ),
+  ai_agent: {
+    ...snakecaseKeys(
+      {
+        inboxId: agent.inboxId,
+        enabled: agent.enabled,
+        name: agent.name,
+        schedule: agent.schedule,
+        businessDescription: agent.businessDescription,
+        instructions: agent.instructions,
+        handoffMessage: agent.handoffMessage,
+        useCatalog: agent.useCatalog,
+      },
+      { deep: false }
+    ),
+    settings: snakecaseKeys(agent.settings || {}, { deep: true }),
+  },
 });
 
 // The AI agents of the account (one per inbox) and the company's AI provider

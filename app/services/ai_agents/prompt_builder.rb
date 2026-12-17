@@ -5,6 +5,13 @@
 class AiAgents::PromptBuilder
   CATALOG_LIMIT = 60
   DAY_NAMES = %w[Domingo Segunda Terça Quarta Quinta Sexta Sábado].freeze
+  PROFILE_LABELS = {
+    'address' => 'Endereço',
+    'service_area' => 'Região atendida',
+    'payment_methods' => 'Formas de pagamento',
+    'delivery_info' => 'Entrega e prazos',
+    'extra_contact' => 'Outros contatos'
+  }.freeze
 
   def initialize(agent)
     @agent = agent
@@ -17,7 +24,8 @@ class AiAgents::PromptBuilder
       role_section,
       company_section,
       section('O que a empresa disse sobre o negócio', @agent.business_description),
-      section('Regras da empresa para o atendimento', @agent.instructions),
+      faq_section,
+      company_rules_section,
       catalog_section,
       hours_section,
       rules_section
@@ -36,6 +44,7 @@ class AiAgents::PromptBuilder
     lines = []
     lines << "Ramo: #{attributes['industry']}" if attributes['industry'].present?
     lines << "Site: #{attributes['website']}" if attributes['website'].present?
+    @agent.profile.each { |key, value| lines << "#{PROFILE_LABELS[key]}: #{value}" }
     lines.any? ? "## Empresa\n#{lines.join("\n")}" : nil
   end
 
@@ -43,6 +52,30 @@ class AiAgents::PromptBuilder
     return if text.blank?
 
     "## #{title}\n#{text.strip}"
+  end
+
+  def faq_section
+    return if @agent.faq.empty?
+
+    entries = @agent.faq.map { |entry| "P: #{entry['question']}\nR: #{entry['answer']}" }
+    "## Perguntas frequentes (responda com estas respostas)\n#{entries.join("\n\n")}"
+  end
+
+  # The ready-made rules the company turned on, then its own words.
+  def company_rules_section
+    lines = @agent.rules.filter_map { |key| AiAgents::Rules::RULES[key] }
+    lines += @agent.instructions.to_s.strip.split(/\n+/).map { |line| line.strip.delete_prefix('-').strip }.compact_blank
+    return if lines.empty?
+
+    "## Regras da empresa para o atendimento\n#{lines.map { |line| "- #{line}" }.join("\n")}"
+  end
+
+  def style_lines
+    [
+      AiAgents::Rules::TONES[@agent.tone],
+      AiAgents::Rules::LENGTHS[@agent.reply_length],
+      @agent.use_emojis? ? 'Pode usar emojis com moderação.' : 'Não use emojis.'
+    ].compact.map { |line| "- #{line}" }
   end
 
   def catalog_section
@@ -81,8 +114,10 @@ class AiAgents::PromptBuilder
   def rules_section
     <<~RULES.strip
       ## Como responder
-      - Responda no idioma do cliente (normalmente português do Brasil), de forma cordial, clara e curta, como numa conversa de WhatsApp.
+      - Responda no idioma do cliente (normalmente português do Brasil), de forma clara, como numa conversa de WhatsApp.
+      #{style_lines.join("\n")}
       - Use somente as informações acima. Nunca invente preços, prazos, endereços, políticas ou disponibilidade.
+      - Trechos entre colchetes, como [prazo], são campos que a empresa ainda não preencheu: não os repita para o cliente; se ele perguntar sobre isso, passe para a equipe.
       - Não prometa nada que a empresa não tenha dito. Não peça dados de cartão nem senhas.
       - Se não souber a resposta, se o cliente pedir para falar com uma pessoa, quiser fechar uma compra que dependa de confirmação, reclamar ou tratar de algo sensível, passe para a equipe: marque handoff como true e explique o motivo em handoff_reason.
       - Ao passar para a equipe, escreva em reply uma mensagem curta avisando que uma pessoa da equipe vai continuar o atendimento.

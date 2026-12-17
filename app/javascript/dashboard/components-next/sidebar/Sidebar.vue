@@ -1138,7 +1138,7 @@ const menuItems = computed(() => {
         {
           name: 'Settings AI Agent',
           label: t('AI_AGENT.HEADER'),
-          icon: 'i-lucide-sparkles',
+          icon: 'i-lucide-headset',
           to: accountScopedRoute('settings_ai_agent'),
         },
         {

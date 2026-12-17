@@ -333,7 +333,7 @@ onMounted(async () => {
           <h2
             class="flex items-center gap-2 mb-3 text-sm font-medium text-n-slate-12"
           >
-            <Icon icon="i-lucide-sparkles" class="size-4 text-n-slate-11" />
+            <Icon icon="i-lucide-lightbulb" class="size-4 text-n-slate-11" />
             {{ t('HOME.INSIGHTS.TITLE') }}
           </h2>
           <ul

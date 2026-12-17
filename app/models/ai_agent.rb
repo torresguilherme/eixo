@@ -9,6 +9,7 @@
 #  instructions         :text
 #  name                 :string           default("Assistente"), not null
 #  schedule             :string           default("always"), not null
+#  settings             :jsonb            not null
 #  use_catalog          :boolean          default(TRUE), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
@@ -29,6 +30,12 @@ class AiAgent < ApplicationRecord
   # Stored on the conversation once the agent hands it over, so it stays quiet
   # from then on.
   HANDOFF_ATTRIBUTE = 'ai_agent_handed_off'.freeze
+  # Short facts about the company, each its own field on the settings screen.
+  PROFILE_FIELDS = %w[address service_area payment_methods delivery_info extra_contact].freeze
+  PROFILE_FIELD_LIMIT = 1000
+  FAQ_LIMIT = 30
+  FAQ_QUESTION_LIMIT = 300
+  FAQ_ANSWER_LIMIT = 1500
 
   belongs_to :account
   belongs_to :inbox
@@ -39,6 +46,9 @@ class AiAgent < ApplicationRecord
   validates :business_description, :instructions, length: { maximum: 6000 }
   validates :handoff_message, length: { maximum: 1000 }
   validate :inbox_must_belong_to_account
+  validate :settings_must_be_valid
+
+  before_validation :normalize_settings
 
   scope :enabled, -> { where(enabled: true) }
 
@@ -55,7 +65,52 @@ class AiAgent < ApplicationRecord
     handoff_message.presence || I18n.t('ai_agents.default_handoff_message', locale: account.locale || I18n.default_locale)
   end
 
+  def tone
+    settings['tone'].presence || 'friendly'
+  end
+
+  def reply_length
+    settings['reply_length'].presence || 'short'
+  end
+
+  def use_emojis?
+    settings.key?('use_emojis') ? ActiveModel::Type::Boolean.new.cast(settings['use_emojis']) : true
+  end
+
+  # The ready-made rules turned on; agents saved before rules existed get the
+  # defaults.
+  def rules
+    settings.key?('rules') ? Array(settings['rules']) : AiAgents::Rules::DEFAULT_RULES
+  end
+
+  def faq
+    Array(settings['faq'])
+  end
+
+  def profile
+    settings.slice(*PROFILE_FIELDS).compact_blank
+  end
+
   private
+
+  def normalize_settings
+    self.settings = AiAgents::SettingsNormalizer.new(settings).perform
+  end
+
+  def settings_must_be_valid
+    errors.add(:settings, 'has an unknown tone') unless AiAgents::Rules::TONES.key?(tone)
+    errors.add(:settings, 'has an unknown reply length') unless AiAgents::Rules::LENGTHS.key?(reply_length)
+    errors.add(:settings, 'has an unknown rule') unless (rules - AiAgents::Rules::RULES.keys).empty?
+    errors.add(:settings, 'has a field that is too long') if profile.values.any? { |v| v.length > PROFILE_FIELD_LIMIT }
+    validate_faq
+  end
+
+  def validate_faq
+    errors.add(:settings, 'has too many frequent questions') if faq.size > FAQ_LIMIT
+    return unless faq.any? { |e| e['question'].length > FAQ_QUESTION_LIMIT || e['answer'].length > FAQ_ANSWER_LIMIT }
+
+    errors.add(:settings, 'has a frequent question that is too long')
+  end
 
   def inbox_must_belong_to_account
     return if inbox.nil? || account.nil? || inbox.account_id == account_id

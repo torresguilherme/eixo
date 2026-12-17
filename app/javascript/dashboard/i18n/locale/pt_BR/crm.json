@@ -823,11 +823,11 @@
       "FAILED": "Não foi possível gerar o resumo agora. Tente de novo."
     },
     "SUGGESTIONS": {
-      "STAGES": "Novo contato|Primeiro contato|Qualificação|Diagnóstico|Visita agendada|Orçamento enviado|Proposta enviada|Negociação|Aguardando pagamento|Fechamento|Pós-venda",
-      "PIPELINES": "Vendas|Pós-venda|Renovações|Parcerias|Atendimento|Orçamentos|Indicações",
-      "LOSS_REASONS": "Preço|Escolheu um concorrente|Sem resposta|Sem orçamento|Fora do perfil|Prazo de entrega|Desistiu da compra|Comprou em outro lugar|Mudou de ideia",
-      "SOURCES": "WhatsApp|Instagram|Facebook|Indicação|Site|Google|Anúncio pago|Ligação|E-mail|Loja física|Evento",
-      "AGENT_NAMES": "Lia|Sofia|Ana|Bia|Duda|Assistente|Atendimento"
+      "STAGES": "Novo contato;Primeiro contato;Qualificação;Diagnóstico;Visita agendada;Orçamento enviado;Proposta enviada;Negociação;Aguardando pagamento;Fechamento;Pós-venda",
+      "PIPELINES": "Vendas;Pós-venda;Renovações;Parcerias;Atendimento;Orçamentos;Indicações",
+      "LOSS_REASONS": "Preço;Escolheu um concorrente;Sem resposta;Sem orçamento;Fora do perfil;Prazo de entrega;Desistiu da compra;Comprou em outro lugar;Mudou de ideia",
+      "SOURCES": "WhatsApp;Instagram;Facebook;Indicação;Site;Google;Anúncio pago;Ligação;E-mail;Loja física;Evento",
+      "AGENT_NAMES": "Lia;Sofia;Ana;Bia;Duda;Assistente;Atendimento"
     }
   }
 }

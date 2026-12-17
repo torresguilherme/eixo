@@ -8,11 +8,8 @@
     "SAVE_ERROR": "Não foi possível salvar o agente",
     "DEFAULTS": {
       "NAME": "Assistente",
-      "ABOUT": "Somos a {name}. Conte aqui o que a empresa faz, o que vende e para quem.",
-      "WEBSITE": "Site: {website}",
-      "ADDRESS": "Endereço e região que atendemos: ",
-      "PAYMENT": "Formas de pagamento: ",
-      "DELIVERY": "Entrega / prazo: "
+      "ABOUT": "Somos a {name}. ",
+      "WEBSITE": "Site: {website}"
     },
     "NO_INBOX": {
       "TITLE": "Conecte um canal primeiro",
@@ -29,20 +26,22 @@
       "TITLE": "Ensine o agente sobre a sua empresa",
       "DESCRIPTION": "Ele só responde com o que estiver escrito aqui e no seu catálogo. Quanto mais completo, melhores as respostas.",
       "ABOUT_LABEL": "Sobre a empresa",
-      "RULES_LABEL": "Regras e jeito de atender (opcional)",
-      "RULES_PLACEHOLDER": "Ex.: Trate o cliente por você. Ofereça o combo do dia. Não dê desconto. Pedidos só até as 18h.",
+      "RULES_LABEL": "Outras regras (opcional)",
+      "RULES_PLACEHOLDER": "Uma regra por linha. Ex.: Ofereça o combo do dia. Pedidos só até as 18h.",
       "CATALOG_LABEL": "Usar o catálogo de produtos",
-      "CATALOG_HELP": "O agente informa nomes, preços e disponibilidade do seu catálogo (só produtos ativos)."
+      "CATALOG_HELP": "O agente informa nomes, preços e disponibilidade do seu catálogo (só produtos ativos).",
+      "ABOUT_PLACEHOLDER": "O que a empresa faz, o que vende, para quem, diferenciais, há quanto tempo existe…",
+      "BRACKETS": "Ainda há {count} trecho(s) entre [colchetes] para preencher. O agente não usa o que estiver entre colchetes."
     },
     "BEHAVIOR": {
       "TITLE": "Defina como ele responde",
-      "DESCRIPTION": "Nome, quando ele atende e o que ele diz ao passar o cliente para a equipe.",
+      "DESCRIPTION": "Nome, jeito de falar, regras e o que ele diz ao passar o cliente para a equipe.",
       "NAME_LABEL": "Nome do agente",
       "SCHEDULE_LABEL": "Quando o agente responde",
       "SCHEDULES": {
         "always": {
           "LABEL": "24 horas",
-          "DESCRIPTION": "Responde todas as novas conversas, até alguém da equipe assumir."
+          "DESCRIPTION": "Responde todas as novas conversas, até alguém da equipe responder."
         },
         "outside_business_hours": {
           "LABEL": "Só fora do horário",
@@ -53,7 +52,7 @@
       "HANDOFF_LABEL": "Mensagem ao passar para a equipe (opcional)",
       "HANDOFF_PLACEHOLDER": "Obrigado pela mensagem! Uma pessoa da nossa equipe vai continuar o seu atendimento em instantes.",
       "RULE_HANDOFF": "Quando não sabe a resposta ou o cliente pede uma pessoa, ele passa a conversa para a equipe com uma nota explicando o motivo.",
-      "RULE_TEAM": "Quando alguém da equipe responde ou assume a conversa, o agente para de responder nela.",
+      "RULE_TEAM": "Quando alguém da equipe responde ao cliente na conversa, o agente para de responder nela. Só a atribuição automática não o faz parar.",
       "RULE_FACTS": "Ele não inventa preços, prazos ou políticas que não estejam escritos aqui."
     },
     "ACTIVATE": {
@@ -126,6 +125,182 @@
       "CONNECTED_DETAIL": "Modelo {model} · chave {key}",
       "CHANGE": "Alterar IA",
       "PRIVACY": "A chave fica guardada na sua conta do EIXO, nunca aparece de novo na tela e só é usada pelo Agente de IA e pelo resumo do CRM."
+    },
+    "TEMPLATES": {
+      "TITLE": "Comece por um modelo pronto",
+      "HELP": "Preenche a descrição, as perguntas frequentes, o jeito de falar e as regras do seu ramo. Depois é só completar o que está entre [colchetes].",
+      "APPLIED": "Modelo “{name}” aplicado. Complete o que está entre [colchetes].",
+      "UNDO": "Desfazer",
+      "CURRENT": "Em uso",
+      "store": {
+        "NAME": "Loja",
+        "HINT": "Varejo, e-commerce, roupas, eletrônicos",
+        "ABOUT": "Somos a {name}, uma loja de [o que vende]. Atendemos [público] com [diferenciais: variedade, preço justo, entrega rápida…].\nTrocas: [política de trocas, ex.: até 7 dias com etiqueta].\nGarantia: [garantia dos produtos].",
+        "INSTRUCTIONS": "Sugira produtos parecidos quando o item pedido estiver sem estoque.\nInforme o link da loja virtual quando o cliente quiser ver mais opções: [link].",
+        "FAQ_1_Q": "Vocês entregam?",
+        "FAQ_1_A": "Sim! Entregamos em [região] em até [prazo]. Também dá para retirar na loja.",
+        "FAQ_2_Q": "Como funciona a troca?",
+        "FAQ_2_A": "Você pode trocar em até [prazo] com a nota e a etiqueta. É só trazer na loja ou chamar aqui.",
+        "FAQ_3_Q": "Quais as formas de pagamento?",
+        "FAQ_3_A": "Aceitamos Pix, cartão de crédito em até [x] vezes e débito."
+      },
+      "food": {
+        "NAME": "Restaurante e delivery",
+        "HINT": "Restaurante, lanchonete, pizzaria, doceria",
+        "ABOUT": "Somos a {name}, [tipo de comida, ex.: pizzaria artesanal]. Pedidos para entrega e retirada.\nCardápio: [link do cardápio, se tiver].\nTempo médio de entrega: [tempo].\nTaxa de entrega: [valor ou regra].",
+        "INSTRUCTIONS": "Para pedidos, anote os itens, as quantidades, o endereço e a forma de pagamento, e passe para a equipe confirmar.\nOfereça uma bebida ou sobremesa quando fizer sentido.",
+        "FAQ_1_Q": "Qual o horário de funcionamento?",
+        "FAQ_1_A": "Funcionamos [dias] das [hora] às [hora].",
+        "FAQ_2_Q": "Vocês entregam no meu bairro?",
+        "FAQ_2_A": "Entregamos em [bairros/raio]. Me passa o seu endereço que eu confiro pra você.",
+        "FAQ_3_Q": "Tem opção vegetariana?",
+        "FAQ_3_A": "[Sim, temos: …]"
+      },
+      "health": {
+        "NAME": "Clínica e consultório",
+        "HINT": "Médicos, dentistas, psicólogos, fisioterapia",
+        "ABOUT": "Somos a {name}, [especialidade]. Atendemos [particular e/ou convênios: quais].\nProfissionais: [nomes e especialidades].\nValor da consulta particular: [valor].",
+        "INSTRUCTIONS": "Peça o nome completo e o convênio (se houver) antes de passar o pedido de agendamento.\nEm caso de urgência ou emergência, oriente a procurar um pronto-socorro ou ligar para o SAMU (192).",
+        "FAQ_1_Q": "Vocês atendem por convênio?",
+        "FAQ_1_A": "Atendemos [convênios]. Também atendemos particular.",
+        "FAQ_2_Q": "Como faço para marcar uma consulta?",
+        "FAQ_2_A": "Me diga o seu nome, o profissional ou especialidade e os dias e horários que prefere, que a equipe confirma o horário com você.",
+        "FAQ_3_Q": "Onde fica a clínica?",
+        "FAQ_3_A": "Ficamos em [endereço]. [Tem estacionamento?]"
+      },
+      "beauty": {
+        "NAME": "Salão e estética",
+        "HINT": "Cabelo, unhas, barbearia, estética",
+        "ABOUT": "Somos o {name}, [salão/barbearia/estúdio] especializado em [serviços].\nServiços e preços: [lista ou \"veja no catálogo\"].\nProfissionais: [nomes].",
+        "INSTRUCTIONS": "Pergunte qual serviço e com qual profissional o cliente prefere antes de pedir o horário.\nLembre que atrasos acima de [x] minutos podem precisar ser remarcados.",
+        "FAQ_1_Q": "Precisa agendar?",
+        "FAQ_1_A": "Trabalhamos com horário marcado. Me diga o serviço e o dia que você prefere que eu peço para a equipe confirmar.",
+        "FAQ_2_Q": "Quanto custa?",
+        "FAQ_2_A": "Os valores dependem do serviço. [Ex.: corte a partir de R$ …].",
+        "FAQ_3_Q": "Qual a política de cancelamento?",
+        "FAQ_3_A": "Pedimos para avisar com pelo menos [x] horas de antecedência."
+      },
+      "services": {
+        "NAME": "Serviços e orçamentos",
+        "HINT": "Reformas, manutenção, consultoria, eventos",
+        "ABOUT": "Somos a {name}, prestamos serviços de [serviços] em [região].\nComo funciona: [visita técnica, orçamento, execução].\nPrazo médio: [prazo].",
+        "INSTRUCTIONS": "Para orçamentos, pergunte o que precisa ser feito, o endereço ou bairro, fotos se houver e a urgência; depois passe para a equipe.",
+        "FAQ_1_Q": "Vocês fazem orçamento sem compromisso?",
+        "FAQ_1_A": "Sim! Me conte o que você precisa e o bairro que a equipe prepara o orçamento.",
+        "FAQ_2_Q": "Atendem na minha região?",
+        "FAQ_2_A": "Atendemos [região]. Me passa o seu bairro que eu confiro.",
+        "FAQ_3_Q": "Tem garantia?",
+        "FAQ_3_A": "Sim, [tempo de garantia] para os serviços realizados."
+      },
+      "real_estate": {
+        "NAME": "Imobiliária",
+        "HINT": "Venda, aluguel e lançamentos",
+        "ABOUT": "Somos a {name}, imobiliária em [cidade/região]. Trabalhamos com [venda, aluguel, lançamentos].\nCRECI: [número].\nSite com os imóveis: [link].",
+        "INSTRUCTIONS": "Descubra se o cliente quer comprar ou alugar, o tipo de imóvel, a região, o número de quartos e a faixa de valor antes de passar para um corretor.",
+        "FAQ_1_Q": "Quais documentos preciso para alugar?",
+        "FAQ_1_A": "Normalmente: documento com foto, CPF, comprovante de renda e de residência. [Garantias aceitas: fiador, seguro-fiança, caução].",
+        "FAQ_2_Q": "Posso visitar o imóvel?",
+        "FAQ_2_A": "Pode sim! Me diga os dias e horários que prefere que um corretor confirma a visita.",
+        "FAQ_3_Q": "Vocês fazem avaliação do meu imóvel?",
+        "FAQ_3_A": "Fazemos. Me passe o endereço e o tipo de imóvel que um corretor entra em contato."
+      },
+      "education": {
+        "NAME": "Cursos e escola",
+        "HINT": "Escola, idiomas, cursos livres e online",
+        "ABOUT": "Somos a {name}, [escola/curso] de [área]. Turmas [presenciais/online] para [público].\nCursos: [lista ou \"veja no catálogo\"].\nMatrícula: [como funciona].",
+        "INSTRUCTIONS": "Pergunte o objetivo do aluno, o nível atual e o melhor turno antes de indicar um curso.\nOfereça a aula experimental quando houver.",
+        "FAQ_1_Q": "Tem aula experimental?",
+        "FAQ_1_A": "[Sim, a primeira aula é gratuita. / Não, mas …]",
+        "FAQ_2_Q": "Quais os horários das turmas?",
+        "FAQ_2_A": "Temos turmas [manhã/tarde/noite]: [horários].",
+        "FAQ_3_Q": "Tem certificado?",
+        "FAQ_3_A": "[Sim, ao final do curso você recebe o certificado.]"
+      },
+      "fitness": {
+        "NAME": "Academia e studio",
+        "HINT": "Academia, pilates, crossfit, dança",
+        "ABOUT": "Somos a {name}, [academia/studio] de [modalidades] em [bairro].\nPlanos: [mensal, trimestral, anual e valores].\nHorário: [dias e horários].",
+        "INSTRUCTIONS": "Convide o cliente para uma aula experimental e pergunte qual o objetivo (emagrecer, ganhar força, saúde…).",
+        "FAQ_1_Q": "Quanto custa o plano?",
+        "FAQ_1_A": "Temos planos a partir de [valor]. [Detalhes dos planos].",
+        "FAQ_2_Q": "Posso fazer uma aula experimental?",
+        "FAQ_2_A": "Pode sim! Me diga o dia e o horário que prefere que eu peço para a equipe confirmar.",
+        "FAQ_3_Q": "Tem estacionamento?",
+        "FAQ_3_A": "[Sim / Não, mas …]"
+      }
+    },
+    "PROFILE": {
+      "TITLE": "Dados da empresa",
+      "HELP": "Cada campo vira uma resposta certa para o cliente. Deixe em branco o que não se aplica.",
+      "ADDRESS": "Endereço",
+      "ADDRESS_PLACEHOLDER": "Rua, número, bairro, cidade",
+      "SERVICE_AREA": "Região atendida",
+      "SERVICE_AREA_PLACEHOLDER": "Ex.: Toda a cidade de Campinas",
+      "PAYMENT_METHODS": "Formas de pagamento",
+      "PAYMENT_METHODS_PLACEHOLDER": "Ex.: Pix, cartão e dinheiro",
+      "DELIVERY_INFO": "Entrega e prazos",
+      "DELIVERY_INFO_PLACEHOLDER": "Ex.: Entrega em até 2 dias úteis",
+      "EXTRA_CONTACT": "Outros contatos",
+      "EXTRA_CONTACT_PLACEHOLDER": "Ex.: Instagram {'@'}empresa, telefone fixo",
+      "SUGGESTIONS": {
+        "SERVICE_AREA": "Toda a cidade;Somente retirada no local;Online, para todo o Brasil;Entregamos em um raio de 5 km;Região metropolitana",
+        "PAYMENT_METHODS": "Pix, cartão de crédito e débito;Pix, cartão e dinheiro;Pix e boleto;Pix e cartão em até 3x sem juros;Pix, cartão, dinheiro e vale-refeição",
+        "DELIVERY_INFO": "Entrega no mesmo dia para pedidos até as 16h;Entrega em até 3 dias úteis;Retirada no local sem custo;Frete calculado pelo CEP;Entrega grátis acima de R$ 100"
+      }
+    },
+    "FAQ": {
+      "TITLE": "Perguntas frequentes",
+      "HELP": "O que os clientes mais perguntam e a resposta certa. O agente responde com estas palavras.",
+      "QUESTION": "Pergunta",
+      "ANSWER": "Resposta",
+      "ANSWER_PLACEHOLDER": "A resposta que o agente deve dar",
+      "ADD": "Adicionar pergunta",
+      "REMOVE": "Remover pergunta",
+      "EMPTY": "Nenhuma pergunta ainda. Use um modelo pronto ou adicione as suas.",
+      "SUGGESTIONS": "Qual o horário de atendimento?;Vocês entregam?;Quais as formas de pagamento?;Onde fica a empresa?;Tem estacionamento?;Fazem orçamento sem compromisso?;Qual o prazo de entrega?;Parcelam no cartão?;Como faço para agendar?;Tem garantia?;Como funciona a troca?;Atendem aos fins de semana?"
+    },
+    "STYLE": {
+      "TONE_LABEL": "Jeito de falar",
+      "LENGTH_LABEL": "Tamanho das respostas",
+      "EMOJIS_LABEL": "Usar emojis",
+      "EMOJIS_HELP": "Com moderação, como numa conversa de WhatsApp.",
+      "TONES": {
+        "friendly": {
+          "LABEL": "Simpático",
+          "DESCRIPTION": "Acolhedor, trata o cliente por você."
+        },
+        "formal": {
+          "LABEL": "Profissional",
+          "DESCRIPTION": "Educado, trata por senhor ou senhora."
+        },
+        "casual": {
+          "LABEL": "Descontraído",
+          "DESCRIPTION": "Próximo, como conversa entre conhecidos."
+        }
+      },
+      "LENGTHS": {
+        "short": "Curtas",
+        "medium": "Médias",
+        "detailed": "Completas"
+      }
+    },
+    "RULES": {
+      "TITLE": "Regras prontas",
+      "HELP": "Ligue as que valem para a sua empresa. As regras de segurança abaixo valem sempre.",
+      "ITEMS": {
+        "ask_name": "Perguntar o nome do cliente",
+        "one_question": "Fazer uma pergunta por vez",
+        "qualify_lead": "Entender o que o cliente precisa antes de chamar a equipe",
+        "handoff_purchase": "Chamar a equipe para fechar a venda",
+        "handoff_discount": "Chamar a equipe quando pedirem desconto",
+        "handoff_complaint": "Chamar a equipe em reclamações",
+        "schedule_collect": "Anotar agendamentos para a equipe confirmar",
+        "catalog_prices_only": "Só informar preços do catálogo",
+        "no_payment_confirmation": "Nunca confirmar pagamento recebido",
+        "no_competitors": "Não falar de concorrentes",
+        "out_of_hours_notice": "Avisar quando a equipe estiver fora do horário",
+        "no_medical_advice": "Não dar orientação de saúde"
+      }
     }
   }
 }

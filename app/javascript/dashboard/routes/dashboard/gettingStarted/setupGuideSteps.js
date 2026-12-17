@@ -71,7 +71,7 @@ export const SETUP_GUIDE_SECTIONS = [
     steps: [
       {
         id: 'ai_agent',
-        icon: 'i-lucide-sparkles',
+        icon: 'i-lucide-headset',
         routeName: 'settings_ai_agent',
         titleKey: 'SETUP_GUIDE.STEPS.AI_AGENT.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.AI_AGENT.DESCRIPTION',

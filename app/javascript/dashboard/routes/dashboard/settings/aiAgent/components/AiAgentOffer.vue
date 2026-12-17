@@ -30,7 +30,7 @@ const openSetup = () =>
     <span
       class="flex items-center justify-center flex-shrink-0 rounded-full size-10 bg-n-teal-9 text-white"
     >
-      <span class="i-lucide-sparkles size-5" />
+      <span class="i-lucide-headset size-5" />
     </span>
     <div class="flex flex-col flex-1 gap-1">
       <p class="text-sm font-semibold text-n-slate-12">
@@ -51,7 +51,7 @@ const openSetup = () =>
       <Button
         sm
         teal
-        icon="i-lucide-sparkles"
+        icon="i-lucide-headset"
         :label="t('AI_AGENT.OFFER.ACTION')"
         @click="openSetup"
       />

@@ -48,4 +48,29 @@ RSpec.describe AiAgent do
 
     expect(agent.handoff_text).to include('equipe')
   end
+
+  describe 'settings' do
+    let(:agent) { create(:ai_agent) }
+
+    it 'keeps the known fields, trims them and drops incomplete questions' do
+      agent.update!(settings: { 'address' => '  Rua A, 1 ', 'hack' => 'x', 'rules' => %w[ask_name],
+                                'faq' => [{ 'question' => 'Entrega?', 'answer' => 'Sim' }, { 'question' => 'Só pergunta' }] })
+
+      expect(agent.reload.settings).to eq('address' => 'Rua A, 1', 'rules' => %w[ask_name],
+                                          'faq' => [{ 'question' => 'Entrega?', 'answer' => 'Sim' }])
+    end
+
+    it 'keeps an empty rule list apart from rules never chosen' do
+      expect(agent.rules).to eq(AiAgents::Rules::DEFAULT_RULES)
+
+      agent.update!(settings: { 'rules' => [] })
+
+      expect(agent.reload.rules).to eq([])
+    end
+
+    it 'rejects unknown rules and tones' do
+      expect(agent.update(settings: { 'rules' => %w[invent] })).to be(false)
+      expect(agent.update(settings: { 'tone' => 'angry' })).to be(false)
+    end
+  end
 end

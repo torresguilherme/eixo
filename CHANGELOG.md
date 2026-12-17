@@ -6,6 +6,43 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.6] — 2026-12-17
+
+Agente de IA respondendo no WhatsApp, mais fácil de configurar, e ícones mais
+concretos.
+
+### Corrigido
+
+- **Agente de IA não respondia no WhatsApp**: ele ficava quieto sempre que a
+  conversa tinha alguém da equipe como responsável, e a caixa de entrada
+  atribui as conversas sozinha. Agora ele só para quando uma pessoa da equipe
+  responde ao cliente ou quando ele mesmo passa a conversa para a equipe.
+- Sugestões dos campos de configuração mostravam só uma opção.
+- Testes de ponta a ponta das telas da negociação (textos em português e um
+  login só).
+
+### Adicionado
+
+- **Modelos prontos por ramo** para o Agente de IA: loja, restaurante, clínica,
+  salão, serviços, imobiliária, cursos e academia. O modelo preenche a
+  descrição, as perguntas frequentes, o jeito de falar e as regras; dá para
+  desfazer. A tela avisa quantos trechos entre [colchetes] faltam preencher, e
+  o agente não usa esses trechos.
+- **Dados da empresa** em campos próprios (endereço, região atendida, formas de
+  pagamento, entrega e outros contatos), com sugestões.
+- **Perguntas frequentes** com a resposta certa.
+- **Jeito de falar** (simpático, profissional ou descontraído), tamanho das
+  respostas e emojis.
+- **12 regras prontas** para ligar e desligar (perguntar o nome, chamar a
+  equipe para fechar a venda, em pedidos de desconto ou reclamações, anotar
+  agendamentos, só falar preços do catálogo, nunca confirmar pagamento…).
+
+### Alterado
+
+- Ícones: o Agente de IA usa um ícone de atendente; os provedores de IA
+  aparecem com as logos reais; o Resumo com IA e os cabeçalhos do CRM ficaram
+  sem degradê e sem o roxo típico de IA.
+
 ## [0.8.0-beta.5] — 2026-12-16
 
 IA de qualquer provedor, campos que sugerem respostas e um visual mais moderno.

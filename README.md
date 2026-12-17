@@ -77,10 +77,13 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão estável publicada é a **0.7.3**. A **0.8.0-beta.5** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
+A versão estável publicada é a **0.7.3**. A **0.8.0-beta.6** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.8.0-beta.6** — Agente de IA respondendo no WhatsApp, modelos prontos
+  por ramo, perguntas frequentes, jeito de falar e regras prontas; ícones mais
+  concretos.
 - **0.8.0-beta.5** — IA de qualquer provedor (OpenRouter, Claude, Gemini…)
   com modelo por autocompletar, sugestões nos campos de configuração e visual
   mais moderno.
