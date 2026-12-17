@@ -1,6 +1,7 @@
 import { computed } from 'vue';
 import { useStore, useStoreGetters } from 'dashboard/composables/store';
 import wootConstants from 'dashboard/constants/globals';
+import { conversationListFits } from 'dashboard/helper/conversationLayout';
 
 export const DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER = Object.freeze([
   { name: 'conversation_actions' },
@@ -150,7 +151,9 @@ export function useUISettings() {
     } = wootConstants;
     const { conversation_display_type: conversationDisplayType = CONDENSED } =
       uiSettings.value;
-    return conversationDisplayType !== CONDENSED;
+    // Sem largura para lista e conversa lado a lado, a lista vira uma tela
+    // própria, sem alterar a preferência salva.
+    return conversationDisplayType !== CONDENSED || !conversationListFits.value;
   });
 
   return {

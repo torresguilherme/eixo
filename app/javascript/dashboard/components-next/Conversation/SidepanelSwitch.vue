@@ -11,6 +11,7 @@ import { computed, watch } from 'vue';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
+import { useContactPanel } from 'dashboard/composables/useContactPanel';
 
 const { updateUISettings } = useUISettings();
 
@@ -25,21 +26,17 @@ const showCopilotTab = computed(() =>
 
 const { uiSettings } = useUISettings();
 const { showDot, trackDotShown, openCopilot } = useCopilotDot();
-const isContactSidebarOpen = computed(
-  () => uiSettings.value.is_contact_sidebar_open
-);
+const {
+  isOpen: isContactSidebarOpen,
+  toggle: handleConversationSidebarToggle,
+  closeOverlay,
+} = useContactPanel();
 const isCopilotPanelOpen = computed(
   () => uiSettings.value.is_copilot_panel_open
 );
 
-const handleConversationSidebarToggle = () => {
-  updateUISettings({
-    is_contact_sidebar_open: !isContactSidebarOpen.value,
-    is_copilot_panel_open: false,
-  });
-};
-
 const handleCopilotSidebarToggle = () => {
+  closeOverlay();
   if (!isCopilotPanelOpen.value) {
     openCopilot(COPILOT_OPEN_SOURCES.SIDEBAR_TAB);
     return;
@@ -76,6 +73,8 @@ useKeyboardEvents(keyboardEvents);
   >
     <Button
       v-tooltip.top="$t('CONVERSATION.SIDEBAR.CONTACT')"
+      :aria-label="$t('CONVERSATION.SIDEBAR.CONTACT')"
+      :aria-expanded="isContactSidebarOpen ? 'true' : 'false'"
       ghost
       slate
       sm
@@ -89,6 +88,8 @@ useKeyboardEvents(keyboardEvents);
     <CopilotNudge v-if="showCopilotTab" :show="showCopilotDot">
       <Button
         v-tooltip.bottom="$t('CONVERSATION.SIDEBAR.COPILOT')"
+        :aria-label="$t('CONVERSATION.SIDEBAR.COPILOT')"
+        :aria-expanded="isCopilotPanelOpen ? 'true' : 'false'"
         ghost
         slate
         sm

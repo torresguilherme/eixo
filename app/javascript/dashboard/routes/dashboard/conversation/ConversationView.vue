@@ -1,5 +1,6 @@
 <script>
-import { provide } from 'vue';
+import { provide, ref, watch, onBeforeUnmount } from 'vue';
+import { useElementSize, useWindowSize } from '@vueuse/core';
 import { mapGetters } from 'vuex';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import {
@@ -15,6 +16,11 @@ import CmdBarConversationSnooze from 'dashboard/routes/dashboard/commands/CmdBar
 import { emitter } from 'shared/helpers/mitt';
 import SidepanelSwitch from 'dashboard/components-next/Conversation/SidepanelSwitch.vue';
 import ConversationSidebar from 'dashboard/components/widgets/conversation/ConversationSidebar.vue';
+import { useContactPanel } from 'dashboard/composables/useContactPanel';
+import {
+  setConversationArea,
+  resetConversationArea,
+} from 'dashboard/helper/conversationLayout';
 
 export default {
   components: {
@@ -62,6 +68,25 @@ export default {
     const { uiSettings, updateUISettings, isOnExpandedLayout } =
       useUISettings();
     const { accountId } = useAccount();
+    const { isOpen: isContactPanelOpen, closeOverlay } = useContactPanel();
+
+    // Mede a área disponível para lista, conversa e painel. Com isso a lista
+    // vira tela própria e o painel abre por cima quando a conversa ficaria
+    // estreita demais.
+    const conversationArea = ref(null);
+    const { width: areaWidth } = useElementSize(conversationArea);
+    const { width: windowWidth } = useWindowSize();
+    watch(
+      [areaWidth, windowWidth],
+      ([area, win]) => {
+        if (area > 0) setConversationArea(area, win);
+      },
+      { immediate: true }
+    );
+    onBeforeUnmount(() => {
+      resetConversationArea();
+      closeOverlay();
+    });
     provide(
       CONTACT_CONVERSATION_NAVIGATION,
       useContactConversationNavigation()
@@ -72,6 +97,9 @@ export default {
       updateUISettings,
       isOnExpandedLayout,
       accountId,
+      isContactPanelOpen,
+      closeOverlay,
+      conversationArea,
     };
   },
   data() {
@@ -95,13 +123,13 @@ export default {
         return false;
       }
 
-      const { is_contact_sidebar_open: isContactSidebarOpen } = this.uiSettings;
-      return isContactSidebarOpen;
+      return this.isContactPanelOpen;
     },
   },
   watch: {
     conversationId() {
       this.fetchConversationIfUnavailable();
+      this.closeOverlay();
     },
   },
 
@@ -197,7 +225,7 @@ export default {
 </script>
 
 <template>
-  <section class="flex w-full h-full min-w-0">
+  <section ref="conversationArea" class="flex w-full h-full min-w-0">
     <ChatList
       :show-conversation-list="showConversationList"
       :conversation-inbox="inboxId"
