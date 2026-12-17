@@ -80,7 +80,7 @@
       "EMPTY_STEP_3": "Acompanhe a situação e marque como aceita para fechar a venda."
     },
     "DETAIL": {
-      "ACCEPTED_DEAL_MOVED": "Proposta aceita. A negociação “{name}” avançou no funil.",
+      "ACCEPTED_DEAL_MOVED": "Proposta aceita. Confira a negociação “{name}” no funil.",
       "OPEN_DEAL": "Ver negociação",
       "NEXT_STEPS": "Proposta aceita. Próximo passo:",
       "PLAN_RECEIVABLE": "Lançar recebível previsto",

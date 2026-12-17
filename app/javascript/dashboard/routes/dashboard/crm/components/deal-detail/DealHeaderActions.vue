@@ -21,7 +21,9 @@ const props = defineProps({
   lossReasons: { type: Array, default: () => [] },
 });
 
-const emit = defineEmits(['edit', 'deleted']);
+// Deleting is left to the page: removing the deal from the store unmounts
+// this component, and Vue drops events emitted after that.
+const emit = defineEmits(['edit', 'delete']);
 
 const { t } = useI18n();
 const dealsStore = useCrmDealsStore();
@@ -76,16 +78,6 @@ const handleReopen = async payload => {
     reopenDialogRef.value?.close();
   } catch (error) {
     useAlert(error.message || t('CRM.DEAL_DETAIL.ACTION_ERROR'));
-  }
-};
-
-const handleDelete = async () => {
-  try {
-    await dealsStore.delete(props.deal.id);
-    useAlert(t('CRM.DEAL_DETAIL.DELETE_SUCCESS'));
-    emit('deleted');
-  } catch (error) {
-    useAlert(error.message || t('CRM.DEAL_DETAIL.DELETE_ERROR'));
   }
 };
 </script>
@@ -146,7 +138,7 @@ const handleDelete = async () => {
       :is-loading="uiFlags.deletingItem"
       :aria-label="t('CRM.DEAL_DETAIL.ACTIONS.DELETE')"
       :title="t('CRM.DEAL_DETAIL.ACTIONS.DELETE')"
-      @click="handleDelete"
+      @click="emit('delete')"
     />
 
     <LoseDealDialog

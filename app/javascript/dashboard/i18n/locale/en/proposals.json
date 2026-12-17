@@ -80,7 +80,7 @@
       "EMPTY_STEP_3": "Track its status and mark it accepted to close the sale."
     },
     "DETAIL": {
-      "ACCEPTED_DEAL_MOVED": "Proposal accepted. The deal “{name}” moved forward in the pipeline.",
+      "ACCEPTED_DEAL_MOVED": "Proposal accepted. Check the deal “{name}” in the pipeline.",
       "OPEN_DEAL": "View deal",
       "NEXT_STEPS": "Proposal accepted. Next step:",
       "PLAN_RECEIVABLE": "Add planned receivable",

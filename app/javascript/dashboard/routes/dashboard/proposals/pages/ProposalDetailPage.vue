@@ -10,6 +10,7 @@ import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useDraftInDealConversation } from 'dashboard/composables/useDraftInDealConversation';
 import { proposalShareParams } from 'dashboard/helper/sharing/linkMessages';
+import { receivablePrefill } from 'dashboard/helper/proposals/receivablePrefill';
 import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
 import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import {
@@ -224,16 +225,7 @@ const isAccepted = computed(() => proposal.value?.status === 'accepted');
 const openPlannedReceivable = () =>
   router.push({
     ...accountScopedRoute('finance_overview_index'),
-    state: {
-      financePrefill: {
-        kind: 'income',
-        status: 'planned',
-        amount: proposal.value.total,
-        description: proposal.value.title,
-        dealId: proposal.value.deal?.id ?? '',
-        deal: proposal.value.deal?.id ? proposal.value.deal : null,
-      },
-    },
+    state: { financePrefill: receivablePrefill(proposal.value) },
   });
 
 const isDrafting = ref(false);

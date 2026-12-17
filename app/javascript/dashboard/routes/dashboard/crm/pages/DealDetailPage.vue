@@ -92,6 +92,16 @@ const goBack = () => {
   router.push(destination);
 };
 
+const handleDelete = async () => {
+  try {
+    await dealsStore.delete(deal.value.id);
+    useAlert(t('CRM.DEAL_DETAIL.DELETE_SUCCESS'));
+    goBack();
+  } catch (error) {
+    useAlert(error.message || t('CRM.DEAL_DETAIL.DELETE_ERROR'));
+  }
+};
+
 const loadDeal = async () => {
   try {
     await dealsStore.show(dealId.value);
@@ -176,7 +186,7 @@ useCrmRefreshOnFocus(loadDeal);
           :stages="openStages"
           :loss-reasons="lossReasons"
           @edit="handleEdit"
-          @deleted="goBack"
+          @delete="handleDelete"
         />
       </div>
     </template>
