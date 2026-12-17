@@ -6,13 +6,28 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.11] — 2026-12-17
+
+Desempenho e correções do fluxo conectado.
+
 ### Desempenho
 
-- O painel abre mais rápido: português e inglês vêm no pacote principal e os
-  outros 41 idiomas só são baixados quando alguém escolhe um deles. O JavaScript
-  principal caiu de ~28 MB para ~6 MB (≈1,3 MB com Brotli). Ao trocar para um
-  desses idiomas, a tela fica em inglês por um instante até a tradução chegar.
-- Compressão Brotli/gzip ativa no servidor.
+- O painel abre quase duas vezes mais rápido. Português e inglês vêm no pacote
+  principal e os outros 41 idiomas só são baixados quando alguém escolhe um
+  deles. O JavaScript principal caiu de ~28 MB para ~6 MB.
+- Compressão Brotli/gzip no servidor: 2,0 MB transferidos para abrir o painel.
+  Medido com Brotli: app pronto em 4,5 s num notebook médio (antes 8,0 s) e em
+  8,7 s num celular 4G (antes 15,2 s).
+- Ao trocar para um dos idiomas baixados sob demanda, a tela fica em inglês por
+  um instante até a tradução chegar.
+
+### Corrigido
+
+- **Lançar recebível previsto**, na proposta aceita, voltou a abrir o
+  lançamento já preenchido.
+- Excluir uma negociação não deixa mais a tela em “Não foi possível carregar”.
+- O aviso de proposta aceita não diz mais que a negociação avançou quando ela
+  já estava na última etapa aberta.
 
 ## [0.8.0-beta.10] — 2026-12-17
 

@@ -77,10 +77,11 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão estável publicada é a **0.7.3**. A **0.8.0-beta.10** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
+A versão estável publicada é a **0.7.3**. A **0.8.0-beta.11** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.8.0-beta.11** — painel abre quase duas vezes mais rápido (idiomas sob demanda, compressão Brotli); correções no recebível previsto e na exclusão de negociação.
 - **0.8.0-beta.10** — negociação com ações no topo, funil sem rolagem lateral, sugestões de próximo passo e menu em seções.
 - **0.8.0-beta.9** — formulários mais calmos, financeiro mais rápido, Início sem repetição e contraste no tema escuro.
 - **0.8.0-beta.8** — Início com o trabalho do dia primeiro, funil mais denso, carregamento com esqueleto.
