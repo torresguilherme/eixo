@@ -216,7 +216,7 @@
             "BODY": "Customize portal"
           },
           "FINISH": {
-            "TITLE": "Voila! 🎉",
+            "TITLE": "Voila!",
             "BODY": "You're all set!"
           }
         },
@@ -233,7 +233,7 @@
             "UPDATE_PORTAL_BUTTON": "Update portal settings"
           },
           "FINISH_PAGE": {
-            "TITLE": "Voila!🎉 You're all set up!",
+            "TITLE": "Voila! You're all set up!",
             "MESSAGE": "You can now see this created portal on your all portals page.",
             "FINISH": "Go to all portals page"
           }
@@ -342,7 +342,7 @@
     },
     "TABLE": {
       "LOADING_MESSAGE": "Loading articles...",
-      "404": "No articles matches your search 🔍",
+      "404": "No articles matches your search",
       "NO_ARTICLES": "There are no available articles",
       "HEADERS": {
         "TITLE": "Title",

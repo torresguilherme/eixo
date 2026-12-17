@@ -23,6 +23,7 @@ import { matchesDealReview } from 'dashboard/helper/crm/dealCardInsights';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import SkeletonBlock from 'dashboard/components-next/skeleton/SkeletonBlock.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import KanbanBoard from '../components/KanbanBoard.vue';
@@ -338,6 +339,7 @@ onMounted(initialize);
       <Select
         v-if="pipelineOptions.length"
         :key="selectedPipelineId"
+        size="sm"
         :model-value="selectedPipelineId"
         :options="pipelineOptions"
         :aria-label="t('CRM.PIPELINE.SELECTOR_LABEL')"
@@ -345,6 +347,7 @@ onMounted(initialize);
       />
       <Button
         v-if="hasPipelines && hasStages"
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('CRM.PIPELINE.ADD_DEAL')"
@@ -354,9 +357,18 @@ onMounted(initialize);
 
     <div
       v-if="isInitialLoading"
-      class="flex items-center justify-center h-full"
+      class="flex h-full gap-3 p-3 overflow-hidden sm:px-6"
+      role="status"
+      :aria-label="t('CRM.PIPELINE.LOADING')"
     >
-      <Spinner />
+      <div
+        v-for="column in 4"
+        :key="column"
+        class="flex flex-col gap-2 p-2 rounded-lg w-[17rem] min-w-[17rem] bg-n-alpha-1"
+      >
+        <SkeletonBlock class="w-24 h-4 m-1" />
+        <SkeletonBlock v-for="card in 5 - column" :key="card" class="h-20" />
+      </div>
     </div>
 
     <PipelineTemplatePicker
@@ -370,7 +382,7 @@ onMounted(initialize);
 
     <div v-else class="relative flex flex-col h-full">
       <div
-        class="flex flex-wrap items-center gap-2 px-4 pt-4 text-sm text-n-slate-11"
+        class="flex flex-wrap items-center gap-2 px-4 pt-3 text-sm sm:px-6 text-n-slate-11"
       >
         <label
           class="flex items-center gap-2 h-8 px-2 rounded-lg bg-n-alpha-1 w-full sm:w-64"
@@ -404,6 +416,7 @@ onMounted(initialize);
           @click="showClosed = !showClosed"
         />
         <Select
+          size="sm"
           :model-value="review"
           :options="reviewOptions"
           :aria-label="t('CRM.PIPELINE.REVIEW.LABEL')"
@@ -411,6 +424,7 @@ onMounted(initialize);
         />
         <Select
           v-if="review && openStages.length > 1"
+          size="sm"
           :model-value="reviewStage ? String(reviewStage.id) : ''"
           :options="stageOptions"
           :aria-label="t('CRM.PIPELINE.REVIEW.STAGE')"
@@ -436,14 +450,14 @@ onMounted(initialize);
       </div>
       <p
         v-if="review && !isBoardLoading && isBoardIncomplete"
-        class="px-4 pt-3 mb-0 text-sm text-n-slate-11"
+        class="px-4 pt-3 mb-0 text-sm sm:px-6 text-n-slate-11"
         role="status"
       >
         {{ t('CRM.PIPELINE.REVIEW.PARTIAL', { count: boardLimit }) }}
       </p>
       <p
         v-else-if="review && !isBoardLoading && !deals.length"
-        class="px-4 pt-3 mb-0 text-sm text-n-slate-11"
+        class="px-4 pt-3 mb-0 text-sm sm:px-6 text-n-slate-11"
       >
         {{ t('CRM.PIPELINE.REVIEW.EMPTY') }}
       </p>

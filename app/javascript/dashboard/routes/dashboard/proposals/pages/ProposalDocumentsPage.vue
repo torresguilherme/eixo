@@ -112,6 +112,7 @@ onMounted(fetchDocuments);
   >
     <template #actions>
       <Button
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('PROPOSALS.DOCUMENTS.NEW')"

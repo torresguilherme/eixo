@@ -169,6 +169,19 @@ export default {
 <style lang="scss">
 @import './assets/scss/app';
 
+// People who ask the system for less motion get state changes without
+// animation: transitions and loops collapse to an instant.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .v-popper--theme-tooltip .v-popper__inner {
   background: black !important;
   font-size: 0.75rem;

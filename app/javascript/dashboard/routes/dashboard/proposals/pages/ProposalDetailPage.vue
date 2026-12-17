@@ -238,6 +238,7 @@ watch(
       <template v-if="proposal">
         <Select
           v-if="canChangeStatus"
+          size="sm"
           :model-value="proposal.status"
           :options="statusOptions"
           :aria-label="t('PROPOSALS.DETAIL.CHANGE_STATUS')"

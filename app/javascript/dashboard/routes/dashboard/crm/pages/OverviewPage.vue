@@ -208,6 +208,7 @@ onMounted(initialize);
     <template #actions>
       <Select
         v-if="currencyOptions.length > 1"
+        size="sm"
         :model-value="currency"
         :options="currencyOptions"
         :aria-label="t('CRM.OVERVIEW.CURRENCY')"
@@ -215,6 +216,7 @@ onMounted(initialize);
       />
       <Select
         v-if="pipelineOptions.length"
+        size="sm"
         :model-value="selectedPipelineId"
         :options="pipelineOptions"
         :aria-label="t('CRM.OVERVIEW.PIPELINE')"

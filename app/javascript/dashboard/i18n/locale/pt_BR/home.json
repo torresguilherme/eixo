@@ -1,5 +1,6 @@
 {
   "HOME": {
+    "LOADING": "Carregando a página inicial",
     "GREETING": {
       "MORNING": "Bom dia, {name}",
       "AFTERNOON": "Boa tarde, {name}",

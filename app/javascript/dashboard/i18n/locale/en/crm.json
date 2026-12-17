@@ -80,6 +80,7 @@
       }
     },
     "PIPELINE": {
+      "LOADING": "Loading the pipeline",
       "TITLE": "Sales pipeline",
       "SUBTITLE": "Drag deals between stages to update their progress.",
       "ADD_DEAL": "Add deal",

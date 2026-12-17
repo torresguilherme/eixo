@@ -40,10 +40,10 @@ describe('KanbanColumn', () => {
     expect(wrapper.text()).toContain('·');
   });
 
-  it('opens the quick add form from the footer and emits quickAdd', async () => {
+  it('opens the quick add form from the column header and emits quickAdd', async () => {
     const wrapper = mountColumn();
 
-    await wrapper.find('footer button').trigger('click');
+    await wrapper.find('[data-test="column-add"]').trigger('click');
     const inputs = wrapper.findAll('form input');
     expect(inputs).toHaveLength(2);
 
@@ -61,7 +61,7 @@ describe('KanbanColumn', () => {
   it('does not emit quickAdd without a name', async () => {
     const wrapper = mountColumn();
 
-    await wrapper.find('footer button').trigger('click');
+    await wrapper.find('[data-test="column-add"]').trigger('click');
     await wrapper.find('form').trigger('submit');
 
     expect(wrapper.emitted('quickAdd')).toBeUndefined();
@@ -70,7 +70,7 @@ describe('KanbanColumn', () => {
   it('opens the full form from "more details" with the stage', async () => {
     const wrapper = mountColumn();
 
-    await wrapper.find('footer button').trigger('click');
+    await wrapper.find('[data-test="column-add"]').trigger('click');
     const buttons = wrapper.findAll('form button');
     await buttons[buttons.length - 1].trigger('click');
 

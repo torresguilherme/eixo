@@ -141,6 +141,7 @@ onMounted(async () => {
       <Select
         v-if="pipelineOptions.length"
         v-model="pipelineId"
+        size="sm"
         :options="pipelineOptions"
         :aria-label="t('CRM.REPORTS.PIPELINE')"
       />

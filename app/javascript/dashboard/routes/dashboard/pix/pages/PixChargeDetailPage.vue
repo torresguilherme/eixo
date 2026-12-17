@@ -173,6 +173,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
       <template v-if="charge">
         <Select
           v-if="isAdmin"
+          size="sm"
           :model-value="charge.status"
           :options="statusOptions"
           :aria-label="t('PIX.DETAIL.CHANGE_STATUS')"

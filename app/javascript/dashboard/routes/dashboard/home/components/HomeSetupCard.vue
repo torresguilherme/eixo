@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
-import ProgressRing from 'dashboard/routes/dashboard/gettingStarted/ProgressRing.vue';
 
 // Setup progress for administrators. It never blocks anything: it says how far
 // the account is, lists the next steps and links straight to each one.
@@ -29,75 +28,76 @@ const remaining = computed(() => props.progress.total - props.progress.done);
 
 <template>
   <section
-    class="relative overflow-hidden text-white rounded-lg bg-[#172A3B] p-6"
+    class="flex flex-col min-w-0 border rounded-lg border-n-weak bg-n-solid-1"
   >
-    <div
-      class="absolute rounded-full pointer-events-none -top-24 -right-16 size-72 bg-[#2E6BD8] opacity-25 blur-3xl"
-    />
-    <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center">
-      <div class="flex items-center gap-5 lg:w-80 shrink-0">
-        <ProgressRing :percent="percent" :size="84" light />
-        <div class="min-w-0">
-          <p class="text-xs font-medium tracking-wide uppercase text-white/60">
-            {{ t('HOME.SETUP.EYEBROW') }}
-          </p>
-          <h2 class="text-lg font-semibold leading-snug">
-            {{ t('HOME.SETUP.TITLE', { percent }) }}
-          </h2>
-          <p class="text-sm text-white/70">
-            {{ t('HOME.SETUP.REMAINING', { count: remaining }, remaining) }}
-          </p>
-        </div>
+    <header class="flex flex-wrap items-start justify-between gap-3 px-4 pt-4">
+      <div class="min-w-0">
+        <h2 class="mb-0 text-sm font-semibold text-n-slate-12">
+          {{ t('HOME.SETUP.TITLE', { percent }) }}
+        </h2>
+        <p class="mb-0 text-xs text-n-slate-11">
+          {{ t('HOME.SETUP.REMAINING', { count: remaining }, remaining) }}
+        </p>
       </div>
-
-      <ul class="flex flex-col flex-1 min-w-0 gap-2 list-none">
-        <li v-for="step in nextSteps" :key="step.id">
-          <button
-            type="button"
-            class="flex items-center w-full gap-3 px-3 py-2.5 text-left transition-colors rounded-lg bg-white/5 hover:bg-white/10 ring-1 ring-white/10"
-            @click="emit('openStep', step)"
-          >
-            <span
-              class="flex items-center justify-center shrink-0 size-8 rounded-lg bg-white/10"
-            >
-              <Icon :icon="step.icon" class="size-4" />
-            </span>
-            <span class="flex-1 min-w-0">
-              <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span class="text-sm font-medium">
-                  {{ t(step.titleKey) }}
-                </span>
-                <span
-                  v-if="step.essential"
-                  class="px-1.5 py-px text-[10px] font-medium rounded bg-[#F5B841]/20 text-[#F5B841]"
-                >
-                  {{ t('SETUP_GUIDE.BADGES.ESSENTIAL') }}
-                </span>
-              </span>
-              <span class="block text-xs truncate text-white/60">
-                {{ t(step.descriptionKey) }}
-              </span>
-            </span>
-          </button>
-        </li>
-      </ul>
-
-      <div class="flex gap-2 lg:flex-col shrink-0">
+      <div class="flex items-center gap-1">
         <Button
-          :label="t('HOME.SETUP.CONTINUE')"
-          icon="i-lucide-arrow-right"
-          trailing-icon
-          class="!bg-white !text-[#172A3B]"
-          @click="router.push(guideTo)"
-        />
-        <Button
+          xs
+          ghost
+          slate
           :label="t('HOME.SETUP.HIDE')"
-          variant="ghost"
-          color="slate"
-          class="!text-white/70 hover:!text-white"
           @click="emit('hide')"
         />
+        <Button
+          xs
+          faded
+          :label="t('HOME.SETUP.CONTINUE')"
+          @click="router.push(guideTo)"
+        />
       </div>
+    </header>
+    <div
+      class="h-1 mx-4 mt-3 overflow-hidden rounded-full bg-n-alpha-2"
+      role="progressbar"
+      :aria-valuenow="percent"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      :aria-label="t('HOME.SETUP.EYEBROW')"
+    >
+      <div
+        class="h-full rounded-full bg-n-brand transition-[width] duration-300"
+        :style="{ width: `${percent}%` }"
+      />
     </div>
+    <ul class="flex flex-col py-2 m-0 mt-2 list-none">
+      <li v-for="step in nextSteps" :key="step.id">
+        <button
+          type="button"
+          class="flex items-center w-full gap-3 px-4 py-2 text-start transition-colors hover:bg-n-alpha-1 focus-visible:bg-n-alpha-1 focus-visible:outline-none"
+          @click="emit('openStep', step)"
+        >
+          <Icon :icon="step.icon" class="size-4 shrink-0 text-n-slate-11" />
+          <span class="flex-1 min-w-0">
+            <span class="flex flex-wrap items-center gap-x-2">
+              <span class="text-sm text-n-slate-12">
+                {{ t(step.titleKey) }}
+              </span>
+              <span
+                v-if="step.essential"
+                class="px-1.5 text-[11px] leading-[18px] font-medium rounded-md bg-n-amber-3 text-n-amber-11"
+              >
+                {{ t('SETUP_GUIDE.BADGES.ESSENTIAL') }}
+              </span>
+            </span>
+            <span class="block text-xs truncate text-n-slate-11">
+              {{ t(step.descriptionKey) }}
+            </span>
+          </span>
+          <Icon
+            icon="i-lucide-chevron-right"
+            class="size-4 shrink-0 text-n-slate-9"
+          />
+        </button>
+      </li>
+    </ul>
   </section>
 </template>

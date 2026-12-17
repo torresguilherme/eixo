@@ -569,9 +569,9 @@
       "TITLE": "No contacts found in this account",
       "SUBTITLE": "Start adding new contacts by clicking on the button below",
       "BUTTON_LABEL": "Add contact",
-      "SEARCH_EMPTY_STATE_TITLE": "No contacts matches your search 🔍",
-      "LIST_EMPTY_STATE_TITLE": "No contacts available in this view 📋",
-      "ACTIVE_EMPTY_STATE_TITLE": "No contacts are active at the moment 🌙"
+      "SEARCH_EMPTY_STATE_TITLE": "No contacts matches your search",
+      "LIST_EMPTY_STATE_TITLE": "No contacts available in this view",
+      "ACTIVE_EMPTY_STATE_TITLE": "No contacts are active at the moment"
     },
     "LOAD_MORE": "Load more"
   },

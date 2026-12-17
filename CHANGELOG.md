@@ -6,6 +6,27 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.8] — 2026-12-17
+
+Fases 2 a 4 do novo acabamento visual: Início, funil e estados de carregamento.
+
+### Alterado
+
+- **Início** com o trabalho do dia primeiro: tarefas e conversas no topo,
+  indicadores numa faixa única e “O que precisa da sua atenção” só quando há
+  algo. A configuração da conta virou um cartão discreto com barra de
+  progresso, abaixo do trabalho; o agente de IA ocupa uma linha com ponto de
+  status.
+- **Funil** mais denso: colunas mais estreitas, ponto da cor da etapa e “+”
+  para criar negócio direto no cabeçalho da coluna; cartões mais compactos,
+  sem sombra.
+- Botões e seletores do cabeçalho com a mesma altura (32px) em todos os
+  módulos.
+- **Carregamento** com o formato do conteúdo (esqueleto) na Início e no
+  funil, no lugar do spinner.
+- Quem pede menos movimento ao sistema recebe as mudanças sem animação.
+- Sem emojis em títulos e saudações da interface.
+
 ## [0.8.0-beta.7] — 2026-12-17
 
 Fase 1 do novo acabamento visual: mais consistência entre os módulos.

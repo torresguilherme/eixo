@@ -163,6 +163,7 @@ const clearFilters = () => {
   >
     <template #actions>
       <Button
+        size="sm"
         color="slate"
         variant="outline"
         icon="i-lucide-download"
@@ -171,6 +172,7 @@ const clearFilters = () => {
         @click="handleExport"
       />
       <Button
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('PROPOSALS.LIST.NEW')"

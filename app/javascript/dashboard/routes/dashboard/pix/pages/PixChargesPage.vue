@@ -166,6 +166,7 @@ const clearFilters = () => {
     <template #actions>
       <Button
         v-if="isAdmin"
+        size="sm"
         variant="outline"
         color="slate"
         icon="i-lucide-settings"
@@ -173,6 +174,7 @@ const clearFilters = () => {
         @click="openReceiverSettings"
       />
       <Button
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('PIX.LIST.NEW')"

@@ -94,6 +94,7 @@ onMounted(initialize);
   >
     <template #actions>
       <Button
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('CRM.AUTOMATIONS.NEW_FLOW')"

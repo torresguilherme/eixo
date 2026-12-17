@@ -289,12 +289,14 @@ const clearFilters = () => {
     <template #actions>
       <Select
         v-if="currencyOptions.length > 1"
+        size="sm"
         :model-value="currency"
         :options="currencyOptions"
         :aria-label="t('FINANCE.OVERVIEW.CURRENCY')"
         @update:model-value="handleCurrencyChange"
       />
       <Button
+        size="sm"
         color="slate"
         variant="outline"
         icon="i-lucide-download"
@@ -304,6 +306,7 @@ const clearFilters = () => {
       />
       <Button
         v-if="isAdmin"
+        size="sm"
         color="blue"
         icon="i-lucide-plus"
         :label="t('FINANCE.TRANSACTIONS.NEW')"

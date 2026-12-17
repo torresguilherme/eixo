@@ -86,36 +86,42 @@ const hasDeals = computed(() => (props.summary?.totalCount || 0) > 0);
       :action-to="{ name: 'crm_pipeline_index', params: { accountId } }"
     />
     <template v-else>
-      <dl class="grid grid-cols-2 gap-3 mb-4 sm:grid-cols-4">
-        <div class="p-3 rounded-lg bg-n-alpha-1">
+      <dl
+        class="grid grid-cols-2 mb-4 border rounded-lg sm:grid-cols-4 border-n-weak sm:divide-x divide-n-weak"
+      >
+        <div class="px-3 py-2.5">
           <dt class="text-xs text-n-slate-11">
             {{ t('HOME.PIPELINE.OPEN_DEALS') }}
           </dt>
-          <dd class="text-lg font-semibold text-n-slate-12">
+          <dd class="mb-0 text-lg font-semibold tabular-nums text-n-slate-12">
             {{ summary?.openCount || 0 }}
           </dd>
         </div>
-        <div class="p-3 rounded-lg bg-n-alpha-1">
+        <div class="px-3 py-2.5">
           <dt class="text-xs text-n-slate-11">
             {{ t('HOME.PIPELINE.OPEN_VALUE') }}
           </dt>
-          <dd class="text-lg font-semibold truncate text-n-slate-12">
+          <dd
+            class="mb-0 text-lg font-semibold tabular-nums truncate text-n-slate-12"
+          >
             {{ money(summary?.openValue) }}
           </dd>
         </div>
-        <div class="p-3 rounded-lg bg-n-alpha-1">
+        <div class="px-3 py-2.5">
           <dt class="text-xs text-n-slate-11">
             {{ t('HOME.PIPELINE.WON_VALUE') }}
           </dt>
-          <dd class="text-lg font-semibold truncate text-n-teal-11">
+          <dd
+            class="mb-0 text-lg font-semibold tabular-nums truncate text-n-teal-11"
+          >
             {{ money(summary?.wonValue) }}
           </dd>
         </div>
-        <div class="p-3 rounded-lg bg-n-alpha-1">
+        <div class="px-3 py-2.5">
           <dt class="text-xs text-n-slate-11">
             {{ t('HOME.PIPELINE.WIN_RATE') }}
           </dt>
-          <dd class="text-lg font-semibold text-n-slate-12">
+          <dd class="mb-0 text-lg font-semibold tabular-nums text-n-slate-12">
             {{ Math.round(summary?.winRate || 0) }}%
           </dd>
         </div>
