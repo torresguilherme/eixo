@@ -25,7 +25,7 @@ const BENEFITS = [
   { icon: 'i-lucide-messages-square', key: 'CONVERSATIONS' },
   { icon: 'i-lucide-kanban', key: 'PIPELINE' },
   { icon: 'i-lucide-receipt-text', key: 'FINANCE' },
-  { icon: 'i-lucide-sparkles', key: 'AI' },
+  { icon: 'i-lucide-headset', key: 'AI' },
 ];
 
 const stepState = number => {

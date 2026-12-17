@@ -40,7 +40,7 @@ onMounted(() => {
     <span
       class="relative flex items-center justify-center flex-shrink-0 rounded-xl size-10 bg-n-teal-9 text-white"
     >
-      <span class="i-lucide-sparkles size-5" />
+      <span class="i-lucide-headset size-5" />
       <span
         v-if="isActive"
         class="absolute -top-0.5 -right-0.5 rounded-full size-3 bg-n-teal-11 outline outline-2 outline-n-teal-2"

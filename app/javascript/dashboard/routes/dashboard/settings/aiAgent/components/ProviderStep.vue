@@ -151,6 +151,20 @@ const save = async () => {
 };
 
 watch(() => [form.value.apiKey, form.value.apiBase], scheduleModels);
+
+// Real logos where the icon sets have them; a plain symbol otherwise.
+const PROVIDER_ICONS = {
+  openrouter: 'i-lucide-network',
+  openai: 'i-ri-openai-fill',
+  anthropic: 'i-ri-claude-fill',
+  gemini: 'i-ri-gemini-fill',
+  groq: 'i-lucide-zap',
+  deepseek: 'i-ri-deepseek-fill',
+  mistral: 'i-logos-mistral-ai-icon',
+  xai: 'i-ri-twitter-x-fill',
+  custom: 'i-lucide-server',
+};
+const providerIcon = id => PROVIDER_ICONS[id] || 'i-lucide-server';
 </script>
 
 <template>
@@ -215,14 +229,10 @@ watch(() => [form.value.apiKey, form.value.apiBase], scheduleModels);
             @click="choose(item.id)"
           >
             <span
-              class="flex items-center justify-center text-xs font-semibold rounded-lg size-8 shrink-0"
-              :class="
-                form.provider === item.id
-                  ? 'bg-n-brand text-white'
-                  : 'bg-n-alpha-2 text-n-slate-11'
-              "
+              class="flex items-center justify-center rounded-lg size-8 shrink-0 bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak text-n-slate-12"
+              aria-hidden="true"
             >
-              {{ item.name.slice(0, 2) }}
+              <span :class="providerIcon(item.id)" class="size-[18px]" />
             </span>
             <span class="flex flex-col min-w-0 gap-0.5">
               <span
@@ -249,7 +259,7 @@ watch(() => [form.value.apiKey, form.value.apiBase], scheduleModels);
             type="button"
             role="radio"
             :aria-checked="form.provider === item.id"
-            class="h-7 px-2.5 text-xs font-medium rounded-full transition-colors"
+            class="inline-flex items-center gap-1.5 h-7 px-2.5 text-xs font-medium rounded-full transition-colors"
             :class="
               form.provider === item.id
                 ? 'bg-n-slate-12 text-n-slate-1'
@@ -257,6 +267,11 @@ watch(() => [form.value.apiKey, form.value.apiBase], scheduleModels);
             "
             @click="choose(item.id)"
           >
+            <span
+              :class="providerIcon(item.id)"
+              class="size-3.5"
+              aria-hidden="true"
+            />
             {{ item.name }}
           </button>
         </div>

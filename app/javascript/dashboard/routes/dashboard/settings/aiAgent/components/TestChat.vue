@@ -76,7 +76,7 @@ watch(() => props.resetKey, restart);
         <span
           class="flex items-center justify-center rounded-full size-8 bg-n-teal-9 text-white"
         >
-          <span class="i-lucide-sparkles size-4" />
+          <span class="i-lucide-headset size-4" />
         </span>
         <div class="min-w-0">
           <p class="text-sm font-semibold truncate text-n-slate-12">

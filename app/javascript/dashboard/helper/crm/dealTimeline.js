@@ -65,7 +65,7 @@ export const describeTimelineEvent = (event, t) => {
   switch (event.kind) {
     case 'deal_created':
       return {
-        icon: 'i-lucide-sparkles',
+        icon: 'i-lucide-circle-plus',
         text: t('CRM.TIMELINE.DEAL_CREATED'),
         detail: data.source
           ? t('CRM.TIMELINE.SOURCE', { source: data.source })

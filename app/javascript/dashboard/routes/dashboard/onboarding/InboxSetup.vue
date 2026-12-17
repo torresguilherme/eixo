@@ -132,7 +132,7 @@ const connectChannel = channel => {
 
       <OnboardingSection
         :title="t('ONBOARDING_INBOX_SETUP.CREATED_FOR_YOU.TITLE')"
-        icon="i-lucide-sparkles"
+        icon="i-lucide-headset"
       >
         <div class="divide-y divide-n-weak">
           <WebWidgetCreationStatus />

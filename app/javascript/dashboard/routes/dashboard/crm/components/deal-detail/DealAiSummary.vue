@@ -47,10 +47,10 @@ watch(
 
 <template>
   <section
-    class="flex flex-col gap-2 p-3 border rounded-xl border-n-weak bg-gradient-to-br from-n-iris-2 to-transparent"
+    class="flex flex-col gap-2 p-3 border rounded-xl border-n-weak bg-n-solid-1"
   >
     <div class="flex items-center gap-2">
-      <span class="i-lucide-sparkles size-4 text-n-iris-11" />
+      <span class="i-lucide-notebook-text size-4 text-n-slate-11" />
       <h3 class="flex-1 mb-0 text-sm font-medium text-n-slate-12">
         {{ t('CRM.AI_SUMMARY.TITLE') }}
       </h3>
@@ -58,7 +58,7 @@ watch(
         xs
         faded
         slate
-        :icon="result ? 'i-lucide-refresh-cw' : 'i-lucide-sparkles'"
+        :icon="result ? 'i-lucide-refresh-cw' : 'i-lucide-notebook-pen'"
         :label="
           result ? t('CRM.AI_SUMMARY.REFRESH') : t('CRM.AI_SUMMARY.GENERATE')
         "
