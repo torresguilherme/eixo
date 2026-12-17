@@ -17,6 +17,9 @@ import { dynamicTime } from 'shared/helpers/timeHelper';
 
 const props = defineProps({
   deal: { type: Object, required: true },
+  // Moved to another stage by an automation (not by this person's drag) since
+  // the board was last loaded: marked so the change is noticed.
+  isAutoMoved: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['click']);
@@ -76,7 +79,11 @@ const stageAgeLabel = computed(() => {
     class="flex flex-col gap-1.5 px-3 py-2.5 transition-colors duration-150 border rounded-lg cursor-pointer bg-n-solid-1 hover:border-n-slate-7 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-n-brand"
     :class="[
       { 'crm-deal-locked': isClosed },
-      insights.isStalled ? 'border-n-amber-6' : 'border-n-weak',
+      isAutoMoved
+        ? 'border-n-brand ring-2 ring-n-brand/15'
+        : insights.isStalled
+          ? 'border-n-amber-6'
+          : 'border-n-weak',
     ]"
     @click="emit('click', deal)"
     @keydown.enter.prevent="emit('click', deal)"

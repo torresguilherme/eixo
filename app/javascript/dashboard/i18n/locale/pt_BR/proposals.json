@@ -80,6 +80,12 @@
       "EMPTY_STEP_3": "Acompanhe a situação e marque como aceita para fechar a venda."
     },
     "DETAIL": {
+      "ACCEPTED_DEAL_MOVED": "Proposta aceita. A negociação “{name}” avançou no funil.",
+      "OPEN_DEAL": "Ver negociação",
+      "NEXT_STEPS": "Proposta aceita. Próximo passo:",
+      "PLAN_RECEIVABLE": "Lançar recebível previsto",
+      "SEND_IN_CONVERSATION": "Enviar na conversa",
+      "NO_CONVERSATION": "A negociação desta proposta não tem conversa ligada. Use Enviar por e-mail ou copie o link.",
       "COPY_LINK": "Copiar link da proposta",
       "TITLE": "Proposta",
       "LOAD_ERROR": "Não foi possível carregar a proposta",

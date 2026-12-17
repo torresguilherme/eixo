@@ -337,7 +337,7 @@
     },
     "REPLYBOX": {
       "REPLY": "Responder",
-      "PRIVATE_NOTE": "Mensagem Privada",
+      "PRIVATE_NOTE": "Nota interna",
       "SEND": "Enviar",
       "CREATE": "Enviar",
       "INSERT_READ_MORE": "Saiba mais",
@@ -385,7 +385,7 @@
         "REMOVE": "Remover citação"
       }
     },
-    "VISIBLE_TO_AGENTS": "Mensagem Privada: Apenas visível para você e seu time",
+    "VISIBLE_TO_AGENTS": "Nota interna: só você e sua equipe veem",
     "CHANGE_STATUS": "Estado da conversa mudou",
     "CHANGE_STATUS_FAILED": "Mudança de status da conversa falhou",
     "CHANGE_AGENT": "Novo agente atribuído",
@@ -648,6 +648,10 @@
     "ERROR_DOWNLOADING": "Não foi possível baixar o anexo. Por favor, tente novamente"
   },
   "CONVERSATION_DEALS": {
+    "NAME": "Nome",
+    "VALUE": "Valor (opcional)",
+    "VALUE_PLACEHOLDER": "0,00",
+    "CREATE_CONFIRM": "Criar",
     "EMPTY": "Este contato ainda não tem negociação.",
     "CREATE": "Criar negociação",
     "CREATED": "Negociação criada e ligada a esta conversa",

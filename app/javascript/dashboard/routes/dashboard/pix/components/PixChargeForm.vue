@@ -264,10 +264,28 @@ const buildPayload = () => {
   return payload;
 };
 
+// First charge on an account without a receiver: offer to keep this key,
+// name and city as the default, so the next charge starts filled in.
+const canSaveAsReceiver = computed(
+  () => isAdmin.value && !receiverConfigured.value && !isEdit.value
+);
+const saveAsReceiver = ref(true);
+
 const handleSubmit = () => {
   attempt();
   if (hasValidationError.value) return;
-  emit('submit', { payload: buildPayload(), isEdit: isEdit.value });
+  emit('submit', {
+    payload: buildPayload(),
+    isEdit: isEdit.value,
+    receiver:
+      canSaveAsReceiver.value && saveAsReceiver.value
+        ? {
+            pix_key: form.pixKey,
+            receiver_name: form.receiverName,
+            receiver_city: form.receiverCity,
+          }
+        : null,
+  });
 };
 </script>
 
@@ -350,6 +368,18 @@ const handleSubmit = () => {
         @blur="touch('receiverCity')"
       />
     </div>
+
+    <label
+      v-if="canSaveAsReceiver"
+      class="flex items-center gap-2 text-sm cursor-pointer text-n-slate-12"
+    >
+      <input
+        v-model="saveAsReceiver"
+        type="checkbox"
+        class="m-0 size-4 accent-n-brand"
+      />
+      {{ t('PIX.FORM.SAVE_AS_RECEIVER') }}
+    </label>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Input

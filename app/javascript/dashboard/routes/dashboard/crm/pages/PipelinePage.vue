@@ -28,7 +28,6 @@ import SkeletonBlock from 'dashboard/components-next/skeleton/SkeletonBlock.vue'
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import KanbanBoard from '../components/KanbanBoard.vue';
 import PipelineTemplatePicker from '../components/PipelineTemplatePicker.vue';
-import AutoDealToggle from '../components/AutoDealToggle.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
 import LoseDealDialog from '../components/deal-detail/LoseDealDialog.vue';
 import DealPreviewPanel from '../components/DealPreviewPanel.vue';
@@ -385,15 +384,16 @@ onMounted(initialize);
         class="flex flex-wrap items-center gap-2 px-4 pt-3 text-sm sm:px-6 text-n-slate-11"
       >
         <label
-          class="flex items-center gap-2 h-8 px-2 rounded-lg bg-n-alpha-1 w-full sm:w-64"
+          class="flex items-center w-full h-8 gap-2 px-2 rounded-lg outline outline-1 -outline-offset-1 outline-n-weak bg-n-alpha-black2 focus-within:outline-n-brand sm:w-64"
         >
           <span class="i-lucide-search size-4 shrink-0 text-n-slate-10" />
           <input
             v-model="search"
-            type="search"
+            type="text"
+            role="searchbox"
             :placeholder="t('CRM.PIPELINE.SEARCH')"
             :aria-label="t('CRM.PIPELINE.SEARCH')"
-            class="flex-1 min-w-0 h-full p-0 mb-0 text-sm bg-transparent border-0 outline-none text-n-slate-12"
+            class="flex-1 min-w-0 !h-full !p-0 !mb-0 text-sm !bg-transparent !border-0 !shadow-none !outline-none text-n-slate-12"
           />
         </label>
         <Button
@@ -429,11 +429,6 @@ onMounted(initialize);
           :options="stageOptions"
           :aria-label="t('CRM.PIPELINE.REVIEW.STAGE')"
           @update:model-value="changeReviewStage"
-        />
-        <AutoDealToggle
-          v-if="isAdmin && activePipeline"
-          :pipeline="activePipeline"
-          class="ml-2"
         />
         <span class="ml-auto">
           {{

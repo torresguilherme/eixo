@@ -21,19 +21,12 @@ export default {
   <div class="flex flex-col items-center justify-center w-full h-full">
     <EmptyStateCopilot v-if="showAskBar" :message="message" />
     <template v-else>
-      <img
-        class="m-4 w-32 hidden dark:block"
-        src="dashboard/assets/images/no-chat-dark.svg"
-        alt="No Chat dark"
+      <span
+        class="mb-3 i-lucide-messages-square size-8 text-n-slate-9"
+        aria-hidden="true"
       />
-      <img
-        class="m-4 w-32 block dark:hidden"
-        src="dashboard/assets/images/no-chat.svg"
-        alt="No Chat"
-      />
-      <span class="text-sm text-n-slate-12 font-medium text-center">
+      <span class="text-sm font-medium text-center text-n-slate-11">
         {{ message }}
-        <br />
       </span>
     </template>
     <!-- Cmd bar, keyboard shortcuts placeholder -->

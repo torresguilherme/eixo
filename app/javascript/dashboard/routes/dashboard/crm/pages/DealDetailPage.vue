@@ -21,7 +21,7 @@ import DealFormDialog from '../components/DealFormDialog.vue';
 import DetailsTab from '../components/deal-detail/DetailsTab.vue';
 import ConversationsTab from '../components/deal-detail/ConversationsTab.vue';
 import TimelineTab from '../components/deal-detail/TimelineTab.vue';
-import ActionsTab from '../components/deal-detail/ActionsTab.vue';
+import DealHeaderActions from '../components/deal-detail/DealHeaderActions.vue';
 import TasksTab from '../components/deal-detail/TasksTab.vue';
 import CommercialTab from '../components/deal-detail/CommercialTab.vue';
 
@@ -62,7 +62,6 @@ const tabs = computed(() => [
     : []),
   { label: t('CRM.DEAL_DETAIL.TABS.CONVERSATIONS'), value: 'conversations' },
   { label: t('CRM.DEAL_DETAIL.TABS.TIMELINE'), value: 'history' },
-  { label: t('CRM.DEAL_DETAIL.TABS.ACTIONS'), value: 'actions' },
 ]);
 
 // Only open stages are valid targets when reopening a closed deal.
@@ -75,8 +74,14 @@ const openStages = computed(() => {
 
 const lossReasons = computed(() => lossReasonsStore.getLossReasons);
 
+// Back returns to where the person came from (a conversation, the board, a
+// proposal); only a deal opened directly falls back to the deals list.
 const goBack = () => {
   const { review, pipelineId, stageId } = route.query;
+  if (!review && window.history.state?.back) {
+    router.back();
+    return;
+  }
   const destination = review
     ? accountScopedRoute(
         'crm_pipeline_index',
@@ -153,29 +158,27 @@ useCrmRefreshOnFocus(loadDeal);
     <template #header>
       <div v-if="deal" class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex flex-col min-w-0 gap-1">
-          <h1 class="mb-0 text-xl font-medium truncate text-n-slate-12">
-            {{ deal.name }}
-          </h1>
-          <span class="text-sm text-n-slate-11">
+          <div class="flex items-center min-w-0 gap-2">
+            <h1 class="mb-0 text-lg font-semibold truncate text-n-slate-12">
+              {{ deal.name }}
+            </h1>
+            <DealStatusBadge :status="deal.status" />
+          </div>
+          <span class="text-sm tabular-nums text-n-slate-11">
             {{ formatDealValue(deal.value, deal.currency) }}
-            <template v-if="deal.pipelineStage">
-              · {{ deal.pipelineStage.name }}
+            <template v-if="deal.contact?.name">
+              · {{ deal.contact.name }}
             </template>
           </span>
         </div>
-        <DealStatusBadge :status="deal.status" />
+        <DealHeaderActions
+          :deal="deal"
+          :stages="openStages"
+          :loss-reasons="lossReasons"
+          @edit="handleEdit"
+          @deleted="goBack"
+        />
       </div>
-    </template>
-
-    <template #actions>
-      <Button
-        v-if="deal"
-        color="blue"
-        size="sm"
-        icon="i-lucide-pencil"
-        :label="t('CRM.DEAL_DETAIL.EDIT')"
-        @click="handleEdit"
-      />
     </template>
 
     <template v-if="deal">
@@ -194,14 +197,6 @@ useCrmRefreshOnFocus(loadDeal);
         :deal-id="deal.id"
       />
       <TimelineTab v-if="activeTab === 'history'" :deal="deal" />
-      <ActionsTab
-        v-show="activeTab === 'actions'"
-        :deal="deal"
-        :stages="openStages"
-        :loss-reasons="lossReasons"
-        @edit="handleEdit"
-        @deleted="goBack"
-      />
     </template>
 
     <DealFormDialog

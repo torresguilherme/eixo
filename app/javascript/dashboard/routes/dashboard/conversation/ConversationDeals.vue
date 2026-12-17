@@ -48,6 +48,11 @@ const store = useStore();
 const deals = ref([]);
 const isLoading = ref(false);
 const isCreating = ref(false);
+// Quick create: a name and a value are all a deal needs to start; the rest
+// (stage, contact, owner, link to this conversation) comes from here.
+const isCreateOpen = ref(false);
+const draftName = ref('');
+const draftValue = ref('');
 const movingId = ref(null);
 // The deal whose "Send Pix" is waiting for confirmation, and the one sending.
 const pixConfirmId = ref(null);
@@ -121,20 +126,36 @@ const moveDeal = async (deal, stageId) => {
   }
 };
 
-const createDeal = async () => {
+const openCreate = () => {
   if (!defaultPipeline.value || !firstOpenStage.value) {
     router.push(accountScopedRoute('crm_pipeline_index'));
     return;
   }
+  draftName.value = props.contactName || t('CONVERSATION_DEALS.DEFAULT_NAME');
+  draftValue.value = '';
+  isCreateOpen.value = true;
+};
+
+const conversationAssigneeId = computed(
+  () => store.getters.getSelectedChat?.meta?.assignee?.id || null
+);
+
+const createDeal = async () => {
   isCreating.value = true;
   try {
     const { data } = await CrmDealsAPI.create(
       buildDealCreateParams({
-        name: props.contactName || t('CONVERSATION_DEALS.DEFAULT_NAME'),
-        value: 0,
+        name:
+          draftName.value.trim() ||
+          props.contactName ||
+          t('CONVERSATION_DEALS.DEFAULT_NAME'),
+        value: draftValue.value,
         pipelineId: defaultPipeline.value.id,
         pipelineStageId: firstOpenStage.value.id,
         contactId: props.contactId,
+        ...(conversationAssigneeId.value
+          ? { assigneeId: conversationAssigneeId.value }
+          : {}),
       })
     );
     const deal = camelize(data.payload);
@@ -143,6 +164,7 @@ const createDeal = async () => {
       conversation_id: props.conversationId,
     }).catch(() => {});
     deals.value = [deal, ...deals.value];
+    isCreateOpen.value = false;
     useAlert(t('CONVERSATION_DEALS.CREATED'));
   } catch (error) {
     useAlert(error.message || t('CRM.FORM.SAVE_ERROR'));
@@ -317,15 +339,58 @@ watch(() => props.contactId, load, { immediate: true });
           {{ t('CRM.DEAL_DETAIL.TABS.TASKS') }}
         </router-link>
       </article>
+      <form
+        v-if="contactId && isCreateOpen"
+        class="flex flex-col gap-2 p-2.5 rounded-lg outline outline-1 outline-n-weak bg-n-solid-1"
+        @submit.prevent="createDeal"
+        @keydown.esc="isCreateOpen = false"
+      >
+        <label class="flex flex-col gap-1 text-xs text-n-slate-11">
+          {{ t('CONVERSATION_DEALS.NAME') }}
+          <input
+            v-model="draftName"
+            type="text"
+            class="h-8 px-2 mb-0 text-sm border-0 rounded-md outline outline-1 outline-n-weak bg-n-alpha-black2 text-n-slate-12 focus:outline-n-brand"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-n-slate-11">
+          {{ t('CONVERSATION_DEALS.VALUE') }}
+          <input
+            v-model="draftValue"
+            type="number"
+            min="0"
+            step="0.01"
+            inputmode="decimal"
+            :placeholder="t('CONVERSATION_DEALS.VALUE_PLACEHOLDER')"
+            class="h-8 px-2 mb-0 text-sm border-0 rounded-md tabular-nums outline outline-1 outline-n-weak bg-n-alpha-black2 text-n-slate-12 focus:outline-n-brand"
+          />
+        </label>
+        <div class="flex gap-2">
+          <Button
+            type="submit"
+            xs
+            icon="i-lucide-check"
+            :is-loading="isCreating"
+            :label="t('CONVERSATION_DEALS.CREATE_CONFIRM')"
+          />
+          <Button
+            type="button"
+            xs
+            ghost
+            slate
+            :label="t('CONVERSATION_DEALS.PIX_CANCEL')"
+            @click="isCreateOpen = false"
+          />
+        </div>
+      </form>
       <Button
-        v-if="contactId"
+        v-else-if="contactId"
         sm
         faded
         icon="i-lucide-plus"
-        :is-loading="isCreating"
         :label="t('CONVERSATION_DEALS.CREATE')"
         class="justify-center w-full"
-        @click="createDeal"
+        @click="openCreate"
       />
     </template>
   </div>

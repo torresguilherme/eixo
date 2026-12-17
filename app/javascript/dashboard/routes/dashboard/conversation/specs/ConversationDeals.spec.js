@@ -31,7 +31,12 @@ vi.mock('dashboard/stores/crm/pipelines', () => ({
   }),
 }));
 vi.mock('dashboard/api/pix/charges', () => ({ default: pixApi }));
-vi.mock('vuex', () => ({ useStore: () => ({ dispatch }) }));
+vi.mock('vuex', () => ({
+  useStore: () => ({
+    dispatch,
+    getters: { getSelectedChat: { meta: { assignee: { id: 4 } } } },
+  }),
+}));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/composables/useAccount', () => ({
   useAccount: () => ({
@@ -115,11 +120,18 @@ describe('ConversationDeals', () => {
     expect(wrapper.text()).toContain('CONVERSATION_DEALS.EMPTY');
 
     await wrapper.find('button.create').trigger('click');
+    // The quick form opens with the contact's name; a value is all it asks.
+    expect(wrapper.find('input[type="text"]').element.value).toBe('Maria');
+    expect(dealsApi.create).not.toHaveBeenCalled();
+    await wrapper.find('input[type="number"]').setValue('2500');
+    await wrapper.find('form').trigger('submit');
     await flushPromises();
 
     const [params] = dealsApi.create.mock.calls[0];
     expect(params.deal).toMatchObject({
       name: 'Maria',
+      value: 2500,
+      assignee_id: 4,
       pipeline_id: 1,
       pipeline_stage_id: 11,
       contact_id: 3,

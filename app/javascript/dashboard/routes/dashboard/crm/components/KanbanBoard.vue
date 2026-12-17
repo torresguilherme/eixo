@@ -34,6 +34,28 @@ const { t } = useI18n();
 const columns = ref([]);
 const isDragging = ref(false);
 
+// Deals an automation moved (an accepted proposal, a paid charge) while the
+// board was open: their stage changed in the data without a drag here.
+const lastStageById = new Map();
+const draggedIds = new Set();
+const autoMovedIds = ref(new Set());
+const trackStageChanges = deals => {
+  const moved = new Set(autoMovedIds.value);
+  deals.forEach(deal => {
+    const before = lastStageById.get(deal.id);
+    if (
+      before !== undefined &&
+      before !== deal.pipelineStageId &&
+      !draggedIds.has(deal.id)
+    ) {
+      moved.add(deal.id);
+    }
+    lastStageById.set(deal.id, deal.pipelineStageId);
+  });
+  draggedIds.clear();
+  autoMovedIds.value = moved;
+};
+
 const isClosedStage = stage =>
   [CRM_STAGE_TYPES.WON, CRM_STAGE_TYPES.LOST].includes(stage.stageType);
 const visibleStages = computed(() =>
@@ -53,6 +75,7 @@ const buildCloseZones = () => {
 
 const handleZoneChange = (change, zone) => {
   if (!change.added) return;
+  draggedIds.add(change.added.element.id);
   zone.deals = [];
   emit('move', change.added.element, zone.stage);
 };
@@ -87,9 +110,12 @@ watch(
     immediate: true,
   }
 );
+watch(() => props.deals, trackStageChanges, { immediate: true });
 
 const handleChange = (change, column) => {
   if (change.added) {
+    draggedIds.add(change.added.element.id);
+    autoMovedIds.value.delete(change.added.element.id);
     emit('move', change.added.element, column.stage);
     return;
   }
@@ -135,6 +161,7 @@ defineExpose({ rebuild: buildColumns });
           <template #item="{ element }">
             <DealCard
               :deal="element"
+              :is-auto-moved="autoMovedIds.has(element.id)"
               @click="deal => emit('deal-click', deal)"
             />
           </template>

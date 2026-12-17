@@ -61,6 +61,8 @@
       "EMPTY_NO_RECEIVER": "Before the first charge, enter the Pix key that will receive payments."
     },
     "DETAIL": {
+      "SEND_IN_CONVERSATION": "Send in conversation",
+      "NO_CONVERSATION": "This charge’s deal has no linked conversation. Copy the link to send it.",
       "TITLE": "Pix charge",
       "LOAD_ERROR": "Could not load the charge",
       "CHANGE_STATUS": "Change status",
@@ -87,6 +89,7 @@
       "DELETE_ERROR": "Could not delete the charge"
     },
     "FORM": {
+      "SAVE_AS_RECEIVER": "Save as the account’s default receiver",
       "CREATE_TITLE": "New Pix charge",
       "EDIT_TITLE": "Edit Pix charge",
       "DESCRIPTION": "Description",

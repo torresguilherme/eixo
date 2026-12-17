@@ -221,6 +221,8 @@
         "BY": "by {name}"
       },
       "ACTIONS": {
+        "WON_SHORT": "Won",
+        "LOST_SHORT": "Lost",
         "EDIT": "Edit",
         "EDIT_HINT": "Update the deal details.",
         "WON": "Mark as won",

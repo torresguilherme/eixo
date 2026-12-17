@@ -43,6 +43,8 @@
       "BALANCE_BREAKDOWN": "Receitas: {income} · Despesas: {expense}"
     },
     "TRANSACTIONS": {
+      "PAID_DEAL_HINT": "Recebido. Se o negócio fechou, marque “{name}” como ganha.",
+      "OPEN_DEAL": "Ver negociação",
       "MARK_PAID": "Marcar como pago",
       "MARK_PAID_SUCCESS": "Lançamento marcado como pago",
       "NEW": "Novo lançamento",

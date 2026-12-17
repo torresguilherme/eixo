@@ -8,6 +8,8 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import PixChargesAPI from 'dashboard/api/pix/charges';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useDraftInDealConversation } from 'dashboard/composables/useDraftInDealConversation';
+import { proposalShareParams } from 'dashboard/helper/sharing/linkMessages';
 import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
 import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import {
@@ -37,6 +39,10 @@ const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
 const showPix = computed(() =>
   isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.PIX)
 );
+const showFinance = computed(() =>
+  isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.FINANCE)
+);
+const { draftInDealConversation } = useDraftInDealConversation();
 
 const proposalsStore = useProposalsStore();
 const pixChargesStore = usePixChargesStore();
@@ -112,10 +118,25 @@ const loadProposal = async () => {
   }
 };
 
+const dealRoute = deal =>
+  accountScopedRoute('crm_deal_detail_index', { dealId: deal.id });
+
 const handleStatusChange = async status => {
   if (!proposal.value || status === proposal.value.status) return;
   try {
     await proposalsStore.updateStatus(proposal.value.id, status);
+    // An accepted proposal moves its deal toward closing on the server: say
+    // so, with the way to it, instead of leaving the card to be found.
+    const deal = proposal.value?.deal;
+    if (status === 'accepted' && deal?.id) {
+      useAlert(t('PROPOSALS.DETAIL.ACCEPTED_DEAL_MOVED', { name: deal.name }), {
+        type: 'link',
+        to: dealRoute(deal),
+        message: t('PROPOSALS.DETAIL.OPEN_DEAL'),
+        duration: 8000,
+      });
+      return;
+    }
     useAlert(t('PROPOSALS.DETAIL.STATUS_UPDATE_SUCCESS'));
   } catch (error) {
     useAlert(error.message || t('PROPOSALS.DETAIL.STATUS_UPDATE_ERROR'));
@@ -198,6 +219,46 @@ const handlePixSubmit = async ({ payload }) => {
   }
 };
 
+// After a yes, what usually comes next: charge it, or plan the receivable.
+const isAccepted = computed(() => proposal.value?.status === 'accepted');
+const openPlannedReceivable = () =>
+  router.push({
+    ...accountScopedRoute('finance_overview_index'),
+    state: {
+      financePrefill: {
+        kind: 'income',
+        status: 'planned',
+        amount: proposal.value.total,
+        description: proposal.value.title,
+        dealId: proposal.value.deal?.id ?? '',
+        deal: proposal.value.deal?.id ? proposal.value.deal : null,
+      },
+    },
+  });
+
+const isDrafting = ref(false);
+const canDraftInConversation = computed(
+  () => Boolean(proposal.value?.deal?.id) && Boolean(publicUrl.value)
+);
+const handleDraftInConversation = async () => {
+  isDrafting.value = true;
+  try {
+    const message = t(
+      'PROPOSALS.SHARE.MESSAGE',
+      proposalShareParams(proposal.value, window.location.origin)
+    );
+    const opened = await draftInDealConversation(
+      proposal.value.deal.id,
+      message
+    );
+    if (!opened) useAlert(t('PROPOSALS.DETAIL.NO_CONVERSATION'));
+  } catch {
+    useAlert(t('PROPOSALS.COMMON.GENERIC_ERROR'));
+  } finally {
+    isDrafting.value = false;
+  }
+};
+
 const openEmailForm = () =>
   emailFormRef.value?.open({ proposal: proposal.value });
 
@@ -245,14 +306,14 @@ watch(
           @update:model-value="handleStatusChange"
         />
         <Button
-          v-if="canGeneratePix"
+          v-if="canDraftInConversation"
           variant="outline"
           color="slate"
           size="sm"
-          icon="i-lucide-qr-code"
-          :label="t('CRM.DEAL_DETAIL.COMMERCIAL.OPEN_OR_GENERATE_PIX')"
-          :is-loading="isCheckingPix"
-          @click="openPixForm"
+          icon="i-lucide-message-square-text"
+          :label="t('PROPOSALS.DETAIL.SEND_IN_CONVERSATION')"
+          :is-loading="isDrafting"
+          @click="handleDraftInConversation"
         />
         <Button
           variant="outline"
@@ -321,6 +382,34 @@ watch(
           {{ t('PROPOSALS.DETAIL.VALID_UNTIL') }}:
           {{ formatProposalDate(proposal.validUntil) }}
         </span>
+      </div>
+
+      <div
+        v-if="isAccepted && (canGeneratePix || showFinance)"
+        class="flex flex-wrap items-center gap-2 px-4 py-3 border rounded-lg border-n-weak bg-n-solid-1"
+      >
+        <span class="text-sm text-n-slate-12 me-auto">
+          {{ t('PROPOSALS.DETAIL.NEXT_STEPS') }}
+        </span>
+        <Button
+          v-if="canGeneratePix"
+          size="sm"
+          variant="faded"
+          color="slate"
+          icon="i-lucide-qr-code"
+          :label="t('CRM.DEAL_DETAIL.COMMERCIAL.OPEN_OR_GENERATE_PIX')"
+          :is-loading="isCheckingPix"
+          @click="openPixForm"
+        />
+        <Button
+          v-if="showFinance"
+          size="sm"
+          variant="faded"
+          color="slate"
+          icon="i-lucide-calendar-clock"
+          :label="t('PROPOSALS.DETAIL.PLAN_RECEIVABLE')"
+          @click="openPlannedReceivable"
+        />
       </div>
 
       <div

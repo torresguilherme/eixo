@@ -129,7 +129,7 @@ describe('PipelinePage review', () => {
           DealFormDialog: true,
           LoseDealDialog: true,
           ConversationsTab: true,
-          ActionsTab: true,
+          DealHeaderActions: true,
           DealNextStep: true,
           Teleport: true,
           ModulePageLayout: {
@@ -156,7 +156,7 @@ describe('PipelinePage review', () => {
     expect(router.currentRoute.value.query.stageId).toBe('11');
 
     await wrapper.get('button[aria-pressed="false"]').trigger('click');
-    await wrapper.get('input[type="search"]').setValue('Deal 7');
+    await wrapper.get('input[role="searchbox"]').setValue('Deal 7');
     expect(visibleIds()).toEqual([7]);
     expect(deals.fetchAll).toHaveBeenCalledTimes(1);
     deals.meta = { totalCount: 501, page: 1 };

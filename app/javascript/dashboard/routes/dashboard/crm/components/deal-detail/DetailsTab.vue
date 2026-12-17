@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import DealStatusBadge from '../DealStatusBadge.vue';
 import {
   formatDealDate,
   formatDealDateTime,
@@ -22,14 +21,9 @@ const customAttributes = computed(() =>
 const fields = computed(() => {
   const deal = props.deal;
   return [
-    { label: t('CRM.DEAL_DETAIL.FIELDS.NAME'), value: deal.name },
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.VALUE'),
       value: formatDealValue(deal.value, deal.currency),
-    },
-    {
-      label: t('CRM.DEAL_DETAIL.FIELDS.CURRENCY'),
-      value: deal.currency || '—',
     },
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.PROBABILITY'),
@@ -65,14 +59,19 @@ const fields = computed(() => {
       label: t('CRM.DEAL_DETAIL.FIELDS.OWNER'),
       value: deal.assignee?.name || t('CRM.COMMON.UNASSIGNED'),
     },
-    {
-      label: t('CRM.DEAL_DETAIL.FIELDS.LOSS_REASON'),
-      value: deal.lostReason?.name || '—',
-    },
-    {
-      label: t('CRM.DEAL_DETAIL.FIELDS.LOSS_NOTE'),
-      value: deal.lossNote || '—',
-    },
+    // Loss details only mean something on a lost deal.
+    ...(deal.status === 'lost'
+      ? [
+          {
+            label: t('CRM.DEAL_DETAIL.FIELDS.LOSS_REASON'),
+            value: deal.lostReason?.name || '—',
+          },
+          {
+            label: t('CRM.DEAL_DETAIL.FIELDS.LOSS_NOTE'),
+            value: deal.lossNote || '—',
+          },
+        ]
+      : []),
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.CREATED_AT'),
       value: formatDealDateTime(deal.createdAt),
@@ -92,14 +91,7 @@ const fields = computed(() => {
 </script>
 
 <template>
-  <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="mb-0 text-base font-medium text-n-slate-12">
-        {{ t('CRM.DEAL_DETAIL.TABS.DETAILS') }}
-      </h3>
-      <DealStatusBadge :status="deal.status" />
-    </div>
-
+  <section class="p-5 border rounded-lg border-n-weak bg-n-solid-1">
     <dl class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
       <div
         v-for="field in fields"

@@ -64,8 +64,15 @@ const totalsText = computed(() =>
 </script>
 
 <template>
+  <!-- Columns share the board's width (no sideways scroll on a laptop with
+       five stages); an empty one takes less room so the full ones read. -->
   <section
-    class="flex flex-col w-[17rem] min-w-[17rem] max-w-[17rem] h-full rounded-lg bg-n-alpha-1"
+    class="flex flex-col h-full rounded-lg bg-n-alpha-1"
+    :class="
+      count || isQuickAdding
+        ? 'flex-1 basis-0 min-w-[14rem] max-w-[22rem]'
+        : 'flex-none w-[11rem]'
+    "
   >
     <header class="flex items-center gap-2 ps-3 pe-1.5 pt-2">
       <span
