@@ -648,6 +648,10 @@
     "ERROR_DOWNLOADING": "Não foi possível baixar o anexo. Por favor, tente novamente"
   },
   "CONVERSATION_DEALS": {
+    "NAME": "Nome",
+    "VALUE": "Valor (opcional)",
+    "VALUE_PLACEHOLDER": "0,00",
+    "CREATE_CONFIRM": "Criar",
     "EMPTY": "Este contato ainda não tem negociação.",
     "CREATE": "Criar negociação",
     "CREATED": "Negociação criada e ligada a esta conversa",

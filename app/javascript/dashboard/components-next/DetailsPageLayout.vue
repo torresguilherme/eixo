@@ -28,7 +28,7 @@ defineExpose({ scrollToTabs });
 
 <template>
   <section class="w-full h-full px-4 overflow-y-auto sm:px-6 bg-n-surface-1">
-    <div class="flex flex-col w-full max-w-5xl gap-8 pt-6 pb-24 mx-auto">
+    <div class="flex flex-col w-full max-w-5xl gap-6 pt-5 pb-24 mx-auto">
       <Button
         :label="backLabel"
         :icon="isRTL ? 'i-lucide-arrow-right' : 'i-lucide-arrow-left'"
@@ -46,11 +46,9 @@ defineExpose({ scrollToTabs });
       <slot v-else-if="$slots.state" name="state" />
 
       <template v-else>
-        <section
-          class="flex flex-col gap-5 p-6 border rounded-xl border-n-weak bg-n-solid-1"
-        >
+        <header class="flex flex-col gap-5">
           <slot name="header" />
-        </section>
+        </header>
 
         <div class="flex flex-col gap-4">
           <div
@@ -67,7 +65,10 @@ defineExpose({ scrollToTabs });
                 @tab-changed="tab => (activeTab = tab.value)"
               />
             </div>
-            <div class="flex items-center w-full gap-2 sm:w-auto">
+            <div
+              v-if="$slots.actions"
+              class="flex items-center w-full gap-2 sm:w-auto"
+            >
               <slot name="actions" />
             </div>
           </div>

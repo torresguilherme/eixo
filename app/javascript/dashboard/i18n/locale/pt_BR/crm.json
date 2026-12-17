@@ -197,6 +197,8 @@
         "BY": "por {name}"
       },
       "ACTIONS": {
+        "WON_SHORT": "Ganha",
+        "LOST_SHORT": "Perdida",
         "EDIT": "Editar",
         "EDIT_HINT": "Atualize os dados da negociação.",
         "WON": "Marcar como ganha",

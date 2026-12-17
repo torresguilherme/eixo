@@ -647,6 +647,10 @@
     "ERROR_DOWNLOADING": "Unable to download attachment. Please try again"
   },
   "CONVERSATION_DEALS": {
+    "NAME": "Name",
+    "VALUE": "Value (optional)",
+    "VALUE_PLACEHOLDER": "0.00",
+    "CREATE_CONFIRM": "Create",
     "EMPTY": "This contact has no deal yet.",
     "CREATE": "Create deal",
     "CREATED": "Deal created and linked to this conversation",

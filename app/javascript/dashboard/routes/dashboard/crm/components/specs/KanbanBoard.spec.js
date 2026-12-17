@@ -198,4 +198,34 @@ describe('KanbanBoard', () => {
       expect(wrapper.emitted('move')).toEqual([[deals[0], withClosed[2]]]);
     });
   });
+
+  it('marks a deal an automation moved, but not one dragged here', async () => {
+    const wrapper = mountBoard();
+    const flagged = () =>
+      wrapper
+        .findAllComponents(DealCard)
+        .filter(card => card.props('isAutoMoved'))
+        .map(card => card.props('deal').id);
+    expect(flagged()).toEqual([]);
+
+    // A drag in this board, then the store comes back with the new stage.
+    const firstColumn = wrapper.findAllComponents(DraggableStub)[1];
+    firstColumn.vm.$emit('change', { added: { element: deals[1] } });
+    await wrapper.setProps({
+      deals: deals.map(deal =>
+        deal.id === 11 ? { ...deal, pipelineStageId: 2 } : deal
+      ),
+    });
+    expect(flagged()).toEqual([]);
+
+    // A stage change nobody dragged here (an accepted proposal).
+    await wrapper.setProps({
+      deals: deals.map(deal =>
+        deal.id === 10 || deal.id === 11
+          ? { ...deal, pipelineStageId: 2 }
+          : deal
+      ),
+    });
+    expect(flagged()).toEqual([10]);
+  });
 });

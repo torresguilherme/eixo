@@ -22,6 +22,7 @@ import StageFormDialog from '../components/settings/StageFormDialog.vue';
 import LossReasonsSettings from '../components/settings/LossReasonsSettings.vue';
 import GoalsSettings from '../components/settings/GoalsSettings.vue';
 import DealVisibilitySettings from '../components/settings/DealVisibilitySettings.vue';
+import AutoDealToggle from '../components/AutoDealToggle.vue';
 
 const { t } = useI18n();
 const pipelinesStore = useCrmPipelinesStore();
@@ -228,6 +229,10 @@ onMounted(initialize);
                 class="mb-0 text-sm text-n-slate-11"
               >
                 {{ selectedPipeline.description }}
+              </p>
+              <AutoDealToggle :pipeline="selectedPipeline" class="mt-2" />
+              <p class="mb-0 text-xs text-n-slate-11">
+                {{ t('CRM.AUTO_DEAL.HINT') }}
               </p>
             </div>
             <Button
