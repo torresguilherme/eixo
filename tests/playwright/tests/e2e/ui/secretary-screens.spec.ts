@@ -99,7 +99,9 @@ test.describe('Secretary screens', () => {
 
     // Without a default stage the form used to fail with "stage is required".
     await page.getByText(name).first().click();
-    await expect(page.getByText(`· ${firstStage.name}`).first()).toBeVisible();
+    await expect(
+      page.getByRole('combobox', { name: 'Etapa' }).locator('option:checked')
+    ).toHaveText(firstStage.name);
   });
 
   test('creates a follow-up task and finds it under upcoming', async ({
