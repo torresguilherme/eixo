@@ -6,6 +6,42 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.10] — 2026-12-17
+
+Fases B, C e D da auditoria de produto: negociação e funil, fluxo conectado,
+navegação e conversa.
+
+### Negociação e funil
+
+- Página da negociação com etapa, **Ganha**, **Perdida**, Editar e Excluir no
+  topo; a aba Ações saiu. Motivo de perda só aparece em negociação perdida.
+  Voltar retorna à tela de origem.
+- **Criar negociação** na conversa pede nome e valor (já preenchidos) e herda
+  o responsável da conversa.
+- Funil sem rolagem lateral em notebook: as colunas dividem a largura e as
+  vazias ficam estreitas. Um cartão movido por automação fica destacado.
+- “Conversa nova vira negociação” foi para Configurações do CRM.
+
+### Proposta, Pix e financeiro conectados
+
+O sistema sugere o próximo passo; nada é feito sem um clique da pessoa.
+
+- Proposta aceita: aviso com link para a negociação e uma linha “Próximo
+  passo” com Pix e **Lançar recebível previsto** (lançamento já preenchido).
+- **Enviar na conversa** (proposta e Pix): a mensagem com o link entra no
+  campo de resposta da conversa da negociação, que é aberta. O envio é
+  sempre manual.
+- Recebimento ligado a uma negociação marcado como pago: aviso com link para
+  fechá-la como ganha.
+- Primeiro Pix: opção “Salvar como recebedor padrão da conta”.
+
+### Navegação e conversa
+
+- Menu lateral em seções: Atendimento, Vendas, Financeiro e Gestão.
+- “Nota interna” no lugar de “Mensagem Privada”; atalhos com Ctrl no Windows;
+  conversa vazia sem ilustração genérica.
+- Respostas do agente de IA em cinza com contorno, não em lilás.
+
 ## [0.8.0-beta.9] — 2026-12-17
 
 Fase A da auditoria de produto: formulários, financeiro, Início e acessibilidade.
