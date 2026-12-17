@@ -6,6 +6,27 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.13] — 2026-12-17
+
+Conversa em telas menores e endereços inválidos.
+
+### Corrigido
+
+- A conversa continua legível a 1024 px e no celular. A tela reserva 480 px
+  para o texto: se a lista de conversas não cabe ao lado, vira uma tela
+  própria; se o painel do contato não cabe, abre por cima da conversa, com
+  fundo escurecido, e fecha com Esc. A preferência de painel aberto continua
+  valendo quando a tela comporta o painel ao lado.
+- Os botões flutuantes de contato e Copilot passaram a ter nome acessível.
+- Endereços inválidos não abrem mais uma tela em branco. Um caminho
+  desconhecido em Pix, CRM, Propostas, Catálogo ou Financeiro (como
+  `/pix/charges`) leva à página inicial do módulo, e uma cobrança Pix que
+  não existe mostra um aviso com o botão **Voltar**.
+- O campo de busca do Financeiro passou a ter nome para leitores de tela.
+- Registros inexistentes (cobrança, negociação, proposta ou produto) não
+  mostram mais o aviso técnico em inglês “Resource could not be found”: a
+  própria página explica o problema e oferece o **Voltar**.
+
 ## [0.8.0-beta.12] — 2026-12-17
 
 Correção do acesso.
