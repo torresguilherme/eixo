@@ -11,8 +11,12 @@ RSpec.describe 'Contact commercial context, history and message refs', type: :re
     create(:pipeline_stage, account: account, pipeline: create(:pipeline, account: account), stage_type: 'open', position: 1)
   end
   let!(:conversation) { create(:conversation, account: account, inbox: inbox, contact: contact) }
-  let!(:mine) { create(:deal, account: account, pipeline: stage.pipeline, pipeline_stage: stage, contact: contact, assignee: agent, value: 1800) }
-  let!(:theirs) { create(:deal, account: account, pipeline: stage.pipeline, pipeline_stage: stage, contact: contact, assignee: colleague, value: 900) }
+  let!(:mine) do
+    create(:deal, account: account, pipeline: stage.pipeline, pipeline_stage: stage, contact: contact, assignee: agent, value: 1800)
+  end
+  let!(:theirs) do
+    create(:deal, account: account, pipeline: stage.pipeline, pipeline_stage: stage, contact: contact, assignee: colleague, value: 900)
+  end
   let!(:their_proposal) { create(:proposal, account: account, deal: theirs, contact: contact, status: 'sent', sent_at: 1.day.ago) }
   let!(:their_charge) { create(:pix_charge, account: account, deal: theirs, contact: contact, amount: 900) }
   let!(:my_charge) { create(:pix_charge, account: account, deal: mine, contact: contact, amount: 500) }
