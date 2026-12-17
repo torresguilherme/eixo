@@ -12,7 +12,8 @@
       "COPY": "Copiar",
       "COPIED": "Copiado",
       "NONE": "Nenhum",
-      "GENERIC_ERROR": "Algo deu errado. Tente novamente."
+      "GENERIC_ERROR": "Algo deu errado. Tente novamente.",
+      "BACK": "Voltar"
     },
     "SHARE": {
       "TITLE": "Enviar cobrança Pix",

@@ -12,7 +12,8 @@
       "COPY": "Copy",
       "COPIED": "Copied",
       "NONE": "None",
-      "GENERIC_ERROR": "Something went wrong. Please try again."
+      "GENERIC_ERROR": "Something went wrong. Please try again.",
+      "BACK": "Back"
     },
     "SHARE": {
       "TITLE": "Send Pix charge",

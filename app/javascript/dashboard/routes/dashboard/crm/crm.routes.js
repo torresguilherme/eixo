@@ -46,7 +46,7 @@ export const routes = [
     meta,
   },
   {
-    path: frontendURL('accounts/:accountId/crm/deals/:dealId'),
+    path: frontendURL('accounts/:accountId/crm/deals/:dealId(\\d+)'),
     name: 'crm_deal_detail_index',
     component: CrmDealDetailPage,
     meta,
@@ -74,5 +74,14 @@ export const routes = [
     name: 'crm_settings_index',
     component: CrmSettingsPage,
     meta: adminMeta,
+  },
+  {
+    // Unknown paths inside the module (typos, old bookmarks, non-numeric
+    // ids) land on the module home instead of a blank screen.
+    path: frontendURL('accounts/:accountId/crm/:pathMatch(.*)*'),
+    redirect: to => ({
+      name: 'crm_overview_index',
+      params: { accountId: to.params.accountId },
+    }),
   },
 ];

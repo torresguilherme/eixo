@@ -23,9 +23,18 @@ export const routes = [
     meta,
   },
   {
-    path: frontendURL('accounts/:accountId/pix/:chargeId'),
+    path: frontendURL('accounts/:accountId/pix/:chargeId(\\d+)'),
     name: 'pix_detail_index',
     component: PixChargeDetailPage,
     meta,
+  },
+  {
+    // Unknown paths inside the module (typos, old bookmarks, non-numeric
+    // ids) land on the module home instead of a blank screen.
+    path: frontendURL('accounts/:accountId/pix/:pathMatch(.*)*'),
+    redirect: to => ({
+      name: 'pix_index',
+      params: { accountId: to.params.accountId },
+    }),
   },
 ];

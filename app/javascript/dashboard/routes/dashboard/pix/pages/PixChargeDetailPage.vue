@@ -262,7 +262,22 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
       <Spinner />
     </div>
 
-    <div v-else-if="charge" class="w-full max-w-4xl p-6 mx-auto">
+    <section
+      v-else-if="!charge"
+      class="flex flex-col items-center justify-center w-full h-full gap-4"
+    >
+      <p class="mb-0 text-n-slate-11">
+        {{ t('PIX.DETAIL.LOAD_ERROR') }}
+      </p>
+      <Button
+        variant="faded"
+        color="slate"
+        :label="t('PIX.COMMON.BACK')"
+        @click="goToList"
+      />
+    </section>
+
+    <div v-else class="w-full max-w-4xl p-6 mx-auto">
       <div
         class="flex flex-col gap-6 p-6 border rounded-lg border-n-weak bg-n-solid-1"
       >

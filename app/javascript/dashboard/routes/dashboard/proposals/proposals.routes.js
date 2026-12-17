@@ -44,15 +44,24 @@ export const routes = [
     meta,
   },
   {
-    path: frontendURL('accounts/:accountId/proposals/:proposalId'),
+    path: frontendURL('accounts/:accountId/proposals/:proposalId(\\d+)'),
     name: 'proposal_detail_index',
     component: ProposalDetailPage,
     meta,
   },
   {
-    path: frontendURL('accounts/:accountId/proposals/:proposalId/edit'),
+    path: frontendURL('accounts/:accountId/proposals/:proposalId(\\d+)/edit'),
     name: 'proposal_edit_index',
     component: ProposalFormPage,
     meta,
+  },
+  {
+    // Unknown paths inside the module (typos, old bookmarks, non-numeric
+    // ids) land on the module home instead of a blank screen.
+    path: frontendURL('accounts/:accountId/proposals/:pathMatch(.*)*'),
+    redirect: to => ({
+      name: 'proposals_index',
+      params: { accountId: to.params.accountId },
+    }),
   },
 ];

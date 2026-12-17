@@ -30,7 +30,7 @@ export const routes = [
     meta,
   },
   {
-    path: frontendURL('accounts/:accountId/catalog/products/:productId'),
+    path: frontendURL('accounts/:accountId/catalog/products/:productId(\\d+)'),
     name: 'catalog_product_detail_index',
     component: ProductDetailPage,
     meta,
@@ -46,5 +46,14 @@ export const routes = [
     name: 'catalog_suppliers_index',
     component: SuppliersPage,
     meta: adminMeta,
+  },
+  {
+    // Unknown paths inside the module (typos, old bookmarks, non-numeric
+    // ids) land on the module home instead of a blank screen.
+    path: frontendURL('accounts/:accountId/catalog/:pathMatch(.*)*'),
+    redirect: to => ({
+      name: 'catalog_products_index',
+      params: { accountId: to.params.accountId },
+    }),
   },
 ];

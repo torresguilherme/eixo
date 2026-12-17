@@ -44,4 +44,13 @@ export const routes = [
     component: FinanceTransactionPage,
     meta,
   },
+  {
+    // Unknown paths inside the module (typos, old bookmarks, non-numeric
+    // ids) land on the module home instead of a blank screen.
+    path: frontendURL('accounts/:accountId/finance/:pathMatch(.*)*'),
+    redirect: to => ({
+      name: 'finance_overview_index',
+      params: { accountId: to.params.accountId },
+    }),
+  },
 ];
