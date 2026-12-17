@@ -22,6 +22,10 @@ class AiAgents::ConversationResponder
     return unless should_answer?
 
     result = AiAgents::ReplyService.new(agent: @agent, history: history).perform
+    # The model takes seconds: a person may have answered, or the customer
+    # written again (that message's own job answers), in the meantime.
+    return unless still_ours?
+
     if result[:handoff] || result[:reply].blank?
       hand_over(result[:reply], result[:handoff_reason])
     else
@@ -61,11 +65,19 @@ class AiAgents::ConversationResponder
     @conversation.messages.incoming.maximum(:id) == @message.id
   end
 
+  def still_ours?
+    @conversation.reload
+    agent_owns_conversation? && latest_customer_message?
+  end
+
+  # The latest messages, oldest first. `reorder` matters: Message has a
+  # default `order(created_at: :asc)`, and a plain `order` would only add a
+  # tie-breaker to it, picking the conversation's FIRST messages instead.
   def history
     @conversation.messages
                  .where(private: false, message_type: %i[incoming outgoing])
-                 .order(id: :desc).limit(AiAgents::ReplyService::HISTORY_LIMIT)
-                 .reverse
+                 .reorder(created_at: :desc, id: :desc).limit(AiAgents::ReplyService::HISTORY_LIMIT)
+                 .to_a.reverse
                  .filter_map { |message| history_entry(message) }
   end
 
