@@ -6,6 +6,25 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.7] — 2026-12-17
+
+Fase 1 do novo acabamento visual: mais consistência entre os módulos.
+
+### Alterado
+
+- **Cabeçalho único** em CRM, propostas, Pix, financeiro, catálogo,
+  rastreamento e consultas: título, uma linha de apoio e as ações, sem
+  sobretítulo em caixa alta nem ícone decorativo.
+- **Estados vazios** mais diretos: ícone simples, uma frase e “como funciona”
+  em lista curta, sem cartões numerados.
+- O aviso “Faltam etapas essenciais” deixou de aparecer no topo de todas as
+  telas; a configuração continua no cartão da Início.
+- Cantos de 8px em cartões e controles, sem sombras de enfeite.
+- Filtros com a mesma altura (busca e seletores); datas do financeiro com o
+  rótulo ao lado do campo.
+- `DESIGN.md` com as regras de operação: anatomia da página, tipografia,
+  estados, movimento, estados vazios e o que evitar.
+
 ## [0.8.0-beta.6] — 2026-12-17
 
 Agente de IA respondendo no WhatsApp, mais fácil de configurar, e ícones mais
