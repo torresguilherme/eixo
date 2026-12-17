@@ -110,6 +110,9 @@
     --background-color: 247 247 247;
     // EIXO brand
     --brand: 23 42 59;
+    // Filled brand surfaces (primary buttons). Lives here, not in the
+    // dashboard App.vue, so login, signup and the portal get it too.
+    --brand-solid: var(--brand);
     --surface-1: 254 254 254;
     --surface-2: 255 255 255;
     --surface-active: 255 255 255;
@@ -264,6 +267,8 @@
     --background-color: 28 29 32;
     // EIXO brand
     --brand: 76 127 176;
+    // White text on --brand gave only 4.2:1; this deeper shade keeps 6:1.
+    --brand-solid: 52 98 143;
     --surface-1: 20 21 23;
     --surface-2: 22 23 26;
     --surface-active: 53 57 66;
