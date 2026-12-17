@@ -13,12 +13,17 @@
 # There is no second lock to take in another order, so this adds no deadlock
 # risk, and the call to the AI provider happens before, outside any
 # transaction or lock.
+#
+# The row is re-read under the lock (reload with FOR UPDATE), so the checks
+# see the conversation as it is now (status, handover) and not as it was when
+# the job started. The agent never saves the conversation object itself, so
+# anything changed on it in memory is discarded, never refused.
 module AiAgents::ConversationLock
   module_function
 
   def with(conversation)
     Conversation.transaction do
-      conversation.lock!
+      conversation.reload(lock: true)
       yield
     end
   end
