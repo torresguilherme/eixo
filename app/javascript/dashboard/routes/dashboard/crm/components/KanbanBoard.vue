@@ -159,7 +159,7 @@ defineExpose({ rebuild: buildColumns });
         v-model="zone.deals"
         :group="{ name: 'crm-deals', pull: false, put: true }"
         item-key="id"
-        class="flex items-center justify-center flex-1 h-16 text-sm font-medium border-2 border-dashed rounded-xl bg-n-solid-1/95 backdrop-blur [&>article]:hidden"
+        class="flex items-center justify-center flex-1 h-16 text-sm font-medium border-2 border-dashed rounded-lg bg-n-solid-1/95 backdrop-blur [&>article]:hidden"
         :style="{
           borderColor: dealStageColor(zone.stage),
           color: dealStageColor(zone.stage),

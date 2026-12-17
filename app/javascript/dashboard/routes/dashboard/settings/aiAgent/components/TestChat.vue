@@ -67,7 +67,7 @@ watch(() => props.resetKey, restart);
 
 <template>
   <section
-    class="flex flex-col overflow-hidden rounded-xl outline outline-1 outline-n-weak bg-n-solid-1 h-[34rem]"
+    class="flex flex-col overflow-hidden rounded-lg outline outline-1 outline-n-weak bg-n-solid-1 h-[34rem]"
   >
     <header
       class="flex items-center justify-between gap-2 px-4 py-3 border-b border-n-weak"
@@ -126,7 +126,7 @@ watch(() => props.resetKey, restart);
       </div>
       <template v-for="(message, index) in messages" :key="index">
         <div
-          class="max-w-[85%] px-3 py-2 text-sm rounded-xl whitespace-pre-wrap"
+          class="max-w-[85%] px-3 py-2 text-sm rounded-lg whitespace-pre-wrap"
           :class="
             message.role === 'user'
               ? 'self-end bg-n-solid-blue text-n-slate-12'
@@ -145,7 +145,7 @@ watch(() => props.resetKey, restart);
       </template>
       <div
         v-if="thinking"
-        class="self-start px-3 py-2 text-sm rounded-xl bg-n-solid-1 text-n-slate-10 outline outline-1 outline-n-weak"
+        class="self-start px-3 py-2 text-sm rounded-lg bg-n-solid-1 text-n-slate-10 outline outline-1 outline-n-weak"
       >
         {{ t('AI_AGENT.TEST.THINKING') }}
       </div>

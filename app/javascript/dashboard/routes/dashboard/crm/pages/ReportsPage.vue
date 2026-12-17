@@ -13,7 +13,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
-import CrmPageLayout from '../components/CrmPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
@@ -128,8 +128,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <CrmPageLayout
-    icon="i-lucide-chart-column"
+  <ModulePageLayout
     :title="t('CRM.REPORTS.TITLE')"
     :subtitle="t('CRM.REPORTS.SUBTITLE')"
   >
@@ -188,7 +187,7 @@ onMounted(async () => {
           <article
             v-for="goal in goalRows"
             :key="goal.id"
-            class="flex flex-col gap-2 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+            class="flex flex-col gap-2 p-4 border rounded-lg border-n-weak bg-n-solid-1"
           >
             <span class="text-sm font-medium text-n-slate-12">
               {{ goal.name }}
@@ -382,5 +381,5 @@ onMounted(async () => {
         </div>
       </section>
     </div>
-  </CrmPageLayout>
+  </ModulePageLayout>
 </template>

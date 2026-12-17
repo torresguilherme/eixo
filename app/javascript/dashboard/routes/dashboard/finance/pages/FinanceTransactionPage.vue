@@ -12,7 +12,7 @@ import {
 import { formatDealDateTime } from 'dashboard/helper/crm/dealFormatters';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
-import FinancePageLayout from '../components/FinancePageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import FinanceStatusBadge from '../components/FinanceStatusBadge.vue';
 import FinanceKindBadge from '../components/FinanceKindBadge.vue';
 
@@ -38,10 +38,7 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
 </script>
 
 <template>
-  <FinancePageLayout
-    :overline="t('FINANCE.NAV.TITLE')"
-    :title="t('FINANCE.TRANSACTION_DETAIL.TITLE')"
-  >
+  <ModulePageLayout :title="t('FINANCE.TRANSACTION_DETAIL.TITLE')">
     <template #actions>
       <router-link
         :to="accountScopedRoute('finance_overview_index')"
@@ -54,7 +51,7 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
       <Spinner />
     </div>
     <div v-else-if="transaction" class="max-w-4xl px-4 py-6 mx-auto sm:px-6">
-      <article class="p-5 border rounded-xl border-n-weak">
+      <article class="p-5 border rounded-lg border-n-weak">
         <div
           class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-n-weak"
         >
@@ -129,5 +126,5 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
         @click="load"
       />
     </div>
-  </FinancePageLayout>
+  </ModulePageLayout>
 </template>

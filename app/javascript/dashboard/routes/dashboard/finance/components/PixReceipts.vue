@@ -59,7 +59,7 @@ onMounted(() => load());
 <template>
   <section
     v-if="receipts.length || loadFailed || beforeId"
-    class="mx-6 mt-4 p-4 border rounded-xl border-n-weak"
+    class="mx-6 mt-4 p-4 border rounded-lg border-n-weak"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="mb-0 text-base font-medium">

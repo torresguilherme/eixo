@@ -16,7 +16,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 
-import CrmPageLayout from '../components/CrmPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import PipelineFormDialog from '../components/settings/PipelineFormDialog.vue';
 import StageFormDialog from '../components/settings/StageFormDialog.vue';
 import LossReasonsSettings from '../components/settings/LossReasonsSettings.vue';
@@ -138,8 +138,7 @@ onMounted(initialize);
 </script>
 
 <template>
-  <CrmPageLayout
-    icon="i-lucide-sliders-horizontal"
+  <ModulePageLayout
     :title="t('CRM.SETTINGS.TITLE')"
     :subtitle="t('CRM.SETTINGS.SUBTITLE')"
   >
@@ -241,7 +240,7 @@ onMounted(initialize);
 
           <p
             v-if="!localStages.length"
-            class="p-6 mb-0 text-sm border rounded-xl text-n-slate-11 border-n-weak"
+            class="p-6 mb-0 text-sm border rounded-lg text-n-slate-11 border-n-weak"
           >
             {{ t('CRM.SETTINGS.EMPTY_STAGES') }}
           </p>
@@ -343,5 +342,5 @@ onMounted(initialize);
       :existing-names="localStages.map(stage => stage.name)"
       @submit="handleStageSubmit"
     />
-  </CrmPageLayout>
+  </ModulePageLayout>
 </template>

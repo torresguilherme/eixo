@@ -27,7 +27,7 @@ const { t } = useI18n();
             name: 'inbox_dashboard',
             params: { accountId, inbox_id: inbox.id },
           }"
-          class="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-n-alpha-1"
+          class="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-n-alpha-1"
         >
           <span
             class="flex items-center justify-center size-8 rounded-lg bg-n-alpha-2 text-n-slate-11 shrink-0"

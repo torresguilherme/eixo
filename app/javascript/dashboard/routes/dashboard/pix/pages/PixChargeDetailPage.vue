@@ -18,7 +18,7 @@ import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
-import PixPageLayout from '../components/PixPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import PixStatusBadge from '../components/PixStatusBadge.vue';
 import PixChargeFormDialog from '../components/PixChargeFormDialog.vue';
 
@@ -165,8 +165,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
 </script>
 
 <template>
-  <PixPageLayout
-    :overline="t('PIX.NAV.TITLE')"
+  <ModulePageLayout
     :title="charge?.description || t('PIX.DETAIL.TITLE')"
     :subtitle="charge ? formatPixCurrency(charge.amount) : ''"
   >
@@ -225,7 +224,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
 
     <div v-else-if="charge" class="w-full max-w-4xl p-6 mx-auto">
       <div
-        class="flex flex-col gap-6 p-6 border rounded-xl border-n-weak bg-n-solid-1"
+        class="flex flex-col gap-6 p-6 border rounded-lg border-n-weak bg-n-solid-1"
       >
         <div class="flex items-center justify-between gap-3">
           <PixStatusBadge :status="charge.status" />
@@ -365,5 +364,5 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
       :receiver="receiver"
       @submit="handleSubmit"
     />
-  </PixPageLayout>
+  </ModulePageLayout>
 </template>

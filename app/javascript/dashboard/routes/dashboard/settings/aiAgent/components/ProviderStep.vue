@@ -176,7 +176,7 @@ const providerIcon = id => PROVIDER_ICONS[id] || 'i-lucide-server';
   >
     <div
       v-if="!showForm"
-      class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-n-teal-2 outline outline-1 -outline-offset-1 outline-n-teal-5"
+      class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg bg-n-teal-2 outline outline-1 -outline-offset-1 outline-n-teal-5"
     >
       <span class="flex flex-col gap-0.5 min-w-0">
         <span
@@ -220,7 +220,7 @@ const providerIcon = id => PROVIDER_ICONS[id] || 'i-lucide-server';
             type="button"
             role="radio"
             :aria-checked="form.provider === item.id"
-            class="flex items-start gap-3 p-3 transition-colors text-start rounded-xl outline outline-1 -outline-offset-1"
+            class="flex items-start gap-3 p-3 transition-colors text-start rounded-lg outline outline-1 -outline-offset-1"
             :class="
               form.provider === item.id
                 ? 'outline-n-brand bg-n-brand/5'

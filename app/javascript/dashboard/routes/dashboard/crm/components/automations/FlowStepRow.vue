@@ -111,7 +111,7 @@ const stepIcon = computed(() => {
 
   <div
     v-else
-    class="flex gap-3 p-3 bg-n-surface-1 border rounded-xl border-n-weak"
+    class="flex gap-3 p-3 bg-n-surface-1 border rounded-lg border-n-weak"
     :class="isWait ? 'border-dashed' : ''"
   >
     <div class="flex flex-col items-center pt-1">

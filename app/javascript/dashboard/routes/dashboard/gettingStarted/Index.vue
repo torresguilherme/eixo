@@ -95,7 +95,7 @@ onMounted(refreshDetection);
   >
     <div class="w-full max-w-6xl px-6 py-8 mx-auto space-y-6">
       <header
-        class="relative overflow-hidden text-white rounded-2xl bg-[#172A3B] p-6 lg:p-8"
+        class="relative overflow-hidden text-white rounded-lg bg-n-brand p-6 lg:p-8"
       >
         <div
           class="absolute rounded-full pointer-events-none -top-24 -right-16 size-72 bg-[#2E6BD8] opacity-25 blur-3xl"
@@ -149,7 +149,7 @@ onMounted(refreshDetection);
             <NextButton
               type="button"
               sm
-              class="!bg-white !text-[#172A3B]"
+              class="!bg-white !text-n-brand"
               @click="goToHome"
             >
               {{ t('SETUP_GUIDE.GO_TO_DASHBOARD') }}
@@ -160,7 +160,7 @@ onMounted(refreshDetection);
 
       <div class="grid gap-6 lg:grid-cols-[20rem_1fr] items-start">
         <nav
-          class="flex flex-col gap-5 p-3 border rounded-2xl border-n-weak bg-n-solid-1 lg:sticky lg:top-0"
+          class="flex flex-col gap-5 p-3 border rounded-lg border-n-weak bg-n-solid-1 lg:sticky lg:top-0"
           :aria-label="t('SETUP_GUIDE.TITLE')"
         >
           <section v-for="section in sections" :key="section.id">

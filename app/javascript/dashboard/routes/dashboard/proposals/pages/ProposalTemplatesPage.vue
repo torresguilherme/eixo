@@ -14,7 +14,7 @@ import WootLabel from 'dashboard/components-next/label/Label.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
-import ProposalPageLayout from '../components/ProposalPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import TemplateFormDialog from '../components/TemplateFormDialog.vue';
 
 const { t } = useI18n();
@@ -91,8 +91,7 @@ onMounted(fetchTemplates);
 </script>
 
 <template>
-  <ProposalPageLayout
-    :overline="t('PROPOSALS.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('PROPOSALS.TEMPLATES.TITLE')"
     :subtitle="t('PROPOSALS.TEMPLATES.SUBTITLE')"
   >
@@ -110,6 +109,7 @@ onMounted(fetchTemplates);
       <div class="px-6 py-4 border-b border-n-weak">
         <Select
           v-model="filters.kind"
+          size="sm"
           :options="kindOptions"
           :aria-label="t('PROPOSALS.TEMPLATES.FILTER_KIND')"
         />
@@ -221,5 +221,5 @@ onMounted(fetchTemplates);
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
-  </ProposalPageLayout>
+  </ModulePageLayout>
 </template>

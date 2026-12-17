@@ -327,7 +327,7 @@ onMounted(async () => {
         </div>
 
         <section
-          class="p-5 border rounded-2xl border-n-weak bg-n-solid-1"
+          class="p-5 border rounded-lg border-n-weak bg-n-solid-1"
           :aria-label="t('HOME.INSIGHTS.TITLE')"
         >
           <h2
@@ -343,7 +343,7 @@ onMounted(async () => {
             <li v-for="item in insights" :key="item.id">
               <router-link
                 :to="item.to"
-                class="flex items-center gap-3 p-3 transition-colors rounded-xl bg-n-alpha-1 hover:bg-n-alpha-2"
+                class="flex items-center gap-3 p-3 transition-colors rounded-lg bg-n-alpha-1 hover:bg-n-alpha-2"
               >
                 <span
                   class="flex items-center justify-center rounded-lg size-8 shrink-0"

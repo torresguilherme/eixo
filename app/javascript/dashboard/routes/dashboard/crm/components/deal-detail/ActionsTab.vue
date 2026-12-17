@@ -73,7 +73,7 @@ const handleDelete = async () => {
 </script>
 
 <template>
-  <section class="p-6 border rounded-xl border-n-weak bg-n-solid-1">
+  <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
     <h3 class="mb-1 text-base font-medium text-n-slate-12">
       {{ t('CRM.DEAL_DETAIL.TABS.ACTIONS') }}
     </h3>

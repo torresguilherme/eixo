@@ -69,6 +69,11 @@ components:
     padding: "0 16px"
   card:
     backgroundColor: "{colors.surface}"
+    rounded: "{rounded.lg}"
+  page-header:
+    height: "56px"
+    padding: "0 24px"
+  dialog:
     rounded: "{rounded.xl}"
   badge:
     rounded: "{rounded.md}"
@@ -100,7 +105,8 @@ o produto (dashboard, portal, widget, Super Admin, e-mails) muda junto.
 - Navy `#172A3B` em modo claro; Aço `#4C7FB0` em modo escuro para contraste.
 - Laranja `#F2A65A` reservado para destaque e foco; nunca como cor de fundo de
   grandes áreas.
-- Cantos suaves (8–16px) e bordas de 1px sobre sombras.
+- Cantos contidos (6–8px em controles e cartões, 12px só em diálogos) e bordas
+  de 1px no lugar de sombras.
 - Tipografia Inter/InterDisplay, com pesos finos (420–620) para leitura densa.
 
 ## Colors
@@ -179,9 +185,10 @@ sombra aparece só como resposta a estado (elevação, hover, foco).
 
 ## Shapes
 
-Cantos suaves e previsíveis: controles (botões, inputs, badges) em `rounded-lg`
-(8px); cartões e painéis em `rounded-xl`/`rounded-2xl` (12–16px); chips e
-avatares em `rounded-full`. As bordas são sempre de 1px, na cor de borda do
+Cantos contidos e previsíveis: badges em `rounded-md` (6px); controles
+(botões, inputs) e cartões em `rounded-lg` (8px); diálogos e o painel de
+conteúdo em `rounded-xl` (12px); `rounded-full` só em avatares, pontos de status
+e interruptores. `rounded-2xl` não é usado no app: é raio de marketing. As bordas são sempre de 1px, na cor de borda do
 tema, nunca preta pura. Nada de recortes diagonais ou cantos retos duros — a
 geometria é a do feixe que se resolve numa linha central: calma e contínua.
 
@@ -218,5 +225,80 @@ backdrop `rgba(0,0,0,.4/.6)`. Uma ação primária por diálogo, na cor de marca
   empilhe sombras para criar hierarquia.
 - **Faça** manter o texto em pt-BR e o tom direto; **não** reintroduza a marca
   original nem strings em inglês na interface.
-- **Faça** respeitar a escala de 4px e os raios 8–16px; **não** invente cantos
-  retos duros nem raios muito grandes fora dos chips/avatares.
+- **Faça** respeitar a escala de 4px e os raios 6/8/12px; **não** invente cantos
+  retos duros nem use `rounded-2xl` em cartões.
+- **Faça** um único cabeçalho de página para todos os módulos; **não** crie um
+  layout de página por módulo.
+
+## Operação (regras de produto)
+
+O EIXO é usado o dia todo por quem atende, orça e cobra. Toda decisão visual
+serve à tarefa: achar, decidir, agir. Referência de qualidade: Linear, Attio,
+Stripe e Intercom, pela precisão e contenção, não pela aparência.
+
+### Anatomia da página
+- **Cabeçalho único** (`56px`, `px-6`, borda inferior de 1px): título
+  (`text-base`, peso 600) e uma linha de apoio opcional em `text-sm`
+  `slate-11`; ações à direita, no máximo uma primária. Sem sobretítulo em caixa
+  alta repetindo o nome do menu e sem ícone em bloco ao lado do título: o menu
+  já diz onde a pessoa está.
+- **Barra de filtros** logo abaixo, com controles de `32px` alinhados na mesma
+  linha de base; datas usam o mesmo campo dos outros filtros, sem rótulo
+  flutuando por cima.
+- **Conteúdo** encostado na grade de 4px; listas e tabelas ocupam a largura e
+  rolam dentro do próprio contêiner.
+
+### Hierarquia tipográfica (rem fixo, razão ~1.2)
+| Uso | Classe | Peso |
+|---|---|---|
+| Título de página | `text-base` (16px) | 600 |
+| Título de seção/cartão | `text-sm` (14px) | 600 |
+| Corpo e células | `text-sm` (14px) | 420 |
+| Metadado | `text-xs` (12px) `slate-11` | 420 |
+| Rótulo de coluna | `text-xs` `slate-11` | 520, sem caixa alta |
+| Número de destaque | `text-xl`/`text-2xl` `tabular-nums` | 600 |
+
+Caixa alta fica restrita a siglas. Nada abaixo de 12px, exceto contadores em
+pílulas (11px).
+
+### Cor e estado
+- Marca (`n-brand`) só em ação primária, seleção atual e foco.
+- Status usa as cores semânticas (teal = sucesso/recebido, ruby = erro/atraso,
+  amber = atenção). Nunca roxo/índigo para “IA”.
+- Ícones de navegação e de cartão em `slate-11`, monocromáticos. Quadradinhos
+  coloridos atrás de ícone só quando a cor carrega um status.
+- Estados obrigatórios em todo controle: repouso, hover (`bg-n-alpha-1/2`),
+  foco visível (anel de 2px na marca), ativo, desabilitado (50%),
+  carregando (o próprio botão mostra o spinner; listas usam esqueleto) e erro
+  (texto `ruby-11` junto do campo, nunca só um toast).
+
+### Elevação
+Plano por padrão. Sombra só em camadas que flutuam (menus, popovers, diálogos,
+cartão sendo arrastado). Sem `backdrop-blur` fora de menus sobrepostos, sem
+degradê decorativo, sem brilho colorido.
+
+### Movimento
+150–200ms, `ease-out`, só para mudança de estado (abrir, fechar, selecionar,
+arrastar). Sem animação de entrada da página. `prefers-reduced-motion` troca
+deslocamento por opacidade.
+
+### Estados vazios
+Ícone pequeno em `slate-10`, título em `text-base`, uma frase de como começar,
+no máximo três linhas curtas de “como funciona” em lista simples e **uma** ação
+(com filtro ativo, a ação é limpar os filtros). Sem ilustração, sem passos
+numerados em cartões, sem emoji.
+
+### Densidade
+Linhas de tabela com `40px`; cartões do funil com nome, valor e uma linha de
+contexto. Painéis laterais em vez de diálogos para editar sem perder o
+contexto. Tarefas recorrentes (mover etapa, concluir tarefa, copiar Pix)
+precisam caber em um clique a partir da lista.
+
+### Anti-padrões (a “cara de IA” que o EIXO evita)
+- Degradês, brilho, vidro fosco e sombras grandes como enfeite.
+- Ícone em quadradinho colorido em todo cartão; roxo/brilhinho (✨) para IA.
+- Cartão dentro de cartão; grade de três passos numerados em estado vazio.
+- Sobretítulo em caixa alta acima de cada título; badges que não mudam nada.
+- Banner de configuração repetido em todas as telas.
+- Emojis em textos da interface.
+

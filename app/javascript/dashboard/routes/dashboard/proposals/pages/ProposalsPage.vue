@@ -30,7 +30,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
-import ProposalPageLayout from '../components/ProposalPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import StatusBadge from '../components/StatusBadge.vue';
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -157,8 +157,7 @@ const clearFilters = () => {
 </script>
 
 <template>
-  <ProposalPageLayout
-    :overline="t('PROPOSALS.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('PROPOSALS.LIST.TITLE')"
     :subtitle="t('PROPOSALS.LIST.SUBTITLE')"
   >
@@ -200,6 +199,7 @@ const clearFilters = () => {
           </div>
           <Select
             v-model="filters.status"
+            size="sm"
             :options="statusOptions"
             :aria-label="t('PROPOSALS.LIST.COLUMNS.STATUS')"
             @update:model-value="handleStatusChange"
@@ -353,5 +353,5 @@ const clearFilters = () => {
         @update:current-page="handlePageChange"
       />
     </div>
-  </ProposalPageLayout>
+  </ModulePageLayout>
 </template>

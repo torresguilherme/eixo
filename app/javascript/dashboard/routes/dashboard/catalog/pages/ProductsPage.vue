@@ -32,7 +32,7 @@ import WootLabel from 'dashboard/components-next/label/Label.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
-import CatalogPageLayout from '../components/CatalogPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import ProductTypeBadge from '../components/ProductTypeBadge.vue';
 import ProductFormDialog from '../components/ProductFormDialog.vue';
 
@@ -209,8 +209,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <CatalogPageLayout
-    :overline="t('CATALOG.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('CATALOG.PRODUCTS.TITLE')"
     :subtitle="t('CATALOG.PRODUCTS.SUBTITLE')"
   >
@@ -228,7 +227,7 @@ onMounted(async () => {
       <div class="px-6 py-4 border-b border-n-weak">
         <div class="grid grid-cols-1 gap-3 mb-4 sm:grid-cols-3">
           <div
-            class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+            class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
           >
             <span class="text-xs truncate text-n-slate-11">
               {{ t('CATALOG.PRODUCTS.KPI.TOTAL') }}
@@ -238,7 +237,7 @@ onMounted(async () => {
             </span>
           </div>
           <div
-            class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+            class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
           >
             <span class="text-xs truncate text-n-slate-11">
               {{ t('CATALOG.PRODUCTS.KPI.LOW_STOCK') }}
@@ -251,7 +250,7 @@ onMounted(async () => {
             </span>
           </div>
           <div
-            class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+            class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
           >
             <span class="text-xs truncate text-n-slate-11">
               {{ t('CATALOG.PRODUCTS.KPI.STOCK_VALUE') }}
@@ -282,16 +281,19 @@ onMounted(async () => {
 
           <Select
             v-model="filters.catalogCategoryId"
+            size="sm"
             :options="categoryOptions"
             :aria-label="t('CATALOG.PRODUCTS.FILTERS.CATEGORY')"
           />
           <Select
             v-model="filters.productType"
+            size="sm"
             :options="typeOptions"
             :aria-label="t('CATALOG.PRODUCTS.FILTERS.TYPE')"
           />
           <Select
             v-model="filters.active"
+            size="sm"
             :options="activeOptions"
             :aria-label="t('CATALOG.PRODUCTS.FILTERS.ACTIVE')"
           />
@@ -479,5 +481,5 @@ onMounted(async () => {
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
-  </CatalogPageLayout>
+  </ModulePageLayout>
 </template>

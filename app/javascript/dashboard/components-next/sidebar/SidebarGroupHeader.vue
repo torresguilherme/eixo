@@ -44,7 +44,7 @@ const onClick = event => {
     :href="href"
     :title="label"
     :class="{
-      'text-n-slate-12 font-medium bg-n-solid-1 shadow-[0_1px_2px_rgba(0,0,0,0.06)] outline outline-1 -outline-offset-1 outline-n-weak [&_.sidebar-header-icon]:text-n-brand':
+      'text-n-slate-12 font-medium bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak [&_.sidebar-header-icon]:text-n-brand':
         isActive && !hasActiveChild,
       'text-n-slate-12 font-medium': hasActiveChild,
       'text-n-slate-11 hover:bg-n-alpha-2': !isActive && !hasActiveChild,

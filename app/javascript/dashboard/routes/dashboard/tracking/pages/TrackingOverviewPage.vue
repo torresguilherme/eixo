@@ -16,7 +16,7 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
-import TrackingPageLayout from '../components/TrackingPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import ChannelBadge from '../components/ChannelBadge.vue';
 
 const router = useRouter();
@@ -93,8 +93,7 @@ onMounted(fetchOverview);
 </script>
 
 <template>
-  <TrackingPageLayout
-    :overline="t('TRACKING.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('TRACKING.OVERVIEW.TITLE')"
     :subtitle="t('TRACKING.OVERVIEW.SUBTITLE')"
   >
@@ -123,7 +122,7 @@ onMounted(fetchOverview);
     <div v-else class="flex flex-col gap-6 p-6">
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div
-          class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+          class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
         >
           <span class="text-xs truncate text-n-slate-11">
             {{ t('TRACKING.OVERVIEW.TOTALS.INVESTMENT') }}
@@ -134,7 +133,7 @@ onMounted(fetchOverview);
         </div>
 
         <div
-          class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+          class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
         >
           <span class="text-xs truncate text-n-slate-11">
             {{ t('TRACKING.OVERVIEW.TOTALS.LEADS') }}
@@ -149,7 +148,7 @@ onMounted(fetchOverview);
         </div>
 
         <div
-          class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+          class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
         >
           <span class="text-xs truncate text-n-slate-11">
             {{ t('TRACKING.OVERVIEW.TOTALS.SALES') }}
@@ -164,7 +163,7 @@ onMounted(fetchOverview);
         </div>
 
         <div
-          class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+          class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
         >
           <span class="text-xs truncate text-n-slate-11">
             {{ t('TRACKING.OVERVIEW.TOTALS.REVENUE') }}
@@ -178,7 +177,7 @@ onMounted(fetchOverview);
         </div>
       </div>
 
-      <section class="p-6 border rounded-xl border-n-weak bg-n-solid-1">
+      <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
         <h3 class="mb-4 text-base font-medium text-n-slate-12">
           {{ t('TRACKING.OVERVIEW.SERIES.TITLE') }}
         </h3>
@@ -226,7 +225,7 @@ onMounted(fetchOverview);
         </div>
       </section>
 
-      <section class="p-6 border rounded-xl border-n-weak bg-n-solid-1">
+      <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
         <h3 class="mb-4 text-base font-medium text-n-slate-12">
           {{ t('TRACKING.OVERVIEW.CHANNELS.TITLE') }}
         </h3>
@@ -290,7 +289,7 @@ onMounted(fetchOverview);
         </div>
       </section>
 
-      <section class="p-6 border rounded-xl border-n-weak bg-n-solid-1">
+      <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
         <h3 class="mb-4 text-base font-medium text-n-slate-12">
           {{ t('TRACKING.OVERVIEW.CAMPAIGNS.TITLE') }}
         </h3>
@@ -370,7 +369,7 @@ onMounted(fetchOverview);
         </div>
       </section>
 
-      <section class="p-6 border rounded-xl border-n-weak bg-n-solid-1">
+      <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
         <h3 class="mb-4 text-base font-medium text-n-slate-12">
           {{ t('TRACKING.OVERVIEW.LINKS.TITLE') }}
         </h3>
@@ -455,5 +454,5 @@ onMounted(fetchOverview);
         </div>
       </section>
     </div>
-  </TrackingPageLayout>
+  </ModulePageLayout>
 </template>

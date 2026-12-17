@@ -25,7 +25,7 @@ const openSetup = () =>
 <template>
   <div
     v-if="!dismissed"
-    class="flex flex-col gap-3 p-5 mt-6 text-left rounded-xl outline outline-1 outline-n-teal-6 bg-n-teal-2 sm:flex-row sm:items-center"
+    class="flex flex-col gap-3 p-5 mt-6 text-left rounded-lg outline outline-1 outline-n-teal-6 bg-n-teal-2 sm:flex-row sm:items-center"
   >
     <span
       class="flex items-center justify-center flex-shrink-0 rounded-full size-10 bg-n-teal-9 text-white"

@@ -46,7 +46,7 @@ const TREE_CONNECTOR =
       :title="label"
       class="flex h-8 items-center gap-2 px-2 py-1 rounded-lg transition-colors duration-100 group min-w-0"
       :class="{
-        'text-n-slate-12 font-medium bg-n-solid-1 shadow-[0_1px_2px_rgba(0,0,0,0.06)] outline outline-1 -outline-offset-1 outline-n-weak active [&_.sidebar-leaf-icon]:text-n-brand':
+        'text-n-slate-12 font-medium bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak active [&_.sidebar-leaf-icon]:text-n-brand':
           active,
         'hover:bg-n-alpha-2 hover:text-n-slate-12': !active,
       }"

@@ -33,7 +33,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
-import FinancePageLayout from '../components/FinancePageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import FinanceStatusBadge from '../components/FinanceStatusBadge.vue';
 import FinanceKindBadge from '../components/FinanceKindBadge.vue';
 import FinanceTransactionFormDialog from '../components/FinanceTransactionFormDialog.vue';
@@ -282,8 +282,7 @@ const clearFilters = () => {
 </script>
 
 <template>
-  <FinancePageLayout
-    :overline="t('FINANCE.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('FINANCE.OVERVIEW.TITLE')"
     :subtitle="t('FINANCE.OVERVIEW.SUBTITLE')"
   >
@@ -320,7 +319,7 @@ const clearFilters = () => {
         @reconciled="refresh"
       />
       <div class="grid grid-cols-1 gap-4 px-6 pt-4 sm:grid-cols-3">
-        <div class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak">
+        <div class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak">
           <span class="text-xs font-medium uppercase text-n-slate-10">
             {{ t('FINANCE.OVERVIEW.INCOME') }}
           </span>
@@ -330,7 +329,7 @@ const clearFilters = () => {
           <span class="text-xs text-n-slate-11">{{ incomeBreakdown }}</span>
         </div>
 
-        <div class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak">
+        <div class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak">
           <span class="text-xs font-medium uppercase text-n-slate-10">
             {{ t('FINANCE.OVERVIEW.EXPENSE') }}
           </span>
@@ -340,7 +339,7 @@ const clearFilters = () => {
           <span class="text-xs text-n-slate-11">{{ expenseBreakdown }}</span>
         </div>
 
-        <div class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak">
+        <div class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak">
           <span class="text-xs font-medium uppercase text-n-slate-10">
             {{ t('FINANCE.OVERVIEW.BALANCE') }}
           </span>
@@ -352,8 +351,8 @@ const clearFilters = () => {
       </div>
 
       <div class="px-6 py-4 border-b border-n-weak">
-        <div class="flex flex-wrap items-end gap-3">
-          <div class="flex flex-col gap-1 min-w-[14rem]">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="min-w-[14rem]">
             <Input
               v-model="filters.search"
               type="search"
@@ -371,34 +370,33 @@ const clearFilters = () => {
           </div>
           <Select
             v-model="filters.kind"
+            size="sm"
             :options="kindOptions"
             :aria-label="t('FINANCE.TRANSACTIONS.FORM.KIND')"
             @update:model-value="handleFilterChange"
           />
           <Select
             v-model="filters.status"
+            size="sm"
             :options="statusOptions"
             :aria-label="t('FINANCE.TRANSACTIONS.FORM.STATUS')"
             @update:model-value="handleFilterChange"
           />
           <Select
             v-model="filters.financeAccountId"
+            size="sm"
             :options="accountOptions"
             :aria-label="t('FINANCE.TRANSACTIONS.FORM.ACCOUNT')"
             @update:model-value="handleFilterChange"
           />
-          <Input
-            v-model="filters.startDate"
-            type="date"
-            size="sm"
-            :label="t('FINANCE.TRANSACTIONS.FROM')"
-          />
-          <Input
-            v-model="filters.endDate"
-            type="date"
-            size="sm"
-            :label="t('FINANCE.TRANSACTIONS.TO')"
-          />
+          <label class="flex items-center gap-2 text-sm text-n-slate-11">
+            {{ t('FINANCE.TRANSACTIONS.FROM') }}
+            <Input v-model="filters.startDate" type="date" size="sm" />
+          </label>
+          <label class="flex items-center gap-2 text-sm text-n-slate-11">
+            {{ t('FINANCE.TRANSACTIONS.TO') }}
+            <Input v-model="filters.endDate" type="date" size="sm" />
+          </label>
         </div>
       </div>
 
@@ -564,5 +562,5 @@ const clearFilters = () => {
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
-  </FinancePageLayout>
+  </ModulePageLayout>
 </template>

@@ -29,7 +29,7 @@ const remaining = computed(() => props.progress.total - props.progress.done);
 
 <template>
   <section
-    class="relative overflow-hidden text-white rounded-2xl bg-[#172A3B] p-6"
+    class="relative overflow-hidden text-white rounded-lg bg-[#172A3B] p-6"
   >
     <div
       class="absolute rounded-full pointer-events-none -top-24 -right-16 size-72 bg-[#2E6BD8] opacity-25 blur-3xl"
@@ -54,7 +54,7 @@ const remaining = computed(() => props.progress.total - props.progress.done);
         <li v-for="step in nextSteps" :key="step.id">
           <button
             type="button"
-            class="flex items-center w-full gap-3 px-3 py-2.5 text-left transition-colors rounded-xl bg-white/5 hover:bg-white/10 ring-1 ring-white/10"
+            class="flex items-center w-full gap-3 px-3 py-2.5 text-left transition-colors rounded-lg bg-white/5 hover:bg-white/10 ring-1 ring-white/10"
             @click="emit('openStep', step)"
           >
             <span

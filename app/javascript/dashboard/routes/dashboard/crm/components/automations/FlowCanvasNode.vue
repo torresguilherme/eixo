@@ -55,7 +55,7 @@ const isCondition = computed(() => model.value.kind === 'if');
   <div class="absolute" :style="style">
     <div
       ref="cardRef"
-      class="rounded-xl bg-n-surface-1 border border-n-weak shadow-sm w-72"
+      class="rounded-lg bg-n-surface-1 border border-n-weak shadow-sm w-72"
       :class="[
         selected ? 'outline outline-2 outline-n-brand' : '',
         connecting ? 'cursor-crosshair' : '',

@@ -30,7 +30,7 @@ const formatCurrency = value =>
 
 <template>
   <section
-    class="flex flex-col gap-4 p-6 border rounded-xl border-n-weak bg-n-solid-1"
+    class="flex flex-col gap-4 p-6 border rounded-lg border-n-weak bg-n-solid-1"
   >
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h3 class="mb-0 text-base font-medium text-n-slate-12">

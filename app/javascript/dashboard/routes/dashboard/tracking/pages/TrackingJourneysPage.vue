@@ -13,7 +13,7 @@ import WootLabel from 'dashboard/components-next/label/Label.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
-import TrackingPageLayout from '../components/TrackingPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import ChannelBadge from '../components/ChannelBadge.vue';
 
 const { t } = useI18n();
@@ -55,8 +55,7 @@ onMounted(fetchJourneys);
 </script>
 
 <template>
-  <TrackingPageLayout
-    :overline="t('TRACKING.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('TRACKING.JOURNEYS.TITLE')"
     :subtitle="t('TRACKING.JOURNEYS.SUBTITLE')"
   >
@@ -170,5 +169,5 @@ onMounted(fetchJourneys);
         </tr>
       </tbody>
     </table>
-  </TrackingPageLayout>
+  </ModulePageLayout>
 </template>

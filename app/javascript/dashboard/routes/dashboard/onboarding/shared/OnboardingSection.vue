@@ -45,7 +45,7 @@ defineProps({
     <!-- Card -->
     <div
       v-if="!bare"
-      class="border border-n-weak rounded-xl overflow-hidden bg-n-surface-1"
+      class="border border-n-weak rounded-lg overflow-hidden bg-n-surface-1"
     >
       <slot />
     </div>

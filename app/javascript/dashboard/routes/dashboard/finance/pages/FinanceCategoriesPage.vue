@@ -10,7 +10,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import WootLabel from 'dashboard/components-next/label/Label.vue';
 import { kindColor, kindLabelKey } from 'dashboard/helper/finance/constants';
-import FinancePageLayout from '../components/FinancePageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import FinanceCategoryFormDialog from '../components/FinanceCategoryFormDialog.vue';
 
 const { t } = useI18n();
@@ -69,8 +69,7 @@ onMounted(fetchCategories);
 </script>
 
 <template>
-  <FinancePageLayout
-    :overline="t('FINANCE.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('FINANCE.CATEGORIES.TITLE')"
     :subtitle="t('FINANCE.CATEGORIES.SUBTITLE')"
   >
@@ -187,5 +186,5 @@ onMounted(fetchCategories);
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
-  </FinancePageLayout>
+  </ModulePageLayout>
 </template>

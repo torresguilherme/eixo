@@ -5,7 +5,7 @@ import { useAlert } from 'dashboard/composables';
 import { useCrmTasksStore } from 'dashboard/stores/crm/tasks';
 import Button from 'dashboard/components-next/button/Button.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
-import CrmPageLayout from '../components/CrmPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import TaskList from '../components/tasks/TaskList.vue';
 import TaskFormDialog from '../components/tasks/TaskFormDialog.vue';
 
@@ -82,8 +82,7 @@ onMounted(load);
 </script>
 
 <template>
-  <CrmPageLayout
-    icon="i-lucide-list-checks"
+  <ModulePageLayout
     :title="t('CRM.TASKS.TITLE')"
     :subtitle="t('CRM.TASKS.SUBTITLE')"
   >
@@ -144,5 +143,5 @@ onMounted(load);
       :is-submitting="isSaving"
       @submit="handleSubmit"
     />
-  </CrmPageLayout>
+  </ModulePageLayout>
 </template>

@@ -190,7 +190,7 @@ const inboxIcon = inbox =>
     <template #body>
       <div
         v-if="!inboxes.length"
-        class="flex flex-col items-center gap-3 px-6 py-12 text-center rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
+        class="flex flex-col items-center gap-3 px-6 py-12 text-center rounded-lg outline outline-1 outline-n-weak bg-n-solid-1"
       >
         <span class="i-ri-whatsapp-line size-10 text-n-teal-10" />
         <h3 class="text-base font-semibold text-n-slate-12">

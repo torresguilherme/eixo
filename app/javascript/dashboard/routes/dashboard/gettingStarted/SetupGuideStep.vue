@@ -21,7 +21,7 @@ const isSkipped = computed(() => props.status === 'skipped');
 <template>
   <button
     type="button"
-    class="flex items-center w-full gap-3 px-3 py-2.5 text-left rounded-xl transition-colors"
+    class="flex items-center w-full gap-3 px-3 py-2.5 text-left rounded-lg transition-colors"
     :class="
       isSelected ? 'bg-n-alpha-2 ring-1 ring-n-strong' : 'hover:bg-n-alpha-1'
     "

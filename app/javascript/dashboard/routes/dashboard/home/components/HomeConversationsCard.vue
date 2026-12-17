@@ -41,7 +41,7 @@ const lastMessage = conversation => {
             name: 'inbox_conversation',
             params: { accountId, conversation_id: conversation.id },
           }"
-          class="flex items-center gap-3 px-2 py-2.5 rounded-xl hover:bg-n-alpha-1"
+          class="flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-n-alpha-1"
         >
           <Avatar
             :name="conversation.meta?.sender?.name || ''"
