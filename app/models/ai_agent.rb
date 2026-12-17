@@ -73,8 +73,22 @@ class AiAgent < ApplicationRecord
     settings['reply_length'].presence || 'short'
   end
 
+  # never | moderate | natural. Agents saved with the old on/off switch map
+  # "on" to moderate (what the old instructions asked) and "off" to never.
+  def emoji_mode
+    mode = settings['emoji_mode'].to_s
+    return mode if AiAgents::EmojiFilter::MODES.include?(mode)
+    return 'moderate' unless settings.key?('use_emojis')
+
+    ActiveModel::Type::Boolean.new.cast(settings['use_emojis']) ? 'moderate' : 'never'
+  end
+
   def use_emojis?
-    settings.key?('use_emojis') ? ActiveModel::Type::Boolean.new.cast(settings['use_emojis']) : true
+    emoji_mode != 'never'
+  end
+
+  def limits
+    AiAgents::Limits.new(self)
   end
 
   # The ready-made rules turned on; agents saved before rules existed get the
@@ -100,6 +114,7 @@ class AiAgent < ApplicationRecord
   def settings_must_be_valid
     errors.add(:settings, 'has an unknown tone') unless AiAgents::Rules::TONES.key?(tone)
     errors.add(:settings, 'has an unknown reply length') unless AiAgents::Rules::LENGTHS.key?(reply_length)
+    errors.add(:settings, 'has an unknown emoji mode') unless AiAgents::EmojiFilter::MODES.include?(emoji_mode)
     errors.add(:settings, 'has an unknown rule') unless (rules - AiAgents::Rules::RULES.keys).empty?
     errors.add(:settings, 'has a field that is too long') if profile.values.any? { |v| v.length > PROFILE_FIELD_LIMIT }
     validate_faq

@@ -7,6 +7,8 @@ import {
   DEFAULT_RULES,
   RULES,
   TEMPLATES,
+  EMOJI_MODES,
+  withEmojiMode,
 } from '../aiAgentDefaults';
 
 const t = (key, params = {}) =>
@@ -46,9 +48,22 @@ describe('aiAgentDefaults', () => {
     expect(newAgent(t, null, 1).settings).toMatchObject({
       tone: 'friendly',
       replyLength: 'short',
-      useEmojis: true,
+      emojiMode: 'moderate',
       rules: DEFAULT_RULES,
       faq: [],
+    });
+  });
+
+  it('turns the old emoji switch into a mode', () => {
+    expect(withEmojiMode({ useEmojis: false })).toEqual({ emojiMode: 'never' });
+    expect(withEmojiMode({ useEmojis: true })).toEqual({
+      emojiMode: 'moderate',
+    });
+    expect(withEmojiMode({ emojiMode: 'natural', useEmojis: false })).toEqual({
+      emojiMode: 'natural',
+    });
+    TEMPLATES.forEach(template => {
+      expect(EMOJI_MODES).toContain(template.emojiMode);
     });
   });
 

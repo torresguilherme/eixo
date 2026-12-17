@@ -51,10 +51,10 @@ RSpec.describe AiAgents::PromptBuilder do
     prompt = described_class.new(agent).perform
 
     expect(prompt).to include('Endereço: Rua das Flores, 10', 'Formas de pagamento: Pix e cartão')
-    expect(prompt).to include("P: Abre domingo?\nR: Sim, das 7h às 12h.")
+    expect(prompt).to include('[F1] P: Abre domingo? R: Sim, das 7h às 12h.')
     expect(prompt).to include(AiAgents::Rules::RULES['ask_name'], AiAgents::Rules::RULES['handoff_discount'])
     expect(prompt).not_to include(AiAgents::Rules::RULES['no_competitors'])
-    expect(prompt).to include('"senhor" ou "senhora"', 'Não use emojis.')
+    expect(prompt).to include('"senhor" ou "senhora"', 'Não use emojis em nenhuma mensagem.')
     expect(prompt).to include('- Ofereça o café da manhã.')
   end
 
@@ -62,6 +62,6 @@ RSpec.describe AiAgents::PromptBuilder do
     prompt = described_class.new(agent).perform
 
     expect(prompt).to include(*AiAgents::Rules::DEFAULT_RULES.map { |key| AiAgents::Rules::RULES[key] })
-    expect(prompt).to include('tratando o cliente por "você"', 'Pode usar emojis')
+    expect(prompt).to include('tratando o cliente por "você"', 'Pode usar no máximo um emoji')
   end
 end

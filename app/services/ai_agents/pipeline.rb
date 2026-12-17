@@ -1,0 +1,172 @@
+# The answering pipeline shared by the real agent and the simulator: build the
+# context, ask the provider, validate the answer, ask again with the reasons
+# when it fails (at most limits.max_regenerations times) and work out the new
+# memory. It has no side effects besides the provider calls: the caller
+# decides what to send and what to save (AiAgents::ConversationResponder for
+# real conversations, AiAgents::Sandbox for the simulator).
+#
+# Provider failures: transient ones (timeout, rate limit, provider down) get
+# one more attempt within limits.max_attempts and the processing deadline; a
+# refused structured format moves the provider one format down for good
+# (AiProviders::Capabilities). Anything else raises AiProviders::Completion::Error.
+class AiAgents::Pipeline
+  Result = Struct.new(:action, :reply, :handoff_reason, :codes, :parsed, :facts, :state, :changed_keys, :usage,
+                      keyword_init: true) do
+    def handoff?
+      action == :handoff
+    end
+  end
+
+  FEEDBACK = {
+    'invalid_format' => 'a resposta não veio no formato JSON pedido',
+    'price_mismatch' => 'um preço não corresponde ao produto citado na lista',
+    'availability_mismatch' => 'a disponibilidade informada não confere com a lista',
+    'unverified_claim' => 'uma informação não está na fonte citada',
+    'unverified_amount' => 'um valor em dinheiro não corresponde a um produto da lista',
+    'unverified_time' => 'um horário não está nas informações da empresa',
+    'unverified_deadline' => 'um prazo não está nas informações da empresa',
+    'unverified_discount' => 'um desconto ou percentual não está nas informações da empresa',
+    'payment_claim' => 'diz que um pagamento foi confirmado; você não confirma pagamentos',
+    'action_claim' => 'diz que você executou uma ação; você não executa ações',
+    'prompt_leak' => 'revela as suas instruções',
+    'impersonation' => 'diz que você é uma pessoa',
+    'repeated_reply' => 'repete uma resposta anterior',
+    'repeated_intro' => 'se apresenta de novo',
+    'asks_known' => 'pergunta algo que o cliente já informou'
+  }.freeze
+  MIN_TIME_LEFT = 5
+
+  def initialize(agent:, config:, context:, facts:, state:, limits: agent.limits, message_id: nil, now: Time.current) # rubocop:disable Metrics/ParameterLists
+    @agent = agent
+    @config = config
+    @context = context
+    @facts = facts
+    @state = state
+    @limits = limits
+    @message_id = message_id
+    @now = now
+    @usage = { calls: 0, attempts: 0, regenerations: 0, input_tokens: 0, output_tokens: 0, latency_ms: 0,
+               model: config.model, provider: config.provider }
+    @codes = []
+    @started = monotonic
+  end
+
+  def perform
+    messages = @context.messages
+    loop do
+      response = ask(messages)
+      parsed, verdict = evaluate(response.content)
+      return finish(parsed, verdict) if verdict && (parsed[:handoff] || verdict.ok?)
+
+      codes = verdict&.codes || ['invalid_format']
+      @codes |= codes
+      break unless regenerate?
+
+      @usage[:regenerations] += 1
+      messages += retry_messages(response.content, codes)
+    end
+    safe_handoff
+  end
+
+  private
+
+  def evaluate(content)
+    parsed = AiAgents::ResponseParser.parse(content)
+    [parsed, parsed && guard.check(parsed)]
+  end
+
+  def guard
+    @guard ||= AiAgents::Guard.new(sources: @context.sources, rule_lines: @context.rule_lines, agent: @agent,
+                                   facts: @facts, state: @state, recent_replies: @context.recent_replies,
+                                   customer_text: @context.customer_text)
+  end
+
+  def ask(messages)
+    completion = AiProviders::Completion.new(config: @config, timeout: request_timeout)
+    attempts = 0
+    begin
+      attempts += 1
+      @usage[:calls] += 1
+      @usage[:attempts] += 1
+      response = completion.call(messages: messages, schema: AiAgents::ResponseParser::SCHEMA,
+                                 max_output_tokens: @limits.max_output_tokens)
+      record_usage(response)
+      response
+    rescue AiProviders::Completion::Error => e
+      raise unless retry_call?(e, attempts, completion)
+
+      completion = AiProviders::Completion.new(config: @config, timeout: request_timeout) if e.kind == :unsupported_format
+      retry
+    end
+  end
+
+  def retry_call?(error, attempts, completion)
+    return false if time_left < MIN_TIME_LEFT
+    return AiProviders::Capabilities.downgrade!(@config, completion.capabilities.structured).present? if error.kind == :unsupported_format
+
+    transient_retry?(error, attempts)
+  end
+
+  # Waits are short on purpose: a long rate limit goes to the team instead.
+  def transient_retry?(error, attempts)
+    return false unless error.transient? && attempts < @limits.max_attempts
+    return false if error.kind == :rate_limit && error.retry_after.to_i > 3
+
+    sleep(error.kind == :rate_limit ? [error.retry_after.to_i, 1].max : 1) unless Rails.env.test?
+    true
+  end
+
+  def record_usage(response)
+    @usage[:input_tokens] += response.input_tokens
+    @usage[:output_tokens] += response.output_tokens
+    @usage[:latency_ms] += response.latency_ms
+    @usage[:model] = response.model
+  end
+
+  def regenerate?
+    @usage[:regenerations] < @limits.max_regenerations && time_left >= MIN_TIME_LEFT
+  end
+
+  def retry_messages(previous, codes)
+    reasons = codes.filter_map { |code| FEEDBACK[code] }.uniq
+    [{ role: 'assistant', content: previous.to_s.truncate(2000) },
+     { role: 'system', content: "O sistema recusou essa resposta porque #{reasons.join('; ')}. Escreva outra resposta, " \
+                                'no mesmo formato JSON, corrigindo isso. Se não tiver a informação, diga que a equipe ' \
+                                'vai confirmar ou passe para a equipe.' }]
+  end
+
+  def finish(parsed, verdict)
+    changed = @facts.apply(parsed[:facts], evidence: @context.customer_text, message_id: @message_id, now: @now)
+    @codes |= verdict.codes
+    @state.record_turn(parsed: parsed, changed: changed, codes: @codes, customer_repeated: @context.customer_repeated, now: @now)
+    if parsed[:handoff]
+      @state.record_handoff
+      reply = verdict.ok? ? parsed[:reply].presence : nil
+      return result(:handoff, reply: reply, reason: parsed[:handoff_reason].presence || 'pedido do modelo', parsed: parsed,
+                              changed: changed)
+    end
+    result(:reply, reply: verdict.reply, parsed: parsed, changed: changed)
+  end
+
+  def safe_handoff
+    @state.record_handoff
+    result(:handoff, reply: nil, reason: "resposta não passou na validação (#{@codes.join(', ')})")
+  end
+
+  def result(action, reply:, reason: nil, parsed: nil, changed: [])
+    Result.new(action: action, reply: reply, handoff_reason: reason, codes: @codes, parsed: parsed, facts: @facts,
+               state: @state, changed_keys: changed, usage: @usage)
+  end
+
+  def request_timeout
+    [@limits.request_timeout, time_left].min.clamp(1, @limits.request_timeout)
+  end
+
+  def time_left
+    @limits.processing_deadline - (monotonic - @started)
+  end
+
+  def monotonic
+    Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  end
+end

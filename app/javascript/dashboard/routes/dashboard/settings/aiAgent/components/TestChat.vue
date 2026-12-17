@@ -1,5 +1,5 @@
 <script setup>
-import { ref, nextTick, watch } from 'vue';
+import { ref, shallowRef, nextTick, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 
@@ -17,6 +17,9 @@ const draft = ref('');
 const thinking = ref(false);
 const error = ref('');
 const list = ref(null);
+// What the agent learned in this test conversation, sent back each turn.
+const memory = shallowRef(null);
+const openDetails = ref(null);
 
 const suggestions = [
   'AI_AGENT.TEST.SUGGESTION_1',
@@ -39,13 +42,19 @@ const send = async text => {
   scrollDown();
   try {
     const result = await props.runPreview(
-      messages.value.map(({ role, content: body }) => ({ role, content: body }))
+      messages.value.map(({ role, content: body }) => ({
+        role,
+        content: body,
+      })),
+      memory.value
     );
+    memory.value = result.memory || null;
     messages.value.push({
       role: 'assistant',
       content: result.reply,
       handoff: result.handoff,
       reason: result.handoffReason,
+      diagnostics: result.diagnostics || null,
     });
   } catch (e) {
     error.value = e.message || t('AI_AGENT.TEST.ERROR');
@@ -59,8 +68,16 @@ const send = async text => {
 
 const restart = () => {
   messages.value = [];
+  memory.value = null;
+  openDetails.value = null;
   error.value = '';
 };
+
+const toggleDetails = index => {
+  openDetails.value = openDetails.value === index ? null : index;
+};
+
+const seconds = ms => (Number(ms || 0) / 1000).toFixed(1);
 
 watch(() => props.resetKey, restart);
 </script>
@@ -142,6 +159,61 @@ watch(() => props.resetKey, restart);
           <span class="i-lucide-user-round-check size-3.5" />
           {{ t('AI_AGENT.TEST.HANDOFF', { reason: message.reason || '-' }) }}
         </p>
+        <div v-if="message.diagnostics" class="self-start px-1">
+          <button
+            type="button"
+            class="text-xs text-n-slate-10 hover:text-n-slate-12"
+            :aria-expanded="openDetails === index"
+            @click="toggleDetails(index)"
+          >
+            {{ t('AI_AGENT.TEST.DETAILS') }}
+          </button>
+          <dl
+            v-if="openDetails === index"
+            class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 mt-1 text-xs text-n-slate-11"
+          >
+            <dt>{{ t('AI_AGENT.TEST.DIAG.CALLS') }}</dt>
+            <dd class="tabular-nums">
+              {{
+                message.diagnostics.regenerations
+                  ? t('AI_AGENT.TEST.DIAG.CALLS_REWRITTEN', {
+                      calls: message.diagnostics.calls,
+                      count: message.diagnostics.regenerations,
+                    })
+                  : message.diagnostics.calls
+              }}
+            </dd>
+            <dt>{{ t('AI_AGENT.TEST.DIAG.TIME') }}</dt>
+            <dd class="tabular-nums">
+              {{
+                t('AI_AGENT.TEST.DIAG.SECONDS', {
+                  value: seconds(message.diagnostics.latencyMs),
+                })
+              }}
+            </dd>
+            <dt>{{ t('AI_AGENT.TEST.DIAG.TOKENS') }}</dt>
+            <dd class="tabular-nums">
+              {{
+                t('AI_AGENT.TEST.DIAG.TOKENS_VALUE', {
+                  input: message.diagnostics.inputTokens,
+                  output: message.diagnostics.outputTokens,
+                })
+              }}
+            </dd>
+            <template v-if="message.diagnostics.sources?.length">
+              <dt>{{ t('AI_AGENT.TEST.DIAG.SOURCES') }}</dt>
+              <dd>{{ message.diagnostics.sources.join(', ') }}</dd>
+            </template>
+            <template v-if="message.diagnostics.changedFacts?.length">
+              <dt>{{ t('AI_AGENT.TEST.DIAG.LEARNED') }}</dt>
+              <dd>{{ message.diagnostics.changedFacts.join(', ') }}</dd>
+            </template>
+            <template v-if="message.diagnostics.codes?.length">
+              <dt>{{ t('AI_AGENT.TEST.DIAG.BLOCKED') }}</dt>
+              <dd>{{ message.diagnostics.codes.join(', ') }}</dd>
+            </template>
+          </dl>
+        </div>
       </template>
       <div
         v-if="thinking"

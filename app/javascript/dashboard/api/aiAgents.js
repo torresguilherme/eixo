@@ -6,8 +6,14 @@ class AiAgentsAPI extends ApiClient {
     super('ai_agents', { accountScoped: true });
   }
 
-  preview(agent, messages) {
-    return axios.post(`${this.url}/preview`, { ai_agent: agent, messages });
+  // memory: what the previous test turn returned, so the test conversation
+  // remembers like a real one. Nothing is stored for the test.
+  preview(agent, messages, memory = null) {
+    return axios.post(`${this.url}/preview`, {
+      ai_agent: agent,
+      messages,
+      ...(memory ? { memory } : {}),
+    });
   }
 
   saveApiKey(apiKey) {

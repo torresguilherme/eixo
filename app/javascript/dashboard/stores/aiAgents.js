@@ -108,13 +108,19 @@ export const useAiAgentsStore = defineStore('aiAgents', {
       }
     },
 
-    async preview(agent, messages) {
+    async preview(agent, messages, memory = null) {
       try {
         const { data } = await AiAgentsAPI.preview(
           toPayload(agent).ai_agent,
-          messages
+          messages,
+          memory
         );
-        return camelcaseKeys(data.payload || {});
+        // The memory goes back to the server as it came: keep its keys.
+        const { memory: nextMemory = null, ...payload } = data.payload || {};
+        return {
+          ...camelcaseKeys(payload, { deep: true }),
+          memory: nextMemory,
+        };
       } catch (error) {
         return throwErrorMessage(error);
       }
