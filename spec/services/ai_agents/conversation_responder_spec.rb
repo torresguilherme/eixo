@@ -55,6 +55,21 @@ RSpec.describe AiAgents::ConversationResponder do
       expect(AiAgents::ReplyService).to have_received(:new).with(agent: agent, history: expected)
     end
 
+    it 'breaks timestamp ties by id, so equal times keep the order they arrived in' do
+      message = nil
+      freeze_time do
+        customer_says('primeira')
+        agent_says('segunda')
+        message = customer_says('terceira')
+      end
+
+      described_class.new(message).perform
+
+      expect(AiAgents::ReplyService).to have_received(:new) do |history:, **|
+        expect(history.pluck(:content)).to eq(%w[primeira segunda terceira])
+      end
+    end
+
     it 'keeps the latest messages of a long conversation, not the first ones' do
       12.times do |index|
         customer_says("pergunta #{index}")

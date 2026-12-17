@@ -1,6 +1,6 @@
 {
   "name": "eixo",
-  "version": "0.8.0-beta.13",
+  "version": "0.8.0-beta.14",
   "license": "MIT",
   "scripts": {
     "eslint": "eslint app/**/*.{js,vue}",

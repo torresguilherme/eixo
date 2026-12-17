@@ -77,10 +77,11 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão estável publicada é a **0.7.3**. A **0.8.0-beta.13** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
+A versão estável publicada é a **0.7.3**. A **0.8.0-beta.14** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.8.0-beta.14** — correção emergencial: o agente de IA não perde mais o fio da conversa.
 - **0.8.0-beta.13** — conversa legível a 1024 px e no celular; endereços inválidos sem tela em branco.
 - **0.8.0-beta.12** — botão principal visível no login, no cadastro e na recuperação de senha.
 - **0.8.0-beta.11** — painel abre quase duas vezes mais rápido (idiomas sob demanda, compressão Brotli); correções no recebível previsto e na exclusão de negociação.
