@@ -6,6 +6,8 @@ import QRCode from 'qrcode';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useDraftInDealConversation } from 'dashboard/composables/useDraftInDealConversation';
+import { pixChargeShareParams } from 'dashboard/helper/sharing/linkMessages';
 import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import {
   PIX_STATUS_OPTIONS,
@@ -35,6 +37,33 @@ const qrDataUrl = ref('');
 
 const chargeId = computed(() => route.params.chargeId);
 const charge = computed(() => chargesStore.getChargeById(chargeId.value));
+
+const { draftInDealConversation } = useDraftInDealConversation();
+const isDrafting = ref(false);
+const chargeDealId = computed(
+  () => charge.value?.dealId || charge.value?.deal?.id || null
+);
+const canDraftInConversation = computed(
+  () =>
+    Boolean(chargeDealId.value) &&
+    Boolean(charge.value?.publicPath) &&
+    charge.value?.status === 'pending'
+);
+const handleDraftInConversation = async () => {
+  isDrafting.value = true;
+  try {
+    const message = t(
+      'PIX.SHARE.MESSAGE',
+      pixChargeShareParams(charge.value, window.location.origin)
+    );
+    const opened = await draftInDealConversation(chargeDealId.value, message);
+    if (!opened) useAlert(t('PIX.DETAIL.NO_CONVERSATION'));
+  } catch {
+    useAlert(t('PIX.COMMON.GENERIC_ERROR'));
+  } finally {
+    isDrafting.value = false;
+  }
+};
 const uiFlags = computed(() => chargesStore.getUIFlags);
 const receiver = computed(() => chargesStore.getReceiver);
 const isLoading = computed(() => uiFlags.value.fetchingItem && !charge.value);
@@ -178,6 +207,16 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
           :options="statusOptions"
           :aria-label="t('PIX.DETAIL.CHANGE_STATUS')"
           @update:model-value="handleStatusChange"
+        />
+        <Button
+          v-if="canDraftInConversation"
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-message-square-text"
+          :label="t('PIX.DETAIL.SEND_IN_CONVERSATION')"
+          :is-loading="isDrafting"
+          @click="handleDraftInConversation"
         />
         <Button
           variant="outline"

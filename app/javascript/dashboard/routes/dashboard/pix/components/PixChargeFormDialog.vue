@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useAlert } from 'dashboard/composables';
+import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import PixChargeForm from './PixChargeForm.vue';
 
@@ -25,6 +27,19 @@ const open = ({ charge: chargeToEdit = null } = {}) => {
 
 const close = () => panelRef.value?.close();
 
+const chargesStore = usePixChargesStore();
+// The charge goes ahead either way; a receiver that fails to save only means
+// the next charge is typed again.
+const handleSubmit = async ({ receiver, ...event }) => {
+  emit('submit', { ...event, id: charge.value?.id });
+  if (!receiver) return;
+  try {
+    await chargesStore.updateReceiver({ pix_receiver: receiver });
+  } catch {
+    useAlert(t('PIX.SETTINGS.SAVE_ERROR'));
+  }
+};
+
 defineExpose({ open, close });
 </script>
 
@@ -39,7 +54,7 @@ defineExpose({ open, close });
       :is-submitting="isSubmitting"
       :receiver="receiver"
       :proposal-bound="proposalBound"
-      @submit="emit('submit', { ...$event, id: charge?.id })"
+      @submit="handleSubmit"
       @cancel="close"
     />
   </SidePanel>

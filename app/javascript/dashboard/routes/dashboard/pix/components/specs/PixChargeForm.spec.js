@@ -122,4 +122,28 @@ describe('PixChargeForm', () => {
 
     expect(wrapper.emitted('submit')).toBeUndefined();
   });
+
+  it('offers to keep the first receiver as the account default', async () => {
+    const wrapper = mountForm({ receiver: { configured: false } });
+    await fillRequiredFields(wrapper);
+
+    await wrapper.find('form').trigger('submit');
+
+    const [event] = wrapper.emitted('submit')[0];
+    expect(event.receiver).toEqual({
+      pix_key: 'qa@acme.inc',
+      receiver_name: 'Aurora Ambientes',
+      receiver_city: 'SAO PAULO',
+    });
+  });
+
+  it('keeps the receiver out when one is already configured', async () => {
+    const wrapper = mountForm();
+    await fillRequiredFields(wrapper);
+
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
+    expect(wrapper.emitted('submit')[0][0].receiver).toBeNull();
+  });
 });

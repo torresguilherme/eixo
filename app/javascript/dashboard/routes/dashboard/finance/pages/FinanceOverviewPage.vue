@@ -44,7 +44,7 @@ const TRANSACTIONS_PER_PAGE = 25;
 
 const { t } = useI18n();
 const { isAdmin } = useAdmin();
-const { accountId } = useAccount();
+const { accountId, accountScopedRoute } = useAccount();
 const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
 const showPix = computed(() =>
   isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.PIX)
@@ -217,6 +217,19 @@ const handlePageChange = newPage => {
 const handleCreate = () => formRef.value?.open();
 const handleEdit = transaction => formRef.value?.open({ transaction });
 
+// Money in on a deal: the deal itself stays as it is, but the person is shown
+// the way to close it as won (nothing is changed for them).
+const suggestClosingDeal = deal => {
+  if (!deal?.id) return false;
+  useAlert(t('FINANCE.TRANSACTIONS.PAID_DEAL_HINT', { name: deal.name }), {
+    type: 'link',
+    to: accountScopedRoute('crm_deal_detail_index', { dealId: deal.id }),
+    message: t('FINANCE.TRANSACTIONS.OPEN_DEAL'),
+    duration: 8000,
+  });
+  return true;
+};
+
 const handleSubmit = async ({ payload, id }) => {
   try {
     if (id) {
@@ -237,7 +250,8 @@ const handleSubmit = async ({ payload, id }) => {
 const handleMarkPaid = async transaction => {
   try {
     await transactionsStore.updateStatus(transaction.id, 'paid');
-    useAlert(t('FINANCE.TRANSACTIONS.MARK_PAID_SUCCESS'));
+    if (transaction.kind !== 'income' || !suggestClosingDeal(transaction.deal))
+      useAlert(t('FINANCE.TRANSACTIONS.MARK_PAID_SUCCESS'));
     refresh();
   } catch (error) {
     useAlert(error.message || t('FINANCE.TRANSACTIONS.SAVE_ERROR'));
@@ -276,6 +290,16 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 onMounted(() => {
   if (!accountsStore.getAccounts.length) accountsStore.get();
   refresh();
+  // Opened from an accepted proposal: the new entry starts filled in.
+  const prefill = window.history.state?.financePrefill;
+  if (prefill) {
+    formRef.value?.open({ transaction: prefill });
+    // Once: a reload or coming back must not open the form again.
+    window.history.replaceState(
+      { ...window.history.state, financePrefill: null },
+      ''
+    );
+  }
 });
 
 const clearFilters = () => {

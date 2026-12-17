@@ -61,6 +61,8 @@
       "BALANCE_BREAKDOWN": "Income: {income} · Expense: {expense}"
     },
     "TRANSACTIONS": {
+      "PAID_DEAL_HINT": "Received. If the sale closed, mark “{name}” as won.",
+      "OPEN_DEAL": "View deal",
       "MARK_PAID": "Mark as paid",
       "MARK_PAID_SUCCESS": "Entry marked as paid",
       "NEW": "New entry",
