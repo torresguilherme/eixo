@@ -1,4 +1,5 @@
 class Proposal < ApplicationRecord
+  include CommercialUpdateBroadcast
   STATUSES = { draft: 0, sent: 1, accepted: 2, rejected: 3, expired: 4 }.freeze
   DISCOUNT_TYPES = { percentage: 0, fixed: 1 }.freeze
   CURRENCY_UNITS = { 'BRL' => 'R$', 'USD' => 'US$', 'EUR' => '€' }.freeze
@@ -77,6 +78,10 @@ class Proposal < ApplicationRecord
   end
 
   private
+
+  def commercial_change?
+    destroyed? || saved_change_to_status? || saved_change_to_id? || saved_change_to_valid_until?
+  end
 
   def assign_number
     self.number = generate_unique_number if number.blank?

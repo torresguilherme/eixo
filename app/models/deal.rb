@@ -40,6 +40,7 @@
 #  index_deals_on_pipeline_stage_id                               (pipeline_stage_id)
 #
 class Deal < ApplicationRecord
+  include CommercialUpdateBroadcast
   include Events::Types
 
   STATUSES = { open: 0, won: 1, lost: 2 }.freeze
@@ -128,6 +129,11 @@ class Deal < ApplicationRecord
   end
 
   private
+
+  def commercial_change?
+    destroyed? || saved_change_to_id? || saved_change_to_pipeline_stage_id? || saved_change_to_status? ||
+      saved_change_to_value? || saved_change_to_assignee_id? || saved_change_to_name?
+  end
 
   def normalize_currency
     self.currency = currency.strip.upcase if currency.is_a?(String)

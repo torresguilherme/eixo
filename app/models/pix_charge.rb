@@ -1,4 +1,5 @@
 class PixCharge < ApplicationRecord
+  include CommercialUpdateBroadcast
   STATUSES = { pending: 0, paid: 1, expired: 2, canceled: 3 }.freeze
   TXID_FORMAT = /\A[A-Za-z0-9]{1,25}\z/
 
@@ -77,6 +78,10 @@ class PixCharge < ApplicationRecord
   end
 
   private
+
+  def commercial_change?
+    destroyed? || saved_change_to_status? || saved_change_to_id?
+  end
 
   def assign_public_token
     self.public_token = generate_unique_public_token if public_token.blank?

@@ -33,6 +33,7 @@
 # deal, a contact and/or a conversation. A task is open until completed_at is
 # set; the scheduled reminder job alerts the assignee once when it falls due.
 class CrmTask < ApplicationRecord
+  include CommercialUpdateBroadcast
   belongs_to :account
   belongs_to :deal, optional: true
   belongs_to :contact, optional: true
@@ -72,6 +73,10 @@ class CrmTask < ApplicationRecord
   end
 
   private
+
+  def commercial_change?
+    destroyed? || saved_change_to_id? || saved_change_to_completed_at? || saved_change_to_due_at? || saved_change_to_title?
+  end
 
   def inherit_contact_from_deal
     self.contact_id ||= deal&.contact_id
