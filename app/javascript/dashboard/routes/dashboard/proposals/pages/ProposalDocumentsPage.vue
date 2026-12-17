@@ -15,7 +15,7 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
-import ProposalPageLayout from '../components/ProposalPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import DocumentFormDialog from '../components/DocumentFormDialog.vue';
 
 const { t } = useI18n();
@@ -106,8 +106,7 @@ onMounted(fetchDocuments);
 </script>
 
 <template>
-  <ProposalPageLayout
-    :overline="t('PROPOSALS.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('PROPOSALS.DOCUMENTS.TITLE')"
     :subtitle="t('PROPOSALS.DOCUMENTS.SUBTITLE')"
   >
@@ -124,6 +123,7 @@ onMounted(fetchDocuments);
       <div class="px-6 py-4 border-b border-n-weak">
         <Select
           v-model="filters.kind"
+          size="sm"
           :options="kindOptions"
           :aria-label="t('PROPOSALS.DOCUMENTS.FILTER_KIND')"
         />
@@ -246,5 +246,5 @@ onMounted(fetchDocuments);
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
-  </ProposalPageLayout>
+  </ModulePageLayout>
 </template>

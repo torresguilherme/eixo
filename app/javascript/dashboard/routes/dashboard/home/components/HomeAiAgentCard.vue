@@ -30,7 +30,7 @@ onMounted(() => {
 <template>
   <router-link
     :to="setupRoute"
-    class="flex items-center gap-4 p-4 rounded-2xl outline outline-1 transition-colors"
+    class="flex items-center gap-4 p-4 rounded-lg outline outline-1 transition-colors"
     :class="
       isActive
         ? 'outline-n-teal-6 bg-n-teal-2 hover:bg-n-teal-3'
@@ -38,7 +38,7 @@ onMounted(() => {
     "
   >
     <span
-      class="relative flex items-center justify-center flex-shrink-0 rounded-xl size-10 bg-n-teal-9 text-white"
+      class="relative flex items-center justify-center flex-shrink-0 rounded-lg size-10 bg-n-teal-9 text-white"
     >
       <span class="i-lucide-headset size-5" />
       <span

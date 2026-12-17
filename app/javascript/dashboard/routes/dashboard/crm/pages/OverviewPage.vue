@@ -20,7 +20,7 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
-import CrmPageLayout from '../components/CrmPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import MetricCard from '../components/MetricCard.vue';
 import AttentionDeals from '../components/AttentionDeals.vue';
 import PipelineTemplatePicker from '../components/PipelineTemplatePicker.vue';
@@ -201,8 +201,7 @@ onMounted(initialize);
 </script>
 
 <template>
-  <CrmPageLayout
-    icon="i-lucide-layout-dashboard"
+  <ModulePageLayout
     :title="t('CRM.OVERVIEW.TITLE')"
     :subtitle="t('CRM.OVERVIEW.SUBTITLE')"
   >
@@ -387,7 +386,7 @@ onMounted(initialize);
       </div>
 
       <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section class="p-6 border rounded-xl border-n-weak bg-n-solid-1">
+        <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
           <h3 class="mb-4 text-base font-medium text-n-slate-12">
             {{ t('CRM.OVERVIEW.STAGE_BREAKDOWN') }}
           </h3>
@@ -425,7 +424,7 @@ onMounted(initialize);
           </ul>
         </section>
 
-        <section class="p-6 border rounded-xl border-n-weak bg-n-solid-1">
+        <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
           <h3 class="mb-4 text-base font-medium text-n-slate-12">
             {{ t('CRM.OVERVIEW.ASSIGNEE_BREAKDOWN') }}
           </h3>
@@ -447,5 +446,5 @@ onMounted(initialize);
         </section>
       </div>
     </div>
-  </CrmPageLayout>
+  </ModulePageLayout>
 </template>

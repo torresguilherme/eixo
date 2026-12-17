@@ -283,9 +283,10 @@ arrastar). Sem animação de entrada da página. `prefers-reduced-motion` troca
 deslocamento por opacidade.
 
 ### Estados vazios
-Uma frase do que aparece ali, uma frase de como começar e **uma** ação (a mesma
-do cabeçalho não se repete). Sem ilustração, sem passos numerados em cartões,
-sem emoji.
+Ícone pequeno em `slate-10`, título em `text-base`, uma frase de como começar,
+no máximo três linhas curtas de “como funciona” em lista simples e **uma** ação
+(com filtro ativo, a ação é limpar os filtros). Sem ilustração, sem passos
+numerados em cartões, sem emoji.
 
 ### Densidade
 Linhas de tabela com `40px`; cartões do funil com nome, valor e uma linha de

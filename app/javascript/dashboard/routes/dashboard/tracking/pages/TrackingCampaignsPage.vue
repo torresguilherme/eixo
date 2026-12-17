@@ -19,7 +19,7 @@ import WootLabel from 'dashboard/components-next/label/Label.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
-import TrackingPageLayout from '../components/TrackingPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import ChannelBadge from '../components/ChannelBadge.vue';
 import CampaignFormDialog from '../components/CampaignFormDialog.vue';
 
@@ -112,8 +112,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <TrackingPageLayout
-    :overline="t('TRACKING.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('TRACKING.CAMPAIGNS.TITLE')"
     :subtitle="t('TRACKING.CAMPAIGNS.SUBTITLE')"
   >
@@ -276,5 +275,5 @@ onMounted(async () => {
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
-  </TrackingPageLayout>
+  </ModulePageLayout>
 </template>

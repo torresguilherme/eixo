@@ -12,7 +12,7 @@ import { useProposalTemplatesStore } from 'dashboard/stores/proposals/templates'
 
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
-import ProposalPageLayout from '../components/ProposalPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import ProposalForm from '../components/ProposalForm.vue';
 
 const route = useRoute();
@@ -133,8 +133,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ProposalPageLayout
-    :overline="t('PROPOSALS.NAV.TITLE')"
+  <ModulePageLayout
     :title="
       isEdit ? t('PROPOSALS.FORM.EDIT_TITLE') : t('PROPOSALS.FORM.CREATE_TITLE')
     "
@@ -152,5 +151,5 @@ onMounted(async () => {
         @cancel="goToList"
       />
     </div>
-  </ProposalPageLayout>
+  </ModulePageLayout>
 </template>

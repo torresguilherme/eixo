@@ -186,7 +186,7 @@ const handleSubmit = () => {
     </div>
 
     <div
-      class="flex flex-col gap-4 p-4 border rounded-xl border-n-weak bg-n-alpha-1"
+      class="flex flex-col gap-4 p-4 border rounded-lg border-n-weak bg-n-alpha-1"
     >
       <label class="flex items-center gap-2 cursor-pointer">
         <Checkbox v-model="form.trackInventory" />

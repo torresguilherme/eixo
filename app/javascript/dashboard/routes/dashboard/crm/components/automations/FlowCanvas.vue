@@ -358,7 +358,7 @@ onBeforeUnmount(() => {
   <div class="relative flex flex-col h-full min-h-[420px]">
     <div
       ref="viewportRef"
-      class="relative grow overflow-hidden border rounded-xl bg-n-alpha-black1 border-n-weak cursor-grab"
+      class="relative grow overflow-hidden border rounded-lg bg-n-alpha-black1 border-n-weak cursor-grab"
       @pointerdown="onBackgroundPointerDown"
     >
       <div
@@ -499,7 +499,7 @@ onBeforeUnmount(() => {
         </svg>
 
         <div
-          class="absolute flex items-center gap-2 px-3 py-2 border rounded-xl shadow-sm w-72 bg-n-brand/10 border-n-brand/30"
+          class="absolute flex items-center gap-2 px-3 py-2 border rounded-lg shadow-sm w-72 bg-n-brand/10 border-n-brand/30"
           :style="{ left: `${AUTO_LAYOUT_CENTER_X}px`, top: `${TRIGGER_Y}px` }"
         >
           <span

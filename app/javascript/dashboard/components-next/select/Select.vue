@@ -37,6 +37,12 @@ defineProps({
     type: String,
     default: '',
   },
+  // 'sm' (32px) lines up with the small inputs of filter bars.
+  size: {
+    type: String,
+    default: 'md',
+    validator: value => ['sm', 'md'].includes(value),
+  },
 });
 
 const modelValue = defineModel({
@@ -51,8 +57,10 @@ const modelValue = defineModel({
       v-model="modelValue"
       :disabled="disabled"
       :aria-label="ariaLabel || undefined"
-      class="appearance-none bg-none rounded-lg border-0 outline-1 outline -outline-offset-1 transition-all duration-200 bg-n-surface-1 !mb-0 py-2 px-3 pr-10 text-sm"
+      class="appearance-none bg-none rounded-lg border-0 outline-1 outline -outline-offset-1 transition-all duration-200 bg-n-surface-1 !mb-0 px-3 pr-10 text-sm"
       :class="{
+        'h-8 py-0': size === 'sm',
+        'py-2': size !== 'sm',
         'outline-n-weak hover:outline-n-slate-6 focus:outline-n-blue-9':
           !error && !disabled,
         'outline-n-red-9 focus:outline-n-red-9': error && !disabled,

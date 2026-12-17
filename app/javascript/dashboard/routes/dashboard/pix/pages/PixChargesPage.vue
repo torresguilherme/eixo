@@ -28,7 +28,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
-import PixPageLayout from '../components/PixPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import PixStatusBadge from '../components/PixStatusBadge.vue';
 import PixChargeFormDialog from '../components/PixChargeFormDialog.vue';
 import PixReceiverSettingsDialog from '../components/PixReceiverSettingsDialog.vue';
@@ -159,8 +159,7 @@ const clearFilters = () => {
 </script>
 
 <template>
-  <PixPageLayout
-    :overline="t('PIX.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('PIX.LIST.TITLE')"
     :subtitle="t('PIX.LIST.SUBTITLE')"
   >
@@ -202,6 +201,7 @@ const clearFilters = () => {
           </div>
           <Select
             v-model="filters.status"
+            size="sm"
             :options="statusOptions"
             :aria-label="t('PIX.LIST.COLUMNS.STATUS')"
             @update:model-value="handleStatusChange"
@@ -368,5 +368,5 @@ const clearFilters = () => {
     />
 
     <PixReceiverSettingsDialog ref="receiverSettingsRef" />
-  </PixPageLayout>
+  </ModulePageLayout>
 </template>

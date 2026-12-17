@@ -320,7 +320,7 @@ watch(productId, async () => {
     <template v-if="product">
       <section
         v-show="activeTab === 'details'"
-        class="p-6 border rounded-xl border-n-weak bg-n-solid-1"
+        class="p-6 border rounded-lg border-n-weak bg-n-solid-1"
       >
         <p
           v-if="product.description"
@@ -360,7 +360,7 @@ watch(productId, async () => {
 
       <section
         v-show="activeTab === 'components'"
-        class="p-6 border rounded-xl border-n-weak bg-n-solid-1"
+        class="p-6 border rounded-lg border-n-weak bg-n-solid-1"
       >
         <h3 class="mb-4 text-base font-medium text-n-slate-12">
           {{ t('CATALOG.DETAIL.TABS.COMPONENTS') }}
@@ -419,7 +419,7 @@ watch(productId, async () => {
 
       <section
         v-show="activeTab === 'stock'"
-        class="flex flex-col gap-4 p-6 border rounded-xl border-n-weak bg-n-solid-1"
+        class="flex flex-col gap-4 p-6 border rounded-lg border-n-weak bg-n-solid-1"
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h3 class="mb-0 text-base font-medium text-n-slate-12">

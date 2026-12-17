@@ -27,11 +27,11 @@ const TONES = {
   <component
     :is="to ? 'router-link' : 'div'"
     :to="to"
-    class="flex items-start gap-3 p-4 transition-colors border group rounded-2xl border-n-weak bg-n-solid-1"
+    class="flex items-start gap-3 p-4 transition-colors border group rounded-lg border-n-weak bg-n-solid-1"
     :class="to ? 'hover:border-n-strong hover:bg-n-alpha-1' : ''"
   >
     <span
-      class="flex items-center justify-center shrink-0 size-10 rounded-xl"
+      class="flex items-center justify-center shrink-0 size-10 rounded-lg"
       :class="TONES[tone]"
     >
       <Icon :icon="icon" class="size-5" />

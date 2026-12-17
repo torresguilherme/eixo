@@ -23,7 +23,7 @@ import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
-import ProposalPageLayout from '../components/ProposalPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import StatusBadge from '../components/StatusBadge.vue';
 import ProposalEmailDialog from '../components/ProposalEmailDialog.vue';
 import PixChargeFormDialog from '../../pix/components/PixChargeFormDialog.vue';
@@ -230,8 +230,7 @@ watch(
 </script>
 
 <template>
-  <ProposalPageLayout
-    :overline="t('PROPOSALS.NAV.TITLE')"
+  <ModulePageLayout
     :title="proposal?.title || t('PROPOSALS.DETAIL.TITLE')"
     :subtitle="proposal?.number ? `#${proposal.number}` : ''"
   >
@@ -333,13 +332,13 @@ watch(
 
       <div
         v-if="proposal.validityElapsed"
-        class="px-4 py-3 text-sm border rounded-xl border-n-amber-4 bg-n-amber-2 text-n-amber-11"
+        class="px-4 py-3 text-sm border rounded-lg border-n-amber-4 bg-n-amber-2 text-n-amber-11"
       >
         {{ t('PROPOSALS.DETAIL.VALIDITY_ELAPSED') }}
       </div>
 
       <div
-        class="grid grid-cols-1 gap-4 p-5 border sm:grid-cols-3 rounded-xl border-n-weak bg-n-solid-1"
+        class="grid grid-cols-1 gap-4 p-5 border sm:grid-cols-3 rounded-lg border-n-weak bg-n-solid-1"
       >
         <div class="flex flex-col gap-0.5">
           <span class="text-xs text-n-slate-11">
@@ -385,7 +384,7 @@ watch(
 
       <div
         v-if="publicUrl"
-        class="flex items-center justify-between gap-3 px-4 py-3 border rounded-xl border-n-weak bg-n-solid-1"
+        class="flex items-center justify-between gap-3 px-4 py-3 border rounded-lg border-n-weak bg-n-solid-1"
       >
         <span class="text-sm truncate text-n-slate-11">{{ publicUrl }}</span>
         <Button
@@ -398,7 +397,7 @@ watch(
         />
       </div>
 
-      <div class="rounded-xl border border-n-weak bg-n-solid-1">
+      <div class="rounded-lg border border-n-weak bg-n-solid-1">
         <table class="w-full text-sm border-separate border-spacing-0">
           <thead>
             <tr class="text-start text-n-slate-11">
@@ -485,7 +484,7 @@ watch(
 
       <div
         v-if="proposal.notes"
-        class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+        class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
       >
         <span class="text-xs text-n-slate-11">
           {{ t('PROPOSALS.DETAIL.NOTES') }}
@@ -497,7 +496,7 @@ watch(
 
       <div
         v-if="proposal.terms"
-        class="flex flex-col gap-1 p-4 border rounded-xl border-n-weak bg-n-solid-1"
+        class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
       >
         <span class="text-xs text-n-slate-11">
           {{ t('PROPOSALS.DETAIL.TERMS') }}
@@ -532,5 +531,5 @@ watch(
       :is-submitting="isEmailSubmitting"
       @submit="handleEmailSubmit"
     />
-  </ProposalPageLayout>
+  </ModulePageLayout>
 </template>

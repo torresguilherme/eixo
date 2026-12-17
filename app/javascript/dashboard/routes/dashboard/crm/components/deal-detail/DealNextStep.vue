@@ -86,7 +86,7 @@ watch(
 
 <template>
   <section
-    class="flex flex-col gap-3 p-4 border rounded-xl border-n-weak bg-n-surface-1"
+    class="flex flex-col gap-3 p-4 border rounded-lg border-n-weak bg-n-surface-1"
   >
     <h3 class="mb-0 text-sm font-medium text-n-slate-12">
       {{ t('CRM.PREVIEW.NEXT_STEP') }}

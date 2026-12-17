@@ -26,7 +26,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
-import ConsultationsPageLayout from '../components/ConsultationsPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import ConsultationStatusBadge from '../components/ConsultationStatusBadge.vue';
 import ConsultationFormDialog from '../components/ConsultationFormDialog.vue';
 
@@ -164,8 +164,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <ConsultationsPageLayout
-    :overline="t('CONSULTATIONS.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('CONSULTATIONS.PAGE.TITLE')"
     :subtitle="t('CONSULTATIONS.PAGE.SUBTITLE')"
   >
@@ -199,12 +198,14 @@ onMounted(() => {
           </div>
           <Select
             v-model="filters.status"
+            size="sm"
             :options="statusOptions"
             :aria-label="t('CONSULTATIONS.FORM.STATUS')"
             @update:model-value="handleFilterChange"
           />
           <Select
             v-model="filters.professionalId"
+            size="sm"
             :options="professionalFilterOptions"
             :aria-label="t('CONSULTATIONS.FORM.PROFESSIONAL')"
             @update:model-value="handleFilterChange"
@@ -340,5 +341,5 @@ onMounted(() => {
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
-  </ConsultationsPageLayout>
+  </ModulePageLayout>
 </template>

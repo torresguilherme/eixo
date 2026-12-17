@@ -65,7 +65,7 @@ const totalsText = computed(() =>
 
 <template>
   <section
-    class="flex flex-col w-72 min-w-[18rem] max-w-[18rem] h-full rounded-xl bg-n-solid-2 border border-n-weak"
+    class="flex flex-col w-72 min-w-[18rem] max-w-[18rem] h-full rounded-lg bg-n-solid-2 border border-n-weak"
   >
     <header
       class="flex items-center gap-2 px-3 pt-2.5 pb-1 border-t-2 rounded-t-xl"

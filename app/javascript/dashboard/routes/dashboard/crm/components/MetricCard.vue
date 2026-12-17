@@ -19,7 +19,7 @@ defineProps({
 
 <template>
   <div
-    class="flex flex-col gap-1.5 border rounded-xl border-n-weak bg-n-solid-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-shadow hover:shadow-[0_4px_12px_-6px_rgba(0,0,0,0.12)]"
+    class="flex flex-col gap-1.5 border rounded-lg border-n-weak bg-n-solid-1"
     :class="size === 'lg' ? 'p-5' : 'p-4'"
   >
     <span class="flex items-center gap-2 text-xs truncate text-n-slate-11">

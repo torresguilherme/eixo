@@ -11,7 +11,7 @@ defineProps({
 
 <template>
   <section
-    class="flex flex-col min-w-0 overflow-hidden border rounded-2xl border-n-weak bg-n-solid-1"
+    class="flex flex-col min-w-0 overflow-hidden border rounded-lg border-n-weak bg-n-solid-1"
   >
     <header class="flex items-center justify-between gap-3 px-5 pt-4 pb-3">
       <div class="flex items-center min-w-0 gap-2">

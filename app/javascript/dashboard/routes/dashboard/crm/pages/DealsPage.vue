@@ -21,7 +21,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
-import CrmPageLayout from '../components/CrmPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import DealFilters from '../components/DealFilters.vue';
 import SavedViews from '../components/SavedViews.vue';
 import DealsTable from '../components/DealsTable.vue';
@@ -209,8 +209,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
 </script>
 
 <template>
-  <CrmPageLayout
-    icon="i-lucide-hand-coins"
+  <ModulePageLayout
     :title="t('CRM.DEALS.TITLE')"
     :subtitle="t('CRM.DEALS.SUBTITLE')"
   >
@@ -308,5 +307,5 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
       @submit="handleSubmit"
     />
     <DealPreviewPanel ref="previewRef" />
-  </CrmPageLayout>
+  </ModulePageLayout>
 </template>

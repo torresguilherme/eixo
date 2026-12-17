@@ -39,11 +39,11 @@ const time = computed(() =>
 
 <template>
   <article
-    class="flex flex-col gap-6 p-6 border rounded-2xl border-n-weak bg-n-solid-1 lg:p-8"
+    class="flex flex-col gap-6 p-6 border rounded-lg border-n-weak bg-n-solid-1 lg:p-8"
   >
     <header class="flex items-start gap-4">
       <span
-        class="flex items-center justify-center size-12 rounded-2xl shrink-0"
+        class="flex items-center justify-center size-12 rounded-lg shrink-0"
         :class="
           isDone ? 'bg-n-teal-3 text-n-teal-11' : 'bg-n-blue-3 text-n-blue-11'
         "
@@ -102,7 +102,7 @@ const time = computed(() =>
       {{ t(step.descriptionKey) }}
     </p>
 
-    <section v-if="why" class="p-4 rounded-xl bg-n-alpha-1">
+    <section v-if="why" class="p-4 rounded-lg bg-n-alpha-1">
       <h3
         class="flex items-center gap-2 mb-1 text-sm font-medium text-n-slate-12"
       >

@@ -24,7 +24,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
-import CrmPageLayout from '../components/CrmPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import KanbanBoard from '../components/KanbanBoard.vue';
 import PipelineTemplatePicker from '../components/PipelineTemplatePicker.vue';
 import AutoDealToggle from '../components/AutoDealToggle.vue';
@@ -330,8 +330,7 @@ onMounted(initialize);
 </script>
 
 <template>
-  <CrmPageLayout
-    icon="i-lucide-kanban-square"
+  <ModulePageLayout
     :title="t('CRM.PIPELINE.TITLE')"
     :subtitle="t('CRM.PIPELINE.SUBTITLE')"
   >
@@ -482,5 +481,5 @@ onMounted(initialize);
       :is-submitting="isMoving"
       @submit="handleLostMoveSubmit"
     />
-  </CrmPageLayout>
+  </ModulePageLayout>
 </template>

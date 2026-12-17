@@ -129,7 +129,7 @@ onMounted(fetchProducts);
     <div
       v-for="(item, index) in visibleItems"
       :key="item.id || `new-${index}`"
-      class="flex flex-col gap-3 p-3 border rounded-xl border-n-weak bg-n-solid-1"
+      class="flex flex-col gap-3 p-3 border rounded-lg border-n-weak bg-n-solid-1"
     >
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <ComboBox
@@ -195,7 +195,7 @@ onMounted(fetchProducts);
 
     <div
       v-if="visibleItems.length"
-      class="flex flex-col gap-1 p-4 ms-auto w-full max-w-xs border rounded-xl border-n-weak bg-n-solid-1"
+      class="flex flex-col gap-1 p-4 ms-auto w-full max-w-xs border rounded-lg border-n-weak bg-n-solid-1"
     >
       <div class="flex items-center justify-between text-sm">
         <span class="text-n-slate-11">

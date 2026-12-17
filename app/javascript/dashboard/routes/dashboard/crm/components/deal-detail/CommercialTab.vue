@@ -99,7 +99,7 @@ watch(
   <div v-else class="grid gap-4 xl:grid-cols-2">
     <section
       v-if="showProposals"
-      class="min-w-0 p-4 border rounded-xl border-n-weak"
+      class="min-w-0 p-4 border rounded-lg border-n-weak"
     >
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <h2 class="mb-0 text-base font-medium">
@@ -146,7 +146,7 @@ watch(
         @update:current-page="proposalPage = $event"
       />
     </section>
-    <section v-if="showPix" class="min-w-0 p-4 border rounded-xl border-n-weak">
+    <section v-if="showPix" class="min-w-0 p-4 border rounded-lg border-n-weak">
       <h2 class="mb-2 text-base font-medium">{{ t('PIX.NAV.TITLE') }}</h2>
       <p v-if="!charges.length" class="mb-0 text-sm text-n-slate-11">
         {{ t('CRM.DEAL_DETAIL.COMMERCIAL.NO_CHARGES') }}

@@ -125,7 +125,7 @@ const branchAddOptions = [
 </script>
 
 <template>
-  <div class="flex gap-3 p-3 bg-n-surface-1 border rounded-xl border-n-weak">
+  <div class="flex gap-3 p-3 bg-n-surface-1 border rounded-lg border-n-weak">
     <div class="flex flex-col items-center pt-1">
       <span
         class="flex items-center justify-center rounded-full size-7 bg-n-violet-3 text-n-violet-11"

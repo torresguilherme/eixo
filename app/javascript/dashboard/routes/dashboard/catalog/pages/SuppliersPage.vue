@@ -13,7 +13,7 @@ import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
-import CatalogPageLayout from '../components/CatalogPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import SupplierForm from '../components/SupplierForm.vue';
 
 const { t } = useI18n();
@@ -80,8 +80,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <CatalogPageLayout
-    :overline="t('CATALOG.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('CATALOG.SUPPLIERS.TITLE')"
     :subtitle="t('CATALOG.SUPPLIERS.SUBTITLE')"
   >
@@ -211,5 +210,5 @@ onMounted(async () => {
         @cancel="closePanel"
       />
     </SidePanel>
-  </CatalogPageLayout>
+  </ModulePageLayout>
 </template>

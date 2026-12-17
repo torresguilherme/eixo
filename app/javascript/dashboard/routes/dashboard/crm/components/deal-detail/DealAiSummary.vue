@@ -47,7 +47,7 @@ watch(
 
 <template>
   <section
-    class="flex flex-col gap-2 p-3 border rounded-xl border-n-weak bg-n-solid-1"
+    class="flex flex-col gap-2 p-3 border rounded-lg border-n-weak bg-n-solid-1"
   >
     <div class="flex items-center gap-2">
       <span class="i-lucide-notebook-text size-4 text-n-slate-11" />

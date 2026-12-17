@@ -15,7 +15,7 @@ import {
   accountKindLabelKey,
   formatFinanceCurrency,
 } from 'dashboard/helper/finance/constants';
-import FinancePageLayout from '../components/FinancePageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import FinanceAccountFormDialog from '../components/FinanceAccountFormDialog.vue';
 
 const { t } = useI18n();
@@ -76,8 +76,7 @@ onMounted(fetchAccounts);
 </script>
 
 <template>
-  <FinancePageLayout
-    :overline="t('FINANCE.NAV.TITLE')"
+  <ModulePageLayout
     :title="t('FINANCE.ACCOUNTS.TITLE')"
     :subtitle="t('FINANCE.ACCOUNTS.SUBTITLE')"
   >
@@ -215,5 +214,5 @@ onMounted(fetchAccounts);
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
-  </FinancePageLayout>
+  </ModulePageLayout>
 </template>

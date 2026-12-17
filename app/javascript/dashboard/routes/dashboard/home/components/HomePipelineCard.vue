@@ -87,7 +87,7 @@ const hasDeals = computed(() => (props.summary?.totalCount || 0) > 0);
     />
     <template v-else>
       <dl class="grid grid-cols-2 gap-3 mb-4 sm:grid-cols-4">
-        <div class="p-3 rounded-xl bg-n-alpha-1">
+        <div class="p-3 rounded-lg bg-n-alpha-1">
           <dt class="text-xs text-n-slate-11">
             {{ t('HOME.PIPELINE.OPEN_DEALS') }}
           </dt>
@@ -95,7 +95,7 @@ const hasDeals = computed(() => (props.summary?.totalCount || 0) > 0);
             {{ summary?.openCount || 0 }}
           </dd>
         </div>
-        <div class="p-3 rounded-xl bg-n-alpha-1">
+        <div class="p-3 rounded-lg bg-n-alpha-1">
           <dt class="text-xs text-n-slate-11">
             {{ t('HOME.PIPELINE.OPEN_VALUE') }}
           </dt>
@@ -103,7 +103,7 @@ const hasDeals = computed(() => (props.summary?.totalCount || 0) > 0);
             {{ money(summary?.openValue) }}
           </dd>
         </div>
-        <div class="p-3 rounded-xl bg-n-alpha-1">
+        <div class="p-3 rounded-lg bg-n-alpha-1">
           <dt class="text-xs text-n-slate-11">
             {{ t('HOME.PIPELINE.WON_VALUE') }}
           </dt>
@@ -111,7 +111,7 @@ const hasDeals = computed(() => (props.summary?.totalCount || 0) > 0);
             {{ money(summary?.wonValue) }}
           </dd>
         </div>
-        <div class="p-3 rounded-xl bg-n-alpha-1">
+        <div class="p-3 rounded-lg bg-n-alpha-1">
           <dt class="text-xs text-n-slate-11">
             {{ t('HOME.PIPELINE.WIN_RATE') }}
           </dt>

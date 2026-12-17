@@ -222,7 +222,7 @@ const handleSubmit = async () => {
         </p>
 
         <section
-          class="p-6 mt-8 border rounded-2xl border-n-weak bg-n-surface-1"
+          class="p-6 mt-8 border rounded-lg border-n-weak bg-n-surface-1"
         >
           <div class="flex items-center gap-3 mb-5">
             <Avatar :name="userName" :size="40" rounded-full />
@@ -252,11 +252,11 @@ const handleSubmit = async () => {
         </section>
 
         <section
-          class="p-6 mt-4 border rounded-2xl border-n-weak bg-n-surface-1"
+          class="p-6 mt-4 border rounded-lg border-n-weak bg-n-surface-1"
         >
           <div class="flex items-center gap-3 mb-5">
             <span
-              class="grid rounded-xl size-10 shrink-0 place-items-center bg-n-alpha-2"
+              class="grid rounded-lg size-10 shrink-0 place-items-center bg-n-alpha-2"
             >
               <img
                 v-if="companyLogo"

@@ -13,7 +13,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 
-import CrmPageLayout from '../components/CrmPageLayout.vue';
+import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import FlowFormDialog from '../components/automations/FlowFormDialog.vue';
 
 const { t } = useI18n();
@@ -88,8 +88,7 @@ onMounted(initialize);
 </script>
 
 <template>
-  <CrmPageLayout
-    icon="i-lucide-workflow"
+  <ModulePageLayout
     :title="t('CRM.AUTOMATIONS.TITLE')"
     :subtitle="t('CRM.AUTOMATIONS.SUBTITLE')"
   >
@@ -125,7 +124,7 @@ onMounted(initialize);
       <article
         v-for="flow in flows"
         :key="flow.id"
-        class="flex items-start gap-4 p-4 border rounded-xl border-n-weak"
+        class="flex items-start gap-4 p-4 border rounded-lg border-n-weak"
       >
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2">
@@ -187,5 +186,5 @@ onMounted(initialize);
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
-  </CrmPageLayout>
+  </ModulePageLayout>
 </template>

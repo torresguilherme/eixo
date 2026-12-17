@@ -132,7 +132,7 @@ describe('PipelinePage review', () => {
           ActionsTab: true,
           DealNextStep: true,
           Teleport: true,
-          CrmPageLayout: {
+          ModulePageLayout: {
             template: '<div><slot name="actions" /><slot /></div>',
           },
         },

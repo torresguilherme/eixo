@@ -80,7 +80,7 @@ onMounted(fetchConversations);
 </script>
 
 <template>
-  <section class="p-6 border rounded-xl border-n-weak bg-n-solid-1">
+  <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
     <div class="flex flex-col gap-4">
       <h3 class="mb-0 text-base font-medium text-n-slate-12">
         {{ t('CRM.DEAL_DETAIL.CONVERSATIONS.TITLE') }}

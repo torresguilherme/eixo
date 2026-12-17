@@ -62,7 +62,7 @@ const reasonText = item =>
 </script>
 
 <template>
-  <section class="p-6 border rounded-xl border-n-weak bg-n-solid-1">
+  <section class="p-6 border rounded-lg border-n-weak bg-n-solid-1">
     <header class="flex items-center justify-between gap-2 mb-4">
       <h3
         class="flex items-center gap-2 mb-0 text-base font-medium text-n-slate-12"

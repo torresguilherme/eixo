@@ -9,7 +9,7 @@ defineProps({
 
 <template>
   <section
-    class="flex gap-4 p-5 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
+    class="flex gap-4 p-5 rounded-lg outline outline-1 outline-n-weak bg-n-solid-1"
   >
     <span
       class="flex items-center justify-center flex-shrink-0 text-sm font-semibold rounded-full size-8"

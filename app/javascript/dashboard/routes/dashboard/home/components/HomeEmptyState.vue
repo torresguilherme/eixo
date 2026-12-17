@@ -19,7 +19,7 @@ const goToAction = () => router.push(props.actionTo);
 
 <template>
   <div
-    class="flex flex-col items-center justify-center flex-1 gap-2 px-4 py-6 text-center border border-dashed rounded-xl border-n-weak"
+    class="flex flex-col items-center justify-center flex-1 gap-2 px-4 py-6 text-center border border-dashed rounded-lg border-n-weak"
   >
     <span
       class="flex items-center justify-center size-10 rounded-full bg-n-alpha-2 text-n-slate-11"

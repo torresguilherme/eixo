@@ -79,7 +79,7 @@ const useTemplate = async template => {
   <div class="flex flex-col w-full max-w-5xl gap-6 px-6 py-10 mx-auto">
     <header class="flex flex-col items-center gap-2 text-center">
       <span
-        class="flex items-center justify-center rounded-2xl size-12 bg-n-brand/10 text-n-brand"
+        class="flex items-center justify-center rounded-lg size-12 bg-n-brand/10 text-n-brand"
       >
         <span class="i-lucide-kanban-square size-6" />
       </span>
@@ -95,7 +95,7 @@ const useTemplate = async template => {
       <article
         v-for="template in PIPELINE_TEMPLATES"
         :key="template.id"
-        class="flex flex-col gap-4 p-5 rounded-xl outline outline-1 outline-n-weak bg-n-solid-1"
+        class="flex flex-col gap-4 p-5 rounded-lg outline outline-1 outline-n-weak bg-n-solid-1"
       >
         <div class="flex items-start gap-3">
           <span

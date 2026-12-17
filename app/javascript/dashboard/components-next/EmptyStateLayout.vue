@@ -59,49 +59,47 @@ const isRich = computed(() => Boolean(props.icon || props.steps.length));
         }"
       >
         <div
-          class="flex flex-col items-center justify-center gap-6"
+          class="flex flex-col items-center justify-center gap-4"
           :class="{
             'mt-48': !showBackdrop && !isRich,
           }"
         >
           <span
             v-if="icon"
-            class="flex items-center justify-center rounded-xl size-12 text-n-slate-11 bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak shadow-[0_1px_2px_rgba(0,0,0,0.05)]"
+            :class="icon"
+            class="size-6 text-n-slate-10"
             aria-hidden="true"
-          >
-            <span :class="icon" class="size-7" />
-          </span>
-          <div class="flex flex-col items-center justify-center gap-3">
+          />
+          <div class="flex flex-col items-center justify-center gap-1.5">
             <h2
-              class="font-semibold tracking-tight text-center text-n-slate-12"
-              :class="icon || steps.length ? 'text-2xl' : 'text-3xl'"
+              class="mb-0 font-semibold text-center text-n-slate-12"
+              :class="isRich ? 'text-base' : 'text-xl'"
             >
               {{ title }}
             </h2>
             <p
               v-if="subtitle"
-              class="max-w-xl text-base text-center text-n-slate-11 tracking-[0.3px]"
+              class="max-w-md mb-0 text-sm text-center text-n-slate-11"
             >
               {{ subtitle }}
             </p>
           </div>
-          <ol
+          <ul
             v-if="steps.length"
-            class="grid w-full max-w-3xl gap-3 px-4 m-0 list-none sm:grid-cols-3"
+            class="flex flex-col w-full max-w-md gap-1.5 px-4 m-0 text-sm list-none text-start text-n-slate-11"
           >
             <li
               v-for="(step, index) in steps"
               :key="index"
-              class="flex items-start gap-3 p-4 text-sm text-start rounded-xl bg-n-solid-1 outline outline-1 outline-n-weak text-n-slate-11"
+              class="flex items-start gap-2"
             >
               <span
-                class="flex items-center justify-center text-xs font-semibold rounded-full size-6 shrink-0 bg-n-alpha-2 text-n-slate-12"
-              >
-                {{ index + 1 }}
-              </span>
+                class="mt-2 rounded-full size-1 shrink-0 bg-n-slate-8"
+                aria-hidden="true"
+              />
               <span>{{ step }}</span>
             </li>
-          </ol>
+          </ul>
           <Policy :permissions="actionPerms">
             <slot name="actions" />
           </Policy>

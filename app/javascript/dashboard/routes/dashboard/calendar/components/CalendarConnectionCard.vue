@@ -38,7 +38,7 @@ const lastSyncedAt = computed(() =>
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 p-4 border rounded-xl border-n-weak">
+  <div class="flex flex-col gap-3 p-4 border rounded-lg border-n-weak">
     <div class="flex items-start justify-between gap-3">
       <div class="flex items-center min-w-0 gap-3">
         <span
