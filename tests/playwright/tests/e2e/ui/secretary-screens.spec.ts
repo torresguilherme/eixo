@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page, Cookie } from '@playwright/test';
 import { Login } from '@components/ui';
 import { ACCOUNT_ID, accountPath, apiOk, ensurePipeline } from '@utils/secretary-api';
 
@@ -23,14 +23,22 @@ async function login(page: Page) {
 }
 
 test.describe('Secretary screens', () => {
-  test.beforeAll(async ({ request }) => {
+  // Sign in once and reuse the session: the login throttle allows only 5
+  // sign-ins per IP every 5 minutes, which a retry or two would use up.
+  let session: Cookie[] = [];
+
+  test.beforeAll(async ({ browser, request }) => {
     // Fail with a clear message instead of a login timeout.
     expect(EMAIL && PASSWORD, 'E2E_USER_EMAIL/E2E_USER_PASSWORD are not set: run bin/e2e-seed-token.rb first').toBeTruthy();
     await ensurePipeline(request);
+    const context = await browser.newContext();
+    await login(await context.newPage());
+    session = (await context.storageState()).cookies;
+    await context.close();
   });
 
   test.beforeEach(async ({ page }) => {
-    await login(page);
+    await page.context().addCookies(session);
   });
 
   test('adds a contact from the contacts page', async ({ page }) => {
@@ -111,13 +119,13 @@ test.describe('Secretary screens', () => {
     const task = page.locator('[data-test="crm-task"]', { hasText: 'Mobile reminder' });
     await task.locator('[data-test="crm-task-toggle"]').click();
     await expect(task.locator('[data-test="crm-task-toggle"]')).toHaveAccessibleName(/reabrir/i);
-    await page.getByRole('button', { name: /proposals and payments/i }).click();
+    await page.getByRole('button', { name: /propostas e pagamentos/i }).click();
     const proposalLink = page.getByRole('link', { name: 'Mobile proposal', exact: true });
     await expect(proposalLink).toHaveAttribute('href', accountUrl(`/proposals/${proposal.payload.id}`));
-    await page.getByRole('button', { name: /copy pix link/i }).click();
+    await page.getByRole('button', { name: /copiar link pix/i }).click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain(charge.payload.public_path);
     await proposalLink.click();
-    await page.getByRole('button', { name: /open or create pix charge/i }).click();
+    await page.getByRole('button', { name: /abrir ou gerar cobrança pix/i }).click();
     await expect(page).toHaveURL(accountUrl(`/pix/${charge.payload.id}`));
   });
 
@@ -144,9 +152,9 @@ test.describe('Secretary screens', () => {
     await expect(card).toBeFocused();
 
     await page.goto(accountUrl('/inicio'));
-    await expect(page.getByText('Pix received this month', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: `Complete ${task}` }).click();
-    await expect(page.getByRole('button', { name: `Complete ${task}` })).toBeHidden();
+    await expect(page.getByText('Pix recebido no mês', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: `Concluir ${task}` }).click();
+    await expect(page.getByRole('button', { name: `Concluir ${task}` })).toBeHidden();
   });
 
   test('opens the exact ledger entry from a paid charge on a deal', async ({ page, request }) => {
@@ -163,7 +171,7 @@ test.describe('Secretary screens', () => {
     });
 
     await page.goto(accountUrl(`/crm/deals/${deal.payload.id}?tab=commercial`));
-    await page.getByRole('link', { name: 'View financial entry' }).click();
+    await page.getByRole('link', { name: 'Ver lançamento' }).click();
     await expect(page).toHaveURL(/\/finance\/transactions\/\d+$/);
     await expect(page.getByRole('heading', { name: 'Linked paid receipt' })).toBeVisible();
   });
