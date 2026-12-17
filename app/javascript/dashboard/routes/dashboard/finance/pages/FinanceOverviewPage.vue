@@ -410,6 +410,7 @@ const clearFilters = () => {
               type="search"
               size="sm"
               :placeholder="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
+              :aria-label="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
               :custom-input-class="['!ps-8']"
             >
               <template #prefix>
