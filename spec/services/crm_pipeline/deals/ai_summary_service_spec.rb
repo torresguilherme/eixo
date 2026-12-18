@@ -5,6 +5,7 @@ RSpec.describe CrmPipeline::Deals::AiSummaryService do
   let(:pipeline) { create(:pipeline, account: account) }
   let(:stage) { create(:pipeline_stage, account: account, pipeline: pipeline) }
   let(:deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, name: 'Implante Ana') }
+
   before { allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(true) }
 
   it 'refuses to run without the company OpenAI key' do
