@@ -34,6 +34,17 @@ RSpec.describe AiProviders::Completion do
     expect(bodies.values.none? { |body| body.key?('temperature') }).to be(true)
   end
 
+  # DeepSeek reasons by default, which emptied 20% of real answers: off, and only there.
+  it 'turns DeepSeek reasoning off and sends no such field to other providers' do
+    bodies = {}
+    { 'openai' => 'https://api.openai.com/v1', 'deepseek' => 'https://api.deepseek.com/v1' }.each do |provider, base|
+      stub_ok(base) { |body| bodies[provider] = body }
+      described_class.new(config: config(provider, base)).call(messages: messages, schema: schema, max_output_tokens: 500)
+    end
+
+    expect(bodies.transform_values { |body| body['thinking'] }).to eq('deepseek' => { 'type' => 'disabled' }, 'openai' => nil)
+  end
+
   it 'makes exactly one HTTP call per request, even on failure' do
     base = 'https://api.deepseek.com/v1'
     stub = stub_request(:post, "#{base}/chat/completions").to_return(status: 503, body: '{"error":{"message":"down"}}')

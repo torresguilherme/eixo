@@ -58,7 +58,7 @@ class AiProviders::Completion
   private
 
   def payload(messages, schema, max_output_tokens)
-    body = { model: @config.model, messages: messages, stream: false }
+    body = @capabilities.extra.to_h.merge(model: @config.model, messages: messages, stream: false)
     body[@capabilities.output_param.to_sym] = [max_output_tokens, @capabilities.max_output_tokens].min
     format = response_format(schema)
     body[:response_format] = format if format

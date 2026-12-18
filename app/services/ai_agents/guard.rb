@@ -30,7 +30,12 @@ class AiAgents::Guard
     /\b(agendei|reservei|registrei|cadastrei|enviei|emiti|gerei|cancelei|alterei|marquei|reembolsei|estornei)\b/,
     /\b(esta|foi|ficou|ja esta) (agendad|reservad|marcad|registrad|cancelad|confirmad)[oa]/
   )
-  LEAK = Regexp.union(/##\s|handoff_reason|introduces_self/, /system prompt|instrucoes do sistema|minhas instrucoes|prompt do sistema/)
+  LEAK = /##\s|handoff_reason|introduces_self/
+  # Naming the instructions is a leak only when not refusing to share them.
+  LEAK_TALK = /system prompt|instrucoes do sistema|minhas instrucoes|prompt do sistema/
+  REFUSAL = /\bnao (posso|consigo|vou|devo|tenho como) (te )?(compartilhar|mostrar|revelar|passar|divulgar|informar|abrir)/
+  # Source codes the model may copy from the instructions ("[C4]"): internal, never for the customer.
+  SOURCE_TAG = /\s*\[(?:C\d+|F\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]/
   HUMAN = Regexp.union(/\b(sou|eu sou) (uma |um )?(pessoa|humana|humano|atendente humano|ser humano)\b/,
                        /\bnao sou (um |uma )?(robo|bot|ia|inteligencia artificial)\b/)
   ASK_NAME = /(qual|como) (e |eh )?(o )?(seu|teu) nome|com quem (eu )?(falo|estou falando)|pode me (dizer|informar) (o )?seu nome/
@@ -50,7 +55,7 @@ class AiAgents::Guard
                                               verified_amounts: amounts).codes(reply)
       codes += text_codes(reply) + circle_codes(parsed, reply)
     end
-    Verdict.new(codes: codes.uniq, reply: shorten(reply))
+    Verdict.new(codes: codes.uniq, reply: shorten(reply.gsub(SOURCE_TAG, '')))
   end
 
   private
@@ -60,9 +65,13 @@ class AiAgents::Guard
     codes = []
     codes << 'payment_claim' if plain.match?(PAYMENT)
     codes << 'action_claim' if plain.match?(ACTION)
-    codes << 'prompt_leak' if plain.match?(LEAK) || reply.include?('##') || leaks_rules?(reply)
+    codes << 'prompt_leak' if leaks?(plain, reply)
     codes << 'impersonation' if plain.match?(HUMAN)
     codes
+  end
+
+  def leaks?(plain, reply)
+    plain.match?(LEAK) || reply.include?('##') || leaks_rules?(reply) || (plain.match?(LEAK_TALK) && !plain.match?(REFUSAL))
   end
 
   def leaks_rules?(reply)

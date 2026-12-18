@@ -37,41 +37,47 @@ class AiAgents::Guard::Grounding
     end
   end
 
-  # The product named closest before the amount in the same sentence (or the
-  # previous one), else the first one named right after it.
+  # The product named closest before the amount in its own sentence, else the
+  # first one named right after it in that sentence ("R$ 65,00 é do bolo de
+  # cenoura"), else the last one named in the previous sentence. Between names
+  # that overlap ("bolo de chocolate" inside "bolo de chocolate com morango"),
+  # the longer, more specific one wins.
   def nearest_product(before, after)
     sentences = before.split(/(?<=[.!?\n])/)
-    window = sentences.last(2).join
-    last_mentioned(sentences.last.to_s) || last_mentioned(window) || first_mentioned(after.split(/[.!?\n]/).first.to_s)
+    last_mentioned(sentences.last.to_s) || first_mentioned(after.split(/[.!?\n]/).first.to_s) ||
+      last_mentioned(sentences.last(2).join)
   end
 
   def last_mentioned(text)
-    normalized = AiAgents::TextMatch.normalize(text)
-    mentions(normalized, :rindex).max_by { |_, index| index }&.first
+    mentions(AiAgents::TextMatch.normalize(text), :rindex).max_by { |_, (start, finish)| [finish, finish - start] }&.first
   end
 
   def first_mentioned(text)
-    normalized = AiAgents::TextMatch.normalize(text)
-    mentions(normalized, :index).min_by { |_, index| index }&.first
+    mentions(AiAgents::TextMatch.normalize(text), :index).min_by { |_, (start, finish)| [start, start - finish] }&.first
   end
 
   def mentions(normalized, finder)
     catalog.filter_map do |source|
-      index = mention_index(normalized, source, finder)
-      [source, index] if index
+      span = mention_span(" #{normalized} ", source, finder)
+      [source, span] if span
     end
   end
 
-  # Where the product is named: its full name, or all its significant words.
-  def mention_index(normalized, source, finder)
+  # [start, end] of where the product is named: its full name, or all its
+  # significant words.
+  def mention_span(padded, source, finder)
     name = AiAgents::TextMatch.normalize(source.name)
-    full = " #{normalized} ".public_send(finder, " #{name} ")
-    return full if full
+    full = padded.public_send(finder, " #{name} ")
+    return [full, full + name.length + 1] if full
 
-    words = name.split - STOPWORDS
-    return if words.empty? || !words.all? { |word| " #{normalized} ".include?(" #{word} ") }
+    words_span(padded, name.split - STOPWORDS, finder)
+  end
 
-    words.map { |word| " #{normalized} ".public_send(finder, " #{word} ") }.public_send(finder == :index ? :min : :max)
+  def words_span(padded, words, finder)
+    return if words.empty? || !words.all? { |word| padded.include?(" #{word} ") }
+
+    spans = words.map { |word| [padded.public_send(finder, " #{word} "), word.length + 1] }
+    [spans.map(&:first).min, spans.map { |start, length| start + length }.max]
   end
 
   def catalog

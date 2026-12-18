@@ -1,8 +1,11 @@
 # Verifies the statements the model declared in `claims` against the source
-# they cite: the price must be the price of that catalog product, the stock
-# status must match, and any other statement must be written in the cited
-# source. Payment confirmations and "I did it" actions are never accepted:
-# the agent cannot execute anything, so it cannot have done it.
+# they cite: the price must be the price of that catalog product (or, for a
+# fee or other amount, be written in the cited text), the stock status must
+# match, opening hours must match the schedule (AiAgents::Guard::Hours), and
+# any other statement must be written in the cited source, or in another of
+# the company's own texts when the model cited the wrong one. Payment
+# confirmations and "I did it" actions are never accepted: the agent cannot
+# execute anything, so it cannot have done it.
 class AiAgents::Guard::ClaimVerifier
   UNAVAILABLE = /sem estoque|indisponivel|esgotad|nao temos|acabou|em falta/
 
@@ -43,20 +46,41 @@ class AiAgents::Guard::ClaimVerifier
     case claim[:type]
     when 'price' then price_ok?(claim, source) ? nil : 'price_mismatch'
     when 'availability' then availability_ok?(claim, source) ? nil : 'availability_mismatch'
-    else written_in?(claim, source) ? nil : 'unverified_claim'
+    else statement_ok?(claim, source) ? nil : 'unverified_claim'
     end
   end
 
+  def statement_ok?(claim, source)
+    supports?(claim, source) || texts.any? { |other| other != source && supports?(claim, other) }
+  end
+
+  # The schedule only by structure: shared words ("sábado", "fechado") on
+  # different lines must not pass for "sábado fechado".
+  def supports?(claim, source)
+    return AiAgents::Guard::Hours.new(source.text).ok?(claim[:value]) if source.kind == 'hours'
+
+    written_in?(claim, source)
+  end
+
+  # Everything the company wrote, except the catalog (prices are checked apart).
+  def texts
+    @texts ||= @sources.values.reject { |source| source.kind == 'catalog' }
+  end
+
   def price_ok?(claim, source)
-    return false unless source.kind == 'catalog'
+    return amount_written_in?(claim[:amount], source) unless source.kind == 'catalog'
     return false unless claim[:amount].nil? || AiAgents::Guard::Money.same?(claim[:amount], source.price)
 
     claim[:product].blank? || AiAgents::TextMatch.contains?(source.name, claim[:product]) ||
       AiAgents::TextMatch.contains?(claim[:product], source.name) || AiAgents::TextMatch.similarity(source.name, claim[:product]) >= 0.5
   end
 
+  def amount_written_in?(amount, source)
+    amount.present? && AiAgents::Guard::Money.scan(source.text).any? { |found| AiAgents::Guard::Money.same?(found[:amount], amount) }
+  end
+
   def availability_ok?(claim, source)
-    return false unless source.kind == 'catalog'
+    return statement_ok?(claim, source) unless source.kind == 'catalog'
 
     claims_unavailable = AiAgents::TextMatch.normalize(claim[:value]).match?(UNAVAILABLE)
     claims_unavailable == !source.available
