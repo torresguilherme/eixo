@@ -10,6 +10,8 @@ class AiAgents::Guard::Grounding
   DURATION = /\b(\d+)\s*(dias?|horas?|semanas?|meses|m[eê]s|minutos?|anos?)(\s+[úu]teis)?\b/i
   PERCENT = /(\d+(?:[.,]\d+)?)\s?%/
   STOPWORDS = %w[de da do das dos e com para a o em].freeze
+  # A sum, difference or "n x price" the reply says it worked out.
+  ARITHMETIC = /diferenca|total|ao todo|somando|\bsoma\b|juntos|\bficam? (em|por)\b/
 
   def initialize(sources:, customer_text:, verified_amounts:, text_amounts: [])
     @sources = sources.values
@@ -20,6 +22,7 @@ class AiAgents::Guard::Grounding
   end
 
   def codes(reply)
+    @reply = reply.to_s
     codes = []
     codes << 'unverified_amount' unless amounts_ok?(reply)
     codes << 'unverified_time' unless (times(reply) - times(@source_text) - times(@customer_text)).empty?
@@ -39,7 +42,31 @@ class AiAgents::Guard::Grounding
     return true if last_mentioned(clause).nil? && declared?(@text_amounts, found[:amount])
 
     product = nearest_product(found[:before], found[:after])
-    product ? AiAgents::Guard::Money.same?(product.price, found[:amount]) : declared?(@verified_amounts, found[:amount])
+    ok = product ? AiAgents::Guard::Money.same?(product.price, found[:amount]) : declared?(@verified_amounts, found[:amount])
+    ok || computed?(found)
+  end
+
+  # Worked out from prices in the list, and the guard redoes the math: the
+  # sum or difference of two products named in the reply, or a named
+  # product times a quantity written by the customer or the reply. Only when
+  # the sentence says it is a calculation.
+  def computed?(found)
+    sentence = found[:before].split(/(?<=[.!?\n])/).last.to_s + found[:after].split(/[.!?\n]/).first.to_s
+    return false unless AiAgents::TextMatch.normalize(sentence).match?(ARITHMETIC)
+
+    declared?(derived_amounts, found[:amount])
+  end
+
+  def derived_amounts
+    @derived_amounts ||= begin
+      prices = mentions(AiAgents::TextMatch.normalize(@reply), :index).map { |source, _| source.price.to_d }
+      pairs = prices.combination(2).flat_map { |first, second| [first + second, (first - second).abs] }
+      pairs + prices.product(quantities).map { |price, quantity| price * quantity }
+    end
+  end
+
+  def quantities
+    "#{@reply} #{@customer_text}".gsub(AiAgents::Guard::Money::PATTERN, ' ').scan(/\b\d{1,3}\b/).map(&:to_i).select { |n| n.between?(2, 100) }.uniq
   end
 
   def declared?(amounts, value)

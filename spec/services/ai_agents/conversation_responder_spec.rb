@@ -63,7 +63,8 @@ RSpec.describe AiAgents::ConversationResponder do
       expect(chat_messages).to eq([
                                     ['user', 'Oi, quero saber dos serviços'],
                                     ['assistant', { reply: 'Olá! Sou a Lia, assistente virtual. Qual é o seu nome?' }.to_json],
-                                    ['user', 'Guilherme Torres']
+                                    ['user', 'Guilherme Torres'],
+                                    ['system', AiAgents::ContextBuilder::FORMAT_REMINDER]
                                   ])
       expect(system_prompt).to include('Você já se apresentou nesta conversa')
       expect(memory['name']).to include('value' => 'Guilherme Torres', 'source' => 'customer', 'status' => 'confirmed')
@@ -213,7 +214,7 @@ RSpec.describe AiAgents::ConversationResponder do
       respond_to(message)
 
       contents = chat_messages.map(&:last)
-      expect(contents.last).to eq('Pergunta final')
+      expect(contents.last(2)).to eq(['Pergunta final', AiAgents::ContextBuilder::FORMAT_REMINDER])
       expect(contents.size).to be < 20
       expect(contents.first).not_to include('número 0 ')
     end
@@ -227,9 +228,10 @@ RSpec.describe AiAgents::ConversationResponder do
     respond_to(message)
 
     history = provider.last_messages.drop(1)
-    expect(history.map { |entry| entry['role'] }).to eq(%w[assistant user])
+    expect(history.map { |entry| entry['role'] }).to eq(%w[assistant user system])
     expect(JSON.parse(history.first['content'])).to eq('reply' => 'Olá! Sou a Lia. Qual é o seu nome?')
-    expect(history.last['content']).to eq('Carla')
+    expect(history.second['content']).to eq('Carla')
+    expect(history.last['content']).to include('todas as chaves')
   end
 
   describe 'reliability of what is said' do

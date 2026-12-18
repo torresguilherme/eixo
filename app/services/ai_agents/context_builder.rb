@@ -17,6 +17,8 @@ class AiAgents::ContextBuilder
   MESSAGE_CHAR_LIMIT = 1500
   GAP = 3.hours
   RECENT_REPLIES = 3
+  FORMAT_REMINDER = 'Responda agora com o objeto JSON completo, com todas as chaves do formato (reply, handoff, ' \
+                    'handoff_reason, intent, summary, introduces_self, asks, facts, claims).'.freeze
 
   # history: [{ role: 'user' | 'assistant', content:, at: Time or nil }], oldest first
   # profile: { name:, email:, phone_known: } from the channel / CRM
@@ -36,7 +38,7 @@ class AiAgents::ContextBuilder
     prompt = AiAgents::PromptBuilder.new(@agent)
     system = [prompt.perform, memory_section, state_section].compact.join("\n\n")
     system_tokens = estimate(system)
-    Context.new(messages: [{ role: 'system', content: system }] + fitted_history(system_tokens),
+    Context.new(messages: [{ role: 'system', content: system }] + fitted_history(system_tokens) + format_reminder,
                 sources: prompt.sources, rule_lines: prompt.rule_lines, customer_text: customer_text,
                 recent_replies: recent_replies, customer_repeated: customer_repeated?, system_tokens: system_tokens)
   end
@@ -63,7 +65,7 @@ class AiAgents::ContextBuilder
   end
 
   def fitted_history(system_tokens)
-    budget = @limits.max_input_tokens - system_tokens - 50
+    budget = @limits.max_input_tokens - system_tokens - estimate(FORMAT_REMINDER) - 50
     batch = customer_batch
     kept = []
     used = 0
@@ -76,6 +78,15 @@ class AiAgents::ContextBuilder
       used += cost
     end
     kept
+  end
+
+  # Seen with DeepSeek: shown its earlier replies as {"reply": ...}, the model
+  # sometimes answered in that short shape too. A last word on the format,
+  # where the model weighs it most.
+  def format_reminder
+    return [] unless @history.any? { |entry| entry[:role] == 'assistant' }
+
+    [{ role: 'system', content: FORMAT_REMINDER }]
   end
 
   # The agent's earlier replies go back in the shape it must answer in: a

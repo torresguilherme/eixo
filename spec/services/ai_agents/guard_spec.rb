@@ -115,6 +115,14 @@ RSpec.describe AiAgents::Guard do
       expect(check('A torta de limão custa, sim, R$ 65,00.', claims: [cenoura]).codes).to include('unverified_amount')
     end
 
+    it 'redoes the math of a total or a difference, and only from listed prices' do
+      expect(check('O bolo de chocolate custa R$ 80,00 e o de chocolate com morango R$ 95,00: a diferença é de R$ 15,00.')).to be_ok
+      expect(check('O bolo de chocolate sai por R$ 80,00, então os 3 ficam em R$ 240,00.', customer_text: 'quero 3')).to be_ok
+      expect(check('O bolo de chocolate sai por R$ 80,00, então os 3 ficam em R$ 200,00.', customer_text: 'quero 3').codes)
+        .to include('unverified_amount')
+      expect(check('O bolo de cenoura custa R$ 65,00 e a torta de limão custa R$ 15,00.').codes).to include('unverified_amount')
+    end
+
     it 'accepts a statement whose numbers are in the source despite extra wording' do
       policy = { type: 'policy', source: 'P:delivery_info', product: '', amount: nil, value: 'entregamos em até 8 km da loja' }
       expect(check('Entregamos em até 8 km da loja.', claims: [policy])).to be_ok
