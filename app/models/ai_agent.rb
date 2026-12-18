@@ -87,6 +87,10 @@ class AiAgent < ApplicationRecord
     emoji_mode != 'never'
   end
 
+  def name_timing
+    settings['name_timing'].presence || 'when_useful'
+  end
+
   def limits
     AiAgents::Limits.new(self)
   end
@@ -94,7 +98,8 @@ class AiAgent < ApplicationRecord
   # The ready-made rules turned on; agents saved before rules existed get the
   # defaults.
   def rules
-    settings.key?('rules') ? Array(settings['rules']) : AiAgents::Rules::DEFAULT_RULES
+    saved = settings.key?('rules') ? Array(settings['rules']) : AiAgents::Rules::DEFAULT_RULES
+    saved - AiAgents::Rules::LEGACY_RULES
   end
 
   def faq
@@ -112,12 +117,19 @@ class AiAgent < ApplicationRecord
   end
 
   def settings_must_be_valid
-    errors.add(:settings, 'has an unknown tone') unless AiAgents::Rules::TONES.key?(tone)
-    errors.add(:settings, 'has an unknown reply length') unless AiAgents::Rules::LENGTHS.key?(reply_length)
-    errors.add(:settings, 'has an unknown emoji mode') unless AiAgents::EmojiFilter::MODES.include?(emoji_mode)
+    validate_choices
     errors.add(:settings, 'has an unknown rule') unless (rules - AiAgents::Rules::RULES.keys).empty?
     errors.add(:settings, 'has a field that is too long') if profile.values.any? { |v| v.length > PROFILE_FIELD_LIMIT }
     validate_faq
+  end
+
+  def validate_choices
+    {
+      'tone' => AiAgents::Rules::TONES.keys.include?(tone),
+      'reply length' => AiAgents::Rules::LENGTHS.key?(reply_length),
+      'emoji mode' => AiAgents::EmojiFilter::MODES.include?(emoji_mode),
+      'name timing' => AiAgents::Rules::NAME_TIMINGS.key?(name_timing)
+    }.each { |label, valid| errors.add(:settings, "has an unknown #{label}") unless valid }
   end
 
   def validate_faq

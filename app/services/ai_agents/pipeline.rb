@@ -33,7 +33,13 @@ class AiAgents::Pipeline
     'impersonation' => 'diz que você é uma pessoa',
     'repeated_reply' => 'repete uma resposta anterior',
     'repeated_intro' => 'se apresenta de novo',
-    'asks_known' => 'pergunta algo que o cliente já informou'
+    'asks_known' => 'pergunta algo que o cliente já informou',
+    'repeated_ask' => 'pergunta de novo algo que o cliente deixou sem resposta; siga o atendimento sem perguntar isso agora',
+    'personal_before_answer' => 'pede dados pessoais sem responder ao que o cliente perguntou; responda primeiro',
+    'unverified_attribute' => 'afirma uma característica, quantidade ou medida de um produto que não está na ' \
+                              'informação dele; diga que não tem essa informação e que a equipe confirma',
+    'unverified_coverage' => 'afirma atender ou entregar num local que não está nas informações da empresa; diga que ' \
+                             'a equipe confirma'
   }.freeze
   MIN_TIME_LEFT = 5
 

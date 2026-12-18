@@ -285,6 +285,17 @@
         "moderate": "No máximo dois por mensagem.",
         "natural": "Como numa conversa de WhatsApp."
       },
+      "NAME_TIMING_LABEL": "Quando pedir o nome",
+      "NAME_TIMINGS": {
+        "when_useful": "Quando for útil",
+        "early": "Logo no início",
+        "never": "Não pedir"
+      },
+      "NAME_TIMING_HELP": {
+        "when_useful": "Responde primeiro à dúvida e só pede o nome quando precisar dele para continuar, como num pedido.",
+        "early": "Pede o nome depois de responder à primeira dúvida.",
+        "never": "Usa o nome apenas se o cliente disser."
+      },
       "TONES": {
         "friendly": {
           "LABEL": "Simpático",
@@ -309,7 +320,6 @@
       "TITLE": "Regras prontas",
       "HELP": "Ligue as que valem para a sua empresa. As regras de segurança abaixo valem sempre.",
       "ITEMS": {
-        "ask_name": "Perguntar o nome do cliente",
         "one_question": "Fazer uma pergunta por vez",
         "qualify_lead": "Entender o que o cliente precisa antes de chamar a equipe",
         "handoff_purchase": "Chamar a equipe para fechar a venda",

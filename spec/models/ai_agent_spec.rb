@@ -52,11 +52,11 @@ RSpec.describe AiAgent do
   describe 'settings' do
     let(:agent) { create(:ai_agent) }
 
-    it 'keeps the known fields, trims them and drops incomplete questions' do
-      agent.update!(settings: { 'address' => '  Rua A, 1 ', 'hack' => 'x', 'rules' => %w[ask_name],
+    it 'keeps the known fields, trims them and drops incomplete questions and the retired name rule' do
+      agent.update!(settings: { 'address' => '  Rua A, 1 ', 'hack' => 'x', 'rules' => %w[ask_name one_question],
                                 'faq' => [{ 'question' => 'Entrega?', 'answer' => 'Sim' }, { 'question' => 'Só pergunta' }] })
 
-      expect(agent.reload.settings).to eq('address' => 'Rua A, 1', 'rules' => %w[ask_name],
+      expect(agent.reload.settings).to eq('address' => 'Rua A, 1', 'rules' => %w[one_question],
                                           'faq' => [{ 'question' => 'Entrega?', 'answer' => 'Sim' }])
     end
 

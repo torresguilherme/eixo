@@ -44,7 +44,7 @@ RSpec.describe AiAgents::PromptBuilder do
     agent.update!(settings: {
                     'address' => 'Rua das Flores, 10', 'payment_methods' => 'Pix e cartão',
                     'faq' => [{ 'question' => 'Abre domingo?', 'answer' => 'Sim, das 7h às 12h.' }],
-                    'rules' => %w[ask_name handoff_discount], 'tone' => 'formal', 'reply_length' => 'short',
+                    'rules' => %w[one_question handoff_discount], 'tone' => 'formal', 'reply_length' => 'short',
                     'use_emojis' => false
                   })
 
@@ -52,7 +52,7 @@ RSpec.describe AiAgents::PromptBuilder do
 
     expect(prompt).to include('Endereço: Rua das Flores, 10', 'Formas de pagamento: Pix e cartão')
     expect(prompt).to include('[F1] P: Abre domingo? R: Sim, das 7h às 12h.')
-    expect(prompt).to include(AiAgents::Rules::RULES['ask_name'], AiAgents::Rules::RULES['handoff_discount'])
+    expect(prompt).to include(AiAgents::Rules::RULES['one_question'], AiAgents::Rules::RULES['handoff_discount'])
     expect(prompt).not_to include(AiAgents::Rules::RULES['no_competitors'])
     expect(prompt).to include('"senhor" ou "senhora"', 'Não use emojis em nenhuma mensagem.')
     expect(prompt).to include('- Ofereça o café da manhã.')
@@ -63,5 +63,25 @@ RSpec.describe AiAgents::PromptBuilder do
 
     expect(prompt).to include(*AiAgents::Rules::DEFAULT_RULES.map { |key| AiAgents::Rules::RULES[key] })
     expect(prompt).to include('tratando o cliente por "você"', 'Pode usar no máximo um emoji')
+  end
+
+  # The old default asked for the name "no começo da conversa"; the real model
+  # then asked before (or instead of) answering.
+  describe 'asking the name' do
+    it 'answers first and asks only when needed, by default and for agents saved with the old rule' do
+      agent.update_columns(settings: { 'rules' => %w[ask_name handoff_discount] }) # rubocop:disable Rails/SkipsModelValidations
+
+      prompt = described_class.new(agent.reload).perform
+
+      expect(prompt).to include(AiAgents::Rules::NAME_TIMINGS['when_useful'], AiAgents::Rules::RULES['handoff_discount'])
+      expect(prompt).not_to include('No começo da conversa, pergunte o nome')
+      expect(prompt).to include('Se você perguntou algo e o cliente não respondeu, não pergunte de novo')
+    end
+
+    it 'follows the timing the company chose' do
+      agent.update!(settings: { 'name_timing' => 'never' })
+
+      expect(described_class.new(agent).perform).to include(AiAgents::Rules::NAME_TIMINGS['never'])
+    end
   end
 end

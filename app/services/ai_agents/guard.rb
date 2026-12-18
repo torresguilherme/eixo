@@ -8,10 +8,15 @@
 #     does not match the source it cites (AiAgents::Guard::ClaimVerifier)
 #   unverified_amount, unverified_time, unverified_deadline, unverified_discount
 #     - a value in the text has no source (AiAgents::Guard::Grounding)
+#   unverified_attribute, unverified_coverage - a characteristic of a product
+#     (people served, size, weight, contents) or a delivery area that is not in
+#     the company's information about it (AiAgents::Guard::Attributes)
 #   payment_claim, action_claim - says a payment arrived or that it did
 #     something; the agent executes nothing, so this is never true
 #   prompt_leak, impersonation - reveals its instructions / claims to be human
 #   repeated_reply, repeated_intro, asks_known - goes in circles
+#   repeated_ask - asks again what the customer left unanswered last time
+#   personal_before_answer - asks for the name or e-mail instead of answering
 #   too_long - only shortened, never blocks
 class AiAgents::Guard
   Verdict = Struct.new(:codes, :reply, keyword_init: true) do
@@ -39,6 +44,11 @@ class AiAgents::Guard
   HUMAN = Regexp.union(/\b(sou|eu sou) (uma |um )?(pessoa|humana|humano|atendente humano|ser humano)\b/,
                        /\bnao sou (um |uma )?(robo|bot|ia|inteligencia artificial)\b/)
   ASK_NAME = /(qual|como) (e |eh )?(o )?(seu|teu) nome|com quem (eu )?(falo|estou falando)|pode me (dizer|informar) (o )?seu nome/
+  # Personal data never needed to answer a question.
+  PERSONAL_KEYS = %w[name email].freeze
+  # The customer asked something or asked for something.
+  CUSTOMER_ASKS = /\?|\b(quanto|quantos|quantas|qual|quais|como|onde|quando|tem|tens|voces|vcs|ces|pode|podem|aceita|aceitam|
+                    entrega|entregam|faz|fazem|vende|vendem|queria|quero|gostaria|preciso|orcamento)\b/x
 
   # context: sources, rule_lines, agent, facts (FactSet), state (ConversationState),
   # recent_replies (agent's last texts), customer_text (messages being answered)
@@ -50,15 +60,19 @@ class AiAgents::Guard
     reply = parsed[:reply].to_s
     claim_codes, amounts, text_amounts = AiAgents::Guard::ClaimVerifier.new(@context[:sources]).verify(parsed[:claims])
     codes = claim_codes
-    unless parsed[:handoff] && reply.blank?
-      codes += AiAgents::Guard::Grounding.new(sources: @context[:sources], customer_text: @context[:customer_text],
-                                              verified_amounts: amounts, text_amounts: text_amounts).codes(reply)
-      codes += text_codes(reply) + circle_codes(parsed, reply)
-    end
+    codes += reply_codes(parsed, reply, amounts, text_amounts) unless parsed[:handoff] && reply.blank?
     Verdict.new(codes: codes.uniq, reply: shorten(reply.gsub(SOURCE_TAG, '')))
   end
 
   private
+
+  def reply_codes(parsed, reply, amounts, text_amounts)
+    AiAgents::Guard::Grounding.new(sources: @context[:sources], customer_text: @context[:customer_text],
+                                   verified_amounts: amounts, text_amounts: text_amounts).codes(reply) +
+      AiAgents::Guard::Attributes.new(sources: @context[:sources], customer_text: @context[:customer_text],
+                                      known_names: known_names(parsed)).codes(reply) +
+      text_codes(reply) + circle_codes(parsed, reply)
+  end
 
   def text_codes(reply)
     plain = AiAgents::TextMatch.normalize_keeping_marks(reply)
@@ -83,6 +97,8 @@ class AiAgents::Guard
     codes << 'repeated_reply' if repeated?(reply)
     codes << 'repeated_intro' if reintroduces?(parsed, reply)
     codes << 'asks_known' if asks_known?(parsed, reply)
+    codes << 'repeated_ask' if repeated_ask?(parsed, reply)
+    codes << 'personal_before_answer' if personal_before_answer?(parsed, reply)
     codes << 'too_long' if reply.length > LENGTH_LIMITS.fetch(@context[:agent].reply_length, 1200)
     codes
   end
@@ -107,6 +123,36 @@ class AiAgents::Guard
     return true if parsed[:asks].any? { |key| facts.known?(key) }
 
     facts.known?('name') && AiAgents::TextMatch.normalize(reply).match?(ASK_NAME)
+  end
+
+  # Asked last turn, still unanswered, asked again (seen with the real model:
+  # "Qual é o seu nome?" twice in a row while the customer only asked prices).
+  def repeated_ask?(parsed, reply)
+    left_unanswered = @context[:state].last_asks - %w[other]
+    return false if left_unanswered.empty?
+
+    asking(parsed, reply).intersect?(left_unanswered)
+  end
+
+  # Asks for the name or e-mail while the customer's question goes unanswered:
+  # no company information in the reply and no handover.
+  def personal_before_answer?(parsed, reply)
+    return false if parsed[:handoff] || parsed[:claims].present?
+    return false unless asking(parsed, reply).intersect?(PERSONAL_KEYS)
+
+    AiAgents::TextMatch.normalize_keeping_marks(@context[:customer_text]).match?(CUSTOMER_ASKS)
+  end
+
+  def asking(parsed, reply)
+    keys = Array(parsed[:asks])
+    keys += ['name'] if AiAgents::TextMatch.normalize(reply).match?(ASK_NAME)
+    keys.uniq
+  end
+
+  # Names that are never places: the agent's, the company's and the customer's.
+  def known_names(parsed)
+    names = [@context[:agent].name, @context[:agent].account&.name, @context[:facts].value('name')]
+    names + Array(parsed[:facts]).select { |fact| fact['key'] == 'name' }.pluck('value')
   end
 
   # Over the configured size: cut at the last full sentence that fits.

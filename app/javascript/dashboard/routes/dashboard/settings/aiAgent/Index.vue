@@ -30,6 +30,7 @@ import {
   TONES,
   LENGTHS,
   EMOJI_MODES,
+  NAME_TIMINGS,
   withEmojiMode,
   PROFILE_FIELDS,
 } from './aiAgentDefaults';
@@ -437,6 +438,43 @@ const inboxIcon = inbox =>
                   {{
                     t(
                       `AI_AGENT.STYLE.EMOJI_HELP.${form.settings.emojiMode || 'moderate'}`
+                    )
+                  }}
+                </span>
+              </div>
+              <div class="flex flex-col gap-2">
+                <span
+                  id="ai-agent-name-timing-label"
+                  class="text-sm font-medium text-n-slate-12"
+                >
+                  {{ t('AI_AGENT.STYLE.NAME_TIMING_LABEL') }}
+                </span>
+                <div
+                  class="inline-flex p-0.5 rounded-lg bg-n-alpha-2 self-start"
+                  role="radiogroup"
+                  aria-labelledby="ai-agent-name-timing-label"
+                >
+                  <button
+                    v-for="timing in NAME_TIMINGS"
+                    :key="timing"
+                    type="button"
+                    role="radio"
+                    :aria-checked="form.settings.nameTiming === timing"
+                    class="px-3 py-1 text-sm rounded-md transition-colors"
+                    :class="
+                      form.settings.nameTiming === timing
+                        ? 'bg-n-solid-1 text-n-slate-12 font-medium shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                        : 'text-n-slate-11 hover:text-n-slate-12'
+                    "
+                    @click="form.settings.nameTiming = timing"
+                  >
+                    {{ t(`AI_AGENT.STYLE.NAME_TIMINGS.${timing}`) }}
+                  </button>
+                </div>
+                <span class="text-xs text-n-slate-11">
+                  {{
+                    t(
+                      `AI_AGENT.STYLE.NAME_TIMING_HELP.${form.settings.nameTiming}`
                     )
                   }}
                 </span>

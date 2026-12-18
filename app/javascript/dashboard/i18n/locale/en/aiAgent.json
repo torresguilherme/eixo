@@ -285,6 +285,17 @@
         "moderate": "At most two per message.",
         "natural": "Like a WhatsApp chat."
       },
+      "NAME_TIMING_LABEL": "When to ask the name",
+      "NAME_TIMINGS": {
+        "when_useful": "When useful",
+        "early": "Early on",
+        "never": "Don't ask"
+      },
+      "NAME_TIMING_HELP": {
+        "when_useful": "Answers the question first and only asks for the name when it is needed to continue, such as for an order.",
+        "early": "Asks for the name after answering the first question.",
+        "never": "Uses the name only if the customer says it."
+      },
       "TONES": {
         "friendly": {
           "LABEL": "Friendly",
@@ -309,7 +320,6 @@
       "TITLE": "Ready-made rules",
       "HELP": "Turn on the ones that apply to your company. The safety rules below always apply.",
       "ITEMS": {
-        "ask_name": "Ask the customer's name",
         "one_question": "Ask one question at a time",
         "qualify_lead": "Understand what the customer needs before calling the team",
         "handoff_purchase": "Call the team to close the sale",

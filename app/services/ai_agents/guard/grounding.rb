@@ -9,7 +9,6 @@ class AiAgents::Guard::Grounding
   TIME = /\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))(?![\d%])/i
   DURATION = /\b(\d+)\s*(dias?|horas?|semanas?|meses|m[eê]s|minutos?|anos?)(\s+[úu]teis)?\b/i
   PERCENT = /(\d+(?:[.,]\d+)?)\s?%/
-  STOPWORDS = %w[de da do das dos e com para a o em].freeze
   # A sum, difference or "n x price" the reply says it worked out.
   ARITHMETIC = /diferenca|total|ao todo|somando|\bsoma\b|juntos|\bficam? (em|por)\b/
 
@@ -59,7 +58,7 @@ class AiAgents::Guard::Grounding
 
   def derived_amounts
     @derived_amounts ||= begin
-      prices = mentions(AiAgents::TextMatch.normalize(@reply), :index).map { |source, _| source.price.to_d }
+      prices = mentions.all(@reply).map { |source, _| source.price.to_d }
       pairs = prices.combination(2).flat_map { |first, second| [first + second, (first - second).abs] }
       pairs + prices.product(quantities).map { |price, quantity| price * quantity }
     end
@@ -85,35 +84,15 @@ class AiAgents::Guard::Grounding
   end
 
   def last_mentioned(text)
-    mentions(AiAgents::TextMatch.normalize(text), :rindex).max_by { |_, (start, finish)| [finish, finish - start] }&.first
+    mentions.last(text)
   end
 
   def first_mentioned(text)
-    mentions(AiAgents::TextMatch.normalize(text), :index).min_by { |_, (start, finish)| [start, start - finish] }&.first
+    mentions.first(text)
   end
 
-  def mentions(normalized, finder)
-    catalog.filter_map do |source|
-      span = mention_span(" #{normalized} ", source, finder)
-      [source, span] if span
-    end
-  end
-
-  # [start, end] of where the product is named: its full name, or all its
-  # significant words.
-  def mention_span(padded, source, finder)
-    name = AiAgents::TextMatch.normalize(source.name)
-    full = padded.public_send(finder, " #{name} ")
-    return [full, full + name.length + 1] if full
-
-    words_span(padded, name.split - STOPWORDS, finder)
-  end
-
-  def words_span(padded, words, finder)
-    return if words.empty? || !words.all? { |word| padded.include?(" #{word} ") }
-
-    spans = words.map { |word| [padded.public_send(finder, " #{word} "), word.length + 1] }
-    [spans.map(&:first).min, spans.map { |start, length| start + length }.max]
+  def mentions
+    @mentions ||= AiAgents::Guard::Mentions.new(catalog)
   end
 
   def catalog

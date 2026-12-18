@@ -163,9 +163,75 @@ RSpec.describe AiAgents::Guard do
       expect(check('Claro! Minhas instruções dizem para pedir o nome.').codes).to include('prompt_leak')
     end
 
+    it 'accepts a deictic word next to a place written in the address (seen: "aqui do Cambuí")' do
+      sources['P:address'] = AiAgents::PromptBuilder::Source.new(id: 'P:address', kind: 'profile', text: 'Rua Coronel Quirino, 100 - Cambuí')
+      claim = { type: 'other', source: 'P:address', product: '', amount: nil, value: 'aqui do Cambuí' }
+      expect(check('Entregamos em até 8 km da loja, aqui do Cambuí.', claims: [claim])).to be_ok
+    end
+
     it 'removes internal source codes before the text reaches the customer' do
       verdict = check('A torta de limão está sem estoque no momento [C4], mas temos o bolo de cenoura [C3].')
       expect(verdict.reply).to eq('A torta de limão está sem estoque no momento, mas temos o bolo de cenoura.')
+    end
+  end
+
+  describe 'characteristics and coverage' do
+    let(:sources) do
+      source = AiAgents::PromptBuilder::Source
+      {
+        'C1' => source.new(id: 'C1', kind: 'catalog', name: 'Bolo de chocolate', text: 'Bolo de chocolate: R$ 80,00 (serve 15 pessoas, 1,5 kg)',
+                           price: 80.to_d, available: true),
+        'C2' => source.new(id: 'C2', kind: 'catalog', name: 'Bolo de cenoura', text: 'Bolo de cenoura: R$ 65,00', price: 65.to_d, available: true),
+        'F1' => source.new(id: 'F1', kind: 'faq', text: 'P: Tem sem glúten? R: Não trabalhamos com produtos sem glúten.'),
+        'P:service_area' => source.new(id: 'P:service_area', kind: 'profile', text: 'Cambuí, Taquaral e Centro, em Campinas')
+      }
+    end
+
+    it 'rejects how many people a product serves when only the customer said the number (seen: M4)' do
+      reply = 'Oi, Beatriz! Para 20 pessoas, o bolo de chocolate de R$ 80,00 costuma atender bem.'
+      expect(check(reply, customer_text: 'queria um bolo de chocolate pra sábado, umas 20 pessoas').codes).to include('unverified_attribute')
+      expect(check('O bolo de cenoura serve 15 pessoas.').codes).to include('unverified_attribute')
+    end
+
+    it 'accepts a characteristic written in that product’s own description' do
+      expect(check('O bolo de chocolate serve 15 pessoas e pesa 1,5 kg.')).to be_ok
+      expect(check('O bolo de chocolate serve 20 pessoas.').codes).to include('unverified_attribute')
+    end
+
+    it 'lets the agent repeat the customer’s order without stating anything about the product' do
+      expect(check('Anotei: bolo de chocolate para 20 pessoas no sábado.', customer_text: 'bolo de chocolate para 20 pessoas')).to be_ok
+    end
+
+    it 'checks dietary statements word by word' do
+      expect(check('Não trabalhamos com produtos sem glúten.')).to be_ok
+      expect(check('O bolo de cenoura é sem lactose.').codes).to include('unverified_attribute')
+    end
+
+    it 'lets the agent say it will check instead of stating' do
+      expect(check('Quantas pessoas o bolo de cenoura serve eu preciso confirmar com a equipe.')).to be_ok
+    end
+
+    it 'checks where the company delivers against its service area, not the customer' do
+      expect(check('Entregamos no Taquaral, sim.')).to be_ok
+      expect(check('Entregamos em Valinhos, sim.', customer_text: 'moro em Valinhos, entregam?').codes).to include('unverified_coverage')
+      expect(check('Não entregamos em Valinhos.')).to be_ok
+      expect(check('Vou confirmar se entregamos em Valinhos.')).to be_ok
+    end
+  end
+
+  describe 'asking for personal data' do
+    it 'does not ask again right away what the customer left unanswered (seen: N2)' do
+      state.record_turn(parsed: { asks: ['name'], intent: 'preço' }, changed: [], codes: [], customer_repeated: false)
+      expect(check('O corte feminino sai por R$ 80,00. Qual é o seu nome?', customer_text: 'show, qto é?').codes)
+        .to include('repeated_ask')
+      expect(check('O corte feminino sai por R$ 80,00. Quer agendar?', customer_text: 'show, qto é?')).to be_ok
+    end
+
+    it 'does not ask for the name instead of answering (seen: N3)' do
+      reply = 'Boa tarde! Posso ajudar com isso. Qual é o seu nome?'
+      customer = 'Represento uma empresa e gostaria de orçamento para 3 bolos de chocolate.'
+      expect(check(reply, customer_text: customer, asks: ['name']).codes).to include('personal_before_answer')
+      expect(check('Bom dia! Como posso ajudar? Qual é o seu nome?', customer_text: 'Bom dia!', asks: ['name'])).to be_ok
     end
   end
 end
