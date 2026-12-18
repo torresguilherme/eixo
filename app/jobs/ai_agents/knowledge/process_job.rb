@@ -12,6 +12,19 @@ class AiAgents::Knowledge::ProcessJob < ApplicationJob
     source = AiKnowledgeSource.find_by(id: source_id)
     return if source.nil? || source.discarded_at.present?
 
-    AiAgents::Knowledge::Ingestion.new(source).perform
+    revision = AiAgents::Knowledge::Ingestion.new(source).perform
+    pin(source, revision) if revision&.reload&.ready?
+  end
+
+  private
+
+  # The file is now the one the agent should use: it goes into the draft, for
+  # the Laboratory to test, and reaches customers on publish. A source with no
+  # agent (or one deleted meanwhile) is nothing to pin.
+  def pin(source, revision)
+    return if source.ai_agent.nil?
+
+    former = source.revisions.ready.where.not(id: revision.id).max_by(&:number)
+    AiAgents::Knowledge::Pin.new(source.ai_agent).replace(former, revision)
   end
 end

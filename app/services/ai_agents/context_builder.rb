@@ -53,11 +53,14 @@ class AiAgents::ContextBuilder
 
   # The knowledge-base pieces that answer what the customer just asked, so the
   # agent quotes the company's own documents. Capped and ranked by the retriever;
-  # nothing is retrieved when the customer is silent.
+  # nothing is retrieved when the customer is silent. Only the revisions the
+  # version in use pinned are searched.
   def retrieved_documents
     return [] if customer_text.blank?
 
-    AiAgents::Knowledge::Retriever.new(@agent.account, query: customer_text).call
+    retriever = AiAgents::Knowledge::Retriever.new(@agent.account, query: customer_text,
+                                                                   revision_ids: @agent.knowledge_revision_ids_for_search)
+    retriever.call
   end
 
   def customer_text

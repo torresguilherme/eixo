@@ -15,6 +15,8 @@ class AiAgents::Knowledge::Ingestion
     @revision = revision || source.revisions.order(number: :desc).first
   end
 
+  # Returns the revision it processed (ready or failed), so the caller can pin
+  # a successful one into the agent's draft.
   def perform
     mark_processing
     result = download { |path| extract_at(path) }
@@ -23,6 +25,7 @@ class AiAgents::Knowledge::Ingestion
                       record_count: result.extraction.record_count, chunk_count: @revision.chunks.count,
                       metadata: @revision.metadata.merge('warnings' => result.extraction.warnings))
     @source.update!(status: 'ready', failure_reason: nil)
+    @revision
   rescue AiAgents::Knowledge::UnsupportedFileError => e
     fail_revision(e.code, e.detail)
   rescue StandardError => e
@@ -77,5 +80,6 @@ class AiAgents::Knowledge::Ingestion
   def fail_revision(code, detail = nil)
     @revision.update!(status: 'failed', failure_reason: code)
     @source.update!(status: 'failed', failure_reason: code, metadata: @source.metadata.merge('detail' => detail))
+    @revision
   end
 end

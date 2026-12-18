@@ -6,10 +6,15 @@
 # `MAX_RESULTS` pieces, in relevance order from each scope, so the prompt never
 # carries a whole document.
 #
-# A spreadsheet row is returned as one closed block with its headers, its
-# sheet and its line, so a price can only be quoted for the product of that
-# line. The origin of every piece travels with it (document, revision, page,
-# sheet, row) for traceability.
+# Only what the agent may use right now is searched: sources that are active,
+# not discarded and not expired (turning a source off, deleting it or letting it
+# expire takes effect at once, for every version), the revisions the version in
+# use pinned, and never a piece under an open conflict — a line whose price
+# disagrees with the catalog must not feed an answer on its own.
+#
+# A spreadsheet row is returned as one closed block with its headers, its sheet
+# and its line, so a price can only be quoted for the product of that line. The
+# origin of every piece travels with it (document, revision, page, sheet, row).
 class AiAgents::Knowledge::Retriever
   MAX_RESULTS = 8
   # Trigram candidates considered after the full-text results.
@@ -17,9 +22,12 @@ class AiAgents::Knowledge::Retriever
 
   Hit = Struct.new(:piece, :source, :revision, keyword_init: true)
 
-  def initialize(account, query:, limit: MAX_RESULTS)
+  # revision_ids: the revisions the version in use pinned (nil = the latest
+  # ready revision of each source, for a context without a published version).
+  def initialize(account, query:, revision_ids: nil, limit: MAX_RESULTS)
     @account = account
     @query = query.to_s
+    @revision_ids = revision_ids
     @limit = limit
   end
 
@@ -42,15 +50,32 @@ class AiAgents::Knowledge::Retriever
     usable.where.not(id: excluded).similar(normalized_query).limit(TRIGRAM_CANDIDATES).map { |chunk| hit(chunk) }
   end
 
-  # Only sources the agent may use right now: active, not discarded, not
-  # expired, ready. Deleting or turning a source off takes effect at once, for
-  # every agent version.
+  # Sources the agent may use right now: active, not discarded, not expired,
+  # ready; the revision pinned by the version in use (or the latest ready one);
+  # and no piece under an open conflict.
   def usable
-    expiry = AiKnowledgeSource.arel_table[:expires_at]
-    AiKnowledgeChunk.joins(ai_knowledge_revision: :ai_knowledge_source)
-                    .where(account_id: @account.id)
-                    .where(ai_knowledge_sources: { active: true, discarded_at: nil, status: 'ready' })
-                    .where(expiry.eq(nil).or(expiry.gt(Time.current)))
+    scope = AiKnowledgeChunk.joins(ai_knowledge_revision: :ai_knowledge_source)
+                            .where(account_id: @account.id)
+                            .where(ai_knowledge_sources: { active: true, discarded_at: nil, status: 'ready' })
+                            .where(expiry.eq(nil).or(expiry.gt(Time.current)))
+                            .where.not(id: open_conflict_chunk_ids)
+    @revision_ids.present? ? scope.where(ai_knowledge_revisions: { id: @revision_ids }) : scope.merge(latest_ready_revisions)
+  end
+
+  def expiry
+    AiKnowledgeSource.arel_table[:expires_at]
+  end
+
+  # Without a pinned set, each source's latest ready revision answers, so a
+  # source replaced by a newer upload never mixes two versions.
+  def latest_ready_revisions
+    AiKnowledgeRevision.where(status: 'ready')
+                       .where(id: AiKnowledgeRevision.select('MAX(id)').where(status: 'ready')
+                                                     .group(:ai_knowledge_source_id))
+  end
+
+  def open_conflict_chunk_ids
+    AiKnowledgeConflict.open.where.not(ai_knowledge_chunk_id: nil).select(:ai_knowledge_chunk_id)
   end
 
   def hit(chunk)

@@ -58,6 +58,20 @@ class AiAgent < ApplicationRecord
 
   before_validation :normalize_settings
 
+  # The knowledge revisions the version in use pinned (the runtime copy carries
+  # them, like `inbox`). Not a column: it lives in the version's config.
+  attr_accessor :knowledge_revision_ids
+
+  # The revisions the agent may use right now: what the runtime copy carries
+  # (the draft being tested, or a version already applied). A saved agent with
+  # nothing set resolves the published version's pins; without a published
+  # version, nil, so the retriever falls back to each source's latest revision.
+  def knowledge_revision_ids_for_search
+    return knowledge_revision_ids if knowledge_revision_ids
+
+    versions.find_by(status: 'published')&.config&.dig('knowledge', 'revision_ids')
+  end
+
   scope :enabled, -> { where(enabled: true) }
 
   def handoff_text

@@ -17,9 +17,16 @@ module AiAgents::Runtime
     copy.id = agent.id
     apply(copy, config, live_limits: agent.settings['limits']) if config
     copy.inbox = channel ? channel.inbox : (copy.inbox || agent.channels.min_by(&:id)&.inbox)
+    copy.knowledge_revision_ids = knowledge_revision_ids(config)
     apply_overrides(copy, overrides(channel, config))
     copy.readonly!
     copy
+  end
+
+  # The knowledge revisions the version in use pinned. The live path (no config)
+  # reads the published version's pins on its own, so this stays nil there.
+  def knowledge_revision_ids(config)
+    config&.dig('knowledge', 'revision_ids')
   end
 
   # A channel's overrides: from the draft being tested, else as published.
@@ -29,11 +36,13 @@ module AiAgents::Runtime
     (config ? config.dig('channels', channel.inbox_id.to_s) : channel.settings) || {}
   end
 
-  # The configuration a version keeps, from the agent's columns and channels.
+  # The configuration a version keeps, from the agent's columns, its channels
+  # and the knowledge revisions it pins.
   def snapshot(agent)
     agent.attributes.slice(*COLUMNS).merge(
       'settings' => agent.settings.except('limits'),
-      'channels' => agent.channels.to_h { |channel| [channel.inbox_id.to_s, channel.settings] }
+      'channels' => agent.channels.to_h { |channel| [channel.inbox_id.to_s, channel.settings] },
+      'knowledge' => { 'revision_ids' => agent.knowledge_revision_ids_for_search }
     )
   end
 

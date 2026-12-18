@@ -11,7 +11,7 @@ class AiAgents::Versions
   class NoDraftError < StandardError; end
 
   # Keys of a configuration, as AiAgents::Runtime.snapshot writes them.
-  CONFIG_KEYS = (AiAgents::Runtime::COLUMNS + %w[settings channels]).freeze
+  CONFIG_KEYS = (AiAgents::Runtime::COLUMNS + %w[settings channels knowledge]).freeze
 
   def initialize(agent, user: nil)
     @agent = agent
