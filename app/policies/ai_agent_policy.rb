@@ -1,7 +1,20 @@
-# The AI agents answer customers in the company's name and spend its OpenAI
-# credit, so only administrators manage them.
+# The AI agents answer customers in the company's name and spend its AI
+# provider credit, so only administrators manage them: agents, channels,
+# drafts and versions, the provider and the company-wide pause.
 class AiAgentPolicy < ApplicationPolicy
   def index?
+    @account_user.administrator?
+  end
+
+  def show?
+    @account_user.administrator?
+  end
+
+  def publish?
+    @account_user.administrator?
+  end
+
+  def restore?
     @account_user.administrator?
   end
 

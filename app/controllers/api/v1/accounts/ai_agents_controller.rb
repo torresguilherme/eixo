@@ -1,22 +1,46 @@
-# The AI agents of the account (one per inbox), the OpenAI key they run on
-# (the company's own, kept in the OpenAI integration) and a preview to try an
-# agent before turning it on.
+# The AI agents of the account, the AI provider they run on (the company's
+# own key) and a preview to try an agent before it answers customers.
+#
+# Channels, the draft, versions and the company pause have their own
+# controllers. Update here saves and publishes at once, as the beta.15
+# settings screen expects; the new screens edit the draft instead.
 class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
   before_action -> { check_authorization(AiAgent) }
-  before_action :fetch_ai_agent, only: [:update, :destroy]
+  before_action :fetch_ai_agent, only: [:update, :destroy, :publish]
 
   def index
-    @ai_agents = Current.account.ai_agents.includes(:inbox).order(:id)
+    @ai_agents = Current.account.ai_agents.includes(channels: :inbox).order(:id)
     @api_key_configured = AiProviders::Config.for(Current.account)&.api_key.present?
     @provider = provider_payload
+    @paused = AiAccountSetting.paused?(Current.account.id)
   end
 
+  # A new agent and its first published version. A channel comes from
+  # inbox_id (beta.15 screen) or from channels: [{ inbox_id, mode, schedule }].
   def create
-    @ai_agent = Current.account.ai_agents.create!(permitted_params)
+    ActiveRecord::Base.transaction do
+      @ai_agent = Current.account.ai_agents.create!(agent_params)
+      new_channels.each { |channel| @ai_agent.channels.create!(account: Current.account, **channel) }
+      AiAgents::Versions.new(@ai_agent, user: Current.user).start!
+    end
   end
 
   def update
-    @ai_agent.update!(permitted_params.except(:inbox_id))
+    ActiveRecord::Base.transaction do
+      @ai_agent.update!(permitted_params.slice(:enabled, :schedule))
+      @ai_agent.channels.each { |channel| channel.update!(schedule: @ai_agent.schedule) } if permitted_params.key?(:schedule)
+      changes = permitted_params.slice(*AiAgents::Runtime::COLUMNS, :settings).to_h
+      AiAgents::Versions.new(@ai_agent, user: Current.user).save_and_publish!(changes) if changes.present?
+    end
+    @ai_agent.reload
+  end
+
+  def publish
+    AiAgents::Versions.new(@ai_agent, user: Current.user).publish!(note: params[:note].to_s.truncate(500))
+    @ai_agent.reload
+    render :update
+  rescue AiAgents::Versions::NoDraftError
+    render_could_not_create_error(I18n.t('ai_agents.errors.no_draft'))
   end
 
   def destroy
@@ -24,12 +48,12 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
     head :ok
   end
 
-  # Answers a sample conversation with unsaved settings, without sending
-  # anything to customers.
+  # Answers a sample conversation without sending anything to customers:
+  # with unsaved settings (beta.15 screen), or with a saved agent's draft or
+  # published version (ai_agent_id + version).
   def preview
-    agent = Current.account.ai_agents.find_or_initialize_by(inbox_id: permitted_params[:inbox_id])
-    agent.assign_attributes(permitted_params.except(:inbox_id))
-    return render_could_not_create_error(agent.errors.full_messages.join(', ')) unless agent.valid?
+    agent = preview_agent
+    return if performed?
 
     @result = AiAgents::Sandbox.new(agent: agent, messages: preview_history, memory: preview_memory).perform
   rescue AiAgents::Sandbox::MissingApiKeyError
@@ -107,6 +131,43 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
 
   def fetch_ai_agent
     @ai_agent = Current.account.ai_agents.find(params[:id])
+  end
+
+  def preview_agent
+    return saved_preview_agent if params[:ai_agent_id].present?
+
+    channel = AiAgentChannel.find_by(account_id: Current.account.id, inbox_id: permitted_params[:inbox_id])
+    agent = unsaved_preview_agent(channel)
+    return render_could_not_create_error(agent.errors.full_messages.join(', ')) unless agent.valid?
+
+    AiAgents::Runtime.build(agent, channel: channel)
+  end
+
+  # The beta.15 screen tests what is typed, before saving.
+  def unsaved_preview_agent(channel)
+    agent = channel&.ai_agent || Current.account.ai_agents.new
+    agent.assign_attributes(permitted_params.except(:inbox_id))
+    agent.inbox = Current.account.inboxes.find_by(id: permitted_params[:inbox_id]) if channel.nil?
+    agent
+  end
+
+  def saved_preview_agent
+    agent = Current.account.ai_agents.find(params[:ai_agent_id])
+    channel = agent.channels.find_by(inbox_id: params[:inbox_id]) if params[:inbox_id].present?
+    config = AiAgents::Versions.new(agent).draft&.config if params[:version] == 'draft'
+    AiAgents::Runtime.build(agent, channel: channel, config: config)
+  end
+
+  def agent_params
+    permitted_params.except(:inbox_id)
+  end
+
+  def new_channels
+    return [{ inbox_id: permitted_params[:inbox_id], schedule: @ai_agent.schedule }] if permitted_params[:inbox_id].present?
+
+    Array(params.dig(:ai_agent, :channels)).map do |channel|
+      channel.permit(:inbox_id, :mode, :schedule).to_h.symbolize_keys
+    end
   end
 
   def permitted_params

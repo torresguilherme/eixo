@@ -1,7 +1,13 @@
+channels = ai_agent.channels.sort_by(&:id)
+first_channel = channels.first
 json.id ai_agent.id
-json.inbox_id ai_agent.inbox_id
-json.inbox_name ai_agent.inbox.name
-json.channel_type ai_agent.inbox.channel_type
+# The first channel, for the beta.15 settings screen (one agent per inbox).
+json.inbox_id first_channel&.inbox_id
+json.inbox_name first_channel&.inbox&.name
+json.channel_type first_channel&.inbox&.channel_type
+json.channels channels do |channel|
+  json.partial! 'api/v1/models/ai_agent_channel', formats: [:json], channel: channel
+end
 json.enabled ai_agent.enabled
 json.name ai_agent.name
 json.schedule ai_agent.schedule
@@ -20,5 +26,5 @@ json.settings do
   json.rules ai_agent.rules
   json.faq ai_agent.faq
 end
-json.on_duty ai_agent.on_duty?
+json.on_duty ai_agent.enabled && first_channel.present? && first_channel.answers? && first_channel.on_schedule?
 json.updated_at ai_agent.updated_at.to_i

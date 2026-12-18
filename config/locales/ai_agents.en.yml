@@ -12,6 +12,7 @@ en:
       provider_failed: 'the AI provider did not answer (failure or outage)'
     errors:
       missing_api_key: 'The AI agent needs an AI provider with a key. Set it up in Settings > AI agent.'
+      no_draft: 'There are no unpublished changes to publish.'
       reply_failed: 'The AI agent could not answer right now (failed to reach the AI provider).'
       provider_unauthorized: 'The AI provider refused this key. Check it and try again.'
       provider_unsafe: "This address can't be used: it must be a public HTTPS address."

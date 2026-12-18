@@ -229,7 +229,20 @@ Rails.application.routes.draw do
               put :provider
               post :models
             end
+            member do
+              post :publish
+            end
+            scope module: :ai_agents do
+              resources :channels, only: [:create, :update, :destroy]
+              resource :draft, only: [:show, :update, :destroy]
+              resources :versions, only: [:index, :show] do
+                member do
+                  post :restore
+                end
+              end
+            end
           end
+          resource :ai_agent_settings, only: [:show, :update]
           resource :crm_report, only: [:show]
           namespace :catalog do
             resources :categories, only: [:index, :create, :show, :update, :destroy]
