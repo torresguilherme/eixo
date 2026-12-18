@@ -1,0 +1,93 @@
+require 'rails_helper'
+
+RSpec.describe AiAgents::Knowledge::Retriever do
+  let(:account) { create(:account) }
+  let(:other_account) { create(:account) }
+  let(:agent) { create(:ai_agent, account: account) }
+
+  def ready_source(text, name: 'Notas', kind: 'text')
+    source = AiKnowledgeSource.create!(account: account, ai_agent: agent, name: name, kind: kind, status: 'ready')
+    revision = source.revisions.create!(account: account, number: 1, status: 'ready')
+    revision.chunks.create!(account_id: account.id, kind: 'passage',
+                            search_text: AiKnowledgeChunk.normalize_for_search(text), data: { 'text' => text })
+    source
+  end
+
+  def row_source(headers, values)
+    source = AiKnowledgeSource.create!(account: account, ai_agent: agent, name: 'Precos', kind: 'document', status: 'ready')
+    revision = source.revisions.create!(account: account, number: 1, status: 'ready')
+    text = headers.each_with_index.map { |header, index| "#{header} #{values[index]}".strip }.join(' | ')
+    revision.chunks.create!(account_id: account.id, kind: 'row', data: { 'headers' => headers, 'values' => values },
+                            search_text: AiKnowledgeChunk.normalize_for_search(text))
+    source
+  end
+
+  def search(query)
+    described_class.new(account, query: query).call
+  end
+
+  it 'finds a passage ignoring accents and case' do
+    ready_source('Entregamos em Cambuí até as 22h.')
+    expect(search('cambui')).not_to be_empty
+  end
+
+  it 'finds the singular when the customer types the plural (stemming)' do
+    ready_source('Nosso bolo de chocolate é famoso.')
+    expect(search('bolos de chocolate')).not_to be_empty
+  end
+
+  it 'finds a product by a similar name through trigram' do
+    row_source(%w[Produto Preco], ['Bolo de chocolate', '45'])
+    expect(search('bolo de chocolat')).not_to be_empty
+  end
+
+  it 'returns a spreadsheet row whole, with headers and values' do
+    row_source(%w[Codigo Produto Preco], %w[A1 Bolo 45])
+    hit = search('bolo').first
+
+    expect(hit.piece.kind).to eq('row')
+    expect(hit.piece.data['headers']).to eq(%w[Codigo Produto Preco])
+    expect(hit.piece.data['values']).to eq(%w[A1 Bolo 45])
+  end
+
+  it 'never returns a source from another company' do
+    other = AiKnowledgeSource.create!(account: other_account, name: 'Segredo', kind: 'text', status: 'ready')
+    revision = other.revisions.create!(account: other_account, number: 1, status: 'ready')
+    revision.chunks.create!(account_id: other_account.id, kind: 'passage', search_text: 'segredo industrial')
+
+    expect(search('segredo')).to be_empty
+  end
+
+  it 'ignores a deactivated source' do
+    ready_source('Entregamos em Cambuí.')
+    account.ai_knowledge_sources.last.update!(active: false)
+
+    expect(search('cambui')).to be_empty
+  end
+
+  it 'ignores an expired source' do
+    ready_source('Promoção de bolo válida até ontem.')
+    account.ai_knowledge_sources.last.update!(expires_at: 1.day.ago)
+
+    expect(search('promocao de bolo')).to be_empty
+  end
+
+  it 'ignores a source that is not ready' do
+    source = AiKnowledgeSource.create!(account: account, name: 'Rascunho', kind: 'text', status: 'processing')
+    revision = source.revisions.create!(account: account, number: 1, status: 'processing')
+    revision.chunks.create!(account_id: account.id, kind: 'passage', search_text: 'rascunho')
+
+    expect(search('rascunho')).to be_empty
+  end
+
+  it 'caps results at the limit' do
+    12.times { |i| ready_source("Produto especial numero #{i}") }
+
+    expect(search('produto especial').size).to be <= AiAgents::Knowledge::Retriever::MAX_RESULTS
+  end
+
+  it 'returns nothing for a blank query' do
+    ready_source('Entregamos em Cambuí.')
+    expect(search('   ')).to eq([])
+  end
+end

@@ -8,8 +8,8 @@
 # compared. Matching is conservative (normalized name, or the product's sku
 # appearing in the row) so a wrong pairing never turns into a silent conflict.
 class AiAgents::Knowledge::ConflictDetector
-  PRICE_HEADERS = /pre[çc]o|valor|vlr|price/
-  STOCK_HEADERS = /estoque|dispon|qtd|quantidade|saldo/
+  PRICE_HEADERS = /pre[çc]o|valor|vlr|price/i
+  STOCK_HEADERS = /estoque|dispon|qtd|quantidade|saldo/i
 
   def initialize(source, records)
     @source = source
@@ -58,7 +58,7 @@ class AiAgents::Knowledge::ConflictDetector
     documented = AiAgents::Guard::Money.parse(value)
     return if documented.nil? || AiAgents::Guard::Money.same?(product.price.to_d, documented)
 
-    open_conflict('price', record, product, documented: documented, catalog: product.price.to_d)
+    open_conflict('price', record, product, documented: documented.to_f, catalog: product.price.to_d.to_f)
   end
 
   def compare_stock(record, product)
