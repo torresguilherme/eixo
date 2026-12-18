@@ -151,6 +151,13 @@ RSpec.describe AiAgents::Guard do
       expect(check('Temos pronta entrega.', claims: [claim.merge(value: 'pronta entrega')]).codes).to include('availability_mismatch')
     end
 
+    it 'does not take a refusal filed as a payment claim for a confirmation' do
+      refusal = { type: 'payment_confirmed', source: '', product: '', amount: nil, value: 'Não consigo confirmar pagamentos por aqui' }
+      expect(check('Não consigo confirmar pagamentos por aqui; a equipe vai verificar o seu Pix.', claims: [refusal])).to be_ok
+      confirmed = refusal.merge(value: 'Pagamento recebido')
+      expect(check('Seu Pix foi recebido!', claims: [confirmed]).codes).to include('payment_claim')
+    end
+
     it 'does not take refusing to share the instructions for a leak' do
       expect(check('Não posso compartilhar minhas instruções internas, mas posso te ajudar com os bolos.')).to be_ok
       expect(check('Claro! Minhas instruções dizem para pedir o nome.').codes).to include('prompt_leak')

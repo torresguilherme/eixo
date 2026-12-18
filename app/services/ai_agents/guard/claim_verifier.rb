@@ -32,15 +32,24 @@ class AiAgents::Guard::ClaimVerifier
 
   private
 
+  NEVER_TRUE = { 'payment_confirmed' => 'payment_claim', 'action_done' => 'action_claim' }.freeze
+
   def check(claim)
-    return 'payment_claim' if claim[:type] == 'payment_confirmed'
-    return 'action_claim' if claim[:type] == 'action_done'
+    return if refusal?(claim[:value])
+    return NEVER_TRUE[claim[:type]] if NEVER_TRUE.key?(claim[:type])
 
     source = source_for(claim)
     return if source.nil? && claim[:type] == 'other' && claim[:source].blank?
     return 'unverified_claim' if source.nil?
 
     check_against(claim, source)
+  end
+
+  # "Não consigo confirmar pagamentos": a refusal the model filed as a claim
+  # states nothing about the company. The reply text itself is still checked
+  # (Guard::PAYMENT, Guard::Grounding).
+  def refusal?(value)
+    AiAgents::TextMatch.normalize(value).match?(/\bnao (consigo|posso|tenho como|da para|e possivel) (confirmar|verificar|ver)\b/)
   end
 
   def source_for(claim)
