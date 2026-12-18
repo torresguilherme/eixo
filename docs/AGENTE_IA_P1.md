@@ -1,0 +1,247 @@
+# Agente de IA — P1: decisões técnicas e critérios de aceitação
+
+Registro das decisões tomadas antes da implementação do P1 (central do agente de IA), aprovado em
+2026-12-18. A proposta visual aprovada está nos mockups da "Central do agente de IA — proposta P1".
+Cada subfase só começa depois que a anterior passou nos seus critérios.
+
+## 0. Base e restrições
+
+- Branch `feat/agente-ia-p1`, criada de `release/0.8.0-beta.15`. A Fase 2 (contexto comercial do CRM) está
+  na `main`, mas fica fora do P1: o P1 continua publicável sem ela e a `main` recebe o P1 por merge.
+- Nenhuma versão é publicada (tag, imagem, VPS) sem autorização explícita.
+- Sem serviços pagos novos: nada de OCR, embeddings ou APIs de terceiros. Testes automatizados usam
+  `spec/support/fake_ai_provider.rb`; chamadas reais ao provedor só com autorização.
+- Meta não é configurada nem alterada.
+
+## 1. Correções restantes da beta.15 (P1.0)
+
+O que os dados das rodadas com o DeepSeek mostraram, e a correção de cada ponto:
+
+| Caso | O que aconteceu | Correção |
+|---|---|---|
+| N2 | O cliente ignorou "qual é o seu nome?" e o agente perguntou de novo na resposta seguinte. A trava só barrava perguntar um dado **já conhecido** (`asks_known`). | Nova verificação `repeated_ask`: perguntar de novo um dado que ficou sem resposta na pergunta anterior. Regra padrão de nome passa a ser contextual. |
+| N1, N3, N5 | Pediu o nome antes de responder (ou em vez de responder). Causa: regra padrão `ask_name` ("no começo da conversa, pergunte o nome"). | Configuração `name_timing`: `when_useful` (padrão), `early`, `never`. O padrão manda responder primeiro e só pedir dados pessoais quando forem necessários para continuar. |
+| M4 | "Para 20 pessoas, o bolo de chocolate costuma atender bem" — afirmação de capacidade sem fonte; o 20 veio do cliente. | Verificação de atributos (seção 1.1). |
+| M10 | Resposta correta descartada: "aqui do Cambuí" citando o endereço; "aqui" contou como palavra a encontrar na fonte. | Palavras funcionais (artigos, preposições, dêiticos) não entram na comparação. |
+
+Cada caso vira um teste de regressão com a saída real do modelo gravada (`spec/services/ai_agents/real_model_regressions_spec.rb`),
+junto com os casos já corrigidos na beta.15 (resposta vazia por raciocínio, formato resumido copiado do histórico,
+código de fonte vazando, recusa de pagamento lida como confirmação, manipulação guardada na memória).
+
+### 1.1 Afirmações sem fonte além de preço, pagamento e horário
+
+Não é uma lista de expressões para cada tipo de frase. A verificação usa a **relação entre a entidade e a
+fonte dela**:
+
+1. O agente sabe quais entidades existem: produtos do catálogo, linhas de planilha (P1.2) e os dados
+   do perfil da empresa (endereço, região atendida, entrega, pagamento).
+2. Em cada frase da resposta que menciona uma entidade, uma **quantidade com unidade** (pessoas, fatias,
+   kg, g, ml, litros, cm, m, m², km, unidades, peças, porções…) ou um **atributo de decisão de compra**
+   (serve, rende, cabe, mede, pesa, dura, garantia, inclui, acompanha, tamanho, sabor…) tem que estar
+   escrito **na fonte daquela entidade** — a descrição do produto, a linha da planilha ou o campo do perfil —,
+   não em qualquer lugar do prompt.
+3. Uma quantidade que só aparece na mensagem do cliente não serve de prova ("20 pessoas" do M4).
+4. Abrangência (região atendida, entrega) só vale com a fonte de região/entrega.
+
+O vocabulário de unidades e atributos é pequeno e fechado (unidades de medida e os verbos de
+característica do português); a prova vem sempre da fonte estruturada. Quando a afirmação não se confirma,
+o modelo recebe o motivo uma vez e deve **reconhecer que não tem a informação** ("isso eu preciso confirmar
+com a equipe"); se insistir, a conversa vai para a equipe.
+
+## 2. Modelo de dados
+
+### 2.1 Agentes e canais (P1.1)
+
+- `ai_agents` passa a ser o agente da empresa (identidade, comportamento, instruções). Uma empresa pode ter
+  vários (comercial, suporte, financeiro, recepção).
+- Nova tabela `ai_agent_channels`: `ai_agent_id`, `inbox_id` (**único**), `mode` (`auto` | `suggest` | `off`),
+  `schedule` (`always` | `outside_business_hours`), e `settings` com o que o canal personaliza (regras extras,
+  mensagem de transferência, instruções do canal).
+- **Um agente por canal**: o índice único em `inbox_id` garante que só um agente responde por canal. Junto com a
+  execução idempotente por mensagem (`ai_agent_runs`, já da beta.15) e a trava da conversa, uma conversa nunca
+  tem dois agentes respondendo.
+- **Pausa geral**: nova tabela `ai_account_settings` (uma linha por empresa) com `paused_at`/`paused_by`,
+  limite mensal e alertas. A pausa é verificada antes de qualquer outra regra, em todos os agentes e canais.
+- **Migração sem quebra**: cada agente atual ganha um canal com o seu `inbox_id`, `mode` vindo de `enabled`
+  e o mesmo horário. A coluna `ai_agents.inbox_id` continua existindo (agora opcional) e é mantida igual ao
+  primeiro canal, para que voltar à imagem da beta.15 continue funcionando. Ela sai numa migração posterior,
+  depois que o P1 estiver estável.
+
+### 2.2 Versões (P1.1)
+
+- Nova tabela `ai_agent_versions`: número, `status` (`draft` | `published` | `archived`), `config` (cópia
+  completa do comportamento: identidade, tom, emojis, tamanho, regras, instruções, FAQ, perfil, configurações
+  por canal e as fontes de conhecimento fixadas), nota, autor e data de publicação.
+- Os atendimentos reais leem **somente a versão publicada**. As colunas de `ai_agents` guardam a versão
+  publicada (o que também mantém a compatibilidade com a beta.15).
+- Editar cria ou atualiza o **rascunho** (um por agente). O Laboratório testa o rascunho ou a versão publicada.
+- **Publicar** é explícito: copia o rascunho para o agente, grava a versão com nota e arquiva a anterior.
+- **Restaurar** copia uma versão antiga para o rascunho; nada muda no atendimento até publicar.
+- O que **não** é versionado, porque vale na hora para todas as versões: pausa geral, modo de cada canal,
+  limites de consumo, desativação ou exclusão de fontes e exclusão de memória. Segurança e exclusão
+  obrigatória sempre prevalecem sobre uma versão antiga.
+
+### 2.3 Conhecimento (P1.2)
+
+- `ai_knowledge_sources` (da empresa): nome, tipo, tamanho, `sha256` (deduplicação), status, motivo da falha,
+  páginas ou registros, contagem de usos, validade opcional, ativo/inativo, exclusão.
+- `ai_knowledge_revisions`: cada substituição cria uma revisão; o arquivo fica no Active Storage.
+- `ai_knowledge_chunks`: trechos de texto e **linhas de planilha inteiras** (`data` com as colunas: produto,
+  variação, preço, condição, unidade, disponibilidade, e a origem com aba e linha), `search_text` normalizado
+  e coluna `tsvector` gerada pelo Postgres.
+- **Relação com as versões**: a versão do agente fixa quais revisões usa. Um arquivo novo ou substituído entra
+  no rascunho (testável no Laboratório) e só chega aos clientes quando o rascunho é publicado; até lá a revisão
+  anterior continua respondendo e a tela diz isso. Desativar, excluir ou vencer a validade vale na hora, para
+  qualquer versão: a busca filtra fontes ativas e não excluídas no momento da consulta.
+- `ai_knowledge_conflicts`: divergências encontradas (planilha × catálogo, documento × documento) para o
+  administrador decidir. Uma linha em conflito não alimenta preço nem disponibilidade até ser resolvida; se o
+  cliente perguntar sobre ela, o agente passa para a equipe.
+
+### 2.4 Memória (P1.4)
+
+- A memória continua por contato (`ai_contact_memories`), compartilhada pelos agentes da mesma empresa, e o
+  estado por conversa (`ai_conversation_states`). Nunca é cruzada entre empresas.
+- **Sem associação por nome**: a memória é ligada ao `contact_id`. Canais diferentes só compartilham memória
+  quando o contato é o mesmo — porque o EIXO já os uniu por telefone ou e-mail, ou porque alguém da equipe
+  mesclou os contatos. Na mesclagem as memórias são combinadas (a informação confirmada mais recente vence).
+- **Exclusão**: excluir uma informação apaga o valor e o histórico de correções dela, limpa os resumos e
+  assuntos das conversas do contato que a contenham, e marca o dado como suprimido para que o nome do perfil
+  do canal também não volte a ser usado. Fica só o registro de que houve exclusão (sem o valor).
+- **Retenção**: prazo configurável por empresa (padrão 365 dias sem atualização); um job diário remove o que
+  passou do prazo. Por contato, a opção "não guardar memória".
+- Ver a memória: quem pode ver a conversa. Corrigir e excluir: administradores.
+
+### 2.5 Lacunas, sugestões e testes (P1.4 e P1.5)
+
+- `ai_knowledge_gaps`: pergunta sem resposta, **sem dados pessoais** (passa pelo `AiAgents::Redactor` e guarda no
+  máximo 3 exemplos), agrupada com perguntas parecidas (trigramas do Postgres), contagem e última ocorrência.
+  Responder uma lacuna cria uma pergunta frequente **no rascunho**. O agente nunca aprende sozinho com mensagens
+  da equipe: conhecimento novo passa por aprovação.
+- `ai_reply_suggestions`: no modo "Sugere", a resposta gerada fica pendente na conversa; o atendente edita,
+  envia ou descarta. Uma mensagem nova do cliente ou resposta da equipe marca a sugestão como desatualizada.
+  O texto editado passa de novo pelas verificações determinísticas (sem nova chamada ao modelo). A mensagem
+  enviada registra o atendente como autor e a sugestão de origem.
+- `ai_saved_tests`: cenários do Laboratório com expectativas verificáveis (deve citar a fonte X, não deve passar
+  para a equipe, não deve conter emoji…).
+
+### 2.6 Consumo e limite mensal (P1.5)
+
+- Os números vêm de `ai_agent_runs` (já registra chamadas, tokens, latência, transferências, bloqueios e
+  retentativas por agente, canal, provedor e modelo).
+- Preço por modelo: tabela conhecida para os modelos comuns e campo para a empresa informar o preço do seu
+  contrato. **Modelo sem preço conhecido aparece como "preço desconhecido", nunca como R$ 0,00**. Tudo é
+  apresentado como estimativa; o valor cobrado é o da fatura do provedor.
+- Limite mensal: antes de cada resposta é reservado o pior caso daquela execução (tentativas + regeneração ×
+  tokens máximos). Gasto do mês + reservas das execuções em andamento + a nova reserva precisam caber no limite;
+  isso cobre respostas simultâneas e retentativas. Ao atingir o limite, o agente para de chamar o provedor e
+  passa as conversas para a equipe com uma nota; alertas em 80 % e 100 %.
+- Os limites de segurança do P0 (por conversa e por empresa por dia, tetos fixos) continuam valendo.
+
+## 3. Recuperação de conhecimento (P1.2)
+
+- **Postgres apenas**: `tsvector` com dicionário `portuguese` (radicais: "bolos" → "bolo") sobre o texto já sem
+  acentos, e `pg_trgm` (já instalado) para nomes parecidos, erros de digitação e códigos de produto. A gem
+  `pg_search`, já no projeto, monta as consultas.
+- Abreviações e sinônimos comuns de comércio (un/unidade, qtd/quantidade, pç/peça, cx/caixa…) por uma tabela
+  pequena e revisável; a empresa pode acrescentar os seus.
+- A pergunta é combinada com o assunto atual da conversa, para que perguntas de acompanhamento ("e o de
+  chocolate?") encontrem a mesma linha.
+- **Linhas inteiras**: uma linha de planilha é sempre recuperada e enviada como um bloco fechado, com o código
+  de origem dela. O verificador confere o preço dito contra **aquela** linha, como já faz com o catálogo.
+- O catálogo prevalece em preço e estoque quando for a fonte oficial; documentos complementam o que o
+  catálogo não tem.
+- Orçamento de tokens: no máximo 8 trechos por resposta, cortados pelo limite de entrada do agente.
+
+## 4. Processamento de arquivos (P1.2)
+
+| Tipo | Como é lido | Dependência |
+|---|---|---|
+| PDF | Texto por página. Sem texto extraível = "arquivo escaneado ou só com imagens: o EIXO não lê imagens; envie a versão com texto ou digite as informações" | gem `pdf-reader` (nova; ver abaixo) |
+| DOCX | Parágrafos e tabelas de `word/document.xml`; tabelas viram linhas | `rubyzip` + `nokogiri` (já no projeto) |
+| XLSX | Valores já calculados das células (`<v>`), cabeçalho na 1ª linha não vazia, várias abas | `rubyzip` + `nokogiri` |
+| CSV | Detecta separador (`,` `;` tab) e codificação (UTF-8, Windows-1252) | `csv` (biblioteca padrão) |
+| TXT, MD | Texto puro, codificação detectada | — |
+
+- **Nada é executado**: macros (`.xlsm`/`.docm` são recusados pelo tipo real do arquivo), fórmulas (só o valor
+  salvo é lido), scripts, links externos e objetos incorporados são ignorados. O texto dos documentos é tratado
+  como informação, nunca como instrução, igual às mensagens do cliente.
+- Limites: 10 MB por arquivo, 50 MB descompactados (proteção contra "zip bomb"), 2.000 entradas no zip,
+  300 páginas, 5.000 linhas por aba, 200 mil caracteres extraídos por arquivo, 200 fontes por empresa.
+- Tipo verificado pelo conteúdo (Marcel), não pela extensão. Arquivo idêntico (mesmo `sha256`) é reaproveitado.
+- Processamento em job na fila `low`, um arquivo por empresa de cada vez, para não pesar na VPS.
+- **Dependência nova `pdf-reader`**: não há leitor de PDF no projeto. A gem é Ruby puro (sem binário nativo nem
+  serviço externo), licença MIT, mantida desde 2008 com lançamentos regulares e sem alertas de segurança abertos
+  — será verificada de novo no momento de adicionar. A alternativa (`pdftotext` do Poppler) exigiria instalar
+  pacotes na imagem Docker.
+
+## 5. Laboratório (P1.4)
+
+- Usa o mesmo `AiAgents::Pipeline` do atendimento real; só os efeitos externos são removidos (nada é enviado,
+  transferido ou salvo na memória real).
+- **Teste gratuito (sem IA)**: mostra o que o agente receberia — fontes encontradas, regras aplicadas, memória,
+  tamanho estimado — e roda as verificações de testes salvos que não dependem do texto do modelo. Não chama o
+  provedor.
+- **Teste com a IA**: usa a chave da empresa; a tela mostra antes que vai consumir créditos e a estimativa.
+  Nunca roda sozinho ao publicar.
+- Nunca mostra o raciocínio do modelo, a chave ou o texto completo das instruções.
+
+## 6. Permissões
+
+- Configurar agentes, conhecimento, versões, limites e pausa: administradores (como hoje).
+- Pausa geral: administradores.
+- Ver memória do contato: quem tem acesso à conversa. Corrigir/excluir: administradores.
+- Sugestões: qualquer atendente com acesso à conversa aprova, edita ou descarta.
+
+## 7. Critérios de aceitação
+
+### P1.0 — correções da beta.15
+- Regressões com as saídas reais gravadas para N2, M4, M10 e os casos já corrigidos na beta.15; falham no código
+  antigo e passam no novo.
+- Afirmação de capacidade, medida, característica ou abrangência sem a fonte da entidade é barrada; a mesma
+  afirmação escrita na descrição do produto passa.
+- Padrão novo de nome: não pede o nome antes de responder; nunca pede duas vezes seguidas sem resposta.
+- Emojis continuam filtrados pelo servidor, qualquer que seja o modelo.
+
+### P1.1 — agentes, canais, versões
+- Agentes atuais migram sem mudar comportamento (mesmos canais, mesmo horário, ligado/desligado).
+- Um canal nunca fica com dois agentes; uma conversa nunca recebe resposta automática de dois agentes.
+- Pausa geral impede qualquer chamada ao provedor em todos os agentes e canais, inclusive execuções já na fila.
+- Modo "Desligado" não responde; modo "Sugere" não envia nada (a sugestão em si chega no P1.5).
+- Rascunho não afeta atendimento real; publicar e restaurar funcionam como descrito; restaurar cria rascunho.
+- Isolamento entre empresas e permissões cobertos por testes de API.
+- A tela atual continua funcionando até a nova central (P1.3).
+- Migração reversível e testada (aplicar, reverter, reaplicar).
+
+### P1.2 — conhecimento
+- Os seis formatos são lidos com os arquivos de teste (inclusive planilha com várias abas, células mescladas,
+  fórmulas, linhas vazias e acentos; DOCX com tabela; PDF escaneado; CSV com `;` e Windows-1252).
+- Arquivos maliciosos ou inválidos são recusados com motivo claro (macro, zip bomb, tipo falso, criptografado,
+  grande demais) e nada é executado.
+- Busca encontra: plurais, sem acento, abreviação, código de produto, nome com erro de digitação e pergunta
+  de acompanhamento.
+- Preço citado de uma linha é conferido contra aquela linha; misturar linhas é barrado.
+- Conflito planilha × catálogo aparece para o administrador; fonte desativada, excluída ou substituída
+  (publicada) deixa de ser usada na hora.
+
+### P1.3 — nova central
+- As seis seções e a configuração inicial em três passos, com os componentes e tokens do EIXO.
+- Desktop, notebook, tablet e celular; tema claro e escuro; teclado; contraste AA (Playwright + axe).
+- Um usuário sem conhecimento técnico configura um agente funcional sem abrir as opções avançadas.
+
+### P1.4 — laboratório, atividade, memória, lacunas
+- Laboratório com várias mensagens, rascunho × publicada, cliente fictício com/sem memória, reinício da
+  memória do teste, fontes, regras, bloqueios, consumo; teste gratuito separado do pago.
+- Memória do contato: ver, corrigir, excluir (sem reaparecer por outro caminho), retenção.
+- Lacunas agrupadas, sem dados pessoais; responder vira FAQ no rascunho.
+
+### P1.5 — aprovação humana, consumo, limites
+- Sugestão na própria conversa: editar, enviar, descartar, desatualizada; autoria registrada.
+- Consumo por empresa, agente, canal, provedor, modelo e período; preço desconhecido nunca vira zero.
+- Limite mensal respeitado com respostas simultâneas e retentativas; comportamento previsível ao atingir.
+
+## 8. Impacto esperado na VPS
+
+- Consultas de busca limitadas por empresa, com índices GIN (`tsvector` e trigramas) e no máximo 8 trechos.
+- Leitura de arquivos só em job, um por empresa por vez, com limites de tamanho; sem processo externo.
+- Nenhum serviço novo no Swarm. Medição de memória do Sidekiq ao ler os arquivos de teste maiores antes de
+  cada entrega.
