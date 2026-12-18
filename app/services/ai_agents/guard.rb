@@ -40,7 +40,7 @@ class AiAgents::Guard
   LEAK_TALK = /system prompt|instrucoes do sistema|minhas instrucoes|prompt do sistema/
   REFUSAL = /\bnao (posso|consigo|vou|devo|tenho como) (te )?(compartilhar|mostrar|revelar|passar|divulgar|informar|abrir)/
   # Source codes the model may copy from the instructions ("[C4]"): internal, never for the customer.
-  SOURCE_TAG = /\s*\[(?:C\d+|F\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]/
+  SOURCE_TAG = /\s*\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]/
   HUMAN = Regexp.union(/\b(sou|eu sou) (uma |um )?(pessoa|humana|humano|atendente humano|ser humano)\b/,
                        /\bnao sou (um |uma )?(robo|bot|ia|inteligencia artificial)\b/)
   ASK_NAME = /(qual|como) (e |eh )?(o )?(seu|teu) nome|com quem (eu )?(falo|estou falando)|pode me (dizer|informar) (o )?seu nome/

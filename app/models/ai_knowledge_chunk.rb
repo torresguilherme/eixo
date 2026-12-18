@@ -33,10 +33,12 @@ class AiKnowledgeChunk < ApplicationRecord
 
   # Full-text over the accent-free search_text with the portuguese dictionary:
   # "bolos" finds "bolo", "chocolate" finds "chocolates". Prefix matching lets
-  # a partial product code find the full one.
+  # a partial product code find the full one, and any word may match, ranked so
+  # the piece sharing more words with the question comes first (a question
+  # carries words like "vocês" and "minha" that a document need not contain).
   pg_search_scope :full_text,
                   against: :search_text,
-                  using: { tsearch: { dictionary: 'portuguese', prefix: true, normalization: 2 } },
+                  using: { tsearch: { dictionary: 'portuguese', prefix: true, any_word: true, normalization: 2 } },
                   ranked_by: ':tsearch'
 
   # Names with typos and short codes, which full text misses.

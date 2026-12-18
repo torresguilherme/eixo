@@ -26,10 +26,11 @@ class AiAgents::PromptBuilder
     'natural' => 'Pode usar emojis com naturalidade, como numa conversa de WhatsApp.'
   }.freeze
 
-  def initialize(agent)
+  def initialize(agent, documents: [])
     @agent = agent
     @account = agent.account
     @inbox = agent.inbox
+    @documents = documents
   end
 
   def perform
@@ -84,7 +85,8 @@ class AiAgents::PromptBuilder
   end
 
   def build_sources
-    [description_source, *company_sources, *profile_sources, *faq_sources, rules_source, *catalog_sources, hours_source].compact
+    [description_source, *company_sources, *profile_sources, *faq_sources, rules_source, *catalog_sources, hours_source,
+     *document_sources].compact
   end
 
   def description_source
@@ -134,6 +136,28 @@ class AiAgents::PromptBuilder
     text += ' - sem estoque no momento' unless available
     Source.new(id: "C#{product.id}", kind: 'catalog', title: product.name, text: text, name: product.name,
                price: product.price.to_d, available: available)
+  end
+
+  # The pieces of the knowledge base that answer the customer's current
+  # question, retrieved by AiAgents::Knowledge::Retriever. A spreadsheet row
+  # arrives whole, with its headers and its origin (document, sheet, line), so a
+  # price is quoted only for the product of that line; the guard treats these as
+  # company texts, never as catalog prices.
+  def document_sources
+    @documents.each_with_index.map do |hit, index|
+      chunk = hit.piece
+      Source.new(id: "K#{index + 1}", kind: 'document', title: hit.source.name, text: document_text(chunk))
+    end
+  end
+
+  def document_text(chunk)
+    return chunk.data['text'].to_s if chunk.kind != 'row'
+
+    headers = Array(chunk.data['headers'])
+    values = Array(chunk.data['values'])
+    cells = headers.each_with_index.map { |header, position| "#{header}: #{values[position]}".strip }.join(' | ')
+    [chunk.sheet.present? ? "Aba #{chunk.sheet}" : nil, chunk.row_number ? "linha #{chunk.row_number}" : nil, cells]
+      .compact.join(', ')
   end
 
   def hours_source

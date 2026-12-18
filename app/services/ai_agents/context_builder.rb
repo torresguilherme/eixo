@@ -35,7 +35,7 @@ class AiAgents::ContextBuilder
   def build
     # Conversations from before the state existed: the agent already spoke.
     @state.mark_introduced(@now) if introduced?
-    prompt = AiAgents::PromptBuilder.new(@agent)
+    prompt = AiAgents::PromptBuilder.new(@agent, documents: retrieved_documents)
     system = [prompt.perform, memory_section, state_section].compact.join("\n\n")
     system_tokens = estimate(system)
     Context.new(messages: [{ role: 'system', content: system }] + fitted_history(system_tokens) + format_reminder,
@@ -50,6 +50,15 @@ class AiAgents::ContextBuilder
   end
 
   private
+
+  # The knowledge-base pieces that answer what the customer just asked, so the
+  # agent quotes the company's own documents. Capped and ranked by the retriever;
+  # nothing is retrieved when the customer is silent.
+  def retrieved_documents
+    return [] if customer_text.blank?
+
+    AiAgents::Knowledge::Retriever.new(@agent.account, query: customer_text).call
+  end
 
   def customer_text
     customer_batch.pluck(:content).join("\n")
