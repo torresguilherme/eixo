@@ -62,10 +62,17 @@ com a equipe"); se insistir, a conversa vai para a equipe.
   tem dois agentes respondendo.
 - **Pausa geral**: nova tabela `ai_account_settings` (uma linha por empresa) com `paused_at`/`paused_by`,
   limite mensal e alertas. A pausa é verificada antes de qualquer outra regra, em todos os agentes e canais.
-- **Migração sem quebra**: cada agente atual ganha um canal com o seu `inbox_id`, `mode` vindo de `enabled`
-  e o mesmo horário. A coluna `ai_agents.inbox_id` continua existindo (agora opcional) e é mantida igual ao
+- **Migração sem quebra**: cada agente atual ganha um canal com o seu `inbox_id`, modo `auto` (o
+  liga/desliga do agente continua valendo) e o mesmo horário, e a versão 1 publicada com a configuração
+  atual. A coluna `ai_agents.inbox_id` continua existindo (agora opcional) e é mantida igual ao
   primeiro canal, para que voltar à imagem da beta.15 continue funcionando. Ela sai numa migração posterior,
   depois que o P1 estiver estável.
+- **Cuidados num retorno à beta.15** (`atualizar.sh --voltar` não desfaz migrações): a beta.15 lê só
+  `ai_agents` e ignora canais, modos, rascunhos e a pausa geral. Então, depois de voltar: um agente
+  responde só no seu primeiro canal; canais em `sugerir` ou `desligado` voltam a responder se o agente
+  estiver ligado; a pausa geral deixa de valer (desligue os agentes um a um); e um rascunho não publicado
+  nunca vale. Para voltar de vez, rode antes `db:migrate:down` desta migração: ela apaga canais, versões
+  e configurações gerais, e remove agentes sem caixa (que a beta.15 não consegue representar).
 
 ### 2.2 Versões (P1.1)
 
