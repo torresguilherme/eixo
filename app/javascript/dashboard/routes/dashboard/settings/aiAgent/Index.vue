@@ -20,6 +20,7 @@ import TestChat from './components/TestChat.vue';
 import TemplatePicker from './components/TemplatePicker.vue';
 import FaqEditor from './components/FaqEditor.vue';
 import RulesPicker from './components/RulesPicker.vue';
+import KnowledgeBase from './components/KnowledgeBase.vue';
 import {
   newAgent,
   newSettings,
@@ -348,6 +349,11 @@ const inboxIcon = inbox =>
               </span>
               <Switch v-model="form.useCatalog" />
             </label>
+            <KnowledgeBase
+              v-if="savedAgent"
+              :key="savedAgent.id"
+              :agent-id="savedAgent.id"
+            />
           </StepCard>
 
           <StepCard

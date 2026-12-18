@@ -235,6 +235,11 @@ Rails.application.routes.draw do
             scope module: :ai_agents do
               resources :channels, only: [:create, :update, :destroy]
               resource :draft, only: [:show, :update, :destroy]
+              resources :knowledge_sources, only: [:index, :create, :show, :update, :destroy] do
+                member do
+                  post :reprocess
+                end
+              end
               resources :versions, only: [:index, :show] do
                 member do
                   post :restore

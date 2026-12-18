@@ -125,5 +125,63 @@ export const useAiAgentsStore = defineStore('aiAgents', {
         return throwErrorMessage(error);
       }
     },
+
+    async fetchKnowledgeSources(agentId) {
+      try {
+        const { data } = await AiAgentsAPI.knowledgeSources(agentId);
+        return {
+          sources: camelcaseKeys(data.payload || [], { deep: true }),
+          meta: camelcaseKeys(data.meta || {}, { deep: true }),
+        };
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async createKnowledgeSource(agentId, attributes) {
+      try {
+        const { data } = await AiAgentsAPI.createKnowledgeSource(
+          agentId,
+          attributes
+        );
+        return camelcaseKeys(data.payload, { deep: true });
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async updateKnowledgeSource(agentId, sourceId, attributes) {
+      try {
+        const { data } = await AiAgentsAPI.updateKnowledgeSource(
+          agentId,
+          sourceId,
+          attributes
+        );
+        return camelcaseKeys(data.payload, { deep: true });
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async destroyKnowledgeSource(agentId, sourceId) {
+      try {
+        await AiAgentsAPI.destroyKnowledgeSource(agentId, sourceId);
+        return true;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async reprocessKnowledgeSource(agentId, sourceId) {
+      try {
+        const { data } = await AiAgentsAPI.reprocessKnowledgeSource(
+          agentId,
+          sourceId
+        );
+        return camelcaseKeys(data.payload, { deep: true });
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
   },
 });

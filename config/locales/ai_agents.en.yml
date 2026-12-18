@@ -16,3 +16,20 @@ en:
       reply_failed: 'The AI agent could not answer right now (failed to reach the AI provider).'
       provider_unauthorized: 'The AI provider refused this key. Check it and try again.'
       provider_unsafe: "This address can't be used: it must be a public HTTPS address."
+    knowledge:
+      limit_reached: 'The knowledge base has reached its file limit. Remove one before adding another.'
+      no_file: 'This source has no stored file to read again.'
+      failure:
+        unknown_type: 'This file type is not supported. Send a PDF, a DOCX, an XLSX, a CSV or a text file.'
+        too_large: 'This file is too large for the knowledge base.'
+        too_many_entries: 'This file has too many parts and was refused.'
+        too_large_uncompressed: 'This file expands to too much content and was refused.'
+        corrupt_archive: 'This file is damaged and could not be read.'
+        corrupt_file: 'This file is damaged and could not be read.'
+        macro: 'Files with macros are not accepted. Save a copy without macros and send it again.'
+        legacy_office: 'Old Office files (.doc, .xls, .ppt) are not accepted. Save as .docx, .xlsx or PDF and send it again.'
+        scanned_pdf: 'This PDF has no readable text (it looks scanned). Send a text PDF or type the content here.'
+        encrypted_pdf: 'This PDF is password-protected and could not be read.'
+        no_text: 'No readable text was found in this file.'
+        no_records: 'No rows were found in this file.'
+        internal_error: 'The file could not be read. Check it and try again.'

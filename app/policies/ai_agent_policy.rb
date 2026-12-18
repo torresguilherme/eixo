@@ -45,4 +45,10 @@ class AiAgentPolicy < ApplicationPolicy
   def models?
     @account_user.administrator?
   end
+
+  # Actions of the agent's knowledge base (nested controller), which the same
+  # administrators manage as the rest of the agent.
+  def reprocess?
+    @account_user.administrator?
+  end
 end

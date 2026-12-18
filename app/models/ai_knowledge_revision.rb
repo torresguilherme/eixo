@@ -14,6 +14,8 @@ class AiKnowledgeRevision < ApplicationRecord
   validates :number, numericality: { only_integer: true, greater_than: 0 }
   validates :status, inclusion: { in: STATUSES }
 
+  scope :ready, -> { where(status: 'ready') }
+
   def ready?
     status == 'ready'
   end
