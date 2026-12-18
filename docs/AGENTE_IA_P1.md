@@ -391,3 +391,20 @@ fictícia.
 - Front específico: `pnpm exec vitest run app/javascript/dashboard/routes/dashboard/settings/aiAgent`.
 - Visual: abrir `/ai-agent` nos seis itens, em claro/escuro e nas larguras 320/390/768/1024/1440/1920 px.
 
+### Validação visual (Playwright) e correções
+
+- Percorridas as seis seções em claro e escuro e nas larguras 320/390/768/1024/1440/1920 px, com agente
+  publicado e com agente só em rascunho. Sem estouro horizontal em nenhuma largura (a barra de abas rola
+  na horizontal quando não cabe); foco de teclado visível nas abas; modais e estados de carregamento,
+  vazio e erro conferidos.
+- Dois defeitos achados na validação e corrigidos no commit `38154b6623`:
+  - `create` de agente criava a primeira versão **publicada**, então o onboarding nascia "em uso". Agora
+    o `create` aceita `draft: true` (usado pelo onboarding) e mantém a primeira versão como rascunho, sem
+    mudar a tela beta.15 (`Index.vue`), que segue criando já em uso.
+  - `Central.vue` não carregava as inboxes (é página de módulo, fora do `SettingsWrapper`), então mostrava
+    "Conecte um canal" mesmo havendo canais; agora busca as inboxes por conta própria.
+- Ajuste de apresentação: a `PublishBar` ganhou estado de carregamento ("Verificando o que os clientes
+  veem…") e cópia própria para rascunho **sem** versão publicada ("{count} alteração(ões) no rascunho. O
+  agente ainda não responde aos clientes."), em vez de dizer que os clientes veem a versão publicada.
+
+

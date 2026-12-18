@@ -20,18 +20,26 @@ const loading = ref(false);
 const publishing = ref(false);
 const reviewDialog = ref(null);
 const note = ref('');
+let loadToken = 0;
 
 const changes = computed(() => draft.value?.changes || []);
 const hasDraft = computed(() => Boolean(draft.value));
 
 const load = async () => {
   if (!props.agent?.id) return;
+  const agentId = props.agent.id;
+  // Switching agents fires load twice (mount + watch). Only the response for
+  // the agent selected last may write state, so a slow earlier request never
+  // overwrites the agent on screen.
+  loadToken += 1;
+  const token = loadToken;
   loading.value = true;
   // Clear the previous agent's state so the bar never flashes another agent's
   // "in use" copy while this agent's draft is on its way.
   draft.value = null;
   publishedNumber.value = null;
-  const result = await store.fetchDraft(props.agent.id);
+  const result = await store.fetchDraft(agentId);
+  if (token !== loadToken || props.agent?.id !== agentId) return;
   if (result && !(result instanceof Error)) {
     draft.value = result.draft;
     publishedNumber.value = result.publishedNumber;
@@ -101,7 +109,7 @@ defineExpose({ reload: load });
       </span>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <Button
         v-if="hasDraft"
         ghost
