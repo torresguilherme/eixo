@@ -152,7 +152,7 @@ class AiAgents::Pipeline
     @state.record_turn(parsed: parsed, changed: changed, codes: @codes, customer_repeated: @context.customer_repeated, now: @now)
     if parsed[:handoff]
       @state.record_handoff
-      reply = verdict.ok? ? parsed[:reply].presence : nil
+      reply = verdict.ok? ? verdict.reply.presence : nil
       return result(:handoff, reply: reply, reason: parsed[:handoff_reason].presence || 'pedido do modelo', parsed: parsed,
                               changed: changed)
     end

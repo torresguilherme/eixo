@@ -7,6 +7,11 @@
 #   output_param   max_tokens, or max_completion_tokens (OpenAI's newer models)
 #   context_tokens how much input the model takes (the agent's own budget is
 #                  usually smaller, see AiAgents::Limits)
+#   extra          fields added to every request. DeepSeek's current models
+#                  reason before answering by default; that reasoning is
+#                  billed, slow, and in a real test used up the whole output
+#                  budget in 20% of the calls (finish_reason "length", empty
+#                  answer). A customer reply does not need it, so it is off.
 #
 # Instructions always go in a "system" message, which every provider here
 # accepts. No temperature is sent: models that only take the default reject
@@ -16,14 +21,15 @@
 # model that changed), the refusal is remembered for that provider, address
 # and model, and the next requests go straight to the next format down.
 module AiProviders::Capabilities
-  Set = Struct.new(:structured, :output_param, :context_tokens, :max_output_tokens, keyword_init: true)
+  Set = Struct.new(:structured, :output_param, :context_tokens, :max_output_tokens, :extra, keyword_init: true)
 
   LADDER = %w[json_schema json_object prompt].freeze
-  DEFAULT = { structured: 'json_object', output_param: 'max_tokens', context_tokens: 32_000, max_output_tokens: 4096 }.freeze
+  DEFAULT = { structured: 'json_object', output_param: 'max_tokens', context_tokens: 32_000, max_output_tokens: 4096,
+              extra: {} }.freeze
   PROVIDERS = {
     'openai' => { structured: 'json_schema', output_param: 'max_completion_tokens', context_tokens: 128_000 },
     'gemini' => { structured: 'json_schema', context_tokens: 128_000 },
-    'deepseek' => { structured: 'json_object', context_tokens: 64_000 },
+    'deepseek' => { structured: 'json_object', context_tokens: 64_000, extra: { thinking: { type: 'disabled' } } },
     'openrouter' => { structured: 'json_object' },
     'groq' => { structured: 'json_object' },
     'mistral' => { structured: 'json_object' },
