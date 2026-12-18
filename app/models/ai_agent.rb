@@ -47,6 +47,7 @@ class AiAgent < ApplicationRecord
   belongs_to :inbox, optional: true
   has_many :channels, class_name: 'AiAgentChannel', dependent: :destroy
   has_many :versions, class_name: 'AiAgentVersion', dependent: :delete_all
+  has_many :knowledge_sources, class_name: 'AiKnowledgeSource', dependent: :nullify
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :schedule, inclusion: { in: SCHEDULES }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_150258) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -286,6 +286,82 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_150258) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["conversation_id"], name: "index_ai_conversation_states_on_conversation_id", unique: true
+  end
+
+  create_table "ai_knowledge_chunks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_knowledge_revision_id", null: false
+    t.string "kind", default: "passage", null: false
+    t.integer "position", default: 0, null: false
+    t.jsonb "data", default: {}, null: false
+    t.text "search_text", default: "", null: false
+    t.integer "page"
+    t.string "sheet"
+    t.integer "row_number"
+    t.bigint "catalog_product_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.virtual "tsv", type: :tsvector, as: "to_tsvector('portuguese'::regconfig, COALESCE(search_text, ''::text))", stored: true
+    t.index ["account_id"], name: "index_ai_knowledge_chunks_on_account_id"
+    t.index ["ai_knowledge_revision_id", "position"], name: "idx_on_ai_knowledge_revision_id_position_1102bfa20f"
+    t.index ["catalog_product_id"], name: "index_ai_knowledge_chunks_on_catalog_product_id"
+    t.index ["tsv"], name: "index_ai_knowledge_chunks_on_tsv", using: :gin
+  end
+
+  create_table "ai_knowledge_conflicts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_knowledge_source_id", null: false
+    t.bigint "ai_knowledge_chunk_id"
+    t.bigint "catalog_product_id"
+    t.string "kind", default: "value", null: false
+    t.string "status", default: "open", null: false
+    t.jsonb "details", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status"], name: "index_ai_knowledge_conflicts_on_account_id_and_status"
+    t.index ["ai_knowledge_source_id"], name: "index_ai_knowledge_conflicts_on_ai_knowledge_source_id"
+  end
+
+  create_table "ai_knowledge_revisions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_knowledge_source_id", null: false
+    t.integer "number", null: false
+    t.string "status", default: "pending", null: false
+    t.string "failure_reason"
+    t.string "checksum"
+    t.bigint "byte_size", default: 0, null: false
+    t.integer "page_count"
+    t.integer "record_count"
+    t.integer "chunk_count", default: 0, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_ai_knowledge_revisions_on_account_id"
+    t.index ["ai_knowledge_source_id", "number"], name: "idx_on_ai_knowledge_source_id_number_f6c883a052", unique: true
+    t.index ["ai_knowledge_source_id", "status"], name: "idx_on_ai_knowledge_source_id_status_a0fa262dbb"
+  end
+
+  create_table "ai_knowledge_sources", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id"
+    t.string "name", null: false
+    t.string "kind", default: "document", null: false
+    t.string "status", default: "pending", null: false
+    t.string "failure_reason"
+    t.string "checksum"
+    t.bigint "byte_size", default: 0, null: false
+    t.integer "page_count"
+    t.integer "record_count"
+    t.integer "use_count", default: 0, null: false
+    t.datetime "expires_at"
+    t.datetime "discarded_at"
+    t.boolean "active", default: true, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "ai_agent_id"], name: "index_ai_knowledge_sources_on_account_id_and_ai_agent_id"
+    t.index ["account_id", "checksum"], name: "index_ai_knowledge_sources_on_account_id_and_checksum"
+    t.index ["account_id", "status"], name: "index_ai_knowledge_sources_on_account_id_and_status"
   end
 
   create_table "applied_slas", force: :cascade do |t|

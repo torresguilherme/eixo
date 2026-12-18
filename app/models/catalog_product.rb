@@ -14,6 +14,8 @@ class CatalogProduct < ApplicationRecord
   has_many :kit_usages, class_name: 'CatalogProductComponent', foreign_key: :component_product_id,
                         dependent: :destroy_async, inverse_of: :component_product
   has_many :component_products, through: :components, source: :component_product
+  has_many :knowledge_conflicts, class_name: 'AiKnowledgeConflict', dependent: :nullify
+  has_many :knowledge_chunks, class_name: 'AiKnowledgeChunk', dependent: :nullify
 
   enum :product_type, PRODUCT_TYPES, validate: true
 

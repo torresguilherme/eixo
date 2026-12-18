@@ -6,6 +6,7 @@ module AccountBusinessModules
   extend ActiveSupport::Concern
   include AccountPix
   include AccountAiAgents
+  include AccountAiKnowledge
 
   included do
     has_many :pipelines, dependent: :destroy_async
