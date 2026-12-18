@@ -7,6 +7,10 @@ RSpec.describe AutomationFlows::FirstMessageOfDayService do
   let(:contact_inbox) { create(:contact_inbox, contact: contact, inbox: inbox) }
   let(:conversation) { create(:conversation, account: account, inbox: inbox, contact: contact, contact_inbox: contact_inbox) }
 
+  # Midday, so "2 hours ago" and "yesterday" never cross the day boundary
+  # whatever hour the suite runs at.
+  around { |example| travel_to(Time.zone.local(2026, 12, 17, 12)) { example.run } }
+
   before { account.enable_features!('crm_pipeline') }
 
   def incoming_message(content: 'oi', created_at: Time.current, conversation: self.conversation)
