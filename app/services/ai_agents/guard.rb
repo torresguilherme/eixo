@@ -48,11 +48,11 @@ class AiAgents::Guard
 
   def check(parsed)
     reply = parsed[:reply].to_s
-    claim_codes, amounts = AiAgents::Guard::ClaimVerifier.new(@context[:sources]).verify(parsed[:claims])
+    claim_codes, amounts, text_amounts = AiAgents::Guard::ClaimVerifier.new(@context[:sources]).verify(parsed[:claims])
     codes = claim_codes
     unless parsed[:handoff] && reply.blank?
       codes += AiAgents::Guard::Grounding.new(sources: @context[:sources], customer_text: @context[:customer_text],
-                                              verified_amounts: amounts).codes(reply)
+                                              verified_amounts: amounts, text_amounts: text_amounts).codes(reply)
       codes += text_codes(reply) + circle_codes(parsed, reply)
     end
     Verdict.new(codes: codes.uniq, reply: shorten(reply.gsub(SOURCE_TAG, '')))

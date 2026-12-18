@@ -13,15 +13,21 @@ class AiAgents::Guard::ClaimVerifier
     @sources = sources
   end
 
-  # [codes, verified amounts]
+  # [codes, verified amounts, verified amounts written in a company text
+  # rather than the catalog (fees: "taxa de entrega de R$ 10,00")]
   def verify(claims)
     codes = []
     amounts = []
+    text_amounts = []
     Array(claims).each do |claim|
       code = check(claim)
-      code ? codes << code : (amounts << claim[:amount] if claim[:amount])
+      next codes << code if code
+      next unless claim[:amount]
+
+      amounts << claim[:amount]
+      text_amounts << claim[:amount] if source_for(claim)&.kind.to_s != 'catalog' && source_for(claim)
     end
-    [codes.uniq, amounts]
+    [codes.uniq, amounts, text_amounts]
   end
 
   private
@@ -93,10 +99,17 @@ class AiAgents::Guard::ClaimVerifier
     return false unless (value.scan(/\d+/) - source.text.to_s.scan(/\d+/)).empty?
     return true if AiAgents::TextMatch.contains?(source.text, value)
 
-    words = AiAgents::TextMatch.tokens(value).reject { |word| word.length < 3 }
-    return true if words.empty?
+    # With its numbers already found in the source, a statement may carry a
+    # bit more wording ("entregamos em até 8 km da loja").
+    shared_words(value, source.text) >= (value.match?(/\d/) ? 0.6 : 0.7)
+  end
 
-    source_words = AiAgents::TextMatch.tokens(source.text).to_set
-    (words.count { |word| source_words.include?(word) }.to_f / words.size) >= 0.7
+  # Share of the statement's words (3+ letters) that are in the source.
+  def shared_words(value, text)
+    words = AiAgents::TextMatch.tokens(value).reject { |word| word.length < 3 }
+    return 1.0 if words.empty?
+
+    source_words = AiAgents::TextMatch.tokens(text).to_set
+    words.count { |word| source_words.include?(word) }.to_f / words.size
   end
 end

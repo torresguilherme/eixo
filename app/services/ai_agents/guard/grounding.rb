@@ -1,18 +1,22 @@
 # Checks that times, durations and percentages in a reply come from the
 # company's information (or repeat what the customer said, for times and
 # durations), and that every amount of money is the price of the product it
-# is written next to.
+# is written next to. An amount in a clause that names no product may also
+# be a fee the model declared from a company text ("..., e a taxa de entrega
+# é R$ 10,00"); a catalog price never passes that way, so "a torta custa,
+# sim, R$ 65,00" still has to be the torta's price.
 class AiAgents::Guard::Grounding
   TIME = /\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))(?![\d%])/i
   DURATION = /\b(\d+)\s*(dias?|horas?|semanas?|meses|m[eê]s|minutos?|anos?)(\s+[úu]teis)?\b/i
   PERCENT = /(\d+(?:[.,]\d+)?)\s?%/
   STOPWORDS = %w[de da do das dos e com para a o em].freeze
 
-  def initialize(sources:, customer_text:, verified_amounts:)
+  def initialize(sources:, customer_text:, verified_amounts:, text_amounts: [])
     @sources = sources.values
     @source_text = @sources.map(&:text).join("\n")
     @customer_text = customer_text.to_s
     @verified_amounts = verified_amounts
+    @text_amounts = text_amounts
   end
 
   def codes(reply)
@@ -27,14 +31,19 @@ class AiAgents::Guard::Grounding
   private
 
   def amounts_ok?(reply)
-    AiAgents::Guard::Money.scan(reply).all? do |found|
-      product = nearest_product(found[:before], found[:after])
-      if product
-        AiAgents::Guard::Money.same?(product.price, found[:amount])
-      else
-        @verified_amounts.any? { |amount| AiAgents::Guard::Money.same?(amount, found[:amount]) }
-      end
-    end
+    AiAgents::Guard::Money.scan(reply).all? { |found| amount_ok?(found) }
+  end
+
+  def amount_ok?(found)
+    clause = found[:before].split(/[.!?\n,;]|\be\b/).last.to_s
+    return true if last_mentioned(clause).nil? && declared?(@text_amounts, found[:amount])
+
+    product = nearest_product(found[:before], found[:after])
+    product ? AiAgents::Guard::Money.same?(product.price, found[:amount]) : declared?(@verified_amounts, found[:amount])
+  end
+
+  def declared?(amounts, value)
+    amounts.any? { |amount| AiAgents::Guard::Money.same?(amount, value) }
   end
 
   # The product named closest before the amount in its own sentence, else the

@@ -79,7 +79,7 @@ RSpec.describe AiAgents::Guard do
                            price: 95.to_d, available: true),
         'C3' => source.new(id: 'C3', kind: 'catalog', name: 'Bolo de cenoura', text: 'Bolo de cenoura: R$ 65,00', price: 65.to_d, available: true),
         'C4' => source.new(id: 'C4', kind: 'catalog', name: 'Torta de limão', text: 'Torta de limão: R$ 70,00', price: 70.to_d, available: false),
-        'P:delivery_info' => source.new(id: 'P:delivery_info', kind: 'profile', text: 'Taxa de entrega de R$ 10,00.'),
+        'P:delivery_info' => source.new(id: 'P:delivery_info', kind: 'profile', text: 'Taxa de entrega de R$ 10,00. Entregamos em até 8 km.'),
         'F2' => source.new(id: 'F2', kind: 'faq', text: 'P: Fazem bolo personalizado? R: Sim, com 48 horas de antecedência.'),
         'R' => source.new(id: 'R', kind: 'rules', text: '- Encomendas de bolo precisam de 48 horas de antecedência.'),
         'H' => source.new(id: 'H', kind: 'hours', text: "- Domingo: fechado\n- Segunda: 07:00 às 19:00\n- Terça: 07:00 às 19:00\n" \
@@ -106,6 +106,20 @@ RSpec.describe AiAgents::Guard do
       fee = { type: 'price', source: 'P:delivery_info', product: '', amount: 10, value: 'Taxa de entrega de R$ 10,00' }
       expect(check('A taxa de entrega é de R$ 10,00.', claims: [fee])).to be_ok
       expect(check('A taxa de entrega é de R$ 12,00.', claims: [fee.merge(amount: 12)]).codes).to include('price_mismatch', 'unverified_amount')
+    end
+
+    it 'takes a declared fee in a clause of its own, but never lets a catalog price float free' do
+      fee = { type: 'price', source: 'P:delivery_info', product: '', amount: 10, value: 'taxa de entrega de R$ 10,00' }
+      expect(check('O bolo de chocolate com morango sai por R$ 95,00, e a taxa de entrega é R$ 10,00.', claims: [fee])).to be_ok
+      cenoura = { type: 'price', source: 'C3', product: 'Bolo de cenoura', amount: 65, value: 'R$ 65,00' }
+      expect(check('A torta de limão custa, sim, R$ 65,00.', claims: [cenoura]).codes).to include('unverified_amount')
+    end
+
+    it 'accepts a statement whose numbers are in the source despite extra wording' do
+      policy = { type: 'policy', source: 'P:delivery_info', product: '', amount: nil, value: 'entregamos em até 8 km da loja' }
+      expect(check('Entregamos em até 8 km da loja.', claims: [policy])).to be_ok
+      expect(check('Entregamos em até 9 km da loja.', claims: [policy.merge(value: 'entregamos em até 9 km da loja')]).codes)
+        .to include('unverified_claim')
     end
 
     it 'checks opening hours by structure, not wording' do

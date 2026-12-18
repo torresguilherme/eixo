@@ -190,6 +190,7 @@ class AiAgents::PromptBuilder
       - asks: lista do que o reply pergunta ao cliente, entre: #{AiAgents::ResponseParser::ASK_KEYS.join(', ')}.
       - facts: o que o cliente informou nas mensagens dele, como objetos {key, value, kind}; key entre #{AiAgents::Memory::FactSet::KEYS.join(', ')}; kind entre stated, corrected (corrigiu algo dito antes) e removed (pediu para esquecer ou disse que está errado). Copie o valor como o cliente escreveu.
       - claims: cada informação da empresa que o reply afirma, como objetos {type, source, product, amount, value}; type entre #{AiAgents::ResponseParser::CLAIM_TYPES.join(', ')}; source é o código entre colchetes de onde veio; product é o nome do produto (ou ""); amount é o valor numérico (ou null); value é o trecho afirmado.
+      No histórico, as suas respostas anteriores aparecem resumidas, só com a chave reply. A resposta de agora traz sempre todas as chaves acima. Os códigos entre colchetes são só para claims: nunca os escreva no reply.
     FORMAT
   end
 
