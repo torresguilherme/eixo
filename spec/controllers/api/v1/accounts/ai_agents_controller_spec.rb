@@ -43,6 +43,16 @@ RSpec.describe 'AI agents API', type: :request do
     )
   end
 
+  it 'keeps the emoji mode and when to ask the name exactly as saved' do
+    ai_agent = create(:ai_agent, account: account, inbox: inbox)
+
+    patch "#{base_url}/#{ai_agent.id}", params: { ai_agent: { settings: { emoji_mode: 'natural', name_timing: 'never' } } },
+                                        headers: administrator.create_new_auth_token, as: :json
+
+    expect(response.parsed_body.dig('payload', 'settings')).to include('emoji_mode' => 'natural', 'name_timing' => 'never')
+    expect(ai_agent.reload).to have_attributes(emoji_mode: 'natural', name_timing: 'never')
+  end
+
   it 'updates an agent without moving it to another inbox' do
     ai_agent = create(:ai_agent, account: account, inbox: inbox)
     other_inbox = create(:inbox, account: account)

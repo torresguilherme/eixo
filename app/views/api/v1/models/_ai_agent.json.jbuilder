@@ -15,6 +15,8 @@ json.settings do
   json.tone ai_agent.tone
   json.reply_length ai_agent.reply_length
   json.use_emojis ai_agent.use_emojis?
+  json.emoji_mode ai_agent.emoji_mode
+  json.name_timing ai_agent.name_timing
   json.rules ai_agent.rules
   json.faq ai_agent.faq
 end

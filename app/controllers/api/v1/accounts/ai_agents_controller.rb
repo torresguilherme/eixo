@@ -112,7 +112,7 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
   def permitted_params
     params.require(:ai_agent).permit(:inbox_id, :enabled, :name, :schedule, :business_description,
                                      :instructions, :handoff_message, :use_catalog,
-                                     settings: [:tone, :reply_length, :use_emojis, :emoji_mode, :business_type,
+                                     settings: [:tone, :reply_length, :use_emojis, :emoji_mode, :name_timing, :business_type,
                                                 { limits: AiAgents::Limits::DEFAULTS.keys },
                                                 *AiAgent::PROFILE_FIELDS, { rules: [] }, { faq: %i[question answer] }])
   end
