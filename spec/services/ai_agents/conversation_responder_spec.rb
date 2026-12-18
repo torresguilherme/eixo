@@ -62,7 +62,7 @@ RSpec.describe AiAgents::ConversationResponder do
 
       expect(chat_messages).to eq([
                                     ['user', 'Oi, quero saber dos serviços'],
-                                    ['assistant', 'Olá! Sou a Lia, assistente virtual. Qual é o seu nome?'],
+                                    ['assistant', { reply: 'Olá! Sou a Lia, assistente virtual. Qual é o seu nome?' }.to_json],
                                     ['user', 'Guilherme Torres']
                                   ])
       expect(system_prompt).to include('Você já se apresentou nesta conversa')
@@ -217,6 +217,19 @@ RSpec.describe AiAgents::ConversationResponder do
       expect(contents.size).to be < 20
       expect(contents.first).not_to include('número 0 ')
     end
+  end
+
+  it 'shows the model its own earlier replies in the JSON shape it must answer in' do
+    agent_says('Olá! Sou a Lia. Qual é o seu nome?', at: 2.minutes.ago)
+    message = customer_says('Carla')
+    provider.reply(reply: 'Prazer, Carla!')
+
+    respond_to(message)
+
+    history = provider.last_messages.drop(1)
+    expect(history.map { |entry| entry['role'] }).to eq(%w[assistant user])
+    expect(JSON.parse(history.first['content'])).to eq('reply' => 'Olá! Sou a Lia. Qual é o seu nome?')
+    expect(history.last['content']).to eq('Carla')
   end
 
   describe 'reliability of what is said' do
@@ -485,6 +498,31 @@ RSpec.describe AiAgents::ConversationResponder do
       respond_to(message)
 
       expect(notes.last).to include('não estava avançando')
+    end
+
+    # Seen with the real DeepSeek model: 200 OK, finish_reason "stop" and a
+    # content of blank lines.
+    it 'asks once more after an empty answer and counts its tokens' do
+      message = customer_says('Oi')
+      provider.respond_with("\n\n  \n", usage: { prompt_tokens: 900, completion_tokens: 40 })
+              .reply(reply: 'Olá! Como posso ajudar?')
+
+      respond_to(message)
+
+      expect(provider.calls).to eq(2)
+      expect(sent).to eq(['Olá! Como posso ajudar?'])
+      expect(AiAgentRun.last).to have_attributes(status: 'sent', input_tokens: 1020, output_tokens: 70)
+    end
+
+    it 'goes to the team when the answer keeps coming back empty' do
+      message = customer_says('Oi')
+      provider.respond_with(' ').respond_with(' ')
+
+      respond_to(message)
+
+      expect(provider.calls).to eq(2)
+      expect(sent.last).to eq(agent.handoff_text)
+      expect(AiAgentRun.last).to have_attributes(status: 'handed_off', outcome_reason: 'provider_invalid_response')
     end
 
     it 'answers even when the job holds a stale, modified copy of the conversation' do

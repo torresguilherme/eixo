@@ -18,11 +18,13 @@ class AiProviders::Completion
   # kind: :auth, :rate_limit, :timeout, :unavailable, :bad_request,
   #       :unsupported_format, :invalid_response, :unsafe_endpoint
   class Error < StandardError
-    attr_reader :kind, :retry_after
+    attr_reader :kind, :retry_after, :usage
 
-    def initialize(kind, message = nil, retry_after: nil)
+    # usage: tokens the provider billed for a call that still failed (an empty answer).
+    def initialize(kind, message = nil, retry_after: nil, usage: nil)
       @kind = kind
       @retry_after = retry_after
+      @usage = usage
       super(AiAgents::Redactor.call(message || kind.to_s))
     end
 
@@ -82,14 +84,18 @@ class AiProviders::Completion
 
     data = JSON.parse(response.body.to_s)
     content = data.dig('choices', 0, 'message', 'content')
-    raise Error.new(:invalid_response, 'empty completion') unless content.is_a?(String) && content.strip.present?
+    usage = usage_of(data)
+    raise Error.new(:invalid_response, 'empty completion', usage: usage) unless content.is_a?(String) && content.strip.present?
 
-    usage = data['usage'] || {}
-    Response.new(content: content, input_tokens: usage['prompt_tokens'].to_i, output_tokens: usage['completion_tokens'].to_i,
-                 model: data['model'].presence || @config.model, latency_ms: elapsed_ms(started),
+    Response.new(content: content, **usage, model: data['model'].presence || @config.model, latency_ms: elapsed_ms(started),
                  structured: @capabilities.structured)
   rescue JSON::ParserError
     raise Error.new(:invalid_response, 'provider answered something that is not JSON')
+  end
+
+  def usage_of(data)
+    usage = data.is_a?(Hash) && data['usage'].is_a?(Hash) ? data['usage'] : {}
+    { input_tokens: usage['prompt_tokens'].to_i, output_tokens: usage['completion_tokens'].to_i }
   end
 
   def elapsed_ms(started)
