@@ -350,8 +350,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
     t.string "failure_reason"
     t.string "checksum"
     t.bigint "byte_size", default: 0, null: false
-    t.integer "page_count"
-    t.integer "record_count"
     t.integer "use_count", default: 0, null: false
     t.datetime "expires_at"
     t.datetime "discarded_at"

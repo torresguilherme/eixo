@@ -13,7 +13,7 @@ class AiKnowledgeSource < ApplicationRecord
 
   belongs_to :account
   belongs_to :ai_agent, optional: true
-  has_many :revisions, -> { order(number: :asc) }, class_name: 'AiKnowledgeRevision', dependent: :destroy
+  has_many :revisions, -> { order(number: :asc) }, class_name: 'AiKnowledgeRevision', dependent: :destroy, inverse_of: :ai_knowledge_source
   has_many :chunks, through: :revisions, class_name: 'AiKnowledgeChunk'
   has_many :conflicts, class_name: 'AiKnowledgeConflict', dependent: :destroy
 

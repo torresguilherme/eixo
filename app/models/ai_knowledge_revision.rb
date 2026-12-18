@@ -8,7 +8,7 @@ class AiKnowledgeRevision < ApplicationRecord
 
   belongs_to :account
   belongs_to :ai_knowledge_source, touch: true
-  has_many :chunks, -> { order(position: :asc) }, class_name: 'AiKnowledgeChunk', dependent: :destroy
+  has_many :chunks, -> { order(position: :asc) }, class_name: 'AiKnowledgeChunk', dependent: :destroy, inverse_of: :ai_knowledge_revision
   has_one_attached :file
 
   validates :number, numericality: { only_integer: true, greater_than: 0 }

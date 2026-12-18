@@ -46,8 +46,6 @@ class CreateAiKnowledgeBase < ActiveRecord::Migration[8.1]
       t.string :failure_reason
       t.string :checksum
       t.bigint :byte_size, null: false, default: 0
-      t.integer :page_count
-      t.integer :record_count
       t.integer :use_count, null: false, default: 0
       t.datetime :expires_at
       t.datetime :discarded_at
