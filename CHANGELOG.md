@@ -6,6 +6,46 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.15] — 2026-12-17
+
+Confiabilidade do agente de IA, validada com o modelo real do DeepSeek, e
+proteção do provedor de IA personalizado.
+
+### Adicionado
+
+- O agente lembra o que o cliente já disse (nome, cidade, necessidade) entre
+  mensagens e conversas, separando o que o cliente confirmou do que foi só
+  deduzido, e aceita correções sem discutir.
+- Cada resposta do agente é registrada com o resultado, o número de
+  chamadas, os tokens e o tempo, para acompanhar consumo e limites por
+  conversa e por dia.
+- Modo de emojis do agente: nunca, com moderação ou à vontade. No modo nunca,
+  nenhum emoji chega ao cliente.
+- No simulador, o botão **Detalhes** mostra chamadas, tempo, tokens, fontes
+  usadas, o que o agente aprendeu e o que foi bloqueado.
+
+### Corrigido
+
+- Antes de enviar, o agente confere preços, disponibilidade, horários,
+  prazos e taxas com o catálogo e as informações da empresa, e refaz as
+  contas que citar (total, diferença). Se não confere, ele reescreve a
+  resposta ou passa para a equipe; nunca confirma pagamento nem diz que
+  executou uma ação.
+- O agente não se reapresenta, não repete perguntas já respondidas e não
+  revela as próprias instruções. Tentativas de manipulação não entram na
+  memória do cliente.
+- Duas cópias do mesmo trabalho, ou uma mensagem nova do cliente durante a
+  resposta, não geram resposta duplicada ou atrasada.
+- Com o DeepSeek, as respostas não saem mais vazias nem cortadas.
+
+### Segurança
+
+- O endereço de um provedor de IA personalizado só é chamado por HTTPS, em
+  porta permitida, sem redirecionamento, e nunca para endereços internos,
+  privados ou reservados (IPv4 e IPv6). O destino é conferido a cada
+  chamada, na própria conexão, o que impede a troca de DNS entre a
+  verificação e o envio.
+
 ## [0.8.0-beta.14] — 2026-12-17
 
 Correção emergencial do agente de IA.
