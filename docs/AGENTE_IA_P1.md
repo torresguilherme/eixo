@@ -252,3 +252,82 @@ com a equipe"); se insistir, a conversa vai para a equipe.
 - Leitura de arquivos só em job, um por empresa por vez, com limites de tamanho; sem processo externo.
 - Nenhum serviço novo no Swarm. Medição de memória do Sidekiq ao ler os arquivos de teste maiores antes de
   cada entrega.
+
+## 9. Estado da implementação (P1.2 — base de conhecimento)
+
+Registro do que foi entregue no P1.2, na branch `feat/agente-ia-p1`, com os testes que sustentam cada parte.
+Escopo confirmado com o responsável: **back-end + API + tela mínima de validação**.
+
+### Modelo de dados
+
+- Migração `create_ai_knowledge_base`: `ai_knowledge_sources`, `ai_knowledge_revisions`, `ai_knowledge_chunks`
+  e `ai_knowledge_conflicts`. Aplicada, revertida e reaplicada; o `db/schema.rb` volta igual.
+- `ai_knowledge_chunks.tsv` é coluna gerada (guardada) pelo Postgres:
+  `to_tsvector('portuguese', coalesce(search_text, ''))`. Fica em DSL (`t.virtual … stored: true`), sem SQL cru.
+- `AiKnowledgeChunk` traz `pg_search_scope :full_text` (dicionário português, `prefix`, **`any_word`** — a
+  pergunta traz palavras que o documento não tem; sem isso a busca por "vocês entregam?" não acha "entregamos")
+  e `:similar` (trigramas, para código de produto e erro de digitação), `ABBREVIATIONS` e
+  `normalize_for_search` (sem acento, minúsculo, abreviações expandidas).
+- Fontes: `active`, `discarded_at`, `expires_at`, `status`, `use_count`; escopos `usable`/`live`; `record_use!`.
+
+### Leitura de arquivos (`app/services/ai_agents/knowledge/`)
+
+- `Security` decide o tipo pelo **conteúdo** (Marcel + rubyzip para OOXML), nunca pela extensão; recusa macro
+  (docm/xlsm…), Office antigo (`.doc`/`.xls`/`.ppt`, com orientação de converter), zip bomb, arquivo grande e
+  tipo desconhecido. Nada é executado e nenhum recurso externo é buscado.
+- `Extractor` + leitores `Pdf`, `Docx`, `Xlsx`, `Csv`, `Text`. `Limits` fixa os tetos (10 MB por arquivo,
+  50 MB descomprimido, 300 páginas, 9000 linhas, 60 colunas, 200 mil caracteres, 200 fontes/empresa).
+- Planilha vira **linha inteira** (`data` com cabeçalhos, valores, aba e número da linha), sem achatar; CSV
+  guarda o número de linha físico (`CSV#lineno`, não o índice do registro). PDF sem texto legível
+  (digitalizado) falha com `scanned_pdf`; PDF com senha, com `encrypted_pdf`.
+- Dependência nova: `pdf-reader ~> 2.16` (puro Ruby, com `afm`/`Ascii85`/`hashery`), no Gemfile com
+  `require: false`.
+
+### Processamento e busca
+
+- `Ingestion` lê o arquivo no **job** `AiAgents::Knowledge::ProcessJob` (fila `low`), cria os trechos e roda o
+  `ConflictDetector` (preço/estoque contra o catálogo). Devolve a revisão para o job fixá-la.
+- `Retriever` (só Postgres): busca por empresa, no máximo 8 trechos, filtrando fontes vivas **na hora**
+  (ativa, não excluída, não vencida, `ready`) e **nunca** trecho sob conflito aberto. Aceita `revision_ids`
+  (as revisões fixadas pela versão) e, sem isso, usa a última revisão pronta de cada fonte.
+- `Pin` mantém as revisões fixadas na **versão**: arquivo novo/substituído entra no rascunho (testável no
+  Laboratório) e só chega aos clientes quando o rascunho é publicado; a revisão anterior continua respondendo
+  até lá. Desativar, excluir ou vencer a validade vale na hora, para qualquer versão (filtro em tempo de
+  consulta). O conjunto vive em `version.config['knowledge']['revision_ids']`; `AiAgents::Runtime` e
+  `AiAgents::Versions` carregam/gravam esse conjunto.
+
+### Integração com o agente (mesmo caminho para real e laboratório)
+
+- `PromptBuilder` passa a aceitar `documents:`; cada trecho vira uma fonte `[K…]` com `kind: 'document'`
+  (texto da empresa, **não** catálogo), com o texto da linha já montado (aba, linha, colunas).
+- `ContextBuilder` chama o `Retriever` com a pergunta do cliente e as revisões fixadas; o Laboratório
+  (`Sandbox`) e o atendimento real (`ConversationResponder`) passam pelo mesmo `ContextBuilder`.
+- `Guard::SOURCE_TAG` passa a remover também `[K…]` da resposta. Preço de documento para produto **do catálogo**
+  continua barrado (o catálogo prevalece; o conflito não é resolvido em silêncio).
+
+### API e tela
+
+- Rotas sob o agente: `knowledge_sources` (`index`, `create`, `show`, `update`, `destroy`) e
+  `member post :reprocess`; política reaproveita `AiAgentPolicy` (só administradores).
+- `KnowledgeSourcesController`: aceita arquivo (lê em job, fixa no rascunho) ou texto digitado (pronto na
+  hora); renomear/ligar/desligar/validade; substituir arquivo (nova revisão); ler de novo; excluir (soft).
+  Motivos de recusa traduzidos em `config/locales/ai_agents.{en,pt_BR}.yml` (`ai_agents.knowledge.failure.*`).
+- Tela mínima: componente `KnowledgeBase.vue` dentro do passo "Ensine o agente sobre a sua empresa" da tela do
+  agente, com os componentes que já existem (`Button`, `Switch`, `TextArea`), sem gradientes, sombras ou cards
+  empilhados (identidade do DESIGN.md/Attio). Textos em `AI_AGENT.KNOWLEDGE` (`en` e `pt_BR`).
+
+### Testes (todos passando)
+
+- `spec/services/ai_agents/knowledge/`: `extractor_spec` (17), `ingestion_spec` (6), `retriever_spec` (10),
+  `pin_spec` (4). `spec/services/ai_agents/context_builder_spec.rb` (4) cobre a ponta a ponta com o Guard.
+- `spec/controllers/api/v1/accounts/ai_agents/knowledge_sources_controller_spec.rb` (12).
+- Suíte de IA: 217 exemplos, 0 falhas (inclui os 386-escalando de P1.0/P1.1, sem regressão).
+- Front: `pnpm exec vitest run` na pasta `settings/aiAgent` (14 testes). RuboCop limpo nos arquivos novos
+  (o `Layout/EndOfLine` que aparece no Windows é CRLF do checkout, não do código).
+
+### Como validar (ambiente do projeto)
+
+- Migração: `bundle exec rails db:migrate` / `db:rollback STEP=1`.
+- Específicos: `bundle exec rspec spec/services/ai_agents/knowledge spec/controllers/api/v1/accounts/ai_agents/knowledge_sources_controller_spec.rb`.
+- Não avançar para P1.3+ sem antes fechar o P1.2 (a tela ampla, laboratório e consumo são P1.3/P1.4).
+
