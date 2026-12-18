@@ -5,8 +5,9 @@
 # decides what to send and what to save (AiAgents::ConversationResponder for
 # real conversations, AiAgents::Sandbox for the simulator).
 #
-# Provider failures: transient ones (timeout, rate limit, provider down) get
-# one more attempt within limits.max_attempts and the processing deadline; a
+# Provider failures: transient ones (timeout, rate limit, provider down) and an
+# empty answer get one more attempt within limits.max_attempts and the
+# processing deadline; a
 # refused structured format moves the provider one format down for good
 # (AiProviders::Capabilities). Anything else raises AiProviders::Completion::Error.
 class AiAgents::Pipeline
@@ -93,6 +94,7 @@ class AiAgents::Pipeline
       record_usage(response)
       response
     rescue AiProviders::Completion::Error => e
+      record_failed_usage(e)
       raise unless retry_call?(e, attempts, completion)
 
       completion = AiProviders::Completion.new(config: @config, timeout: request_timeout) if e.kind == :unsupported_format
@@ -103,6 +105,7 @@ class AiAgents::Pipeline
   def retry_call?(error, attempts, completion)
     return false if time_left < MIN_TIME_LEFT
     return AiProviders::Capabilities.downgrade!(@config, completion.capabilities.structured).present? if error.kind == :unsupported_format
+    return attempts < @limits.max_attempts if error.kind == :invalid_response
 
     transient_retry?(error, attempts)
   end
@@ -121,6 +124,14 @@ class AiAgents::Pipeline
     @usage[:output_tokens] += response.output_tokens
     @usage[:latency_ms] += response.latency_ms
     @usage[:model] = response.model
+  end
+
+  # An empty answer is still billed: it counts toward the limits.
+  def record_failed_usage(error)
+    return if error.usage.blank?
+
+    @usage[:input_tokens] += error.usage[:input_tokens].to_i
+    @usage[:output_tokens] += error.usage[:output_tokens].to_i
   end
 
   def regenerate?

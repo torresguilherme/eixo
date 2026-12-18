@@ -68,13 +68,22 @@ class AiAgents::ContextBuilder
     kept = []
     used = 0
     @history.reverse_each do |entry|
-      cost = estimate(entry[:content]) + 4
+      message = history_message(entry)
+      cost = estimate(message[:content]) + 4
       break if used + cost > budget && batch.exclude?(entry)
 
-      kept.unshift({ role: entry[:role], content: entry[:content] })
+      kept.unshift(message)
       used += cost
     end
     kept
+  end
+
+  # The agent's earlier replies go back in the shape it must answer in: a
+  # model in JSON mode shown its own turns as plain text can lose the format.
+  # Seen with DeepSeek: whitespace-only answers right after the first reply.
+  def history_message(entry)
+    content = entry[:role] == 'assistant' ? { reply: entry[:content] }.to_json : entry[:content]
+    { role: entry[:role], content: content }
   end
 
   def memory_section
