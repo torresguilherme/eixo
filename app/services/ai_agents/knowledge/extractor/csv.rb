@@ -10,16 +10,20 @@ class AiAgents::Knowledge::Extractor::Csv < AiAgents::Knowledge::Extractor::Base
     text = read_text
     unsupported('no_text') if text.blank?
 
-    records = rows_to_records(parse(text))
+    records = rows_to_records(text)
     AiAgents::Knowledge::Extraction.new(records: records, warnings: records.empty? ? ['no_records'] : [])
+  rescue CSV::MalformedCSVError
+    unsupported('corrupt_file')
   end
 
   private
 
-  def rows_to_records(rows)
+  def rows_to_records(text)
     headers = nil
     records = []
-    rows.each do |row|
+    csv = CSV.new(StringIO.new(text), col_sep: detect_separator(text), row_sep: :auto, liberal_parsing: true)
+    while (row = csv.shift)
+      line_number = csv.lineno
       cells = normalize_row(row)
       next if cells.all?(&:blank?)
       break if records.size >= AiAgents::Knowledge::Limits::MAX_ROWS
@@ -27,7 +31,7 @@ class AiAgents::Knowledge::Extractor::Csv < AiAgents::Knowledge::Extractor::Base
       if headers.nil?
         headers = cells
       else
-        records << record(cells, headers, records.size)
+        records << record(cells, headers, line_number)
       end
     end
     records
@@ -37,15 +41,11 @@ class AiAgents::Knowledge::Extractor::Csv < AiAgents::Knowledge::Extractor::Base
     row.map { |cell| cell.to_s.strip.truncate(AiAgents::Knowledge::Limits::MAX_CELL_CHARACTERS) }
   end
 
-  def record(cells, headers, index)
-    AiAgents::Knowledge::Extraction::Record.new(cells: cells, headers: headers, sheet: nil, row_number: index + 2,
-                                                position: index)
-  end
-
-  def parse(text)
-    CSV.parse(text, col_sep: detect_separator(text), row_sep: :auto, liberal_parsing: true)
-  rescue CSV::MalformedCSVError
-    unsupported('corrupt_file')
+  # The line number is the physical line in the file, so a printout line is
+  # traceable even when empty lines were skipped.
+  def record(cells, headers, line_number)
+    AiAgents::Knowledge::Extraction::Record.new(cells: cells, headers: headers, sheet: nil,
+                                                row_number: line_number, position: line_number)
   end
 
   def detect_separator(text)

@@ -299,9 +299,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
     t.string "sheet"
     t.integer "row_number"
     t.bigint "catalog_product_id"
+    t.virtual "tsv", type: :tsvector, as: "to_tsvector('portuguese'::regconfig, COALESCE(search_text, ''::text))", stored: true
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.virtual "tsv", type: :tsvector, as: "to_tsvector('portuguese'::regconfig, COALESCE(search_text, ''::text))", stored: true
     t.index ["account_id"], name: "index_ai_knowledge_chunks_on_account_id"
     t.index ["ai_knowledge_revision_id", "position"], name: "idx_on_ai_knowledge_revision_id_position_1102bfa20f"
     t.index ["catalog_product_id"], name: "index_ai_knowledge_chunks_on_catalog_product_id"

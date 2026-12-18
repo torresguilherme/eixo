@@ -41,9 +41,10 @@ class AiKnowledgeSource < ApplicationRecord
     revisions.reverse.find(&:ready?)
   end
 
-  # Marks the source as replaced by a new revision; the previous one stays in
-  # the history but stops feeding answers once the draft is published.
+  # Marks the source as used by an answer, for the administrator to see which
+  # knowledge actually helps. A counter bump must not run the record's
+  # validations or touch other attributes.
   def record_use!
-    self.class.where(id: id).update_all([%(use_count = use_count + 1), { updated_at: Time.current }]) # rubocop:disable Rails/SkipsModelValidations
+    self.class.update_counters(id, use_count: 1) # rubocop:disable Rails/SkipsModelValidations
   end
 end

@@ -90,12 +90,18 @@ class CreateAiKnowledgeBase < ActiveRecord::Migration[8.1]
       t.string :sheet
       t.integer :row_number
       t.bigint :catalog_product_id
+      # A stored, generated tsvector so Postgres keeps it in step with
+      # search_text. `search_text` is written without accents, so the portuguese
+      # dictionary reduces "bolos" to "bolo" and lookups are accent-insensitive
+      # by construction. The expression is immutable (fixed configuration),
+      # which Postgres requires of a generated column.
+      t.virtual :tsv, type: :tsvector, as: "to_tsvector('portuguese', coalesce(search_text, ''))", stored: true
       t.timestamps
     end
     add_index :ai_knowledge_chunks, %i[ai_knowledge_revision_id position]
     add_index :ai_knowledge_chunks, :account_id
     add_index :ai_knowledge_chunks, :catalog_product_id
-    add_tsv_column
+    add_index :ai_knowledge_chunks, :tsv, using: :gin
   end
 
   def create_conflicts
@@ -111,19 +117,5 @@ class CreateAiKnowledgeBase < ActiveRecord::Migration[8.1]
     end
     add_index :ai_knowledge_conflicts, %i[account_id status]
     add_index :ai_knowledge_conflicts, :ai_knowledge_source_id
-  end
-
-  # A stored, generated tsvector so Postgres keeps it in step with search_text.
-  # `search_text` is written without accents, so the portuguese dictionary
-  # reduces "bolos" to "bolo" and lookups are accent-insensitive by
-  # construction. The expression is immutable (fixed configuration), which
-  # Postgres requires of a generated column.
-  def add_tsv_column
-    execute <<~SQL.squish
-      ALTER TABLE ai_knowledge_chunks
-      ADD COLUMN tsv tsvector
-      GENERATED ALWAYS AS (to_tsvector('portuguese', coalesce(search_text, ''))) STORED
-    SQL
-    add_index :ai_knowledge_chunks, :tsv, using: :gin
   end
 end
