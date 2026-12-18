@@ -77,13 +77,20 @@ class AiAgents::Versions
     locked { draft&.destroy! }
   end
 
-  # The first version of a new agent, published.
+  # The first version of a new agent, published. The beta.15 settings screen
+  # creates agents already in use; the new central creates them as drafts.
   def start!
     locked do
       new_draft(AiAgents::Runtime.snapshot(@agent)).tap do |version|
         version.update!(status: 'published', published_by: @user, published_at: Time.current)
       end
     end
+  end
+
+  # The first version of a new agent, kept as a draft: nothing reaches
+  # customers until the draft is reviewed and published.
+  def start_draft!
+    locked { new_draft(AiAgents::Runtime.snapshot(@agent)) }
   end
 
   private

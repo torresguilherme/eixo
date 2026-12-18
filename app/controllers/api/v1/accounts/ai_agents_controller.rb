@@ -15,13 +15,16 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
     @paused = AiAccountSetting.paused?(Current.account.id)
   end
 
-  # A new agent and its first published version. A channel comes from
-  # inbox_id (beta.15 screen) or from channels: [{ inbox_id, mode, schedule }].
+  # A new agent and its first version: published (beta.15 screen, which
+  # creates agents already in use) unless draft: true is sent, as the central's
+  # onboarding does. A channel comes from inbox_id (beta.15 screen) or from
+  # channels: [{ inbox_id, mode, schedule }].
   def create
     ActiveRecord::Base.transaction do
       @ai_agent = Current.account.ai_agents.create!(agent_params)
       new_channels.each { |channel| @ai_agent.channels.create!(account: Current.account, **channel) }
-      AiAgents::Versions.new(@ai_agent, user: Current.user).start!
+      versions_for_create = AiAgents::Versions.new(@ai_agent, user: Current.user)
+      params[:draft].present? ? versions_for_create.start_draft! : versions_for_create.start!
     end
   end
 

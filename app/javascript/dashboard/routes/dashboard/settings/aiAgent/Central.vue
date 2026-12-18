@@ -3,7 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
-import { useMapGetter } from 'dashboard/composables/store';
+import { useMapGetter, useStore } from 'dashboard/composables/store';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
@@ -25,6 +25,7 @@ const route = useRoute();
 const router = useRouter();
 const store = useAiAgentsStore();
 const { currentAccount, accountScopedRoute } = useAccount();
+const globalStore = useStore();
 const allInboxes = useMapGetter('inboxes/getInboxes');
 
 const inboxes = computed(() => agentInboxes(allInboxes.value));
@@ -112,7 +113,14 @@ const onCreated = created => {
 
 onMounted(async () => {
   try {
-    await Promise.all([store.fetch(), store.fetchSettings()]);
+    // The central is a full-width module page outside the settings layout, so
+    // it loads the inboxes itself: the channels section and the empty state
+    // both depend on them.
+    await Promise.all([
+      store.fetch(),
+      store.fetchSettings(),
+      globalStore.dispatch('inboxes/get'),
+    ]);
     if (route.query.tab && tabs.value.some(tab => tab.id === route.query.tab)) {
       activeTab.value = route.query.tab;
     }

@@ -21,6 +21,9 @@ const toPayload = agent => ({
     ),
     settings: snakecaseKeys(agent.settings || {}, { deep: true }),
   },
+  // Top-level on purpose: `draft: true` asks create to leave the agent's first
+  // version as a draft (the central's onboarding), instead of published.
+  ...(agent.draft ? { draft: true } : {}),
 });
 
 // The AI agents of the account (one per inbox) and the company's AI provider

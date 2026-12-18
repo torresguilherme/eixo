@@ -32,8 +32,10 @@
       "PUBLISH": {
         "IN_USE": "In use",
         "IN_USE_HELP": "Published version {number} is answering customers.",
+        "LOADING": "Checking what customers see…",
         "PENDING": "Unpublished changes",
         "PENDING_HELP": "{count} change(s) waiting to be published. Customers still see the published version.",
+        "PENDING_FIRST_HELP": "{count} change(s) in the draft. The agent is not answering customers yet.",
         "REVIEW": "Review changes",
         "PUBLISH": "Publish",
         "REVIEW_TITLE": "Review the changes",

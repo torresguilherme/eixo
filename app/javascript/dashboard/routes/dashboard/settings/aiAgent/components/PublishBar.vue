@@ -27,6 +27,10 @@ const hasDraft = computed(() => Boolean(draft.value));
 const load = async () => {
   if (!props.agent?.id) return;
   loading.value = true;
+  // Clear the previous agent's state so the bar never flashes another agent's
+  // "in use" copy while this agent's draft is on its way.
+  draft.value = null;
+  publishedNumber.value = null;
   const result = await store.fetchDraft(props.agent.id);
   if (result && !(result instanceof Error)) {
     draft.value = result.draft;
@@ -80,13 +84,19 @@ defineExpose({ reload: load });
       </span>
       <span class="text-xs text-n-slate-11">
         {{
-          hasDraft
-            ? t('AI_AGENT.CENTRAL.PUBLISH.PENDING_HELP', {
-                count: changes.length,
-              })
-            : t('AI_AGENT.CENTRAL.PUBLISH.IN_USE_HELP', {
-                number: publishedNumber ?? '—',
-              })
+          loading && !hasDraft && !publishedNumber
+            ? t('AI_AGENT.CENTRAL.PUBLISH.LOADING')
+            : hasDraft
+              ? publishedNumber
+                ? t('AI_AGENT.CENTRAL.PUBLISH.PENDING_HELP', {
+                    count: changes.length,
+                  })
+                : t('AI_AGENT.CENTRAL.PUBLISH.PENDING_FIRST_HELP', {
+                    count: changes.length,
+                  })
+              : t('AI_AGENT.CENTRAL.PUBLISH.IN_USE_HELP', {
+                  number: publishedNumber ?? '—',
+                })
         }}
       </span>
     </div>

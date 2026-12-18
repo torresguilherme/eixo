@@ -75,6 +75,24 @@ describe('aiAgents store', () => {
     ]);
   });
 
+  it('asks create to keep the first version as a draft when onboarding', async () => {
+    AiAgentsAPI.create.mockResolvedValue({
+      data: { payload: { id: 9, inbox_id: 4, enabled: false } },
+    });
+    const store = useAiAgentsStore();
+
+    await store.save({ inboxId: 4, enabled: false, draft: true, name: 'Lia' });
+
+    expect(AiAgentsAPI.create).toHaveBeenCalledWith({
+      ai_agent: expect.objectContaining({
+        inbox_id: 4,
+        enabled: false,
+        name: 'Lia',
+      }),
+      draft: true,
+    });
+  });
+
   it('turns API errors into readable messages', async () => {
     AiAgentsAPI.saveApiKey.mockRejectedValue({
       response: { data: { message: 'Chave inválida' } },

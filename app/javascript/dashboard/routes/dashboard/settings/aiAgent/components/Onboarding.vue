@@ -49,6 +49,7 @@ async function finish() {
   const created = await store.save({
     inboxId: form.value.inboxId,
     enabled: false,
+    draft: true,
     name: form.value.name,
     businessDescription: form.value.businessDescription,
     settings: { tone: form.value.tone, emojiMode: 'moderate' },

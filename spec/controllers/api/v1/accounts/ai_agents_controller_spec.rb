@@ -28,6 +28,24 @@ RSpec.describe 'AI agents API', type: :request do
     expect(account.ai_agents.last).to have_attributes(inbox: inbox, enabled: true, schedule: 'outside_business_hours')
   end
 
+  it 'publishes the first version of a new agent by default' do
+    post base_url, params: { ai_agent: { inbox_id: inbox.id, enabled: false, name: 'Lia' } },
+                   headers: administrator.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:success)
+    expect(account.ai_agents.last.versions.pluck(:status)).to eq(['published'])
+  end
+
+  it 'keeps the first version as a draft when draft is asked, so onboarding never publishes' do
+    post base_url, params: { draft: true, ai_agent: { inbox_id: inbox.id, enabled: false, name: 'Lia' } },
+                   headers: administrator.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:success)
+    agent = account.ai_agents.last
+    expect(agent).to have_attributes(enabled: false)
+    expect(agent.versions.pluck(:status)).to eq(['draft'])
+  end
+
   it 'saves the profile, frequent questions, tone and rules and returns them' do
     ai_agent = create(:ai_agent, account: account, inbox: inbox)
     settings = { address: 'Rua A, 1', tone: 'casual', reply_length: 'medium', use_emojis: false,
