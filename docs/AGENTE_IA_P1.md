@@ -331,3 +331,63 @@ Escopo confirmado com o responsável: **back-end + API + tela mínima de valida�
 - Específicos: `bundle exec rspec spec/services/ai_agents/knowledge spec/controllers/api/v1/accounts/ai_agents/knowledge_sources_controller_spec.rb`.
 - Não avançar para P1.3+ sem antes fechar o P1.2 (a tela ampla, laboratório e consumo são P1.3/P1.4).
 
+## 10. Estado da implementação (P1.3 — central do agente)
+
+Central nova do agente, para administradores, em seis seções (Visão geral, Comportamento, Conhecimento,
+Canais e consumo, Laboratório, Atividade). Consome o **back-end que já existe** (P1.0–P1.2): rascunho,
+versões, publicação, pausa de emergência, canais, conhecimento. Nada novo de serviço pago, nada de IA
+fictícia.
+
+### Rota e convivência com a tela antiga
+
+- Rota nova `settings_ai_agent_central` (caminho `accounts/:accountId/ai-agent`), registrada como página
+  de módulo (`ModulePageLayout`, largura cheia como o CRM), **fora** do `SettingsWrapper` (que limita a
+  `max-w-5xl`). A tela antiga (`settings_ai_agent`, `Index.vue`) segue intacta em
+  `/settings/ai-agent`, para comparação e rollback. O item da barra lateral aponta para a central nova.
+
+### Separação rascunho × publicado
+
+- `PublishBar` mostra, o tempo todo, se há rascunho e o que muda em relação ao que está no ar
+  (`VersionDiff`); o cliente **nunca** usa rascunho. Publicar exige revisão (`PublishReview`) e nota
+  opcional; descartar apaga o rascunho.
+- O Laboratório testa o **rascunho** (ou a versão publicada) pelo mesmo `ContextBuilder` do atendimento
+  real, com `version: 'draft'` e `ai_agent_id`.
+- Pausa de emergência (conta) e desligar o agente continuam imediatos, na Visão geral e em Canais.
+
+### Componentes novos
+
+- `Central.vue` (casca com `VerticalTabs`), `AgentSwitcher`, `PublishBar`, `PublishReview`,
+  `SegmentedControl` (equivalente acessível a radio group, com `role="radio"`), `KnowledgeStatus`
+  (explica falha pelo código guardado), `KnowledgePreviewPanel` (prévia só em texto simples, linhas
+  estruturadas), `Onboarding` (três passos).
+- Seções em `sections/`: `Overview`, `Behavior`, `Knowledge`, `Channels`, `Lab`, `Activity`.
+
+### Conhecimento na central
+
+- Tabela completa com todos os estados (aguardando, processando, disponível, com conflito, falha,
+  expirado, desativado), motivo da falha explicado (PDF digitalizado, macro, Office antigo, etc.),
+  upload múltiplo e arrastar-e-soltar, prévia estruturada de planilha, e resolução de conflito com
+  efeito real.
+- API nova: `GET knowledge_sources/:id/content` (trechos com a estrutura), `GET :id/conflicts`,
+  `PATCH knowledge_conflicts/:id/resolve`. Política reaproveita `AiAgentPolicy` (só administradores) e a
+  empresa é sempre filtrada — nada de outro cliente.
+
+### Onboarding (3 passos)
+
+- Identidade → Conhecimento → Conexão e teste. Salvo **sempre como rascunho** (`enabled: false`), sem
+  ligar o agente sozinho; permite salvar sem provedor/canal; o texto digitado vira fonte do agente novo.
+
+### Testes (todos passando)
+
+- Front: `pnpm exec vitest run app/javascript/dashboard/routes/dashboard/settings/aiAgent
+  app/javascript/dashboard/stores/specs/aiAgents.spec.js` — 47 testes. Inclui `Onboarding` (5, garante que
+  não liga sozinho e salva sem canal), `KnowledgeStatus`, `SegmentedControl`, `AgentSwitcher` e o store
+  (rascunho, publicação, versões, canais, pausa).
+- Back: `spec/controllers/api/v1/accounts/ai_agents/knowledge_sources_controller_spec.rb` ganhou casos de
+  `content`, `conflicts` e `resolve`, incluindo recusa de status inválido e isolamento entre empresas.
+
+### Como validar (central)
+
+- Front específico: `pnpm exec vitest run app/javascript/dashboard/routes/dashboard/settings/aiAgent`.
+- Visual: abrir `/ai-agent` nos seis itens, em claro/escuro e nas larguras 320/390/768/1024/1440/1920 px.
+

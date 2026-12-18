@@ -51,4 +51,16 @@ class AiAgentPolicy < ApplicationPolicy
   def reprocess?
     @account_user.administrator?
   end
+
+  def content?
+    @account_user.administrator?
+  end
+
+  def conflicts?
+    @account_user.administrator?
+  end
+
+  def resolve?
+    @account_user.administrator?
+  end
 end

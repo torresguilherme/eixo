@@ -19,6 +19,7 @@ pt_BR:
     knowledge:
       limit_reached: 'A base de conhecimento atingiu o limite de arquivos. Remova um antes de adicionar outro.'
       no_file: 'Esta fonte não tem arquivo guardado para ler de novo.'
+      invalid_status: 'Situação de conflito inválida.'
       failure:
         unknown_type: 'Este tipo de arquivo não é aceito. Envie um PDF, um DOCX, um XLSX, um CSV ou um arquivo de texto.'
         too_large: 'Este arquivo é grande demais para a base de conhecimento.'

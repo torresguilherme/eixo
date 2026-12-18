@@ -11,6 +11,18 @@ vi.mock('dashboard/api/aiAgents', () => ({
     saveApiKey: vi.fn(),
     saveProvider: vi.fn(),
     models: vi.fn(),
+    showDraft: vi.fn(),
+    saveDraft: vi.fn(),
+    discardDraft: vi.fn(),
+    publish: vi.fn(),
+    versions: vi.fn(),
+    showVersion: vi.fn(),
+    restoreVersion: vi.fn(),
+    createChannel: vi.fn(),
+    updateChannel: vi.fn(),
+    destroyChannel: vi.fn(),
+    getSettings: vi.fn(),
+    setPaused: vi.fn(),
   },
 }));
 
@@ -154,7 +166,8 @@ describe('aiAgents store', () => {
     expect(AiAgentsAPI.preview).toHaveBeenCalledWith(
       expect.objectContaining({ settings: { emoji_mode: 'never' } }),
       [{ role: 'user', content: 'Oi' }],
-      memory
+      memory,
+      {}
     );
     expect(result.memory).toBe(memory);
     expect(result.diagnostics).toEqual({
@@ -162,5 +175,131 @@ describe('aiAgents store', () => {
       inputTokens: 120,
       changedFacts: ['name'],
     });
+  });
+
+  it('reads the draft and whether it is behind the published version', async () => {
+    AiAgentsAPI.showDraft.mockResolvedValue({
+      data: {
+        payload: {
+          number: null,
+          status: 'draft',
+          config: { name: 'Lia', settings: { tone: 'formal' } },
+          changes: [
+            { field: 'settings.tone', before: 'friendly', after: 'formal' },
+          ],
+        },
+        meta: { published_number: 3 },
+      },
+    });
+    const store = useAiAgentsStore();
+
+    const result = await store.fetchDraft(7);
+
+    expect(AiAgentsAPI.showDraft).toHaveBeenCalledWith(7);
+    expect(result.publishedNumber).toBe(3);
+    expect(result.draft.changes).toEqual([
+      { field: 'settings.tone', before: 'friendly', after: 'formal' },
+    ]);
+  });
+
+  it('saves the draft with snake_case keys inside a draft envelope', async () => {
+    AiAgentsAPI.saveDraft.mockResolvedValue({
+      data: { payload: { status: 'draft', config: {} }, meta: {} },
+    });
+    const store = useAiAgentsStore();
+
+    await store.saveDraft(7, {
+      businessDescription: 'Padaria',
+      settings: { replyLength: 'medium' },
+    });
+
+    expect(AiAgentsAPI.saveDraft).toHaveBeenCalledWith(7, {
+      business_description: 'Padaria',
+      settings: { reply_length: 'medium' },
+    });
+  });
+
+  it('publishes and replaces the agent with the published one', async () => {
+    AiAgentsAPI.get.mockResolvedValue({
+      data: { meta: {}, payload: [{ id: 7, enabled: true, name: 'Lia' }] },
+    });
+    AiAgentsAPI.publish.mockResolvedValue({
+      data: { payload: { id: 7, enabled: true, name: 'Lia Bia' } },
+    });
+    const store = useAiAgentsStore();
+    await store.fetch();
+
+    const saved = await store.publish(7, 'ajuste de tom');
+
+    expect(AiAgentsAPI.publish).toHaveBeenCalledWith(7, 'ajuste de tom');
+    expect(saved.name).toBe('Lia Bia');
+    expect(store.getAgents).toEqual([
+      expect.objectContaining({ id: 7, name: 'Lia Bia' }),
+    ]);
+  });
+
+  it('reads versions and restores one as a draft', async () => {
+    AiAgentsAPI.versions.mockResolvedValue({
+      data: { payload: [{ id: 1, number: 2, note: 'preços' }] },
+    });
+    AiAgentsAPI.restoreVersion.mockResolvedValue({
+      data: {
+        payload: { status: 'draft', config: {} },
+        meta: { published_number: 2 },
+      },
+    });
+    const store = useAiAgentsStore();
+
+    expect(await store.fetchVersions(7)).toEqual([
+      { id: 1, number: 2, note: 'preços' },
+    ]);
+    const result = await store.restoreVersion(7, 1);
+    expect(AiAgentsAPI.restoreVersion).toHaveBeenCalledWith(7, 1);
+    expect(result.publishedNumber).toBe(2);
+  });
+
+  it('attaches, updates and detaches a channel in the list', async () => {
+    AiAgentsAPI.get.mockResolvedValue({
+      data: { meta: {}, payload: [{ id: 7, channels: [] }] },
+    });
+    AiAgentsAPI.createChannel.mockResolvedValue({
+      data: { payload: { id: 11, inbox_id: 4, mode: 'auto' } },
+    });
+    AiAgentsAPI.updateChannel.mockResolvedValue({
+      data: { payload: { id: 11, inbox_id: 4, mode: 'off' } },
+    });
+    AiAgentsAPI.destroyChannel.mockResolvedValue({ data: {} });
+    const store = useAiAgentsStore();
+    await store.fetch();
+
+    await store.createChannel(7, { inbox_id: 4 });
+    expect(store.getAgents[0].channels).toEqual([
+      expect.objectContaining({ id: 11, mode: 'auto' }),
+    ]);
+
+    await store.updateChannel(7, 11, { mode: 'off' });
+    expect(store.getAgents[0].channels).toEqual([
+      expect.objectContaining({ id: 11, mode: 'off' }),
+    ]);
+
+    await store.destroyChannel(7, 11);
+    expect(store.getAgents[0].channels).toEqual([]);
+  });
+
+  it('reads the emergency pause and toggles it', async () => {
+    AiAgentsAPI.getSettings.mockResolvedValue({
+      data: { payload: { paused: false, paused_at: null, paused_by: null } },
+    });
+    AiAgentsAPI.setPaused.mockResolvedValue({
+      data: { payload: { paused: true, paused_at: 100, paused_by: 'Ana' } },
+    });
+    const store = useAiAgentsStore();
+
+    await store.fetchSettings();
+    expect(store.settings.paused).toBe(false);
+
+    await store.setPaused(true);
+    expect(AiAgentsAPI.setPaused).toHaveBeenCalledWith(true);
+    expect(store.settings).toMatchObject({ paused: true, pausedBy: 'Ana' });
   });
 });

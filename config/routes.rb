@@ -238,6 +238,13 @@ Rails.application.routes.draw do
               resources :knowledge_sources, only: [:index, :create, :show, :update, :destroy] do
                 member do
                   post :reprocess
+                  get :content
+                  get :conflicts
+                end
+              end
+              resources :knowledge_conflicts, only: [] do
+                member do
+                  patch :resolve
                 end
               end
               resources :versions, only: [:index, :show] do

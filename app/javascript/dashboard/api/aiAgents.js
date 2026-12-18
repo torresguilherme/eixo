@@ -8,11 +8,18 @@ class AiAgentsAPI extends ApiClient {
 
   // memory: what the previous test turn returned, so the test conversation
   // remembers like a real one. Nothing is stored for the test.
-  preview(agent, messages, memory = null) {
+  //
+  // options.agentId + options.version ('draft') test a saved agent's draft
+  // instead of what is typed, which is how the Laboratory tests unpublished
+  // changes.
+  preview(agent, messages, memory = null, options = {}) {
     return axios.post(`${this.url}/preview`, {
       ai_agent: agent,
       messages,
       ...(memory ? { memory } : {}),
+      ...(options.agentId ? { ai_agent_id: options.agentId } : {}),
+      ...(options.version ? { version: options.version } : {}),
+      ...(options.inboxId ? { inbox_id: options.inboxId } : {}),
     });
   }
 
@@ -71,6 +78,86 @@ class AiAgentsAPI extends ApiClient {
     return axios.post(
       `${this.url}/${agentId}/knowledge_sources/${sourceId}/reprocess`
     );
+  }
+
+  // What was actually extracted from a source (passages, or whole rows with
+  // their columns) and the disagreements found while reading it.
+  knowledgeContent(agentId, sourceId) {
+    return axios.get(
+      `${this.url}/${agentId}/knowledge_sources/${sourceId}/content`
+    );
+  }
+
+  knowledgeConflicts(agentId, sourceId) {
+    return axios.get(
+      `${this.url}/${agentId}/knowledge_sources/${sourceId}/conflicts`
+    );
+  }
+
+  resolveKnowledgeConflict(agentId, conflictId, status) {
+    return axios.patch(
+      `${this.url}/${agentId}/knowledge_conflicts/${conflictId}/resolve`,
+      { status }
+    );
+  }
+
+  // The draft: what is being edited and not yet in use. Customers never see it.
+  showDraft(agentId) {
+    return axios.get(`${this.url}/${agentId}/draft`);
+  }
+
+  saveDraft(agentId, changes) {
+    return axios.patch(`${this.url}/${agentId}/draft`, { draft: changes });
+  }
+
+  discardDraft(agentId) {
+    return axios.delete(`${this.url}/${agentId}/draft`);
+  }
+
+  publish(agentId, note = '') {
+    return axios.post(`${this.url}/${agentId}/publish`, { note });
+  }
+
+  versions(agentId) {
+    return axios.get(`${this.url}/${agentId}/versions`);
+  }
+
+  showVersion(agentId, versionId) {
+    return axios.get(`${this.url}/${agentId}/versions/${versionId}`);
+  }
+
+  restoreVersion(agentId, versionId) {
+    return axios.post(`${this.url}/${agentId}/versions/${versionId}/restore`);
+  }
+
+  createChannel(agentId, attributes) {
+    return axios.post(`${this.url}/${agentId}/channels`, {
+      channel: attributes,
+    });
+  }
+
+  updateChannel(agentId, channelId, attributes) {
+    return axios.patch(`${this.url}/${agentId}/channels/${channelId}`, {
+      channel: attributes,
+    });
+  }
+
+  destroyChannel(agentId, channelId) {
+    return axios.delete(`${this.url}/${agentId}/channels/${channelId}`);
+  }
+
+  // Company-wide emergency pause: stops every agent at once, queued answers
+  // included.
+  getSettings() {
+    return axios.get(this.settingsUrl);
+  }
+
+  setPaused(paused) {
+    return axios.put(this.settingsUrl, { paused });
+  }
+
+  get settingsUrl() {
+    return `${this.baseUrl()}/ai_agent_settings`;
   }
 }
 

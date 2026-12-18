@@ -141,6 +141,88 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
     end
   end
 
+  describe 'content' do
+    it 'returns the extracted pieces with their structure' do
+      source, revision = ready_source('Entregamos em Cambuí.')
+      revision.chunks.create!(account_id: account.id, kind: 'row', position: 2,
+                              search_text: AiKnowledgeChunk.normalize_for_search('Bolo 45'),
+                              data: { 'headers' => %w[Produto Preco], 'values' => %w[Bolo 45] })
+
+      get "#{base_url}/#{source.id}/content", headers: auth
+
+      expect(response).to have_http_status(:success)
+      chunks = response.parsed_body.dig('payload', 'chunks')
+      expect(chunks.map { |chunk| chunk['kind'] }).to contain_exactly('passage', 'row')
+      row = chunks.find { |chunk| chunk['kind'] == 'row' }
+      expect(row['data']).to eq('headers' => %w[Produto Preco], 'values' => %w[Bolo 45])
+    end
+
+    it 'is empty for a source with no current revision' do
+      source = ai_agent.knowledge_sources.create!(account: account, name: 'Vazio', kind: 'text', status: 'pending')
+
+      get "#{base_url}/#{source.id}/content", headers: auth
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body.dig('payload', 'chunks')).to eq([])
+    end
+  end
+
+  describe 'conflicts' do
+    let(:source) { ready_source('Bolo 45.').first }
+
+    def open_conflict(source, kind: 'price', details: { 'documented' => 45.0 })
+      chunk = source.chunks.first
+      AiKnowledgeConflict.create!(account: account, ai_knowledge_source: source, ai_knowledge_chunk: chunk,
+                                  kind: kind, status: 'open', details: details)
+    end
+
+    it 'lists the disagreements of a source' do
+      open_conflict(source)
+
+      get "#{base_url}/#{source.id}/conflicts", headers: auth
+
+      expect(response).to have_http_status(:success)
+      payload = response.parsed_body['payload']
+      expect(payload.size).to eq(1)
+      expect(payload.first).to include('kind' => 'price', 'status' => 'open')
+      expect(payload.first['chunk']['data']).to include('text' => 'Bolo 45.')
+    end
+
+    it 'resolves one so the line may feed an answer again' do
+      conflict = open_conflict(source)
+
+      patch "/api/v1/accounts/#{account.id}/ai_agents/#{ai_agent.id}/knowledge_conflicts/#{conflict.id}/resolve",
+            params: { status: 'resolved' }, headers: auth, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(conflict.reload.status).to eq('resolved')
+    end
+
+    it 'refuses an unknown status' do
+      conflict = open_conflict(source)
+
+      patch "/api/v1/accounts/#{account.id}/ai_agents/#{ai_agent.id}/knowledge_conflicts/#{conflict.id}/resolve",
+            params: { status: 'maybe' }, headers: auth, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(conflict.reload.status).to eq('open')
+    end
+
+    it "never resolves another company's conflict" do
+      other_account = create(:account)
+      other_agent = create(:ai_agent, account: other_account)
+      other_source = other_agent.knowledge_sources.create!(account: other_account, name: 'X', kind: 'text', status: 'ready')
+      conflict = AiKnowledgeConflict.create!(account: other_account, ai_knowledge_source: other_source,
+                                             kind: 'price', status: 'open', details: {})
+
+      patch "/api/v1/accounts/#{account.id}/ai_agents/#{ai_agent.id}/knowledge_conflicts/#{conflict.id}/resolve",
+            params: { status: 'resolved' }, headers: auth, as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(conflict.reload.status).to eq('open')
+    end
+  end
+
   it "never touches another company's agent" do
     foreign_agent = create(:ai_agent)
 

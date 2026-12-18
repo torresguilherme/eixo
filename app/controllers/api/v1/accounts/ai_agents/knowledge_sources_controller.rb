@@ -9,7 +9,7 @@
 # Turning a source off, renaming it, giving it a validity date and deleting it
 # take effect at once, for every version — retrieval filters at query time.
 class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Accounts::AiAgents::BaseController
-  before_action :fetch_source, only: [:show, :update, :destroy, :reprocess]
+  before_action :fetch_source, only: [:show, :update, :destroy, :reprocess, :content, :conflicts]
 
   def index
     @sources = @ai_agent.knowledge_sources.order(id: :desc)
@@ -17,6 +17,19 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   end
 
   def show; end
+
+  # What was actually extracted from the source: passages, or whole rows with
+  # their columns, so the administrator can see the content the agent may quote.
+  def content
+    revision = @source.current_revision
+    @chunks = revision ? revision.chunks.order(:position, :id) : AiKnowledgeChunk.none
+  end
+
+  # The disagreements found while reading this source (price or stock against
+  # the catalog). Open ones keep the conflicting line out of the answer.
+  def conflicts
+    @conflicts = @source.conflicts.order(id: :desc)
+  end
 
   # An upload (file) or typed text (text). A file's real content is checked
   # while reading, in the background; typed text is ready at once.

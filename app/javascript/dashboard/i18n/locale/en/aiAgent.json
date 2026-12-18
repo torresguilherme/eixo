@@ -2,6 +2,246 @@
   "AI_AGENT": {
     "HEADER": "AI agent",
     "DESCRIPTION": "An assistant that answers your customers on WhatsApp at any time, with your company's information, and calls the team when needed.",
+    "CENTRAL": {
+      "TITLE": "AI agent",
+      "SUBTITLE": "Configure, teach and test your assistant, and decide what reaches customers.",
+      "LOADING": "Loading…",
+      "NEW_AGENT": "New agent",
+      "CREATED": "Agent created",
+      "STATUS": {
+        "ACTIVE": "On",
+        "PAUSED": "Off"
+      },
+      "MODES": {
+        "auto": "Answers by itself",
+        "suggest": "Suggests to the team",
+        "off": "Off"
+      },
+      "TABS": {
+        "OVERVIEW": "Overview",
+        "BEHAVIOR": "Behavior",
+        "KNOWLEDGE": "Knowledge",
+        "CHANNELS": "Channels and usage",
+        "LAB": "Laboratory",
+        "ACTIVITY": "Activity"
+      },
+      "NO_AGENT": {
+        "TITLE": "No agent yet",
+        "DESCRIPTION": "Create an agent to answer on one of your channels."
+      },
+      "PUBLISH": {
+        "IN_USE": "In use",
+        "IN_USE_HELP": "Published version {number} is answering customers.",
+        "PENDING": "Unpublished changes",
+        "PENDING_HELP": "{count} change(s) waiting to be published. Customers still see the published version.",
+        "REVIEW": "Review changes",
+        "PUBLISH": "Publish",
+        "REVIEW_TITLE": "Review the changes",
+        "REVIEW_HELP": "These changes only reach customers after publishing.",
+        "CONFIRM": "Publish",
+        "PUBLISHED": "Changes published",
+        "DISCARD": "Discard",
+        "DISCARDED": "Draft discarded",
+        "NOTE_LABEL": "Note (optional)",
+        "NOTE_PLACEHOLDER": "E.g.: new price list"
+      },
+      "OVERVIEW": {
+        "PAUSE_ON": "Agents paused",
+        "PAUSE_OFF": "Agents running",
+        "PAUSE_ON_HELP": "No agent is answering. Turn the pause off to resume.",
+        "PAUSE_OFF_HELP": "Pause every agent at once in an emergency.",
+        "PAUSED": "Agents paused",
+        "RESUMED": "Agents resumed",
+        "STATE": "State",
+        "MODE": "Mode",
+        "PROVIDER": "AI provider",
+        "PROVIDER_MODEL": "· {model}",
+        "CHANNELS": "Channels",
+        "EMOJIS": "Emojis",
+        "CATALOG": "Catalog",
+        "ON": "On",
+        "OFF": "Off",
+        "NONE": "Not set",
+        "TURN_ON": "Turn on",
+        "TEST": "Test in the Laboratory",
+        "ATTENTION_TITLE": "Needs attention",
+        "ATTENTION": {
+          "NO_PROVIDER": "No AI provider configured. The agent cannot answer.",
+          "NO_CHANNEL": "The agent has no channel. Add where it should answer.",
+          "NO_COMPANY": "Tell the agent about your company so it can answer.",
+          "PAUSED": "The agent is off and not answering."
+        }
+      },
+      "BEHAVIOR": {
+        "IDENTITY": "Identity",
+        "COMMUNICATION": "Communication",
+        "CONDUCT": "How it handles the conversation",
+        "ADVANCED": "Advanced instructions and details",
+        "SAVE_DRAFT": "Save draft",
+        "SAVE_HELP": "Saved as a draft. Publishes only after you review and publish.",
+        "SAVED_DRAFT": "Draft saved"
+      },
+      "KNOWLEDGE": {
+        "TITLE": "Knowledge base",
+        "HELP": "Documents the agent may quote: price lists, policies, catalogues.",
+        "UPLOAD": "Add file",
+        "ADD_TEXT": "Add text",
+        "SEARCH": "Search by name",
+        "DROP_HELP": "Drag files here or use Add file. PDF, DOCX, XLSX, CSV or text, up to 10 MB.",
+        "PENDING_PUBLISH": "Some sources are not reaching customers yet. Publish the agent to use them.",
+        "EMPTY": "No documents yet. Add a file or a text above.",
+        "EMPTY_FILTER": "No source matches this filter.",
+        "RECORDS": "{count} records",
+        "PAGES": "{count} pages",
+        "TEXT_NAME": "Name",
+        "TEXT_BODY": "Text",
+        "TEXT_ADD": "Add source",
+        "TEXT_CANCEL": "Cancel",
+        "CONFLICT_RESOLVED": "Conflict resolved",
+        "FILTERS": {
+          "LABEL": "Filter",
+          "ALL": "All",
+          "AVAILABLE": "Available",
+          "WAITING": "Waiting",
+          "CONFLICT": "With conflict",
+          "FAILED": "Failed"
+        },
+        "COLUMNS": {
+          "NAME": "Name",
+          "TYPE": "Type",
+          "STATUS": "Status",
+          "DETAIL": "Content",
+          "UPDATED": "Added",
+          "ACTIVE": "On"
+        },
+        "KINDS": {
+          "document": "File",
+          "text": "Text",
+          "faq": "FAQ",
+          "catalog": "Catalog"
+        },
+        "STATES": {
+          "AVAILABLE": "Available",
+          "WAITING": "Waiting",
+          "PROCESSING": "Processing",
+          "CONFLICT": "With conflict",
+          "FAILED": "Failed",
+          "EXPIRED": "Expired",
+          "DISABLED": "Off",
+          "DISCARDED": "Removed"
+        },
+        "ACTIONS": {
+          "LABEL": "Actions",
+          "VIEW": "View content",
+          "CONFLICTS": "Resolve conflicts",
+          "REPROCESS": "Read again",
+          "REPLACE": "Replace file",
+          "DELETE": "Delete"
+        },
+        "PREVIEW": {
+          "HELP": "What the agent may quote from this source.",
+          "CONTENT_TITLE": "Extracted content",
+          "NO_CONTENT": "No content extracted yet.",
+          "CONFLICTS_TITLE": "{count} conflict(s) for you to resolve",
+          "CONFLICT_HELP": "The document disagrees with the catalog about {name} ({kind}). Choose what stands.",
+          "KEEP_CATALOG": "Keep the catalog",
+          "KEEP_DOCUMENT": "Keep the document",
+          "KINDS": {
+            "price": "price",
+            "stock": "stock",
+            "value": "value"
+          }
+        }
+      },
+      "CHANNELS": {
+        "TITLE": "Channels",
+        "HELP": "Where the agent answers and how it behaves on each channel.",
+        "MODE": "Mode",
+        "SCHEDULE": "When it answers",
+        "SUGGEST_NOTICE": "\"Suggests to the team\" is not fully working yet: it is completed in a next stage. Until then, use \"Answers by itself\" or \"Off\".",
+        "SUGGEST_ROW": "Not fully working yet (next stage).",
+        "EMPTY": "No channel yet. Add where the agent should answer.",
+        "ATTACH": "Add channel",
+        "DETACH": "Remove channel",
+        "ACTIONS": "Channel actions",
+        "MODES": {
+          "auto": "Answers by itself",
+          "suggest": "Suggests to the team",
+          "off": "Off"
+        },
+        "PAUSE_HELP": "Pause every agent at once in an emergency. Queued answers stop too.",
+        "PAUSE": "Pause agents",
+        "RESUME": "Resume agents"
+      },
+      "LAB": {
+        "TITLE": "Laboratory",
+        "HELP": "Talk to the agent without touching real conversations.",
+        "VERSION": "Test",
+        "VERSIONS": {
+          "published": "Published",
+          "draft": "Draft"
+        },
+        "PROVIDER_NOTICE": "The test uses the real AI provider and its key. It costs like a real answer.",
+        "NOT_READY": "Connect an AI provider and a channel to test the agent."
+      },
+      "ACTIVITY": {
+        "TITLE": "Activity",
+        "HELP": "Published versions of the agent, newest first.",
+        "EMPTY": "No version published yet.",
+        "VERSION": "v{number}",
+        "BY": "{date} · {name}",
+        "NO_NOTE": "Version published",
+        "RESTORE": "Restore as draft",
+        "RESTORE_HELP": "Brings this version back as a draft, to review and publish.",
+        "RESTORED": "Version restored as draft"
+      },
+      "ONBOARDING": {
+        "TITLE": "Set up the agent",
+        "SUBTITLE": "Three quick steps. Nothing goes live without you turning it on.",
+        "STEPS": {
+          "IDENTITY": "Identity",
+          "KNOWLEDGE": "Knowledge",
+          "CONNECTION": "Connection and test"
+        },
+        "KNOWLEDGE_HELP": "Paste the most frequent information, like policies and delivery. You can add files later.",
+        "KNOWLEDGE_NAME_PLACEHOLDER": "E.g.: Delivery and returns",
+        "CONNECTION_HELP": "Choose where the agent should answer. You can add more channels later.",
+        "CHANNEL": "Channel",
+        "CONNECTION_NOTICE": "The agent is saved as a draft. It only answers customers after you review and turn it on.",
+        "TEST_HINT": "After saving, use the Laboratory to talk to the agent before turning it on.",
+        "SAVED": "Agent saved as a draft",
+        "BACK": "Back",
+        "NEXT": "Next",
+        "FINISH": "Save as draft"
+      },
+      "FIELDS": {
+        "EMPTY": "empty",
+        "name": "Name",
+        "enabled": "On",
+        "business_description": "About the company",
+        "instructions": "Instructions",
+        "handoff_message": "Handoff message",
+        "schedule": "Schedule",
+        "use_catalog": "Catalog",
+        "SETTINGS_TONE": "Tone",
+        "SETTINGS_REPLY_LENGTH": "Reply length",
+        "SETTINGS_EMOJI_MODE": "Emojis",
+        "SETTINGS_NAME_TIMING": "Name timing",
+        "SETTINGS_BUSINESS_TYPE": "Business type",
+        "SETTINGS_ADDRESS": "Address",
+        "SETTINGS_SERVICE_AREA": "Service area",
+        "SETTINGS_PAYMENT_METHODS": "Payment methods",
+        "SETTINGS_DELIVERY_INFO": "Delivery",
+        "SETTINGS_EXTRA_CONTACT": "Extra contacts",
+        "SETTINGS_RULES": "Rules",
+        "SETTINGS_FAQ": "FAQ",
+        "CHANNEL": "Channel: {field}",
+        "CHANNEL_HANDOFF_MESSAGE": "handoff message",
+        "CHANNEL_INSTRUCTIONS": "instructions",
+        "CHANNEL_RULES": "rules"
+      }
+    },
+
     "SAVED": "Changes saved",
     "ACTIVATED": "AI agent turned on",
     "DEACTIVATED": "AI agent turned off",
