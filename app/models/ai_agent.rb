@@ -14,17 +14,23 @@
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :bigint           not null
-#  inbox_id             :bigint           not null
+#  inbox_id             :bigint
 #
 # Indexes
 #
 #  index_ai_agents_on_account_id  (account_id)
-#  index_ai_agents_on_inbox_id    (inbox_id) UNIQUE
+#  index_ai_agents_on_inbox_id    (inbox_id)
 #
-# The EIXO AI agent of one inbox: it answers customers with what the company
-# described (and its catalog), in the company's own OpenAI account, and hands
-# the conversation to the team when it can't help or the customer asks for a
-# person.
+# An AI agent of the company (sales, support, front desk...): it answers
+# customers with what the company described (and its catalog), through the
+# company's own AI provider, and hands the conversation to the team when it
+# can't help or the customer asks for a person. It answers in the inboxes of
+# its channels (AiAgentChannel), one agent per inbox.
+#
+# The columns hold the published configuration; the draft and the history are
+# AiAgentVersion rows (AiAgents::Versions). For one answer, AiAgents::Runtime
+# builds a read-only copy with a channel's overrides or a draft's settings.
+# `inbox_id` is legacy: it mirrors the first channel for a beta.15 rollback.
 class AiAgent < ApplicationRecord
   SCHEDULES = %w[always outside_business_hours].freeze
   # Stored on the conversation once the agent hands it over, so it stays quiet
@@ -38,11 +44,12 @@ class AiAgent < ApplicationRecord
   FAQ_ANSWER_LIMIT = 1500
 
   belongs_to :account
-  belongs_to :inbox
+  belongs_to :inbox, optional: true
+  has_many :channels, class_name: 'AiAgentChannel', dependent: :destroy
+  has_many :versions, class_name: 'AiAgentVersion', dependent: :delete_all
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :schedule, inclusion: { in: SCHEDULES }
-  validates :inbox_id, uniqueness: true
   validates :business_description, :instructions, length: { maximum: 6000 }
   validates :handoff_message, length: { maximum: 1000 }
   validate :inbox_must_belong_to_account
@@ -51,15 +58,6 @@ class AiAgent < ApplicationRecord
   before_validation :normalize_settings
 
   scope :enabled, -> { where(enabled: true) }
-
-  # Whether the agent should answer right now, given its schedule and the
-  # inbox's business hours.
-  def on_duty?
-    return false unless enabled?
-    return true if schedule == 'always'
-
-    inbox.out_of_office?
-  end
 
   def handoff_text
     handoff_message.presence || I18n.t('ai_agents.default_handoff_message', locale: account.locale || I18n.default_locale)

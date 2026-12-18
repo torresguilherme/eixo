@@ -22,7 +22,7 @@ class AiAgentRun < ApplicationRecord
   def self.claim(message:, agent:, job_id:, **attributes)
     conversation = message.conversation
     transaction(requires_new: true) do
-      create!(account: conversation.account, inbox_id: conversation.inbox_id, ai_agent: agent,
+      create!(account: conversation.account, inbox_id: conversation.inbox_id, ai_agent_id: agent.id,
               conversation: conversation, trigger_message_id: message.id, claimed_by: job_id,
               started_at: Time.current, channel_type: conversation.inbox.channel_type, **attributes)
     end

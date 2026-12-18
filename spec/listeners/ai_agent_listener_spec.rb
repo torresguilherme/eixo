@@ -25,6 +25,21 @@ RSpec.describe AiAgentListener do
     expect { listener.message_created(event_for(message)) }.not_to have_enqueued_job(AiAgents::ReplyJob)
   end
 
+  it 'ignores inboxes whose channel is turned off' do
+    create(:ai_agent, account: account, inbox: inbox).channels.first.update!(mode: 'off')
+    message = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming)
+
+    expect { listener.message_created(event_for(message)) }.not_to have_enqueued_job(AiAgents::ReplyJob)
+  end
+
+  it 'does nothing while the company has paused its agents' do
+    create(:ai_agent, account: account, inbox: inbox)
+    AiAccountSetting.for(account).pause!(nil)
+    message = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming)
+
+    expect { listener.message_created(event_for(message)) }.not_to have_enqueued_job(AiAgents::ReplyJob)
+  end
+
   it 'ignores the messages the team or the agent send' do
     create(:ai_agent, account: account, inbox: inbox)
     message = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing)

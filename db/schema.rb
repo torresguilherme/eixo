@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_150258) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -180,6 +180,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
     t.index ["user_id"], name: "index_agent_sessions_on_user_id"
   end
 
+  create_table "ai_account_settings", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "paused_at"
+    t.bigint "paused_by_id"
+    t.jsonb "settings", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_ai_account_settings_on_account_id", unique: true
+  end
+
+  create_table "ai_agent_channels", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id", null: false
+    t.bigint "inbox_id", null: false
+    t.string "mode", default: "auto", null: false
+    t.string "schedule", default: "always", null: false
+    t.jsonb "settings", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_ai_agent_channels_on_account_id"
+    t.index ["ai_agent_id"], name: "index_ai_agent_channels_on_ai_agent_id"
+    t.index ["inbox_id"], name: "index_ai_agent_channels_on_inbox_id", unique: true
+  end
+
   create_table "ai_agent_runs", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "inbox_id"
@@ -210,9 +234,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
     t.index ["conversation_id", "trigger_message_id"], name: "index_ai_agent_runs_on_trigger", unique: true, where: "(conversation_id IS NOT NULL)"
   end
 
+  create_table "ai_agent_versions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id", null: false
+    t.integer "number", null: false
+    t.string "status", default: "draft", null: false
+    t.jsonb "config", default: {}, null: false
+    t.text "note"
+    t.bigint "created_by_id"
+    t.bigint "published_by_id"
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ai_agent_id", "number"], name: "index_ai_agent_versions_on_ai_agent_id_and_number", unique: true
+    t.index ["ai_agent_id", "status"], name: "index_ai_agent_versions_on_ai_agent_id_and_status"
+  end
+
   create_table "ai_agents", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.bigint "inbox_id", null: false
+    t.bigint "inbox_id"
     t.boolean "enabled", default: false, null: false
     t.string "name", default: "Assistente", null: false
     t.string "schedule", default: "always", null: false
@@ -224,7 +264,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
     t.datetime "updated_at", null: false
     t.jsonb "settings", default: {}, null: false
     t.index ["account_id"], name: "index_ai_agents_on_account_id"
-    t.index ["inbox_id"], name: "index_ai_agents_on_inbox_id", unique: true
+    t.index ["inbox_id"], name: "index_ai_agents_on_inbox_id"
   end
 
   create_table "ai_contact_memories", force: :cascade do |t|

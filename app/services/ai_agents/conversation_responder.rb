@@ -1,6 +1,7 @@
-# Answers a customer's message with the inbox's AI agent. Steps:
+# Answers a customer's message with the AI agent of the inbox's channel. Steps:
 #
-# 1. Quick checks: the agent is on duty, the conversation is still the
+# 1. Quick checks: the company has not paused its agents, the agent is on and
+#    the channel answers automatically right now, the conversation is still the
 #    agent's (open, not handed over, no person from the team replied) and the
 #    message is the customer's latest (several quick messages get one answer).
 # 2. Claim: an AiAgentRun keyed by (conversation, message). A repeated job, a
@@ -11,8 +12,9 @@
 #    transaction is open and the database connection goes back to the pool
 #    while the provider thinks.
 # 5. Commit, under the conversation lock (AiAgents::ConversationLock): check
-#    again that nothing changed (a newer customer message, a team reply, a
-#    handover, the run taken over), then send, save the memory and close the
+#    again that nothing changed (a pause, the channel or agent turned off, a
+#    newer customer message, a team reply, a handover, the run taken over),
+#    then send, save the memory and close the
 #    run, all in one transaction. An answer built on an outdated conversation
 #    is dropped, never sent.
 #
@@ -27,7 +29,8 @@ class AiAgents::ConversationResponder
   def initialize(message, job_id: nil)
     @message = message
     @conversation = message.conversation
-    @agent = @conversation.inbox.ai_agent
+    @channel = AiAgentChannel.includes(:ai_agent, :inbox).find_by(inbox_id: @conversation.inbox_id)
+    @agent = AiAgents::Runtime.build(@channel.ai_agent, channel: @channel) if @channel
     @job_id = job_id || SecureRandom.uuid
   end
 
@@ -45,7 +48,7 @@ class AiAgents::ConversationResponder
   end
 
   def should_answer?
-    customer_message? && @agent&.on_duty? && agent_owns_conversation? && latest_customer_message?
+    customer_message? && on_duty? && agent_owns_conversation? && latest_customer_message?
   end
 
   private
@@ -77,6 +80,10 @@ class AiAgents::ConversationResponder
 
   # --- checks --------------------------------------------------------------
 
+  def on_duty?
+    @channel.present? && @channel.answering_now?
+  end
+
   def customer_message?
     @message.incoming? && !@message.private?
   end
@@ -100,12 +107,17 @@ class AiAgents::ConversationResponder
   # Re-run under the lock, right before sending.
   def still_ours?
     return 'run_taken_over' unless run_still_mine?
+    return 'agent_stopped' unless @channel.still_answering?
+
+    conversation_moved_on
+  end
+
+  def conversation_moved_on
     return 'newer_message' unless latest_customer_message?
     return 'team_replied' if team_replied?
     return 'handed_off' if handed_off?
-    return 'conversation_closed' unless @conversation.open? || @conversation.pending?
 
-    nil
+    'conversation_closed' unless @conversation.open? || @conversation.pending?
   end
 
   def run_still_mine?

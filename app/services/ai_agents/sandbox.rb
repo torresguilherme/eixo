@@ -22,7 +22,7 @@ class AiAgents::Sandbox
     raise MissingApiKeyError if config.nil?
     raise LimitError if @agent.limits.exceeded(account_id: @agent.account_id)
 
-    run = AiAgentRun.create!(account_id: @agent.account_id, inbox_id: @agent.inbox_id, ai_agent_id: @agent.id,
+    run = AiAgentRun.create!(account_id: @agent.account_id, inbox_id: @agent.inbox&.id, ai_agent_id: @agent.id,
                              sandbox: true, status: 'running', started_at: Time.current)
     result = pipeline(config)
     finish(run, result)

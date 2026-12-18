@@ -49,8 +49,9 @@ class AiAgents::PromptBuilder
   private
 
   def role_section
-    "Você é #{@agent.name}, assistente virtual (uma IA) da empresa #{@account.name}, atendendo clientes pelo canal " \
-      "\"#{@inbox.name}\". Agora é #{DAY_NAMES[now.wday]}, #{now.strftime('%d/%m/%Y %H:%M')}."
+    channel = @inbox ? " pelo canal \"#{@inbox.name}\"" : ''
+    "Você é #{@agent.name}, assistente virtual (uma IA) da empresa #{@account.name}, atendendo clientes#{channel}. " \
+      "Agora é #{DAY_NAMES[now.wday]}, #{now.strftime('%d/%m/%Y %H:%M')}."
   end
 
   def knowledge_section
@@ -136,7 +137,7 @@ class AiAgents::PromptBuilder
   end
 
   def hours_source
-    return unless @inbox.working_hours_enabled?
+    return unless @inbox&.working_hours_enabled?
 
     lines = @inbox.weekly_schedule.map { |day| hours_line(day) }
     Source.new(id: 'H', kind: 'hours', title: 'Horário de atendimento', text: lines.join("\n"))
@@ -201,6 +202,6 @@ class AiAgents::PromptBuilder
   end
 
   def now
-    Time.current.in_time_zone(@inbox.timezone.presence || 'America/Sao_Paulo')
+    Time.current.in_time_zone(@inbox&.timezone.presence || 'America/Sao_Paulo')
   end
 end

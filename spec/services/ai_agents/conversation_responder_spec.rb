@@ -539,6 +539,78 @@ RSpec.describe AiAgents::ConversationResponder do
     end
   end
 
+  describe 'channels, versions and the company pause' do
+    let(:channel) { agent.channels.first }
+
+    it 'stays quiet while the company has paused its agents' do
+      AiAccountSetting.for(account).pause!(nil)
+      message = customer_says('Oi')
+
+      respond_to(message)
+
+      expect(provider.calls).to eq(0)
+      expect(sent).to be_empty
+    end
+
+    it 'drops an answer when the company pauses while the model is thinking' do
+      message = customer_says('Oi')
+      provider.during_next { AiAccountSetting.for(account).pause!(nil) }
+      provider.reply(reply: 'Olá! Como posso ajudar?')
+
+      respond_to(message)
+
+      expect(sent).to be_empty
+      expect(AiAgentRun.last).to have_attributes(status: 'skipped', outcome_reason: 'agent_stopped')
+    end
+
+    it 'drops an answer when the channel is turned off while the model is thinking' do
+      message = customer_says('Oi')
+      provider.during_next { channel.update!(mode: 'off') }
+      provider.reply(reply: 'Olá! Como posso ajudar?')
+
+      respond_to(message)
+
+      expect(sent).to be_empty
+    end
+
+    it 'never answers by itself in a channel that only suggests or is off' do
+      %w[suggest off].each do |mode|
+        channel.update!(mode: mode)
+        respond_to(customer_says("Oi (#{mode})"))
+      end
+
+      expect(provider.calls).to eq(0)
+      expect(sent).to be_empty
+    end
+
+    it 'answers in every channel of the agent, each with its own handover message' do
+      instagram = create(:inbox, account: account)
+      AiAgentChannel.create!(account: account, ai_agent: agent, inbox: instagram, settings: { 'handoff_message' => 'Te chamo no direct.' })
+      dm = create(:conversation, account: account, inbox: instagram, contact: contact)
+      message = create(:message, account: account, inbox: instagram, conversation: dm, message_type: :incoming, content: 'Quero falar com alguém',
+                                 sender: contact)
+      provider.reply(reply: '', handoff: true, handoff_reason: 'pediu uma pessoa')
+
+      respond_to(message)
+
+      expect(dm.messages.outgoing.where(private: false).pluck(:content)).to eq(['Te chamo no direct.'])
+      expect(system_prompt).to include("pelo canal \"#{instagram.name}\"")
+    end
+
+    it 'answers with the published version while a draft is being edited' do
+      versions = AiAgents::Versions.new(agent)
+      versions.start!
+      versions.edit!('name' => 'Rascunho', 'settings' => { 'tone' => 'formal' })
+      message = customer_says('Oi')
+      provider.reply(reply: 'Olá! Como posso ajudar?')
+
+      respond_to(message)
+
+      expect(system_prompt).to include('Você é Lia').and(include('tratando o cliente por "você"'))
+      expect(system_prompt).not_to include('Rascunho')
+    end
+  end
+
   describe 'isolation' do
     it '21. two customers at the same time keep separate memories' do
       other_contact = create(:contact, account: account)
