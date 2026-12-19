@@ -1,23 +1,29 @@
 # The agent's draft: what is being edited and not yet in use, with what it
 # changes from the published version. Customers never see a draft.
 class Api::V1::Accounts::AiAgents::DraftsController < Api::V1::Accounts::AiAgents::BaseController
+  rescue_from AiAgents::Versions::StaleDraftError, with: :stale_draft
+
   def show
     @draft = versions.draft
     @published = versions.published
   end
 
   def update
-    @draft = versions.edit!(draft_params)
+    @draft = versions.edit!(draft_params, revision: params[:revision])
     @published = versions.published
     render :show
   end
 
   def destroy
-    versions.discard!
+    versions.discard!(revision: params[:revision])
     head :ok
   end
 
   private
+
+  def stale_draft
+    render json: { message: I18n.t('ai_agents.transition.stale_draft') }, status: :conflict
+  end
 
   def draft_params
     changes = params.require(:draft).permit(*AiAgents::Runtime::COLUMNS,

@@ -19,21 +19,21 @@ RSpec.describe 'AI agents API', type: :request do
     expect(response.parsed_body['meta']['api_key_configured']).to be(false)
   end
 
-  it 'creates and turns on an agent for an inbox' do
+  it 'creates an agent disabled even if activation was requested' do
     post base_url, params: { ai_agent: { inbox_id: inbox.id, enabled: true, name: 'Lia', schedule: 'outside_business_hours',
                                          business_description: 'Padaria' } },
                    headers: administrator.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:success)
-    expect(account.ai_agents.last).to have_attributes(inbox: inbox, enabled: true, schedule: 'outside_business_hours')
+    expect(account.ai_agents.last).to have_attributes(inbox: inbox, enabled: false, schedule: 'outside_business_hours')
   end
 
-  it 'publishes the first version of a new agent by default' do
+  it 'keeps the first version as a draft by default' do
     post base_url, params: { ai_agent: { inbox_id: inbox.id, enabled: false, name: 'Lia' } },
                    headers: administrator.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:success)
-    expect(account.ai_agents.last.versions.pluck(:status)).to eq(['published'])
+    expect(account.ai_agents.last.versions.pluck(:status)).to eq(['draft'])
   end
 
   it 'keeps the first version as a draft when draft is asked, so onboarding never publishes' do
@@ -51,11 +51,11 @@ RSpec.describe 'AI agents API', type: :request do
     settings = { address: 'Rua A, 1', tone: 'casual', reply_length: 'medium', use_emojis: false,
                  rules: %w[schedule_collect], faq: [{ question: 'Abre sábado?', answer: 'Sim' }] }
 
-    patch "#{base_url}/#{ai_agent.id}", params: { ai_agent: { settings: settings } },
+    patch "#{base_url}/#{ai_agent.id}/draft", params: { draft: { settings: settings.except(:use_emojis).merge(emoji_mode: 'never') } },
                                         headers: administrator.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:success)
-    expect(response.parsed_body.dig('payload', 'settings')).to include(
+    expect(response.parsed_body.dig('payload', 'config', 'settings')).to include(
       'address' => 'Rua A, 1', 'tone' => 'casual', 'reply_length' => 'medium', 'use_emojis' => false,
       'rules' => %w[schedule_collect], 'faq' => [{ 'question' => 'Abre sábado?', 'answer' => 'Sim' }]
     )
@@ -64,11 +64,11 @@ RSpec.describe 'AI agents API', type: :request do
   it 'keeps the emoji mode and when to ask the name exactly as saved' do
     ai_agent = create(:ai_agent, account: account, inbox: inbox)
 
-    patch "#{base_url}/#{ai_agent.id}", params: { ai_agent: { settings: { emoji_mode: 'natural', name_timing: 'never' } } },
+    patch "#{base_url}/#{ai_agent.id}/draft", params: { draft: { settings: { emoji_mode: 'natural', name_timing: 'never' } } },
                                         headers: administrator.create_new_auth_token, as: :json
 
-    expect(response.parsed_body.dig('payload', 'settings')).to include('emoji_mode' => 'natural', 'name_timing' => 'never')
-    expect(ai_agent.reload).to have_attributes(emoji_mode: 'natural', name_timing: 'never')
+    expect(response.parsed_body.dig('payload', 'config', 'settings')).to include('emoji_mode' => 'natural', 'name_timing' => 'never')
+    expect(ai_agent.reload).to have_attributes(emoji_mode: 'moderate', name_timing: 'when_useful')
   end
 
   it 'updates an agent without moving it to another inbox' do

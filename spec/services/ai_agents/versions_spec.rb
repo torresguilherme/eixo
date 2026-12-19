@@ -57,7 +57,8 @@ RSpec.describe AiAgents::Versions do
   end
 
   it 'restores an old version into the draft, leaving the agent in use untouched' do
-    versions.save_and_publish!({ 'name' => 'Bia' })
+    versions.edit!('name' => 'Bia')
+    versions.publish!
     old = agent.versions.find_by(number: 1)
 
     draft = versions.restore!(old)

@@ -106,16 +106,16 @@ class AiAgentsAPI extends ApiClient {
     return axios.get(`${this.url}/${agentId}/draft`);
   }
 
-  saveDraft(agentId, changes) {
-    return axios.patch(`${this.url}/${agentId}/draft`, { draft: changes });
+  saveDraft(agentId, changes, revision) {
+    return axios.patch(`${this.url}/${agentId}/draft`, { draft: changes, revision });
   }
 
-  discardDraft(agentId) {
-    return axios.delete(`${this.url}/${agentId}/draft`);
+  discardDraft(agentId, revision) {
+    return axios.delete(`${this.url}/${agentId}/draft`, { data: { revision } });
   }
 
-  publish(agentId, note = '') {
-    return axios.post(`${this.url}/${agentId}/publish`, { note });
+  publish(agentId, note, revision) {
+    return axios.post(`${this.url}/${agentId}/publish`, { note, revision });
   }
 
   versions(agentId) {

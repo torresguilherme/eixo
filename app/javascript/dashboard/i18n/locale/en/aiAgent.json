@@ -3,6 +3,7 @@
     "HEADER": "AI agent",
     "DESCRIPTION": "An assistant that answers your customers on WhatsApp at any time, with your company's information, and calls the team when needed.",
     "CENTRAL": {
+      "LEGACY_HELP": "View the previous settings here. Edit and publish in the AI agent center.",
       "TITLE": "AI agent",
       "SUBTITLE": "Configure, teach and test your assistant, and decide what reaches customers.",
       "LOADING": "Loading…",

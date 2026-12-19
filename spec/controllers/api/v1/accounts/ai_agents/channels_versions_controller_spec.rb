@@ -12,7 +12,7 @@ RSpec.describe 'AI agent channels, drafts, versions and pause API', type: :reque
   before { AiAgents::Versions.new(ai_agent).start! }
 
   describe 'agents and channels' do
-    it 'creates an agent answering in several channels, with its first version' do
+    it 'creates an agent answering in several channels, with its first draft' do
       instagram = create(:inbox, account: account)
       other = create(:inbox, account: account)
 
@@ -24,7 +24,7 @@ RSpec.describe 'AI agent channels, drafts, versions and pause API', type: :reque
       expect(response).to have_http_status(:success)
       created = account.ai_agents.find_by(name: 'Comercial')
       expect(created.channels.pluck(:inbox_id, :mode)).to contain_exactly([instagram.id, 'auto'], [other.id, 'suggest'])
-      expect(created.versions.pluck(:number, :status)).to eq([[1, 'published']])
+      expect(created.versions.pluck(:number, :status)).to eq([[1, 'draft']])
       expect(response.parsed_body.dig('payload', 'channels').size).to eq(2)
     end
 
@@ -71,7 +71,8 @@ RSpec.describe 'AI agent channels, drafts, versions and pause API', type: :reque
         .to contain_exactly('name', 'settings.emoji_mode', "channels.#{inbox.id}.handoff_message")
       expect(ai_agent.reload.name).to eq('Lia')
 
-      post "#{base_url}/publish", params: { note: 'Sem emojis' }, headers: auth, as: :json
+      revision = response.parsed_body.dig('payload', 'revision')
+      post "#{base_url}/publish", params: { note: 'Sem emojis', revision: revision }, headers: auth, as: :json
 
       expect(response).to have_http_status(:success)
       expect(ai_agent.reload).to have_attributes(name: 'Bia', emoji_mode: 'never')
@@ -95,7 +96,9 @@ RSpec.describe 'AI agent channels, drafts, versions and pause API', type: :reque
     end
 
     it 'lists versions and restores one into the draft only' do
-      AiAgents::Versions.new(ai_agent).save_and_publish!({ 'name' => 'Bia' }, note: 'Nome')
+      versions = AiAgents::Versions.new(ai_agent)
+      versions.edit!('name' => 'Bia')
+      versions.publish!(note: 'Nome')
       first = ai_agent.versions.find_by(number: 1)
 
       get "#{base_url}/versions", headers: auth
@@ -109,11 +112,32 @@ RSpec.describe 'AI agent channels, drafts, versions and pause API', type: :reque
       expect(ai_agent.reload.name).to eq('Bia')
     end
 
-    it 'keeps the beta.15 screen saving straight into use, as a new version' do
-      patch "/api/v1/accounts/#{account.id}/ai_agents/#{ai_agent.id}", params: { ai_agent: { name: 'Bia' } }, headers: auth, as: :json
+    it 'rejects settings on the legacy update without touching the pending draft or live configuration' do
+      versions = AiAgents::Versions.new(ai_agent)
+      versions.edit!('name' => 'Central')
 
-      expect(ai_agent.reload.name).to eq('Bia')
-      expect(ai_agent.versions.find_by(status: 'published').number).to eq(2)
+      patch base_url, params: { ai_agent: { name: 'Legacy', enabled: true } }, headers: auth, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(ai_agent.reload.name).to eq('Lia')
+      expect(versions.draft.config['name']).to eq('Central')
+      expect(versions.published.number).to eq(1)
+    end
+
+    it 'rejects publishing or discarding a draft edited after review' do
+      versions = AiAgents::Versions.new(ai_agent)
+      revision = versions.edit!('name' => 'Reviewed').revision
+      travel 1.second do
+        versions.edit!('name' => 'New edit')
+
+        post "#{base_url}/publish", params: { revision: revision }, headers: auth, as: :json
+        expect(response).to have_http_status(:conflict)
+        delete "#{base_url}/draft", params: { revision: revision }, headers: auth, as: :json
+        expect(response).to have_http_status(:conflict)
+      end
+
+      expect(ai_agent.reload.name).to eq('Lia')
+      expect(versions.draft.config['name']).to eq('New edit')
     end
   end
 

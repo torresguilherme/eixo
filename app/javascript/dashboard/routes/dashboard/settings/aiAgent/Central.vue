@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
@@ -18,7 +18,7 @@ import Knowledge from './sections/Knowledge.vue';
 import Channels from './sections/Channels.vue';
 import Lab from './sections/Lab.vue';
 import Activity from './sections/Activity.vue';
-import { agentInboxes, newAgent, withEmojiMode } from './aiAgentDefaults';
+import { agentInboxes } from './aiAgentDefaults';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -68,27 +68,16 @@ const tabs = computed(() => [
 const selectedId = computed(() => {
   const fromQuery = Number(route.query.agentId);
   if (store.getAgents.some(agent => agent.id === fromQuery)) return fromQuery;
-  return store.getAgents[0]?.id || null;
+  const inboxId = Number(route.query.inboxId);
+  const fromInbox = store.getAgents.find(agent =>
+    agent.channels?.some(channel => channel.inboxId === inboxId)
+  );
+  return fromInbox?.id || store.getAgents[0]?.id || null;
 });
 
 const selectedAgent = computed(
   () => store.getAgents.find(agent => agent.id === selectedId.value) || null
 );
-
-// The form of the selected agent, kept for the Behavior section (draft editing).
-const form = ref(null);
-
-const loadForm = agent => {
-  form.value = agent
-    ? {
-        ...agent,
-        settings: {
-          ...newAgent(t, currentAccount.value, null).settings,
-          ...withEmojiMode(agent.settings || {}),
-        },
-      }
-    : null;
-};
 
 const switchAgent = id => {
   router.replace({ query: { ...route.query, agentId: id } });
@@ -108,7 +97,7 @@ const onDraftSaved = () => publishBar.value?.reload();
 
 const onCreated = created => {
   switchAgent(created.id);
-  loadForm(created);
+
 };
 
 onMounted(async () => {
@@ -124,7 +113,7 @@ onMounted(async () => {
     if (route.query.tab && tabs.value.some(tab => tab.id === route.query.tab)) {
       activeTab.value = route.query.tab;
     }
-    loadForm(selectedAgent.value);
+
   } catch (error) {
     useAlert(error.message);
   } finally {
@@ -132,16 +121,6 @@ onMounted(async () => {
   }
 });
 
-watch(selectedId, () => loadForm(selectedAgent.value));
-
-watch(
-  () => store.getAgents.length,
-  () => {
-    if (!selectedId.value && store.getAgents.length) {
-      loadForm(store.getAgents[0]);
-    }
-  }
-);
 </script>
 
 <template>
@@ -171,7 +150,7 @@ watch(
     </div>
 
     <div
-      v-else-if="!inboxes.length"
+      v-else-if="!inboxes.length && !selectedAgent"
       class="flex flex-col items-center gap-3 px-6 py-16 text-center"
     >
       <span class="i-lucide-inbox size-8 text-n-slate-10" />
@@ -195,13 +174,14 @@ watch(
         v-if="selectedAgent"
         ref="publishBar"
         :agent="selectedAgent"
-        @published="loadForm(selectedAgent)"
+        :key="selectedAgent.id"
       />
 
       <VerticalTabs
         v-if="selectedAgent"
         v-model="activeTab"
         :tabs="tabs"
+        :key="selectedAgent.id"
         @update:model-value="switchTab"
       >
         <template #overview>
@@ -213,13 +193,12 @@ watch(
         </template>
         <template #behavior>
           <Behavior
-            v-model="form"
             :agent="selectedAgent"
             @draft-saved="onDraftSaved"
           />
         </template>
         <template #knowledge>
-          <Knowledge :agent="selectedAgent" />
+          <Knowledge :agent="selectedAgent" @changed="onDraftSaved" />
         </template>
         <template #channels>
           <Channels :agent="selectedAgent" :inboxes="inboxes" />
@@ -228,7 +207,7 @@ watch(
           <Lab :agent="selectedAgent" />
         </template>
         <template #activity>
-          <Activity :agent="selectedAgent" />
+          <Activity :agent="selectedAgent" @changed="onDraftSaved" />
         </template>
       </VerticalTabs>
 

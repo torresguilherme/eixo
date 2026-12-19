@@ -19,7 +19,7 @@ const toPayload = agent => ({
       },
       { deep: false }
     ),
-    settings: snakecaseKeys(agent.settings || {}, { deep: true }),
+    ...(agent.settings && { settings: snakecaseKeys(agent.settings, { deep: true }) }),
   },
   // Top-level on purpose: `draft: true` asks create to leave the agent's first
   // version as a draft (the central's onboarding), instead of published.
@@ -233,41 +233,44 @@ export const useAiAgentsStore = defineStore('aiAgents', {
             ? camelcaseKeys(data.payload, { deep: true })
             : null,
           publishedNumber: data.meta?.published_number,
+          metaRevision: data.meta?.revision,
         };
       } catch (error) {
         return throwErrorMessage(error);
       }
     },
 
-    async saveDraft(agentId, changes) {
+    async saveDraft(agentId, changes, revision) {
       try {
         const { data } = await AiAgentsAPI.saveDraft(
           agentId,
-          snakecaseKeys(changes, { deep: true })
+          snakecaseKeys(changes, { deep: true }),
+          revision
         );
         return {
           draft: data.payload
             ? camelcaseKeys(data.payload, { deep: true })
             : null,
           publishedNumber: data.meta?.published_number,
+          metaRevision: data.meta?.revision,
         };
       } catch (error) {
         return throwErrorMessage(error);
       }
     },
 
-    async discardDraft(agentId) {
+    async discardDraft(agentId, revision) {
       try {
-        await AiAgentsAPI.discardDraft(agentId);
+        await AiAgentsAPI.discardDraft(agentId, revision);
         return true;
       } catch (error) {
         return throwErrorMessage(error);
       }
     },
 
-    async publish(agentId, note = '') {
+    async publish(agentId, note, revision) {
       try {
-        const { data } = await AiAgentsAPI.publish(agentId, note);
+        const { data } = await AiAgentsAPI.publish(agentId, note, revision);
         const saved = camelcaseKeys(data.payload, { deep: true });
         this.replaceRecord(saved);
         return saved;
@@ -302,6 +305,7 @@ export const useAiAgentsStore = defineStore('aiAgents', {
             ? camelcaseKeys(data.payload, { deep: true })
             : null,
           publishedNumber: data.meta?.published_number,
+          metaRevision: data.meta?.revision,
         };
       } catch (error) {
         return throwErrorMessage(error);

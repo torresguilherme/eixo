@@ -70,12 +70,14 @@ const togglePause = async () => {
 };
 
 const toggleAgent = async () => {
-  const saved = await store.save({
-    ...props.agent,
-    enabled: !props.agent.enabled,
-  });
-  if (saved && !(saved instanceof Error)) {
+  try {
+    const saved = await store.save({
+      id: props.agent.id,
+      enabled: !props.agent.enabled,
+    });
     useAlert(t(saved.enabled ? 'AI_AGENT.ACTIVATED' : 'AI_AGENT.DEACTIVATED'));
+  } catch (error) {
+    useAlert(error.message);
   }
 };
 </script>

@@ -30,6 +30,11 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  ai_agents:
+    transition:
+      edit_draft: Edit the configuration in the AI agent center and review the draft before publishing.
+      publish_first: Publish the first version before turning on the agent.
+      stale_draft: The draft changed. Review it again before publishing.
   mailers:
     data_export:
       subject: "Your %{type} export is ready"

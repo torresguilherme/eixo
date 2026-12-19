@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
@@ -20,13 +20,16 @@ import {
   NAME_TIMINGS,
   PROFILE_FIELDS,
   countBrackets,
+  newSettings,
+  withEmojiMode,
 } from '../aiAgentDefaults';
 
 const props = defineProps({
   agent: { type: Object, required: true },
 });
 const emit = defineEmits(['draftSaved']);
-const form = defineModel({ type: Object, default: null });
+const form = ref(null);
+const revision = ref(null);
 const { t } = useI18n();
 const store = useAiAgentsStore();
 const saving = ref(false);
@@ -70,24 +73,36 @@ const toDraft = () => ({
   },
 });
 
-const saveDraft = async () => {
-  if (!form.value) return;
-  saving.value = true;
-  const result = await store.saveDraft(props.agent.id, toDraft());
-  saving.value = false;
-  if (result && !(result instanceof Error)) {
-    useAlert(t('AI_AGENT.CENTRAL.BEHAVIOR.SAVED_DRAFT'));
-    emit('draftSaved');
+const load = async () => {
+  try {
+    const result = await store.fetchDraft(props.agent.id);
+    const config = result.draft?.config || props.agent;
+    revision.value = result.metaRevision;
+    form.value = {
+      ...config,
+      settings: { ...newSettings(), ...withEmojiMode(config.settings || {}) },
+    };
+  } catch (error) {
+    useAlert(error.message);
   }
 };
 
-// Reset the form when the selected agent changes.
-watch(
-  () => props.agent.id,
-  () => {
-    /* parent reloads the form */
+const saveDraft = async () => {
+  if (!form.value || saving.value) return;
+  saving.value = true;
+  try {
+    const result = await store.saveDraft(props.agent.id, toDraft(), revision.value);
+    revision.value = result.metaRevision;
+    useAlert(t('AI_AGENT.CENTRAL.BEHAVIOR.SAVED_DRAFT'));
+    emit('draftSaved');
+  } catch (error) {
+    useAlert(error.message);
+  } finally {
+    saving.value = false;
   }
-);
+};
+
+onMounted(load);
 </script>
 
 <template>

@@ -21,6 +21,10 @@ class AiAgentVersion < ApplicationRecord
 
   scope :history, -> { where.not(status: 'draft').order(number: :desc) }
 
+  def revision
+    "#{id}-#{updated_at.iso8601(6)}"
+  end
+
   def draft?
     status == 'draft'
   end

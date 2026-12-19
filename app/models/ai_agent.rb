@@ -69,7 +69,8 @@ class AiAgent < ApplicationRecord
   def knowledge_revision_ids_for_search
     return knowledge_revision_ids if knowledge_revision_ids
 
-    versions.find_by(status: 'published')&.config&.dig('knowledge', 'revision_ids')
+    version = versions.find_by(status: 'published')
+    Array(version.config.dig('knowledge', 'revision_ids')) if version
   end
 
   scope :enabled, -> { where(enabled: true) }

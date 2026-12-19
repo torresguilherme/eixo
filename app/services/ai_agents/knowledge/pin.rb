@@ -29,7 +29,9 @@ class AiAgents::Knowledge::Pin
   private
 
   def edit
-    ids = yield(Array(@agent.knowledge_revision_ids_for_search))
-    AiAgents::Versions.new(@agent, user: @user).edit!('knowledge' => { 'revision_ids' => ids })
+    AiAgents::Versions.new(@agent, user: @user).edit! do |config|
+      ids = yield(Array(config.dig('knowledge', 'revision_ids')))
+      { 'knowledge' => { 'revision_ids' => ids } }
+    end
   end
 end

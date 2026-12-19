@@ -9,6 +9,7 @@
 #   versions.restore!(old_version)                                          # into the draft
 class AiAgents::Versions
   class NoDraftError < StandardError; end
+  class StaleDraftError < StandardError; end
 
   # Keys of a configuration, as AiAgents::Runtime.snapshot writes them.
   CONFIG_KEYS = (AiAgents::Runtime::COLUMNS + %w[settings channels knowledge]).freeze
@@ -28,10 +29,13 @@ class AiAgents::Versions
 
   # The draft with `changes` merged in (settings and channels key by key).
   # Raises ActiveRecord::RecordInvalid when the result would not be a valid agent.
-  def edit!(changes)
+  def edit!(changes = nil, revision: nil, **config_changes)
     locked do
-      version = draft || new_draft(AiAgents::Runtime.snapshot(@agent))
-      config = merge(version.config, changes)
+      version = draft
+      verify_revision!(version || published, revision)
+      version ||= new_draft(AiAgents::Runtime.snapshot(@agent))
+      changes = yield(version.config) if block_given?
+      config = merge(version.config, changes || config_changes)
       validate!(config)
       version.update!(config: config, created_by: version.created_by || @user)
       version
@@ -39,10 +43,11 @@ class AiAgents::Versions
   end
 
   # Puts the draft in use: the agent's columns and each channel's overrides.
-  def publish!(note: nil)
+  def publish!(note: nil, revision: nil)
     locked do
       version = draft
       raise NoDraftError if version.nil?
+      raise StaleDraftError if revision && revision != version.revision
 
       AiAgents::Runtime.apply(@agent, version.config)
       @agent.save!
@@ -51,13 +56,6 @@ class AiAgents::Versions
       version.update!(status: 'published', note: note.presence, published_by: @user, published_at: Time.current)
       version
     end
-  end
-
-  # Saves `changes` and publishes them at once (the settings screen of
-  # beta.15 still saves straight into use).
-  def save_and_publish!(changes, note: nil)
-    edit!(changes)
-    publish!(note: note)
   end
 
   # Copies an old version into the draft. Nothing changes for customers
@@ -73,8 +71,12 @@ class AiAgents::Versions
     end
   end
 
-  def discard!
-    locked { draft&.destroy! }
+  def discard!(revision: nil)
+    locked do
+      version = draft
+      verify_revision!(version, revision)
+      version&.destroy!
+    end
   end
 
   # The first version of a new agent, published. The beta.15 settings screen
@@ -94,6 +96,10 @@ class AiAgents::Versions
   end
 
   private
+
+  def verify_revision!(version, revision)
+    raise StaleDraftError if revision && revision != version&.revision.to_s
+  end
 
   def locked(&)
     @agent.with_lock(&)

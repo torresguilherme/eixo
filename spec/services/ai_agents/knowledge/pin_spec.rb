@@ -27,9 +27,21 @@ RSpec.describe AiAgents::Knowledge::Pin do
     source, revision = ready_source('Entregamos em Cambuí.')
     described_class.new(agent).add(revision)
 
-    expect(pinned_ids).to be_nil
+    expect(pinned_ids).to eq([])
+    expect(search('entregamos em cambui')).to be_empty
     expect(versions.draft.config.dig('knowledge', 'revision_ids')).to eq([revision.id])
     expect(source.reload.usable?).to be(true)
+  end
+
+  it 'keeps all revisions when adding sources before the first publish' do
+    _, first = ready_source('Entregamos no centro.')
+    _, second = ready_source('Aceitamos dinheiro.')
+    pin = described_class.new(agent)
+
+    pin.add(first)
+    pin.add(second)
+
+    expect(versions.draft.config.dig('knowledge', 'revision_ids')).to contain_exactly(first.id, second.id)
   end
 
   it 'lets the draft be tested with the new revision before publishing' do

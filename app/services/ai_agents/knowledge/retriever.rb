@@ -59,7 +59,7 @@ class AiAgents::Knowledge::Retriever
                             .where(ai_knowledge_sources: { active: true, discarded_at: nil, status: 'ready' })
                             .where(expiry.eq(nil).or(expiry.gt(Time.current)))
                             .where.not(id: open_conflict_chunk_ids)
-    @revision_ids.present? ? scope.where(ai_knowledge_revisions: { id: @revision_ids }) : scope.merge(latest_ready_revisions)
+    @revision_ids.nil? ? scope.merge(latest_ready_revisions) : scope.where(ai_knowledge_revisions: { id: @revision_ids })
   end
 
   def expiry

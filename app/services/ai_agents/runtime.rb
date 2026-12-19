@@ -26,7 +26,7 @@ module AiAgents::Runtime
   # The knowledge revisions the version in use pinned. The live path (no config)
   # reads the published version's pins on its own, so this stays nil there.
   def knowledge_revision_ids(config)
-    config&.dig('knowledge', 'revision_ids')
+    Array(config.dig('knowledge', 'revision_ids')) if config
   end
 
   # A channel's overrides: from the draft being tested, else as published.

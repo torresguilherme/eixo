@@ -20,6 +20,7 @@ const loading = ref(false);
 const publishing = ref(false);
 const reviewDialog = ref(null);
 const note = ref('');
+const reviewedDraft = ref(null);
 let loadToken = 0;
 
 const changes = computed(() => draft.value?.changes || []);
@@ -38,33 +39,51 @@ const load = async () => {
   // "in use" copy while this agent's draft is on its way.
   draft.value = null;
   publishedNumber.value = null;
-  const result = await store.fetchDraft(agentId);
-  if (token !== loadToken || props.agent?.id !== agentId) return;
-  if (result && !(result instanceof Error)) {
+  try {
+    const result = await store.fetchDraft(agentId);
+    if (token !== loadToken) return;
     draft.value = result.draft;
     publishedNumber.value = result.publishedNumber;
+  } catch (error) {
+    if (token === loadToken) useAlert(error.message);
+  } finally {
+    if (token === loadToken) loading.value = false;
   }
-  loading.value = false;
 };
 
-const review = () => reviewDialog.value?.open();
+const review = () => {
+  reviewedDraft.value = draft.value;
+  note.value = '';
+  reviewDialog.value?.open();
+};
 
 const publish = async () => {
+  if (!reviewedDraft.value?.revision || publishing.value) return;
   publishing.value = true;
-  const saved = await store.publish(props.agent.id, note.value);
-  publishing.value = false;
-  if (saved && !(saved instanceof Error)) {
+  try {
+    const saved = await store.publish(
+      props.agent.id,
+      note.value,
+      reviewedDraft.value.revision
+    );
     useAlert(t('AI_AGENT.CENTRAL.PUBLISH.PUBLISHED'));
-    note.value = '';
+    emit('published', saved);
+  } catch (error) {
+    useAlert(error.message);
+  } finally {
+    publishing.value = false;
     reviewDialog.value?.close();
     await load();
-    emit('published', saved);
   }
 };
 
 const discard = async () => {
-  if (await store.discardDraft(props.agent.id)) {
+  try {
+    await store.discardDraft(props.agent.id, draft.value.revision);
     useAlert(t('AI_AGENT.CENTRAL.PUBLISH.DISCARDED'));
+  } catch (error) {
+    useAlert(error.message);
+  } finally {
     await load();
   }
 };
@@ -142,10 +161,10 @@ defineExpose({ reload: load });
       :description="t('AI_AGENT.CENTRAL.PUBLISH.REVIEW_HELP')"
       :confirm-button-label="t('AI_AGENT.CENTRAL.PUBLISH.CONFIRM')"
       :is-loading="publishing"
-      :disable-confirm-button="!hasDraft"
+      :disable-confirm-button="!reviewedDraft?.revision"
       @confirm="publish"
     >
-      <PublishReview v-model:note="note" :changes="changes" />
+      <PublishReview v-model:note="note" :changes="reviewedDraft?.changes || []" />
     </Dialog>
   </div>
 </template>

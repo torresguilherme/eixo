@@ -1,9 +1,3 @@
-# The AI agents of the account, the AI provider they run on (the company's
-# own key) and a preview to try an agent before it answers customers.
-#
-# Channels, the draft, versions and the company pause have their own
-# controllers. Update here saves and publishes at once, as the beta.15
-# settings screen expects; the new screens edit the draft instead.
 class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
   before_action -> { check_authorization(AiAgent) }
   before_action :fetch_ai_agent, only: [:update, :destroy, :publish]
@@ -15,35 +9,40 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
     @paused = AiAccountSetting.paused?(Current.account.id)
   end
 
-  # A new agent and its first version: published (beta.15 screen, which
-  # creates agents already in use) unless draft: true is sent, as the central's
-  # onboarding does. A channel comes from inbox_id (beta.15 screen) or from
-  # channels: [{ inbox_id, mode, schedule }].
   def create
     ActiveRecord::Base.transaction do
-      @ai_agent = Current.account.ai_agents.create!(agent_params)
+      @ai_agent = Current.account.ai_agents.create!(agent_params.merge(enabled: false))
       new_channels.each { |channel| @ai_agent.channels.create!(account: Current.account, **channel) }
-      versions_for_create = AiAgents::Versions.new(@ai_agent, user: Current.user)
-      params[:draft].present? ? versions_for_create.start_draft! : versions_for_create.start!
+      AiAgents::Versions.new(@ai_agent, user: Current.user).start_draft!
     end
   end
 
   def update
-    ActiveRecord::Base.transaction do
-      @ai_agent.update!(permitted_params.slice(:enabled, :schedule))
-      @ai_agent.channels.each { |channel| channel.update!(schedule: @ai_agent.schedule) } if permitted_params.key?(:schedule)
-      changes = permitted_params.slice(*AiAgents::Runtime::COLUMNS, :settings).to_h
-      AiAgents::Versions.new(@ai_agent, user: Current.user).save_and_publish!(changes) if changes.present?
+    attributes = permitted_params
+    if attributes.slice(*AiAgents::Runtime::COLUMNS).present? || attributes.fetch(:settings, {}).except(:limits).present?
+      return render_could_not_create_error(I18n.t('ai_agents.transition.edit_draft'))
     end
-    @ai_agent.reload
+
+    @ai_agent.with_lock do
+      if ActiveModel::Type::Boolean.new.cast(attributes[:enabled]) && unpublished_agent?
+        return render_could_not_create_error(I18n.t('ai_agents.transition.publish_first'))
+      end
+
+      live = attributes.slice(:enabled, :schedule)
+      live[:settings] = @ai_agent.settings.merge('limits' => attributes[:settings][:limits].to_h) if attributes.dig(:settings, :limits)
+      @ai_agent.update!(live)
+      @ai_agent.channels.each { |channel| channel.update!(schedule: @ai_agent.schedule) } if live.key?(:schedule)
+    end
   end
 
   def publish
-    AiAgents::Versions.new(@ai_agent, user: Current.user).publish!(note: params[:note].to_s.truncate(500))
+    AiAgents::Versions.new(@ai_agent, user: Current.user).publish!(note: params[:note].to_s.truncate(500), revision: params[:revision].to_s)
     @ai_agent.reload
     render :update
   rescue AiAgents::Versions::NoDraftError
     render_could_not_create_error(I18n.t('ai_agents.errors.no_draft'))
+  rescue AiAgents::Versions::StaleDraftError
+    render json: { message: I18n.t('ai_agents.transition.stale_draft') }, status: :conflict
   end
 
   def destroy
@@ -102,6 +101,10 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
   end
 
   private
+
+  def unpublished_agent?
+    @ai_agent.versions.exists?(status: 'draft') && !@ai_agent.versions.exists?(status: 'published')
+  end
 
   def provider_payload
     config = AiProviders::Config.for(Current.account)

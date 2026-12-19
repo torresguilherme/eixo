@@ -226,15 +226,20 @@ describe('aiAgents store', () => {
     });
     const store = useAiAgentsStore();
 
-    await store.saveDraft(7, {
-      businessDescription: 'Padaria',
-      settings: { replyLength: 'medium' },
-    });
+    await store.saveDraft(
+      7,
+      {
+        businessDescription: 'Padaria',
+        settings: { replyLength: 'medium' },
+      },
+      'reviewed'
+    );
 
-    expect(AiAgentsAPI.saveDraft).toHaveBeenCalledWith(7, {
-      business_description: 'Padaria',
-      settings: { reply_length: 'medium' },
-    });
+    expect(AiAgentsAPI.saveDraft).toHaveBeenCalledWith(
+      7,
+      { business_description: 'Padaria', settings: { reply_length: 'medium' } },
+      'reviewed'
+    );
   });
 
   it('publishes and replaces the agent with the published one', async () => {
@@ -247,9 +252,9 @@ describe('aiAgents store', () => {
     const store = useAiAgentsStore();
     await store.fetch();
 
-    const saved = await store.publish(7, 'ajuste de tom');
+    const saved = await store.publish(7, 'ajuste de tom', 'reviewed');
 
-    expect(AiAgentsAPI.publish).toHaveBeenCalledWith(7, 'ajuste de tom');
+    expect(AiAgentsAPI.publish).toHaveBeenCalledWith(7, 'ajuste de tom', 'reviewed');
     expect(saved.name).toBe('Lia Bia');
     expect(store.getAgents).toEqual([
       expect.objectContaining({ id: 7, name: 'Lia Bia' }),

@@ -421,3 +421,26 @@ fictícia.
 
 
 
+
+
+## 11. Continuidade da P1.4
+
+A retomada começou em `ccbb345eac`, com árvore limpa e os quatro commits da P1.3 presentes.
+O GitHub retornou `15dee1d5cd` para `feat/agente-ia-p1`, 13 commits atrás da cópia local na retomada.
+A base comum com a release beta.15 é `0c698057b3`. O commit `4d5febea5b` de contexto comercial
+está na main e seu histórico permanece fora do P1. O repositório documenta `app.eixocrm.cv`
+como endereço de produção. A versão em execução não foi verificada na VPS.
+
+A revisão da P1.3 encontrou três regressões funcionais. O PATCH legado podia publicar alterações
+pendentes e era usado pelo interruptor de ativação com o formulário completo. A confirmação de
+publicação não identificava o rascunho revisado. A busca confundia uma lista vazia de revisões
+publicadas com ausência de versionamento, e o processamento de uma nova fonte partia dos pins
+publicados em vez dos pins já presentes no rascunho.
+
+A rota antiga agora oferece uma consulta com link para a central. A criação inicia desativada
+com rascunho, PATCH trata configuração operacional e a publicação exige a revisão exibida no
+diálogo. Alterações e descarte na central verificam a revisão. A busca preserva o significado de
+uma lista vazia e cada inclusão de fonte parte do rascunho sob a trava do agente.
+
+A execução local da P1.4 deve usar respostas gravadas ou simuladas. Os contêineres locais
+`p13-rails`, `p13-pg` e `p13-redis` existem. O aplicativo deve ser testado com conta fictícia.
