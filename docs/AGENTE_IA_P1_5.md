@@ -246,3 +246,7 @@ a duração de travas de DDL em volume de produção continuam sem ensaio.
 
 A série permanece local. Nenhum provedor real, instalação de produção ou
 operação financeira foi usado na validação.
+
+A [homologação técnica do P1](AGENTE_IA_P1_HOMOLOGACAO.md) amplia a evidência de
+carga e acessibilidade e substitui a recomendação preliminar de rollback pelo
+procedimento testado com a imagem anterior.

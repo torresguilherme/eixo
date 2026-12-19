@@ -529,3 +529,8 @@ integrado, o ensaio de rollback e a preparação da beta.16.
 A retomada validou o copiloto, o orçamento e o Laboratório com dados fictícios.
 O registro da P1.5 contém os resultados por subfase, a auditoria do navegador e
 os critérios em aberto para o aceite integrado.
+
+A [homologação técnica](AGENTE_IA_P1_HOMOLOGACAO.md) registra ensaios sob carga,
+teclado e zoom, o retorno controlado da imagem da beta.15 e as condições ainda
+em aberto. A [matriz de validação com modelo real](AGENTE_IA_P1_VALIDACAO_REAL.md)
+está preparada para uma autorização separada.
