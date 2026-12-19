@@ -317,3 +317,129 @@ Além dos critérios do modelo, continuam pendentes a latência de rajada
 com a configuração de produção, a confirmação assistiva interativa e a
 aprovação operacional para publicação. O retorno controlado da beta.15 e
 as evidências anteriores continuam válidos para os cenários documentados.
+
+## Fechamento de aceite da beta.16
+
+O copiloto acionado por uma mensagem gera no `ReplyJob` já agendado,
+depois do commit que prepara o rascunho. A geração manual da equipe
+continua assíncrona em `GenerateSuggestionJob`, que também processa jobs
+já existentes. A mesma reivindicação transacional impede duplicação
+entre o job de mensagem, o manual e retentativas. A elegibilidade da
+conversa, pausa, cotas, versão, memória, conhecimento e aprovação foram
+mantidas nos pontos de entrada e commit anteriores.
+
+O listener conserva seis segundos de espera para agrupar mensagens curtas.
+Os ensaios abaixo enfileiram diretamente em `medium`, como na medição
+anterior, e medem desde o início da rajada. No tráfego normal também
+entram essa espera e a cadência de despacho do Sidekiq 7.3.10. A biblioteca
+usa por padrão cinco segundos de intervalo médio para um processo, com
+variação entre verificações. Esse tempo do agendador fica fora da medição
+de fila do ensaio. A fila `medium`
+continua abaixo de `critical` e `high`, com concorrência compartilhada
+entre os dois modos. Foi removida a segunda passagem pela fila para
+sugestões disparadas por mensagens. A amostra continua com 120 conversas
+por modo, duas tentativas de aprovação por sugestão, 80 leituras concorrentes,
+10.001 trechos, mais de 60 mil execuções de histórico e provedor de 180 ms.
+
+O contêiner tem dois vCPUs e 4 GiB, perfil de referência local equivalente
+aos números recomendados no [guia da VPS](DEPLOY_VPS.md). O banco e o
+Redis locais estão em contêineres separados. Os números do contêiner não
+medem o limite agregado, a carga concorrente nem o tamanho atual da VPS.
+
+| Rodada | Automático p50 / p95 / p99 | Copiloto p50 / p95 / p99 | Gerações/s | CPU do worker | RSS final |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Referência anterior, cinco workers | 9,88 / 18,21 / 19,05 s | 33,11 / 40,70 / 41,27 s | 5,77 | — | — |
+| Controle pareado, dois jobs, cinco workers | 12,32 / 22,69 / 23,55 s | 40,10 / 48,88 / 49,55 s | 4,81 | 51,18 s | 423 MiB |
+| Candidata, cinco workers, primeira | 12,37 / 22,58 / 23,53 s | 36,08 / 48,93 / 49,86 s | 4,79 | 52,70 s | 426 MiB |
+| Candidata, cinco workers, repetição | 11,47 / 21,41 / 22,47 s | 37,06 / 48,03 / 48,72 s | 4,89 | 51,33 s | 427 MiB |
+| Candidata, oito workers, mesmos limites | 14,19 / 25,66 / 26,64 s | 40,11 / 51,79 / 52,26 s | 4,57 | 55,92 s | 427 MiB |
+
+O controle e as duas repetições terminaram com 120 respostas automáticas,
+120 sugestões e 120 aprovações únicas em cada rodada. Houve 120 conflitos
+esperados por aprovação repetida, zero duplicatas, zero deadlocks, sem
+retentativa ou descarte e fila drenada. A fila chegou a cerca de 235 jobs.
+O p95 de aprovação ficou entre 748 e 778 ms. O worker processou 360 jobs
+de IA no controle e 240 em cada repetição. A instrumentação por processo
+colhe CPU e RSS no início da rajada e após as aprovações.
+
+As repetições reduziram o p50 do copiloto em 3 a 4 s comparadas ao controle.
+O p95 ficou praticamente estável e o automático manteve o p95 do controle.
+O volume observado exige aproximadamente 16 gerações/s para terminar
+240 turnos em 15 s. O ensaio entregou cerca de cinco gerações/s. Chegar
+a 15 s também para o subconjunto de sugestões exigiria processar cerca de
+114 sugestões no período, além do trabalho automático concorrente.
+Com cinco workers a espera pelo job único do copiloto teve p95 de
+47,02–47,76 s. O corpo do job registrou 1,34 s e a seção de conhecimento
+87–89 ms. Os percentis de etapas aninhadas não são aditivos. O ganho de
+remover o segundo job não resolve a vazão. Subir a concorrência para oito
+nos mesmos limites piorou os dois modos e elevou a espera observada por
+trava de até duas sessões para até quatro. A rodada completou todas as
+aprovações esperadas e registrou zero deadlocks e zero duplicatas. O ajuste
+de concorrência serviu apenas ao ensaio.
+
+Reservar capacidade para o automático e enfileirar sugestões separadamente
+protegeria o atendimento em uma rajada de sugestões, com menos capacidade
+disponível para gerar sugestões enquanto o automático ocupar sua reserva.
+Antecipar o copiloto na fila compartilhada moveria a espera para os
+clientes. Para perseguir o mesmo alvo com os recursos atuais, o caminho
+mensurável é reduzir o custo de serviço por turno e testar novamente
+os dois modos juntos. A meta sob rajada permanece em aberto.
+
+O plano da busca com 10.001 trechos retornou oito resultados em 53 ms
+com buffers quentes, usando os índices de conta e status para os conflitos.
+A busca de texto continua calculando o vetor em um scan da tabela. Usar
+o vetor persistido e seu índice é uma alternativa a medir mantendo a
+equivalência do ranking. O ensaio atual não incluiu essa mudança.
+
+Os dados brutos ficam em `tmp/p1-final-evidence/accept-baseline.json`,
+`accept-candidate.json`, `accept-eight.json` e `accept-load-trace.jsonl`
+na mesma pasta. O rótulo de cinco workers do driver é fixo. A rodada
+alternativa foi lançada com `sidekiq -q medium -c 8`.
+
+### Acessibilidade e aceite assistivo
+
+No conflito 409 o alerta agora é a única região que contém a mensagem.
+A região de status permanece montada e anuncia uma sugestão obsoleta
+detectada na atualização sem conflito de aprovação. Vitest e Chromium
+confirmaram a recuperação de foco e o próximo Tab. No Chromium, o envio
+bem-sucedido continuou expondo uma confirmação de status.
+
+O Narrador do Windows foi executado na tela fictícia em Chromium visível
+com conflito simulado. A captura ETW registrou uma iniciação de fala e
+uma chamada SAPI durante a janela do conflito. A árvore acessível
+mostrou um único alerta. A captura não continha a transcrição ou o áudio,
+então o texto efetivamente ouvido continua pendente de confirmação.
+
+**Roteiro para uma pessoa sem perfil técnico**
+
+1. Abra a conversa fictícia indicada pelo responsável. Ligue o leitor de
+   tela. Use Tab para entrar em **Suggested reply** e localizar **Send reply**.
+2. Pressione Enter no caso de conflito. Anote se ouviu uma mensagem sobre
+   a conversa ter mudado, se foi ouvida uma vez e se ficou claro que deve
+   pedir uma nova sugestão. Pressione Tab e confira se chegou a **Request
+   new suggestion**.
+3. Em outra conversa fictícia com aprovação bem-sucedida, envie pelo
+   teclado. Anote se ouviu a confirmação de envio e se conseguiu continuar
+   usando Tab. Conte com suas próprias palavras o que aconteceu em cada
+   caso e onde ficou bloqueado, se houver.
+
+O responsável prepara os dois cenários com dados fictícios ou usa a página
+isolada de teste gravada em `tmp/p1-final-evidence/a11y-dist`, servida via
+HTTP local, com `?mode=stale` e `?mode=sent`.
+
+### Veredito
+
+O estoque, o fallback brasileiro e a retirada de fonte com sugestão pronta
+passaram na [rodada dirigida](AGENTE_IA_P1_VALIDACAO_REAL.md#fechamento-dos-cenários-pendentes).
+A beta.16 segue sem aceite para publicação. O p95 de 15 s continua aberto,
+assim como os dois pareceres cegos, a confirmação do resultado ouvido
+por leitor de tela e o teste de entendimento por uma pessoa sem perfil
+técnico. O procedimento de retorno controlado continua aplicável.
+
+Validação local da retomada com Ruby 3.4.13 em Community Edition. Passaram
+138 exemplos RSpec, incluindo job único, revisão concorrente, idioma e
+conflito de planilha legado, e mais seis de orçamento e retenção. Passaram
+também dois testes Vitest. RuboCop passou
+nos 15 arquivos Ruby. ESLint terminou com zero erros e três avisos
+preexistentes no componente. O teste de teclado em Chromium usou o
+componente real compilado com respostas simuladas.

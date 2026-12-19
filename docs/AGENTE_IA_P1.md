@@ -536,3 +536,10 @@ em aberto, incluindo a retomada das travas, do desempenho e da acessibilidade.
 A [matriz de validação com modelo real](AGENTE_IA_P1_VALIDACAO_REAL.md)
 registra a rodada autorizada de 19/12/2026, o consumo conciliado e os critérios
 ainda pendentes para o aceite da beta.16.
+
+O [fechamento de aceite da beta.16](AGENTE_IA_P1_HOMOLOGACAO.md#fechamento-de-aceite-da-beta16)
+registra a comparação da fila, o anúncio acessível e o roteiro de teste
+assistivo. A rodada real dirigida concluiu estoque, fallback em pt-BR e
+retirada de fonte com sugestão pronta. O [formulário de revisão cega](AGENTE_IA_P1_REVISAO_CEGA.md)
+fica disponível para dois revisores humanos independentes. A meta de
+latência sob rajada permanece aberta.

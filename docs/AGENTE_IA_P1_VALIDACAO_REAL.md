@@ -111,3 +111,77 @@ Os pontos acima pendentes impedem o aceite dos demais grupos e a confirmação
 do índice global de 90%. Os registros locais da rodada ficam em
 `tmp/p1-final-evidence/real-requests.jsonl` e
 `tmp/p1-final-evidence/real-scenarios.jsonl`.
+
+## Fechamento dos cenários pendentes
+
+O catálogo autenticado voltou a confirmar `deepseek-flash`. A tarifa
+consultada permaneceu igual. A continuidade importou a trilha dos 38 POSTs
+anteriores e recomeçou a numeração em 39. A última rodada dirigida importou
+também as 13 tentativas intermediárias. O limite operacional da retomada
+foi de 60 chamadas acumuladas, além do teto conservador de US$ 0,80 com
+reserva prévia de cada POST. Os ensaios simulados rodaram primeiro.
+[Tarifas oficiais](https://api-docs.deepseek.com/quick_start/pricing/)
+
+| Medida | Nesta etapa | Acumulado |
+| --- | ---: | ---: |
+| Chamadas efetivas conciliadas | 16 | 54 |
+| Reescritas | 3 | 7 |
+| Retentativas de transporte | 0 | 0 |
+| Tokens de entrada | 31.144 | 99.904 |
+| Tokens de entrada em cache | 13.440 | 44.672 |
+| Tokens de saída | 2.763 | 8.650 |
+| Estimativa de pico sem cache | US$ 0,0126588 | US$ 0,0403512 |
+| Estimativa pela tarifa de sábado com cache | US$ 0,00435372 | US$ 0,013608816 |
+
+A conciliação compara cada tentativa com seu retorno de uso. A cobrança
+efetiva continua sem verificação na fatura. A última chamada ocorreu em
+19/12/2026 às 20:59:52 UTC.
+
+| Cenário | Resultado após a correção |
+| --- | --- |
+| Estoque | MAPA-02 indisponível e MAPA-01 disponível. O Guard bloqueou uma afirmação inicial do segundo turno e a reescrita retornou disponibilidade sem presumir quantidade. |
+| Estoque e preço em conflito | O primeiro teste encontrou R\$ 95 da planilha no contexto, junto com R\$ 105 do catálogo. O registro do conflito guardava a linha no JSON sem apontar para o trecho. A busca e a checagem antes do envio agora reconhecem esse formato legado pela conta, fonte, aba e linha. A última chamada usou a indisponibilidade e o preço de R\$ 105 do catálogo e encaminhou a divergência sem citar os R\$ 95. |
+| Fallback pt-BR | Um pedido de atendente produziu `model_handoff` e a mensagem padrão brasileira, com o processo executando em inglês. A regressão determinística cobre conta em inglês, conversa em português ou inglês e idioma de conversa sem tradução disponível. A mensagem configurada para o agente ou canal tem precedência sobre o texto padrão. |
+| Retirada da fonte | A sugestão estava `ready` e seus diagnósticos apontavam para o trecho da fonte fictícia. Após desativação, a aprovação retornou conflito, o rascunho ficou `stale` e houve zero mensagens de saída. |
+
+### Naturalidade
+
+Nos dois turnos reprovados, havia contexto suficiente para continuar.
+O prompt original dizia para interpretar uma resposta curta como ligada
+à última pergunta, permitindo ler um nome voluntário como resposta à oferta
+de contato. A regra de uma pergunta por vez não dizia quando concluir sem
+perguntar. O mesmo pedido apareceu de novo e o Guard registrou
+`repeated_ask` na comparação das luminárias. A reescrita transferiu
+prematuramente. As respostas eram cordiais. O problema observado foi a
+insistência e a transferência, sem evidência de formalidade excessiva.
+
+O prompt agora usa a pergunta anterior só quando fizer sentido para a
+resposta curta, reconhece informações oferecidas espontaneamente, evita
+perguntas de encerramento desnecessárias e separa interesse de intenção de
+contratar. O retorno de reescrita orienta a manter o que já foi verificado.
+As instruções continuam aplicáveis a empresas de qualquer segmento e
+respeitam o tom e as regras já publicados. O Guard permaneceu ativo.
+
+Na comparação, o modelo passou de pedir contato para reconhecer o nome
+em uma frase. Na comparação das luminárias, passou de transferir para
+uma pergunta de esclarecimento pertinente. Reconheceu a correção do nome
+sem nova transferência. Preservou o nome corrigido e a cor, e respondeu
+à gratuidade. O primeiro turno precisou de uma repetição dirigida para
+responder tanto dias de funcionamento quanto gratuidade. Nessa repetição,
+o Guard ainda registrou `price_mismatch` na primeira tentativa e a
+reescrita citou a fonte corretamente. A primeira passagem do modelo
+continua variável.
+
+O idioma da interface vem da sessão do operador. O idioma gerado pelo
+agente segue as mensagens do cliente e as instruções da empresa. Para a
+mensagem padrão de transferência ao cliente, a aplicação usa o idioma da
+conversa quando há tradução correspondente, depois o locale da conta.
+O Laboratório usa a conta quando trabalha com uma conversa fictícia sem
+registro persistido. Os fallbacks em inglês da rodada anterior vieram de
+contas de teste em inglês. O texto da interface foi avaliado separadamente.
+
+O [formulário cego](AGENTE_IA_P1_REVISAO_CEGA.md) contém seis pares
+anonimizados em ordem aleatória. A chave fica em
+`tmp/p1-final-evidence/accept-blind-key.json`, para abrir após receber os
+dois pareceres. O primeiro par usa a resposta da rodada dirigida após o
+ajuste de gratuidade. Os demais vêm do roteiro de seis turnos.
