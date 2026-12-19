@@ -18,6 +18,9 @@ const draft = ref('');
 const thinking = ref(false);
 const error = ref('');
 const list = ref(null);
+const form = ref(null);
+const input = ref(null);
+const restartButton = ref(null);
 // What the agent learned in this test conversation, sent back each turn.
 const memory = shallowRef(null);
 const openDetails = ref(null);
@@ -50,6 +53,9 @@ const queue = () => {
 const send = async text => {
   const content = (text ?? draft.value).trim();
   if (!content || thinking.value || !props.canTest || closed.value) return;
+  const focusedHere =
+    form.value?.contains(document.activeElement) ||
+    list.value?.contains(document.activeElement);
   const currentGeneration = generation;
   draft.value = '';
   error.value = '';
@@ -83,7 +89,11 @@ const send = async text => {
   } finally {
     if (currentGeneration === generation) {
       thinking.value = false;
-      scrollDown();
+      await scrollDown();
+      if (focusedHere && document.activeElement === document.body) {
+        if (closed.value) restartButton.value?.$el.focus();
+        else input.value?.focus();
+      }
     }
   }
 };
@@ -140,6 +150,7 @@ watch(() => props.resetKey, restart);
       </div>
       <Button
         v-if="messages.length"
+        ref="restartButton"
         class="shrink-0"
         xs
         ghost
@@ -152,6 +163,9 @@ watch(() => props.resetKey, restart);
 
     <div
       ref="list"
+      role="log"
+      :aria-label="t('AI_AGENT.TEST.SUBTITLE')"
+      tabindex="0"
       class="flex flex-col flex-1 gap-2 p-4 overflow-y-auto bg-n-alpha-1"
     >
       <div
@@ -301,10 +315,12 @@ watch(() => props.resetKey, restart);
       {{ error }}
     </p>
     <form
+      ref="form"
       class="flex flex-wrap items-center gap-2 border-t border-n-weak p-3"
       @submit.prevent="send()"
     >
       <input
+        ref="input"
         v-model="draft"
         type="text"
         class="min-w-0 flex-1 !mb-0 text-sm"

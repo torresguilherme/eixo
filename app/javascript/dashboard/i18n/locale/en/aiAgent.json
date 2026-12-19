@@ -85,6 +85,9 @@
       "DIAGNOSTICS": "Sources and checks",
       "QUEUED": "Preparing suggestion…",
       "STALE": "The conversation or agent changed. Request a new suggestion.",
+      "READY_STATUS": "Suggestion ready to review.",
+      "SENT_STATUS": "Suggested reply sent.",
+      "DISCARDED_STATUS": "Suggestion discarded.",
       "BLOCKED": "The agent could not prepare a verified reply. You can reply manually.",
       "ERROR": "Could not update the suggestion. Try again.",
       "REJECTED": "The edited reply did not pass the agent's checks."

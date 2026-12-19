@@ -16,8 +16,10 @@ const { t } = useI18n();
 const { run, abort } = useAbortableRequest();
 const available = ref(false);
 const suggestion = ref(null);
+const panel = ref(null);
 const edit = ref(null);
 const field = ref(null);
+const editButton = ref(null);
 const error = ref('');
 const busy = ref(false);
 const status = computed(() => suggestion.value?.status);
@@ -25,6 +27,21 @@ const generating = computed(() =>
   ['queued', 'generating'].includes(status.value)
 );
 const requestId = computed(() => suggestion.value?.id ?? null);
+const visibleStatus = computed(() =>
+  ['queued', 'generating', 'stale', 'blocked'].includes(status.value)
+);
+const announcement = computed(() => {
+  if (generating.value) return t('AI_AGENT.SUGGESTION.QUEUED');
+
+  const labels = {
+    stale: t('AI_AGENT.SUGGESTION.STALE'),
+    blocked: t('AI_AGENT.SUGGESTION.BLOCKED'),
+    ready: t('AI_AGENT.SUGGESTION.READY_STATUS'),
+    sent: t('AI_AGENT.SUGGESTION.SENT_STATUS'),
+    discarded: t('AI_AGENT.SUGGESTION.DISCARDED_STATUS'),
+  };
+  return labels[status.value] || '';
+});
 const errors = {
   409: 'AI_AGENT.SUGGESTION.STALE',
   422: 'AI_AGENT.SUGGESTION.REJECTED',
@@ -46,6 +63,7 @@ const refresh = async () => {
 
 const perform = async (action, content) => {
   if (busy.value) return;
+  const focusedHere = panel.value?.contains(document.activeElement);
   busy.value = true;
   error.value = '';
   try {
@@ -70,6 +88,10 @@ const perform = async (action, content) => {
   } finally {
     busy.value = false;
     await refresh();
+    await nextTick();
+    if (focusedHere && document.activeElement === document.body) {
+      panel.value?.focus();
+    }
   }
 };
 
@@ -77,6 +99,12 @@ const startEditing = async () => {
   edit.value = suggestion.value.content;
   await nextTick();
   field.value?.focus();
+};
+
+const cancelEditing = async () => {
+  edit.value = null;
+  await nextTick();
+  editButton.value?.$el.focus();
 };
 
 const notice = data => {
@@ -106,24 +134,17 @@ onUnmounted(() => {
 <template>
   <section
     v-if="available"
+    ref="panel"
     :aria-label="t('AI_AGENT.SUGGESTION.TITLE')"
+    tabindex="-1"
     class="flex min-w-0 flex-col gap-2 border-t border-n-weak px-3 py-2 text-sm"
+    @keydown.enter.stop
   >
     <p v-if="error" role="alert" class="m-0 text-n-ruby-11">{{ error }}</p>
-    <p v-if="generating" role="status" class="m-0 text-n-slate-11">
-      {{ t('AI_AGENT.SUGGESTION.QUEUED') }}
+    <p role="status" :class="visibleStatus ? 'm-0 text-n-slate-11' : 'sr-only'">
+      {{ announcement }}
     </p>
-    <p v-else-if="status === 'stale'" role="status" class="m-0 text-n-slate-11">
-      {{ t('AI_AGENT.SUGGESTION.STALE') }}
-    </p>
-    <p
-      v-else-if="status === 'blocked'"
-      role="status"
-      class="m-0 text-n-slate-11"
-    >
-      {{ t('AI_AGENT.SUGGESTION.BLOCKED') }}
-    </p>
-    <template v-else-if="status === 'ready'">
+    <template v-if="status === 'ready'">
       <label v-if="edit !== null" class="flex flex-col gap-1 text-n-slate-12">
         {{ t('AI_AGENT.SUGGESTION.TITLE') }}
         <textarea ref="field" v-model="edit" rows="3" maxlength="4000" />
@@ -163,6 +184,7 @@ onUnmounted(() => {
         />
         <Button
           v-if="edit === null"
+          ref="editButton"
           sm
           ghost
           slate
@@ -177,7 +199,7 @@ onUnmounted(() => {
           slate
           :disabled="busy"
           :label="t('AI_AGENT.SUGGESTION.CANCEL')"
-          @click="edit = null"
+          @click="cancelEditing"
         />
       </template>
       <Button

@@ -11,6 +11,16 @@ defineProps({
 const note = defineModel('note', { type: String, default: '' });
 const { t } = useI18n();
 
+const columnLabels = {
+  name: () => t('AI_AGENT.CENTRAL.FIELDS.name'),
+  enabled: () => t('AI_AGENT.CENTRAL.FIELDS.enabled'),
+  business_description: () => t('AI_AGENT.CENTRAL.FIELDS.business_description'),
+  instructions: () => t('AI_AGENT.CENTRAL.FIELDS.instructions'),
+  handoff_message: () => t('AI_AGENT.CENTRAL.FIELDS.handoff_message'),
+  schedule: () => t('AI_AGENT.CENTRAL.FIELDS.schedule'),
+  use_catalog: () => t('AI_AGENT.CENTRAL.FIELDS.use_catalog'),
+};
+
 // settings.tone -> AI_AGENT.CENTRAL.FIELDS.SETTINGS_TONE, channels.<inbox>.handoff_message -> ...
 const fieldLabel = field => {
   const [scope, ...rest] = field.split('.');
@@ -25,7 +35,7 @@ const fieldLabel = field => {
       field: t(`AI_AGENT.CENTRAL.FIELDS.CHANNEL_${key}`),
     });
   }
-  return t(`AI_AGENT.CENTRAL.FIELDS.${field.toUpperCase()}`);
+  return columnLabels[field]?.() || field;
 };
 
 const FAQ_FIELD = 'settings.faq';
@@ -53,17 +63,9 @@ const display = (value, field) => {
       <li
         v-for="change in changes"
         :key="change.field"
-        class="grid gap-2 px-3 py-2 text-sm"
-        :class="
-          change.field === FAQ_FIELD
-            ? 'grid-cols-1 sm:grid-cols-[minmax(0,10rem)_1fr]'
-            : 'grid-cols-[minmax(0,10rem)_1fr]'
-        "
+        class="grid gap-2 px-3 py-2 text-sm sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]"
       >
-        <span
-          class="text-n-slate-11 truncate"
-          :title="fieldLabel(change.field)"
-        >
+        <span class="text-n-slate-11 break-words">
           {{ fieldLabel(change.field) }}
         </span>
         <span
@@ -74,23 +76,13 @@ const display = (value, field) => {
         >
           <span
             v-if="change.before !== null"
-            class="px-1.5 py-0.5 text-xs rounded bg-n-alpha-1 text-n-slate-11 line-through"
-            :class="
-              change.field === FAQ_FIELD
-                ? 'max-w-full whitespace-pre-wrap break-words'
-                : 'truncate max-w-[14rem]'
-            "
+            class="max-w-full whitespace-pre-wrap break-words px-1.5 py-0.5 text-xs rounded bg-n-alpha-1 text-n-slate-11 line-through"
           >
             {{ display(change.before, change.field) }}
           </span>
           <span class="i-lucide-arrow-right size-3 text-n-slate-10 shrink-0" />
           <span
-            class="text-n-slate-12"
-            :class="
-              change.field === FAQ_FIELD
-                ? 'max-w-full whitespace-pre-wrap break-words'
-                : 'truncate max-w-[16rem]'
-            "
+            class="max-w-full whitespace-pre-wrap break-words text-n-slate-12"
           >
             {{ display(change.after, change.field) }}
           </span>

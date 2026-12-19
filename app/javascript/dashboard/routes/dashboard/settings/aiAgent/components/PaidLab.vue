@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -15,9 +15,12 @@ const confirmed = ref(false);
 const busy = ref(false);
 const error = ref('');
 const reply = ref('');
+const form = ref(null);
+const confirmation = ref(null);
 
 const send = async () => {
   if (!confirmed.value || busy.value || !message.value.trim()) return;
+  const focusedHere = form.value?.contains(document.activeElement);
   busy.value = true;
   confirmed.value = false;
   error.value = '';
@@ -39,6 +42,10 @@ const send = async () => {
     error.value = e.response?.data?.message || t('AI_AGENT.PAID_LAB.ERROR');
   } finally {
     busy.value = false;
+    await nextTick();
+    if (focusedHere && document.activeElement === document.body) {
+      confirmation.value?.focus();
+    }
   }
 };
 watch([() => props.version, () => props.channel], () => {
@@ -52,7 +59,7 @@ watch([() => props.version, () => props.channel], () => {
     <summary class="cursor-pointer font-medium">
       {{ t('AI_AGENT.PAID_LAB.TITLE') }}
     </summary>
-    <form class="mt-3 flex flex-col gap-3" @submit.prevent="send">
+    <form ref="form" class="mt-3 flex flex-col gap-3" @submit.prevent="send">
       <p class="m-0 text-n-slate-11">{{ t('AI_AGENT.PAID_LAB.HELP') }}</p>
       <label class="flex flex-col gap-1">
         {{ t('AI_AGENT.PAID_LAB.INPUT') }}
@@ -65,7 +72,7 @@ watch([() => props.version, () => props.channel], () => {
         />
       </label>
       <label class="flex min-h-8 items-center gap-2">
-        <input v-model="confirmed" type="checkbox" />
+        <input ref="confirmation" v-model="confirmed" type="checkbox" />
         {{ t('AI_AGENT.PAID_LAB.CONFIRM') }}
       </label>
       <Button
@@ -76,15 +83,17 @@ watch([() => props.version, () => props.channel], () => {
         type="submit"
         sm
       />
-      <p v-if="busy" role="status" class="m-0 text-n-slate-11">
-        {{ t('AI_AGENT.CENTRAL.LOADING') }}
-      </p>
       <p v-if="error" role="alert" class="m-0 text-n-ruby-11">{{ error }}</p>
-      <div v-if="reply" role="status">
-        <h3 class="m-0 text-sm font-medium">
-          {{ t('AI_AGENT.PAID_LAB.REPLY') }}
-        </h3>
-        <p class="m-0 whitespace-pre-wrap break-words">{{ reply }}</p>
+      <div role="status" :class="busy || reply ? '' : 'sr-only'">
+        <p v-if="busy" class="m-0 text-n-slate-11">
+          {{ t('AI_AGENT.CENTRAL.LOADING') }}
+        </p>
+        <template v-if="reply">
+          <h3 class="m-0 text-sm font-medium">
+            {{ t('AI_AGENT.PAID_LAB.REPLY') }}
+          </h3>
+          <p class="m-0 whitespace-pre-wrap break-words">{{ reply }}</p>
+        </template>
       </div>
     </form>
   </details>
