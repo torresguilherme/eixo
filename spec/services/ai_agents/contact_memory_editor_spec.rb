@@ -45,4 +45,16 @@ RSpec.describe AiAgents::ContactMemoryEditor do
     expect(AiAgents::ConversationMemory.new(other_channel).facts.value('name')).to eq('Só este contato')
     expect(AiAgents::ConversationMemory.new(unrelated).facts.value('name')).to be_nil
   end
+
+  it 'preserves suppression when the CRM explicitly merges independently learned identities' do
+    duplicate = create(:contact, account: account, name: 'Nome Original')
+    described_class.new(duplicate, actor: admin).apply('name', action: 'confirm', value: 'Nome Original')
+    editor.apply('name', action: 'forget')
+
+    ContactMergeAction.new(account: account, base_contact: contact, mergee_contact: duplicate).perform
+
+    merged = AiContactMemory.find_by!(contact: contact)
+    expect(merged.facts['name']).to include('status' => 'erased')
+    expect(merged.facts.to_json).not_to include('Nome Original')
+  end
 end
