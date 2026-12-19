@@ -36,9 +36,30 @@ RSpec.describe AiAgents::Knowledge::Retriever do
     expect(search('bolos de chocolate')).not_to be_empty
   end
 
+  it 'ranks a full-text match on both words above a partial match' do
+    partial = ready_source('Café expresso', name: 'Bebidas').chunks.sole
+    exact = ready_source('Cafés SKU1234', name: 'Catálogo').chunks.sole
+    query = AiKnowledgeChunk.normalize_for_search('CAFÉ SKU123')
+
+    expect(account.ai_knowledge_chunks.full_text(query).to_a).to eq([exact, partial])
+  end
+
+  it 'finds only the new search text after a piece is updated' do
+    piece = ready_source('SKU1234').chunks.sole
+    chunks = account.ai_knowledge_chunks
+    expect(chunks.full_text('sku123').to_a).to eq([piece])
+
+    piece.update!(search_text: 'abc5678')
+
+    expect(chunks.full_text('sku123')).to be_empty
+    expect(chunks.full_text('abc567').to_a).to eq([piece])
+  end
+
   it 'finds a product by a similar name through trigram' do
-    row_source(%w[Produto Preco], ['Bolo de chocolate', '45'])
-    expect(search('bolo de chocolat')).not_to be_empty
+    piece = ready_source('Luminária').chunks.sole
+
+    expect(account.ai_knowledge_chunks.full_text('luminra')).to be_empty
+    expect(search('luminra').map(&:piece)).to eq([piece])
   end
 
   it 'returns a spreadsheet row whole, with headers and values' do
