@@ -128,10 +128,16 @@ class AiAgents::MonthlyBudget
   end
 
   def usage_attributes(usage)
-    return { tokens_incomplete: true } unless usage
+    return expired_reservation_attributes unless usage
 
     { calls_count: usage[:calls], attempts: usage[:attempts], regenerations: usage[:regenerations], provider: usage[:provider],
       model: usage[:model], input_tokens: usage[:input_tokens], output_tokens: usage[:output_tokens],
       cached_input_tokens: usage[:cached_input_tokens], tokens_incomplete: usage[:tokens_incomplete] == true, latency_ms: usage[:latency_ms] }
+  end
+
+  def expired_reservation_attributes
+    return { tokens_incomplete: true } unless @run.running?
+
+    { tokens_incomplete: true, status: 'failed', outcome_reason: 'usage_reservation_expired', finished_at: Time.current }
   end
 end

@@ -41,6 +41,8 @@ class AiAgents::VersionDiff
   end
 
   def blank_to_nil(value)
-    value.presence unless value == false
+    return false if value == false
+
+    value.presence
   end
 end

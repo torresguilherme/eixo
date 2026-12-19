@@ -33,4 +33,22 @@ RSpec.describe AiAgents::RetentionJob do
     expect(AiAgentRunReview.exists?(review.id)).to be(false)
     expect(AiAgentRun.exists?(recent.id)).to be(true)
   end
+
+  it 'marks an abandoned metered run as failed and keeps the conservative charge once' do
+    agent = create(:ai_agent, account: account)
+    run = AiAgentRun.create!(account: account, ai_agent: agent, status: 'running', started_at: 6.minutes.ago)
+    provider = AiProviders::Config.new(provider: 'deepseek', api_base: 'https://api.deepseek.com', api_key: 'fake', model: 'deepseek-chat')
+    travel_to 6.minutes.ago do
+      AiAgents::MonthlyBudget.new(run).reserve!(provider, agent.limits)
+    end
+    ledger = AiUsagePeriod.find_by!(account: account, month: run.usage_month, agent_scope: 0)
+    reserved = ledger.totals.deep_dup
+
+    2.times { described_class.perform_now }
+
+    expect(run.reload).to have_attributes(status: 'failed', outcome_reason: 'usage_reservation_expired',
+                                          usage_reserved_at: nil, tokens_incomplete: true, estimated_cost: nil)
+    expect(run.finished_at).to be_present
+    expect(ledger.reload.totals).to eq(reserved)
+  end
 end
