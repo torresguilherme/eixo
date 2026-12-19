@@ -18,6 +18,10 @@ class AiAgents::ReplyJob < ApplicationJob
     message = Message.find_by(id: message_id)
     return if message.nil?
 
+    channel = AiAgentChannel.active.find_by(account_id: message.account_id, inbox_id: message.inbox_id)
+    return unless channel
+    return AiAgents::SuggestionRequest.new(message.conversation).enqueue(trigger: message) if channel.suggests?
+
     AiAgents::ConversationResponder.new(message, job_id: job_id).perform
   end
 end

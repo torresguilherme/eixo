@@ -65,6 +65,12 @@ class AiAgents::ConversationResponder
     return commit_handoff(nil, I18n.t('ai_agents.errors.missing_api_key', locale: locale), 'missing_api_key') if config.nil?
 
     deliver(run_pipeline(config))
+  rescue AiAgents::MonthlyBudget::Denied => e
+    return skip(e.message, nil) if e.message == 'usage_already_reserved'
+
+    commit_handoff(nil, I18n.t('ai_agents.usage.limit_reached', locale: locale), e.message)
+  rescue AiAgents::Pipeline::Stopped
+    skip('agent_stopped', nil)
   rescue AiProviders::Completion::Error => e
     log_failure(e)
     commit_handoff(nil, reason_text("provider_#{e.kind == :auth ? 'auth' : 'failed'}"), "provider_#{e.kind}")
@@ -78,12 +84,9 @@ class AiAgents::ConversationResponder
   end
 
   def run_pipeline(config)
-    history = AiAgents::ConversationHistory.new(@conversation, cutoff: memory.history_after).entries
-    @context = AiAgents::ContextBuilder.new(agent: @agent, history: history, facts: memory.facts, state: memory.state, profile: memory.profile).build
-    @evidence = AiAgents::ExecutionEvidence.new(@agent, @context)
-    release_connection
-    AiAgents::Pipeline.new(agent: @agent, config: config, context: @context, facts: memory.facts, state: memory.state,
-                           message_id: @message.id).perform
+    turn = AiAgents::LiveTurn.new(@agent, @conversation, memory: memory)
+    @evidence = AiAgents::ExecutionEvidence.new(@agent, turn.context)
+    turn.perform(config, message_id: @message.id, usage_run: @run)
   end
 
   # --- checks --------------------------------------------------------------
@@ -219,14 +222,6 @@ class AiAgents::ConversationResponder
   end
 
   # --- misc ------------------------------------------------------------------
-
-  # Give the connection back while the provider thinks (seconds). Not inside a
-  # transaction, so tests and callers that wrap this in one keep theirs.
-  def release_connection
-    return if ActiveRecord::Base.connection.transaction_open?
-
-    ActiveRecord::Base.connection_pool.release_connection
-  end
 
   def reason_text(code)
     I18n.t("ai_agents.reasons.#{code}", locale: locale)

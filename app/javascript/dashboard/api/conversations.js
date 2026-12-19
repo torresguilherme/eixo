@@ -25,6 +25,25 @@ class ConversationApi extends ApiClient {
     return axios.get(`${this.url}/${conversationID}/suggestions/${type}`);
   }
 
+  getAgentSuggestion(conversationId, { signal } = {}) {
+    return axios.get(`${this.url}/${conversationId}/ai_reply_suggestions`, {
+      signal,
+    });
+  }
+
+  requestAgentSuggestion(conversationId, previousId) {
+    return axios.post(`${this.url}/${conversationId}/ai_reply_suggestions`, {
+      previous_id: previousId,
+    });
+  }
+
+  reviewAgentSuggestion(conversationId, id, action, content) {
+    return axios.post(
+      `${this.url}/${conversationId}/ai_reply_suggestions/${id}/${action}`,
+      { suggestion_content: content }
+    );
+  }
+
   getUnreadCounts() {
     return axios.get(`${this.url}/unread_counts`);
   }

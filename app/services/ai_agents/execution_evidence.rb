@@ -7,13 +7,19 @@ class AiAgents::ExecutionEvidence
   end
 
   def knowledge_live?
-    origins = @context.sources.values.filter_map(&:origin)
+    self.class.knowledge_live?(@agent.account_id, @context.sources.values.filter_map(&:origin))
+  end
+
+  def self.knowledge_live?(account_id, origins)
     return true if origins.empty?
 
     ids = origins.pluck(:source_id).uniq
-    account_id = @agent.account_id
     live = AiKnowledgeSource.live.where(account_id: account_id, id: ids).count == ids.size
-    live && !AiKnowledgeConflict.open.exists?(account_id: account_id, ai_knowledge_chunk_id: origins.pluck(:chunk_id))
+    return false unless live
+
+    chunks = origins.pluck(:chunk_id).uniq
+    AiKnowledgeChunk.where(account_id: account_id, id: chunks).count == chunks.size &&
+      !AiKnowledgeConflict.open.exists?(account_id: account_id, ai_knowledge_chunk_id: chunks)
   end
 
   def for_result(result)

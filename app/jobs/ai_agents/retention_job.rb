@@ -4,6 +4,11 @@ class AiAgents::RetentionJob < ApplicationJob
   RUN_RETENTION = 90.days
 
   def perform
+    earliest = AiUsagePeriod.month_at(1.month.ago)
+    AiAgentRun.since(earliest).where(usage_reserved_at: ...AiAgents::MonthlyBudget::RESERVATION_TIMEOUT.ago).find_each do |run|
+      AiAgents::MonthlyBudget.new(run).settle
+    end
+    AiReplySuggestion.where(created_at: ...AiReplySuggestion::LIFETIME.ago).in_batches(of: 250).delete_all
     purge_runs
     expire_memory
     AiKnowledgeGap.where(last_occurred_at: ...RUN_RETENTION.ago).in_batches(of: 250).delete_all

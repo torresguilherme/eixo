@@ -21,6 +21,7 @@ import ArticleSearchPopover from 'dashboard/routes/dashboard/helpcenter/componen
 import CopilotEditorSection from './CopilotEditorSection.vue';
 import MessageSignatureMissingAlert from './MessageSignatureMissingAlert.vue';
 import ReplyBoxBanner from './ReplyBoxBanner.vue';
+import AgentSuggestion from './AgentSuggestion.vue';
 import QuotedEmailPreview from './QuotedEmailPreview.vue';
 import { REPLY_EDITOR_MODES } from 'dashboard/components/widgets/WootWriter/constants';
 import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
@@ -78,6 +79,7 @@ export default {
     AttachmentPreview,
     AudioRecorder,
     ReplyBoxBanner,
+    AgentSuggestion,
     EmojiIconPicker,
     MessageSignatureMissingAlert,
     ReplyBottomPanel,
@@ -1447,6 +1449,12 @@ export default {
 <template>
   <ReplyBoxBanner :message="message" :is-on-private-note="isOnPrivateNote" />
   <div class="reply-box" :class="replyBoxClass">
+    <AgentSuggestion
+      v-if="conversationId && !isPrivate"
+      :key="conversationId"
+      :conversation-id="conversationId"
+      :activity="`${currentChat.last_activity_at}-${currentChat.updated_at}-${currentChat.status}`"
+    />
     <ReplyTopPanel
       :mode="replyType"
       :conversation-id="conversationId"

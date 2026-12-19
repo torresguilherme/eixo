@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_143259) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_183952) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -188,6 +188,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_143259) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "memory_retention_days", default: 365, null: false
+    t.jsonb "monthly_budget", default: {}, null: false
     t.index ["account_id"], name: "index_ai_account_settings_on_account_id", unique: true
   end
 
@@ -244,6 +245,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_143259) do
     t.bigint "ai_agent_version_id"
     t.jsonb "evidence", default: {}, null: false
     t.bigint "ai_knowledge_gap_id"
+    t.boolean "suggestion", default: false, null: false
+    t.date "usage_month"
+    t.datetime "usage_reserved_at"
+    t.jsonb "usage_reservation"
+    t.bigint "cached_input_tokens"
+    t.boolean "tokens_incomplete", default: false, null: false
+    t.decimal "estimated_cost", precision: 20, scale: 8
+    t.string "estimated_currency"
     t.index ["account_id", "ai_agent_id", "id"], name: "index_ai_agent_runs_on_account_id_and_ai_agent_id_and_id"
     t.index ["account_id", "created_at"], name: "index_ai_agent_runs_on_account_id_and_created_at"
     t.index ["conversation_id", "created_at"], name: "index_ai_agent_runs_on_conversation_id_and_created_at"
@@ -280,6 +289,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_143259) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "settings", default: {}, null: false
+    t.jsonb "monthly_budget", default: {}, null: false
     t.index ["account_id"], name: "index_ai_agents_on_account_id"
     t.index ["inbox_id"], name: "index_ai_agents_on_inbox_id"
   end
@@ -419,6 +429,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_143259) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id", "ai_agent_id", "id"], name: "index_ai_lab_scenarios_on_account_id_and_ai_agent_id_and_id"
+  end
+
+  create_table "ai_reply_suggestions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "trigger_message_id", null: false
+    t.bigint "ai_agent_version_id", null: false
+    t.bigint "ai_agent_run_id", null: false
+    t.string "status", null: false
+    t.string "context_key", null: false
+    t.text "content"
+    t.bigint "reviewed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "conversation_id", "id"], name: "idx_on_account_id_conversation_id_id_b5c5fe3618"
+    t.index ["created_at", "id"], name: "index_ai_reply_suggestions_on_created_at_and_id"
+  end
+
+  create_table "ai_usage_periods", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "agent_scope", null: false
+    t.date "month", null: false
+    t.jsonb "totals", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "month", "agent_scope"], name: "index_ai_usage_periods_on_account_id_and_month_and_agent_scope", unique: true
+  end
+
+  create_table "ai_usage_prices", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "provider", null: false
+    t.string "model", null: false
+    t.string "currency", null: false
+    t.date "effective_on", null: false
+    t.decimal "input_price", precision: 16, scale: 6, null: false
+    t.decimal "output_price", precision: 16, scale: 6, null: false
+    t.decimal "cached_input_price", precision: 16, scale: 6
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "provider", "model", "effective_on"], name: "idx_on_account_id_provider_model_effective_on_7ee7c23770", unique: true
   end
 
   create_table "applied_slas", force: :cascade do |t|

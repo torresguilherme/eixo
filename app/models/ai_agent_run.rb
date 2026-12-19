@@ -4,7 +4,7 @@
 # run already claimed or finished. The numbers feed usage limits and
 # monitoring; no message text is kept here.
 class AiAgentRun < ApplicationRecord
-  STATUSES = %w[running sent handed_off skipped failed].freeze
+  STATUSES = %w[running sent handed_off skipped failed suggested].freeze
   # A run still "running" after this long was abandoned (worker restarted).
   STALE_AFTER = 2.minutes
 

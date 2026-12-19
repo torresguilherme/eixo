@@ -15,7 +15,14 @@ const props = defineProps({
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
 const store = useAiAgentsStore();
-const statuses = ['sent', 'handed_off', 'skipped', 'failed', 'running'];
+const statuses = [
+  'sent',
+  'handed_off',
+  'skipped',
+  'failed',
+  'running',
+  'suggested',
+];
 const events = [
   'rewritten',
   'blocked',

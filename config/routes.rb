@@ -234,7 +234,10 @@ Rails.application.routes.draw do
             end
             scope module: :ai_agents do
               resources :channels, only: [:create, :update, :destroy]
-              resource :lab, only: [:create], controller: :lab
+              resource :lab, only: [:create], controller: :lab do
+                post :paid
+              end
+              resource :operation, only: [:show], controller: :operation
               resources :gaps, only: [:index, :show, :update]
               resources :runs, only: [:index, :show] do
                 put :review, on: :member
@@ -264,6 +267,9 @@ Rails.application.routes.draw do
             end
           end
           resource :ai_agent_settings, only: [:show, :update]
+          resource :ai_usage, only: [:show, :update], controller: :ai_usage do
+            put :price
+          end
           resource :crm_report, only: [:show]
           namespace :catalog do
             resources :categories, only: [:index, :create, :show, :update, :destroy]
@@ -345,6 +351,12 @@ Rails.application.routes.draw do
           end
           resources :conversations, only: [:index, :create, :show, :update, :destroy] do
             resource :ai_memory, only: [:show, :update]
+            resources :ai_reply_suggestions, only: [:index, :create], module: :conversations do
+              member do
+                post :approve
+                post :discard
+              end
+            end
             collection do
               get :meta
               get :search
