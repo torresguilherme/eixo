@@ -410,8 +410,6 @@
         "HELP": "Where the agent answers and how it behaves on each channel.",
         "MODE": "Mode",
         "SCHEDULE": "When it answers",
-        "SUGGEST_NOTICE": "\"Suggests to the team\" is not fully working yet: it is completed in a next stage. Until then, use \"Answers by itself\" or \"Off\".",
-        "SUGGEST_ROW": "Not fully working yet (next stage).",
         "EMPTY": "No channel yet. Add where the agent should answer.",
         "ATTACH": "Add channel",
         "DETACH": "Remove channel",

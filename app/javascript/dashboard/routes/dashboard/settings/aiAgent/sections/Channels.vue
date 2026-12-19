@@ -108,13 +108,6 @@ watch(
         </span>
       </div>
 
-      <p
-        class="flex items-start gap-2 p-3 m-0 text-xs rounded-lg bg-n-blue-2 text-n-blue-11"
-      >
-        <span class="i-lucide-info size-4 flex-shrink-0" />
-        {{ t('AI_AGENT.CENTRAL.CHANNELS.SUGGEST_NOTICE') }}
-      </p>
-
       <div
         v-for="channel in channels"
         :key="channel.id"
@@ -178,10 +171,6 @@ watch(
             />
           </label>
         </div>
-
-        <span v-if="channel.mode === 'suggest'" class="text-xs text-n-blue-11">
-          {{ t('AI_AGENT.CENTRAL.CHANNELS.SUGGEST_ROW') }}
-        </span>
       </div>
 
       <div v-if="!channels.length" class="text-sm text-n-slate-11">
