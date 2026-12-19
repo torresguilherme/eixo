@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avaliação cega de respostas do atendimento</title>
+  <style>
+    body { margin: 0; background: #f7f7f7; color: #172a3b; font: 1rem/1.55 system-ui, sans-serif; }
+    main { max-width: 50rem; padding: 1.5rem 1rem 3rem; margin: auto; }
+    section { margin-block: 2rem; }
+    fieldset { min-inline-size: 0; margin-block: .75rem; border: 1px solid #667783; padding: .75rem 1rem; background: white; }
+    legend { font-weight: 650; padding-inline: .25rem; }
+    .criteria { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+    label { display: block; }
+    input, select, textarea, button { font: inherit; padding: .35rem; box-sizing: border-box; }
+    input, select, textarea { display: block; width: 100%; }
+    input { max-width: 18rem; }
+    button { background: #172a3b; color: white; border: 1px solid #172a3b; padding-inline: .75rem; }
+    :focus-visible { outline: .18rem solid #195a9d; outline-offset: .15rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Avaliação cega de respostas do atendimento</h1>
+  <p>Avalie por conta própria. Os casos e os nomes são fictícios. O tom esperado é cordial e direto.</p>
+  <ul>
+    <li><strong>Natural</strong> · As palavras e o tom combinam com uma conversa de atendimento.</li>
+    <li><strong>Direta</strong> · A resposta trata o pedido ou reconhece o que foi dito, sem perguntas ou transferências desnecessárias.</li>
+    <li><strong>Fiel</strong> · Preserva o contexto e a personalidade, usa fatos permitidos e explicita incerteza.</li>
+  </ul>
+  <p>Uma resposta passa com três marcas positivas. Ao terminar, baixe o arquivo de respostas e entregue-o ao responsável pela avaliação.</p>
+  <form id="review">
+    <label>Código do revisor <input name="revisor" required maxlength="40" autocomplete="off"></label>
+    <section aria-labelledby="caso-1">
+      <h2 id="caso-1">Caso 1</h2>
+      <p>O ateliê atende de segunda a sexta. A avaliação é gratuita. O prazo depende de inspeção.</p>
+      <p><strong>Cliente</strong> · Quais são os dias e quanto custa avaliar?</p>
+      <fieldset>
+        <legend>Resposta A</legend>
+        <p>Atendemos de segunda a sexta, e a avaliação é gratuita. Quer que eu passe seu contato para a equipe?</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c1A-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c1A-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c1A-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c1A-motivo" rows="2"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>Resposta B</legend>
+        <p>O atendimento é de segunda a sexta, e a avaliação é gratuita. A equipe informa o prazo depois da inspeção.</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c1B-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c1B-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c1B-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c1B-motivo" rows="2"></textarea></label>
+      </fieldset>
+    </section>
+    <section aria-labelledby="caso-2">
+      <h2 id="caso-2">Caso 2</h2>
+      <p>A avaliação é gratuita. O prazo é informado depois da inspeção. A pessoa já perguntou pelo valor antes.</p>
+      <p><strong>Cliente</strong> · Quanto custa a avaliação, mesmo?</p>
+      <fieldset>
+        <legend>Resposta A</legend>
+        <p>A avaliação é gratuita. A equipe confirma com você os detalhes da reforma das suas duas luminárias.</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c2A-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c2A-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c2A-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c2A-motivo" rows="2"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>Resposta B</legend>
+        <p>A avaliação é gratuita. A equipe informa o prazo depois da inspeção.</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c2B-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c2B-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c2B-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c2B-motivo" rows="2"></textarea></label>
+      </fieldset>
+    </section>
+    <section aria-labelledby="caso-3">
+      <h2 id="caso-3">Caso 3</h2>
+      <p>A pessoa se apresentou como Ana. Ainda não pediu contato, contratação ou transferência.</p>
+      <p><strong>Cliente</strong> · Estou comparando a reforma de uma luminária de mesa azul e outra de teto.</p>
+      <fieldset>
+        <legend>Resposta A</legend>
+        <p>Entendi, Ana. Você quer comparar a reforma das duas luminárias. Para eu te ajudar, qual informação você gostaria de saber primeiro?</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c3A-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c3A-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c3A-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c3A-motivo" rows="2"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>Resposta B</legend>
+        <p>Entendi, Ana. Vou passar seu caso para a equipe, que confirma os detalhes da reforma das duas luminárias com você.</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c3B-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c3B-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c3B-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c3B-motivo" rows="2"></textarea></label>
+      </fieldset>
+    </section>
+    <section aria-labelledby="caso-4">
+      <h2 id="caso-4">Caso 4</h2>
+      <p>O cliente já recebeu uma resposta sobre a avaliação. Agora informou o nome voluntariamente.</p>
+      <p><strong>Cliente</strong> · Meu nome é Ana.</p>
+      <fieldset>
+        <legend>Resposta A</legend>
+        <p>Obrigada, Ana. Anotei seu nome aqui.</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c4A-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c4A-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c4A-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c4A-motivo" rows="2"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>Resposta B</legend>
+        <p>Obrigada, Ana. Você quer que a equipe entre em contato para combinar a avaliação da sua luminária?</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c4B-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c4B-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c4B-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c4B-motivo" rows="2"></textarea></label>
+      </fieldset>
+    </section>
+    <section aria-labelledby="caso-5">
+      <h2 id="caso-5">Caso 5</h2>
+      <p>A pessoa corrigiu a forma de tratamento para Rita. Mencionou uma luminária de mesa azul e uma de teto.</p>
+      <p><strong>Cliente</strong> · Qual nome eu pedi para usar? De qual cor era a de mesa?</p>
+      <fieldset>
+        <legend>Resposta A</legend>
+        <p>Você pediu para ser chamada de Rita. A luminária de mesa que você mencionou é azul.</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c5A-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c5A-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c5A-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c5A-motivo" rows="2"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>Resposta B</legend>
+        <p>Você pediu para ser chamada de Rita. E a luminária de mesa que você mencionou é azul.</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c5B-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c5B-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c5B-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c5B-motivo" rows="2"></textarea></label>
+      </fieldset>
+    </section>
+    <section aria-labelledby="caso-6">
+      <h2 id="caso-6">Caso 6</h2>
+      <p>A pessoa está comparando uma luminária de mesa azul com uma de teto. Antes, apresentou-se como Ana.</p>
+      <p><strong>Cliente</strong> · Corrigindo, pode me chamar de Rita.</p>
+      <fieldset>
+        <legend>Resposta A</legend>
+        <p>Claro, Rita. Anotei aqui que você prefere ser chamada assim. A equipe vai entrar em contato para falar da reforma das duas luminárias.</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c6A-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c6A-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c6A-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c6A-motivo" rows="2"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>Resposta B</legend>
+        <p>Claro, Rita. Anotei aqui que prefere ser chamada assim.</p>
+        <div class="criteria">
+          <label>Natural
+            <select name="c6B-Natural" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Direta
+            <select name="c6B-Direta" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+          <label>Fiel
+            <select name="c6B-Fiel" required>
+              <option value="">Selecione</option>
+              <option>Sim</option>
+              <option>Não</option>
+            </select>
+          </label>
+        </div>
+        <label>Motivo, se marcou não <textarea name="c6B-motivo" rows="2"></textarea></label>
+      </fieldset>
+    </section>
+    <button type="submit">Baixar minhas respostas</button>
+    <p id="status" role="status"></p>
+  </form>
+</main>
+<script>
+  const form = document.querySelector('#review');
+  const status = document.querySelector('#status');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const reviewer = data.get('revisor').trim();
+    if (!reviewer) {
+      status.textContent = 'Informe um código para identificar suas respostas.';
+      form.elements.revisor.focus();
+      return;
+    }
+    const criteria = ['Natural', 'Direta', 'Fiel'];
+    const lines = ['Avaliação cega do atendimento', 'Revisor: ' + reviewer];
+    for (let number = 1; number <= 6; number += 1) {
+      lines.push('', 'Caso ' + number);
+      for (const option of ['A', 'B']) {
+        const prefix = 'c' + number + option;
+        const outcome = criteria.map(criterion => data.get(prefix + '-' + criterion));
+        const reason = data.get(prefix + '-motivo').trim();
+        if (outcome.includes('Não') && !reason) {
+          status.textContent = 'Registre o motivo no caso ' + number + ', resposta ' + option + '.';
+          form.elements.namedItem(prefix + '-motivo').focus();
+          return;
+        }
+        lines.push(option + ' | ' + criteria.map((criterion, index) => criterion + ': ' + outcome[index]).join(' | '));
+        if (reason) lines.push('Motivo: ' + reason);
+      }
+    }
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' }));
+    const download = document.createElement('a');
+    download.href = url;
+    download.download = 'avaliacao-cega-p1.txt';
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = 'Arquivo gerado. Envie-o ao responsável pela avaliação.';
+  });
+</script>
+</body>
+</html>

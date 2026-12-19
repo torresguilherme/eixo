@@ -540,6 +540,18 @@ ainda pendentes para o aceite da beta.16.
 O [fechamento de aceite da beta.16](AGENTE_IA_P1_HOMOLOGACAO.md#fechamento-de-aceite-da-beta16)
 registra a comparação da fila, o anúncio acessível e o roteiro de teste
 assistivo. A rodada real dirigida concluiu estoque, fallback em pt-BR e
-retirada de fonte com sugestão pronta. O [formulário de revisão cega](AGENTE_IA_P1_REVISAO_CEGA.md)
-fica disponível para dois revisores humanos independentes. A meta de
-latência sob rajada permanece aberta.
+retirada de fonte com sugestão pronta.
+
+O [encerramento técnico e a matriz de capacidade](AGENTE_IA_P1_CAPACIDADE.md)
+registram a equivalência da busca com o vetor armazenado e os resultados
+das cargas. A rajada de 120 turnos por modo ultrapassou a meta de p95 de
+15 s nos dois modos. A carga distribuída acompanhou 4 entradas/s por cerca
+de um minuto. O limite proposto para a beta.16 é de 3 turnos/s somados e
+rajadas de até 10 por modo, inicialmente com um tenant piloto.
+
+Para continuidade, colher os pareceres independentes de dois revisores
+com o [formulário cego preenchível](AGENTE_IA_P1_FORMULARIO_CEGO.html) e
+verificar entendimento, teclado e fala com o
+[roteiro de teclado e Narrador](AGENTE_IA_P1_ROTEIRO_COPILOTO.md).
+Aguardar o aceite humano, a decisão sobre os limites e autorização
+explícita de publicação antes de qualquer liberação da beta.16.

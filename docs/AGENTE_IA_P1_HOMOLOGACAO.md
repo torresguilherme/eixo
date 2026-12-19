@@ -381,15 +381,14 @@ Reservar capacidade para o automático e enfileirar sugestões separadamente
 protegeria o atendimento em uma rajada de sugestões, com menos capacidade
 disponível para gerar sugestões enquanto o automático ocupar sua reserva.
 Antecipar o copiloto na fila compartilhada moveria a espera para os
-clientes. Para perseguir o mesmo alvo com os recursos atuais, o caminho
-mensurável é reduzir o custo de serviço por turno e testar novamente
-os dois modos juntos. A meta sob rajada permanece em aberto.
+clientes. A [matriz final](AGENTE_IA_P1_CAPACIDADE.md#rajadas) registra a
+meta original como não atingida e conclui as medições do P1.
 
 O plano da busca com 10.001 trechos retornou oito resultados em 53 ms
 com buffers quentes, usando os índices de conta e status para os conflitos.
-A busca de texto continua calculando o vetor em um scan da tabela. Usar
-o vetor persistido e seu índice é uma alternativa a medir mantendo a
-equivalência do ranking. O ensaio atual não incluiu essa mudança.
+Naquela rodada, a busca de texto calculava o vetor em um scan da tabela.
+A [comparação final](AGENTE_IA_P1_CAPACIDADE.md#trabalho-removido) mediu
+o uso do vetor persistido e verificou a equivalência do ranking.
 
 Os dados brutos ficam em `tmp/p1-final-evidence/accept-baseline.json`,
 `accept-candidate.json`, `accept-eight.json` e `accept-load-trace.jsonl`
@@ -431,10 +430,12 @@ HTTP local, com `?mode=stale` e `?mode=sent`.
 
 O estoque, o fallback brasileiro e a retirada de fonte com sugestão pronta
 passaram na [rodada dirigida](AGENTE_IA_P1_VALIDACAO_REAL.md#fechamento-dos-cenários-pendentes).
-A beta.16 segue sem aceite para publicação. O p95 de 15 s continua aberto,
-assim como os dois pareceres cegos, a confirmação do resultado ouvido
-por leitor de tela e o teste de entendimento por uma pessoa sem perfil
-técnico. O procedimento de retorno controlado continua aplicável.
+A beta.16 aguarda os dois pareceres cegos, a confirmação do resultado
+ouvido por leitor de tela, o teste de entendimento por uma pessoa sem
+perfil técnico e a decisão sobre o
+[limite operacional proposto](AGENTE_IA_P1_CAPACIDADE.md#proposta-de-limite-para-a-beta16).
+A publicação requer autorização explícita. O procedimento de retorno
+controlado continua aplicável.
 
 Validação local da retomada com Ruby 3.4.13 em Community Edition. Passaram
 138 exemplos RSpec, incluindo job único, revisão concorrente, idioma e
@@ -443,3 +444,7 @@ também dois testes Vitest. RuboCop passou
 nos 15 arquivos Ruby. ESLint terminou com zero erros e três avisos
 preexistentes no componente. O teste de teclado em Chromium usou o
 componente real compilado com respostas simuladas.
+
+O [encerramento técnico](AGENTE_IA_P1_CAPACIDADE.md) reúne a matriz de
+capacidade, o [formulário cego preenchível](AGENTE_IA_P1_FORMULARIO_CEGO.html)
+e o [roteiro assistivo](AGENTE_IA_P1_ROTEIRO_COPILOTO.md).
