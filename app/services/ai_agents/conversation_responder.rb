@@ -115,15 +115,6 @@ class AiAgents::ConversationResponder
     @conversation.messages.incoming.maximum(:id) == @message.id
   end
 
-  # Re-run under the lock, right before sending.
-  def still_ours?
-    reason = configuration_change
-    return reason if reason
-    return 'knowledge_changed' if @evidence && !@evidence.knowledge_live?
-
-    conversation_moved_on
-  end
-
   def configuration_change
     return 'agent_stopped' if AiAccountSetting.paused?(@conversation.account_id)
 
@@ -174,17 +165,24 @@ class AiAgents::ConversationResponder
   def commit_with_current_memory(result)
     AiAgents::ConversationLock.with(@conversation) do
       @conversation.account.with_lock('FOR KEY SHARE') do
-        reason = still_ours?
+        reason = configuration_change || conversation_moved_on
         next unless run_still_mine?
         next skip(reason, result) if reason
 
         memory.with_current do |current, unchanged|
           next skip('memory_updated', result) unless unchanged
 
-          yield current
+          commit_with_live_knowledge(result) { yield current }
         end
       end
     end
+  end
+
+  def commit_with_live_knowledge(result, &)
+    return if AiAgents::ExecutionEvidence.with_live_knowledge(@conversation.account_id, @evidence&.origins, &)
+
+    @run.reload
+    skip('knowledge_changed', result)
   end
 
   def handoff_note(reason, result)

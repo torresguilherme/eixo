@@ -60,24 +60,30 @@ class AiAgents::SuggestionGenerator
 
   def finish(status, reason, result: nil, evidence: nil)
     AiAgents::ConversationLock.with(@conversation) do
-      if current_result?(evidence)
-        if status == 'ready'
-          filtered = AiAgents::EmojiFilter.apply(result.reply, @context.agent.emoji_mode)
-          content = AiAgents::Redactor.call(filtered, limit: nil)
-        end
-        @suggestion.update!(status: status, content: content)
-        @run.finish!(run_status(status), reason: reason, **metrics(result, evidence))
-      else
-        @suggestion.close!('stale')
-        @run.finish!('skipped', reason: 'context_changed', **metrics(result, evidence))
+      recorded = current_result? &&
+                 AiAgents::ExecutionEvidence.with_live_knowledge(@conversation.account_id, evidence&.origins) do
+                   store_result(status, reason, result, evidence)
+                 end
+      unless recorded
+        @suggestion.reload.close!('stale')
+        @run.reload.finish!('skipped', reason: 'context_changed', **metrics(result, evidence))
       end
     end
     AiAgents::SuggestionNotification.deliver(@conversation)
   end
 
-  def current_result?(evidence)
+  def store_result(status, reason, result, evidence)
+    if status == 'ready'
+      filtered = AiAgents::EmojiFilter.apply(result.reply, @context.agent.emoji_mode)
+      content = AiAgents::Redactor.call(filtered, limit: nil)
+    end
+    @suggestion.update!(status: status, content: content)
+    @run.finish!(run_status(status), reason: reason, **metrics(result, evidence))
+  end
+
+  def current_result?
     current = AiAgents::SuggestionContext.new(@conversation, lock: true)
-    @suggestion.reload.status == 'generating' && current.current?(@suggestion) && (evidence.nil? || evidence.knowledge_live?)
+    @suggestion.reload.status == 'generating' && current.current?(@suggestion)
   end
 
   def run_status(status)
