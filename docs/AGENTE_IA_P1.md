@@ -7,7 +7,8 @@ Cada subfase só começa depois que a anterior passou nos seus critérios.
 ## 0. Base e restrições
 
 - Branch `feat/agente-ia-p1`, criada de `release/0.8.0-beta.15`. A Fase 2 (contexto comercial do CRM) está
-  na `main`, mas fica fora do P1: o P1 continua publicável sem ela e a `main` recebe o P1 por merge.
+  na `main` e fica fora do P1. A integração futura do P1 à `main` ocorre em uma etapa autorizada,
+  após estabilização da beta.16.
 - Nenhuma versão é publicada (tag, imagem, VPS) sem autorização explícita.
 - Sem serviços pagos novos: nada de OCR, embeddings ou APIs de terceiros. Testes automatizados usam
   `spec/support/fake_ai_provider.rb`; chamadas reais ao provedor só com autorização.
@@ -559,3 +560,7 @@ verificar entendimento, teclado e fala com o
 [roteiro de teclado e Narrador](AGENTE_IA_P1_ROTEIRO_COPILOTO.md).
 Aguardar os resultados da avaliação humana e autorização explícita de
 publicação antes de qualquer liberação da beta.16.
+
+O [plano de publicação controlada da beta.16](BETA_16_PUBLICACAO_CONTROLADA.md)
+registra a candidata, as verificações de instalação, o controle de entrada
+do piloto, retorno e acompanhamento em 24 h e 72 h. A Fase 2 segue pausada.

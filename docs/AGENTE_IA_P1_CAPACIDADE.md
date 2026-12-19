@@ -217,8 +217,9 @@ O responsável abre a chave local `tmp/p1-final-evidence/accept-blind-key.json`
 só após receber as duas respostas. O critério continua sendo aprovação
 independente dos dois revisores nos mesmos cinco de seis casos da versão
 candidata. O [roteiro do copiloto](AGENTE_IA_P1_ROTEIRO_COPILOTO.md) cobre
-geração, aprovação, estados, conflito, teclado e a confirmação do que foi
-ouvido com o Narrador. A árvore acessível exibiu um único alerta de conflito
-e o Chromium confirmou o retorno do foco e o próximo Tab. O registro do
+geração, edição, aprovação, descarte, estados, conflito, teclado e a
+confirmação do que foi ouvido com o Narrador. A árvore acessível exibiu
+um único alerta de conflito e o Chromium confirmou o retorno do foco e
+o próximo Tab. O registro do
 Narrador capturou uma iniciação de fala e uma chamada SAPI. O parecer de
 uso e a confirmação humana das palavras ouvidas permanecem abertos.

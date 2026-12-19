@@ -451,3 +451,6 @@ componente real compilado com respostas simuladas.
 O [encerramento técnico](AGENTE_IA_P1_CAPACIDADE.md) reúne a matriz de
 capacidade, o [formulário cego preenchível](AGENTE_IA_P1_FORMULARIO_CEGO.html)
 e o [roteiro assistivo](AGENTE_IA_P1_ROTEIRO_COPILOTO.md).
+O [plano da beta.16](BETA_16_PUBLICACAO_CONTROLADA.md) aplica o retorno
+homologado na sequência de publicação, com critérios de interrupção e
+acompanhamento do piloto.
