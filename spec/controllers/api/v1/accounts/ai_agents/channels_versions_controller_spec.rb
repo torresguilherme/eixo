@@ -156,6 +156,22 @@ RSpec.describe 'AI agent channels, drafts, versions and pause API', type: :reque
     end
   end
 
+  it 'validates memory retention and changes it without altering the company pause' do
+    setting = AiAccountSetting.create!(account: account, paused_at: Time.current, paused_by: administrator)
+    settings_url = "/api/v1/accounts/#{account.id}/ai_agent_settings"
+
+    patch settings_url, params: { memory_retention_days: 90 }, headers: auth, as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body['payload']).to include('memory_retention_days' => 90, 'paused' => true)
+
+    patch settings_url, params: { memory_retention_days: 29 }, headers: auth, as: :json
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(setting.reload.memory_retention_days).to eq(90)
+    expect(setting).to be_paused
+  end
+
   it 'is only for administrators' do
     headers = agent_user.create_new_auth_token
 
