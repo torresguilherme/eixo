@@ -40,7 +40,8 @@ const announcement = computed(() => {
     sent: t('AI_AGENT.SUGGESTION.SENT_STATUS'),
     discarded: t('AI_AGENT.SUGGESTION.DISCARDED_STATUS'),
   };
-  return labels[status.value] || '';
+  const label = labels[status.value];
+  return label === error.value ? '' : label || '';
 });
 const errors = {
   409: 'AI_AGENT.SUGGESTION.STALE',
@@ -141,7 +142,10 @@ onUnmounted(() => {
     @keydown.enter.stop
   >
     <p v-if="error" role="alert" class="m-0 text-n-ruby-11">{{ error }}</p>
-    <p role="status" :class="visibleStatus ? 'm-0 text-n-slate-11' : 'sr-only'">
+    <p
+      role="status"
+      :class="visibleStatus && announcement ? 'm-0 text-n-slate-11' : 'sr-only'"
+    >
       {{ announcement }}
     </p>
     <template v-if="status === 'ready'">
