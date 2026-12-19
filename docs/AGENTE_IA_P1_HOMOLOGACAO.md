@@ -435,10 +435,12 @@ desempenho para o piloto controlado da beta.16, com
 [limites operacionais provisórios baseados nos ensaios locais](AGENTE_IA_P1_CAPACIDADE.md#limites-aprovados-para-o-piloto-da-beta16).
 A meta original permanece como referência.
 
-A beta.16 aguarda os dois pareceres cegos, a confirmação do resultado
-ouvido por leitor de tela e o teste de entendimento por uma pessoa sem
-perfil técnico. A publicação requer autorização explícita. O procedimento
-de retorno controlado continua aplicável.
+A beta.16 mantém pendentes os dois pareceres cegos, a confirmação do
+resultado ouvido por leitor de tela e o teste de entendimento por uma
+pessoa sem perfil técnico. Em 19/12/2026, o responsável dispensou essas
+avaliações como bloqueadores deste piloto e autorizou a publicação
+sujeita às verificações técnicas de segurança e recuperação. O
+procedimento de retorno controlado continua aplicável.
 
 Validação local da retomada com Ruby 3.4.13 em Community Edition. Passaram
 138 exemplos RSpec, incluindo job único, revisão concorrente, idioma e

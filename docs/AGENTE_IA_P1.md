@@ -558,8 +558,9 @@ Para continuidade, colher os pareceres independentes de dois revisores
 com o [formulário cego preenchível](AGENTE_IA_P1_FORMULARIO_CEGO.html) e
 verificar entendimento, teclado e fala com o
 [roteiro de teclado e Narrador](AGENTE_IA_P1_ROTEIRO_COPILOTO.md).
-Aguardar os resultados da avaliação humana e autorização explícita de
-publicação antes de qualquer liberação da beta.16.
+Em 19/12/2026, o responsável autorizou a publicação do piloto após as
+verificações técnicas de segurança e recuperação. As avaliações humanas
+seguem pendentes e foram dispensadas como condição deste piloto.
 
 O [plano de publicação controlada da beta.16](BETA_16_PUBLICACAO_CONTROLADA.md)
 registra a candidata, as verificações de instalação, o controle de entrada

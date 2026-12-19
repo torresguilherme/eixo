@@ -13,12 +13,12 @@ VPS precisa ser observada no piloto.
 | Critério | Estado |
 | --- | --- |
 | Desempenho local e limite provisório | Aprovado para exposição controlada |
-| Naturalidade, clareza, contexto e repetições | Dois pareceres cegos pendentes |
-| Uso do copiloto, teclado e Narrador | Avaliação humana pendente |
+| Naturalidade, clareza, contexto e repetições | Dois pareceres cegos pendentes, dispensados como condição deste piloto |
+| Uso do copiloto, teclado e Narrador | Avaliação humana pendente, dispensada como condição deste piloto |
 | Versão instalada, capacidade disponível, backup e filas da VPS | Conferir na janela autorizada |
-| Publicação | Aguarda autorização explícita após o aceite e a preparação |
+| Publicação | Autorizada em 19/12/2026, condicionada às verificações técnicas de segurança e recuperação |
 
-Entregue o [formulário offline](AGENTE_IA_P1_FORMULARIO_CEGO.html) aos dois
+Quando as avaliações forem retomadas, entregue o [formulário offline](AGENTE_IA_P1_FORMULARIO_CEGO.html) aos dois
 revisores separadamente. Depois de receber os dois pareceres, aplique a
 chave reservada conforme o [critério de cinco casos em comum](AGENTE_IA_P1_CAPACIDADE.md#aceite-humano).
 Registre os totais e as divergências sem divulgar a chave. Use o
@@ -127,7 +127,7 @@ Compare `db:migrate:status` da instalação ao intervalo esperado e valide
 pré-requisitos do PostgreSQL, inclusive extensões usadas pela busca.
 [Instalação na VPS](../deploy/app/README.md)
 
-Após registrar os pareceres e a autorização de publicação, confira o
+Após confirmar as condições técnicas da autorização de publicação, confira o
 diff desde o commit verificado, registre a data no changelog e fixe o
 commit da candidata. A tag de release `v0.8.0-beta.16` aciona o workflow
 de publicação Docker. Confira as imagens por arquitetura e os digests

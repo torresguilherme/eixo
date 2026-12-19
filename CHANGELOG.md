@@ -6,10 +6,11 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
-## [0.8.0-beta.16] — em preparação
+## [0.8.0-beta.16] — 2026-12-19
 
 Central do Agente de IA e revisão de sugestões pela equipe, para um piloto
-controlado.
+controlado. As avaliações humanas de naturalidade e acessibilidade seguem
+pendentes neste piloto.
 
 ### Adicionado
 

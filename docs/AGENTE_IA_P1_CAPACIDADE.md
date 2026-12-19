@@ -190,8 +190,9 @@ como critério de desempenho para a exposição do piloto controlado.
   aguardar o dreno antes de ampliar a exposição.
 
 Os limites refletem os ensaios locais. A capacidade da VPS e a latência
-ponta a ponta em produção seguem sem comprovação. A beta.16 aguarda os
-resultados da avaliação humana e autorização explícita de publicação.
+ponta a ponta em produção seguem sem comprovação. A publicação do piloto
+foi autorizada em 19/12/2026, sujeita às verificações de segurança e
+recuperação. As avaliações humanas permanecem pendentes.
 
 ## Evidência local
 
