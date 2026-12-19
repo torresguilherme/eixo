@@ -444,3 +444,88 @@ uma lista vazia e cada inclusão de fonte parte do rascunho sob a trava do agent
 
 A execução local da P1.4 deve usar respostas gravadas ou simuladas. Os contêineres locais
 `p13-rails`, `p13-pg` e `p13-redis` existem. O aplicativo deve ser testado com conta fictícia.
+
+
+## 12. Arquitetura da P1.4
+
+| Fluxo | Implementação | Limites principais |
+|---|---|---|
+| Laboratório | `LabTurn`, `ReplayCompletion`, `ContextBuilder`, `Pipeline` e Guard. O seletor lê rascunho, versão publicada ou versão anterior do próprio agente. | Até 30 mensagens por turno e 3 gravações. As chamadas exibidas são simulações. Tokens faturados e latência de provedor ficam indisponíveis. |
+| Cenários | `AiLabScenario` guarda entrada fictícia e critérios. `ScenarioReplay` repete o mesmo roteiro e guarda os resultados em `AiLabExecution`. | Até 8 turnos, 2 versões por execução e 20 execuções por cenário. A avaliação qualitativa permanece com o administrador. |
+| Memória | Fatos por ID do contato na empresa, estado por conversa, revisão administrativa e integração nos painéis de contato. | Histórico de correções limitado a 3 valores. Retenção configurável de 30 a 730 dias de inatividade e padrão de 365 dias. |
+| Atividade | Consulta paginada sobre `AiAgentRun`, com versão e evidência estruturada, e uma avaliação por usuário e execução. O histórico de publicação continua em `AiAgentVersion`. | Páginas de 25 execuções, filtros com período de até 90 dias e retenção de 90 dias. |
+| Lacunas | Classificação de transferências por falta de conhecimento, com evidência do Guard ou indicação explícita do modelo. A FAQ é salva no mesmo rascunho utilizado pelo Comportamento. | Agrupamento por pergunta normalizada exata, motivo, empresa e agente. Até 3 referências para conversas existentes. |
+
+O replay usa respostas gravadas ou uma resposta de exemplo em processo. A chamada legada ao
+provedor real requer confirmação explícita via API e a central usa o replay. A execução não
+registra conversas reais, chamadas faturáveis ou memória de clientes.
+
+O diagnóstico registra trechos recuperados e citações declaradas em respostas aceitas. A origem
+de um documento usa sua revisão e página ou linha. Os registros trazem códigos, metadados e
+chaves de memória, sem guardar prompt ou a resposta rejeitada. Para a dúvida, a lista guarda o
+motivo e o produto conhecido. Os exemplos mostram referências às conversas da conta.
+Para consultar a mensagem original, o administrador abre a conversa pelas permissões do CRM.
+
+A exclusão de um fato mantém uma marca de supressão sem o valor nem as correções anteriores.
+O corte de contexto exclui mensagens anteriores da recuperação pelo agente, e os estados
+derivados do contato são removidos. Uma resposta em geração com o contexto anterior é descartada
+antes do envio. O histórico original do CRM continua sujeito à sua própria política.
+Contatos explicitamente mesclados pelo CRM consolidam memória, com prioridade para supressões e
+informações confirmadas. Atendentes com acesso à conversa veem fatos com origem nessa conversa.
+Administradores podem ver e gerenciar a memória no contato.
+
+As lacunas passam a exibir FAQ em rascunho ou FAQ publicada pela correspondência com o conteúdo
+de cada versão. Uma FAQ publicada continua sujeita à revisão de eficácia. Variações lexicais
+mais amplas, avaliação com provedor real sob confirmação explícita, sugestões editáveis,
+orçamento mensal e o refinamento operacional ficam para etapas posteriores.
+
+
+### Contratos da central
+
+- Em `/api/v1/accounts/:account_id/ai_agents/:ai_agent_id`, `POST /lab` recebe
+  `version` (`draft`, `published` ou o ID de uma versão histórica) e `simulation`
+  com `messages`, memória fictícia opcional e respostas gravadas opcionais.
+- `/scenarios` salva o roteiro e `POST /scenarios/:id/run` executa uma ou duas versões
+  solicitadas. O histórico consulta uma execução por vez.
+- `GET /runs` e `GET /gaps` leem páginas pelo cursor `before`. O detalhe da execução
+  contém a referência da conversa na conta e as avaliações permitidas.
+- `/conversations/:display_id/ai_memory` resolve a memória pelo contato vinculado.
+  `/contacts/:contact_id/ai_memory` dá acesso direto ao administrador da conta.
+
+### Verificações locais
+
+- Três migrações aplicadas em `eixo_p14_spec`, PostgreSQL 16. RSpec do agente, APIs,
+  memória e lacunas executado em Ruby 3.4.13, com **251 exemplos e 0 falhas**.
+- Identificação, mesclagem e agendamento existentes passaram com **38 exemplos**. Retenção e
+  supressão após mesclagem passaram com **6 exemplos** em modo Community Edition.
+- Vitest da central e store, com **54 testes passando**. ESLint sem erros nos arquivos
+  alterados e RuboCop sem infrações em 62 arquivos afetados.
+- O build do Vite concluiu em Docker. A central carrega o agente antes de depender de
+  canais ou configurações e monta as seções quando são abertas.
+- O plano de atividade foi medido com 24 mil registros fictícios, 4.800 do agente
+  consultado. Para a primeira página filtrada por provedor e resultado, o PostgreSQL leu
+  78 entradas do índice por empresa, agente e ID e retornou 26 linhas em 0,178 ms.
+  A medição é local, com buffers quentes, e não representa a capacidade da VPS.
+- A rodada inicial de RSpec na cópia antiga interrompeu parte da validação por divergência
+  entre código e schema local. A rodada acima usou o banco isolado com as três migrações.
+
+- Os arquivos de migração gerados pelo Rails são
+  `20261219142520_create_ai_lab_scenarios.rb`,
+  `20261219142901_add_memory_controls_and_run_feedback.rb` e
+  `20261219143259_create_ai_knowledge_gaps.rb`. A migração em tabelas existentes usa
+  criação de índices concorrente no PostgreSQL.
+- Os controles da P1.4 ficam no painel da conta. As APIs de Laboratório, cenários,
+  atividade, avaliação, lacunas e edição de memória exigem o papel de administrador.
+
+## 13. Retomada e validação independente da P1.4
+
+O [registro de continuidade](AGENTE_IA_P1_VALIDACAO.md) reúne as verificações desta
+sessão, as evidências do navegador, o ensaio de rollback e os critérios em aberto.
+A implementação está disponível para validação local com replay e dados fictícios.
+A implementação da P1.5 foi autorizada na sequência da retomada. O
+[registro da P1.5](AGENTE_IA_P1_5.md) acompanha o trabalho, o aceite
+integrado, o ensaio de rollback e a preparação da beta.16.
+
+A retomada validou o copiloto, o orçamento e o Laboratório com dados fictícios.
+O registro da P1.5 contém os resultados por subfase, a auditoria do navegador e
+os critérios em aberto para o aceite integrado.

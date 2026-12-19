@@ -94,6 +94,11 @@
 - For new endpoints, services, and models, consider the extension points Enterprise needs to avoid hard forks. Put Enterprise specs under `spec/enterprise`, mirroring OSS layout where applicable.
 - Follow the [Enterprise development handbook](https://chatwoot.help/hc/handbook/articles/developing-enterprise-edition-features-38).
 
+## EIXO AI agent
+
+- Keep the P1 roadmap, implementation status, and validation in [docs/AGENTE_IA_P1.md](docs/AGENTE_IA_P1.md).
+- Run laboratory and regression tests with fictional data and simulated or recorded completions. Real provider calls, publishing releases, and deployments require explicit authorization.
+
 ## AI Models
 
 - Before adding/changing an OpenAI model, check the [deprecations page](https://developers.openai.com/api/docs/deprecations). Do not choose a model with a shutdown date; use its recommended replacement. Select models through `config/llm.yml` and `Llm::FeatureRouter`, not hardcoded names.
