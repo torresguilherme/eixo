@@ -46,7 +46,7 @@ const budgetFields = {
   currency: 'CURRENCY',
 };
 const priceFields = {
-  provider: 'AI_AGENT.RUNS.PROVIDER',
+  provider: 'AI_AGENT.USAGE.PROVIDER',
   model: 'AI_AGENT.USAGE.MODEL',
   currency: 'AI_AGENT.USAGE.CURRENCY',
   effective_on: 'AI_AGENT.USAGE.EFFECTIVE',
@@ -88,6 +88,7 @@ const cost = row =>
     ? new Intl.NumberFormat(locale.value, {
         style: 'currency',
         currency: row.estimated_currency,
+        maximumFractionDigits: 8,
       }).format(row.estimated_cost)
     : t('AI_AGENT.USAGE.UNAVAILABLE');
 
@@ -204,7 +205,7 @@ onMounted(load);
         </select>
       </label>
       <label>
-        {{ t('AI_AGENT.RUNS.PROVIDER') }}
+        {{ t('AI_AGENT.USAGE.PROVIDER') }}
         <input
           v-model.trim="filters.provider"
           type="text"
@@ -224,6 +225,7 @@ onMounted(load);
       <Button
         :label="t('AI_AGENT.RUNS.FILTER')"
         outline
+        slate
         sm
         type="submit"
         :is-loading="isPending"
@@ -298,9 +300,11 @@ onMounted(load);
             <td class="px-2 py-2">{{ number(row.regenerations) }}</td>
             <td class="px-2 py-2">
               {{
-                t('AI_AGENT.USAGE.MILLISECONDS', {
-                  value: number(Math.round(row.average_latency_ms)),
-                })
+                row.average_latency_ms == null
+                  ? t('AI_AGENT.USAGE.UNAVAILABLE')
+                  : t('AI_AGENT.USAGE.MILLISECONDS', {
+                      value: number(Math.round(row.average_latency_ms)),
+                    })
               }}
             </td>
             <td class="px-2 py-2">{{ number(row.failures) }}</td>

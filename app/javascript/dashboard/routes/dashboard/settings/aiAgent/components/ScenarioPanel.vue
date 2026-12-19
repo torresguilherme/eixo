@@ -298,6 +298,7 @@ const loadOnOpen = event => {
           type="submit"
           sm
           outline
+          slate
           :label="t('AI_AGENT.SCENARIOS.SAVE')"
         />
       </form>

@@ -197,6 +197,7 @@ watch(
           model-value=""
           size="sm"
           class="w-64"
+          :aria-label="t('AI_AGENT.CENTRAL.CHANNELS.ATTACH')"
           :placeholder="t('AI_AGENT.CENTRAL.CHANNELS.ATTACH')"
           :options="
             availableInboxes.map(inbox => ({

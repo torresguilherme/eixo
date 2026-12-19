@@ -74,7 +74,7 @@ const display = (value, field) => {
         >
           <span
             v-if="change.before !== null"
-            class="px-1.5 py-0.5 text-xs rounded bg-n-alpha-1 text-n-slate-10 line-through"
+            class="px-1.5 py-0.5 text-xs rounded bg-n-alpha-1 text-n-slate-11 line-through"
             :class="
               change.field === FAQ_FIELD
                 ? 'max-w-full whitespace-pre-wrap break-words'

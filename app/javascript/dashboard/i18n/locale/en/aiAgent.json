@@ -10,6 +10,7 @@
       "ACCOUNT": "Company",
       "SCOPE": "Apply budget to",
       "TYPE": "Execution type",
+      "PROVIDER": "Provider",
       "AUTOMATIC": "Automatic",
       "SUGGESTION": "Suggestion",
       "LABORATORY": "Laboratory",
