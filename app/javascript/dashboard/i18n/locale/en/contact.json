@@ -497,6 +497,7 @@
       }
     },
     "SIDEBAR": {
+      "LABEL": "Contact details",
       "TABS": {
         "ATTRIBUTES": "Attributes",
         "HISTORY": "History",

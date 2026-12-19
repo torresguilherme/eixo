@@ -28,11 +28,17 @@ const fieldLabel = field => {
   return t(`AI_AGENT.CENTRAL.FIELDS.${field.toUpperCase()}`);
 };
 
-const display = value => {
+const FAQ_FIELD = 'settings.faq';
+
+const display = (value, field) => {
   if (value === null || value === undefined || value === '') {
     return t('AI_AGENT.CENTRAL.FIELDS.EMPTY');
   }
-  if (Array.isArray(value)) return value.join(', ');
+  if (Array.isArray(value)) {
+    if (field === FAQ_FIELD)
+      return value.map(item => `${item.question}\n${item.answer}`).join('\n\n');
+    return value.join(', ');
+  }
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
 };
@@ -55,16 +61,33 @@ const display = value => {
         >
           {{ fieldLabel(change.field) }}
         </span>
-        <span class="flex flex-wrap items-center gap-1.5 min-w-0">
+        <span
+          class="flex flex-wrap gap-1.5 min-w-0"
+          :class="
+            change.field === FAQ_FIELD ? 'flex-col items-start' : 'items-center'
+          "
+        >
           <span
             v-if="change.before !== null"
-            class="px-1.5 py-0.5 text-xs rounded bg-n-alpha-1 text-n-slate-10 line-through truncate max-w-[14rem]"
+            class="px-1.5 py-0.5 text-xs rounded bg-n-alpha-1 text-n-slate-10 line-through"
+            :class="
+              change.field === FAQ_FIELD
+                ? 'max-w-full whitespace-pre-wrap break-words'
+                : 'truncate max-w-[14rem]'
+            "
           >
-            {{ display(change.before) }}
+            {{ display(change.before, change.field) }}
           </span>
           <span class="i-lucide-arrow-right size-3 text-n-slate-10 shrink-0" />
-          <span class="text-n-slate-12 truncate max-w-[16rem]">
-            {{ display(change.after) }}
+          <span
+            class="text-n-slate-12"
+            :class="
+              change.field === FAQ_FIELD
+                ? 'max-w-full whitespace-pre-wrap break-words'
+                : 'truncate max-w-[16rem]'
+            "
+          >
+            {{ display(change.after, change.field) }}
           </span>
         </span>
       </li>

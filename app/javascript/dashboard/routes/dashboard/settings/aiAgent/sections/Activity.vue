@@ -21,6 +21,7 @@ const loading = ref(false);
 const selected = ref(null);
 const expanded = ref(null);
 const error = ref('');
+const gaps = ref(null);
 
 const load = async () => {
   if (!props.agent?.id) return;
@@ -65,13 +66,17 @@ const formatDate = value =>
 
 onMounted(load);
 watch(() => props.agent.id, load);
-defineExpose({ reload: load });
+const reload = () => {
+  load();
+  gaps.value?.refresh();
+};
+defineExpose({ reload });
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
     <RunsPanel :agent="agent" :versions="versions" />
-    <KnowledgeGaps :agent-id="agent.id" @changed="emit('changed')" />
+    <KnowledgeGaps ref="gaps" :agent-id="agent.id" @changed="emit('changed')" />
     <header class="flex flex-col gap-0.5">
       <h2 class="m-0 text-sm font-semibold text-n-slate-12">
         {{ t('AI_AGENT.RUNS.PUBLICATIONS') }}

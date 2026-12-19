@@ -10,7 +10,7 @@ import PublishReview from './PublishReview.vue';
 const props = defineProps({
   agent: { type: Object, required: true },
 });
-const emit = defineEmits(['published']);
+const emit = defineEmits(['published', 'discarded']);
 const { t } = useI18n();
 const store = useAiAgentsStore();
 
@@ -88,6 +88,7 @@ const discard = async () => {
   try {
     await store.discardDraft(props.agent.id, discardRevision.value);
     useAlert(t('AI_AGENT.CENTRAL.PUBLISH.DISCARDED'));
+    emit('discarded');
   } catch (error) {
     useAlert(error.message);
   } finally {

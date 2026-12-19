@@ -30,13 +30,11 @@ class Api::V1::Accounts::AiAgents::GapsController < Api::V1::Accounts::AiAgents:
 
   def examples
     runs = AiAgentRun.where(account: Current.account, ai_agent: @ai_agent, id: @gap.example_run_ids).includes(:conversation)
-    triggers = Message.where(account: Current.account, id: runs.map(&:trigger_message_id)).index_by(&:id)
     runs.filter_map do |run|
       conversation = run.conversation
       next unless conversation&.account_id == Current.account.id
 
-      { id: run.id, conversation_id: conversation.display_id, created_at: run.created_at,
-        question: AiAgents::Knowledge::GapQuestion.call(triggers[run.trigger_message_id]&.content) }
+      { id: run.id, conversation_id: conversation.display_id, created_at: run.created_at }
     end
   end
 

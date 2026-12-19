@@ -73,4 +73,20 @@ RSpec.describe 'AI agent saved scenarios, activity and gaps', type: :request do
     get "#{url}/gaps/#{gap.id}", headers: auth
     expect(response.parsed_body.dig('payload', 'status')).to eq('published')
   end
+
+  it 'links gap examples to authorized conversations without serializing customer messages' do
+    conversation = create(:conversation, account: account)
+    message = create(:message, conversation: conversation, inbox: conversation.inbox, account: account, content: 'Meu endereço é Rua Fictícia, 42.')
+    run = AiAgentRun.create!(account: account, ai_agent: agent, conversation: conversation, trigger_message_id: message.id, status: 'handed_off')
+    gap = agent.knowledge_gaps.create!(account: account, reason: 'unknown_policy', fingerprint: 'example',
+                                       last_occurred_at: run.created_at, example_run_ids: [run.id])
+
+    get "#{url}/gaps/#{gap.id}", headers: auth
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.dig('payload', 'examples')).to contain_exactly(
+      a_hash_including('id' => run.id, 'conversation_id' => conversation.display_id)
+    )
+    expect(response.body).not_to include(message.content)
+  end
 end

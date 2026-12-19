@@ -140,6 +140,7 @@ watch(() => props.resetKey, restart);
       </div>
       <Button
         v-if="messages.length"
+        class="shrink-0"
         xs
         ghost
         slate
@@ -306,7 +307,7 @@ watch(() => props.resetKey, restart);
       <input
         v-model="draft"
         type="text"
-        class="min-w-0 flex-1 basis-32 !mb-0 text-sm"
+        class="min-w-0 flex-1 !mb-0 text-sm"
         maxlength="1500"
         :aria-label="t('AI_AGENT.TEST.PLACEHOLDER')"
         :disabled="!canTest || thinking || closed"

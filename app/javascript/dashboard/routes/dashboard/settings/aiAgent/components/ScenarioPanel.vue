@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
@@ -56,6 +56,15 @@ const canRun = computed(
     selected.value &&
     firstVersion.value &&
     firstVersion.value !== secondVersion.value
+);
+
+watch(
+  () => props.versions,
+  options => {
+    const values = options.map(option => option.value);
+    if (!values.includes(firstVersion.value)) firstVersion.value = '';
+    if (!values.includes(secondVersion.value)) secondVersion.value = '';
+  }
 );
 
 const request = async action => {

@@ -100,7 +100,16 @@ const openOnboarding = () => onboarding.value?.open();
 
 const publishBar = ref(null);
 
-const onDraftSaved = () => publishBar.value?.reload();
+const lab = ref(null);
+const activity = ref(null);
+const onDraftSaved = () => {
+  publishBar.value?.reload();
+  lab.value?.refreshVersions();
+};
+const onPublicationChanged = () => {
+  lab.value?.refreshVersions();
+  activity.value?.reload();
+};
 
 const onCreated = created => {
   switchAgent(created.id);
@@ -183,14 +192,16 @@ onMounted(async () => {
       <PublishBar
         v-if="selectedAgent"
         ref="publishBar"
-        :agent="selectedAgent"
         :key="selectedAgent.id"
+        :agent="selectedAgent"
+        @published="onPublicationChanged"
+        @discarded="onPublicationChanged"
       />
 
       <VerticalTabs
         v-if="selectedAgent"
-        v-model="activeTab"
         :key="selectedAgent.id"
+        v-model="activeTab"
         :tabs="tabs"
         @update:model-value="switchTab"
       >
@@ -220,11 +231,12 @@ onMounted(async () => {
           />
         </template>
         <template #lab>
-          <Lab v-if="visitedTabs.has('lab')" :agent="selectedAgent" />
+          <Lab v-if="visitedTabs.has('lab')" ref="lab" :agent="selectedAgent" />
         </template>
         <template #activity>
           <Activity
             v-if="visitedTabs.has('activity')"
+            ref="activity"
             :agent="selectedAgent"
             @changed="onDraftSaved"
           />

@@ -139,6 +139,28 @@ RSpec.describe AiAgents::ConversationResponder do
       expect(memory['company']).to include('value' => 'Padaria X', 'status' => 'inferred', 'source' => 'model')
     end
 
+    it 'drops a reply generated during memory deletion and excludes the old messages from the next reply' do
+      editor = AiAgents::ContactMemoryEditor.new(contact, actor: create(:user, :administrator, account: account))
+      editor.apply('name', action: 'confirm', value: 'Pessoa Fictícia')
+      customer_says('Meu nome é Pessoa Fictícia.')
+      pending_message = customer_says('Posso retirar a encomenda?')
+      provider.during_next { editor.apply('name', action: 'forget') }
+      provider.reply(reply: 'Pessoa Fictícia, vou verificar.')
+
+      respond_to(pending_message)
+
+      expect(sent).to be_empty
+      expect(AiAgentRun.find_by!(trigger_message_id: pending_message.id)).to have_attributes(status: 'skipped', outcome_reason: 'memory_updated')
+      expect(memory['name']).to include('status' => 'erased')
+
+      provider.reply(reply: 'A equipe confirma o horário da retirada.')
+      respond_to(customer_says('Qual é o horário?'))
+
+      expect(provider.calls).to eq(2)
+      expect(provider.requests.last.to_json).not_to include('Pessoa Fictícia', 'Posso retirar a encomenda?')
+      expect(sent).to eq(['A equipe confirma o horário da retirada.'])
+    end
+
     it 'shows the WhatsApp profile name as unconfirmed, and hides it when it is a phone number' do
       contact.update!(name: 'Gui T.')
       message = customer_says('Oi')

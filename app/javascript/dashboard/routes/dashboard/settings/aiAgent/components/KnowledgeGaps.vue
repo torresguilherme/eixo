@@ -18,6 +18,7 @@ const selected = ref(null);
 const question = ref('');
 const answer = ref('');
 const saved = ref(false);
+const panel = ref(null);
 
 const request = async task => {
   if (busy.value) return;
@@ -62,10 +63,17 @@ const save = () =>
     saved.value = true;
     emit('changed');
   });
+
+const refresh = () => {
+  if (panel.value?.open) load();
+};
+
+defineExpose({ refresh });
 </script>
 
 <template>
   <details
+    ref="panel"
     class="border-y border-n-weak py-3"
     @toggle="event => event.target.open && load()"
   >
@@ -120,9 +128,6 @@ const save = () =>
                     item.conversation_id
                   }}
                 </RouterLink>
-                <p v-if="item.question" class="m-0 break-words text-n-slate-11">
-                  {{ item.question }}
-                </p>
               </li>
             </ul>
             <label class="grid gap-1 text-sm text-n-slate-12">

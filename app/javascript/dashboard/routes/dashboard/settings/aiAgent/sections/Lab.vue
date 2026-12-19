@@ -14,12 +14,14 @@ const { t } = useI18n();
 const store = useAiAgentsStore();
 const versions = ref([]);
 const version = ref('');
+const draftRevision = ref('');
 const channel = ref('');
 const loading = ref(true);
 const error = ref('');
 const fictionalName = ref('');
 const fictionalCity = ref('');
 const recording = ref('');
+let loadToken = 0;
 
 const initialMemory = computed(() => ({
   facts: Object.fromEntries(
@@ -39,14 +41,18 @@ const clearMemory = () => {
 
 watch([version, channel], clearMemory);
 
-const load = async () => {
-  loading.value = true;
+const refreshVersions = async () => {
+  loadToken += 1;
+  const token = loadToken;
+  loading.value = !versions.value.length;
   error.value = '';
   try {
     const [draft, history] = await Promise.all([
       store.fetchDraft(props.agent.id),
       store.fetchVersions(props.agent.id),
     ]);
+    if (token !== loadToken) return;
+    draftRevision.value = draft.draft?.revision || '';
     versions.value = [
       ...(draft.draft
         ? [{ value: 'draft', label: t('AI_AGENT.CENTRAL.LAB.VERSIONS.draft') }]
@@ -61,11 +67,12 @@ const load = async () => {
         ),
       })),
     ];
-    version.value = versions.value[0]?.value || '';
+    if (!versions.value.some(item => item.value === version.value))
+      version.value = versions.value[0]?.value || '';
   } catch (e) {
-    error.value = e.message;
+    if (token === loadToken) error.value = e.message;
   } finally {
-    loading.value = false;
+    if (token === loadToken) loading.value = false;
   }
 };
 
@@ -80,7 +87,8 @@ const runPreview = (messages, memory) =>
     },
   });
 
-onMounted(load);
+onMounted(refreshVersions);
+defineExpose({ refreshVersions });
 </script>
 
 <template>
@@ -106,7 +114,7 @@ onMounted(load);
         sm
         outline
         :label="t('AI_AGENT.CENTRAL.LAB.RETRY')"
-        @click="load"
+        @click="refreshVersions"
       />
     </div>
     <p v-else-if="!versions.length" class="m-0 text-sm text-n-slate-11">
@@ -171,6 +179,7 @@ onMounted(load);
       </details>
       <TestChat
         :key="`${version}-${channel}`"
+        :reset-key="version === 'draft' ? draftRevision : ''"
         :agent-name="agent.name"
         :run-preview="runPreview"
         can-test
