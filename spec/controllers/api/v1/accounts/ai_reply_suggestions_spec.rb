@@ -66,7 +66,7 @@ RSpec.describe 'AI reply suggestions', type: :request do
   it 'drops a result when the company pauses while the provider is working' do
     post url, headers: headers, as: :json
     suggestion = AiReplySuggestion.last
-    provider.during_next { AiAccountSetting.for(account).pause!(admin) }
+    provider.during_next { AiAccountSetting.update_for!(account, paused_at: Time.current, paused_by: admin) }
     provider.reply(reply: 'Posso verificar.')
 
     AiAgents::GenerateSuggestionJob.perform_now(suggestion.id)
@@ -76,7 +76,7 @@ RSpec.describe 'AI reply suggestions', type: :request do
 
   it 'rejects a ready suggestion if the company pauses before approval' do
     suggestion = generate
-    AiAccountSetting.for(account).pause!(admin)
+    AiAccountSetting.update_for!(account, paused_at: Time.current, paused_by: admin)
 
     post "#{url}/#{suggestion.id}/approve", headers: headers, as: :json
 

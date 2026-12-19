@@ -8,14 +8,13 @@ class Api::V1::Accounts::AiAgentSettingsController < Api::V1::Accounts::BaseCont
   end
 
   def update
-    @setting = AiAccountSetting.for(Current.account)
-    @setting.assign_attributes(params.permit(:memory_retention_days))
+    attributes = params.permit(:memory_retention_days).to_h
     if params.key?(:paused)
       paused = ActiveModel::Type::Boolean.new.cast(params[:paused])
-      paused ? @setting.pause!(Current.user) : @setting.resume!
-    else
-      @setting.save!
+      attributes[:paused_at] = (Time.current if paused)
+      attributes[:paused_by] = (Current.user if paused)
     end
+    @setting = AiAccountSetting.update_for!(Current.account, attributes)
     render :show
   end
 end

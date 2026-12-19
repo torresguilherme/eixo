@@ -567,7 +567,7 @@ RSpec.describe AiAgents::ConversationResponder do
     let(:channel) { agent.channels.first }
 
     it 'stays quiet while the company has paused its agents' do
-      AiAccountSetting.for(account).pause!(nil)
+      AiAccountSetting.update_for!(account, paused_at: Time.current)
       message = customer_says('Oi')
 
       respond_to(message)
@@ -578,7 +578,7 @@ RSpec.describe AiAgents::ConversationResponder do
 
     it 'drops an answer when the company pauses while the model is thinking' do
       message = customer_says('Oi')
-      provider.during_next { AiAccountSetting.for(account).pause!(nil) }
+      provider.during_next { AiAccountSetting.update_for!(account, paused_at: Time.current) }
       provider.reply(reply: 'Olá! Como posso ajudar?')
 
       respond_to(message)

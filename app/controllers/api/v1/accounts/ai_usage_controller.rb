@@ -11,8 +11,13 @@ class Api::V1::Accounts::AiUsageController < Api::V1::Accounts::BaseController
   end
 
   def update
-    target = agent || account_setting
-    target.update!(monthly_budget: params.expect(budget: AiMonthlyBudget::FIELDS).to_h)
+    attributes = { monthly_budget: params.expect(budget: AiMonthlyBudget::FIELDS).to_h }
+    target = agent
+    if target
+      target.update!(attributes)
+    else
+      target = AiAccountSetting.update_for!(Current.account, attributes)
+    end
     render json: { budget: target.monthly_budget }
   end
 

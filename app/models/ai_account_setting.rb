@@ -19,15 +19,13 @@ class AiAccountSetting < ApplicationRecord
     where(account_id: account_id).where.not(paused_at: nil).exists?
   end
 
+  def self.update_for!(account, attributes)
+    account.with_lock do
+      self.for(account).tap { |setting| setting.update!(attributes) }
+    end
+  end
+
   def paused?
     paused_at.present?
-  end
-
-  def pause!(user)
-    account.with_lock { update!(paused_at: Time.current, paused_by: user) }
-  end
-
-  def resume!
-    account.with_lock { update!(paused_at: nil, paused_by: nil) }
   end
 end

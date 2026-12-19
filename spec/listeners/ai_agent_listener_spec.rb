@@ -34,7 +34,7 @@ RSpec.describe AiAgentListener do
 
   it 'does nothing while the company has paused its agents' do
     create(:ai_agent, account: account, inbox: inbox)
-    AiAccountSetting.for(account).pause!(nil)
+    AiAccountSetting.update_for!(account, paused_at: Time.current)
     message = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming)
 
     expect { listener.message_created(event_for(message)) }.not_to have_enqueued_job(AiAgents::ReplyJob)
