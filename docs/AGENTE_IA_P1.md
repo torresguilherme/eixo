@@ -380,11 +380,14 @@ fictícia.
 ### Testes (todos passando)
 
 - Front: `pnpm exec vitest run app/javascript/dashboard/routes/dashboard/settings/aiAgent
-  app/javascript/dashboard/stores/specs/aiAgents.spec.js` — 47 testes. Inclui `Onboarding` (5, garante que
-  não liga sozinho e salva sem canal), `KnowledgeStatus`, `SegmentedControl`, `AgentSwitcher` e o store
-  (rascunho, publicação, versões, canais, pausa).
-- Back: `spec/controllers/api/v1/accounts/ai_agents/knowledge_sources_controller_spec.rb` ganhou casos de
-  `content`, `conflicts` e `resolve`, incluindo recusa de status inválido e isolamento entre empresas.
+  app/javascript/dashboard/stores/specs/aiAgents.spec.js` — 51 testes em 9 arquivos. Inclui `Onboarding`
+  (garante que não liga sozinho e salva sem canal, e agora que pede `draft: true`), `PublishBar` (cópia de
+  rascunho sem/publicado e a resposta atrasada ignorada), `KnowledgeStatus`, `SegmentedControl`,
+  `AgentSwitcher` e o store (rascunho, publicação, versões, canais, pausa).
+- Back: `spec/controllers/api/v1/accounts/ai_agents_controller_spec.rb` (18 exemplos, inclui o create padrão
+  publicado e o create com `draft: true`), `spec/services/ai_agents` e `spec/models/ai_agent*` (186
+  exemplos), além de `knowledge_sources_controller_spec.rb` (content, conflicts, resolve, isolamento entre
+  empresas). Sem falhas.
 
 ### Como validar (central)
 
@@ -406,5 +409,15 @@ fictícia.
 - Ajuste de apresentação: a `PublishBar` ganhou estado de carregamento ("Verificando o que os clientes
   veem…") e cópia própria para rascunho **sem** versão publicada ("{count} alteração(ões) no rascunho. O
   agente ainda não responde aos clientes."), em vez de dizer que os clientes veem a versão publicada.
+- Correções adicionais do commit `34e20364b6`:
+  - Trocar de agente disparava duas buscas do rascunho (montagem + `watch`); a resposta mais lenta podia
+    chegar por último e mostrar a versão publicada de **outro** agente. Agora só a resposta do agente
+    selecionado por último escreve o estado (token de requisição na `PublishBar`); coberto por
+    `PublishBar.spec.js` (inclui o caso da resposta atrasada que deve ser ignorada).
+  - Os botões de ação da `PublishBar` quebravam linha em telas estreitas: em 320 px, "Publicar" vazava 7 px
+    da borda. Agora quebram para a segunda linha.
+  - Rótulo do provedor `custom` estava em português no catálogo do back-end ("Outro (compatível com
+    OpenAI)"); virou "Other (OpenAI-compatible)", que era o único texto fora do inglês na tela em inglês.
+
 
 
