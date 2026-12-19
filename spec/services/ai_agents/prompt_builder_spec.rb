@@ -18,12 +18,14 @@ RSpec.describe AiAgents::PromptBuilder do
 
   it 'lists the active catalog with prices and stock' do
     create(:catalog_product, account: account, name: 'Pão francês', price: 0.9, track_inventory: false)
-    create(:catalog_product, account: account, name: 'Bolo de fubá', price: 25, track_inventory: true, stock_quantity: 0)
+    create(:catalog_product, account: account, name: 'Bolo de fubá', sku: 'BOLO-01', price: 25, track_inventory: true, stock_quantity: 0)
+    create(:catalog_product, account: account, name: 'Bolo de milho', sku: 'BOLO-02', price: 30, track_inventory: true, stock_quantity: 1)
     create(:catalog_product, account: account, name: 'Produto antigo', price: 1, active: false)
 
     prompt = described_class.new(agent).perform
 
-    expect(prompt).to include('Pão francês: R$ 0,90', 'Bolo de fubá: R$ 25,00 - sem estoque no momento')
+    expect(prompt).to include('Pão francês: R$ 0,90', 'Bolo de fubá: R$ 25,00 (SKU BOLO-01) - sem estoque no momento',
+                              'Bolo de milho: R$ 30,00 (SKU BOLO-02) - em estoque no momento')
     expect(prompt).not_to include('Produto antigo')
   end
 

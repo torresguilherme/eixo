@@ -34,8 +34,7 @@ class AiAgents::ExecutionEvidence
   end
 
   def self.live_chunks?(account_id, chunks)
-    AiKnowledgeChunk.where(account_id: account_id, id: chunks).count == chunks.size &&
-      !AiKnowledgeConflict.open.exists?(account_id: account_id, ai_knowledge_chunk_id: chunks)
+    AiKnowledgeChunk.where(account_id: account_id, id: chunks).without_open_conflicts(account_id).count == chunks.size
   end
   private_class_method :live_chunks?
 

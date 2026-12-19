@@ -179,8 +179,9 @@ class AiAgents::Pipeline
     reasons = codes.filter_map { |code| FEEDBACK[code] }.uniq
     [{ role: 'assistant', content: previous.to_s.truncate(2000) },
      { role: 'system', content: "O sistema recusou essa resposta porque #{reasons.join('; ')}. Escreva outra resposta, " \
-                                'no mesmo formato JSON, corrigindo isso. Se não tiver a informação, diga que a equipe ' \
-                                'vai confirmar ou passe para a equipe.' }]
+                                'no mesmo formato JSON, corrigindo isso e mantendo a parte que puder responder com segurança. ' \
+                                'Uma pergunta repetida pode ser omitida sem transferir. Se faltar informação, ' \
+                                'explique o que a equipe precisa confirmar.' }]
   end
 
   def finish(parsed, verdict)

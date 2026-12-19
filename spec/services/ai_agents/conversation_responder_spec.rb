@@ -438,6 +438,27 @@ RSpec.describe AiAgents::ConversationResponder do
     end
   end
 
+  describe 'default handoff language' do
+    [
+      ['pt_BR', nil, 'Obrigado pela mensagem!'],
+      ['en', nil, 'Thanks for your message!'],
+      ['en', 'pt-BR', 'Obrigado pela mensagem!'],
+      ['pt_BR', 'en', 'Thanks for your message!'],
+      ['pt_BR', 'ja', 'Obrigado pela mensagem!']
+    ].each do |account_locale, conversation_language, expected|
+      it "uses the applicable template for #{account_locale} and #{conversation_language.inspect}" do
+        account.update!(locale: account_locale)
+        conversation.update!(additional_attributes: { 'conversation_language' => conversation_language })
+        message = customer_says('Hello')
+        provider.reply(reply: '', handoff: true)
+
+        I18n.with_locale(:en) { respond_to(message) }
+
+        expect(sent.last).to start_with(expected)
+      end
+    end
+  end
+
   describe 'failures, limits and duplicates' do
     it '18. provider down: one more attempt, then the team takes over' do
       message = customer_says('Oi')

@@ -63,7 +63,7 @@ class AiAgents::Knowledge::Retriever
                             .where(account_id: @account.id)
                             .where(ai_knowledge_sources: { active: true, discarded_at: nil, status: 'ready' })
                             .where(expiry.eq(nil).or(expiry.gt(Time.current)))
-                            .where.not(id: open_conflict_chunk_ids)
+                            .without_open_conflicts(@account.id)
     revisions = @revision_ids.nil? ? scope.merge(latest_ready_revisions) : scope.where(ai_knowledge_revisions: { id: @revision_ids })
     revisions.preload(ai_knowledge_revision: :ai_knowledge_source)
   end
@@ -78,10 +78,6 @@ class AiAgents::Knowledge::Retriever
     AiKnowledgeRevision.where(account_id: @account.id, status: 'ready')
                        .where(id: AiKnowledgeRevision.select('MAX(id)').where(account_id: @account.id, status: 'ready')
                                                      .group(:ai_knowledge_source_id))
-  end
-
-  def open_conflict_chunk_ids
-    AiKnowledgeConflict.open.where(account_id: @account.id).where.not(ai_knowledge_chunk_id: nil).select(:ai_knowledge_chunk_id)
   end
 
   def hit(chunk)

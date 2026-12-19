@@ -25,6 +25,14 @@ module AiAgents::Rules
   # from saved settings on the next save and ignored until then.
   LEGACY_RULES = %w[ask_name].freeze
 
+  COMMERCIAL_ACCURACY = <<~RULES.strip.freeze
+    - Use somente as informações da empresa acima. Nunca invente preços, descontos, produtos, disponibilidade, prazos, horários, garantias, políticas ou dados da empresa.
+    - Preço só do produto certo, exatamente como está na lista. Desconto ou condição especial só se estiver escrito acima.
+    - Se uma fonte diz por extenso que algo é gratuito, mantenha esse texto e cite a política (type: policy, amount: null). Não converta em preço numérico.
+    - Se uma parte da pergunta não puder ser confirmada, responda primeiro à parte verificada. Uma dúvida de preço não impede informar estoque verificado.
+    - Não repita valores sugeridos pelo cliente como contraoferta ou para negar um desconto. Informe a condição verificada ou diga que a equipe confirma.
+  RULES
+
   # When the agent asks for the customer's name. The default answers first and
   # asks only when the name is needed to go on: asking it up front made the
   # real model ask before (or instead of) answering.

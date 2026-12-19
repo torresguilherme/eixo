@@ -65,6 +65,22 @@ RSpec.describe AiAgents::Knowledge::Retriever do
     expect(search('cambui')).to be_empty
   end
 
+  it 'excludes the exact sheet row of an open conflict recorded without a chunk id' do
+    source = row_source(%w[Codigo Produto Preco], %w[L01 Luminaria 45])
+    chunk = source.chunks.sole
+    chunk.update!(sheet: 'Varejo', row_number: 3)
+    other_row = chunk.dup
+    other_row.update!(sheet: 'Outro')
+    conflict = source.conflicts.create!(account: account, kind: 'price', details: { 'row' => 'Varejo#3', 'sheet' => 'Varejo' })
+
+    expect(search('luminaria').map(&:piece)).to contain_exactly(other_row)
+    expect(AiKnowledgeChunk.where(id: chunk.id).without_open_conflicts(account.id)).to be_empty
+
+    conflict.update!(status: 'resolved')
+
+    expect(search('luminaria').map(&:piece)).to contain_exactly(chunk, other_row)
+  end
+
   it 'ignores an expired source' do
     ready_source('Promoção de bolo válida até ontem.')
     account.ai_knowledge_sources.last.update!(expires_at: 1.day.ago)

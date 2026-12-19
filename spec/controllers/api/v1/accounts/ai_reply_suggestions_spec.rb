@@ -145,6 +145,6 @@ RSpec.describe 'AI reply suggestions', type: :request do
 
     post "#{url}/#{suggestion.id}/approve", headers: attendant.create_new_auth_token, as: :json
     expect(response).to have_http_status(:ok)
-    expect(conversation.messages.outgoing.sole.sender).to eq(attendant)
+    expect(conversation.messages.outgoing.sole).to have_attributes(sender_type: 'User', sender_id: attendant.id)
   end
 end

@@ -7,7 +7,22 @@ class AiAgents::SuggestionRequest
     AiReplySuggestion.where(account_id: @conversation.account_id, conversation_id: @conversation.id).order(id: :desc).first
   end
 
-  def enqueue(trigger: nil, previous_id: nil)
+  def enqueue(previous_id: nil)
+    suggestion, created = prepare(previous_id: previous_id)
+    AiAgents::GenerateSuggestionJob.perform_later(suggestion.id) if created
+    suggestion
+  end
+
+  # The incoming message is already in a worker. Generate after the request
+  # transaction commits, using the same claim as a manually queued suggestion.
+  def generate(trigger:)
+    suggestion, = prepare(trigger: trigger)
+    AiAgents::SuggestionGenerator.new(suggestion).perform if suggestion&.status == 'queued'
+  end
+
+  private
+
+  def prepare(trigger: nil, previous_id: nil)
     created = false
     suggestion = AiAgents::ConversationLock.with(@conversation) do
       context = AiAgents::SuggestionContext.new(@conversation, lock: true)
@@ -20,11 +35,8 @@ class AiAgents::SuggestionRequest
       created = true
       create(context)
     end
-    AiAgents::GenerateSuggestionJob.perform_later(suggestion.id) if created
-    suggestion
+    [suggestion, created]
   end
-
-  private
 
   def allowed_to_queue?(context, trigger)
     return false unless context.eligible?

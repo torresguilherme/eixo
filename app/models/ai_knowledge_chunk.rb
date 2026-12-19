@@ -53,4 +53,27 @@ class AiKnowledgeChunk < ApplicationRecord
     words = AiAgents::TextMatch.normalize(text).split
     words.map { |word| ABBREVIATIONS.fetch(word, word) }.join(' ')
   end
+
+  def self.without_open_conflicts(account_id)
+    conflicts = AiKnowledgeConflict.open.where(account_id: account_id)
+    linked = conflicts.where.not(ai_knowledge_chunk_id: nil).select(:ai_knowledge_chunk_id)
+    where.not(id: linked).where(unlinked_conflict_exists(conflicts).not)
+  end
+
+  # Older imports recorded the source and spreadsheet row in details.
+  def self.unlinked_conflict_exists(conflicts)
+    chunks = arel_table
+    source_ids = AiKnowledgeRevision.where(AiKnowledgeRevision.arel_table[:id].eq(chunks[:ai_knowledge_revision_id]))
+                                    .select(:ai_knowledge_source_id)
+    conflicts.where(ai_knowledge_chunk_id: nil).where(AiKnowledgeConflict.arel_table[:ai_knowledge_source_id].in(source_ids.arel))
+             .where(chunks[:row_number].not_eq(nil)).where(same_spreadsheet_row(chunks)).arel.exists
+  end
+
+  def self.same_spreadsheet_row(chunks)
+    details = AiKnowledgeConflict.arel_table[:details]
+    saved_row = Arel::Nodes::InfixOperation.new('->>', details, Arel::Nodes.build_quoted('row'))
+    chunk_row = Arel::Nodes::NamedFunction.new('concat_ws', [Arel::Nodes.build_quoted('#'), chunks[:sheet], chunks[:row_number]])
+    saved_row.eq(chunk_row)
+  end
+  private_class_method :unlinked_conflict_exists, :same_spreadsheet_row
 end

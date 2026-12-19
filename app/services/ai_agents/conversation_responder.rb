@@ -149,7 +149,7 @@ class AiAgents::ConversationResponder
 
   def commit_handoff(text, reason, code, result = nil)
     commit_with_current_memory(result) do |current|
-      reply = create_message(content: filtered(text.presence || @agent.handoff_text))
+      reply = create_message(content: filtered(text.presence || @agent.handoff_text(conversation_language: @conversation.language)))
       create_message(content: handoff_note(reason, result), private: true)
       if result
         result.state.record_handoff

@@ -78,8 +78,16 @@ class AiAgent < ApplicationRecord
 
   scope :enabled, -> { where(enabled: true) }
 
-  def handoff_text
-    handoff_message.presence || I18n.t('ai_agents.default_handoff_message', locale: account.locale || I18n.default_locale)
+  def handoff_text(conversation_language: nil)
+    return handoff_message if handoff_message.present?
+
+    key = 'ai_agents.default_handoff_message'
+    language = conversation_language.to_s.tr('-', '_')
+    language = { 'pt' => 'pt_BR', 'en' => 'en' }.fetch(language.split('_').first, language)
+    candidate = I18n.available_locales.find { |locale| locale.to_s == language }
+    locale = I18n.exists?(key, candidate, fallback: false) && candidate if candidate
+    locale ||= account.locale || I18n.default_locale
+    I18n.t(key, locale: locale)
   end
 
   def tone
