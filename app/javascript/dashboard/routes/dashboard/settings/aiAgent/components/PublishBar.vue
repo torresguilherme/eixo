@@ -19,6 +19,8 @@ const publishedNumber = ref(null);
 const loading = ref(false);
 const publishing = ref(false);
 const reviewDialog = ref(null);
+const discardDialog = ref(null);
+const discardRevision = ref(null);
 const note = ref('');
 const reviewedDraft = ref(null);
 let loadToken = 0;
@@ -77,13 +79,19 @@ const publish = async () => {
   }
 };
 
+const confirmDiscard = () => {
+  discardRevision.value = draft.value?.revision;
+  discardDialog.value?.open();
+};
+
 const discard = async () => {
   try {
-    await store.discardDraft(props.agent.id, draft.value.revision);
+    await store.discardDraft(props.agent.id, discardRevision.value);
     useAlert(t('AI_AGENT.CENTRAL.PUBLISH.DISCARDED'));
   } catch (error) {
     useAlert(error.message);
   } finally {
+    discardDialog.value?.close();
     await load();
   }
 };
@@ -135,7 +143,7 @@ defineExpose({ reload: load });
         slate
         sm
         :label="t('AI_AGENT.CENTRAL.PUBLISH.DISCARD')"
-        @click="discard"
+        @click="confirmDiscard"
       />
       <Button
         v-if="hasDraft"
@@ -154,6 +162,15 @@ defineExpose({ reload: load });
     </div>
 
     <Dialog
+      ref="discardDialog"
+      type="alert"
+      :title="t('AI_AGENT.CENTRAL.PUBLISH.DISCARD')"
+      :description="t('AI_AGENT.CENTRAL.PUBLISH.DISCARD_HELP')"
+      :confirm-button-label="t('AI_AGENT.CENTRAL.PUBLISH.DISCARD')"
+      @confirm="discard"
+    />
+
+    <Dialog
       ref="reviewDialog"
       type="edit"
       width="2xl"
@@ -164,7 +181,10 @@ defineExpose({ reload: load });
       :disable-confirm-button="!reviewedDraft?.revision"
       @confirm="publish"
     >
-      <PublishReview v-model:note="note" :changes="reviewedDraft?.changes || []" />
+      <PublishReview
+        v-model:note="note"
+        :changes="reviewedDraft?.changes || []"
+      />
     </Dialog>
   </div>
 </template>

@@ -6,6 +6,8 @@ import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import PublishReview from '../components/PublishReview.vue';
+import RunsPanel from '../components/RunsPanel.vue';
+import KnowledgeGaps from '../components/KnowledgeGaps.vue';
 
 const props = defineProps({
   agent: { type: Object, required: true },
@@ -18,13 +20,18 @@ const versions = ref([]);
 const loading = ref(false);
 const selected = ref(null);
 const expanded = ref(null);
+const error = ref('');
 
 const load = async () => {
   if (!props.agent?.id) return;
   loading.value = true;
-  const result = await store.fetchVersions(props.agent.id);
-  if (result && !(result instanceof Error)) versions.value = result;
-  loading.value = false;
+  try {
+    versions.value = await store.fetchVersions(props.agent.id);
+  } catch (e) {
+    error.value = e.message;
+  } finally {
+    loading.value = false;
+  }
 };
 
 const toggle = async version => {
@@ -34,15 +41,22 @@ const toggle = async version => {
   }
   expanded.value = version.id;
   selected.value = null;
-  const detail = await store.fetchVersion(props.agent.id, version.id);
-  if (detail && !(detail instanceof Error)) selected.value = detail;
+  error.value = '';
+  try {
+    const detail = await store.fetchVersion(props.agent.id, version.id);
+    if (expanded.value === version.id) selected.value = detail;
+  } catch (e) {
+    if (expanded.value === version.id) error.value = e.message;
+  }
 };
 
 const restore = async version => {
-  const result = await store.restoreVersion(props.agent.id, version.id);
-  if (result && !(result instanceof Error)) {
+  try {
+    await store.restoreVersion(props.agent.id, version.id);
     useAlert(t('AI_AGENT.CENTRAL.ACTIVITY.RESTORED'));
     emit('changed');
+  } catch (e) {
+    error.value = e.message;
   }
 };
 
@@ -56,15 +70,20 @@ defineExpose({ reload: load });
 
 <template>
   <div class="flex flex-col gap-4">
+    <RunsPanel :agent="agent" :versions="versions" />
+    <KnowledgeGaps :agent-id="agent.id" @changed="emit('changed')" />
     <header class="flex flex-col gap-0.5">
       <h2 class="m-0 text-sm font-semibold text-n-slate-12">
-        {{ t('AI_AGENT.CENTRAL.ACTIVITY.TITLE') }}
+        {{ t('AI_AGENT.RUNS.PUBLICATIONS') }}
       </h2>
       <span class="text-xs text-n-slate-11">
         {{ t('AI_AGENT.CENTRAL.ACTIVITY.HELP') }}
       </span>
     </header>
 
+    <p v-if="error" role="alert" class="m-0 text-sm text-n-ruby-11">
+      {{ error }}
+    </p>
     <div v-if="loading" class="flex items-center justify-center py-8">
       <Spinner :size="24" />
     </div>

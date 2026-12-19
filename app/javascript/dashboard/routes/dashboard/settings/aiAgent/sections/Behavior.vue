@@ -91,7 +91,11 @@ const saveDraft = async () => {
   if (!form.value || saving.value) return;
   saving.value = true;
   try {
-    const result = await store.saveDraft(props.agent.id, toDraft(), revision.value);
+    const result = await store.saveDraft(
+      props.agent.id,
+      toDraft(),
+      revision.value
+    );
     revision.value = result.metaRevision;
     useAlert(t('AI_AGENT.CENTRAL.BEHAVIOR.SAVED_DRAFT'));
     emit('draftSaved');

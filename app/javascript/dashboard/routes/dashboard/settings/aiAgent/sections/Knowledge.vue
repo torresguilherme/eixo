@@ -15,6 +15,7 @@ import KnowledgePreviewPanel from '../components/KnowledgePreviewPanel.vue';
 const props = defineProps({
   agent: { type: Object, required: true },
 });
+const emit = defineEmits(['changed']);
 const { t } = useI18n();
 const store = useAiAgentsStore();
 
@@ -94,6 +95,7 @@ const upload = async files => {
     .forEach(result => useAlert(result.message));
   uploading.value = false;
   await load();
+  emit('changed');
 };
 
 const onDrop = event => {
@@ -115,6 +117,7 @@ const addText = async () => {
   newText.value = { name: '', text: '' };
   textOpen.value = false;
   await load();
+  emit('changed');
 };
 
 const toggleActive = async source => {
@@ -122,16 +125,19 @@ const toggleActive = async source => {
     active: !source.active,
   });
   await load();
+  emit('changed');
 };
 
 const reprocess = async source => {
   await store.reprocessKnowledgeSource(props.agent.id, source.id);
   await load();
+  emit('changed');
 };
 
 const remove = async source => {
   await store.destroyKnowledgeSource(props.agent.id, source.id);
   await load();
+  emit('changed');
 };
 
 const actionsFor = source => [
@@ -182,6 +188,7 @@ const onAction = ({ action }, source) => {
       if (!file) return;
       await store.updateKnowledgeSource(props.agent.id, source.id, { file });
       await load();
+      emit('changed');
     };
     input.click();
   }

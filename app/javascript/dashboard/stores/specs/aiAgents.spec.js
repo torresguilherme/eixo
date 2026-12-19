@@ -254,7 +254,11 @@ describe('aiAgents store', () => {
 
     const saved = await store.publish(7, 'ajuste de tom', 'reviewed');
 
-    expect(AiAgentsAPI.publish).toHaveBeenCalledWith(7, 'ajuste de tom', 'reviewed');
+    expect(AiAgentsAPI.publish).toHaveBeenCalledWith(
+      7,
+      'ajuste de tom',
+      'reviewed'
+    );
     expect(saved.name).toBe('Lia Bia');
     expect(store.getAgents).toEqual([
       expect.objectContaining({ id: 7, name: 'Lia Bia' }),

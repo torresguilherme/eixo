@@ -9,6 +9,7 @@ import ContactsDetailsLayout from 'dashboard/components-next/Contacts/ContactsDe
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ContactDetails from 'dashboard/components-next/Contacts/Pages/ContactDetails.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
+import ContactMemory from '../../settings/aiAgent/components/ContactMemory.vue';
 import ContactNotes from 'dashboard/components-next/Contacts/ContactsSidebar/ContactNotes.vue';
 import ContactHistory from 'dashboard/components-next/Contacts/ContactsSidebar/ContactHistory.vue';
 import ContactMedia from 'dashboard/components-next/Contacts/ContactsSidebar/ContactMedia.vue';
@@ -21,6 +22,7 @@ const router = useRouter();
 
 const contact = useMapGetter('contacts/getContactById');
 const uiFlags = useMapGetter('contacts/getUIFlags');
+const role = useMapGetter('getCurrentRole');
 
 const activeTab = ref('attributes');
 const contactMergeRef = ref(null);
@@ -182,6 +184,15 @@ watch(contactId, fetchContact);
           <ContactCustomAttributes
             v-if="activeTab === 'attributes'"
             :selected-contact="selectedContact"
+          />
+          <ContactMemory
+            v-if="
+              activeTab === 'attributes' &&
+              role === 'administrator' &&
+              selectedContact?.id
+            "
+            :key="contactId"
+            :contact-id="Number(contactId)"
           />
           <ContactNotes v-if="activeTab === 'notes'" :key="contactId" />
           <ContactHistory v-if="activeTab === 'history'" :key="contactId" />

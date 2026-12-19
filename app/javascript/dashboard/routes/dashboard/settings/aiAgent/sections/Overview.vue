@@ -1,7 +1,9 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import AiAgentsAPI from 'dashboard/api/aiAgents';
+import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -13,6 +15,20 @@ const props = defineProps({
 const emit = defineEmits(['go-to']);
 const { t } = useI18n();
 const store = useAiAgentsStore();
+const retentionDays = ref(store.settings.memoryRetentionDays ?? 365);
+const savingRetention = ref(false);
+const saveRetention = async () => {
+  savingRetention.value = true;
+  try {
+    await AiAgentsAPI.saveMemoryRetention(retentionDays.value);
+    await store.fetchSettings();
+    useAlert(t('AI_AGENT.MEMORY.RETENTION_SAVED'));
+  } catch (e) {
+    useAlert(String(parseAPIErrorResponse(e)));
+  } finally {
+    savingRetention.value = false;
+  }
+};
 
 const channels = computed(() =>
   (props.agent.channels || []).map(channel => ({
@@ -217,6 +233,35 @@ const toggleAgent = async () => {
         </li>
       </ul>
     </section>
+
+    <details class="border-y border-n-weak py-3">
+      <summary class="cursor-pointer text-sm font-medium text-n-slate-12">
+        {{ t('AI_AGENT.MEMORY.RETENTION') }}
+      </summary>
+      <form
+        class="mt-3 flex flex-wrap items-end gap-2"
+        @submit.prevent="saveRetention"
+      >
+        <label class="grid gap-1 text-sm text-n-slate-11">
+          {{ t('AI_AGENT.MEMORY.RETENTION_DAYS') }}
+          <input
+            v-model.number="retentionDays"
+            type="number"
+            min="30"
+            max="730"
+            required
+            class="!mb-0"
+          />
+        </label>
+        <Button
+          type="submit"
+          sm
+          outline
+          :is-loading="savingRetention"
+          :label="t('AI_AGENT.MEMORY.CONFIRM')"
+        />
+      </form>
+    </details>
 
     <!-- Immediate controls -->
     <section class="flex flex-wrap items-center gap-2">

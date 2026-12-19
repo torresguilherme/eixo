@@ -76,6 +76,24 @@ describe('TestChat', () => {
     expect(runPreview.mock.calls[1][0]).toHaveLength(1);
   });
 
+  it('can replay consecutive customer messages in a single turn', async () => {
+    const runPreview = vi.fn().mockResolvedValue(answer('Entendi.', null));
+    const wrapper = mountChat(runPreview);
+
+    await wrapper.find('input').setValue('Olá');
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'AI_AGENT.CENTRAL.LAB.QUEUE')
+      .trigger('click');
+    await say(wrapper, 'Preciso de uma caixa');
+
+    expect(runPreview).toHaveBeenCalledOnce();
+    expect(runPreview.mock.calls[0][0]).toEqual([
+      { role: 'user', content: 'Olá' },
+      { role: 'user', content: 'Preciso de uma caixa' },
+    ]);
+  });
+
   it('renders untrusted simulated output as text', async () => {
     const text = '<img src="bad" onerror="alert(1)">';
     const wrapper = mountChat(vi.fn().mockResolvedValue(answer(text, null)));

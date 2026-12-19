@@ -23,6 +23,7 @@ const memory = shallowRef(null);
 const openDetails = ref(null);
 const closed = ref(false);
 const HISTORY_LIMIT = 30;
+const MAX_VISIBLE_MESSAGES = 60;
 let generation = 0;
 
 const suggestions = [
@@ -34,6 +35,16 @@ const suggestions = [
 const scrollDown = async () => {
   await nextTick();
   if (list.value) list.value.scrollTop = list.value.scrollHeight;
+};
+
+const queue = () => {
+  const content = draft.value.trim();
+  if (!content || thinking.value || closed.value || !props.canTest) return;
+  messages.value = [...messages.value, { role: 'user', content }].slice(
+    -MAX_VISIBLE_MESSAGES
+  );
+  draft.value = '';
+  scrollDown();
 };
 
 const send = async text => {
@@ -63,6 +74,7 @@ const send = async text => {
       reason: result.handoffReason,
       diagnostics: result.diagnostics || null,
     });
+    messages.value = messages.value.slice(-MAX_VISIBLE_MESSAGES);
   } catch (e) {
     if (currentGeneration !== generation) return;
     error.value = e.message || t('AI_AGENT.TEST.ERROR');
@@ -288,17 +300,25 @@ watch(() => props.resetKey, restart);
       {{ error }}
     </p>
     <form
-      class="flex gap-2 p-3 border-t border-n-weak"
+      class="flex flex-wrap items-center gap-2 border-t border-n-weak p-3"
       @submit.prevent="send()"
     >
       <input
         v-model="draft"
         type="text"
-        class="min-w-0 flex-1 !mb-0 text-sm"
+        class="min-w-0 flex-1 basis-32 !mb-0 text-sm"
         maxlength="1500"
         :aria-label="t('AI_AGENT.TEST.PLACEHOLDER')"
         :disabled="!canTest || thinking || closed"
         :placeholder="t('AI_AGENT.TEST.PLACEHOLDER')"
+      />
+      <Button
+        type="button"
+        xs
+        outline
+        :disabled="!canTest || thinking || closed || !draft.trim()"
+        :label="t('AI_AGENT.CENTRAL.LAB.QUEUE')"
+        @click="queue"
       />
       <Button
         type="submit"

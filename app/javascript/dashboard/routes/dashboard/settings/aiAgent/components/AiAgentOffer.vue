@@ -18,7 +18,11 @@ const dismissed = ref(false);
 
 const openSetup = () =>
   router.push(
-    accountScopedRoute('settings_ai_agent_central', {}, { inboxId: props.inboxId })
+    accountScopedRoute(
+      'settings_ai_agent_central',
+      {},
+      { inboxId: props.inboxId }
+    )
   );
 </script>
 

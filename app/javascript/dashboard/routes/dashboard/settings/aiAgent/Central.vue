@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
@@ -24,13 +24,15 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const store = useAiAgentsStore();
-const { currentAccount, accountScopedRoute } = useAccount();
+const { accountScopedRoute } = useAccount();
 const globalStore = useStore();
 const allInboxes = useMapGetter('inboxes/getInboxes');
 
 const inboxes = computed(() => agentInboxes(allInboxes.value));
 const loading = ref(true);
+const inboxesLoading = ref(true);
 const activeTab = ref('overview');
+const visitedTabs = ref(new Set(['overview']));
 
 const tabs = computed(() => [
   {
@@ -79,6 +81,11 @@ const selectedAgent = computed(
   () => store.getAgents.find(agent => agent.id === selectedId.value) || null
 );
 
+watch(activeTab, tab => visitedTabs.value.add(tab));
+watch(selectedId, () => {
+  visitedTabs.value = new Set([activeTab.value]);
+});
+
 const switchAgent = id => {
   router.replace({ query: { ...route.query, agentId: id } });
 };
@@ -97,30 +104,33 @@ const onDraftSaved = () => publishBar.value?.reload();
 
 const onCreated = created => {
   switchAgent(created.id);
+};
 
+const loadInboxes = async () => {
+  try {
+    await globalStore.dispatch('inboxes/get');
+  } catch (error) {
+    useAlert(error.message);
+  } finally {
+    inboxesLoading.value = false;
+  }
 };
 
 onMounted(async () => {
-  try {
-    // The central is a full-width module page outside the settings layout, so
-    // it loads the inboxes itself: the channels section and the empty state
-    // both depend on them.
-    await Promise.all([
-      store.fetch(),
-      store.fetchSettings(),
-      globalStore.dispatch('inboxes/get'),
-    ]);
-    if (route.query.tab && tabs.value.some(tab => tab.id === route.query.tab)) {
-      activeTab.value = route.query.tab;
-    }
+  activeTab.value = tabs.value.some(tab => tab.id === route.query.tab)
+    ? route.query.tab
+    : 'overview';
+  loadInboxes();
+  store.fetchSettings().catch(error => useAlert(error.message));
 
+  try {
+    await store.fetch();
   } catch (error) {
     useAlert(error.message);
   } finally {
     loading.value = false;
   }
 });
-
 </script>
 
 <template>
@@ -130,13 +140,13 @@ onMounted(async () => {
   >
     <template #actions>
       <Button
-        v-if="!inboxes.length"
+        v-if="!inboxesLoading && !inboxes.length"
         :label="t('AI_AGENT.NO_INBOX.ACTION')"
         icon="i-lucide-plus"
         @click="router.push(accountScopedRoute('settings_inbox_new'))"
       />
       <Button
-        v-else
+        v-if="!loading"
         :label="t('AI_AGENT.CENTRAL.NEW_AGENT')"
         icon="i-lucide-plus"
         @click="openOnboarding"
@@ -150,7 +160,7 @@ onMounted(async () => {
     </div>
 
     <div
-      v-else-if="!inboxes.length && !selectedAgent"
+      v-else-if="!inboxesLoading && !inboxes.length && !selectedAgent"
       class="flex flex-col items-center gap-3 px-6 py-16 text-center"
     >
       <span class="i-lucide-inbox size-8 text-n-slate-10" />
@@ -180,34 +190,44 @@ onMounted(async () => {
       <VerticalTabs
         v-if="selectedAgent"
         v-model="activeTab"
-        :tabs="tabs"
         :key="selectedAgent.id"
+        :tabs="tabs"
         @update:model-value="switchTab"
       >
         <template #overview>
           <Overview
+            v-if="visitedTabs.has('overview')"
             :agent="selectedAgent"
             :inboxes="inboxes"
             @go-to="switchTab"
           />
         </template>
         <template #behavior>
-          <Behavior
-            :agent="selectedAgent"
-            @draft-saved="onDraftSaved"
-          />
+          <Behavior :agent="selectedAgent" @draft-saved="onDraftSaved" />
         </template>
         <template #knowledge>
-          <Knowledge :agent="selectedAgent" @changed="onDraftSaved" />
+          <Knowledge
+            v-if="visitedTabs.has('knowledge')"
+            :agent="selectedAgent"
+            @changed="onDraftSaved"
+          />
         </template>
         <template #channels>
-          <Channels :agent="selectedAgent" :inboxes="inboxes" />
+          <Channels
+            v-if="visitedTabs.has('channels')"
+            :agent="selectedAgent"
+            :inboxes="inboxes"
+          />
         </template>
         <template #lab>
-          <Lab :agent="selectedAgent" />
+          <Lab v-if="visitedTabs.has('lab')" :agent="selectedAgent" />
         </template>
         <template #activity>
-          <Activity :agent="selectedAgent" @changed="onDraftSaved" />
+          <Activity
+            v-if="visitedTabs.has('activity')"
+            :agent="selectedAgent"
+            @changed="onDraftSaved"
+          />
         </template>
       </VerticalTabs>
 
@@ -229,11 +249,6 @@ onMounted(async () => {
       </div>
     </div>
 
-    <Onboarding
-      v-if="inboxes.length"
-      ref="onboarding"
-      :inboxes="inboxes"
-      @created="onCreated"
-    />
+    <Onboarding ref="onboarding" :inboxes="inboxes" @created="onCreated" />
   </ModulePageLayout>
 </template>

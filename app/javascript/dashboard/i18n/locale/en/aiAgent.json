@@ -358,6 +358,7 @@
         "NO_VERSION": "Save a draft to start testing.",
         "RETRY": "Try again",
         "SEND": "Send test message",
+        "QUEUE": "Queue message",
         "TITLE": "Laboratory",
         "HELP": "Talk to the agent without touching real conversations.",
         "VERSION": "Test",
