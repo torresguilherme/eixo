@@ -9,7 +9,7 @@
 # What the customer and the memory say goes elsewhere (messages and the
 # memory section), marked as data, never as instructions.
 class AiAgents::PromptBuilder
-  Source = Struct.new(:id, :kind, :title, :text, :name, :price, :available, keyword_init: true)
+  Source = Struct.new(:id, :kind, :title, :text, :name, :price, :available, :origin, keyword_init: true)
 
   CATALOG_LIMIT = 60
   DAY_NAMES = %w[Domingo Segunda Terça Quarta Quinta Sexta Sábado].freeze
@@ -145,8 +145,7 @@ class AiAgents::PromptBuilder
   # company texts, never as catalog prices.
   def document_sources
     @documents.each_with_index.map do |hit, index|
-      chunk = hit.piece
-      Source.new(id: "K#{index + 1}", kind: 'document', title: hit.source.name, text: document_text(chunk))
+      Source.new(id: "K#{index + 1}", kind: 'document', title: hit.source.name, text: document_text(hit.piece), origin: hit.origin)
     end
   end
 
@@ -216,6 +215,8 @@ class AiAgents::PromptBuilder
       - introduces_self: true se o reply contém uma apresentação sua.
       - asks: lista do que o reply pergunta ao cliente, entre: #{AiAgents::ResponseParser::ASK_KEYS.join(', ')}.
       - facts: o que o cliente informou nas mensagens dele, como objetos {key, value, kind}; key entre #{AiAgents::Memory::FactSet::KEYS.join(', ')}; kind entre stated, corrected (corrigiu algo dito antes) e removed (pediu para esquecer ou disse que está errado). Copie o valor como o cliente escreveu.
+      - knowledge_gap: null, exceto ao transferir por falta de informação confiável. Nesse caso use
+        #{AiKnowledgeGap::REASONS.join(', ')}. Pedido de um atendente, segurança e falhas do sistema não contam.
       - claims: cada informação da empresa que o reply afirma, como objetos {type, source, product, amount, value}; type entre #{AiAgents::ResponseParser::CLAIM_TYPES.join(', ')}; source é o código entre colchetes de onde veio; product é o nome do produto (ou ""); amount é o valor numérico (ou null); value é o trecho afirmado.
       No histórico, as suas respostas anteriores aparecem resumidas, só com a chave reply. A resposta de agora traz sempre todas as chaves acima. Os códigos entre colchetes são só para claims: nunca os escreva no reply.
     FORMAT

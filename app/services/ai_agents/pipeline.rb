@@ -11,10 +11,14 @@
 # refused structured format moves the provider one format down for good
 # (AiProviders::Capabilities). Anything else raises AiProviders::Completion::Error.
 class AiAgents::Pipeline
-  Result = Struct.new(:action, :reply, :handoff_reason, :codes, :parsed, :facts, :state, :changed_keys, :usage,
+  Result = Struct.new(:action, :reply, :handoff_reason, :codes, :parsed, :facts, :state, :changed_keys, :usage, :accepted_source_ids,
                       keyword_init: true) do
     def handoff?
       action == :handoff
+    end
+
+    def loop_limit_reached?(limits)
+      state.no_progress >= limits.loop_limit
     end
   end
 
@@ -43,10 +47,12 @@ class AiAgents::Pipeline
   }.freeze
   MIN_TIME_LEFT = 5
 
-  def initialize(agent:, config:, context:, facts:, state:, limits: agent.limits, message_id: nil, now: Time.current) # rubocop:disable Metrics/ParameterLists
+  def initialize(agent:, config:, context:, facts:, state:, limits: agent.limits, message_id: nil, now: Time.current, # rubocop:disable Metrics/ParameterLists
+                 completion_factory: AiProviders::Completion.method(:new))
     @agent = agent
     @config = config
     @context = context
+    @completion_factory = completion_factory
     @facts = facts
     @state = state
     @limits = limits
@@ -89,7 +95,7 @@ class AiAgents::Pipeline
   end
 
   def ask(messages)
-    completion = AiProviders::Completion.new(config: @config, timeout: request_timeout)
+    completion = @completion_factory.call(config: @config, timeout: request_timeout)
     attempts = 0
     begin
       attempts += 1
@@ -103,7 +109,7 @@ class AiAgents::Pipeline
       record_failed_usage(e)
       raise unless retry_call?(e, attempts, completion)
 
-      completion = AiProviders::Completion.new(config: @config, timeout: request_timeout) if e.kind == :unsupported_format
+      completion = @completion_factory.call(config: @config, timeout: request_timeout) if e.kind == :unsupported_format
       retry
     end
   end
@@ -153,6 +159,7 @@ class AiAgents::Pipeline
   end
 
   def finish(parsed, verdict)
+    @accepted_source_ids = parsed[:claims].pluck(:source).uniq & @context.sources.keys if verdict.ok? && verdict.reply.present?
     changed = @facts.apply(parsed[:facts], evidence: @context.customer_text, message_id: @message_id, now: @now)
     @codes |= verdict.codes
     @state.record_turn(parsed: parsed, changed: changed, codes: @codes, customer_repeated: @context.customer_repeated, now: @now)
@@ -172,7 +179,7 @@ class AiAgents::Pipeline
 
   def result(action, reply:, reason: nil, parsed: nil, changed: [])
     Result.new(action: action, reply: reply, handoff_reason: reason, codes: @codes, parsed: parsed, facts: @facts,
-               state: @state, changed_keys: changed, usage: @usage)
+               state: @state, changed_keys: changed, usage: @usage, accepted_source_ids: @accepted_source_ids || [])
   end
 
   def request_timeout

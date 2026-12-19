@@ -21,7 +21,6 @@
 # Every automated text (reply, handover, fallback) goes through the emoji
 # setting (AiAgents::EmojiFilter).
 class AiAgents::ConversationResponder
-  HISTORY_FETCH = 40
   # A message waiting longer than this (queue backlog) is not answered by the
   # agent any more: the team is told instead.
   MAX_DELAY = 10.minutes
@@ -38,8 +37,10 @@ class AiAgents::ConversationResponder
     return unless should_answer?
     return note_delay if @message.created_at < MAX_DELAY.ago
 
-    @run = AiAgentRun.claim(message: @message, agent: @agent, job_id: @job_id)
+    @run = claim_run
     return if @run.nil?
+
+    return skip('memory_updated', nil) if memory.context_expired?(@message)
 
     limit = @agent.limits.exceeded(account_id: @conversation.account_id, conversation_id: @conversation.id)
     return commit_handoff(nil, reason_text(limit), limit) if limit
@@ -53,6 +54,12 @@ class AiAgents::ConversationResponder
 
   private
 
+  def claim_run
+    @version = @channel.ai_agent.versions.find_by(status: 'published')
+    @agent = AiAgents::Runtime.build(@channel.ai_agent, channel: @channel, config: @version.config) if @version
+    AiAgentRun.claim(message: @message, agent: @agent, job_id: @job_id, ai_agent_version_id: @version&.id)
+  end
+
   def answer
     config = AiProviders::Config.for(@conversation.account)
     return commit_handoff(nil, I18n.t('ai_agents.errors.missing_api_key', locale: locale), 'missing_api_key') if config.nil?
@@ -64,17 +71,18 @@ class AiAgents::ConversationResponder
   end
 
   def deliver(result)
-    return commit_handoff(nil, reason_text('no_progress'), 'no_progress', result) if result.state.no_progress >= @agent.limits.loop_limit
+    return commit_handoff(nil, reason_text('no_progress'), 'no_progress', result) if result.loop_limit_reached?(@agent.limits)
     return commit_handoff(result.reply, result.handoff_reason, 'model_handoff', result) if result.handoff?
 
     commit_reply(result)
   end
 
   def run_pipeline(config)
-    context = AiAgents::ContextBuilder.new(agent: @agent, history: history, facts: memory.facts, state: memory.state,
-                                           profile: memory.profile).build
+    history = AiAgents::ConversationHistory.new(@conversation, cutoff: memory.history_after).entries
+    @context = AiAgents::ContextBuilder.new(agent: @agent, history: history, facts: memory.facts, state: memory.state, profile: memory.profile).build
+    @evidence = AiAgents::ExecutionEvidence.new(@agent, @context)
     release_connection
-    AiAgents::Pipeline.new(agent: @agent, config: config, context: context, facts: memory.facts, state: memory.state,
+    AiAgents::Pipeline.new(agent: @agent, config: config, context: @context, facts: memory.facts, state: memory.state,
                            message_id: @message.id).perform
   end
 
@@ -108,6 +116,7 @@ class AiAgents::ConversationResponder
   def still_ours?
     return 'run_taken_over' unless run_still_mine?
     return 'agent_stopped' unless @channel.still_answering?
+    return 'knowledge_changed' if @evidence && !@evidence.knowledge_live?
 
     conversation_moved_on
   end
@@ -128,32 +137,40 @@ class AiAgents::ConversationResponder
   # --- commit ----------------------------------------------------------------
 
   def commit_reply(result)
-    AiAgents::ConversationLock.with(@conversation) do
-      reason = still_ours?
-      next skip(reason, result) if reason
-
+    commit_with_current_memory(result) do |current|
       reply = create_message(content: filtered(result.reply))
-      memory.save(result)
+      memory.save(result, current: current, agent_id: @agent.id)
       @run.finish!('sent', **run_numbers(result), reply_message_id: reply.id)
     end
     log_run
   end
 
   def commit_handoff(text, reason, code, result = nil)
-    AiAgents::ConversationLock.with(@conversation) do
-      skip_reason = still_ours?
-      next skip(skip_reason, result) if skip_reason
-
+    commit_with_current_memory(result) do |current|
       reply = create_message(content: filtered(text.presence || @agent.handoff_text))
       create_message(content: handoff_note(reason, result), private: true)
       if result
         result.state.record_handoff
-        memory.save(result)
+        memory.save(result, current: current, agent_id: @agent.id)
       end
       mark_handed_off
       @run.finish!('handed_off', reason: code, reply_message_id: reply.id, **run_numbers(result))
     end
     log_run
+    AiAgents::CaptureKnowledgeGapJob.perform_later(@run.id) if @run.status == 'handed_off' && @run.evidence['gap_reason'].present?
+  end
+
+  def commit_with_current_memory(result)
+    AiAgents::ConversationLock.with(@conversation) do
+      reason = still_ours?
+      next skip(reason, result) if reason
+
+      memory.with_current do |current, unchanged|
+        next skip('memory_updated', result) unless unchanged
+
+        yield current
+      end
+    end
   end
 
   def handoff_note(reason, result)
@@ -176,7 +193,7 @@ class AiAgents::ConversationResponder
     usage = result.usage
     { calls_count: usage[:calls], attempts: usage[:attempts], regenerations: usage[:regenerations],
       input_tokens: usage[:input_tokens], output_tokens: usage[:output_tokens], latency_ms: usage[:latency_ms],
-      provider: usage[:provider], model: usage[:model], guard_codes: result.codes }
+      provider: usage[:provider], model: usage[:model], guard_codes: result.codes, evidence: @evidence.for_result(result) }
   end
 
   def create_message(content:, private: false)
@@ -195,31 +212,6 @@ class AiAgents::ConversationResponder
     run = AiAgentRun.claim(message: @message, agent: @agent, job_id: @job_id,
                            status: 'skipped', outcome_reason: 'delayed', finished_at: Time.current)
     create_message(content: I18n.t('ai_agents.delayed_note', name: @agent.name, locale: locale), private: true) if run
-  end
-
-  # --- memory and context -----------------------------------------------------
-
-  # Automatic template messages (e-mail capture forms, CSAT) are left out:
-  # they are not part of the dialogue and only confuse the model.
-  def history
-    @conversation.messages
-                 .where(private: false, message_type: %i[incoming outgoing])
-                 .reorder(created_at: :desc, id: :desc).limit(HISTORY_FETCH)
-                 .includes(:attachments).to_a.reverse
-                 .filter_map { |message| history_entry(message) }
-  end
-
-  def history_entry(message)
-    text = message.content.presence || attachment_text(message)
-    return if text.blank?
-
-    { role: message.incoming? ? 'user' : 'assistant', content: text, at: message.created_at }
-  end
-
-  def attachment_text(message)
-    return if message.attachments.empty?
-
-    I18n.t('ai_agents.attachment', type: message.attachments.first.file_type, locale: locale)
   end
 
   def memory

@@ -1,6 +1,11 @@
 # Company-wide AI agent settings. The pause stops every agent in every
 # channel at once, before any other rule, including answers already queued.
 class AiAccountSetting < ApplicationRecord
+  DEFAULT_MEMORY_RETENTION = 365
+  MEMORY_RETENTION_RANGE = 30..730
+
+  validates :memory_retention_days, inclusion: { in: MEMORY_RETENTION_RANGE }
+
   belongs_to :account
   belongs_to :paused_by, class_name: 'User', optional: true
 

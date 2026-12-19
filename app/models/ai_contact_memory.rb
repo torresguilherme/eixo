@@ -11,14 +11,16 @@ class AiContactMemory < ApplicationRecord
   # The saved memory, or an unsaved empty one: nothing is written until there
   # is something to keep.
   def self.for(contact, account: contact.account)
-    find_by(contact_id: contact.id) || new(account: account, contact: contact)
+    find_by(account_id: account.id, contact_id: contact.id) || new(account: account, contact: contact)
   end
 
-  # Saves new facts; when another job created the row first, writes over it.
-  def store!(new_facts)
-    transaction(requires_new: true) { update!(facts: new_facts) }
-  rescue ActiveRecord::RecordNotUnique
-    self.class.find_by!(contact_id: contact_id).update!(facts: new_facts)
+  def self.lock_for(contact)
+    memory = find_or_create_by!(account_id: contact.account_id, contact_id: contact.id)
+    memory.with_lock { yield memory }
+  end
+
+  def clear_derived_state!
+    AiConversationState.where(account_id: account_id, contact_id: contact_id).delete_all
   end
 
   private

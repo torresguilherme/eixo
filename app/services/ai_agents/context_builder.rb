@@ -11,14 +11,14 @@
 # text length (no tokenizer download or extra call).
 class AiAgents::ContextBuilder
   Context = Struct.new(:messages, :sources, :rule_lines, :customer_text, :recent_replies, :customer_repeated,
-                       :system_tokens, keyword_init: true)
+                       :system_tokens, :memory_keys, keyword_init: true)
 
   CHARS_PER_TOKEN = 3.5
   MESSAGE_CHAR_LIMIT = 1500
   GAP = 3.hours
   RECENT_REPLIES = 3
   FORMAT_REMINDER = 'Responda agora com o objeto JSON completo, com todas as chaves do formato (reply, handoff, ' \
-                    'handoff_reason, intent, summary, introduces_self, asks, facts, claims).'.freeze
+                    'handoff_reason, knowledge_gap, intent, summary, introduces_self, asks, facts, claims).'.freeze
 
   # history: [{ role: 'user' | 'assistant', content:, at: Time or nil }], oldest first
   # profile: { name:, email:, phone_known: } from the channel / CRM
@@ -40,7 +40,7 @@ class AiAgents::ContextBuilder
     system_tokens = estimate(system)
     Context.new(messages: [{ role: 'system', content: system }] + fitted_history(system_tokens) + format_reminder,
                 sources: prompt.sources, rule_lines: prompt.rule_lines, customer_text: customer_text,
-                recent_replies: recent_replies, customer_repeated: customer_repeated?, system_tokens: system_tokens)
+                recent_replies: recent_replies, customer_repeated: customer_repeated?, system_tokens: system_tokens, memory_keys: visible_facts.keys)
   end
 
   # The customer's messages being answered: everything after the agent's last reply.
@@ -118,21 +118,28 @@ class AiAgents::ContextBuilder
   end
 
   def fact_lines
-    @facts.facts.filter_map do |key, fact|
-      next if fact['status'] == 'removed' || fact['value'].blank?
-
+    visible_facts.map do |key, fact|
       "- #{AiAgents::Memory::FactSet::LABELS[key]}: #{fact['value'].to_json} — #{fact_note(key, fact)}"
     end
+  end
+
+  def visible_facts
+    @visible_facts ||= @facts.facts.reject { |_key, fact| fact['status'].in?(%w[removed invalid erased]) || fact['value'].blank? }
   end
 
   def fact_note(key, fact)
     date = Time.zone.parse(fact['updated_at'].to_s)&.strftime('%d/%m/%Y')
     note = case fact['status']
-           when 'confirmed' then "informado pelo cliente em #{date}. Não pergunte de novo."
+           when 'confirmed' then confirmed_note(fact, date)
            when 'unconfirmed' then 'do cadastro, não confirmado pelo cliente.'
            else 'deduzido da conversa, não confirmado: não afirme como certo.'
            end
     @facts.stale?(key, fact, now: @now) ? "#{note} Pode estar desatualizado: confirme só se for relevante." : note
+  end
+
+  def confirmed_note(fact, date)
+    source = fact['source'] == 'operator' ? 'confirmado pela equipe' : 'informado pelo cliente'
+    "#{source} em #{date}. Não pergunte de novo."
   end
 
   def profile_lines

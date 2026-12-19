@@ -11,6 +11,7 @@ const props = defineProps({
   resetKey: { type: String, default: '' },
 });
 
+const emit = defineEmits(['restart']);
 const { t } = useI18n();
 const messages = ref([]);
 const draft = ref('');
@@ -20,6 +21,9 @@ const list = ref(null);
 // What the agent learned in this test conversation, sent back each turn.
 const memory = shallowRef(null);
 const openDetails = ref(null);
+const closed = ref(false);
+const HISTORY_LIMIT = 30;
+let generation = 0;
 
 const suggestions = [
   'AI_AGENT.TEST.SUGGESTION_1',
@@ -34,7 +38,8 @@ const scrollDown = async () => {
 
 const send = async text => {
   const content = (text ?? draft.value).trim();
-  if (!content || thinking.value || !props.canTest) return;
+  if (!content || thinking.value || !props.canTest || closed.value) return;
+  const currentGeneration = generation;
   draft.value = '';
   error.value = '';
   messages.value.push({ role: 'user', content });
@@ -42,13 +47,15 @@ const send = async text => {
   scrollDown();
   try {
     const result = await props.runPreview(
-      messages.value.map(({ role, content: body }) => ({
+      messages.value.slice(-HISTORY_LIMIT).map(({ role, content: body }) => ({
         role,
         content: body,
       })),
       memory.value
     );
+    if (currentGeneration !== generation) return;
     memory.value = result.memory || null;
+    closed.value = result.handoff === true;
     messages.value.push({
       role: 'assistant',
       content: result.reply,
@@ -57,18 +64,26 @@ const send = async text => {
       diagnostics: result.diagnostics || null,
     });
   } catch (e) {
+    if (currentGeneration !== generation) return;
     error.value = e.message || t('AI_AGENT.TEST.ERROR');
     messages.value.pop();
     draft.value = content;
   } finally {
-    thinking.value = false;
-    scrollDown();
+    if (currentGeneration === generation) {
+      thinking.value = false;
+      scrollDown();
+    }
   }
 };
 
 const restart = () => {
+  generation += 1;
+  thinking.value = false;
+  draft.value = '';
+  emit('restart');
   messages.value = [];
   memory.value = null;
+  closed.value = false;
   openDetails.value = null;
   error.value = '';
 };
@@ -76,6 +91,13 @@ const restart = () => {
 const toggleDetails = index => {
   openDetails.value = openDetails.value === index ? null : index;
 };
+
+const sourceList = sources =>
+  (sources || []).map(source =>
+    [source.title, source.code, ...Object.values(source.origin?.location || {})]
+      .filter(Boolean)
+      .join(' · ')
+  );
 
 const seconds = ms => (Number(ms || 0) / 1000).toFixed(1);
 
@@ -143,7 +165,7 @@ watch(() => props.resetKey, restart);
       </div>
       <template v-for="(message, index) in messages" :key="index">
         <div
-          class="max-w-[85%] px-3 py-2 text-sm rounded-lg whitespace-pre-wrap"
+          class="max-w-[85%] px-3 py-2 text-sm rounded-lg whitespace-pre-wrap break-words"
           :class="
             message.role === 'user'
               ? 'self-end bg-n-solid-blue text-n-slate-12'
@@ -183,23 +205,62 @@ watch(() => props.resetKey, restart);
                   : message.diagnostics.calls
               }}
             </dd>
-            <dt>{{ t('AI_AGENT.TEST.DIAG.TIME') }}</dt>
-            <dd class="tabular-nums">
-              {{
-                t('AI_AGENT.TEST.DIAG.SECONDS', {
-                  value: seconds(message.diagnostics.latencyMs),
-                })
-              }}
-            </dd>
-            <dt>{{ t('AI_AGENT.TEST.DIAG.TOKENS') }}</dt>
-            <dd class="tabular-nums">
-              {{
-                t('AI_AGENT.TEST.DIAG.TOKENS_VALUE', {
-                  input: message.diagnostics.inputTokens,
-                  output: message.diagnostics.outputTokens,
-                })
-              }}
-            </dd>
+            <template v-if="message.diagnostics.simulated">
+              <dt>{{ t('AI_AGENT.CENTRAL.LAB.VERSION') }}</dt>
+              <dd>{{ message.diagnostics.versionNumber }}</dd>
+              <dt>{{ t('AI_AGENT.CENTRAL.LAB.MODEL') }}</dt>
+              <dd>{{ message.diagnostics.model }}</dd>
+              <dt>{{ t('AI_AGENT.CENTRAL.LAB.PROVIDER') }}</dt>
+              <dd>{{ message.diagnostics.provider }}</dd>
+              <dt>{{ t('AI_AGENT.CENTRAL.LAB.RETRIES') }}</dt>
+              <dd>{{ message.diagnostics.retries }}</dd>
+              <dt>{{ t('AI_AGENT.CENTRAL.LAB.EMOJI_MODE') }}</dt>
+              <dd>{{ message.diagnostics.emojiMode }}</dd>
+              <dt v-if="message.diagnostics.rules?.length">
+                {{ t('AI_AGENT.CENTRAL.LAB.RULES') }}
+              </dt>
+              <dd v-if="message.diagnostics.rules?.length">
+                {{ message.diagnostics.rules.join(', ') }}
+              </dd>
+              <dt v-if="message.diagnostics.memoryKeys?.length">
+                {{ t('AI_AGENT.CENTRAL.LAB.MEMORY') }}
+              </dt>
+              <dd v-if="message.diagnostics.memoryKeys?.length">
+                {{ message.diagnostics.memoryKeys.join(', ') }}
+              </dd>
+              <dt>{{ t('AI_AGENT.CENTRAL.LAB.RETRIEVED') }}</dt>
+              <dd class="break-words">
+                {{
+                  sourceList(message.diagnostics.retrievedSources).join(', ') ||
+                  '—'
+                }}
+              </dd>
+              <dt>{{ t('AI_AGENT.CENTRAL.LAB.CITED') }}</dt>
+              <dd class="break-words">
+                {{
+                  sourceList(message.diagnostics.citedSources).join(', ') || '—'
+                }}
+              </dd>
+            </template>
+            <template v-else>
+              <dt>{{ t('AI_AGENT.TEST.DIAG.TIME') }}</dt>
+              <dd class="tabular-nums">
+                {{
+                  t('AI_AGENT.TEST.DIAG.SECONDS', {
+                    value: seconds(message.diagnostics.latencyMs),
+                  })
+                }}
+              </dd>
+              <dt>{{ t('AI_AGENT.TEST.DIAG.TOKENS') }}</dt>
+              <dd class="tabular-nums">
+                {{
+                  t('AI_AGENT.TEST.DIAG.TOKENS_VALUE', {
+                    input: message.diagnostics.inputTokens,
+                    output: message.diagnostics.outputTokens,
+                  })
+                }}
+              </dd>
+            </template>
             <template v-if="message.diagnostics.sources?.length">
               <dt>{{ t('AI_AGENT.TEST.DIAG.SOURCES') }}</dt>
               <dd>{{ message.diagnostics.sources.join(', ') }}</dd>
@@ -223,7 +284,9 @@ watch(() => props.resetKey, restart);
       </div>
     </div>
 
-    <p v-if="error" class="px-4 pt-2 text-xs text-n-ruby-11">{{ error }}</p>
+    <p v-if="error" role="alert" class="px-4 pt-2 text-xs text-n-ruby-11">
+      {{ error }}
+    </p>
     <form
       class="flex gap-2 p-3 border-t border-n-weak"
       @submit.prevent="send()"
@@ -231,14 +294,17 @@ watch(() => props.resetKey, restart);
       <input
         v-model="draft"
         type="text"
-        class="flex-1 !mb-0 text-sm"
-        :disabled="!canTest || thinking"
+        class="min-w-0 flex-1 !mb-0 text-sm"
+        maxlength="1500"
+        :aria-label="t('AI_AGENT.TEST.PLACEHOLDER')"
+        :disabled="!canTest || thinking || closed"
         :placeholder="t('AI_AGENT.TEST.PLACEHOLDER')"
       />
       <Button
         type="submit"
         icon="i-lucide-send-horizontal"
-        :disabled="!canTest || thinking || !draft.trim()"
+        :aria-label="t('AI_AGENT.CENTRAL.LAB.SEND')"
+        :disabled="!canTest || thinking || closed || !draft.trim()"
       />
     </form>
   </section>

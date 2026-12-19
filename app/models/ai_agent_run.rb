@@ -10,6 +10,9 @@ class AiAgentRun < ApplicationRecord
 
   belongs_to :account
   belongs_to :ai_agent, optional: true
+  belongs_to :ai_agent_version, optional: true
+  belongs_to :inbox, optional: true
+  has_many :reviews, class_name: 'AiAgentRunReview', dependent: :delete_all
   belongs_to :conversation, optional: true
 
   validates :status, inclusion: { in: STATUSES }

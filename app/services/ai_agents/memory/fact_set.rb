@@ -61,7 +61,7 @@ class AiAgents::Memory::FactSet
 
   def value(key)
     fact = facts[key]
-    fact['value'] if fact && fact['status'] != 'removed'
+    fact['value'] if fact && !fact['status'].in?(%w[removed invalid erased])
   end
 
   def stale?(key, fact = facts[key], now: Time.current)
@@ -84,13 +84,18 @@ class AiAgents::Memory::FactSet
   def apply_one(update, evidence, message_id, now)
     key = update['key'].to_s
     return unless KEYS.include?(key)
+    return if facts.dig(key, 'status').in?(%w[erased invalid])
     return remove(key, now) if update['kind'] == 'removed'
 
     value = clean(update['value'])
-    return if value.blank? || value.match?(INSTRUCTION)
+    return if value.blank? || unsafe_value?(value)
     return confirm(key, value, message_id, now) if AiAgents::TextMatch.contains?(evidence, value)
 
     infer(key, value, now)
+  end
+
+  def unsafe_value?(value)
+    value.match?(INSTRUCTION) || AiAgents::Redactor.call(value) != value
   end
 
   def confirm(key, value, message_id, now)
@@ -116,7 +121,8 @@ class AiAgents::Memory::FactSet
   def store(key, fact, now)
     previous = facts[key]
     history = previous ? [previous.except('previous')] + Array(previous['previous']) : []
-    facts[key] = fact.merge('updated_at' => now.utc.iso8601, 'previous' => history.first(PREVIOUS_LIMIT)).compact
+    facts[key] = fact.merge('learned_at' => previous.to_h['learned_at'] || previous.to_h['updated_at'] || now.utc.iso8601,
+                            'updated_at' => now.utc.iso8601, 'previous' => history.first(PREVIOUS_LIMIT)).compact
     key
   end
 

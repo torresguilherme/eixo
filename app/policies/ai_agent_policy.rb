@@ -30,6 +30,18 @@ class AiAgentPolicy < ApplicationPolicy
     @account_user.administrator?
   end
 
+  def review?
+    @account_user.administrator?
+  end
+
+  def execution?
+    @account_user.administrator?
+  end
+
+  def run?
+    @account_user.administrator?
+  end
+
   def preview?
     @account_user.administrator?
   end

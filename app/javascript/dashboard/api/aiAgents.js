@@ -23,6 +23,76 @@ class AiAgentsAPI extends ApiClient {
     });
   }
 
+  replayTurn(agentId, payload) {
+    return axios.post(`${this.url}/${agentId}/lab`, payload);
+  }
+
+  scenarios(agentId) {
+    return axios.get(`${this.url}/${agentId}/scenarios`);
+  }
+
+  scenario(agentId, id) {
+    return axios.get(`${this.url}/${agentId}/scenarios/${id}`);
+  }
+
+  saveScenario(agentId, id, scenario) {
+    const url = `${this.url}/${agentId}/scenarios`;
+    return id
+      ? axios.patch(`${url}/${id}`, { scenario })
+      : axios.post(url, { scenario });
+  }
+
+  runScenario(agentId, id, versions) {
+    return axios.post(`${this.url}/${agentId}/scenarios/${id}/run`, {
+      versions,
+    });
+  }
+
+  scenarioExecution(agentId, id, executionId) {
+    return axios.get(`${this.url}/${agentId}/scenarios/${id}/execution`, {
+      params: { execution_id: executionId },
+    });
+  }
+
+  contactMemory({ conversationId, contactId }) {
+    return axios.get(this.memoryURL(conversationId, contactId));
+  }
+
+  updateContactMemory({ conversationId, contactId }, attributes) {
+    return axios.patch(this.memoryURL(conversationId, contactId), attributes);
+  }
+
+  memoryURL(conversationId, contactId) {
+    const parent = conversationId
+      ? `conversations/${conversationId}`
+      : `contacts/${contactId}`;
+    return this.url.replace(/ai_agents$/, `${parent}/ai_memory`);
+  }
+
+  runs(agentId, params) {
+    return axios.get(`${this.url}/${agentId}/runs`, { params });
+  }
+
+  runDetail(agentId, id) {
+    return axios.get(`${this.url}/${agentId}/runs/${id}`);
+  }
+
+  reviewRun(agentId, id, review) {
+    return axios.put(`${this.url}/${agentId}/runs/${id}/review`, { review });
+  }
+
+  gaps(agentId, params) {
+    return axios.get(`${this.url}/${agentId}/gaps`, { params });
+  }
+
+  gapDetail(agentId, id) {
+    return axios.get(`${this.url}/${agentId}/gaps/${id}`);
+  }
+
+  draftGap(agentId, id, faq) {
+    return axios.patch(`${this.url}/${agentId}/gaps/${id}`, { faq });
+  }
+
   saveApiKey(apiKey) {
     return axios.put(`${this.url}/api_key`, { api_key: apiKey });
   }
@@ -107,7 +177,10 @@ class AiAgentsAPI extends ApiClient {
   }
 
   saveDraft(agentId, changes, revision) {
-    return axios.patch(`${this.url}/${agentId}/draft`, { draft: changes, revision });
+    return axios.patch(`${this.url}/${agentId}/draft`, {
+      draft: changes,
+      revision,
+    });
   }
 
   discardDraft(agentId, revision) {
@@ -150,6 +223,12 @@ class AiAgentsAPI extends ApiClient {
   // included.
   getSettings() {
     return axios.get(this.settingsUrl);
+  }
+
+  saveMemoryRetention(memoryRetentionDays) {
+    return axios.patch(this.settingsUrl, {
+      memory_retention_days: memoryRetentionDays,
+    });
   }
 
   setPaused(paused) {

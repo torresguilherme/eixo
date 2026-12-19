@@ -19,7 +19,9 @@ const toPayload = agent => ({
       },
       { deep: false }
     ),
-    ...(agent.settings && { settings: snakecaseKeys(agent.settings, { deep: true }) }),
+    ...(agent.settings && {
+      settings: snakecaseKeys(agent.settings, { deep: true }),
+    }),
   },
   // Top-level on purpose: `draft: true` asks create to leave the agent's first
   // version as a draft (the central's onboarding), instead of published.
@@ -129,6 +131,16 @@ export const useAiAgentsStore = defineStore('aiAgents', {
           ...camelcaseKeys(payload, { deep: true }),
           memory: nextMemory,
         };
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async replayTurn(agentId, payload) {
+      try {
+        const { data } = await AiAgentsAPI.replayTurn(agentId, payload);
+        const { memory, ...result } = data.payload;
+        return { ...camelcaseKeys(result, { deep: true }), memory };
       } catch (error) {
         return throwErrorMessage(error);
       }

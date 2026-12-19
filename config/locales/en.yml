@@ -31,6 +31,16 @@
 
 en:
   ai_agents:
+    gaps:
+      invalid_faq: Enter a question and answer before saving the draft.
+      existing_faq: A matching FAQ already exists. Review it in the agent draft.
+    activity:
+      invalid_filter: Choose a supported activity filter.
+    memory:
+      invalid_operation: Check the memory field and its value.
+    lab:
+      invalid_input: Check the message, fictional memory and recording limits.
+      consent_required: Confirm credit usage before testing with the configured provider.
     transition:
       edit_draft: Edit the configuration in the AI agent center and review the draft before publishing.
       publish_first: Publish the first version before turning on the agent.

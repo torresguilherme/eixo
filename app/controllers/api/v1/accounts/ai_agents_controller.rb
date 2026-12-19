@@ -19,19 +19,14 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
 
   def update
     attributes = permitted_params
-    if attributes.slice(*AiAgents::Runtime::COLUMNS).present? || attributes.fetch(:settings, {}).except(:limits).present?
-      return render_could_not_create_error(I18n.t('ai_agents.transition.edit_draft'))
-    end
+    return render_could_not_create_error(I18n.t('ai_agents.transition.edit_draft')) if versioned_changes?(attributes)
 
     @ai_agent.with_lock do
       if ActiveModel::Type::Boolean.new.cast(attributes[:enabled]) && unpublished_agent?
         return render_could_not_create_error(I18n.t('ai_agents.transition.publish_first'))
       end
 
-      live = attributes.slice(:enabled, :schedule)
-      live[:settings] = @ai_agent.settings.merge('limits' => attributes[:settings][:limits].to_h) if attributes.dig(:settings, :limits)
-      @ai_agent.update!(live)
-      @ai_agent.channels.each { |channel| channel.update!(schedule: @ai_agent.schedule) } if live.key?(:schedule)
+      update_live_settings(attributes)
     end
   end
 
@@ -54,6 +49,8 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
   # with unsaved settings (beta.15 screen), or with a saved agent's draft or
   # published version (ai_agent_id + version).
   def preview
+    return render_could_not_create_error(I18n.t('ai_agents.lab.consent_required')) unless params[:confirm_credit_use] == true
+
     agent = preview_agent
     return if performed?
 
@@ -102,8 +99,20 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
 
   private
 
+  def versioned_changes?(attributes)
+    attributes.slice(*AiAgents::Runtime::COLUMNS).present? || attributes.fetch(:settings, {}).except(:limits).present?
+  end
+
+  def update_live_settings(attributes)
+    live = attributes.slice(:enabled, :schedule)
+    limits = attributes.dig(:settings, :limits)
+    live[:settings] = @ai_agent.settings.merge('limits' => limits.to_h) if limits
+    @ai_agent.update!(live)
+    @ai_agent.channels.each { |channel| channel.update!(schedule: @ai_agent.schedule) } if live.key?(:schedule)
+  end
+
   def unpublished_agent?
-    @ai_agent.versions.exists?(status: 'draft') && !@ai_agent.versions.exists?(status: 'published')
+    !@ai_agent.versions.exists?(status: 'published')
   end
 
   def provider_payload
@@ -160,7 +169,7 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
   def saved_preview_agent
     agent = Current.account.ai_agents.find(params[:ai_agent_id])
     channel = agent.channels.find_by(inbox_id: params[:inbox_id]) if params[:inbox_id].present?
-    config = AiAgents::Versions.new(agent).draft&.config if params[:version] == 'draft'
+    config = agent.versions.find_by!(status: 'draft').config if params[:version] == 'draft'
     AiAgents::Runtime.build(agent, channel: channel, config: config)
   end
 

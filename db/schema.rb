@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_143259) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -187,6 +187,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
     t.jsonb "settings", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "memory_retention_days", default: 365, null: false
     t.index ["account_id"], name: "index_ai_account_settings_on_account_id", unique: true
   end
 
@@ -202,6 +203,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
     t.index ["account_id"], name: "index_ai_agent_channels_on_account_id"
     t.index ["ai_agent_id"], name: "index_ai_agent_channels_on_ai_agent_id"
     t.index ["inbox_id"], name: "index_ai_agent_channels_on_inbox_id", unique: true
+  end
+
+  create_table "ai_agent_run_reviews", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_run_id", null: false
+    t.bigint "user_id", null: false
+    t.string "rating", null: false
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ai_agent_run_id", "user_id"], name: "index_ai_agent_run_reviews_on_ai_agent_run_id_and_user_id", unique: true
   end
 
   create_table "ai_agent_runs", force: :cascade do |t|
@@ -229,9 +241,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "ai_agent_version_id"
+    t.jsonb "evidence", default: {}, null: false
+    t.bigint "ai_knowledge_gap_id"
+    t.index ["account_id", "ai_agent_id", "id"], name: "index_ai_agent_runs_on_account_id_and_ai_agent_id_and_id"
     t.index ["account_id", "created_at"], name: "index_ai_agent_runs_on_account_id_and_created_at"
     t.index ["conversation_id", "created_at"], name: "index_ai_agent_runs_on_conversation_id_and_created_at"
     t.index ["conversation_id", "trigger_message_id"], name: "index_ai_agent_runs_on_trigger", unique: true, where: "(conversation_id IS NOT NULL)"
+    t.index ["created_at", "id"], name: "index_ai_agent_runs_on_created_at_and_id"
   end
 
   create_table "ai_agent_versions", force: :cascade do |t|
@@ -274,7 +291,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "history_after"
+    t.boolean "disabled", default: false, null: false
     t.index ["contact_id"], name: "index_ai_contact_memories_on_contact_id", unique: true
+    t.index ["updated_at", "id"], name: "index_ai_contact_memories_on_updated_at_and_id"
   end
 
   create_table "ai_conversation_states", force: :cascade do |t|
@@ -285,6 +305,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id", "contact_id"], name: "index_ai_conversation_states_on_account_id_and_contact_id"
     t.index ["conversation_id"], name: "index_ai_conversation_states_on_conversation_id", unique: true
   end
 
@@ -320,6 +341,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "status"], name: "index_ai_knowledge_conflicts_on_account_id_and_status"
     t.index ["ai_knowledge_source_id"], name: "index_ai_knowledge_conflicts_on_ai_knowledge_source_id"
+  end
+
+  create_table "ai_knowledge_gaps", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id", null: false
+    t.string "reason", null: false
+    t.string "fingerprint", null: false
+    t.string "product_name"
+    t.integer "occurrences", default: 0, null: false
+    t.datetime "last_occurred_at", null: false
+    t.jsonb "example_run_ids", default: [], null: false
+    t.string "faq_question"
+    t.string "faq_answer_fingerprint"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "ai_agent_id", "last_occurred_at"], name: "index_ai_knowledge_gaps_on_recent"
+    t.index ["account_id", "ai_agent_id", "reason", "fingerprint"], name: "index_ai_knowledge_gaps_on_group", unique: true
   end
 
   create_table "ai_knowledge_revisions", force: :cascade do |t|
@@ -360,6 +398,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_162628) do
     t.index ["account_id", "ai_agent_id"], name: "index_ai_knowledge_sources_on_account_id_and_ai_agent_id"
     t.index ["account_id", "checksum"], name: "index_ai_knowledge_sources_on_account_id_and_checksum"
     t.index ["account_id", "status"], name: "index_ai_knowledge_sources_on_account_id_and_status"
+  end
+
+  create_table "ai_lab_executions", force: :cascade do |t|
+    t.bigint "ai_lab_scenario_id", null: false
+    t.jsonb "results", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ai_lab_scenario_id", "id"], name: "index_ai_lab_executions_on_ai_lab_scenario_id_and_id"
+  end
+
+  create_table "ai_lab_scenarios", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id", null: false
+    t.string "name", null: false
+    t.string "category", null: false
+    t.text "description"
+    t.text "expectation"
+    t.jsonb "script", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "ai_agent_id", "id"], name: "index_ai_lab_scenarios_on_account_id_and_ai_agent_id_and_id"
   end
 
   create_table "applied_slas", force: :cascade do |t|

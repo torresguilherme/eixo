@@ -52,11 +52,11 @@ RSpec.describe 'AI agents API', type: :request do
                  rules: %w[schedule_collect], faq: [{ question: 'Abre sábado?', answer: 'Sim' }] }
 
     patch "#{base_url}/#{ai_agent.id}/draft", params: { draft: { settings: settings.except(:use_emojis).merge(emoji_mode: 'never') } },
-                                        headers: administrator.create_new_auth_token, as: :json
+                                              headers: administrator.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:success)
     expect(response.parsed_body.dig('payload', 'config', 'settings')).to include(
-      'address' => 'Rua A, 1', 'tone' => 'casual', 'reply_length' => 'medium', 'use_emojis' => false,
+      'address' => 'Rua A, 1', 'tone' => 'casual', 'reply_length' => 'medium', 'emoji_mode' => 'never',
       'rules' => %w[schedule_collect], 'faq' => [{ 'question' => 'Abre sábado?', 'answer' => 'Sim' }]
     )
   end
@@ -65,7 +65,7 @@ RSpec.describe 'AI agents API', type: :request do
     ai_agent = create(:ai_agent, account: account, inbox: inbox)
 
     patch "#{base_url}/#{ai_agent.id}/draft", params: { draft: { settings: { emoji_mode: 'natural', name_timing: 'never' } } },
-                                        headers: administrator.create_new_auth_token, as: :json
+                                              headers: administrator.create_new_auth_token, as: :json
 
     expect(response.parsed_body.dig('payload', 'config', 'settings')).to include('emoji_mode' => 'natural', 'name_timing' => 'never')
     expect(ai_agent.reload).to have_attributes(emoji_mode: 'moderate', name_timing: 'when_useful')
@@ -109,7 +109,8 @@ RSpec.describe 'AI agents API', type: :request do
       provider = FakeAiProvider.new(self)
       provider.reply(reply: 'Oi, Ana! 😀', facts: [{ key: 'name', value: 'Ana', kind: 'stated' }], intent: 'saudação')
 
-      post "#{base_url}/preview", params: { ai_agent: { inbox_id: inbox.id, name: 'Teste', settings: { emoji_mode: 'never' } },
+      attributes = { inbox_id: inbox.id, name: 'Teste', settings: { emoji_mode: 'never' } }
+      post "#{base_url}/preview", params: { confirm_credit_use: true, ai_agent: attributes,
                                             messages: [{ role: 'user', content: 'Oi, sou a Ana' }] },
                                   headers: administrator.create_new_auth_token, as: :json
 
@@ -122,7 +123,7 @@ RSpec.describe 'AI agents API', type: :request do
       expect(AiAgentRun.last).to have_attributes(sandbox: true, status: 'sent', conversation_id: nil)
 
       provider.reply(reply: 'Claro, Ana.')
-      post "#{base_url}/preview", params: { ai_agent: { inbox_id: inbox.id, name: 'Teste' },
+      post "#{base_url}/preview", params: { confirm_credit_use: true, ai_agent: { inbox_id: inbox.id, name: 'Teste' },
                                             messages: [{ role: 'user', content: 'Oi, sou a Ana' },
                                                        { role: 'assistant', content: 'Oi, Ana!' },
                                                        { role: 'user', content: 'Pode me ajudar?' }],
@@ -133,7 +134,7 @@ RSpec.describe 'AI agents API', type: :request do
     end
 
     it 'explains when no AI provider is set up' do
-      post "#{base_url}/preview", params: { ai_agent: { inbox_id: inbox.id }, messages: [{ role: 'user', content: 'Oi' }] },
+      post "#{base_url}/preview", params: { confirm_credit_use: true, ai_agent: { inbox_id: inbox.id }, messages: [{ role: 'user', content: 'Oi' }] },
                                   headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:unprocessable_content)

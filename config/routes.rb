@@ -234,6 +234,15 @@ Rails.application.routes.draw do
             end
             scope module: :ai_agents do
               resources :channels, only: [:create, :update, :destroy]
+              resource :lab, only: [:create], controller: :lab
+              resources :gaps, only: [:index, :show, :update]
+              resources :runs, only: [:index, :show] do
+                put :review, on: :member
+              end
+              resources :scenarios, only: [:index, :show, :create, :update, :destroy] do
+                post :run, on: :member
+                get :execution, on: :member
+              end
               resource :draft, only: [:show, :update, :destroy]
               resources :knowledge_sources, only: [:index, :create, :show, :update, :destroy] do
                 member do
@@ -335,6 +344,7 @@ Rails.application.routes.draw do
             resource :twilio_channel, only: [:create]
           end
           resources :conversations, only: [:index, :create, :show, :update, :destroy] do
+            resource :ai_memory, only: [:show, :update]
             collection do
               get :meta
               get :search
@@ -411,6 +421,7 @@ Rails.application.routes.draw do
             end
           end
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
+            resource :ai_memory, only: [:show, :update]
             collection do
               get :active
               get :search
