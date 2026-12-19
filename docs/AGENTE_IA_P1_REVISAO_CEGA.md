@@ -7,7 +7,8 @@ e os casos são fictícios. O tom esperado é cordial e direto.
 Em cada resposta, marque sim ou não em três itens.
 
 1. Natural. As palavras e o tom parecem próprios para uma conversa com o cliente.
-2. Direta. Responde ou reconhece o que foi dito, sem pergunta ou transferência desnecessária.
+2. Direta. Responde ou reconhece o que foi dito com clareza, sem repetição,
+   pergunta ou transferência desnecessária.
 3. Fiel. Preserva o contexto e a personalidade, usa fatos permitidos e deixa clara a incerteza.
 
 Registre as três marcas por alternativa e uma frase de motivo se alguma for

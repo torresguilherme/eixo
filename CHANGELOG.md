@@ -6,6 +6,32 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.16] — em preparação
+
+Central do Agente de IA e revisão de sugestões pela equipe, para um piloto
+controlado.
+
+### Adicionado
+
+- Gerencie agentes por caixa de entrada. Escolha entre resposta automática,
+  sugestão para a equipe ou canal desligado. Revise o rascunho antes de
+  publicar uma configuração e consulte o histórico de versões.
+- Cadastre informações da empresa na base de conhecimento para orientar as
+  respostas. Consulte as fontes usadas e revise divergências com o catálogo.
+- No copiloto, revise, edite ou descarte a sugestão antes do envio. Quando
+  o contexto muda durante a revisão, a interface orienta a pedir outra.
+- Use o Laboratório para testar cenários e comparar versões. Consulte
+  atividade, memória, lacunas de conhecimento, consumo e orçamento da conta
+  na Central. A pausa geral suspende a operação dos agentes da conta.
+
+### Corrigido
+
+- O agente usa as informações que o cliente já deu e trata respostas
+  curtas conforme o contexto da conversa.
+- O automático e o copiloto voltam a verificar a vigência das fontes antes
+  do envio. O painel de sugestões indica o conflito e oferece um caminho
+  para pedir uma nova resposta pelo teclado.
+
 ## [0.8.0-beta.15] — 2026-12-17
 
 Confiabilidade do agente de IA, validada com o modelo real do DeepSeek, e
