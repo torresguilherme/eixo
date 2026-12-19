@@ -31,6 +31,9 @@
 
 en:
   ai_agents:
+    usage:
+      invalid_input: Check the usage filters and pricing fields.
+      limit_reached: The agent has reached a usage limit.
     gaps:
       invalid_faq: Enter a question and answer before saving the draft.
       existing_faq: A matching FAQ already exists. Review it in the agent draft.

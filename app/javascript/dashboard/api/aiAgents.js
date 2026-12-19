@@ -27,6 +27,34 @@ class AiAgentsAPI extends ApiClient {
     return axios.post(`${this.url}/${agentId}/lab`, payload);
   }
 
+  runPaidLab(agentId, payload) {
+    return axios.post(`${this.url}/${agentId}/lab/paid`, payload);
+  }
+
+  usage(params, { signal } = {}) {
+    return axios.get(this.url.replace(/ai_agents$/, 'ai_usage'), {
+      params,
+      signal,
+    });
+  }
+
+  operation(agentId, { signal } = {}) {
+    return axios.get(`${this.url}/${agentId}/operation`, { signal });
+  }
+
+  saveBudget(agentId, budget) {
+    return axios.patch(this.url.replace(/ai_agents$/, 'ai_usage'), {
+      agent_id: agentId,
+      budget,
+    });
+  }
+
+  saveUsagePrice(price) {
+    return axios.put(this.url.replace(/ai_agents$/, 'ai_usage/price'), {
+      price,
+    });
+  }
+
   scenarios(agentId) {
     return axios.get(`${this.url}/${agentId}/scenarios`);
   }

@@ -8,6 +8,7 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ProviderStep from '../components/ProviderStep.vue';
+import UsagePanel from '../components/UsagePanel.vue';
 
 const props = defineProps({
   agent: { type: Object, required: true },
@@ -246,5 +247,6 @@ watch(
         @click="store.setPaused(false)"
       />
     </section>
+    <UsagePanel :agent-id="agent.id" :inboxes="inboxes" />
   </div>
 </template>

@@ -4,6 +4,7 @@ class AiAgents::ActivityQuery
   PAGE_SIZE = 25
   MAX_DAYS = 90
   EVENTS = %w[rewritten blocked handed_off failed limit skipped knowledge_changed].freeze
+  LIMIT_REASONS = %w[limit_account limit_conversation monthly_calls monthly_tokens monthly_amount monthly_price_unknown].freeze
 
   def initialize(scope, filters)
     @scope = scope
@@ -33,10 +34,10 @@ class AiAgents::ActivityQuery
   def filter_event(scope)
     case choice(:event, EVENTS)
     when 'rewritten' then scope.where(regenerations: 1..)
-    when 'blocked' then scope.where(status: 'handed_off').where.not(guard_codes: [])
+    when 'blocked' then scope.where(status: %w[handed_off failed]).where.not(guard_codes: [])
     when 'handed_off', 'skipped' then scope.where(status: @filters[:event])
     when 'failed' then scope.where(AiAgentRun.arel_table[:outcome_reason].matches('provider%'))
-    when 'limit' then scope.where(outcome_reason: %w[limit_account limit_conversation])
+    when 'limit' then scope.where(outcome_reason: LIMIT_REASONS)
     when 'knowledge_changed' then scope.where(outcome_reason: 'knowledge_changed')
     end
   end

@@ -1,6 +1,7 @@
 # Company-wide AI agent settings. The pause stops every agent in every
 # channel at once, before any other rule, including answers already queued.
 class AiAccountSetting < ApplicationRecord
+  include AiMonthlyBudget
   DEFAULT_MEMORY_RETENTION = 365
   MEMORY_RETENTION_RANGE = 30..730
 

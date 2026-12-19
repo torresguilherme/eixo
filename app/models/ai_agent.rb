@@ -32,6 +32,7 @@
 # builds a read-only copy with a channel's overrides or a draft's settings.
 # `inbox_id` is legacy: it mirrors the first channel for a beta.15 rollback.
 class AiAgent < ApplicationRecord
+  include AiMonthlyBudget
   SCHEDULES = %w[always outside_business_hours].freeze
   # Stored on the conversation once the agent hands it over, so it stays quiet
   # from then on.

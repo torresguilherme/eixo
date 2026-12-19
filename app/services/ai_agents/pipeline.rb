@@ -11,6 +11,7 @@
 # refused structured format moves the provider one format down for good
 # (AiProviders::Capabilities). Anything else raises AiProviders::Completion::Error.
 class AiAgents::Pipeline
+  Stopped = Class.new(StandardError)
   Result = Struct.new(:action, :reply, :handoff_reason, :codes, :parsed, :facts, :state, :changed_keys, :usage, :accepted_source_ids,
                       keyword_init: true) do
     def handoff?
@@ -48,7 +49,7 @@ class AiAgents::Pipeline
   MIN_TIME_LEFT = 5
 
   def initialize(agent:, config:, context:, facts:, state:, limits: agent.limits, message_id: nil, now: Time.current, # rubocop:disable Metrics/ParameterLists
-                 completion_factory: AiProviders::Completion.method(:new))
+                 completion_factory: AiProviders::Completion.method(:new), usage_run: nil, continue: nil)
     @agent = agent
     @config = config
     @context = context
@@ -56,6 +57,8 @@ class AiAgents::Pipeline
     @facts = facts
     @state = state
     @limits = limits
+    @budget = AiAgents::MonthlyBudget.new(usage_run) if usage_run
+    @continue = continue
     @message_id = message_id
     @now = now
     @usage = { calls: 0, attempts: 0, regenerations: 0, input_tokens: 0, output_tokens: 0, latency_ms: 0,
@@ -65,6 +68,21 @@ class AiAgents::Pipeline
   end
 
   def perform
+    return perform_turn unless @budget
+
+    @budget.reserve!(@config, @limits)
+    perform_metered_turn
+  end
+
+  private
+
+  def perform_metered_turn
+    perform_turn
+  ensure
+    @budget.settle(@usage)
+  end
+
+  def perform_turn
     messages = @context.messages
     loop do
       response = ask(messages)
@@ -81,8 +99,6 @@ class AiAgents::Pipeline
     safe_handoff
   end
 
-  private
-
   def evaluate(content)
     parsed = AiAgents::ResponseParser.parse(content)
     [parsed, parsed && guard.check(parsed)]
@@ -98,6 +114,8 @@ class AiAgents::Pipeline
     completion = @completion_factory.call(config: @config, timeout: request_timeout)
     attempts = 0
     begin
+      raise Stopped if @continue && !@continue.call
+
       attempts += 1
       @usage[:calls] += 1
       @usage[:attempts] += 1
@@ -116,6 +134,7 @@ class AiAgents::Pipeline
 
   def retry_call?(error, attempts, completion)
     return false if time_left < MIN_TIME_LEFT
+    return false if attempts >= @limits.max_attempts
     return AiProviders::Capabilities.downgrade!(@config, completion.capabilities.structured).present? if error.kind == :unsupported_format
     return attempts < @limits.max_attempts if error.kind == :invalid_response
 
@@ -132,18 +151,24 @@ class AiAgents::Pipeline
   end
 
   def record_usage(response)
-    @usage[:input_tokens] += response.input_tokens
-    @usage[:output_tokens] += response.output_tokens
+    add_token_usage(response)
+    @usage[:price_model_mismatch] = true if response.model != @config.model
     @usage[:latency_ms] += response.latency_ms
     @usage[:model] = response.model
   end
 
   # An empty answer is still billed: it counts toward the limits.
   def record_failed_usage(error)
-    return if error.usage.blank?
+    add_token_usage(error.usage.to_h)
+  end
 
-    @usage[:input_tokens] += error.usage[:input_tokens].to_i
-    @usage[:output_tokens] += error.usage[:output_tokens].to_i
+  def add_token_usage(usage)
+    @usage[:tokens_incomplete] = true if usage[:input_tokens].nil? || usage[:output_tokens].nil?
+    @usage[:input_tokens] += usage[:input_tokens].to_i
+    @usage[:output_tokens] += usage[:output_tokens].to_i
+    return if usage[:cached_input_tokens].nil?
+
+    @usage[:cached_input_tokens] = @usage[:cached_input_tokens].to_i + usage[:cached_input_tokens]
   end
 
   def regenerate?
