@@ -30,8 +30,9 @@ class AiAgents::HandoffNote
 
   def customer_line
     name = @facts.facts['name']
-    if name && name['status'] != 'removed' && name['value'].present?
-      "#{name['value']} (#{STATUS_LABELS[name['status']]})"
+    if @facts.value('name').present?
+      label = name['source'] == 'operator' ? 'informação registrada pela equipe' : STATUS_LABELS[name['status']]
+      "#{name['value']} (#{label})"
     elsif @profile[:name].present?
       "#{@profile[:name]} (nome do perfil do canal, não confirmado)"
     end

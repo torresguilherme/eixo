@@ -1,4 +1,5 @@
 <script setup>
+import ContactMemory from '../settings/aiAgent/components/ContactMemory.vue';
 import { computed, watch, onMounted, ref } from 'vue';
 import {
   useMapGetter,
@@ -170,6 +171,11 @@ onMounted(() => {
       </template>
     </ContactInfo>
     <div class="px-2 pb-8 list-group">
+      <ContactMemory
+        v-if="conversationId && contactId"
+        :key="conversationId"
+        :conversation-id="Number(conversationId)"
+      />
       <Draggable
         :list="conversationSidebarItems"
         animation="200"

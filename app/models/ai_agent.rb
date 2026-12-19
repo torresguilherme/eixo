@@ -14,18 +14,25 @@
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  account_id           :bigint           not null
-#  inbox_id             :bigint           not null
+#  inbox_id             :bigint
 #
 # Indexes
 #
 #  index_ai_agents_on_account_id  (account_id)
-#  index_ai_agents_on_inbox_id    (inbox_id) UNIQUE
+#  index_ai_agents_on_inbox_id    (inbox_id)
 #
-# The EIXO AI agent of one inbox: it answers customers with what the company
-# described (and its catalog), in the company's own OpenAI account, and hands
-# the conversation to the team when it can't help or the customer asks for a
-# person.
+# An AI agent of the company (sales, support, front desk...): it answers
+# customers with what the company described (and its catalog), through the
+# company's own AI provider, and hands the conversation to the team when it
+# can't help or the customer asks for a person. It answers in the inboxes of
+# its channels (AiAgentChannel), one agent per inbox.
+#
+# The columns hold the published configuration; the draft and the history are
+# AiAgentVersion rows (AiAgents::Versions). For one answer, AiAgents::Runtime
+# builds a read-only copy with a channel's overrides or a draft's settings.
+# `inbox_id` is legacy: it mirrors the first channel for a beta.15 rollback.
 class AiAgent < ApplicationRecord
+  include AiMonthlyBudget
   SCHEDULES = %w[always outside_business_hours].freeze
   # Stored on the conversation once the agent hands it over, so it stays quiet
   # from then on.
@@ -38,11 +45,15 @@ class AiAgent < ApplicationRecord
   FAQ_ANSWER_LIMIT = 1500
 
   belongs_to :account
-  belongs_to :inbox
+  belongs_to :inbox, optional: true
+  has_many :channels, class_name: 'AiAgentChannel', dependent: :destroy
+  has_many :versions, class_name: 'AiAgentVersion', dependent: :delete_all
+  has_many :knowledge_gaps, class_name: 'AiKnowledgeGap', dependent: :delete_all
+  has_many :lab_scenarios, class_name: 'AiLabScenario', dependent: :destroy_async
+  has_many :knowledge_sources, class_name: 'AiKnowledgeSource', dependent: :nullify
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :schedule, inclusion: { in: SCHEDULES }
-  validates :inbox_id, uniqueness: true
   validates :business_description, :instructions, length: { maximum: 6000 }
   validates :handoff_message, length: { maximum: 1000 }
   validate :inbox_must_belong_to_account
@@ -50,19 +61,33 @@ class AiAgent < ApplicationRecord
 
   before_validation :normalize_settings
 
-  scope :enabled, -> { where(enabled: true) }
+  # The knowledge revisions the version in use pinned (the runtime copy carries
+  # them, like `inbox`). Not a column: it lives in the version's config.
+  attr_accessor :knowledge_revision_ids
 
-  # Whether the agent should answer right now, given its schedule and the
-  # inbox's business hours.
-  def on_duty?
-    return false unless enabled?
-    return true if schedule == 'always'
+  # The revisions the agent may use right now: what the runtime copy carries
+  # (the draft being tested, or a version already applied). A saved agent with
+  # nothing set resolves the published version's pins; without a published
+  # version, nil, so the retriever falls back to each source's latest revision.
+  def knowledge_revision_ids_for_search
+    return knowledge_revision_ids if knowledge_revision_ids
 
-    inbox.out_of_office?
+    version = versions.find_by(status: 'published')
+    Array(version.config.dig('knowledge', 'revision_ids')) if version
   end
 
-  def handoff_text
-    handoff_message.presence || I18n.t('ai_agents.default_handoff_message', locale: account.locale || I18n.default_locale)
+  scope :enabled, -> { where(enabled: true) }
+
+  def handoff_text(conversation_language: nil)
+    return handoff_message if handoff_message.present?
+
+    key = 'ai_agents.default_handoff_message'
+    language = conversation_language.to_s.tr('-', '_')
+    language = { 'pt' => 'pt_BR', 'en' => 'en' }.fetch(language.split('_').first, language)
+    candidate = I18n.available_locales.find { |locale| locale.to_s == language }
+    locale = I18n.exists?(key, candidate, fallback: false) && candidate if candidate
+    locale ||= account.locale || I18n.default_locale
+    I18n.t(key, locale: locale)
   end
 
   def tone
@@ -87,6 +112,10 @@ class AiAgent < ApplicationRecord
     emoji_mode != 'never'
   end
 
+  def name_timing
+    settings['name_timing'].presence || 'when_useful'
+  end
+
   def limits
     AiAgents::Limits.new(self)
   end
@@ -94,7 +123,8 @@ class AiAgent < ApplicationRecord
   # The ready-made rules turned on; agents saved before rules existed get the
   # defaults.
   def rules
-    settings.key?('rules') ? Array(settings['rules']) : AiAgents::Rules::DEFAULT_RULES
+    saved = settings.key?('rules') ? Array(settings['rules']) : AiAgents::Rules::DEFAULT_RULES
+    saved - AiAgents::Rules::LEGACY_RULES
   end
 
   def faq
@@ -112,12 +142,19 @@ class AiAgent < ApplicationRecord
   end
 
   def settings_must_be_valid
-    errors.add(:settings, 'has an unknown tone') unless AiAgents::Rules::TONES.key?(tone)
-    errors.add(:settings, 'has an unknown reply length') unless AiAgents::Rules::LENGTHS.key?(reply_length)
-    errors.add(:settings, 'has an unknown emoji mode') unless AiAgents::EmojiFilter::MODES.include?(emoji_mode)
+    validate_choices
     errors.add(:settings, 'has an unknown rule') unless (rules - AiAgents::Rules::RULES.keys).empty?
     errors.add(:settings, 'has a field that is too long') if profile.values.any? { |v| v.length > PROFILE_FIELD_LIMIT }
     validate_faq
+  end
+
+  def validate_choices
+    {
+      'tone' => AiAgents::Rules::TONES.keys.include?(tone),
+      'reply length' => AiAgents::Rules::LENGTHS.key?(reply_length),
+      'emoji mode' => AiAgents::EmojiFilter::MODES.include?(emoji_mode),
+      'name timing' => AiAgents::Rules::NAME_TIMINGS.key?(name_timing)
+    }.each { |label, valid| errors.add(:settings, "has an unknown #{label}") unless valid }
   end
 
   def validate_faq

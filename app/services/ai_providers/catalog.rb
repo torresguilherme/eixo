@@ -20,7 +20,7 @@ module AiProviders::Catalog
                    keys_url: 'https://console.mistral.ai/api-keys' },
     'xai' => { name: 'xAI (Grok)', api_base: 'https://api.x.ai/v1', default_model: 'grok-3-mini',
                keys_url: 'https://console.x.ai' },
-    'custom' => { name: 'Outro (compatível com OpenAI)', api_base: nil, default_model: nil, keys_url: nil }
+    'custom' => { name: 'Other (OpenAI-compatible)', api_base: nil, default_model: nil, keys_url: nil }
   }.freeze
 
   def self.ids

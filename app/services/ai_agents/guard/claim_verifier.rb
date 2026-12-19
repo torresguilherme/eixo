@@ -110,12 +110,12 @@ class AiAgents::Guard::ClaimVerifier
 
     # With its numbers already found in the source, a statement may carry a
     # bit more wording ("entregamos em até 8 km da loja").
-    shared_words(value, source.text) >= (value.match?(/\d/) ? 0.6 : 0.7)
+    shared_words(value, source.text) >= (value.match?(/\d/) ? 0.5 : 0.7)
   end
 
-  # Share of the statement's words (3+ letters) that are in the source.
+  # Share of the statement's content words (3+ letters) that are in the source.
   def shared_words(value, text)
-    words = AiAgents::TextMatch.tokens(value).reject { |word| word.length < 3 }
+    words = AiAgents::TextMatch.content_tokens(value).reject { |word| word.length < 3 }
     return 1.0 if words.empty?
 
     source_words = AiAgents::TextMatch.tokens(text).to_set

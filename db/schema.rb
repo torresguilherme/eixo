@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_183952) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -180,6 +180,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
     t.index ["user_id"], name: "index_agent_sessions_on_user_id"
   end
 
+  create_table "ai_account_settings", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "paused_at"
+    t.bigint "paused_by_id"
+    t.jsonb "settings", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "memory_retention_days", default: 365, null: false
+    t.jsonb "monthly_budget", default: {}, null: false
+    t.index ["account_id"], name: "index_ai_account_settings_on_account_id", unique: true
+  end
+
+  create_table "ai_agent_channels", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id", null: false
+    t.bigint "inbox_id", null: false
+    t.string "mode", default: "auto", null: false
+    t.string "schedule", default: "always", null: false
+    t.jsonb "settings", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_ai_agent_channels_on_account_id"
+    t.index ["ai_agent_id"], name: "index_ai_agent_channels_on_ai_agent_id"
+    t.index ["inbox_id"], name: "index_ai_agent_channels_on_inbox_id", unique: true
+  end
+
+  create_table "ai_agent_run_reviews", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_run_id", null: false
+    t.bigint "user_id", null: false
+    t.string "rating", null: false
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ai_agent_run_id", "user_id"], name: "index_ai_agent_run_reviews_on_ai_agent_run_id_and_user_id", unique: true
+  end
+
   create_table "ai_agent_runs", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "inbox_id"
@@ -205,14 +242,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "ai_agent_version_id"
+    t.jsonb "evidence", default: {}, null: false
+    t.bigint "ai_knowledge_gap_id"
+    t.boolean "suggestion", default: false, null: false
+    t.date "usage_month"
+    t.datetime "usage_reserved_at"
+    t.jsonb "usage_reservation"
+    t.bigint "cached_input_tokens"
+    t.boolean "tokens_incomplete", default: false, null: false
+    t.decimal "estimated_cost", precision: 20, scale: 8
+    t.string "estimated_currency"
+    t.index ["account_id", "ai_agent_id", "id"], name: "index_ai_agent_runs_on_account_id_and_ai_agent_id_and_id"
     t.index ["account_id", "created_at"], name: "index_ai_agent_runs_on_account_id_and_created_at"
     t.index ["conversation_id", "created_at"], name: "index_ai_agent_runs_on_conversation_id_and_created_at"
     t.index ["conversation_id", "trigger_message_id"], name: "index_ai_agent_runs_on_trigger", unique: true, where: "(conversation_id IS NOT NULL)"
+    t.index ["created_at", "id"], name: "index_ai_agent_runs_on_created_at_and_id"
+  end
+
+  create_table "ai_agent_versions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id", null: false
+    t.integer "number", null: false
+    t.string "status", default: "draft", null: false
+    t.jsonb "config", default: {}, null: false
+    t.text "note"
+    t.bigint "created_by_id"
+    t.bigint "published_by_id"
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ai_agent_id", "number"], name: "index_ai_agent_versions_on_ai_agent_id_and_number", unique: true
+    t.index ["ai_agent_id", "status"], name: "index_ai_agent_versions_on_ai_agent_id_and_status"
   end
 
   create_table "ai_agents", force: :cascade do |t|
     t.bigint "account_id", null: false
-    t.bigint "inbox_id", null: false
+    t.bigint "inbox_id"
     t.boolean "enabled", default: false, null: false
     t.string "name", default: "Assistente", null: false
     t.string "schedule", default: "always", null: false
@@ -223,8 +289,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "settings", default: {}, null: false
+    t.jsonb "monthly_budget", default: {}, null: false
     t.index ["account_id"], name: "index_ai_agents_on_account_id"
-    t.index ["inbox_id"], name: "index_ai_agents_on_inbox_id", unique: true
+    t.index ["inbox_id"], name: "index_ai_agents_on_inbox_id"
   end
 
   create_table "ai_contact_memories", force: :cascade do |t|
@@ -234,7 +301,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "history_after"
+    t.boolean "disabled", default: false, null: false
     t.index ["contact_id"], name: "index_ai_contact_memories_on_contact_id", unique: true
+    t.index ["updated_at", "id"], name: "index_ai_contact_memories_on_updated_at_and_id"
   end
 
   create_table "ai_conversation_states", force: :cascade do |t|
@@ -245,7 +315,160 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_010000) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id", "contact_id"], name: "index_ai_conversation_states_on_account_id_and_contact_id"
     t.index ["conversation_id"], name: "index_ai_conversation_states_on_conversation_id", unique: true
+  end
+
+  create_table "ai_knowledge_chunks", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_knowledge_revision_id", null: false
+    t.string "kind", default: "passage", null: false
+    t.integer "position", default: 0, null: false
+    t.jsonb "data", default: {}, null: false
+    t.text "search_text", default: "", null: false
+    t.integer "page"
+    t.string "sheet"
+    t.integer "row_number"
+    t.bigint "catalog_product_id"
+    t.virtual "tsv", type: :tsvector, as: "to_tsvector('portuguese'::regconfig, COALESCE(search_text, ''::text))", stored: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_ai_knowledge_chunks_on_account_id"
+    t.index ["ai_knowledge_revision_id", "position"], name: "idx_on_ai_knowledge_revision_id_position_1102bfa20f"
+    t.index ["catalog_product_id"], name: "index_ai_knowledge_chunks_on_catalog_product_id"
+    t.index ["tsv"], name: "index_ai_knowledge_chunks_on_tsv", using: :gin
+  end
+
+  create_table "ai_knowledge_conflicts", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_knowledge_source_id", null: false
+    t.bigint "ai_knowledge_chunk_id"
+    t.bigint "catalog_product_id"
+    t.string "kind", default: "value", null: false
+    t.string "status", default: "open", null: false
+    t.jsonb "details", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "status"], name: "index_ai_knowledge_conflicts_on_account_id_and_status"
+    t.index ["ai_knowledge_source_id"], name: "index_ai_knowledge_conflicts_on_ai_knowledge_source_id"
+  end
+
+  create_table "ai_knowledge_gaps", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id", null: false
+    t.string "reason", null: false
+    t.string "fingerprint", null: false
+    t.string "product_name"
+    t.integer "occurrences", default: 0, null: false
+    t.datetime "last_occurred_at", null: false
+    t.jsonb "example_run_ids", default: [], null: false
+    t.string "faq_question"
+    t.string "faq_answer_fingerprint"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "ai_agent_id", "last_occurred_at"], name: "index_ai_knowledge_gaps_on_recent"
+    t.index ["account_id", "ai_agent_id", "reason", "fingerprint"], name: "index_ai_knowledge_gaps_on_group", unique: true
+  end
+
+  create_table "ai_knowledge_revisions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_knowledge_source_id", null: false
+    t.integer "number", null: false
+    t.string "status", default: "pending", null: false
+    t.string "failure_reason"
+    t.string "checksum"
+    t.bigint "byte_size", default: 0, null: false
+    t.integer "page_count"
+    t.integer "record_count"
+    t.integer "chunk_count", default: 0, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_ai_knowledge_revisions_on_account_id"
+    t.index ["ai_knowledge_source_id", "number"], name: "idx_on_ai_knowledge_source_id_number_f6c883a052", unique: true
+    t.index ["ai_knowledge_source_id", "status"], name: "idx_on_ai_knowledge_source_id_status_a0fa262dbb"
+  end
+
+  create_table "ai_knowledge_sources", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id"
+    t.string "name", null: false
+    t.string "kind", default: "document", null: false
+    t.string "status", default: "pending", null: false
+    t.string "failure_reason"
+    t.string "checksum"
+    t.bigint "byte_size", default: 0, null: false
+    t.integer "use_count", default: 0, null: false
+    t.datetime "expires_at"
+    t.datetime "discarded_at"
+    t.boolean "active", default: true, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "ai_agent_id"], name: "index_ai_knowledge_sources_on_account_id_and_ai_agent_id"
+    t.index ["account_id", "checksum"], name: "index_ai_knowledge_sources_on_account_id_and_checksum"
+    t.index ["account_id", "status"], name: "index_ai_knowledge_sources_on_account_id_and_status"
+  end
+
+  create_table "ai_lab_executions", force: :cascade do |t|
+    t.bigint "ai_lab_scenario_id", null: false
+    t.jsonb "results", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ai_lab_scenario_id", "id"], name: "index_ai_lab_executions_on_ai_lab_scenario_id_and_id"
+  end
+
+  create_table "ai_lab_scenarios", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "ai_agent_id", null: false
+    t.string "name", null: false
+    t.string "category", null: false
+    t.text "description"
+    t.text "expectation"
+    t.jsonb "script", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "ai_agent_id", "id"], name: "index_ai_lab_scenarios_on_account_id_and_ai_agent_id_and_id"
+  end
+
+  create_table "ai_reply_suggestions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "conversation_id", null: false
+    t.bigint "trigger_message_id", null: false
+    t.bigint "ai_agent_version_id", null: false
+    t.bigint "ai_agent_run_id", null: false
+    t.string "status", null: false
+    t.string "context_key", null: false
+    t.text "content"
+    t.bigint "reviewed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "conversation_id", "id"], name: "idx_on_account_id_conversation_id_id_b5c5fe3618"
+    t.index ["created_at", "id"], name: "index_ai_reply_suggestions_on_created_at_and_id"
+  end
+
+  create_table "ai_usage_periods", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "agent_scope", null: false
+    t.date "month", null: false
+    t.jsonb "totals", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "month", "agent_scope"], name: "index_ai_usage_periods_on_account_id_and_month_and_agent_scope", unique: true
+  end
+
+  create_table "ai_usage_prices", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "provider", null: false
+    t.string "model", null: false
+    t.string "currency", null: false
+    t.date "effective_on", null: false
+    t.decimal "input_price", precision: 16, scale: 6, null: false
+    t.decimal "output_price", precision: 16, scale: 6, null: false
+    t.decimal "cached_input_price", precision: 16, scale: 6
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "provider", "model", "effective_on"], name: "idx_on_account_id_provider_model_effective_on_7ee7c23770", unique: true
   end
 
   create_table "applied_slas", force: :cascade do |t|

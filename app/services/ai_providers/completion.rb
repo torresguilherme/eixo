@@ -13,7 +13,7 @@
 #     .call(messages: [{ role: 'system', content: '...' }, ...], schema: SCHEMA, max_output_tokens: 800)
 #   # => Response(content:, input_tokens:, output_tokens:, model:, latency_ms:, structured:)
 class AiProviders::Completion
-  Response = Struct.new(:content, :input_tokens, :output_tokens, :model, :latency_ms, :structured, keyword_init: true)
+  Response = Struct.new(:content, :input_tokens, :output_tokens, :cached_input_tokens, :model, :latency_ms, :structured, keyword_init: true)
 
   # kind: :auth, :rate_limit, :timeout, :unavailable, :bad_request,
   #       :unsupported_format, :invalid_response, :unsafe_endpoint
@@ -95,7 +95,12 @@ class AiProviders::Completion
 
   def usage_of(data)
     usage = data.is_a?(Hash) && data['usage'].is_a?(Hash) ? data['usage'] : {}
-    { input_tokens: usage['prompt_tokens'].to_i, output_tokens: usage['completion_tokens'].to_i }
+    { input_tokens: token_count(usage['prompt_tokens']), output_tokens: token_count(usage['completion_tokens']),
+      cached_input_tokens: token_count(usage.dig('prompt_tokens_details', 'cached_tokens')) }
+  end
+
+  def token_count(value)
+    value if value.is_a?(Integer) && !value.negative?
   end
 
   def elapsed_ms(started)

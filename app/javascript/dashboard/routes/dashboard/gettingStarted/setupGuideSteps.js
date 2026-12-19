@@ -73,7 +73,7 @@ export const SETUP_GUIDE_SECTIONS = [
         id: 'ai_agent',
         icon: 'i-lucide-headset',
         detect: 'aiAgent',
-        routeName: 'settings_ai_agent',
+        routeName: 'settings_ai_agent_central',
         titleKey: 'SETUP_GUIDE.STEPS.AI_AGENT.TITLE',
         descriptionKey: 'SETUP_GUIDE.STEPS.AI_AGENT.DESCRIPTION',
       },

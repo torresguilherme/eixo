@@ -3,7 +3,6 @@
 # they are written for the model, in Portuguese like the rest of the prompt.
 module AiAgents::Rules
   RULES = {
-    'ask_name' => 'No começo da conversa, pergunte o nome do cliente (se ainda não souber) e use-o nas respostas.',
     'one_question' => 'Faça uma pergunta por vez e espere a resposta antes de seguir.',
     'qualify_lead' => 'Antes de passar para a equipe, descubra o que o cliente precisa (produto ou serviço, quantidade, ' \
                       'prazo e cidade), para a equipe já chegar sabendo.',
@@ -21,7 +20,30 @@ module AiAgents::Rules
     'no_medical_advice' => 'Não dê diagnósticos, orientações de saúde ou indicações de remédios: passe para a equipe.'
   }.freeze
 
-  DEFAULT_RULES = %w[ask_name one_question handoff_discount handoff_complaint no_payment_confirmation].freeze
+  DEFAULT_RULES = %w[one_question handoff_discount handoff_complaint no_payment_confirmation].freeze
+  # The old "ask the name at the start" rule, replaced by NAME_TIMINGS. Dropped
+  # from saved settings on the next save and ignored until then.
+  LEGACY_RULES = %w[ask_name].freeze
+
+  COMMERCIAL_ACCURACY = <<~RULES.strip.freeze
+    - Use somente as informações da empresa acima. Nunca invente preços, descontos, produtos, disponibilidade, prazos, horários, garantias, políticas ou dados da empresa.
+    - Preço só do produto certo, exatamente como está na lista. Desconto ou condição especial só se estiver escrito acima.
+    - Se uma fonte diz por extenso que algo é gratuito, mantenha esse texto e cite a política (type: policy, amount: null). Não converta em preço numérico.
+    - Se uma parte da pergunta não puder ser confirmada, responda primeiro à parte verificada. Uma dúvida de preço não impede informar estoque verificado.
+    - Não repita valores sugeridos pelo cliente como contraoferta ou para negar um desconto. Informe a condição verificada ou diga que a equipe confirma.
+  RULES
+
+  # When the agent asks for the customer's name. The default answers first and
+  # asks only when the name is needed to go on: asking it up front made the
+  # real model ask before (or instead of) answering.
+  NAME_TIMINGS = {
+    'when_useful' => 'Responda primeiro ao que o cliente perguntou. Peça o nome ou outros dados pessoais só quando ' \
+                     'forem necessários para continuar o atendimento (por exemplo, para a equipe registrar um pedido ' \
+                     'ou um agendamento).',
+    'early' => 'Depois de responder à primeira dúvida do cliente, pergunte o nome dele, se ainda não souber, e use-o ' \
+               'nas respostas.',
+    'never' => 'Não pergunte o nome do cliente; use-o só se ele mesmo disser.'
+  }.freeze
 
   TONES = {
     'friendly' => 'Seja simpático e acolhedor, tratando o cliente por "você".',

@@ -19,8 +19,13 @@ const toPayload = agent => ({
       },
       { deep: false }
     ),
-    settings: snakecaseKeys(agent.settings || {}, { deep: true }),
+    ...(agent.settings && {
+      settings: snakecaseKeys(agent.settings, { deep: true }),
+    }),
   },
+  // Top-level on purpose: `draft: true` asks create to leave the agent's first
+  // version as a draft (the central's onboarding), instead of published.
+  ...(agent.draft ? { draft: true } : {}),
 });
 
 // The AI agents of the account (one per inbox) and the company's AI provider
@@ -30,6 +35,7 @@ export const useAiAgentsStore = defineStore('aiAgents', {
     records: [],
     apiKeyConfigured: false,
     provider: { configured: false, providers: [] },
+    settings: { paused: false, pausedAt: null, pausedBy: null },
     hasLoaded: false,
     uiFlags: { fetching: false, saving: false },
   }),
@@ -48,6 +54,12 @@ export const useAiAgentsStore = defineStore('aiAgents', {
         const { data } = await AiAgentsAPI.get();
         this.records = camelcaseKeys(data.payload || [], { deep: true });
         this.apiKeyConfigured = Boolean(data.meta?.api_key_configured);
+        if (data.meta?.paused !== undefined) {
+          this.settings = {
+            ...this.settings,
+            paused: Boolean(data.meta.paused),
+          };
+        }
         if (data.meta?.provider) {
           this.provider = camelcaseKeys(data.meta.provider, { deep: true });
         }
@@ -67,10 +79,7 @@ export const useAiAgentsStore = defineStore('aiAgents', {
           ? await AiAgentsAPI.update(agent.id, toPayload(agent))
           : await AiAgentsAPI.create(toPayload(agent));
         const saved = camelcaseKeys(data.payload, { deep: true });
-        this.records = [
-          ...this.records.filter(record => record.id !== saved.id),
-          saved,
-        ];
+        this.replaceRecord(saved);
         return saved;
       } catch (error) {
         return throwErrorMessage(error);
@@ -108,12 +117,13 @@ export const useAiAgentsStore = defineStore('aiAgents', {
       }
     },
 
-    async preview(agent, messages, memory = null) {
+    async preview(agent, messages, memory = null, options = {}) {
       try {
         const { data } = await AiAgentsAPI.preview(
           toPayload(agent).ai_agent,
           messages,
-          memory
+          memory,
+          options
         );
         // The memory goes back to the server as it came: keep its keys.
         const { memory: nextMemory = null, ...payload } = data.payload || {};
@@ -124,6 +134,279 @@ export const useAiAgentsStore = defineStore('aiAgents', {
       } catch (error) {
         return throwErrorMessage(error);
       }
+    },
+
+    async replayTurn(agentId, payload) {
+      try {
+        const { data } = await AiAgentsAPI.replayTurn(agentId, payload);
+        const { memory, ...result } = data.payload;
+        return { ...camelcaseKeys(result, { deep: true }), memory };
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async fetchKnowledgeSources(agentId) {
+      try {
+        const { data } = await AiAgentsAPI.knowledgeSources(agentId);
+        return {
+          sources: camelcaseKeys(data.payload || [], { deep: true }),
+          meta: camelcaseKeys(data.meta || {}, { deep: true }),
+        };
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async createKnowledgeSource(agentId, attributes) {
+      try {
+        const { data } = await AiAgentsAPI.createKnowledgeSource(
+          agentId,
+          attributes
+        );
+        return camelcaseKeys(data.payload, { deep: true });
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async updateKnowledgeSource(agentId, sourceId, attributes) {
+      try {
+        const { data } = await AiAgentsAPI.updateKnowledgeSource(
+          agentId,
+          sourceId,
+          attributes
+        );
+        return camelcaseKeys(data.payload, { deep: true });
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async destroyKnowledgeSource(agentId, sourceId) {
+      try {
+        await AiAgentsAPI.destroyKnowledgeSource(agentId, sourceId);
+        return true;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async reprocessKnowledgeSource(agentId, sourceId) {
+      try {
+        const { data } = await AiAgentsAPI.reprocessKnowledgeSource(
+          agentId,
+          sourceId
+        );
+        return camelcaseKeys(data.payload, { deep: true });
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async fetchKnowledgeContent(agentId, sourceId) {
+      try {
+        const { data } = await AiAgentsAPI.knowledgeContent(agentId, sourceId);
+        return {
+          chunks: camelcaseKeys(data.payload?.chunks || [], { deep: true }),
+          total: data.payload?.total || 0,
+        };
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async fetchKnowledgeConflicts(agentId, sourceId) {
+      try {
+        const { data } = await AiAgentsAPI.knowledgeConflicts(
+          agentId,
+          sourceId
+        );
+        return camelcaseKeys(data.payload || [], { deep: true });
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async resolveKnowledgeConflict(agentId, conflictId, status) {
+      try {
+        await AiAgentsAPI.resolveKnowledgeConflict(agentId, conflictId, status);
+        return true;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async fetchDraft(agentId) {
+      try {
+        const { data } = await AiAgentsAPI.showDraft(agentId);
+        return {
+          draft: data.payload
+            ? camelcaseKeys(data.payload, { deep: true })
+            : null,
+          publishedNumber: data.meta?.published_number,
+          metaRevision: data.meta?.revision,
+        };
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async saveDraft(agentId, changes, revision) {
+      try {
+        const { data } = await AiAgentsAPI.saveDraft(
+          agentId,
+          snakecaseKeys(changes, { deep: true }),
+          revision
+        );
+        return {
+          draft: data.payload
+            ? camelcaseKeys(data.payload, { deep: true })
+            : null,
+          publishedNumber: data.meta?.published_number,
+          metaRevision: data.meta?.revision,
+        };
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async discardDraft(agentId, revision) {
+      try {
+        await AiAgentsAPI.discardDraft(agentId, revision);
+        return true;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async publish(agentId, note, revision) {
+      try {
+        const { data } = await AiAgentsAPI.publish(agentId, note, revision);
+        const saved = camelcaseKeys(data.payload, { deep: true });
+        this.replaceRecord(saved);
+        return saved;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async fetchVersions(agentId) {
+      try {
+        const { data } = await AiAgentsAPI.versions(agentId);
+        return camelcaseKeys(data.payload || [], { deep: true });
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async fetchVersion(agentId, versionId) {
+      try {
+        const { data } = await AiAgentsAPI.showVersion(agentId, versionId);
+        return camelcaseKeys(data.payload, { deep: true });
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async restoreVersion(agentId, versionId) {
+      try {
+        const { data } = await AiAgentsAPI.restoreVersion(agentId, versionId);
+        return {
+          draft: data.payload
+            ? camelcaseKeys(data.payload, { deep: true })
+            : null,
+          publishedNumber: data.meta?.published_number,
+          metaRevision: data.meta?.revision,
+        };
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async createChannel(agentId, attributes) {
+      try {
+        const { data } = await AiAgentsAPI.createChannel(agentId, attributes);
+        const channel = camelcaseKeys(data.payload, { deep: true });
+        this.addChannel(agentId, channel);
+        return channel;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async updateChannel(agentId, channelId, attributes) {
+      try {
+        const { data } = await AiAgentsAPI.updateChannel(
+          agentId,
+          channelId,
+          attributes
+        );
+        const channel = camelcaseKeys(data.payload, { deep: true });
+        this.addChannel(agentId, channel);
+        return channel;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async destroyChannel(agentId, channelId) {
+      try {
+        await AiAgentsAPI.destroyChannel(agentId, channelId);
+        this.records = this.records.map(agent =>
+          agent.id === agentId
+            ? {
+                ...agent,
+                channels: (agent.channels || []).filter(
+                  channel => channel.id !== channelId
+                ),
+              }
+            : agent
+        );
+        return true;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async fetchSettings() {
+      try {
+        const { data } = await AiAgentsAPI.getSettings();
+        this.settings = camelcaseKeys(data.payload, { deep: true });
+        return this.settings;
+      } catch (error) {
+        return throwErrorMessage(error);
+      }
+    },
+
+    async setPaused(paused) {
+      this.uiFlags.saving = true;
+      try {
+        const { data } = await AiAgentsAPI.setPaused(paused);
+        this.settings = camelcaseKeys(data.payload, { deep: true });
+        return this.settings;
+      } catch (error) {
+        return throwErrorMessage(error);
+      } finally {
+        this.uiFlags.saving = false;
+      }
+    },
+
+    replaceRecord(agent) {
+      this.records = [
+        ...this.records.filter(record => record.id !== agent.id),
+        agent,
+      ];
+    },
+
+    addChannel(agentId, channel) {
+      this.records = this.records.map(agent => {
+        if (agent.id !== agentId) return agent;
+        const channels = (agent.channels || []).filter(
+          item => item.id !== channel.id
+        );
+        return { ...agent, channels: [...channels, channel] };
+      });
     },
   },
 });

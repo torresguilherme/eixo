@@ -9,7 +9,6 @@ export const buildBusinessDescription = (t, account) => {
 
 // Mirrors AiAgents::Rules on the server.
 export const RULES = [
-  'ask_name',
   'one_question',
   'qualify_lead',
   'handoff_purchase',
@@ -23,7 +22,6 @@ export const RULES = [
   'no_medical_advice',
 ];
 export const DEFAULT_RULES = [
-  'ask_name',
   'one_question',
   'handoff_discount',
   'handoff_complaint',
@@ -32,6 +30,8 @@ export const DEFAULT_RULES = [
 export const TONES = ['friendly', 'formal', 'casual'];
 export const LENGTHS = ['short', 'medium', 'detailed'];
 export const EMOJI_MODES = ['never', 'moderate', 'natural'];
+// When the agent asks the customer's name (AiAgents::Rules::NAME_TIMINGS).
+export const NAME_TIMINGS = ['when_useful', 'early', 'never'];
 export const PROFILE_FIELDS = [
   'address',
   'serviceArea',
@@ -58,6 +58,7 @@ export const newSettings = () => ({
   tone: 'friendly',
   replyLength: 'short',
   emojiMode: 'moderate',
+  nameTiming: 'when_useful',
   rules: [...DEFAULT_RULES],
   faq: [],
 });
@@ -72,7 +73,6 @@ export const TEMPLATES = [
     replyLength: 'short',
     emojiMode: 'moderate',
     rules: [
-      'ask_name',
       'one_question',
       'handoff_purchase',
       'handoff_discount',
@@ -103,7 +103,6 @@ export const TEMPLATES = [
     replyLength: 'short',
     emojiMode: 'never',
     rules: [
-      'ask_name',
       'one_question',
       'schedule_collect',
       'no_medical_advice',
@@ -118,7 +117,6 @@ export const TEMPLATES = [
     replyLength: 'short',
     emojiMode: 'moderate',
     rules: [
-      'ask_name',
       'one_question',
       'schedule_collect',
       'handoff_discount',
@@ -132,7 +130,6 @@ export const TEMPLATES = [
     replyLength: 'short',
     emojiMode: 'never',
     rules: [
-      'ask_name',
       'one_question',
       'qualify_lead',
       'handoff_discount',
@@ -147,7 +144,6 @@ export const TEMPLATES = [
     replyLength: 'medium',
     emojiMode: 'never',
     rules: [
-      'ask_name',
       'qualify_lead',
       'schedule_collect',
       'handoff_discount',
@@ -161,7 +157,6 @@ export const TEMPLATES = [
     replyLength: 'medium',
     emojiMode: 'moderate',
     rules: [
-      'ask_name',
       'one_question',
       'qualify_lead',
       'handoff_purchase',
@@ -175,7 +170,6 @@ export const TEMPLATES = [
     replyLength: 'short',
     emojiMode: 'moderate',
     rules: [
-      'ask_name',
       'one_question',
       'schedule_collect',
       'handoff_purchase',

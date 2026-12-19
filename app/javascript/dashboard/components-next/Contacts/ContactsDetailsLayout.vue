@@ -163,6 +163,8 @@ const closeMobileSidebar = () => {
           sm
           class="!rounded-full rtl:rotate-180"
           :class="{ 'bg-n-alpha-2': isContactSidebarOpen }"
+          :aria-label="t('CONTACTS_LAYOUT.SIDEBAR.LABEL')"
+          :aria-expanded="isContactSidebarOpen"
           :icon="
             isContactSidebarOpen
               ? 'i-lucide-panel-right-close'

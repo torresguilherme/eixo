@@ -52,6 +52,9 @@ gem 'net-smtp',  '~> 0.3.4'
 # Prevent CSV injection
 gem 'csv-safe'
 gem 'rubyzip', '~> 3.7', require: false
+# Read the text of PDF knowledge-base documents. Pure Ruby (no system binary),
+# MIT; pages without extractable text are reported as a scanned file.
+gem 'pdf-reader', '~> 2.16', require: false
 
 ##-- for active storage --##
 gem 'aws-sdk-s3', require: false

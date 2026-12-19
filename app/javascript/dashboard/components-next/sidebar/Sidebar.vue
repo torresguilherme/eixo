@@ -1162,7 +1162,7 @@ const menuItems = computed(() => {
           name: 'Settings AI Agent',
           label: t('AI_AGENT.HEADER'),
           icon: 'i-lucide-headset',
-          to: accountScopedRoute('settings_ai_agent'),
+          to: accountScopedRoute('settings_ai_agent_central'),
         },
         {
           name: 'Settings Templates',
