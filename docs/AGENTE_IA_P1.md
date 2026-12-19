@@ -532,5 +532,7 @@ os critérios em aberto para o aceite integrado.
 
 A [homologação técnica](AGENTE_IA_P1_HOMOLOGACAO.md) registra ensaios sob carga,
 teclado e zoom, o retorno controlado da imagem da beta.15 e as condições ainda
-em aberto. A [matriz de validação com modelo real](AGENTE_IA_P1_VALIDACAO_REAL.md)
-está preparada para uma autorização separada.
+em aberto, incluindo a retomada das travas, do desempenho e da acessibilidade.
+A [matriz de validação com modelo real](AGENTE_IA_P1_VALIDACAO_REAL.md)
+registra a rodada autorizada de 19/12/2026, o consumo conciliado e os critérios
+ainda pendentes para o aceite da beta.16.

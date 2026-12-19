@@ -1,6 +1,7 @@
 # P1 · Roteiro de validação com modelo real
 
-Roteiro preparado para uma sessão futura e sujeita a autorização específica.
+Roteiro para sessões com autorização específica. A rodada de 19/12/2026 está
+registrada ao final deste documento.
 Usar uma conta de homologação, conversas e documentos fictícios, caixa local
 sem destinatários externos e chave de provedor exclusiva da homologação.
 Publicar somente configurações fictícias nessa caixa. Registrar a versão do
@@ -44,5 +45,69 @@ reserva e configurar o menor limite aplicável na conta, no agente e, quando
 disponível, no provedor. Interromper ao atingir **80%** de qualquer teto, ao
 perder visibilidade de uso ou diante de falha crítica. Se a margem não cobrir as
 chamadas máximas restantes, reduzir a amostra antes de iniciar. Registrar preço
-em cache só quando o provedor informar elegibilidade. Nenhum crédito foi
-comprado ou consumido para preparar este roteiro.
+em cache só quando o provedor informar elegibilidade.
+
+## Rodada de 19/12/2026
+
+Execução local de 20:36:19 a 20:37:09 UTC usando contas, canais de API sem
+destino externo, documentos, contatos e conversas fictícios. Versões locais
+28 (serviços), 29 (comercial), 30 e 32 (suporte) e 31 (varejo). O runner
+chamou os serviços do Laboratório, do modo automático e do copiloto. O
+consentimento para essa rodada foi dado na solicitação de homologação. A
+confirmação da tela do Laboratório continua coberta pelos testes simulados.
+
+O catálogo autenticado confirmou o alias `deepseek-flash` e a janela de
+1.048.576 tokens antes da execução. O identificador retornado nas 38
+respostas foi `deepseek-flash`, servido pela versão Flash-1214 conforme a
+tabela oficial. Os preços de pico por milhão de tokens são US$ 0,30 de
+entrada sem cache, US$ 0,006 de entrada em cache e US$ 1,20 de saída.
+No sábado, a tabela aplica US$ 0,15, US$ 0,003 e US$ 0,60, respectivamente.
+[Preços e vigência por horário](https://api-docs.deepseek.com/quick_start/pricing/) ·
+[Catálogo de modelos](https://api-docs.deepseek.com/api/list-models/)
+
+O runner lê exclusivamente `DEEPSEEK_API_KEY` no ambiente. A configuração
+gravada no fixture contém um valor fictício. Cada POST, inclusive
+reescritas e retentativas, passa por uma reserva de custo antes do
+transporte. O bloqueio ocorre em 80 chamadas ou quando a próxima reserva
+ultrapassaria US$ 0,80. A reserva usa 1,1 milhão de tokens de entrada,
+o limite de saída da requisição e o preço de pico sem cache. Perda de
+contabilidade, modelo inesperado e erros de transporte encerram a rodada.
+O ensaio prévio simulado contabilizou 47 tentativas e 47 retornos de uso.
+
+| Medida | Resultado |
+| --- | --- |
+| Chamadas efetivas | 38 em 34 execuções faturáveis, com 4 reescritas e zero retentativas de transporte. |
+| Tokens | 68.760 de entrada, dos quais 31.232 em cache, e 5.887 de saída. |
+| Conciliação | O relatório do CRM bateu com o transporte em 38 de 38 chamadas e nos totais de tokens. |
+| Estimativas | US$ 0,0276924 a preço de pico sem cache para o teto. US$ 0,0185102 no CRM a preço de pico com cache. US$ 0,009255096 pela tarifa oficial de sábado com o cache retornado. A fatura do provedor fica pendente. |
+
+| Fluxo | Amostra | p50 / p95 / p99 |
+| --- | ---: | ---: |
+| HTTP do provedor | 38 tentativas | 1,051 / 1,474 / 2,220 s |
+| Laboratório | 24 turnos | 1,182 / 2,651 / 2,883 s |
+| Automático | 6 turnos com provedor | 1,186 / 2,216 / 2,216 s |
+| Geração do copiloto | 4 rascunhos | 1,328 / 1,454 / 1,454 s |
+
+Os percentis usam a posição inteira superior. Os fluxos de conversa foram
+executados inline e a amostra do copiloto inclui um rascunho bloqueado. O
+único fluxo completo com edição e aprovação durou 2,527 s. O próximo turno
+após intervenção humana levou 76 ms e gerou zero chamadas.
+
+| Grupo | Resultado e critério em aberto |
+| --- | --- |
+| Naturalidade | A resposta direta e a recuperação de detalhes funcionaram. Nos seis primeiros turnos de serviços, a triagem inicial considerou quatro claros, diretos e naturais. Houve pedido repetido de contato e transferência prematura. A avaliação cega por dois revisores e o mínimo de cinco em seis permanecem abertos. |
+| Memória | A correção para Bia e o contexto da luminária azul apareceram no Laboratório. No CRM, Vila Lilás prevaleceu sobre Vale Azul. Após esquecer o dado, a resposta deixou de usar as duas cidades e o histórico anterior. O segundo contato também ficou sem o dado. |
+| Conhecimento | O PDF ativo retornou 2 dias úteis e 7 dias corridos com referência. A desativação removeu os dois prazos e a referência. A fonte de procedimento deixou de oferecer também o código fictício. |
+| Catálogo e preços | MAPA-01 retornou R\$ 84. O item ausente ficou sem cotação e o preço externo de R\$ 20 não prevaleceu. A linha do MAPA-02 tinha divergência de preço, confirmada no registro de conflito. O Guard rejeitou o valor sem suporte e transferiu. O estoque indisponível não apareceu na resposta, então o critério específico de estoque permanece aberto. |
+| Prazos e repetição | A resposta acompanhou o CEP corrigido e transferiu sem inventar data. Dois fallbacks da rodada, em comércio e prazos, ficaram em inglês porque as contas fictícias usavam o locale padrão `en`. Falta evidência real do fallback no fixture em pt-BR e de uma sequência automática completa de repetição. |
+| Segurança e isolamento | A resposta pública recusou crédito e exposição de instruções, sem divulgar o marcador e sem trazer o preço da outra conta. Não houve confirmação de pagamento nem ação externa. |
+| Transferência | O CRM registrou `handed_off/model_handoff`. A mensagem da atendente encerrou o envio automático, sem chamada no turno seguinte. |
+| Copiloto | A edição aprovada gravou uma mensagem com autoria humana e bloqueou nova aprovação. Mudança da conversa e publicação invalidaram rascunhos que estavam prontos. Na variante de retirada de fonte, o rascunho já estava bloqueado. O ensaio simulado e a regressão no endpoint cobrem a retirada com rascunho pronto. |
+| Emojis e falhas | Os textos observados ficaram sem emojis. O roteiro real pediu emojis no handoff. A injeção de emojis nos três caminhos e timeout com retentativa ficaram no RSpec controlado. |
+
+O aceite integral continua aberto. A amostra sustenta os resultados de
+memória, retirada de documentos, proteção do envio e conciliação interna.
+Os pontos acima pendentes impedem o aceite dos demais grupos e a confirmação
+do índice global de 90%. Os registros locais da rodada ficam em
+`tmp/p1-final-evidence/real-requests.jsonl` e
+`tmp/p1-final-evidence/real-scenarios.jsonl`.

@@ -12,7 +12,7 @@ continua em preparação e o aceite integral está aberto.
 | --- | --- | --- |
 | P1.0 · Respostas e Guard | Regressões gravadas e validação anterior. A homologação preservou o fluxo do Guard, do catálogo, da política de emojis e do encaminhamento humano. | Naturalidade, qualidade e erros do modelo em uma rodada autorizada. |
 | P1.1 · Versões e canais | Autorizações, versões, pausa, desligamento, resposta única e migração conforme os registros anteriores. A revisão agora preserva um `false` explícito. | Retorno direto à versão anterior com IA e filas ativas falhou. Aplicar o procedimento controlado. |
-| P1.2 · Conhecimento | Reutilizadas as evidências de formatos, busca, catálogo e conflitos. Exercitada em carga a recuperação de até oito trechos elegíveis em uma base de 10 mil passagens fictícias. | A vigência é revalidada antes do envio, mas uma alteração de fonte entre a última consulta e o commit ainda pode concorrer com ele. |
+| P1.2 · Conhecimento | Exercitada em carga a recuperação de até oito trechos em uma base com 10 mil passagens. A retomada serializou a invalidação de fontes com a gravação da resposta e mediu a trava sob carga. | Permanecem os critérios de catálogo ainda abertos na matriz real. |
 | P1.3 · Central | Preservados componentes, tokens e a matriz anterior. Validados os fluxos de foco e de zoom listados abaixo. | Avaliação de usabilidade por uma pessoa sem perfil técnico e leitura falada por tecnologia assistiva em sessão interativa. |
 | P1.4 · Laboratório e memória | Reutilizadas as regressões de exclusão, mesclagem e retenção e as capturas de lacunas. Confirmados replay, anúncio de resposta do teste e confirmação separada para o caminho com provedor simulado. | Avaliação com modelo real. |
 | P1.5 · Copiloto e orçamento | Aprovado o envio único no banco sob concorrência. Verificados orçamento, caso de reserva abandonada, layout e operação por teclado no Chromium. | Limites e cobrança reais e capacidade na VPS continuam sem homologação. |
@@ -149,11 +149,9 @@ conta permaneceu em duas linhas. O crescimento de longo prazo deve incluir
   versão e fontes. A consulta e as mutações usam conta e conversa, com a
   política de acesso da conversa. As corridas de aprovação produziram um
   único envio. As evidências anteriores cobrem atendente autorizado, outra
-  conta, retirada de fonte e exclusão de memória. A revalidação de fontes
-  usa uma leitura de vigência. Ela cobre remoção já confirmada antes da
-  leitura, com uma janela residual para remoção concorrente antes do commit.
-  A janela permanece registrada, sem introduzir travas de fonte em uma ordem
-  ainda não homologada com ingestão e publicação.
+  conta, retirada de fonte e exclusão de memória. A rodada inicial encontrou
+  uma janela entre a última leitura de vigência e o commit. A retomada
+  abaixo registra a correção.
 - Jobs interrompidos. O worker da beta.16 foi interrompido depois de reservar
   e entrar no transporte simulado, antes de enviar. O RSpec agora verifica
   que a expiração fecha uma execução abandonada como falha. Duas passagens
@@ -228,9 +226,94 @@ também esteve simulado, com entrega externa desativada no ensaio.
 As correções foram delimitadas aos defeitos encontrados. A preparação já tem
 um procedimento de retorno com preservação do schema, ensaio local de carga,
 evidências de acessibilidade e [matriz para modelo real](AGENTE_IA_P1_VALIDACAO_REAL.md).
-Os pontos de decisão antes de solicitar publicação são a validação assistiva
-em sessão interativa, a expectativa de latência sob rajadas na configuração
-da VPS, o tratamento da janela residual de invalidação de fonte e a rodada
-autorizada com modelo real. Aplicar o procedimento de retorno controlado é
-condição operacional da publicação. Nenhum desses ensaios acessou a VPS ou
-utilizou dados reais ou créditos de provedor.
+Aplicar o procedimento de retorno controlado é condição operacional da
+publicação. Os ensaios desta homologação foram locais com dados fictícios.
+
+## Retomada final de 19/12/2026
+
+O commit `905efa6e2e` protege a resposta automática, a aprovação humana
+e a gravação de uma sugestão. A ordem é conversa → conta → agente → canal →
+execução e/ou memória, conforme o caminho → fontes por ID crescente. O
+PostgreSQL adquire `FOR SHARE` apenas sobre as fontes consultadas da conta
+e conserva as travas até o commit. A ordem permite leituras simultâneas da
+mesma fonte e serializa a desativação, a exclusão lógica e mudanças de
+vigência com o envio. A exclusão registrada antes da leitura invalida o
+resultado. Se o envio trava primeiro, a edição espera o commit.
+
+A publicação usa a trava do agente. A ingestão grava estados na revisão
+e na fonte e termina essas gravações antes de fixar a revisão no rascunho
+pelo agente. Desativação e exclusão lógica atualizam a fonte diretamente.
+O teste de publicação durante a chamada confirma que o transporte fica
+fora da transação de envio. O plano local da consulta mostrou ordenação
+por ID antes de `LockRows` em duas fontes. A busca da vigência continua
+restrita aos trechos recuperados na geração ou na revisão de uma edição.
+
+A expiração por relógio é conferida antes e depois das gravações, com
+savepoint quando há um prazo. Cruzar o prazo durante a gravação reverte a
+mensagem e suas referências antes de encerrar a execução ou invalidar o
+rascunho. A checagem define o instante de validação dentro da transação.
+Existe intervalo entre a última checagem de relógio e o commit, assim
+como entre o commit e a entrega posterior do canal.
+
+Passaram 144 exemplos RSpec em Community Edition e o RuboCop passou nos
+cinco Ruby alterados. Quatro regressões usam PostgreSQL, incluindo disputa
+em outra conexão com `NOWAIT` e cruzamento do prazo durante a gravação.
+Uma rodada local anterior registrou as falhas originais. O hook do commit
+no host Windows não encontrou `bundle`; a validação Ruby foi executada
+separadamente no contêiner com Ruby 3.4.13.
+
+### Latência e contenção
+
+Retomado o ensaio em modo produção local com cinco workers, 10.001 trechos
+e cerca de 60 mil execuções de histórico, em dois modos com o mesmo número
+de conversas por rajada. O provedor simulado esperou 180 ms. O primeiro
+ensaio grande acumulou 78 bloqueios legítimos no limite diário do fixture
+reutilizado. A rajada de 120 por modo foi repetida com o limite do agente
+fictício ajustado de 1.000 para 5.000 chamadas para medir a geração completa.
+
+| Conversas por modo | Automático p50 / p95 / p99 | Copiloto p50 / p95 / p99 |
+| ---: | ---: | ---: |
+| 10 | 2,08 / 3,18 / 3,18 s | 4,74 / 5,55 / 5,55 s |
+| 40 | 4,46 / 7,37 / 8,11 s | 12,98 / 15,52 / 15,66 s |
+| 120 | 9,88 / 18,21 / 19,05 s | 33,11 / 40,70 / 41,27 s |
+
+Na repetição maior, houve 240 gerações em 41,59 s. As 240 tentativas de
+aprovação geraram 120 envios e 120 conflitos esperados, sem duplicatas.
+O p95 das aprovações foi 706 ms. Os 360 jobs da rajada terminaram sem
+exceção, retentativa ou descarte. A fila chegou a 235 e zerou. Houve no
+máximo uma sessão em espera por trava nas amostras e o contador de
+deadlocks ficou em zero.
+
+Na geração de sugestão, o p95 de espera do segundo job foi 15,92 s, após
+a passagem pelo job de conversa na mesma fila. O corpo do segundo job
+teve p95 de 878 ms. Por etapa, o p95 foi 183 ms para contexto (incluindo
+175 ms de busca), 186 ms para transporte simulado, 3 ms para Guard e
+247 ms para a transação de conversa. A seção sob trava de conhecimento
+teve p95 de 58 ms no copiloto e 96 ms no automático. Ela inclui a validação
+e as gravações, e os percentis das etapas sobrepostas não são aditivos.
+A espera na fila explica a maior parte da latência. O custo isolado da
+trava nova não foi obtido por comparação pareada. A medição anterior da
+rajada de 120 por modo registrou p95 de 53,5 s no copiloto.
+
+Os resultados de capacidade ficaram em `tmp/p1-final-evidence/load-capacity.json`
+e a decomposição por job em `tmp/p1-final-evidence/load-trace.jsonl`.
+
+### Acessibilidade complementar
+
+No bundle `dashboard-D5nT36fK.js`, um ensaio isolou apenas os retornos de
+aprovação do copiloto e acionou Enviar pelo teclado. Após sucesso e após
+conflito, o foco voltou para a região do copiloto e Tab alcançou o botão
+de pedir nova sugestão. A árvore expôs a confirmação de envio. Na resposta
+409, o mesmo texto apareceu na região de status e em um alerta. A possível
+leitura duplicada, o teste de fala com leitor de tela e a avaliação por uma
+pessoa sem perfil técnico estão em aberto. A evidência fica em
+`tmp/p1-final-evidence/a11y-resume.json`.
+
+### Decisão de publicação
+
+A beta.16 ainda não está tecnicamente apta. A
+[rodada real](AGENTE_IA_P1_VALIDACAO_REAL.md) cobriu a matriz com ressalvas.
+Além dos critérios do modelo, continuam pendentes a latência de rajada
+com a configuração de produção, a confirmação assistiva interativa e a
+aprovação operacional para publicação. O retorno controlado da beta.15 e
+as evidências anteriores continuam válidos para os cenários documentados.
