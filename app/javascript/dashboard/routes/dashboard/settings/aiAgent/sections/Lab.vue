@@ -160,11 +160,21 @@ defineExpose({ refreshVersions });
         <div class="mt-3 grid gap-3 sm:grid-cols-2">
           <label class="grid gap-1 text-sm text-n-slate-11">
             {{ t('AI_AGENT.CENTRAL.LAB.FICTIONAL_NAME') }}
-            <input v-model="fictionalName" maxlength="200" class="!mb-0" />
+            <input
+              v-model="fictionalName"
+              type="text"
+              maxlength="200"
+              class="!mb-0"
+            />
           </label>
           <label class="grid gap-1 text-sm text-n-slate-11">
             {{ t('AI_AGENT.CENTRAL.LAB.FICTIONAL_CITY') }}
-            <input v-model="fictionalCity" maxlength="200" class="!mb-0" />
+            <input
+              v-model="fictionalCity"
+              type="text"
+              maxlength="200"
+              class="!mb-0"
+            />
           </label>
           <label class="grid gap-1 text-sm text-n-slate-11 sm:col-span-2">
             {{ t('AI_AGENT.CENTRAL.LAB.RECORDING') }}

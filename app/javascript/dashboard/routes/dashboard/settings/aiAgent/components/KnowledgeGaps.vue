@@ -134,6 +134,7 @@ defineExpose({ refresh });
               {{ t('AI_AGENT.GAPS.QUESTION') }}
               <input
                 v-model="question"
+                type="text"
                 required
                 maxlength="300"
                 class="!mb-0"

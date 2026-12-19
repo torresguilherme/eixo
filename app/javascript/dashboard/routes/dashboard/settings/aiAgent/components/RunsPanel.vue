@@ -308,8 +308,9 @@ onMounted(() => load());
                 conversation_id: detail.conversation_id,
               })
             "
-            >{{ t('AI_AGENT.RUNS.CONVERSATION') }}</RouterLink
           >
+            {{ t('AI_AGENT.RUNS.CONVERSATION') }}
+          </RouterLink>
           <form
             class="grid gap-2 border-t border-n-weak pt-2 sm:grid-cols-2"
             @submit.prevent="review"
@@ -325,7 +326,7 @@ onMounted(() => load());
             </label>
             <label class="grid gap-1">
               {{ t('AI_AGENT.RUNS.NOTE') }}
-              <input v-model="note" maxlength="300" class="!mb-0" />
+              <input v-model="note" type="text" maxlength="300" class="!mb-0" />
             </label>
             <Button
               class="justify-self-start"

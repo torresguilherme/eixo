@@ -206,7 +206,13 @@ const loadOnOpen = event => {
       <form class="grid gap-3 sm:grid-cols-2" @submit.prevent="save">
         <label class="grid gap-1 text-sm text-n-slate-12">
           {{ t('AI_AGENT.SCENARIOS.NAME') }}
-          <input v-model="form.name" required maxlength="100" class="!mb-0" />
+          <input
+            v-model="form.name"
+            type="text"
+            required
+            maxlength="100"
+            class="!mb-0"
+          />
         </label>
         <label class="grid gap-1 text-sm text-n-slate-12">
           {{ t('AI_AGENT.SCENARIOS.CATEGORY') }}
@@ -254,7 +260,12 @@ const loadOnOpen = event => {
           </summary>
           <label class="mt-2 grid gap-1 text-sm text-n-slate-12">
             {{ t('AI_AGENT.CENTRAL.LAB.FICTIONAL_NAME') }}
-            <input v-model="form.memory" maxlength="200" class="!mb-0" />
+            <input
+              v-model="form.memory"
+              type="text"
+              maxlength="200"
+              class="!mb-0"
+            />
           </label>
           <label class="mt-2 grid gap-1 text-sm text-n-slate-12">
             {{ t('AI_AGENT.SCENARIOS.RECORDINGS') }}

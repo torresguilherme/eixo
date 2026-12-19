@@ -175,6 +175,7 @@ defineExpose({ reload: load });
       ref="reviewDialog"
       type="edit"
       width="2xl"
+      overflow-y-auto
       :title="t('AI_AGENT.CENTRAL.PUBLISH.REVIEW_TITLE')"
       :description="t('AI_AGENT.CENTRAL.PUBLISH.REVIEW_HELP')"
       :confirm-button-label="t('AI_AGENT.CENTRAL.PUBLISH.CONFIRM')"

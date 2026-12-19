@@ -133,7 +133,7 @@ watch(() => props.resetKey, restart);
           <p class="text-sm font-semibold truncate text-n-slate-12">
             {{ agentName || t('AI_AGENT.DEFAULTS.NAME') }}
           </p>
-          <p class="text-xs text-n-slate-10">
+          <p class="text-xs text-n-slate-11">
             {{ t('AI_AGENT.TEST.SUBTITLE') }}
           </p>
         </div>
@@ -197,7 +197,7 @@ watch(() => props.resetKey, restart);
         <div v-if="message.diagnostics" class="self-start px-1">
           <button
             type="button"
-            class="text-xs text-n-slate-10 hover:text-n-slate-12"
+            class="text-xs text-n-slate-11 hover:text-n-slate-12"
             :aria-expanded="openDetails === index"
             @click="toggleDetails(index)"
           >
@@ -291,7 +291,7 @@ watch(() => props.resetKey, restart);
       </template>
       <div
         v-if="thinking"
-        class="self-start px-3 py-2 text-sm rounded-lg bg-n-solid-1 text-n-slate-10 outline outline-1 outline-n-weak"
+        class="self-start px-3 py-2 text-sm rounded-lg bg-n-solid-1 text-n-slate-11 outline outline-1 outline-n-weak"
       >
         {{ t('AI_AGENT.TEST.THINKING') }}
       </div>

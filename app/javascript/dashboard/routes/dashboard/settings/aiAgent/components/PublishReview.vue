@@ -53,7 +53,12 @@ const display = (value, field) => {
       <li
         v-for="change in changes"
         :key="change.field"
-        class="grid grid-cols-[minmax(0,10rem)_1fr] gap-2 px-3 py-2 text-sm"
+        class="grid gap-2 px-3 py-2 text-sm"
+        :class="
+          change.field === FAQ_FIELD
+            ? 'grid-cols-1 sm:grid-cols-[minmax(0,10rem)_1fr]'
+            : 'grid-cols-[minmax(0,10rem)_1fr]'
+        "
       >
         <span
           class="text-n-slate-11 truncate"

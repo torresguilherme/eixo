@@ -235,7 +235,7 @@ const save = async () => {
             class="grid gap-1 text-sm text-n-slate-12"
           >
             {{ t(`AI_AGENT.MEMORY.FIELDS.${action.key}`) }}
-            <input v-model="value" maxlength="200" />
+            <input v-model="value" type="text" maxlength="200" />
           </label>
           <p v-else class="text-sm text-n-slate-11">
             {{ t('AI_AGENT.MEMORY.INVALIDATE_HELP') }}
