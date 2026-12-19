@@ -66,7 +66,7 @@ class AiAgents::ConversationResponder
 
     deliver(run_pipeline(config))
   rescue AiAgents::MonthlyBudget::Denied => e
-    return skip(e.message, nil) if e.message == 'usage_already_reserved'
+    return if e.message == 'usage_already_reserved'
 
     commit_handoff(nil, I18n.t('ai_agents.usage.limit_reached', locale: locale), e.message)
   rescue AiAgents::Pipeline::Stopped
@@ -117,11 +117,20 @@ class AiAgents::ConversationResponder
 
   # Re-run under the lock, right before sending.
   def still_ours?
-    return 'run_taken_over' unless run_still_mine?
-    return 'agent_stopped' unless @channel.still_answering?
+    reason = configuration_change
+    return reason if reason
     return 'knowledge_changed' if @evidence && !@evidence.knowledge_live?
 
     conversation_moved_on
+  end
+
+  def configuration_change
+    return 'agent_stopped' if AiAccountSetting.paused?(@conversation.account_id)
+
+    agent = @channel.lock_answering_agent
+    return 'agent_stopped' unless agent
+
+    'version_changed' unless agent.versions.find_by(status: 'published')&.id == @version&.id
   end
 
   def conversation_moved_on
@@ -133,8 +142,7 @@ class AiAgents::ConversationResponder
   end
 
   def run_still_mine?
-    @run.reload
-    @run.running? && @run.claimed_by == @job_id
+    @run.reload(lock: true).running? && @run.claimed_by == @job_id
   end
 
   # --- commit ----------------------------------------------------------------
@@ -165,13 +173,16 @@ class AiAgents::ConversationResponder
 
   def commit_with_current_memory(result)
     AiAgents::ConversationLock.with(@conversation) do
-      reason = still_ours?
-      next skip(reason, result) if reason
+      @conversation.account.with_lock('FOR KEY SHARE') do
+        reason = still_ours?
+        next unless run_still_mine?
+        next skip(reason, result) if reason
 
-      memory.with_current do |current, unchanged|
-        next skip('memory_updated', result) unless unchanged
+        memory.with_current do |current, unchanged|
+          next skip('memory_updated', result) unless unchanged
 
-        yield current
+          yield current
+        end
       end
     end
   end

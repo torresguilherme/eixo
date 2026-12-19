@@ -21,14 +21,21 @@ class AiAgents::UsageReport
   end
 
   def totals
-    SUMS.map { |name| table[name].sum.as(name.to_s) } << table[:latency_ms].average.as('average_latency_ms')
+    measured_latency = Arel::Nodes::Case.new.when(table[:latency_ms].gt(0)).then(table[:latency_ms])
+    average = Arel::Nodes::NamedFunction.new('AVG', [measured_latency]).as('average_latency_ms')
+    SUMS.map { |name| table[name].sum.as(name.to_s) } << average
   end
 
   def counts
     [table[:id].count.as('runs'), table[:estimated_cost].count.as('priced_runs'),
-     conditional_count(table[:status].eq('failed'), 'failures'),
+     conditional_count(failure, 'failures'),
      conditional_count(table[:tokens_incomplete].eq(true), 'incomplete_runs'),
      conditional_count(table[:calls_count].gt(0), 'started_runs')]
+  end
+
+  def failure
+    provider_handoff = table[:status].eq('handed_off').and(table[:outcome_reason].matches('provider!_%', '!', true))
+    table[:status].eq('failed').or(provider_handoff)
   end
 
   def conditional_count(condition, name)

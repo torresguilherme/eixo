@@ -448,7 +448,9 @@ RSpec.describe AiAgents::ConversationResponder do
       expect(provider.calls).to eq(2)
       expect(sent.last).to eq(agent.handoff_text)
       expect(notes.last).to include('não respondeu')
-      expect(AiAgentRun.last).to have_attributes(status: 'handed_off', outcome_reason: 'provider_timeout')
+      expect(AiAgentRun.last).to have_attributes(
+        status: 'handed_off', outcome_reason: 'provider_timeout', calls_count: 2, attempts: 2, tokens_incomplete: true, estimated_cost: nil
+      )
     end
 
     it 'recovers from a single transient failure' do
@@ -583,6 +585,39 @@ RSpec.describe AiAgents::ConversationResponder do
 
       expect(sent).to be_empty
       expect(AiAgentRun.last).to have_attributes(status: 'skipped', outcome_reason: 'agent_stopped')
+    end
+
+    it 'charges the completed generation without sending when a new version is published during the provider call' do
+      versions = AiAgents::Versions.new(agent)
+      published = versions.start!
+      versions.edit!('name' => 'Novo agente')
+      message = customer_says('Oi')
+      open_transactions = ActiveRecord::Base.connection.open_transactions
+      provider.during_next do
+        expect(ActiveRecord::Base.connection.open_transactions).to eq(open_transactions)
+        versions.publish!
+      end
+      provider.reply(reply: 'Posso verificar com a equipe.')
+
+      respond_to(message)
+
+      expect(sent).to be_empty
+      expect(AiAgentRun.last).to have_attributes(
+        status: 'skipped', outcome_reason: 'version_changed', ai_agent_version_id: published.id, calls_count: 1
+      )
+    end
+
+    it 'keeps a started reservation with the original job when that job is retried' do
+      message = customer_says('Oi')
+      run = AiAgentRun.claim(message: message, agent: agent, job_id: 'original')
+      AiAgents::MonthlyBudget.new(run).reserve!(AiProviders::Config.for(account), agent.limits)
+
+      respond_to(message, job_id: 'original')
+
+      expect(run.reload).to have_attributes(status: 'running', claimed_by: 'original', calls_count: 0)
+      expect(run.usage_reserved_at).to be_present
+      expect(provider.calls).to eq(0)
+      expect(sent).to be_empty
     end
 
     it 'drops an answer when the channel is turned off while the model is thinking' do

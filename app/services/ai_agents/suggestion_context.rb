@@ -7,11 +7,10 @@ class AiAgents::SuggestionContext
     return unless channel&.suggests?
 
     @agent = channel.ai_agent
-    if lock
-      @agent.lock!
-      channel.lock!
-    end
-    @settings = lock ? AiAccountSetting.lock.find_by(account_id: conversation.account_id) : AiAccountSetting.for(conversation.account)
+    lock_configuration if lock
+    return unless channel && @agent
+
+    @settings = AiAccountSetting.find_by(account_id: conversation.account_id)
     @version = @agent.versions.find_by(status: 'published')
     @message = dialogue.incoming.reorder(id: :desc).first
   end
@@ -39,8 +38,14 @@ class AiAgents::SuggestionContext
 
   private
 
+  def lock_configuration
+    @conversation.account.lock!('FOR KEY SHARE')
+    @agent = AiAgent.lock('FOR SHARE').find_by(id: channel.ai_agent_id)
+    @channel = AiAgentChannel.lock('FOR SHARE').find_by(id: channel.id) if @agent
+  end
+
   def enabled_channel?
-    channel&.suggests? && @agent.enabled? && !@settings&.paused? && version && message
+    message && version && channel.suggests? && @agent.enabled? && !@settings&.paused?
   end
 
   def dialogue

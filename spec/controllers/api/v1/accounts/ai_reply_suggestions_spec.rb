@@ -74,6 +74,54 @@ RSpec.describe 'AI reply suggestions', type: :request do
     expect(conversation.messages.outgoing).to be_empty
   end
 
+  it 'rejects a ready suggestion if the company pauses before approval' do
+    suggestion = generate
+    AiAccountSetting.for(account).pause!(admin)
+
+    post "#{url}/#{suggestion.id}/approve", headers: headers, as: :json
+
+    expect(response).to have_http_status(:conflict)
+    expect(suggestion.reload).to have_attributes(status: 'stale', content: nil)
+    expect(conversation.messages.outgoing).to be_empty
+  end
+
+  it 'invalidates suggestions after publication or channel mode changes' do
+    suggestion = generate
+    versions = AiAgents::Versions.new(agent)
+    versions.edit!('instructions' => 'Use a configured greeting.')
+    versions.publish!
+
+    post "#{url}/#{suggestion.id}/approve", headers: headers, as: :json
+    expect(response).to have_http_status(:conflict)
+
+    provider.reply(reply: 'Posso verificar.')
+    post url, params: { previous_id: suggestion.id }, headers: headers, as: :json
+    replacement = AiReplySuggestion.last
+    AiAgents::GenerateSuggestionJob.perform_now(replacement.id)
+    expect(replacement.reload.status).to eq('ready')
+    agent.channels.first.update!(mode: 'auto')
+
+    post "#{url}/#{replacement.id}/approve", headers: headers, as: :json
+    expect(response).to have_http_status(:conflict)
+    expect(conversation.messages.outgoing).to be_empty
+  end
+
+  it 'rejects a reply when a source consulted during generation is disabled' do
+    source = AiKnowledgeSource.create!(account: account, ai_agent: agent, kind: 'text', name: 'Horário', status: 'ready')
+    revision = source.revisions.create!(account: account, number: 1, status: 'ready')
+    revision.chunks.create!(account: account, kind: 'passage', search_text: 'abrimos amanha', data: { 'text' => 'Abrimos amanhã.' })
+    AiAgents::Knowledge::Pin.new(agent).add(revision)
+    AiAgents::Versions.new(agent).publish!
+
+    suggestion = generate
+    expect(suggestion.ai_agent_run.evidence.fetch('retrieved_sources')).not_to be_empty
+    source.update!(active: false)
+
+    post "#{url}/#{suggestion.id}/approve", headers: headers, as: :json
+    expect(response).to have_http_status(:conflict)
+    expect(conversation.messages.outgoing).to be_empty
+  end
+
   it 'discards without sending and keeps another tenant out' do
     suggestion = generate
     other = create(:user, :administrator, account: create(:account))
@@ -84,5 +132,19 @@ RSpec.describe 'AI reply suggestions', type: :request do
     post "#{url}/#{suggestion.id}/discard", headers: headers, as: :json
     expect(response).to have_http_status(:ok)
     expect(suggestion.reload).to have_attributes(status: 'discarded', content: nil)
+  end
+
+  it 'lets an inbox attendant review the suggestion while keeping other attendants out' do
+    suggestion = generate
+    attendant = create(:user, account: account)
+    unrelated = create(:user, account: account)
+    create(:inbox_member, inbox: inbox, user: attendant)
+
+    post "#{url}/#{suggestion.id}/approve", headers: unrelated.create_new_auth_token, as: :json
+    expect(response).not_to have_http_status(:success)
+
+    post "#{url}/#{suggestion.id}/approve", headers: attendant.create_new_auth_token, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(conversation.messages.outgoing.sole.sender).to eq(attendant)
   end
 end

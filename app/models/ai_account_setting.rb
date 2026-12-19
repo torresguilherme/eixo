@@ -24,10 +24,10 @@ class AiAccountSetting < ApplicationRecord
   end
 
   def pause!(user)
-    update!(paused_at: Time.current, paused_by: user)
+    account.with_lock { update!(paused_at: Time.current, paused_by: user) }
   end
 
   def resume!
-    update!(paused_at: nil, paused_by: nil)
+    account.with_lock { update!(paused_at: nil, paused_by: nil) }
   end
 end

@@ -61,7 +61,10 @@ class AiAgents::SuggestionGenerator
   def finish(status, reason, result: nil, evidence: nil)
     AiAgents::ConversationLock.with(@conversation) do
       if current_result?(evidence)
-        content = AiAgents::EmojiFilter.apply(result.reply, @context.agent.emoji_mode) if status == 'ready'
+        if status == 'ready'
+          filtered = AiAgents::EmojiFilter.apply(result.reply, @context.agent.emoji_mode)
+          content = AiAgents::Redactor.call(filtered, limit: nil)
+        end
         @suggestion.update!(status: status, content: content)
         @run.finish!(run_status(status), reason: reason, **metrics(result, evidence))
       else

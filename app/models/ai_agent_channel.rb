@@ -43,11 +43,12 @@ class AiAgentChannel < ApplicationRecord
     ai_agent.enabled? && answers? && on_schedule? && !AiAccountSetting.paused?(account_id)
   end
 
-  # Read again: the pause, the agent's switch or the mode may have changed
-  # while the provider was thinking. (An answer started within the schedule
-  # is still sent.)
-  def still_answering?
-    reload.answers? && ai_agent.reload.enabled? && !AiAccountSetting.paused?(account_id)
+  # Publication takes the agent lock before touching its channels.
+  def lock_answering_agent
+    agent = AiAgent.lock('FOR SHARE').find_by(id: ai_agent_id, account_id: account_id, enabled: true)
+    return unless agent
+
+    agent if self.class.lock('FOR SHARE').find_by(id: id, ai_agent_id: agent.id, mode: 'auto')
   end
 
   def suggests?

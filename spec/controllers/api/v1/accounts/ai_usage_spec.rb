@@ -21,6 +21,18 @@ RSpec.describe 'AI usage', type: :request do
     )
   end
 
+  it 'counts an automatic handoff due to provider failure without counting a normal handoff as a failure' do
+    AiAgentRun.create!(account: account, ai_agent: agent, status: 'handed_off', outcome_reason: 'provider_unavailable', calls_count: 2, attempts: 2)
+    AiAgentRun.create!(account: account, ai_agent: agent, status: 'handed_off', outcome_reason: 'model_handoff', calls_count: 1, attempts: 1)
+
+    get url, params: { type: 'automatic' }, headers: headers
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.fetch('rows')).to contain_exactly(
+      a_hash_including('failures' => 1, 'calls_count' => 3, 'started_runs' => 2, 'attempts' => 3)
+    )
+  end
+
   it 'persists separate budgets and denies a regular attendant' do
     patch url, params: { budget: { calls: 100 } }, headers: headers, as: :json
     expect(response).to have_http_status(:ok)

@@ -14,8 +14,10 @@ class AiAgents::MonthlyBudget
     month = AiUsagePeriod.month_at
     rates = AiUsagePrice.current(@run.account_id, config)&.rates
     ceiling = estimate_ceiling(limits, rates)
+    claim = [@run.claimed_by, @run.started_at]
     with_periods(month) do |periods|
-      raise Denied, 'usage_already_reserved' if @run.reload.usage_month
+      @run.reload(lock: true)
+      raise Denied, 'usage_already_reserved' if @run.usage_month || claim != [@run.claimed_by, @run.started_at]
 
       check_limits!(periods, ceiling)
       periods.each { |period| period.apply!(ceiling, 1) }
