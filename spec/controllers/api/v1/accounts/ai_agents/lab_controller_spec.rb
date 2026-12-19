@@ -69,4 +69,28 @@ RSpec.describe 'AI laboratory replays', type: :request do
 
     expect(response).to have_http_status(:unauthorized)
   end
+
+  it 'requires explicit consent before preparing a provider execution' do
+    expect(AiAgents::Sandbox).not_to receive(:new)
+    post "#{url}/paid", headers: headers, as: :json, params: { version: 'published', simulation: { messages: messages } }
+
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
+  it 'meters a simulated paid test without sending or learning from it' do
+    create(:integrations_hook, account: account, app_id: 'ai_provider',
+                               settings: { provider: 'deepseek', api_key: 'sk-test-paid', model: 'deepseek-chat' })
+    provider = FakeAiProvider.new(self)
+    provider.reply(reply: 'Olá, Nina.')
+    allow(AiProviders::Completion).to receive(:new).and_call_original
+    snapshot = [Message.count, AiContactMemory.count, AiConversationState.count]
+
+    post "#{url}/paid", headers: headers, as: :json,
+                        params: { confirm_credit_use: true, version: 'published', simulation: { messages: messages } }
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.dig('payload', 'execution')).to eq('provider')
+    expect(AiAgentRun.last).to have_attributes(sandbox: true, calls_count: 1)
+    expect([Message.count, AiContactMemory.count, AiConversationState.count]).to eq(snapshot)
+  end
 end

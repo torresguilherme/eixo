@@ -5,6 +5,7 @@ import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
 import TestChat from '../components/TestChat.vue';
 import ScenarioPanel from '../components/ScenarioPanel.vue';
+import PaidLab from '../components/PaidLab.vue';
 
 const props = defineProps({
   agent: { type: Object, required: true },
@@ -196,6 +197,7 @@ defineExpose({ refreshVersions });
         @restart="clearMemory"
       />
       <ScenarioPanel :agent-id="agent.id" :versions="versions" />
+      <PaidLab :agent-id="agent.id" :version="version" :channel="channel" />
     </template>
   </section>
 </template>

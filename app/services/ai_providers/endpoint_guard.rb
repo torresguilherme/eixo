@@ -18,8 +18,6 @@ module AiProviders::EndpointGuard
 
   def self.check!(url)
     uri = validate_uri!(url)
-    return uri if SafeFetch.allow_private_network?
-
     resolve!(uri.hostname)
     uri
   end

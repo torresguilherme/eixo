@@ -7,6 +7,7 @@ import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import OperationStatus from '../components/OperationStatus.vue';
 
 const props = defineProps({
   agent: { type: Object, required: true },
@@ -100,6 +101,7 @@ const toggleAgent = async () => {
 
 <template>
   <div class="flex flex-col gap-5">
+    <OperationStatus :agent="agent" :paused="store.settings.paused" />
     <!-- Emergency pause -->
     <section
       class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg outline outline-1 -outline-offset-1"
@@ -115,7 +117,7 @@ const toggleAgent = async () => {
         >
           <span
             class="size-1.5 rounded-full"
-            :class="store.settings.paused ? 'bg-n-ruby-9' : 'bg-n-teal-9'"
+            :class="store.settings.paused ? 'bg-n-ruby-9' : 'bg-n-slate-9'"
           />
           {{
             store.settings.paused
