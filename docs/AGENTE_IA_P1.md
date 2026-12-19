@@ -546,12 +546,16 @@ O [encerramento técnico e a matriz de capacidade](AGENTE_IA_P1_CAPACIDADE.md)
 registram a equivalência da busca com o vetor armazenado e os resultados
 das cargas. A rajada de 120 turnos por modo ultrapassou a meta de p95 de
 15 s nos dois modos. A carga distribuída acompanhou 4 entradas/s por cerca
-de um minuto. O limite proposto para a beta.16 é de 3 turnos/s somados e
-rajadas de até 10 por modo, inicialmente com um tenant piloto.
+de um minuto. Em 19/12/2026, foi aprovada a revisão do critério de desempenho
+para a beta.16 como piloto controlado. Os limites provisórios são de um
+tenant, cinco threads, até 3 turnos/s somados e rajadas de até 10 por modo,
+com drenagem da fila entre elas. Os ensaios locais fundamentam o limite do
+piloto. A capacidade da VPS segue sem comprovação e a meta original fica
+como referência para evoluções futuras.
 
 Para continuidade, colher os pareceres independentes de dois revisores
 com o [formulário cego preenchível](AGENTE_IA_P1_FORMULARIO_CEGO.html) e
 verificar entendimento, teclado e fala com o
 [roteiro de teclado e Narrador](AGENTE_IA_P1_ROTEIRO_COPILOTO.md).
-Aguardar o aceite humano, a decisão sobre os limites e autorização
-explícita de publicação antes de qualquer liberação da beta.16.
+Aguardar os resultados da avaliação humana e autorização explícita de
+publicação antes de qualquer liberação da beta.16.

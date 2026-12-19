@@ -430,12 +430,15 @@ HTTP local, com `?mode=stale` e `?mode=sent`.
 
 O estoque, o fallback brasileiro e a retirada de fonte com sugestão pronta
 passaram na [rodada dirigida](AGENTE_IA_P1_VALIDACAO_REAL.md#fechamento-dos-cenários-pendentes).
+Em 19/12/2026, o responsável pelo aceite aprovou a revisão do critério de
+desempenho para o piloto controlado da beta.16, com
+[limites operacionais provisórios baseados nos ensaios locais](AGENTE_IA_P1_CAPACIDADE.md#limites-aprovados-para-o-piloto-da-beta16).
+A meta original permanece como referência.
+
 A beta.16 aguarda os dois pareceres cegos, a confirmação do resultado
-ouvido por leitor de tela, o teste de entendimento por uma pessoa sem
-perfil técnico e a decisão sobre o
-[limite operacional proposto](AGENTE_IA_P1_CAPACIDADE.md#proposta-de-limite-para-a-beta16).
-A publicação requer autorização explícita. O procedimento de retorno
-controlado continua aplicável.
+ouvido por leitor de tela e o teste de entendimento por uma pessoa sem
+perfil técnico. A publicação requer autorização explícita. O procedimento
+de retorno controlado continua aplicável.
 
 Validação local da retomada com Ruby 3.4.13 em Community Edition. Passaram
 138 exemplos RSpec, incluindo job único, revisão concorrente, idioma e

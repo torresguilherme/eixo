@@ -4,8 +4,9 @@ Na rajada de 120 conversas por modo, os dois p95 ultrapassaram a meta de
 15 segundos. O automático levou 19,84 s e o copiloto, 46,98 s.
 Com entradas distribuídas a 4 turnos/s no total,
 a rodada de 240 turnos terminou em 60,44 s, com p95 de 1,81 s e 2,07 s,
-respectivamente. A [proposta para a beta.16](#proposta-de-limite-para-a-beta16)
-aguarda decisão.
+respectivamente. A [revisão do critério de desempenho para o piloto da beta.16](#limites-aprovados-para-o-piloto-da-beta16)
+foi aprovada em 19/12/2026. A meta original e os resultados medidos ficam
+como referência para evoluções futuras.
 
 ## Método
 
@@ -169,13 +170,16 @@ um tenant e um provedor simulado. Permanecem sem medição a duração maior,
 os tenants ativos em paralelo e a concorrência das outras filas e serviços
 no host de produção.
 
-## Proposta de limite para a beta.16
+## Limites aprovados para o piloto da beta.16
 
-- Começar com um tenant piloto, cinco threads e até **3 novos turnos/s no
+Em 19/12/2026, o responsável pelo aceite aprovou estes limites provisórios
+como critério de desempenho para a exposição do piloto controlado.
+
+- Operar com um tenant piloto, cinco threads e até **3 novos turnos/s no
   total** em tráfego contínuo, somando automático e copiloto. A taxa deixa
   25% de margem sobre as 4 entradas/s observadas no ensaio distribuído.
-- Para chegadas concentradas, começar com **até 10 turnos por modo na mesma
-  rajada**, 20 no total, e deixar a fila drenar antes da próxima. Nesse
+- Para chegadas concentradas, limitar a **10 turnos por modo na mesma
+  rajada**, 20 no total, e aguardar a drenagem da fila entre rajadas. Nesse
   degrau, os p95 foram de 1,93 s e 3,80 s de enfileiramento a geração. O
   degrau de 20 por modo já levou o copiloto a 8,48 s, antes de incluir a
   espera de agrupamento e do agendador.
@@ -185,11 +189,9 @@ no host de produção.
   estável ou persistir depois de cessar a rajada, reduzir a entrada e
   aguardar o dreno antes de ampliar a exposição.
 
-Os valores são limites operacionais propostos para exposição do piloto.
-O ensaio de 15 s mede fila e geração local. O compromisso de latência ponta
-a ponta depende das condições do piloto e do provedor. A decisão sobre
-os limites, o aceite humano e a autorização explícita de publicação são
-três pendências da beta.16.
+Os limites refletem os ensaios locais. A capacidade da VPS e a latência
+ponta a ponta em produção seguem sem comprovação. A beta.16 aguarda os
+resultados da avaliação humana e autorização explícita de publicação.
 
 ## Evidência local
 
