@@ -40,11 +40,18 @@ class CrmPipeline::Deals::PaymentSummary
   end
 
   def paid_amount
-    @paid_amount ||= pix_amount(:paid) + income.paid.where(pix_charge_id: nil).sum(:amount)
+    @paid_amount ||= pix_amount(:paid) + manual_paid_amount
   end
 
   def remaining_amount
     [reference_amount - paid_amount, 0].max
+  end
+
+  def available_for_pix
+    return 0 unless currency == 'BRL'
+
+    reserved_pix = charges.paid.or(charges.payable).sum(:amount)
+    [reference_amount - manual_paid_amount - reserved_pix, 0].max
   end
 
   def status
@@ -60,6 +67,10 @@ class CrmPipeline::Deals::PaymentSummary
 
   private
 
+  def manual_paid_amount
+    income.paid.where(pix_charge_id: nil).sum(:amount)
+  end
+
   def pix_amount(status)
     return 0 unless currency == 'BRL'
 
@@ -67,6 +78,7 @@ class CrmPipeline::Deals::PaymentSummary
   end
 
   def income
-    transactions.income.joins(:finance_account).where(finance_accounts: { currency: currency })
+    currencies = currency == 'BRL' ? [nil, '', 'BRL'] : [currency]
+    transactions.income.joins(:finance_account).where(finance_accounts: { currency: currencies })
   end
 end

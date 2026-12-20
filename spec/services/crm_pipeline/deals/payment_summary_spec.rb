@@ -48,6 +48,13 @@ RSpec.describe CrmPipeline::Deals::PaymentSummary do
     expect(result).to include(status: 'partial', paid_amount: 300.0, planned_amount: 1500.0)
   end
 
+  it 'counts a receipt in a legacy account without a currency as BRL' do
+    receipt = entry('paid', 300)
+    receipt.finance_account.update!(currency: nil)
+
+    expect(summary(transactions: [receipt])).to include(paid_amount: 300.0, remaining_amount: 1500.0)
+  end
+
   it 'compares with the accepted proposal total when there is one' do
     proposal = create(:proposal, account: account, deal: deal, status: 'accepted',
                                  proposal_items_attributes: [{ name: 'Projeto', quantity: 1, unit_price: 2000 }])

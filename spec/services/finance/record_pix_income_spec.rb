@@ -29,15 +29,15 @@ RSpec.describe Finance::RecordPixIncome do
       expect(transaction.description).to eq('Pix · Maria Souza')
     end
 
-    it 'prefers the finance account in the proposal currency' do
+    it 'records a legacy Pix from a foreign-currency proposal in BRL' do
       proposal = create(:proposal, account: account, currency: 'USD')
       charge = create(:pix_charge, account: account, proposal: proposal, status: :paid)
-      dollar = create(:finance_account, account: account, name: 'Dólar', currency: 'USD')
-      create(:finance_account, account: account, name: 'Real', currency: 'BRL')
+      create(:finance_account, account: account, name: 'Dólar', currency: 'USD')
+      real = create(:finance_account, account: account, name: 'Real', currency: 'BRL')
 
       transaction = described_class.new(pix_charge: charge).perform
 
-      expect(transaction.finance_account).to eq(dollar)
+      expect(transaction.finance_account).to eq(real)
     end
 
     it 'defaults to the BRL account when the charge has no proposal currency hint' do
@@ -60,7 +60,32 @@ RSpec.describe Finance::RecordPixIncome do
       expect(charge.reload.finance_transaction).to eq(transaction)
     end
 
-    it 'skips when the account has no finance account to receive the money' do
+    it 'preserves a recorded amount and rejects a move to an account in another currency' do
+      charge = create(:pix_charge, account: account, status: :paid)
+      create(:finance_account, account: account, currency: 'BRL')
+      foreign_account = create(:finance_account, account: account, currency: 'USD')
+      transaction = described_class.new(pix_charge: charge).perform
+
+      expect(transaction.update(amount: charge.amount + 1)).to be(false)
+      expect(transaction.reload.update(finance_account: foreign_account)).to be(false)
+      expect(transaction.reload.update(description: 'Recebimento confirmado')).to be(true)
+      expect(transaction.amount).to eq(charge.amount)
+    end
+
+    it 'uses the account reporting date for a Pix confirmed around midnight UTC' do
+      account.update!(reporting_timezone: 'America/Sao_Paulo')
+      paid_at = Time.utc(2026, 12, 20, 0, 30)
+      charge = create(:pix_charge, account: account, status: :paid, paid_at: paid_at)
+      create(:finance_account, account: account)
+
+      transaction = described_class.new(pix_charge: charge).perform
+
+      expect(transaction.due_date).to eq(Date.new(2026, 12, 19))
+      expect(transaction.paid_at).to eq(paid_at)
+    end
+
+    it 'leaves the receipt pending reconciliation when only a foreign-currency account exists' do
+      create(:finance_account, account: account, currency: 'USD')
       charge = create(:pix_charge, account: account, status: :paid)
       expect(described_class.new(pix_charge: charge).perform).to be_nil
       expect(charge.reload.finance_transaction).to be_nil

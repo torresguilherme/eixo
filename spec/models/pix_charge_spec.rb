@@ -99,11 +99,13 @@ RSpec.describe PixCharge, type: :model do
         .not_to(change { account.finance_transactions.count })
     end
 
-    it 'does not record when the charge leaves the paid status' do
+    it 'preserves the status and amount of a recorded receipt' do
       charge = create(:pix_charge, account: account, status: 'paid')
 
-      expect { charge.update!(status: 'pending') }
-        .not_to(change { account.finance_transactions.count })
+      expect(charge.update(status: 'pending')).to be(false)
+      expect(charge.update(status: 'paid', amount: charge.amount + 1)).to be(false)
+      expect(charge.reload).to be_paid
+      expect(charge.finance_transaction.amount).to eq(charge.amount)
     end
   end
 

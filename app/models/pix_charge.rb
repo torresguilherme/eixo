@@ -25,6 +25,7 @@ class PixCharge < ApplicationRecord
   validates :txid, uniqueness: { scope: :account_id, case_sensitive: false }, allow_blank: true
   validate :associations_must_belong_to_account
   validate :proposal_matches_deal, if: -> { will_save_change_to_proposal_id? || will_save_change_to_deal_id? }
+  validate :recorded_receipt_must_match, on: :update
 
   before_validation :assign_public_token, on: :create
   before_validation :assign_webhook_token, on: :create
@@ -153,6 +154,13 @@ class PixCharge < ApplicationRecord
     return if proposal&.deal_id.blank? || deal_id.blank? || proposal.deal_id == deal_id
 
     errors.add(:proposal, :invalid)
+  end
+
+  def recorded_receipt_must_match
+    return unless %w[amount status deal_id proposal_id contact_id].any? { |field| will_save_change_to_attribute?(field) }
+    return unless finance_transaction
+
+    errors.add(:base, I18n.t('pix.receipt_already_recorded'))
   end
 
   def validate_belongs_to_account(record)
