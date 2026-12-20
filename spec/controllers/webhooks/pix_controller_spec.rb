@@ -28,12 +28,23 @@ RSpec.describe 'Pix confirmation webhook', type: :request do
     end
 
     it 'keeps the original paid_at on a repeated callback' do
-      charge.update!(status: :paid, paid_at: 2.hours.ago)
+      original_payment = 2.hours.ago.change(usec: 0)
+      charge.update!(status: :paid, paid_at: original_payment)
 
       post_signed(charge.webhook_token, secret: secret)
 
       expect(response).to have_http_status(:ok)
-      expect(charge.reload.paid_at).to be_within(1.second).of(2.hours.ago)
+      expect(charge.reload.paid_at).to eq(original_payment)
+    end
+
+    it 'records one receipt when the same confirmation is sent twice' do
+      create(:finance_account, account: account)
+      token = charge.webhook_token
+
+      expect do
+        2.times { post_signed(token, secret: secret) }
+      end.to change { account.finance_transactions.where(pix_charge_id: charge.id).count }.by(1)
+      expect(charge.reload).to be_paid
     end
 
     it 'rejects a request without a signature' do

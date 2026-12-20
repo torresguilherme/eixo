@@ -24,9 +24,14 @@ RSpec.describe CrmPipeline::Deals::FollowMoneyService do
       .not_to change(DealStageChange, :count)
   end
 
-  it 'wins the deal when the Pix is paid' do
-    described_class.new(deal: deal, event: :pix_paid).perform
+  it 'keeps a deposit open and wins the deal after the remaining Pix is paid' do
+    deposit = create(:pix_charge, account: account, deal: deal, amount: 250)
+    balance = create(:pix_charge, account: account, deal: deal, amount: 750)
 
+    deposit.confirm_payment!
+    expect(deal.reload).to be_open
+
+    balance.confirm_payment!
     expect(deal.reload).to be_won
     expect(deal.pipeline_stage).to eq(won_stage)
   end
@@ -40,12 +45,13 @@ RSpec.describe CrmPipeline::Deals::FollowMoneyService do
   end
 
   it 'is wired to proposals and Pix charges' do
-    proposal = create(:proposal, account: account, deal: deal, status: 'sent')
+    proposal = create(:proposal, account: account, deal: deal, status: 'sent',
+                                 proposal_items_attributes: [{ name: 'Projeto', quantity: 1, unit_price: 1200 }])
     proposal.update!(status: 'accepted')
     expect(deal.reload.pipeline_stage).to eq(awaiting_payment)
 
-    charge = create(:pix_charge, account: account, proposal: proposal)
-    charge.update!(status: 'paid')
+    charge = create(:pix_charge, account: account, proposal: proposal, amount: 1200)
+    charge.confirm_payment!
     expect(deal.reload).to be_won
   end
 end

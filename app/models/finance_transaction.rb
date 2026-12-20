@@ -1,4 +1,6 @@
 class FinanceTransaction < ApplicationRecord
+  include CommercialUpdateBroadcast
+
   KINDS = { income: 0, expense: 1 }.freeze
   STATUSES = { planned: 0, paid: 1 }.freeze
 

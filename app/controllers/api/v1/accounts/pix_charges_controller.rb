@@ -26,8 +26,11 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
   end
 
   def active_for_proposal
-    proposal = Current.account.proposals.find(params[:proposal_id])
-    @pix_charge = active_charge(proposal)
+    proposal = visible_proposal(params[:proposal_id])
+    @pix_charge = active_charge(proposal) || paid_charge_if_settled(proposal)
+    if !@pix_charge && params[:include_balance] == 'true'
+      return render json: { payload: nil, meta: { remaining_amount: proposal_balance(proposal)&.to_f } }
+    end
     return head :no_content unless @pix_charge
 
     render :create
@@ -35,13 +38,11 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
 
   def create_for_proposal
     attributes = permitted_params
-    proposal = Current.account.proposals.find(attributes.require(:proposal_id))
+    proposal = visible_proposal(attributes.require(:proposal_id))
     proposal.with_lock do
       next unless proposal.accepted?
 
-      @pix_charge = active_charge(proposal) || Current.account.pix_charges.create!(
-        attributes.merge(created_by: Current.user, contact_id: proposal.contact_id, deal_id: proposal.deal_id, proposal: proposal, status: :pending)
-      )
+      @pix_charge = active_charge(proposal) || paid_charge_if_settled(proposal) || create_proposal_charge(proposal, attributes)
     end
     return render :create if @pix_charge
 
@@ -91,6 +92,35 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
 
   def active_charge(proposal)
     Current.account.pix_charges.payable.where(proposal: proposal).ordered.first
+  end
+
+  def visible_proposal(id)
+    proposal = Current.account.proposals.find(id)
+    Current.account.deals.visible_to(Current.account_user).find(proposal.deal_id) if proposal.deal_id?
+    proposal
+  end
+
+  def create_proposal_charge(proposal, attributes)
+    balance = proposal_balance(proposal)
+    charge = Current.account.pix_charges.build(
+      attributes.merge(created_by: Current.user, contact_id: proposal.contact_id, deal_id: proposal.deal_id, proposal: proposal, status: :pending)
+    )
+    if proposal.currency != 'BRL' || (balance && charge.amount && charge.amount > balance)
+      charge.errors.add(:amount, I18n.t('pix.proposal_balance'))
+      raise ActiveRecord::RecordInvalid, charge
+    end
+
+    charge.tap(&:save!)
+  end
+
+  def proposal_balance(proposal)
+    return unless proposal.total.positive?
+
+    [proposal.total - proposal.pix_charges.paid.sum(:amount), 0].max
+  end
+
+  def paid_charge_if_settled(proposal)
+    proposal.pix_charges.paid.order(paid_at: :desc, id: :desc).first if proposal_balance(proposal)&.zero?
   end
 
   def filtered_charges

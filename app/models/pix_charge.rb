@@ -24,6 +24,7 @@ class PixCharge < ApplicationRecord
   validates :txid, format: { with: TXID_FORMAT }, allow_blank: true
   validates :txid, uniqueness: { scope: :account_id, case_sensitive: false }, allow_blank: true
   validate :associations_must_belong_to_account
+  validate :proposal_matches_deal, if: -> { will_save_change_to_proposal_id? || will_save_change_to_deal_id? }
 
   before_validation :assign_public_token, on: :create
   before_validation :assign_webhook_token, on: :create
@@ -47,6 +48,10 @@ class PixCharge < ApplicationRecord
     "/pix/#{public_token}"
   end
 
+  def commercial_deal
+    deal || proposal&.deal
+  end
+
   # Endpoint a payment provider (or an account automation) calls to confirm the
   # charge without exposing the payer-facing public link.
   def webhook_path
@@ -58,9 +63,9 @@ class PixCharge < ApplicationRecord
   # replayed webhook cannot resurrect it and book phantom income. A repeated
   # callback for an already paid charge keeps the original paid_at.
   def confirm_payment!
-    return unless pending?
-
-    update!(status: :paid)
+    with_lock do
+      update!(status: :paid) if pending?
+    end
   end
 
   # EMV BR Code (Pix copia-e-cola) built from the stored receiver and amount.
@@ -134,7 +139,7 @@ class PixCharge < ApplicationRecord
 
   # The charge's own deal, or the deal of the proposal it was generated from.
   def win_deal
-    target = deal || proposal&.deal
+    target = commercial_deal
     CrmPipeline::Deals::FollowMoneyService.new(deal: target, event: :pix_paid).perform if target
   end
 
@@ -145,6 +150,12 @@ class PixCharge < ApplicationRecord
   def associations_must_belong_to_account
     [contact, deal, proposal].each { |record| validate_belongs_to_account(record) }
     validate_creator_belongs_to_account
+  end
+
+  def proposal_matches_deal
+    return if proposal&.deal_id.blank? || deal_id.blank? || proposal.deal_id == deal_id
+
+    errors.add(:proposal, :invalid)
   end
 
   def validate_belongs_to_account(record)

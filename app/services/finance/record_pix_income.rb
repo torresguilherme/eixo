@@ -32,8 +32,8 @@ class Finance::RecordPixIncome
       status: :paid,
       amount: pix_charge.amount,
       description: description,
-      contact: pix_charge.contact,
-      deal: pix_charge.deal,
+      contact: pix_charge.contact || pix_charge.commercial_deal&.contact,
+      deal: pix_charge.commercial_deal,
       due_date: paid_at.to_date,
       paid_at: paid_at
     }

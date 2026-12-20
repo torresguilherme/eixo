@@ -64,6 +64,11 @@ class Deal < ApplicationRecord
   has_many :crm_tasks, dependent: :destroy_async
   has_many :automation_flow_runs, dependent: :destroy_async
 
+  def commercial_pix_charges
+    charges = account.pix_charges
+    charges.where(deal_id: id).or(charges.where(deal_id: nil, proposal_id: proposals.select(:id)))
+  end
+
   enum :status, STATUSES, validate: true
 
   validates :name, presence: true, length: { maximum: 255 }

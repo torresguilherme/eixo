@@ -22,7 +22,7 @@ class CrmPipeline::Contacts::HistoryService
   pattr_initialize [:scope!, { cursor: nil, per_page: nil, categories: nil, deal_id: nil }]
 
   def perform
-    events = sources.flat_map { |source| read(source) } + last_message_events
+    events = sources.flat_map { |source| read(source) }
     events.sort_by! { |event| [-event[:usec], -event[:rank], -event[:record_id]] }
     page = events.first(limit)
     {
@@ -54,8 +54,14 @@ class CrmPipeline::Contacts::HistoryService
   end
 
   def conversation_sources
-    [Source.new(rank: 1, kind: 'conversation_started', category: 'conversations', column: :created_at,
-                relation: conversations.includes(:inbox), builder: method(:conversation_data))]
+    return [] unless wanted?('conversations')
+
+    [
+      Source.new(rank: 1, kind: 'conversation_started', category: 'conversations', column: :created_at,
+                 relation: conversations.includes(:inbox), builder: method(:conversation_data)),
+      Source.new(rank: 2, kind: 'last_message', category: 'conversations', column: :created_at,
+                 relation: latest_messages, builder: method(:message_data))
+    ]
   end
 
   def deal_sources
@@ -97,11 +103,14 @@ class CrmPipeline::Contacts::HistoryService
     ]
   end
 
-  # Entries a paid Pix created are told by the pix_paid event already.
   def finance_sources
-    relation = for_deal(scope.finance_transactions).where(pix_charge_id: nil)
-    [Source.new(rank: 40, kind: 'finance_recorded', category: 'finance', column: :created_at, relation: relation,
-                builder: method(:finance_data))]
+    relation = for_deal(scope.finance_transactions).includes(:created_by)
+    [
+      Source.new(rank: 40, kind: 'finance_recorded', category: 'finance', column: :created_at,
+                 relation: relation.where(pix_charge_id: nil), builder: method(:finance_data)),
+      Source.new(rank: 41, kind: 'pix_recorded', category: 'finance', column: :created_at,
+                 relation: relation.where.not(pix_charge_id: nil), builder: method(:finance_data))
+    ]
   end
 
   def conversations
@@ -149,26 +158,13 @@ class CrmPipeline::Contacts::HistoryService
   end
 
   # The latest public message of each conversation, in one query.
-  def last_message_events
-    return [] unless wanted?('conversations')
-
-    messages = Message.where(account_id: scope.account.id, conversation_id: conversations.select(:id), private: false,
+  def latest_messages
+    table = Message.arel_table
+    relation = Message.where(account_id: scope.account.id, conversation_id: conversations.select(:id), private: false,
                              message_type: %i[incoming outgoing])
-                      .select('DISTINCT ON (messages.conversation_id) messages.*')
-                      .reorder('messages.conversation_id, messages.created_at DESC, messages.id DESC')
-                      .includes(conversation: :inbox)
-    source = Source.new(rank: 2, kind: 'last_message', category: 'conversations', column: :created_at)
-    messages.filter_map do |message|
-      next unless before_cursor?(message.created_at, source.rank, message.id)
-
-      event(source, message, message.created_at).merge(data: message_data(message))
-    end
-  end
-
-  def before_cursor?(time, rank, id)
-    return true unless cursor_value
-
-    [(time.to_r * 1_000_000).to_i, rank, id].<=>([cursor_value.usec, cursor_value.rank, cursor_value.id]).negative?
+                      .reorder(table[:conversation_id], table[:created_at].desc, table[:id].desc)
+    distinct_query = relation.arel.distinct_on(table[:conversation_id])
+    Message.from(distinct_query.as(table.name)).includes(conversation: :inbox)
   end
 
   def cursor_time
@@ -221,6 +217,7 @@ class CrmPipeline::Contacts::HistoryService
   end
 
   def finance_data(entry)
-    { transaction_id: entry.id, amount: entry.amount.to_f, kind: entry.kind, status: entry.status, description: entry.description }
+    { transaction_id: entry.id, amount: entry.amount.to_f, kind: entry.kind, status: entry.status, description: entry.description,
+      by: entry.created_by&.name }
   end
 end
