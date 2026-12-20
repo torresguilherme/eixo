@@ -217,7 +217,10 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
       }
       await expect(page.getByText('Balance to receive').first()).toBeVisible();
       if (width === 1440 && theme === 'light') {
-        const selector = page.getByLabel('Deal in view', { exact: true });
+        const selector = page.getByRole('combobox', {
+          name: 'Deal in view',
+          exact: true,
+        });
         await selector.selectOption(String(alternative.id));
         await expect(
           page.getByRole('link', { name: 'Visita técnica' }).first()
@@ -240,13 +243,17 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
         path: testInfo.outputPath(`conversation-${width}-${theme}.png`),
       });
       await page.goto(`${url}${path}/contacts/${contactId}?tab=history`);
-      const mobileSidebar = page.locator('[data-contact-sidebar-toggle]');
-      if (await mobileSidebar.isVisible()) await mobileSidebar.click();
+      if (width < 1024) {
+        await page.locator('[data-contact-sidebar-toggle]').click();
+      }
       await expect(
-        page.getByText('Pix payment confirmed').first()
+        page
+          .getByText('Pix payment confirmed')
+          .filter({ visible: true })
+          .first()
       ).toBeVisible();
       await expect(
-        page.getByText('Pix receipt recorded').first()
+        page.getByText('Pix receipt recorded').filter({ visible: true }).first()
       ).toBeVisible();
       const pageWidth = await page.evaluate(
         () => document.documentElement.scrollWidth
@@ -256,6 +263,34 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
         path: testInfo.outputPath(`contact-${width}-${theme}.png`),
       });
     }
+  }
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const destinations = [
+    {
+      route: `/proposals/${proposal.id}`,
+      title: proposal.title,
+      file: 'proposal-accepted',
+    },
+    {
+      route: `/pix/${remainder.id}`,
+      title: 'Projeto Casa Ipê',
+      file: 'pix-confirmed',
+    },
+    {
+      route: `/finance/transactions/${complete.receivables[0].id}`,
+      title: 'Projeto Casa Ipê',
+      file: 'finance-receipt',
+    },
+  ];
+  for (const destination of destinations) {
+    await page.goto(`${url}${path}${destination.route}`);
+    await expect(
+      page.getByText(destination.title, { exact: true }).first()
+    ).toBeVisible();
+    await page.screenshot({
+      path: testInfo.outputPath(`${destination.file}.png`),
+    });
   }
   await client.dispose();
 });

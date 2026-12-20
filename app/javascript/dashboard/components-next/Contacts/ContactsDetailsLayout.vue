@@ -3,6 +3,7 @@ import { computed, useSlots, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { vOnClickOutside } from '@vueuse/components';
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Breadcrumb from 'dashboard/components-next/breadcrumb/Breadcrumb.vue';
@@ -27,6 +28,7 @@ const slots = useSlots();
 const route = useRoute();
 
 const isContactSidebarOpen = ref(false);
+const isDesktop = useBreakpoints(breakpointsTailwind).greaterOrEqual('lg');
 
 const contactId = computed(() => route.params.contactId);
 
@@ -127,7 +129,7 @@ const closeMobileSidebar = () => {
 
     <!-- Desktop sidebar -->
     <div
-      v-if="slots.sidebar"
+      v-if="slots.sidebar && isDesktop"
       class="hidden lg:flex flex-col min-w-52 w-full max-w-md border-l border-n-weak bg-n-solid-2"
     >
       <div class="shrink-0">
@@ -140,7 +142,7 @@ const closeMobileSidebar = () => {
 
     <!-- Mobile sidebar container -->
     <div
-      v-if="slots.sidebar"
+      v-if="slots.sidebar && !isDesktop"
       class="lg:hidden fixed top-0 ltr:right-0 rtl:left-0 h-full z-50 flex justify-end transition-all duration-200 ease-in-out"
       :class="isContactSidebarOpen ? 'w-full' : 'w-16'"
     >
