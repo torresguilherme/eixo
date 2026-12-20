@@ -27,7 +27,7 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
 
   def active_for_proposal
     proposal = visible_proposal(params[:proposal_id])
-    @pix_charge = active_charge(proposal) || paid_charge_if_settled(proposal)
+    @pix_charge = paid_charge_if_settled(proposal) || active_charge(proposal)
     if !@pix_charge && params[:include_balance] == 'true'
       return render json: { payload: nil, meta: { remaining_amount: proposal_balance(proposal)&.to_f } }
     end
@@ -42,7 +42,7 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
     proposal.with_lock do
       next unless proposal.accepted?
 
-      @pix_charge = active_charge(proposal) || paid_charge_if_settled(proposal) || create_proposal_charge(proposal, attributes)
+      @pix_charge = paid_charge_if_settled(proposal) || active_charge(proposal) || create_proposal_charge(proposal, attributes)
     end
     return render :create if @pix_charge
 

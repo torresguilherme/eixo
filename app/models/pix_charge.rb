@@ -34,8 +34,7 @@ class PixCharge < ApplicationRecord
   # Recording the income after the payment is committed keeps a finance problem
   # (for example no financial account set up yet) from rolling back the payment
   # the payer already made.
-  after_commit :record_finance_income, on: %i[create update], if: :just_paid?
-  after_commit :win_deal, on: %i[create update], if: :just_paid?
+  after_commit :handle_payment, on: %i[create update], if: :just_paid?
 
   scope :ordered, -> { order(created_at: :desc) }
   scope :payable, -> { pending.where(expires_at: nil).or(pending.where(expires_at: Time.current..)) }
@@ -85,7 +84,7 @@ class PixCharge < ApplicationRecord
   private
 
   def commercial_change?
-    destroyed? || saved_change_to_status? || saved_change_to_id?
+    destroyed? || (!just_paid? && (saved_change_to_status? || saved_change_to_id?))
   end
 
   def assign_public_token
@@ -137,14 +136,12 @@ class PixCharge < ApplicationRecord
     paid? && saved_change_to_paid_at? && paid_at_before_last_save.nil?
   end
 
-  # The charge's own deal, or the deal of the proposal it was generated from.
-  def win_deal
+  def handle_payment
+    # Announce the payment before recording income reloads the charge under a lock.
+    broadcast_commercial_update
+    Finance::RecordPixIncome.new(pix_charge: self).perform
     target = commercial_deal
     CrmPipeline::Deals::FollowMoneyService.new(deal: target, event: :pix_paid).perform if target
-  end
-
-  def record_finance_income
-    Finance::RecordPixIncome.new(pix_charge: self).perform
   end
 
   def associations_must_belong_to_account

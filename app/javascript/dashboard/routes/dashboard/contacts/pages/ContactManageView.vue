@@ -206,7 +206,7 @@ watch(
             :key="tabs.length"
             :tabs="tabs"
             :initial-active-tab="activeTabIndex"
-            class="w-full overflow-x-auto [&>button]:shrink-0 bg-n-alpha-black2"
+            class="w-full overflow-x-auto [&>button]:shrink-0 [&>button]:px-2 bg-n-alpha-black2"
             @tab-changed="handleTabChange"
           />
         </div>

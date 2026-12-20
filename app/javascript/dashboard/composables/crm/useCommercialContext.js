@@ -14,6 +14,12 @@ export function useCommercialContext({ accountId, contactId, conversationId }) {
   const isError = ref(false);
   const { run, abort, isPending } = useAbortableRequest();
   const active = computed(() => context.value?.active);
+  const isSelecting = computed(
+    () =>
+      isPending.value &&
+      requestedDealId.value != null &&
+      requestedDealId.value !== context.value?.activeDealId
+  );
 
   const refresh = async () => {
     if (!contactId.value) return;
@@ -81,5 +87,13 @@ export function useCommercialContext({ accountId, contactId, conversationId }) {
     { immediate: true, flush: 'sync' }
   );
 
-  return { context, active, isError, isPending, refresh, selectDeal };
+  return {
+    context,
+    active,
+    isError,
+    isPending,
+    isSelecting,
+    refresh,
+    selectDeal,
+  };
 }

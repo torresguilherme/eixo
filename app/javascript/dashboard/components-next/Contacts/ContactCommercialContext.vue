@@ -17,8 +17,15 @@ const props = defineProps({
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
 const { accountId, contactId, conversationId } = toRefs(props);
-const { context, active, isPending, isError, refresh, selectDeal } =
-  useCommercialContext({ accountId, contactId, conversationId });
+const {
+  context,
+  active,
+  isPending,
+  isSelecting,
+  isError,
+  refresh,
+  selectDeal,
+} = useCommercialContext({ accountId, contactId, conversationId });
 
 const dealRoute = (dealId, query) =>
   accountScopedRoute('crm_deal_detail_index', { dealId }, query);
@@ -120,7 +127,10 @@ const paymentRows = computed(() => {
           </option>
         </select>
       </label>
-      <template v-if="active">
+      <p v-if="isSelecting" role="status" class="mb-0 text-sm text-n-slate-11">
+        {{ t('COMMERCIAL_CONTEXT.LOADING') }}
+      </p>
+      <template v-else-if="active">
         <div
           class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1"
         >
@@ -201,7 +211,7 @@ const paymentRows = computed(() => {
       </p>
       <slot :active="active" :refresh="refresh" :select-deal="selectDeal" />
       <CommercialTimeline
-        v-if="conversationId && active?.recentEvents?.length"
+        v-if="!isSelecting && conversationId && active?.recentEvents?.length"
         :events="active.recentEvents"
         :contact-id="contactId"
         compact

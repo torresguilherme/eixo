@@ -41,7 +41,7 @@ class CrmPipeline::Contacts::CommercialContextService
 
   def deal_list
     @deal_list ||= scope.deals(conversation: conversation)
-                        .includes(:assignee, :pipeline_stage, pipeline: :pipeline_stages)
+                        .includes(:pipeline_stage, assignee: { avatar_attachment: :blob }, pipeline: :pipeline_stages)
                         .order(Arel.sql('CASE WHEN deals.status = 0 THEN 0 ELSE 1 END'), updated_at: :desc, id: :desc)
                         .limit(DEALS_LIMIT).to_a
   end
@@ -174,7 +174,11 @@ class CrmPipeline::Contacts::CommercialContextService
   end
 
   def recent_events
-    CrmPipeline::Contacts::HistoryService.new(scope: scope, per_page: RECENT_EVENTS, deal_id: active_deal.id).perform[:events]
+    return [] unless conversation
+
+    CrmPipeline::Contacts::HistoryService.new(
+      scope: scope, per_page: RECENT_EVENTS, deal_id: active_deal.id, categories: %w[sales finance]
+    ).perform[:events]
   end
 
   def proposal_json(proposal)
