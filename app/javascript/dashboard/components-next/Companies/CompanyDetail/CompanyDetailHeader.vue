@@ -150,7 +150,7 @@ const handleDelete = () => {
 
 <template>
   <header class="flex flex-col gap-4">
-    <div class="flex items-start gap-4">
+    <div class="flex flex-wrap items-start gap-3 sm:gap-4">
       <Avatar
         :name="displayName"
         :src="avatarPreviewUrl || company.avatarUrl || ''"
@@ -162,9 +162,11 @@ const handleDelete = () => {
         @delete="handleAvatarDelete"
       />
 
-      <div class="flex flex-col flex-1 min-w-0 gap-1.5">
+      <div class="flex flex-col flex-1 min-w-0 gap-1.5 basis-36">
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h1 class="break-words text-heading-1 text-n-slate-12">
+          <h1
+            class="m-0 max-w-full text-lg font-semibold [overflow-wrap:anywhere] text-n-slate-12"
+          >
             {{ displayName }}
           </h1>
           <button
@@ -190,7 +192,7 @@ const handleDelete = () => {
             :href="`https://${company.domain}`"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-n-slate-11 hover:text-n-slate-12"
+            class="inline-flex items-center min-w-0 [overflow-wrap:anywhere] gap-1 text-n-slate-11 hover:text-n-slate-12"
           >
             {{ company.domain }}
             <span class="i-lucide-arrow-up-right size-3.5" />
@@ -232,6 +234,7 @@ const handleDelete = () => {
         />
         <Button
           v-tooltip.top="t('COMPANIES.DETAIL.HEADER.EDIT')"
+          :aria-label="t('COMPANIES.DETAIL.HEADER.EDIT')"
           icon="i-lucide-pencil"
           variant="ghost"
           color="slate"

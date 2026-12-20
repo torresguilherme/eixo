@@ -169,13 +169,17 @@ useCrmRefreshOnFocus(loadDeal);
     <template #header>
       <div v-if="deal" class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex flex-col min-w-0 gap-1">
-          <div class="flex items-center min-w-0 gap-2">
-            <h1 class="mb-0 text-lg font-semibold truncate text-n-slate-12">
+          <div class="flex flex-wrap items-center min-w-0 gap-2">
+            <h1
+              class="mb-0 text-lg font-semibold [overflow-wrap:anywhere] text-n-slate-12"
+            >
               {{ deal.name }}
             </h1>
             <DealStatusBadge :status="deal.status" />
           </div>
-          <span class="text-sm tabular-nums text-n-slate-11">
+          <span
+            class="text-sm tabular-nums [overflow-wrap:anywhere] text-n-slate-11"
+          >
             {{ formatDealValue(deal.value, deal.currency) }}
             <template v-if="deal.contact?.name">
               · {{ deal.contact.name }}
