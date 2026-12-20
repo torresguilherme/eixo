@@ -36,6 +36,20 @@ class ContactAPI extends ApiClient {
     return axios.get(`${this.url}/${contactId}/conversations`, { params });
   }
 
+  getCommercialContext(contactId, { conversationId, dealId, signal } = {}) {
+    return axios.get(`${this.url}/${contactId}/commercial_context`, {
+      params: { conversation_id: conversationId, deal_id: dealId },
+      signal,
+    });
+  }
+
+  getCommercialHistory(contactId, { before, signal } = {}) {
+    return axios.get(`${this.url}/${contactId}/history`, {
+      params: { before },
+      signal,
+    });
+  }
+
   getAttachments(contactId, page = 1) {
     return axios.get(`${this.url}/${contactId}/attachments`, {
       params: { page },

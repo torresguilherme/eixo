@@ -196,7 +196,12 @@ const openPixForm = async () => {
       await openCharge(data.payload.id);
       return;
     }
-    pixFormRef.value?.open({ charge: pixPrefill.value });
+    pixFormRef.value?.open({
+      charge: {
+        ...pixPrefill.value,
+        amount: data?.meta?.remaining_amount ?? pixPrefill.value.amount,
+      },
+    });
   } catch {
     useAlert(t('PROPOSALS.DETAIL.GENERATE_PIX_ERROR'));
   } finally {

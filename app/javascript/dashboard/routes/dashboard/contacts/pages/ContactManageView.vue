@@ -2,6 +2,7 @@
 import { onMounted, computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useAccount } from 'dashboard/composables/useAccount';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -15,10 +16,20 @@ import ContactHistory from 'dashboard/components-next/Contacts/ContactsSidebar/C
 import ContactMedia from 'dashboard/components-next/Contacts/ContactsSidebar/ContactMedia.vue';
 import ContactMerge from 'dashboard/components-next/Contacts/ContactsSidebar/ContactMerge.vue';
 import ContactCustomAttributes from 'dashboard/components-next/Contacts/ContactsSidebar/ContactCustomAttributes.vue';
+import ContactCommercialContext from 'dashboard/components-next/Contacts/ContactCommercialContext.vue';
+import CommercialTimeline from 'dashboard/components-next/Contacts/CommercialTimeline.vue';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
 const store = useStore();
 const route = useRoute();
 const router = useRouter();
+const { accountId, currentAccount, isCloudFeatureEnabled } = useAccount();
+const hasCommercialContext = computed(() =>
+  Boolean(
+    currentAccount.value?.id &&
+      isCloudFeatureEnabled(FEATURE_FLAGS.CRM_PIPELINE)
+  )
+);
 
 const contact = useMapGetter('contacts/getContactById');
 const uiFlags = useMapGetter('contacts/getUIFlags');
@@ -49,14 +60,32 @@ const CONTACT_TABS_OPTIONS = [
 ];
 
 const tabs = computed(() => {
-  return CONTACT_TABS_OPTIONS.map(tab => ({
-    label: t(`CONTACTS_LAYOUT.SIDEBAR.TABS.${tab.key}`),
+  const options = hasCommercialContext.value
+    ? [{ key: 'COMMERCIAL', value: 'commercial' }, ...CONTACT_TABS_OPTIONS]
+    : CONTACT_TABS_OPTIONS;
+  return options.map(tab => ({
+    label:
+      tab.key === 'COMMERCIAL'
+        ? t('COMMERCIAL_CONTEXT.TAB')
+        : t(`CONTACTS_LAYOUT.SIDEBAR.TABS.${tab.key}`),
     value: tab.value,
   }));
 });
 
 const activeTabIndex = computed(() => {
-  return CONTACT_TABS_OPTIONS.findIndex(v => v.value === activeTab.value);
+  return tabs.value.findIndex(v => v.value === activeTab.value);
+});
+
+watch(
+  () => route.query.tab,
+  value => {
+    if (value === 'history') activeTab.value = value;
+  },
+  { immediate: true }
+);
+watch(hasCommercialContext, enabled => {
+  if (!enabled && activeTab.value === 'commercial')
+    activeTab.value = 'attributes';
 });
 
 const goToContactsList = () => {
@@ -127,7 +156,6 @@ const toggleContactBlock = async isBlocked => {
 const fetchContact = () => {
   fetchActiveContact();
   fetchContactNotes();
-  fetchContactConversations();
 };
 
 onMounted(() => {
@@ -136,6 +164,15 @@ onMounted(() => {
 });
 
 watch(contactId, fetchContact);
+watch(
+  [contactId, activeTab, hasCommercialContext],
+  () => {
+    if (activeTab.value === 'history' && !hasCommercialContext.value) {
+      fetchContactConversations();
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
@@ -166,9 +203,10 @@ watch(contactId, fetchContact);
       <template #sidebarHeader>
         <div class="px-6 pt-6 pb-3">
           <TabBar
+            :key="tabs.length"
             :tabs="tabs"
             :initial-active-tab="activeTabIndex"
-            class="w-full [&>button]:w-full bg-n-alpha-black2"
+            class="w-full overflow-x-auto [&>button]:shrink-0 bg-n-alpha-black2"
             @tab-changed="handleTabChange"
           />
         </div>
@@ -181,6 +219,15 @@ watch(contactId, fetchContact);
           <Spinner />
         </div>
         <template v-else>
+          <ContactCommercialContext
+            v-if="
+              activeTab === 'commercial' &&
+              selectedContact?.id &&
+              hasCommercialContext
+            "
+            :account-id="accountId"
+            :contact-id="contactId"
+          />
           <ContactCustomAttributes
             v-if="activeTab === 'attributes'"
             :selected-contact="selectedContact"
@@ -195,7 +242,18 @@ watch(contactId, fetchContact);
             :contact-id="Number(contactId)"
           />
           <ContactNotes v-if="activeTab === 'notes'" :key="contactId" />
-          <ContactHistory v-if="activeTab === 'history'" :key="contactId" />
+          <CommercialTimeline
+            v-if="
+              activeTab === 'history' &&
+              selectedContact?.id &&
+              hasCommercialContext
+            "
+            :contact-id="contactId"
+          />
+          <ContactHistory
+            v-else-if="activeTab === 'history' && !hasCommercialContext"
+            :key="contactId"
+          />
           <ContactMedia v-if="activeTab === 'media'" :key="contactId" />
           <ContactMerge
             v-if="activeTab === 'merge'"

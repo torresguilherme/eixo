@@ -676,6 +676,7 @@ export default {
       this.onInsertWhileCopilotActive
     );
     emitter.on(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
+    emitter.on(BUS_EVENTS.DRAFT_COMMERCIAL_REPLY, this.draftCommercialReply);
   },
   unmounted() {
     document.removeEventListener('paste', this.onPaste);
@@ -690,8 +691,26 @@ export default {
       this.onInsertWhileCopilotActive
     );
     emitter.off(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
+    emitter.off(BUS_EVENTS.DRAFT_COMMERCIAL_REPLY, this.draftCommercialReply);
   },
   methods: {
+    draftCommercialReply({ conversationId, content }) {
+      if (
+        !this.canSendPublicReply ||
+        String(conversationId) !== String(this.conversationIdByRoute)
+      )
+        return;
+
+      if (this.replyType !== REPLY_EDITOR_MODES.REPLY) {
+        this.setReplyMode();
+      }
+      this.$nextTick(() => {
+        if (String(conversationId) !== String(this.conversationIdByRoute))
+          return;
+        this.addIntoEditor(content);
+        useAlert(this.$t('COMMERCIAL_CONTEXT.DRAFTED_PIX'));
+      });
+    },
     openContactInfoTemplateModal() {
       this.requestContactInfoTemplatesOnly = true;
       this.showWhatsAppTemplatesModal = true;
