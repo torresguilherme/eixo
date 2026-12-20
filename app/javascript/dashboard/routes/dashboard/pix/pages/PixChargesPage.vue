@@ -21,14 +21,14 @@ import {
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
-import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
-import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
+import ModuleToolbar from 'dashboard/components-next/page/ModuleToolbar.vue';
+import ModuleSearchField from 'dashboard/components-next/page/ModuleSearchField.vue';
 import PixStatusBadge from '../components/PixStatusBadge.vue';
 import PixChargeFormDialog from '../components/PixChargeFormDialog.vue';
 import PixReceiverSettingsDialog from '../components/PixReceiverSettingsDialog.vue';
@@ -183,33 +183,21 @@ const clearFilters = () => {
     </template>
 
     <div class="flex flex-col h-full min-h-0">
-      <div class="px-6 py-4 border-b border-n-weak">
-        <div class="flex flex-wrap items-end gap-3">
-          <div class="flex flex-col gap-1 min-w-[14rem]">
-            <Input
-              v-model="filters.search"
-              type="search"
-              size="sm"
-              :placeholder="t('PIX.LIST.SEARCH_PLACEHOLDER')"
-              :custom-input-class="['!ps-8']"
-            >
-              <template #prefix>
-                <Icon
-                  icon="i-lucide-search"
-                  class="absolute -translate-y-1/2 text-n-slate-11 size-4 top-1/2 start-2"
-                />
-              </template>
-            </Input>
-          </div>
-          <Select
-            v-model="filters.status"
-            size="sm"
-            :options="statusOptions"
-            :aria-label="t('PIX.LIST.COLUMNS.STATUS')"
-            @update:model-value="handleStatusChange"
-          />
-        </div>
-      </div>
+      <ModuleToolbar>
+        <ModuleSearchField
+          v-model="filters.search"
+          :label="t('PIX.LIST.SEARCH_PLACEHOLDER')"
+          :placeholder="t('PIX.LIST.SEARCH_PLACEHOLDER')"
+          class="w-full sm:w-64"
+        />
+        <Select
+          v-model="filters.status"
+          size="sm"
+          :options="statusOptions"
+          :aria-label="t('PIX.LIST.COLUMNS.STATUS')"
+          @update:model-value="handleStatusChange"
+        />
+      </ModuleToolbar>
 
       <div v-if="isLoading" class="flex items-center justify-center flex-1">
         <Spinner />

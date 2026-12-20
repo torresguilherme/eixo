@@ -28,12 +28,13 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
-import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
+import ModuleToolbar from 'dashboard/components-next/page/ModuleToolbar.vue';
+import ModuleSearchField from 'dashboard/components-next/page/ModuleSearchField.vue';
 import FinanceStatusBadge from '../components/FinanceStatusBadge.vue';
 import FinanceKindBadge from '../components/FinanceKindBadge.vue';
 import FinanceTransactionFormDialog from '../components/FinanceTransactionFormDialog.vue';
@@ -402,58 +403,45 @@ const clearFilters = () => {
         </div>
       </div>
 
-      <div class="px-4 py-3 border-b sm:px-6 border-n-weak">
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="min-w-[14rem]">
-            <Input
-              v-model="filters.search"
-              type="search"
-              size="sm"
-              :placeholder="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
-              :aria-label="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
-              :custom-input-class="['!ps-8']"
-            >
-              <template #prefix>
-                <Icon
-                  icon="i-lucide-search"
-                  class="absolute -translate-y-1/2 text-n-slate-11 size-4 top-1/2 start-2"
-                />
-              </template>
-            </Input>
-          </div>
-          <Select
-            v-model="filters.kind"
-            size="sm"
-            :options="kindOptions"
-            :aria-label="t('FINANCE.TRANSACTIONS.FORM.KIND')"
-            @update:model-value="handleFilterChange"
-          />
-          <Select
-            v-model="filters.status"
-            size="sm"
-            :options="statusOptions"
-            :aria-label="t('FINANCE.TRANSACTIONS.FORM.STATUS')"
-            @update:model-value="handleFilterChange"
-          />
-          <Select
-            v-model="filters.financeAccountId"
-            size="sm"
-            :options="accountOptions"
-            :aria-label="t('FINANCE.TRANSACTIONS.FORM.ACCOUNT')"
-            @update:model-value="handleFilterChange"
-          />
-          <div class="flex items-center gap-2 text-sm text-n-slate-11">
-            <label class="flex items-center gap-2">
-              {{ t('FINANCE.TRANSACTIONS.FROM') }}
-              <Input v-model="filters.startDate" type="date" size="sm" />
-            </label>
-            <label class="flex items-center gap-2">
-              {{ t('FINANCE.TRANSACTIONS.TO') }}
-              <Input v-model="filters.endDate" type="date" size="sm" />
-            </label>
-          </div>
+      <ModuleToolbar>
+        <ModuleSearchField
+          v-model="filters.search"
+          :label="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
+          :placeholder="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
+          class="w-full sm:w-64"
+        />
+        <Select
+          v-model="filters.kind"
+          size="sm"
+          :options="kindOptions"
+          :aria-label="t('FINANCE.TRANSACTIONS.FORM.KIND')"
+          @update:model-value="handleFilterChange"
+        />
+        <Select
+          v-model="filters.status"
+          size="sm"
+          :options="statusOptions"
+          :aria-label="t('FINANCE.TRANSACTIONS.FORM.STATUS')"
+          @update:model-value="handleFilterChange"
+        />
+        <Select
+          v-model="filters.financeAccountId"
+          size="sm"
+          :options="accountOptions"
+          :aria-label="t('FINANCE.TRANSACTIONS.FORM.ACCOUNT')"
+          @update:model-value="handleFilterChange"
+        />
+        <div class="flex flex-wrap items-center gap-2 text-sm text-n-slate-11">
+          <label class="flex items-center gap-2">
+            {{ t('FINANCE.TRANSACTIONS.FROM') }}
+            <Input v-model="filters.startDate" type="date" size="sm" />
+          </label>
+          <label class="flex items-center gap-2">
+            {{ t('FINANCE.TRANSACTIONS.TO') }}
+            <Input v-model="filters.endDate" type="date" size="sm" />
+          </label>
         </div>
-      </div>
+      </ModuleToolbar>
 
       <div v-if="isLoading" class="flex items-center justify-center flex-1">
         <Spinner />

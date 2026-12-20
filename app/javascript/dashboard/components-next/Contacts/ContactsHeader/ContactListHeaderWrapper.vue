@@ -313,9 +313,7 @@ usePageCommands(() => [
     @delete-segment="openDeleteSegmentDialog"
   >
     <template #filter>
-      <div
-        class="absolute mt-1 ltr:-right-52 rtl:-left-52 sm:ltr:right-0 sm:rtl:left-0 top-full"
-      >
+      <div class="absolute mt-1 start-4 sm:start-6 top-full">
         <ContactsFilter
           v-if="showFiltersModal"
           v-model="appliedFilter"

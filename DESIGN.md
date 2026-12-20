@@ -237,14 +237,16 @@ serve à tarefa: achar, decidir, agir. Referência de qualidade: Linear, Attio,
 Stripe e Intercom, pela precisão e contenção, não pela aparência.
 
 ### Anatomia da página
-- **Cabeçalho único** (`56px`, `px-6`, borda inferior de 1px): título
-  (`text-base`, peso 600) e uma linha de apoio opcional em `text-sm`
-  `slate-11`; ações à direita, no máximo uma primária. Sem sobretítulo em caixa
-  alta repetindo o nome do menu e sem ícone em bloco ao lado do título: o menu
-  já diz onde a pessoa está.
-- **Barra de filtros** logo abaixo, com controles de `32px` alinhados na mesma
-  linha de base; datas usam o mesmo campo dos outros filtros, sem rótulo
-  flutuando por cima.
+- **Cabeçalho de módulo** (`ModulePageHeader`): altura mínima de `56px`,
+  recuo de 16 px em telas estreitas e 24 px a partir de `sm`, com borda
+  inferior. O título é um `h1` em `text-base` e peso 600. O apoio opcional
+  usa `text-sm` e `slate-11`. Título, apoio e ações podem quebrar linha
+  para preservar o conteúdo em telas estreitas. Use até uma ação primária.
+- **Barra de ferramentas** (`ModuleToolbar`): usa o mesmo recuo do cabeçalho,
+  agrupa busca e filtros com 8 px entre controles e permite quebra por linha.
+  A busca (`ModuleSearchField`) reutiliza o campo e o ícone existentes,
+  mantém 32 px de altura e recebe nome acessível. Datas seguem a mesma
+  altura, com o rótulo ao lado do campo.
 - **Conteúdo** encostado na grade de 4px; listas e tabelas ocupam a largura e
   rolam dentro do próprio contêiner.
 
