@@ -6,6 +6,11 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.17] — 2026-12-19
+
+Continuidade comercial no atendimento e na ficha do contato, da negociação
+ao recebimento. O Agente de IA permanece pausado na implantação controlada.
+
 ### Adicionado
 
 - Consulte negociação, responsável, proposta, Pix e saldo no atendimento e na
