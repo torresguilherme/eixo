@@ -57,15 +57,26 @@ aplicado antes de carregar autores e demais associações da página.
 
 ## F2.5 — Homologação
 
-O cenário Playwright fica em
+O cenário de regressão combinado de API e navegação fica em
 [`commercial-continuity.spec.ts`](../tests/playwright/tests/e2e/ui/commercial-continuity.spec.ts).
 Ele requer `F2_LOCAL_URL` em loopback e `F2_FIXTURE` da base fictícia.
 O [fixture Rails](../tests/playwright/fixtures/commercial_local.rb) registra
 `F2_FIXTURE` após preparar a conta, o operador e o atendimento. O ambiente
 de desenvolvimento usa Docker na rede interna
 `eixo-f2-local`, com `eixo_f2_spec` para RSpec e `eixo_f2_visual` para
-o navegador. O cenário usa duas cobranças simuladas e replay do webhook.
+o navegador. O cenário prepara negociações, propostas, mensagens e Pix
+por API, confirma dois pagamentos simulados e repete o primeiro webhook.
 A coleta de telas cobre as duas aparências e as seis larguras do roteiro.
+
+O [cenário do vendedor](../tests/playwright/tests/e2e/ui/commercial-seller.spec.ts)
+usa `F2_SELLER_FIXTURE`, emitido pelo
+[fixture da vendedora](../tests/playwright/fixtures/commercial_seller.rb).
+O fixture cria o atendimento de teste e a pessoa com papel de agente. O
+Chromium cria e move as negociações, cria a proposta, usa a página pública
+para aceitar, cria os Pix e envia as três mensagens depois de inspecionar
+a caixa de resposta. O teste simula a confirmação via webhook local, usa
+um usuário administrativo apenas para ler os caminhos de webhook e abre
+os lançamentos pela ficha como agente.
 
 Em base fictícia, o plano da seleção da última mensagem por conversa usou
 os índices existentes de contato e mensagem por conversa e conta. Com
@@ -73,6 +84,87 @@ os índices existentes de contato e mensagem por conversa e conta. Com
 A página de 30 eventos do recorte de conversas foi montada em 160 ms,
 com cursor para a próxima página. A amostra é local e foi revertida.
 
-Antes de uma beta futura, repetir o roteiro com permissões e dados
-representativos da operação e revisar os estados visuais pendentes.
-A IA segue em manutenção.
+### Componentes reaproveitados
+
+- `ContactPanel`, `ConversationDeals`, `ContactsDetailsLayout` e
+  `ContactManageView` hospedam o contexto e o histórico do vendedor.
+- A caixa `ReplyBox`, o armazenamento de rascunhos e a lista de mensagens
+  preservam o fluxo de revisar e enviar. A ação usa a conversa de origem
+  quando ainda está vinculada à negociação. A partir dos módulos abertos
+  diretamente, usa a conversa mais recentemente vinculada da negociação.
+- O vínculo aceita `conversation_display_id` no dashboard e mantém
+  `conversation_id` para os clientes que usam o identificador interno.
+  A criação, a listagem e a remoção respeitam o acesso à caixa de entrada.
+  A atualização por Action Cable preserva a negociação em foco, inclusive
+  quando um pagamento faz outra negociação aberta subir na ordem inicial.
+- `ProposalForm`, `PixChargeFormDialog` e as telas de detalhe de proposta,
+  Pix e lançamento exibem e editam os registros pelas rotas existentes.
+
+### Decisões financeiras verificadas no código
+
+- Uma cobrança vinculada usa bloqueio da negociação e, quando aplicável,
+  da proposta. O saldo disponível reserva o total de Pix confirmados e
+  pagáveis em uma única leitura, e desconta receitas manuais na moeda
+  de referência. A edição que muda a disponibilidade passa pela mesma
+  reserva.
+- O recebimento Pix é lançado em BRL, inclusive quando o vínculo legado
+  aponta para uma proposta em outra moeda. Quando falta conta ativa em BRL,
+  o pagamento fica disponível para regularização. Lançamentos existentes
+  são reaproveitados. Alterações em valor, estado e vínculos da cobrança
+  que já tem registro financeiro retornam erro de validação. O lançamento
+  vinculado preserva o valor, o estado e a moeda do Pix. Contas financeiras
+  sem moeda explícita continuam tratando entradas manuais como BRL. A data
+  contábil de novos recebimentos usa o fuso de relatórios configurado na
+  conta. Os registros anteriores são preservados.
+- O fechamento automático avalia apenas negociações abertas e o total
+  confirmado em BRL. O histórico registra confirmação e lançamento
+  financeiro como eventos diferentes.
+
+A IA segue em manutenção na beta.16.
+
+### Candidata local `0.8.0-beta.17`
+
+O bundle de produção foi gerado a partir da branch comercial em Docker,
+com a rede desativada durante a compilação. O dashboard foi servido em
+loopback e o Rails, o PostgreSQL e o Redis usaram a rede interna de teste.
+A fila local processou os eventos de atualização. As mensagens foram
+enviadas pela interface em uma caixa API fictícia.
+
+O roteiro validou uma negociação de R$ 1.800,00. O sinal de R$ 600,00
+deixou R$ 1.200,00 a receber e manteve a negociação aberta. A confirmação
+do saldo encerrou a venda como ganha, com R$ 1.800,00 recebidos, saldo
+zero e dois lançamentos. A vendedora preservou o texto digitado ao
+preparar a proposta e abriu os dois recebimentos pelo histórico.
+
+As evidências locais estão em `tmp/f2-evidencias/index.html`. Há matrizes
+de conversa, ficha, proposta, Pix e Financeiro nas seis larguras, em tema
+claro e escuro. A galeria também inclui o rascunho, os dois pagamentos,
+o carregamento, o erro recuperável e a navegação por teclado. No histórico
+de teste longo, duas páginas trouxeram 30 eventos cada, com 60 chaves
+distintas.
+
+| Verificação | Resultado local |
+| --- | --- |
+| RSpec comercial, financeiro, permissões, webhooks e Agente de IA | 274 exemplos, 0 falhas |
+| Vitest do dashboard, caixa de resposta, Pix e Agente de IA | 187 testes em 17 arquivos |
+| Chromium, roteiro da vendedora e regressão combinada | 2 cenários aprovados no bundle candidato |
+| RuboCop | 14 arquivos, 0 infrações |
+| ESLint | 0 erros, com avisos de tradução dinâmica e de estilo de teste |
+
+Na matriz, a ficha fez uma leitura do histórico por abertura. A troca
+de breakpoint remontou o painel visível e fez uma leitura adicional.
+A conversa fez uma leitura inicial de contexto e duas de referências
+agrupadas. A seleção manual de outra negociação fez uma nova leitura de
+contexto. Depois da abertura, a observação de três segundos em repouso
+registrou zero requisições comerciais adicionais. Na amostra do Rails,
+a página de histórico usou 31 consultas,
+com mediana de 310 ms. As referências tiveram mediana de 189 ms e o
+contexto comercial, 472 ms. Esses números são de uma base fictícia com
+execução concorrente local.
+
+A tabela de itens da proposta usa rolagem horizontal nas telas estreitas.
+O bundle ainda emite o aviso de tamanho de blocos do Vite. A amostra
+local mede o laboratório CE, com confirmações por webhook simulado.
+A validação de Enterprise e a capacidade de produção ficam fora desta
+amostra. A candidata aguarda autorização para uma janela de publicação
+controlada, com a IA pausada.

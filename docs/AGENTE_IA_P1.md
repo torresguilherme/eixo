@@ -570,10 +570,11 @@ está disponível para atendimento humano.
 
 ## Continuidade comercial
 
-A implementação local segue na
-[documentação da Fase 2](FASE_2_CONTINUIDADE_COMERCIAL.md).
+A integração local da beta.16 e as verificações do CRM estão na
+[`feat/continuidade-comercial-f2`](FASE_2_CONTINUIDADE_COMERCIAL.md).
+A validação do Agente de IA nesta branch usa respostas fictícias e gravadas.
 
-O trabalho da Fase 2 está na `main` em `0aff18c36e`. O commit `4d5febea5b`
+A base da Fase 2 estava na `main` em `0aff18c36e`. O commit `4d5febea5b`
 implementa as APIs de contexto comercial do contato, histórico unificado
 e referências de proposta e Pix por mensagem, além do cálculo do próximo
 passo, resumo de pagamentos e eventos de atualização. `a8117b67fa` e

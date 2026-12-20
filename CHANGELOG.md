@@ -12,11 +12,22 @@ e o versionamento semântico.
   ficha do contato. A ficha reúne o histórico comercial com acesso aos registros.
 - A conversa mostra o estado dos links de proposta e Pix enviados. Os atalhos
   usam a negociação selecionada e permitem preparar a cobrança antes do envio.
+- O painel comercial e o histórico exibem seus estados e ações em português
+  brasileiro. Os valores seguem o idioma do painel e o seletor de etapa
+  ocupa a largura do painel.
 
 ### Corrigido
 
 - Um Pix parcial evita o fechamento automático enquanto houver saldo. Confirmações
   repetidas preservam o pagamento e o lançamento já registrados.
+- Ao partir de um atendimento, os atalhos de proposta e Pix preservam a conversa
+  vinculada e o texto que o vendedor já digitou. O vendedor revisa o rascunho e
+  decide quando enviar.
+- O painel mantém a negociação em foco quando uma confirmação Pix atualiza
+  a conversa e muda a etapa da venda.
+- Cobranças vinculadas usam o saldo disponível e reservam o valor dos Pix
+  pagáveis. O Financeiro lança Pix em BRL ou mantém o recebimento disponível
+  para regularização quando falta uma conta nessa moeda.
 
 ## [0.8.0-beta.16] — 2026-12-19
 
