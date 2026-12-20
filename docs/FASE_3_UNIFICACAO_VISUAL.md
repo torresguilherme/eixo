@@ -33,3 +33,56 @@ de atendimento ou venda.
 
 As capturas de referência ficam em `tmp/f3-evidencias/antes`. A matriz original
 da Fase 2 continua em `tmp/fase2-worktree/tmp/f2-evidencias`.
+
+## F3.2 — Cabeçalhos e ferramentas compartilhadas
+
+O commit `703099ff1a` extrai `ModulePageHeader` de `ModulePageLayout` e
+adota o mesmo cabeçalho em Contatos. Contatos mantém as duas ações existentes
+e leva busca, filtro, ordenação e menu para a barra abaixo do título.
+Propostas, Pix e Financeiro também usam `ModuleToolbar` e
+`ModuleSearchField`. A busca reutiliza `Input`, com rótulo acessível e foco
+de teclado. O menu de ordenação de Contatos usa uma superfície opaca. A
+mudança fica no dashboard e reaproveita os fluxos existentes.
+
+No primeiro comparativo a 320 px, a inspeção encontrou a ação de aplicar
+filtros parcialmente fora da tela. No commit `fedb537a5f`, o painel de
+Contatos passou a usar recuo de 16 px nessa largura. As ações agora
+quebram linha e o teste confere que o botão completo está dentro da área
+visível.
+
+### Evidências
+
+O Playwright com Chromium registrou 38 pares de capturas entre a beta.17
+e a Fase 3. Nos quatro módulos alterados, as 24 combinações de 320, 390
+e 1440 px em tema claro e escuro mantiveram o cabeçalho dentro da área
+visível. As buscas mediram 32 px de altura e o contraste dos títulos ficou
+entre 15,7:1 e 16,3:1. O roteiro conferiu foco por teclado, hover do botão
+de filtro, carregamento em Propostas e o estado vazio após uma busca sem
+resultados. A regressão de Contatos passou nos dois temas com o bundle
+final. O Vite concluiu o build e o ESLint terminou sem erros, com os
+avisos de internacionalização dos módulos e de execução condicional do
+teste local. O resumo financeiro ainda trunca valores em telas estreitas,
+e a navegação móvel fica próxima da paginação de Contatos.
+
+### Retomar a validação local
+
+- A linha de base usa `http://127.0.0.1:31628` e a Fase 3 usa
+  `http://127.0.0.1:31629`. Os contêineres da Fase 3 são `eixo-f3-web`
+  e `eixo-f3-loopback`. O banco `eixo_f3_visual` é uma cópia da base
+  fictícia da Fase 2. O Redis usa o índice 12. O bundle local está em
+  `public/vite-f3`, produzido no contêiner `eixo-f3-build-polish` sem rede.
+- A galeria lado a lado está em `tmp/f3-evidencias/index.html`. O roteiro
+  `tmp/f3-captura.cjs` aceita `antes 31628` ou `depois 31629`, com nome
+  de módulo opcional para atualizar uma parte da matriz. O
+  script `tmp/f3-galeria.py` atualiza o índice após as capturas.
+  A regressão versionada fica em
+  [module-controls.spec.ts](../tests/playwright/tests/e2e/ui/module-controls.spec.ts)
+  e usa `F3_LOCAL_URL=http://127.0.0.1:31629`.
+
+O próximo recorte é alinhar tabelas e listas. Começar pelas ações de linha
+em toque e teclado, pelo resumo financeiro truncado em telas estreitas e
+pela densidade das linhas. Em Contatos, revisar a proximidade entre o
+botão flutuante de navegação e a paginação em telas estreitas.
+Depois avançar em cabeçalhos de registros, abas
+e painéis de Contatos e Atendimento com a matriz da Fase 2 como referência
+para preservar o contexto comercial.
