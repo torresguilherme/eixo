@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 const url = process.env.F2_LOCAL_URL;
@@ -197,6 +198,36 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
   expect(declinedContext.proposals[0].status).toBe('rejected');
   expect(declinedContext.pix_charges).toHaveLength(0);
 
+  const chargeAttempts = await Promise.all(
+    [1, 2].map(attempt =>
+      client.post(`${scope}/pix_charges`, {
+        headers: auth,
+        data: {
+          pix_charge: {
+            deal_id: alternative.id,
+            amount: 1200,
+            description: `Reserva simultânea ${attempt}`,
+          },
+        },
+      })
+    )
+  );
+  expect(chargeAttempts.map(response => response.status()).sort()).toEqual([
+    200, 422,
+  ]);
+
+  const network: Record<string, string[]> = {};
+  let surface = '';
+  page.on('request', request => {
+    const { pathname, search } = new URL(request.url());
+    if (
+      surface &&
+      /\/(commercial_context|commercial_refs|history)$/.test(pathname)
+    ) {
+      (network[surface] ||= []).push(pathname + search);
+    }
+  });
+
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${url}/app/login`);
   await page.getByTestId('email_input').fill(email);
@@ -207,6 +238,7 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
     await page.emulateMedia({ colorScheme: theme });
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
+      surface = `conversation-${width}-${theme}`;
       await page.goto(`${url}${path}${conversationPath}`);
       await expect(page.getByText(/Pix · (Paid|Pago)/).first()).toBeVisible();
       const contactPanel = page
@@ -242,6 +274,7 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
       await page.screenshot({
         path: testInfo.outputPath(`conversation-${width}-${theme}.png`),
       });
+      surface = `contact-${width}-${theme}`;
       await page.goto(`${url}${path}/contacts/${contactId}?tab=history`);
       if (width < 1024) {
         await page.locator('[data-contact-sidebar-toggle]').click();
@@ -262,8 +295,17 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
       await page.screenshot({
         path: testInfo.outputPath(`contact-${width}-${theme}.png`),
       });
+      expect(
+        network[surface].filter(entry => entry.endsWith('/history'))
+      ).toHaveLength(1);
     }
   }
+  surface = '';
+  const requestsPath = testInfo.outputPath('commercial-requests.json');
+  await writeFile(requestsPath, JSON.stringify(network, null, 2));
+  await testInfo.attach('commercial-requests', {
+    path: requestsPath,
+  });
   await page.emulateMedia({ colorScheme: 'light' });
   await page.setViewportSize({ width: 1440, height: 900 });
   const destinations = [
