@@ -1,5 +1,11 @@
 # Fase 2 — Continuidade comercial
 
+**Concluída e publicada em 19/12/2026**, na versão `0.8.0-beta.17`,
+revisão `cf9bf31f1c7876510cc0f3f6405f6cf360d7fcb4`. O
+[registro da publicação](BETA_17_PUBLICACAO_CONTROLADA.md) reúne os digests,
+o backup restaurado em ambiente isolado, o smoke transacional e a
+verificação da VPS. O Agente de IA permanece pausado.
+
 A branch comercial `feat/continuidade-comercial-f2` parte da `main`
 `0aff18c36e`. O commit `9e44f6a1c5` incorpora a árvore integrada com a
 beta.16 `03cac11831` e preserva o histórico comercial `4d5febea5b`,
@@ -120,7 +126,7 @@ com cursor para a próxima página. A amostra é local e foi revertida.
   confirmado em BRL. O histórico registra confirmação e lançamento
   financeiro como eventos diferentes.
 
-A IA segue em manutenção na beta.16.
+A IA ficou em manutenção durante a homologação e permaneceu pausada na beta.17.
 
 ### Candidata local `0.8.0-beta.17`
 
@@ -166,5 +172,4 @@ A tabela de itens da proposta usa rolagem horizontal nas telas estreitas.
 O bundle ainda emite o aviso de tamanho de blocos do Vite. A amostra
 local mede o laboratório CE, com confirmações por webhook simulado.
 A validação de Enterprise e a capacidade de produção ficam fora desta
-amostra. A candidata aguarda autorização para uma janela de publicação
-controlada, com a IA pausada.
+amostra. A publicação controlada está registrada no fechamento da beta.17.
