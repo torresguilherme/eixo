@@ -8,6 +8,7 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  compact: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['click']);
@@ -22,10 +23,14 @@ const handleClick = () => {
     class="flex flex-col w-full outline-1 outline outline-n-container -outline-offset-1 group/cardLayout rounded-xl bg-n-solid-2"
   >
     <div
-      class="flex w-full gap-3 py-5"
+      class="flex w-full gap-3"
       :class="[
         layout === 'col' ? 'flex-col' : 'flex-row justify-between items-center',
-        selectable ? 'px-10 py-6' : 'px-6',
+        selectable
+          ? 'px-10 py-6'
+          : compact
+            ? 'px-3 py-2.5 sm:px-4'
+            : 'px-6 py-5',
       ]"
       @click="handleClick"
     >

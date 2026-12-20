@@ -1,7 +1,9 @@
 <script setup>
-import CompanySearchInput from 'dashboard/components-next/Companies/CompanySearchInput.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
+import ModulePageHeader from 'dashboard/components-next/page/ModulePageHeader.vue';
+import ModuleSearchField from 'dashboard/components-next/page/ModuleSearchField.vue';
+import ModuleToolbar from 'dashboard/components-next/page/ModuleToolbar.vue';
 import CompanySortMenu from './components/CompanySortMenu.vue';
-import CompanyMoreActions from './components/CompanyMoreActions.vue';
 
 defineProps({
   showSearch: { type: Boolean, default: true },
@@ -15,30 +17,29 @@ const emit = defineEmits(['search', 'update:sort', 'create']);
 </script>
 
 <template>
-  <header class="sticky top-0 z-10 px-6">
-    <div
-      class="flex items-center justify-between w-full py-6 gap-4 mx-auto max-w-5xl"
-    >
-      <span class="text-xl font-medium shrink-0 text-n-slate-12">
-        {{ headerTitle }}
-      </span>
-      <div class="flex items-center min-w-0 gap-2 sm:gap-4">
-        <CompanySearchInput
-          v-if="showSearch"
-          :model-value="searchValue"
-          :placeholder="$t('COMPANIES.SEARCH_PLACEHOLDER')"
-          class="flex-1 min-w-0"
-          @update:model-value="emit('search', $event)"
-        />
-        <div class="flex items-center flex-shrink-0 gap-2">
-          <CompanySortMenu
-            :active-sort="activeSort"
-            :active-ordering="activeOrdering"
-            @update:sort="emit('update:sort', $event)"
-          />
-          <CompanyMoreActions @create="emit('create')" />
-        </div>
-      </div>
-    </div>
-  </header>
+  <ModulePageHeader :title="headerTitle">
+    <template #actions>
+      <Button
+        size="sm"
+        icon="i-lucide-plus"
+        :label="$t('COMPANIES.ACTIONS.CREATE')"
+        @click="emit('create')"
+      />
+    </template>
+  </ModulePageHeader>
+  <ModuleToolbar class="z-20">
+    <ModuleSearchField
+      v-if="showSearch"
+      :model-value="searchValue"
+      :label="$t('COMPANIES.SEARCH_PLACEHOLDER')"
+      :placeholder="$t('COMPANIES.SEARCH_PLACEHOLDER')"
+      class="flex-1 basis-24 max-w-64"
+      @update:model-value="emit('search', $event)"
+    />
+    <CompanySortMenu
+      :active-sort="activeSort"
+      :active-ordering="activeOrdering"
+      @update:sort="emit('update:sort', $event)"
+    />
+  </ModuleToolbar>
 </template>

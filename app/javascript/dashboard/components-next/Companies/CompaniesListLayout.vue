@@ -38,18 +38,20 @@ const updateCurrentPage = page => {
         @update:sort="emit('update:sort', $event)"
         @create="emit('create')"
       />
-      <main class="flex-1 px-6 overflow-y-auto">
-        <div class="w-full mx-auto max-w-5xl py-4">
+      <main class="flex-1 px-4 overflow-y-auto sm:px-6">
+        <div class="w-full max-w-5xl py-4">
           <slot name="default" />
         </div>
       </main>
-      <footer v-if="showPaginationFooter" class="sticky bottom-0 z-0">
+      <footer
+        v-if="showPaginationFooter"
+        class="sticky bottom-0 z-0 pb-16 md:pb-0"
+      >
         <PaginationFooter
           current-page-info="COMPANIES_LAYOUT.PAGINATION_FOOTER.SHOWING"
           :current-page="currentPage"
           :total-items="totalItems"
           :items-per-page="50"
-          class="max-w-[67rem]"
           @update:current-page="updateCurrentPage"
         />
       </footer>

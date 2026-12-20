@@ -30,6 +30,9 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import WootLabel from 'dashboard/components-next/label/Label.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
+import RecordTableActions from 'dashboard/components-next/table/RecordTableActions.vue';
+import RecordTableLink from 'dashboard/components-next/table/RecordTableLink.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
@@ -347,77 +350,86 @@ onMounted(async () => {
         </EmptyStateLayout>
       </div>
 
-      <div v-else class="relative flex-1 min-h-0 overflow-auto">
+      <div v-else class="relative flex flex-col flex-1 min-h-0">
         <div
           v-if="isLoading"
           class="absolute inset-0 z-10 flex items-center justify-center bg-n-surface-1"
         >
           <Spinner />
         </div>
-        <table class="w-full text-sm border-separate border-spacing-0">
-          <thead class="sticky top-0 z-[1] bg-n-surface-1">
-            <tr class="text-start text-n-slate-11">
-              <th class="px-4 py-3 font-medium text-start">
+        <RecordTable
+          :label="t('CATALOG.PRODUCTS.TITLE')"
+          class="flex-1 min-h-0"
+        >
+          <thead>
+            <tr>
+              <th class="text-start">
                 {{ t('CATALOG.PRODUCTS.COLUMNS.NAME') }}
               </th>
-              <th class="hidden px-4 py-3 font-medium text-start md:table-cell">
+              <th class="hidden text-start md:table-cell">
                 {{ t('CATALOG.PRODUCTS.COLUMNS.SKU') }}
               </th>
-              <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
+              <th class="hidden text-start lg:table-cell">
                 {{ t('CATALOG.PRODUCTS.COLUMNS.TYPE') }}
               </th>
-              <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
+              <th class="hidden text-start xl:table-cell">
                 {{ t('CATALOG.PRODUCTS.COLUMNS.CATEGORY') }}
               </th>
-              <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
+              <th class="hidden text-start xl:table-cell">
                 {{ t('CATALOG.PRODUCTS.COLUMNS.SUPPLIER') }}
               </th>
-              <th class="px-4 py-3 font-medium text-end">
+              <th class="text-end">
                 {{ t('CATALOG.PRODUCTS.COLUMNS.PRICE') }}
               </th>
-              <th class="px-4 py-3 font-medium text-end">
+              <th class="text-end">
                 {{ t('CATALOG.PRODUCTS.COLUMNS.STOCK') }}
               </th>
-              <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
+              <th class="hidden text-start lg:table-cell">
                 {{ t('CATALOG.PRODUCTS.COLUMNS.ACTIVE') }}
               </th>
-              <th class="w-24 px-4 py-3" />
+              <th v-if="isAdmin" class="w-24" />
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="product in products"
               :key="product.id"
-              class="cursor-pointer group hover:bg-n-alpha-1"
+              class="cursor-pointer"
               @click="handleRowClick(product)"
             >
-              <td class="px-4 py-3 border-t border-n-weak">
-                <span class="font-medium text-n-slate-12 line-clamp-1">
+              <td class="min-w-28">
+                <RecordTableLink
+                  :to="
+                    accountScopedRoute('catalog_product_detail_index', {
+                      productId: product.id,
+                    })
+                  "
+                >
                   {{ product.name }}
-                </span>
+                </RecordTableLink>
               </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak md:table-cell">
+              <td class="hidden md:table-cell">
                 <span class="text-n-slate-11">{{ product.sku || '—' }}</span>
               </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
+              <td class="hidden lg:table-cell">
                 <ProductTypeBadge :type="product.productType" />
               </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
+              <td class="hidden xl:table-cell">
                 <span class="text-n-slate-11">
                   {{ product.catalogCategory?.name || '—' }}
                 </span>
               </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
+              <td class="hidden xl:table-cell">
                 <span class="text-n-slate-11">
                   {{ product.catalogSupplier?.name || '—' }}
                 </span>
               </td>
               <td
-                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+                class="text-end whitespace-nowrap tabular-nums text-n-slate-12"
               >
                 {{ formatCurrency(product.price) }}
               </td>
-              <td class="px-4 py-3 border-t border-n-weak">
+              <td>
                 <div class="flex items-center justify-end gap-2">
                   <span
                     v-if="product.trackInventory"
@@ -436,19 +448,15 @@ onMounted(async () => {
                   />
                 </div>
               </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
+              <td class="hidden lg:table-cell">
                 <WootLabel
                   compact
                   :color="product.active ? 'teal' : 'slate'"
                   :label="t(activeLabelKey(product.active))"
                 />
               </td>
-              <td class="px-4 py-3 border-t border-n-weak">
-                <div
-                  v-if="isAdmin"
-                  class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
-                  @click.stop
-                >
+              <td v-if="isAdmin">
+                <RecordTableActions>
                   <Button
                     variant="ghost"
                     color="slate"
@@ -467,11 +475,11 @@ onMounted(async () => {
                     :aria-label="t('CATALOG.COMMON.DELETE')"
                     @click="handleDelete(product)"
                   />
-                </div>
+                </RecordTableActions>
               </td>
             </tr>
           </tbody>
-        </table>
+        </RecordTable>
       </div>
     </div>
 

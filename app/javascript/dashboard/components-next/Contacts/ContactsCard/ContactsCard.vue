@@ -26,13 +26,7 @@ const props = defineProps({
   isSelected: { type: Boolean, default: false },
 });
 
-const emit = defineEmits([
-  'toggle',
-  'updateContact',
-  'showContact',
-  'select',
-  'avatarHover',
-]);
+const emit = defineEmits(['toggle', 'updateContact', 'showContact', 'select']);
 
 const { t } = useI18n();
 
@@ -107,10 +101,6 @@ const onClickViewDetails = () => emit('showContact', props.id);
 const toggleSelect = checked => {
   emit('select', checked);
 };
-
-const handleAvatarHover = isHovered => {
-  emit('avatarHover', isHovered);
-};
 </script>
 
 <template>
@@ -118,38 +108,34 @@ const handleAvatarHover = isHovered => {
     <CardLayout
       :key="id"
       layout="row"
+      compact
       :class="{
         'outline-n-weak !bg-n-slate-3 dark:!bg-n-solid-3': isSelected,
       }"
     >
-      <div class="flex items-center justify-start flex-1 gap-4">
-        <div
-          class="relative"
-          @mouseenter="handleAvatarHover(true)"
-          @mouseleave="handleAvatarHover(false)"
+      <div
+        class="flex items-center justify-start flex-1 min-w-0 gap-2 sm:gap-3"
+      >
+        <label
+          v-if="selectable"
+          class="flex items-center justify-center rounded-md cursor-pointer shrink-0 size-8 focus-within:outline focus-within:outline-2 focus-within:outline-n-brand [@media(pointer:coarse)]:size-11"
+          @click.stop
         >
-          <Avatar
-            :name="name"
-            :src="thumbnail"
-            :size="42"
-            :status="availabilityStatus"
-            hide-offline-status
-          >
-            <template v-if="selectable" #overlay="{ size }">
-              <label
-                class="flex items-center justify-center rounded-full cursor-pointer absolute inset-0 z-10 backdrop-blur-[2px] border border-n-weak"
-                :style="{ width: `${size}px`, height: `${size}px` }"
-                @click.stop
-              >
-                <Checkbox
-                  :model-value="isSelected"
-                  @change="event => toggleSelect(event.target.checked)"
-                />
-              </label>
-            </template>
-          </Avatar>
-        </div>
-        <div class="flex flex-col gap-0.5 flex-1">
+          <span class="sr-only">{{ name }}</span>
+          <Checkbox
+            :model-value="isSelected"
+            @change="event => toggleSelect(event.target.checked)"
+          />
+        </label>
+        <Avatar
+          :name="name"
+          :src="thumbnail"
+          :size="36"
+          :status="availabilityStatus"
+          class="shrink-0"
+          hide-offline-status
+        />
+        <div class="flex flex-col gap-0.5 flex-1 min-w-0">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span class="text-base font-medium truncate text-n-slate-12">
               {{ name }}
@@ -161,7 +147,7 @@ const handleAvatarHover = isHovered => {
               />
               <span
                 v-if="additionalAttributes?.companyName"
-                class="text-sm truncate text-n-slate-11"
+                class="text-sm break-all text-n-slate-11"
               >
                 {{ additionalAttributes.companyName }}
               </span>
@@ -170,7 +156,7 @@ const handleAvatarHover = isHovered => {
           <div
             class="flex flex-wrap items-center justify-start gap-x-3 gap-y-1"
           >
-            <div v-if="email" class="truncate max-w-72" :title="email">
+            <div v-if="email" class="truncate max-w-full" :title="email">
               <span class="text-sm text-n-slate-11">
                 {{ email }}
               </span>
@@ -202,13 +188,17 @@ const handleAvatarHover = isHovered => {
         icon="i-lucide-chevron-down"
         variant="ghost"
         color="slate"
-        size="xs"
+        size="sm"
+        :aria-label="t('CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.TITLE')"
+        :aria-expanded="isExpanded"
+        class="shrink-0 [@media(pointer:coarse)]:size-11"
         :class="{ 'rotate-180': isExpanded }"
         @click="onClickExpand"
       />
 
       <template #after>
         <div
+          :inert="!isExpanded"
           class="transition-all duration-500 ease-in-out grid overflow-hidden"
           :class="
             isExpanded

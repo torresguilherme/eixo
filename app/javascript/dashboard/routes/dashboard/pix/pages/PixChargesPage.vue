@@ -23,6 +23,9 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
+import RecordTableActions from 'dashboard/components-next/table/RecordTableActions.vue';
+import RecordTableLink from 'dashboard/components-next/table/RecordTableLink.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
@@ -246,100 +249,99 @@ const clearFilters = () => {
         </template>
       </EmptyStateLayout>
 
-      <div v-else class="flex-1 min-h-0 overflow-auto">
-        <table class="w-full text-sm border-separate border-spacing-0">
-          <thead class="sticky top-0 z-[1] bg-n-surface-1">
-            <tr class="text-start text-n-slate-11">
-              <th class="px-4 py-3 font-medium text-start">
-                {{ t('PIX.LIST.COLUMNS.DESCRIPTION') }}
-              </th>
-              <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
-                {{ t('PIX.LIST.COLUMNS.CONTACT') }}
-              </th>
-              <th class="px-4 py-3 font-medium text-start">
-                {{ t('PIX.LIST.COLUMNS.STATUS') }}
-              </th>
-              <th class="px-4 py-3 font-medium text-end">
-                {{ t('PIX.LIST.COLUMNS.AMOUNT') }}
-              </th>
-              <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
-                {{ t('PIX.LIST.COLUMNS.EXPIRES_AT') }}
-              </th>
-              <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
-                {{ t('PIX.LIST.COLUMNS.CREATED_AT') }}
-              </th>
-              <th class="w-24 px-4 py-3">
-                {{ t('PIX.LIST.COLUMNS.ACTIONS') }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="charge in charges"
-              :key="charge.id"
-              class="cursor-pointer group hover:bg-n-alpha-1"
-              @click="handleRowClick(charge)"
-            >
-              <td class="px-4 py-3 border-t border-n-weak">
-                <span class="font-medium text-n-slate-12 line-clamp-1">
-                  {{ charge.description || `#${charge.id}` }}
-                </span>
-              </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
-                <span class="text-n-slate-11">
-                  {{ charge.contact?.name || '—' }}
-                </span>
-              </td>
-              <td class="px-4 py-3 border-t border-n-weak">
-                <PixStatusBadge :status="charge.status" />
-              </td>
-              <td
-                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+      <RecordTable v-else :label="t('PIX.LIST.TITLE')" class="flex-1 min-h-0">
+        <thead>
+          <tr>
+            <th class="text-start">
+              {{ t('PIX.LIST.COLUMNS.DESCRIPTION') }}
+            </th>
+            <th class="hidden text-start lg:table-cell">
+              {{ t('PIX.LIST.COLUMNS.CONTACT') }}
+            </th>
+            <th class="text-start">
+              {{ t('PIX.LIST.COLUMNS.STATUS') }}
+            </th>
+            <th class="text-end">
+              {{ t('PIX.LIST.COLUMNS.AMOUNT') }}
+            </th>
+            <th class="hidden text-start xl:table-cell">
+              {{ t('PIX.LIST.COLUMNS.EXPIRES_AT') }}
+            </th>
+            <th class="hidden text-start xl:table-cell">
+              {{ t('PIX.LIST.COLUMNS.CREATED_AT') }}
+            </th>
+            <th class="w-24">
+              {{ t('PIX.LIST.COLUMNS.ACTIONS') }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="charge in charges"
+            :key="charge.id"
+            class="cursor-pointer"
+            @click="handleRowClick(charge)"
+          >
+            <td class="min-w-28">
+              <RecordTableLink
+                :to="
+                  accountScopedRoute('pix_detail_index', {
+                    chargeId: charge.id,
+                  })
+                "
               >
-                {{ formatPixCurrency(charge.amount) }}
-              </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
-                <span class="text-n-slate-11">
-                  {{
-                    charge.expiresAt ? formatPixDateTime(charge.expiresAt) : '—'
-                  }}
-                </span>
-              </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
-                <span class="text-n-slate-11">
-                  {{ formatPixDateTime(charge.createdAt) }}
-                </span>
-              </td>
-              <td class="px-4 py-3 border-t border-n-weak">
-                <div
-                  class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
-                  @click.stop
-                >
-                  <Button
-                    variant="ghost"
-                    color="slate"
-                    size="xs"
-                    icon="i-lucide-pencil"
-                    :aria-label="t('PIX.COMMON.EDIT')"
-                    @click="handleEdit(charge)"
-                  />
-                  <ConfirmButton
-                    v-if="isAdmin"
-                    variant="ghost"
-                    color="slate"
-                    confirm-color="ruby"
-                    size="xs"
-                    icon="i-lucide-trash-2"
-                    :is-loading="isDeleting"
-                    :aria-label="t('PIX.COMMON.DELETE')"
-                    @click="handleDelete(charge)"
-                  />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                {{ charge.description || `#${charge.id}` }}
+              </RecordTableLink>
+            </td>
+            <td class="hidden lg:table-cell">
+              <span class="text-n-slate-11">
+                {{ charge.contact?.name || '—' }}
+              </span>
+            </td>
+            <td>
+              <PixStatusBadge :status="charge.status" />
+            </td>
+            <td class="text-end whitespace-nowrap tabular-nums text-n-slate-12">
+              {{ formatPixCurrency(charge.amount) }}
+            </td>
+            <td class="hidden xl:table-cell">
+              <span class="text-n-slate-11">
+                {{
+                  charge.expiresAt ? formatPixDateTime(charge.expiresAt) : '—'
+                }}
+              </span>
+            </td>
+            <td class="hidden xl:table-cell">
+              <span class="text-n-slate-11">
+                {{ formatPixDateTime(charge.createdAt) }}
+              </span>
+            </td>
+            <td>
+              <RecordTableActions>
+                <Button
+                  variant="ghost"
+                  color="slate"
+                  size="xs"
+                  icon="i-lucide-pencil"
+                  :aria-label="t('PIX.COMMON.EDIT')"
+                  @click="handleEdit(charge)"
+                />
+                <ConfirmButton
+                  v-if="isAdmin"
+                  variant="ghost"
+                  color="slate"
+                  confirm-color="ruby"
+                  size="xs"
+                  icon="i-lucide-trash-2"
+                  :is-loading="isDeleting"
+                  :aria-label="t('PIX.COMMON.DELETE')"
+                  @click="handleDelete(charge)"
+                />
+              </RecordTableActions>
+            </td>
+          </tr>
+        </tbody>
+      </RecordTable>
 
       <PaginationFooter
         v-if="meta.count > CHARGES_PER_PAGE"

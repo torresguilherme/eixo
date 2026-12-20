@@ -25,6 +25,9 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
+import RecordTableActions from 'dashboard/components-next/table/RecordTableActions.vue';
+import RecordTableLink from 'dashboard/components-next/table/RecordTableLink.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
@@ -236,104 +239,107 @@ const clearFilters = () => {
         </template>
       </EmptyStateLayout>
 
-      <div v-else class="flex-1 min-h-0 overflow-auto">
-        <table class="w-full text-sm border-separate border-spacing-0">
-          <thead class="sticky top-0 z-[1] bg-n-surface-1">
-            <tr class="text-start text-n-slate-11">
-              <th class="px-4 py-3 font-medium text-start">
-                {{ t('PROPOSALS.LIST.COLUMNS.NUMBER') }}
-              </th>
-              <th class="px-4 py-3 font-medium text-start">
-                {{ t('PROPOSALS.LIST.COLUMNS.TITLE') }}
-              </th>
-              <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
-                {{ t('PROPOSALS.LIST.COLUMNS.CONTACT') }}
-              </th>
-              <th class="px-4 py-3 font-medium text-start">
-                {{ t('PROPOSALS.LIST.COLUMNS.STATUS') }}
-              </th>
-              <th class="px-4 py-3 font-medium text-end">
-                {{ t('PROPOSALS.LIST.COLUMNS.TOTAL') }}
-              </th>
-              <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
-                {{ t('PROPOSALS.LIST.COLUMNS.VALID_UNTIL') }}
-              </th>
-              <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
-                {{ t('PROPOSALS.LIST.COLUMNS.UPDATED_AT') }}
-              </th>
-              <th class="w-24 px-4 py-3">
-                {{ t('PROPOSALS.LIST.COLUMNS.ACTIONS') }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="proposal in proposals"
-              :key="proposal.id"
-              class="cursor-pointer group hover:bg-n-alpha-1"
-              @click="handleRowClick(proposal)"
-            >
-              <td class="px-4 py-3 border-t border-n-weak">
-                <span class="text-n-slate-11">{{ proposal.number }}</span>
-              </td>
-              <td class="px-4 py-3 border-t border-n-weak">
-                <span class="font-medium text-n-slate-12 line-clamp-1">
-                  {{ proposal.title }}
-                </span>
-              </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
-                <span class="text-n-slate-11">
-                  {{ proposal.contact?.name || '—' }}
-                </span>
-              </td>
-              <td class="px-4 py-3 border-t border-n-weak">
-                <StatusBadge :status="proposal.status" />
-              </td>
-              <td
-                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+      <RecordTable
+        v-else
+        :label="t('PROPOSALS.LIST.TITLE')"
+        class="flex-1 min-h-0"
+      >
+        <thead>
+          <tr>
+            <th class="text-start">
+              {{ t('PROPOSALS.LIST.COLUMNS.NUMBER') }}
+            </th>
+            <th class="text-start">
+              {{ t('PROPOSALS.LIST.COLUMNS.TITLE') }}
+            </th>
+            <th class="hidden text-start lg:table-cell">
+              {{ t('PROPOSALS.LIST.COLUMNS.CONTACT') }}
+            </th>
+            <th class="text-start">
+              {{ t('PROPOSALS.LIST.COLUMNS.STATUS') }}
+            </th>
+            <th class="text-end">
+              {{ t('PROPOSALS.LIST.COLUMNS.TOTAL') }}
+            </th>
+            <th class="hidden text-start xl:table-cell">
+              {{ t('PROPOSALS.LIST.COLUMNS.VALID_UNTIL') }}
+            </th>
+            <th class="hidden text-start xl:table-cell">
+              {{ t('PROPOSALS.LIST.COLUMNS.UPDATED_AT') }}
+            </th>
+            <th class="w-24">
+              {{ t('PROPOSALS.LIST.COLUMNS.ACTIONS') }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="proposal in proposals"
+            :key="proposal.id"
+            class="cursor-pointer"
+            @click="handleRowClick(proposal)"
+          >
+            <td>
+              <span class="text-n-slate-11">{{ proposal.number }}</span>
+            </td>
+            <td class="min-w-28">
+              <RecordTableLink
+                :to="
+                  accountScopedRoute('proposal_detail_index', {
+                    proposalId: proposal.id,
+                  })
+                "
               >
-                {{ formatProposalCurrency(proposal.total, proposal.currency) }}
-              </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
-                <span class="text-n-slate-11">
-                  {{ formatProposalDate(proposal.validUntil) }}
-                </span>
-              </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
-                <span class="text-n-slate-11">
-                  {{ formatProposalDateTime(proposal.updatedAt) }}
-                </span>
-              </td>
-              <td class="px-4 py-3 border-t border-n-weak">
-                <div
-                  class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
-                  @click.stop
-                >
-                  <Button
-                    variant="ghost"
-                    color="slate"
-                    size="xs"
-                    icon="i-lucide-pencil"
-                    :aria-label="t('PROPOSALS.COMMON.EDIT')"
-                    @click="handleEdit(proposal)"
-                  />
-                  <ConfirmButton
-                    v-if="isAdmin"
-                    variant="ghost"
-                    color="slate"
-                    confirm-color="ruby"
-                    size="xs"
-                    icon="i-lucide-trash-2"
-                    :is-loading="isDeleting"
-                    :aria-label="t('PROPOSALS.COMMON.DELETE')"
-                    @click="handleDelete(proposal)"
-                  />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                {{ proposal.title }}
+              </RecordTableLink>
+            </td>
+            <td class="hidden lg:table-cell">
+              <span class="text-n-slate-11">
+                {{ proposal.contact?.name || '—' }}
+              </span>
+            </td>
+            <td>
+              <StatusBadge :status="proposal.status" />
+            </td>
+            <td class="text-end whitespace-nowrap tabular-nums text-n-slate-12">
+              {{ formatProposalCurrency(proposal.total, proposal.currency) }}
+            </td>
+            <td class="hidden xl:table-cell">
+              <span class="text-n-slate-11">
+                {{ formatProposalDate(proposal.validUntil) }}
+              </span>
+            </td>
+            <td class="hidden xl:table-cell">
+              <span class="text-n-slate-11">
+                {{ formatProposalDateTime(proposal.updatedAt) }}
+              </span>
+            </td>
+            <td>
+              <RecordTableActions>
+                <Button
+                  variant="ghost"
+                  color="slate"
+                  size="xs"
+                  icon="i-lucide-pencil"
+                  :aria-label="t('PROPOSALS.COMMON.EDIT')"
+                  @click="handleEdit(proposal)"
+                />
+                <ConfirmButton
+                  v-if="isAdmin"
+                  variant="ghost"
+                  color="slate"
+                  confirm-color="ruby"
+                  size="xs"
+                  icon="i-lucide-trash-2"
+                  :is-loading="isDeleting"
+                  :aria-label="t('PROPOSALS.COMMON.DELETE')"
+                  @click="handleDelete(proposal)"
+                />
+              </RecordTableActions>
+            </td>
+          </tr>
+        </tbody>
+      </RecordTable>
 
       <PaginationFooter
         v-if="meta.count > PROPOSALS_PER_PAGE"
