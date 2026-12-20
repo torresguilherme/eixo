@@ -94,7 +94,7 @@ const createDeal = async selectDeal => {
     const dealId = data.payload.id;
     try {
       await CrmDealConversationsAPI.create(dealId, {
-        conversation_id: conversationId,
+        conversation_display_id: conversationId,
       });
       useAlert(t('CONVERSATION_DEALS.CREATED'));
     } catch {
@@ -187,10 +187,11 @@ const createCharge = async ({ payload }) => {
       <div class="flex flex-wrap items-end gap-2">
         <label
           v-if="active.deal.status === 'open'"
-          class="flex min-w-0 flex-1 flex-col gap-1 text-xs text-n-slate-11"
+          class="flex min-w-0 basis-full flex-col gap-1 text-xs text-n-slate-11"
         >
           {{ t('COMMERCIAL_CONTEXT.CHANGE_STAGE') }}
           <select
+            :aria-label="t('COMMERCIAL_CONTEXT.CHANGE_STAGE')"
             :value="active.deal.stage?.id"
             :disabled="Boolean(movingId)"
             class="mb-0 min-w-0 rounded-md border border-n-weak bg-n-alpha-1 text-sm text-n-slate-12"
@@ -215,7 +216,7 @@ const createCharge = async ({ payload }) => {
             accountScopedRoute(
               'proposal_new_index',
               {},
-              { dealId: active.deal.id }
+              { dealId: active.deal.id, conversationId }
             )
           "
           class="inline-flex min-h-8 items-center py-1 text-sm text-n-brand hover:underline"

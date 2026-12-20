@@ -184,7 +184,13 @@ const pixPrefill = computed(() => {
 });
 
 const openCharge = chargeId =>
-  router.push(accountScopedRoute('pix_detail_index', { chargeId }));
+  router.push(
+    accountScopedRoute(
+      'pix_detail_index',
+      { chargeId },
+      { conversationId: route.query.conversationId }
+    )
+  );
 
 const openPixForm = async () => {
   const id = proposalId.value;
@@ -247,7 +253,8 @@ const handleDraftInConversation = async () => {
     );
     const opened = await draftInDealConversation(
       proposal.value.deal.id,
-      message
+      message,
+      route.query.conversationId
     );
     if (!opened) useAlert(t('PROPOSALS.DETAIL.NO_CONVERSATION'));
   } catch {

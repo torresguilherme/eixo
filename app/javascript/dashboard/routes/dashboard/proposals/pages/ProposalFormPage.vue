@@ -119,7 +119,11 @@ const handleSubmit = async ({ payload, isEdit: editing }) => {
         : t('PROPOSALS.FORM.CREATE_SUCCESS')
     );
     router.push(
-      accountScopedRoute('proposal_detail_index', { proposalId: saved.id })
+      accountScopedRoute(
+        'proposal_detail_index',
+        { proposalId: saved.id },
+        { conversationId: route.query.conversationId }
+      )
     );
   } catch (error) {
     useAlert(error.message || t('PROPOSALS.FORM.SAVE_ERROR'));

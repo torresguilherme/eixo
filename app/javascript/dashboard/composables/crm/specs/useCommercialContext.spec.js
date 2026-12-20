@@ -114,4 +114,25 @@ describe('useCommercialContext', () => {
     expect(state.isSelecting.value).toBe(false);
     scope.stop();
   });
+
+  it('keeps the initial deal in view when a payment changes its priority', async () => {
+    ContactsAPI.getCommercialContext
+      .mockResolvedValueOnce(response(2, 'Open deal'))
+      .mockImplementationOnce((id, { dealId }) =>
+        Promise.resolve(
+          dealId === 2
+            ? response(2, 'Won deal')
+            : response(8, 'Other open deal')
+        )
+      );
+    const { scope, state } = create();
+    await vi.waitFor(() =>
+      expect(state.active.value?.deal.name).toBe('Open deal')
+    );
+
+    await state.refresh();
+
+    expect(state.active.value.deal.name).toBe('Won deal');
+    scope.stop();
+  });
 });

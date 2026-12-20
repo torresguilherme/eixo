@@ -5,6 +5,7 @@ import { useAccount } from 'dashboard/composables/useAccount';
 
 const props = defineProps({
   active: { type: Object, required: true },
+  conversationId: { type: [Number, String], default: null },
 });
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
@@ -17,13 +18,20 @@ const title = computed(() => {
 const action = computed(() => {
   const { code, data } = step.value || {};
   const { deal } = props.active;
+  const query = { conversationId: props.conversationId ?? undefined };
   if (data?.proposalId) {
-    return accountScopedRoute('proposal_detail_index', {
-      proposalId: data.proposalId,
-    });
+    return accountScopedRoute(
+      'proposal_detail_index',
+      { proposalId: data.proposalId },
+      query
+    );
   }
   if (data?.chargeId) {
-    return accountScopedRoute('pix_detail_index', { chargeId: data.chargeId });
+    return accountScopedRoute(
+      'pix_detail_index',
+      { chargeId: data.chargeId },
+      query
+    );
   }
   if (data?.taskId) {
     return accountScopedRoute(

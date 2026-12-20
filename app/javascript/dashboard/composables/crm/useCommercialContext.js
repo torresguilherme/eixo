@@ -34,9 +34,7 @@ export function useCommercialContext({ accountId, contactId, conversationId }) {
       );
       if (!response) return;
       context.value = camelcaseKeys(response.data.payload, { deep: true });
-      if (requestedDealId.value !== context.value.activeDealId) {
-        requestedDealId.value = null;
-      }
+      requestedDealId.value = context.value.activeDealId ?? null;
     } catch {
       context.value = null;
       isError.value = true;

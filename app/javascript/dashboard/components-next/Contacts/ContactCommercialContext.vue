@@ -14,7 +14,7 @@ const props = defineProps({
   contactId: { type: [Number, String], required: true },
   conversationId: { type: [Number, String], default: null },
 });
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { accountScopedRoute } = useAccount();
 const { accountId, contactId, conversationId } = toRefs(props);
 const {
@@ -30,6 +30,9 @@ const {
 const dealRoute = (dealId, query) =>
   accountScopedRoute('crm_deal_detail_index', { dealId }, query);
 
+const formatMoney = (amount, currency) =>
+  formatDealValue(amount, currency, locale.value.replace('_', '-'));
+
 const records = computed(() => {
   const { proposals, pixCharges, receivables } = active.value || {};
   return [
@@ -39,10 +42,12 @@ const records = computed(() => {
         id: proposal.id,
         title: proposal.title,
         status: t(`PROPOSALS.STATUSES.${proposal.status.toUpperCase()}`),
-        value: formatDealValue(proposal.total, proposal.currency),
-        to: accountScopedRoute('proposal_detail_index', {
-          proposalId: proposal.id,
-        }),
+        value: formatMoney(proposal.total, proposal.currency),
+        to: accountScopedRoute(
+          'proposal_detail_index',
+          { proposalId: proposal.id },
+          { conversationId: conversationId.value ?? undefined }
+        ),
       })),
     },
     {
@@ -55,8 +60,12 @@ const records = computed(() => {
         status: charge.overdue
           ? t('PIX.DETAIL.OVERDUE')
           : t(`PIX.STATUSES.${charge.status.toUpperCase()}`),
-        value: formatDealValue(charge.amount, 'BRL'),
-        to: accountScopedRoute('pix_detail_index', { chargeId: charge.id }),
+        value: formatMoney(charge.amount, 'BRL'),
+        to: accountScopedRoute(
+          'pix_detail_index',
+          { chargeId: charge.id },
+          { conversationId: conversationId.value ?? undefined }
+        ),
         charge,
       })),
     },
@@ -66,7 +75,7 @@ const records = computed(() => {
         id: entry.id,
         title: entry.description,
         status: t(`FINANCE.STATUSES.${entry.status.toUpperCase()}`),
-        value: formatDealValue(entry.amount, entry.currency),
+        value: formatMoney(entry.amount, entry.currency),
         to: accountScopedRoute('finance_transaction_index', {
           transactionId: entry.id,
         }),
@@ -87,7 +96,7 @@ const paymentRows = computed(() => {
     },
   ].map(row => ({
     ...row,
-    value: formatDealValue(row.value, payment.currency),
+    value: formatMoney(row.value, payment.currency),
   }));
 });
 </script>
@@ -117,6 +126,7 @@ const paymentRows = computed(() => {
       >
         {{ t('COMMERCIAL_CONTEXT.SELECT_DEAL') }}
         <select
+          :aria-label="t('COMMERCIAL_CONTEXT.SELECT_DEAL')"
           :value="context.activeDealId"
           :disabled="isPending"
           class="mb-0 min-w-0 rounded-md border border-n-weak bg-n-alpha-1 text-sm text-n-slate-12"
@@ -141,7 +151,7 @@ const paymentRows = computed(() => {
             {{ active.deal.name }}
           </RouterLink>
           <span class="text-sm font-semibold tabular-nums text-n-slate-12">
-            {{ formatDealValue(active.deal.value, active.deal.currency) }}
+            {{ formatMoney(active.deal.value, active.deal.currency) }}
           </span>
         </div>
         <dl class="m-0 grid min-w-0 grid-cols-2 gap-x-2 gap-y-1 text-xs">
@@ -176,7 +186,10 @@ const paymentRows = computed(() => {
           :refresh="refresh"
           :modules="context.modules"
         />
-        <CommercialNextStep :active="active" />
+        <CommercialNextStep
+          :active="active"
+          :conversation-id="conversationId"
+        />
         <div
           v-for="group in records"
           :key="group.label"

@@ -5,28 +5,42 @@ import CrmDealConversationsAPI from 'dashboard/api/crm/dealConversations';
 import { REPLY_EDITOR_MODES } from 'dashboard/components/widgets/WootWriter/constants';
 
 // "Send in the conversation" for a proposal or a Pix charge: the message goes
-// into the reply box of the deal's latest conversation as a draft and the
-// conversation opens. Nothing is sent: the person reads, edits and sends it.
+// into the originating conversation if provided, or the deal's latest
+// conversation from a module opened on its own.
 export const useDraftInDealConversation = () => {
   const store = useStore();
   const router = useRouter();
-  const { accountScopedRoute } = useAccount();
+  const { accountId, accountScopedRoute } = useAccount();
 
-  const latestConversationId = async dealId => {
+  const linkedConversationId = async (dealId, sourceConversationId) => {
     const { data } = await CrmDealConversationsAPI.get(dealId);
     const links = data?.payload || [];
     if (!links.length) return null;
+    if (sourceConversationId != null) {
+      return links.find(
+        link =>
+          String(link.conversation_display_id) === String(sourceConversationId)
+      )?.conversation_display_id;
+    }
     const latest = links.reduce((newest, link) =>
       (link.created_at || 0) > (newest.created_at || 0) ? link : newest
     );
-    return latest.conversation_id;
+    return latest.conversation_display_id;
   };
 
   // Resolves to false when the deal has no conversation to write in.
-  const draftInDealConversation = async (dealId, message) => {
+  const draftInDealConversation = async (
+    dealId,
+    message,
+    sourceConversationId
+  ) => {
     if (!dealId || !message) return false;
-    const conversationId = await latestConversationId(dealId);
-    if (!conversationId) return false;
+    const sourceAccountId = accountId.value;
+    const conversationId = await linkedConversationId(
+      dealId,
+      sourceConversationId
+    );
+    if (!conversationId || accountId.value !== sourceAccountId) return false;
 
     const key = `draft-${conversationId}-${REPLY_EDITOR_MODES.REPLY}`;
     // Whatever the person had already typed there stays above the new text.

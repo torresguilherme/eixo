@@ -14,6 +14,7 @@ vi.mock('vuex', () => ({
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }));
 vi.mock('dashboard/composables/useAccount', () => ({
   useAccount: () => ({
+    accountId: { value: 1 },
     accountScopedRoute: (name, params) => ({ name, params }),
   }),
 }));
@@ -32,8 +33,8 @@ describe('useDraftInDealConversation', () => {
     CrmDealConversationsAPI.get.mockResolvedValue({
       data: {
         payload: [
-          { conversation_id: 3, created_at: 10 },
-          { conversation_id: 8, created_at: 20 },
+          { conversation_id: 39, conversation_display_id: 3, created_at: 10 },
+          { conversation_id: 84, conversation_display_id: 8, created_at: 20 },
         ],
       },
     });
@@ -63,5 +64,25 @@ describe('useDraftInDealConversation', () => {
 
     expect(await draftInDealConversation(5, 'Link')).toBe(false);
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('keeps the linked source conversation even when another link is newer', async () => {
+    CrmDealConversationsAPI.get.mockResolvedValue({
+      data: {
+        payload: [
+          { conversation_id: 39, conversation_display_id: 3, created_at: 10 },
+          { conversation_id: 84, conversation_display_id: 8, created_at: 20 },
+        ],
+      },
+    });
+    const { draftInDealConversation } = useDraftInDealConversation();
+
+    expect(await draftInDealConversation(5, 'Link', '3')).toBe(true);
+    expect(dispatch).toHaveBeenCalledWith('draftMessages/set', {
+      key: 'draft-3-REPLY',
+      message: 'Link',
+    });
+    expect(await draftInDealConversation(5, 'Link', 4)).toBe(false);
+    expect(push).toHaveBeenCalledTimes(1);
   });
 });

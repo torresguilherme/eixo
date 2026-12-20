@@ -56,7 +56,11 @@ const handleDraftInConversation = async () => {
       'PIX.SHARE.MESSAGE',
       pixChargeShareParams(charge.value, window.location.origin)
     );
-    const opened = await draftInDealConversation(chargeDealId.value, message);
+    const opened = await draftInDealConversation(
+      chargeDealId.value,
+      message,
+      route.query.conversationId
+    );
     if (!opened) useAlert(t('PIX.DETAIL.NO_CONVERSATION'));
   } catch {
     useAlert(t('PIX.COMMON.GENERIC_ERROR'));

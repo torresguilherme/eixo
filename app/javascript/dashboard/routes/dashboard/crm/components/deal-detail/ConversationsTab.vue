@@ -45,7 +45,7 @@ const handleAdd = async () => {
   uiFlags.value = { ...uiFlags.value, adding: true };
   try {
     await CrmDealConversationsAPI.create(props.dealId, {
-      conversation_id: id,
+      conversation_display_id: id,
     });
     conversationId.value = '';
     useAlert(t('CRM.DEAL_DETAIL.CONVERSATIONS.ADD_SUCCESS'));
@@ -124,7 +124,7 @@ onMounted(fetchConversations);
           class="flex items-center justify-between gap-3 px-3 py-2 border rounded-lg border-n-weak"
         >
           <span class="text-sm text-n-slate-12">
-            #{{ conversation.conversationId }}
+            #{{ conversation.conversationDisplayId }}
           </span>
           <div class="flex items-center gap-1">
             <Button
@@ -136,7 +136,7 @@ onMounted(fetchConversations);
               @click="
                 $router.push(
                   accountScopedRoute('inbox_conversation', {
-                    conversation_id: conversation.conversationId,
+                    conversation_id: conversation.conversationDisplayId,
                   })
                 )
               "
