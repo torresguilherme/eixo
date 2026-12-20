@@ -6,6 +6,34 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.18] — 2026-12-20
+
+Candidata local da unificação visual do EIXO.
+
+### Alterado
+
+- Cabeçalhos, buscas, filtros e ações de registros seguem o mesmo padrão
+  nos módulos comerciais. Tabelas e painéis mantêm a leitura em telas
+  estreitas, com rolagem dentro da região da tabela quando necessário.
+- Categorias e fornecedores do Catálogo têm busca e ações acessíveis
+  por teclado e toque. Os detalhes de Propostas e Pix reúnem estado,
+  vínculos e ações de compartilhamento.
+- O Financeiro mantém valores completos e mostra vencimentos em telas
+  estreitas, inclusive com saldos negativos.
+
+### Corrigido
+
+- As listas principais do Catálogo, de Negociações, Propostas, Pix e
+  Financeiro distinguem lista vazia, busca sem resultados, carregamento
+  e falhas. Se a consulta falhar, é possível repetir a busca; se o acesso
+  for negado, a interface informa a falta de permissão.
+- Os campos associam mensagens de validação aos controles para leitores
+  de tela. Os formulários de categorias e fornecedores mostram os erros
+  após sair do campo ou tentar salvar.
+
+- O botão da navegação móvel tem nome acessível e informa se o menu está
+  aberto. Os links do menu fechado ficam fora da ordem de foco.
+
 ## [0.8.0-beta.17] — 2026-12-19
 
 Continuidade comercial no atendimento e na ficha do contato, da negociação

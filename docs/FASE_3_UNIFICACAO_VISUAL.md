@@ -163,3 +163,73 @@ O próximo recorte é aplicar a densidade e as ações acessíveis nas listas de
 categorias e fornecedores do Catálogo. Depois, comparar os detalhes de
 Propostas e Pix com as fichas já ajustadas e revisar a relação entre
 compositor, lista de conversas e painel comercial em 768 e 1024 px.
+
+## F3.6 — Fechamento da candidata beta.18
+
+A retomada reaproveitou os 132 comparativos de listas e registros e as
+capturas preliminares de `tmp/beta18-evidencias/antes`. A aplicação e os
+fixtures continuaram no ambiente CE local, com banco `eixo_f3_visual`,
+Redis 12 e interface em `http://127.0.0.1:31629`.
+
+- Categorias e Fornecedores adotam `RecordTable`, pesquisa local e ações
+  acessíveis. Os formulários exibem validação conforme o uso do campo.
+- As fichas de Propostas e Pix agrupam estado, valores, vínculos e
+  compartilhamento. A ficha de Produto reaproveita o padrão de tabela
+  nas informações auxiliares.
+- `ListLoadError` mostra falha recuperável com nova tentativa e trata
+  HTTP 403 como falta de permissão. `useListLoad` cancela requisições de
+  buscas substituídas. O utilitário de API preserva o tipo e a mensagem
+  de erro esperados pelos consumidores e guarda a origem em `cause`.
+- O campo compartilhado preserva as descrições recebidas do formulário
+  e associa a mensagem própria enquanto ela estiver renderizada.
+- A navegação móvel ganhou nome acessível e estado expandido no botão.
+  Os links da barra fechada saem da ordem de foco. A revisão de Início,
+  Configurações e Central aproveitou as telas existentes.
+
+### Homologação local
+
+- O build de produção do Vite passou em contêiner sem rede em 2 min 20 s.
+  O bundle do dashboard foi `dashboard-BA8Xctjt.js`, com 1.253,74 kB
+  em gzip. O Vite ainda informa chunks acima do limite recomendado.
+  O hook do commit ajustou a ordem de um atributo e quebras de linha
+  em dois templates depois da homologação do bundle.
+- O ESLint registrou 0 erros e 33 avisos no recorte do dashboard e 0 erros
+  e 20 avisos nos três roteiros Playwright. O Vitest passou em 77 testes
+  de 8 arquivos, incluindo o campo compartilhado, o cancelamento de
+  buscas, consumidores do utilitário de erro e o store de Negociações.
+  O Vitest foi executado no Docker por causa da resolução de caminhos em
+  `node_modules` no worktree Windows.
+- As oito regressões de registros passaram no Chromium. Exercitaram
+  busca e validação no Catálogo, estados e recuperação de Propostas,
+  seleção de contato e compositor, edição de Pix por toque, valores
+  financeiros e navegação móvel por teclado. As duas regressões de
+  Contatos a 320 px também passaram nos temas claro e escuro.
+- A jornada integrada com dados fictícios passou da conversa e
+  negociação à proposta aceita, aos dois Pix simulados e ao lançamento
+  no Financeiro. O resultado incluiu 27 capturas das conversas, fichas e
+  registros e a contagem das chamadas de histórico, em
+  `tmp/beta18-commercial-final-results/`.
+- A [galeria local](../tmp/beta18-evidencias/index.html) reúne 192 capturas
+  de 16 superfícies em 320, 390, 768, 1024, 1440 e 1920 px, nos dois temas.
+  Nenhuma combinação apresentou rolagem horizontal no documento. A
+  galeria inclui Configurações, Central, Início, Catálogo, detalhes
+  comerciais e os estados simulados de falha e falta de permissão.
+- O ambiente validado foi CE com Chromium local. A homologação não
+  incluiu dispositivos físicos, leitores de tela ou pagamentos reais.
+  A Central foi revisada com a conta fictícia pausada. Os logs da
+  candidata estão em `tmp/beta18-build.log`,
+  `tmp/beta18-eslint.log`, `tmp/beta18-eslint-playwright.log`,
+  `tmp/beta18-vitest-docker.log`, `tmp/beta18-regressoes-final.log`,
+  `tmp/beta18-contatos-final.log` e `tmp/beta18-commercial-final.log`.
+
+### Plano da Fase 4
+
+1. Após autorização para publicar a beta.18, registrar a linha de base
+   homologada e colher retorno sobre as tarefas mais frequentes em
+   atendimento, vendas e recebimento.
+2. Priorizar dificuldades reproduzíveis de navegação, acessibilidade ou
+   tempo de resposta. Definir para cada item a rota, o perfil, o cenário
+   de teste e o critério de aceite.
+3. Validar os ajustes priorizados com os mesmos fixtures e usar testes
+   em dispositivos reais e tecnologias assistivas nos fluxos afetados.
+   A Fase 4 começa com esse recorte aprovado.

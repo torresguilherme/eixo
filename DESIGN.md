@@ -326,6 +326,22 @@ contexto e o histórico no painel existente. No atendimento, o
 cabeçalho cresce com o conteúdo e usa apenas a altura necessária para
 identificação, estado e ações. Preserve o espaço de mensagens e resposta.
 
+### Listagens e detalhes comerciais
+
+Use a mesma tabela e os mesmos controles de linha para Produtos, Categorias
+e Fornecedores. A busca local de Categorias e Fornecedores mantém o título
+e as ações fora da região rolável. Coloque o estado do registro e os valores
+perto do título. Nos detalhes de Propostas e Pix, mantenha os vínculos com
+contato e negociação na ficha, e deixe a consulta do link separada das
+ações da venda. No Pix, agrupe QR Code, código copiável e situação; os dados
+do recebedor e da cobrança completam a leitura.
+
+Distinga carregamento, lista vazia, busca sem resultados e falha na consulta.
+Em falhas recuperáveis, mantenha o erro visível na região da lista e ofereça
+**Tentar novamente** com os filtros atuais. Quando a API negar acesso,
+mostre a falta de permissão. O resultado de uma consulta substituída por
+outra busca não pode atualizar a listagem.
+
 ### Formulários e ações destrutivas
 
 - Um só estilo de campo: texto, seletor e busca com fundo `bg-n-alpha-black2`
@@ -339,6 +355,9 @@ identificação, estado e ações. Preserve o espaço de mensagens e resposta.
 - Ações de linha que aparecem no hover também aparecem no foco do teclado e
   ficam sempre visíveis em telas de toque.
 - Botões só com ícone têm `aria-label` e `title`; o ícone corresponde à ação.
+
+Na navegação móvel, o botão do menu informa seu nome e estado. A barra
+lateral fechada fica fora da ordem de foco.
 
 ### Cor da marca
 
