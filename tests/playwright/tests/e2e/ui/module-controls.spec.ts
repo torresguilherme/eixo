@@ -47,5 +47,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(
       page.getByRole('heading', { name: 'Filtrar contatos' })
     ).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByRole('button', { name: 'Aplicar filtros' })
+    ).toBeInViewport({ ratio: 1 });
   });
 }
