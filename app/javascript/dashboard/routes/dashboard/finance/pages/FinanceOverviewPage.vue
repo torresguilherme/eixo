@@ -8,6 +8,7 @@ import {
   watch,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -46,6 +47,8 @@ const SEARCH_DEBOUNCE_MS = 300;
 const TRANSACTIONS_PER_PAGE = 25;
 
 const { t } = useI18n();
+const showTransactionColumns =
+  useBreakpoints(breakpointsTailwind).greaterOrEqual('md');
 const { isAdmin } = useAdmin();
 const { accountId, accountScopedRoute } = useAccount();
 const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
@@ -352,7 +355,7 @@ const clearFilters = () => {
       />
     </template>
 
-    <div class="flex flex-col h-full min-h-0">
+    <div class="flex flex-col min-h-0 md:h-full">
       <PixReceipts
         v-if="showPix"
         :key="accountId"
@@ -520,10 +523,10 @@ const clearFilters = () => {
             <th class="hidden text-start xl:table-cell">
               {{ t('FINANCE.TRANSACTIONS.COLUMNS.CATEGORY') }}
             </th>
-            <th class="text-start">
+            <th v-if="showTransactionColumns" class="text-start">
               {{ t('FINANCE.TRANSACTIONS.COLUMNS.KIND') }}
             </th>
-            <th class="text-start">
+            <th v-if="showTransactionColumns" class="text-start">
               {{ t('FINANCE.TRANSACTIONS.COLUMNS.STATUS') }}
             </th>
             <th class="text-end">
@@ -547,6 +550,13 @@ const clearFilters = () => {
                 {{ t('FINANCE.TRANSACTIONS.COLUMNS.DUE_DATE') }}
                 {{ formatFinanceDate(transaction.dueDate) }}
               </span>
+              <div
+                v-if="!showTransactionColumns"
+                class="flex flex-wrap gap-1 mt-1"
+              >
+                <FinanceKindBadge :kind="transaction.kind" />
+                <FinanceStatusBadge :status="transaction.status" />
+              </div>
             </td>
             <td class="hidden md:table-cell whitespace-nowrap tabular-nums">
               <span class="text-n-slate-11">
@@ -563,10 +573,10 @@ const clearFilters = () => {
                 {{ transaction.financeCategory?.name || '—' }}
               </span>
             </td>
-            <td>
+            <td v-if="showTransactionColumns">
               <FinanceKindBadge :kind="transaction.kind" />
             </td>
-            <td>
+            <td v-if="showTransactionColumns">
               <FinanceStatusBadge :status="transaction.status" />
             </td>
             <td
