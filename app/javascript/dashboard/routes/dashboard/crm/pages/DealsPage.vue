@@ -8,6 +8,7 @@ import {
   watch,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
@@ -22,6 +23,7 @@ import PaginationFooter from 'dashboard/components-next/pagination/PaginationFoo
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
+import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 import DealFilters from '../components/DealFilters.vue';
 import SavedViews from '../components/SavedViews.vue';
 import DealsTable from '../components/DealsTable.vue';
@@ -32,6 +34,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 const router = useRouter();
 const { t } = useI18n();
+const { isPending: isLoading, loadError, load } = useListLoad();
 const { accountScopedRoute } = useAccount();
 const { isAdmin } = useAdmin();
 
@@ -66,7 +69,6 @@ const emptySteps = computed(() => [
 const pipelines = computed(() => pipelinesStore.getPipelines);
 const deals = computed(() => dealsStore.getDeals);
 const meta = computed(() => dealsStore.getMeta);
-const isLoading = computed(() => dealsStore.getUIFlags.fetchingList);
 const isDeleting = computed(() => dealsStore.getUIFlags.deletingItem);
 const isSubmitting = computed(
   () => dealsStore.getUIFlags.creatingItem || dealsStore.getUIFlags.updatingItem
@@ -81,26 +83,25 @@ const stageOptions = computed(() => activePipeline.value?.pipelineStages || []);
 
 // Search and period are applied server side, so results are not limited to the
 // page that happens to be loaded.
-const fetchDeals = async ({ silent = false } = {}) => {
-  try {
-    await dealsStore.get(
-      {
-        page: page.value,
-        pipelineId: filters.pipelineId || undefined,
-        pipelineStageId: filters.pipelineStageId || undefined,
-        status: filters.status || undefined,
-        assigneeId: filters.assigneeId || undefined,
-        contactId: filters.contactId || undefined,
-        search: filters.search.trim() || undefined,
-        from: filters.from || undefined,
-        to: filters.to || undefined,
-      },
-      { silent }
-    );
-  } catch (error) {
-    useAlert(error.message || t('CRM.COMMON.GENERIC_ERROR'));
-  }
-};
+const fetchDeals = ({ silent = false } = {}) =>
+  load(
+    signal =>
+      dealsStore.get(
+        {
+          page: page.value,
+          pipelineId: filters.pipelineId || undefined,
+          pipelineStageId: filters.pipelineStageId || undefined,
+          status: filters.status || undefined,
+          assigneeId: filters.assigneeId || undefined,
+          contactId: filters.contactId || undefined,
+          search: filters.search.trim() || undefined,
+          from: filters.from || undefined,
+          to: filters.to || undefined,
+        },
+        { silent, signal }
+      ),
+    { silent }
+  );
 
 const resetAndFetch = () => {
   page.value = 1;
@@ -243,7 +244,13 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
         />
       </div>
 
-      <div v-if="!isLoading && !deals.length" class="flex-1 min-h-0">
+      <ListLoadError
+        v-if="loadError && !isLoading"
+        :error="loadError"
+        class="flex-1"
+        @retry="fetchDeals"
+      />
+      <div v-else-if="!isLoading && !deals.length" class="flex-1 min-h-0">
         <EmptyStateLayout
           :title="
             hasFilters
@@ -293,7 +300,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
       />
 
       <PaginationFooter
-        v-if="meta.totalCount > CRM_DEALS_PER_PAGE"
+        v-if="!isLoading && !loadError && meta.totalCount > CRM_DEALS_PER_PAGE"
         :current-page="page"
         :total-items="meta.totalCount"
         :items-per-page="CRM_DEALS_PER_PAGE"

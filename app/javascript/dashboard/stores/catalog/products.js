@@ -68,12 +68,14 @@ export const useCatalogProductsStore = defineStore('catalogProducts', {
       else this.records[index] = product;
     },
 
-    async get(filters = {}, { silent = false } = {}) {
+    async get(filters = {}, { silent = false, signal } = {}) {
       if (!silent) this.setUIFlag({ fetchingList: true });
       try {
         const { data } = await CatalogProductsAPI.get(
-          buildQueryParams(filters)
+          buildQueryParams(filters),
+          { signal }
         );
+        signal?.throwIfAborted();
         this.records = camelizeProduct(data.payload || []);
         return this.records;
       } catch (error) {

@@ -57,11 +57,14 @@ describe('crm deals store', () => {
 
       await store.get({ pipelineId: 5, status: 'open' });
 
-      expect(CrmDealsAPI.get).toHaveBeenCalledWith({
-        page: 1,
-        pipeline_id: 5,
-        status: 'open',
-      });
+      expect(CrmDealsAPI.get).toHaveBeenCalledWith(
+        {
+          page: 1,
+          pipeline_id: 5,
+          status: 'open',
+        },
+        { signal: undefined }
+      );
       expect(store.getDealById(1)).toMatchObject({
         id: 1,
         name: 'Deal A',
@@ -84,12 +87,15 @@ describe('crm deals store', () => {
         page: 3,
       });
 
-      expect(CrmDealsAPI.get).toHaveBeenCalledWith({
-        page: 3,
-        q: 'acme',
-        from: '2024-01-01',
-        to: '2024-01-31',
-      });
+      expect(CrmDealsAPI.get).toHaveBeenCalledWith(
+        {
+          page: 3,
+          q: 'acme',
+          from: '2024-01-01',
+          to: '2024-01-31',
+        },
+        { signal: undefined }
+      );
     });
 
     it('surfaces the API error and clears the loading flag', async () => {

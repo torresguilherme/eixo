@@ -48,10 +48,11 @@ export const useProposalsStore = defineStore('proposals', {
       this.records = this.records.filter(record => record.id !== Number(id));
     },
 
-    async get(params = {}) {
+    async get(params = {}, { signal } = {}) {
       this.setUIFlag({ fetchingList: true });
       try {
-        const { data } = await ProposalsAPI.get(params);
+        const { data } = await ProposalsAPI.get(params, { signal });
+        signal?.throwIfAborted();
         this.records = camelizeProposal(data.payload || []);
         this.meta = normalizeMeta(data.meta);
         return this.records;

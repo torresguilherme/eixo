@@ -19,7 +19,21 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto(`${origin}/app/login`);
     await page.getByTestId('email_input').fill('vendas@fase2.example.test');
     await page.getByTestId('password_input').fill('Fase2-Ficticia-123!');
+    const login = page.waitForResponse(
+      response =>
+        response.url().endsWith('/auth/sign_in') &&
+        response.request().method() === 'POST'
+    );
     await page.locator('button[type=submit]').click();
+    const response = await login;
+    if (response.status() === 409) {
+      await page
+        .getByRole('button', { name: /^(Encerrar|End)$/i })
+        .last()
+        .click();
+    } else {
+      expect(response.status()).toBe(200);
+    }
     await page.waitForURL(/\/app\/accounts\/\d+\//);
 
     const accountPath = new URL(page.url()).pathname.match(

@@ -8,6 +8,7 @@ import {
   watch,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
@@ -30,6 +31,7 @@ import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
+import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 import ModuleToolbar from 'dashboard/components-next/page/ModuleToolbar.vue';
 import ModuleSearchField from 'dashboard/components-next/page/ModuleSearchField.vue';
 import PixStatusBadge from '../components/PixStatusBadge.vue';
@@ -41,6 +43,7 @@ const CHARGES_PER_PAGE = 25;
 
 const router = useRouter();
 const { t } = useI18n();
+const { isPending: isLoading, loadError, load } = useListLoad();
 const { accountScopedRoute } = useAccount();
 const { isAdmin } = useAdmin();
 
@@ -67,9 +70,6 @@ const uiFlags = computed(() => chargesStore.getUIFlags);
 const receiver = computed(() => chargesStore.getReceiver);
 // No Pix key yet: the first step is the receiver, not a charge.
 const needsReceiver = computed(() => !receiver.value?.pixKey);
-const isLoading = computed(
-  () => uiFlags.value.fetchingList && !charges.value.length
-);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
@@ -84,17 +84,17 @@ const statusOptions = computed(() => [
 ]);
 
 // Search and filters are applied server side by the pix charges endpoint.
-const fetchCharges = async () => {
-  try {
-    await chargesStore.get({
-      q: filters.search.trim() || undefined,
-      status: filters.status || undefined,
-      page: page.value,
-    });
-  } catch (error) {
-    useAlert(error.message || t('PIX.COMMON.GENERIC_ERROR'));
-  }
-};
+const fetchCharges = () =>
+  load(signal =>
+    chargesStore.get(
+      {
+        q: filters.search.trim() || undefined,
+        status: filters.status || undefined,
+        page: page.value,
+      },
+      { signal }
+    )
+  );
 
 const scheduleSearch = () => {
   clearTimeout(searchTimer);
@@ -206,6 +206,12 @@ const clearFilters = () => {
         <Spinner />
       </div>
 
+      <ListLoadError
+        v-else-if="loadError"
+        :error="loadError"
+        class="flex-1"
+        @retry="fetchCharges"
+      />
       <EmptyStateLayout
         v-else-if="!charges.length"
         :title="
@@ -344,7 +350,7 @@ const clearFilters = () => {
       </RecordTable>
 
       <PaginationFooter
-        v-if="meta.count > CHARGES_PER_PAGE"
+        v-if="!isLoading && !loadError && meta.count > CHARGES_PER_PAGE"
         :current-page="page"
         :total-items="meta.count"
         :items-per-page="CHARGES_PER_PAGE"

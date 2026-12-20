@@ -30,9 +30,12 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
     pipeline_id: pipelineId,
   } = JSON.parse(fixture!);
   const client = await playwright.request.newContext({ baseURL: url });
-  const login = await client.post('/auth/sign_in', {
-    data: { email, password },
-  });
+  let login = await client.post('/auth/sign_in', { data: { email, password } });
+  if (login.status() === 409 && (await login.json()).sessions_limit_reached) {
+    login = await client.post('/auth/sign_in', {
+      data: { email, password, revoke_all_sessions: true },
+    });
+  }
   expect(login.ok()).toBeTruthy();
   const auth: Record<string, string> = {};
   const setAuth = (headers: Record<string, string>) => {
@@ -232,7 +235,21 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
   await page.goto(`${url}/app/login`);
   await page.getByTestId('email_input').fill(email);
   await page.getByTestId('password_input').fill(password);
+  const browserLogin = page.waitForResponse(
+    response =>
+      response.url().endsWith('/auth/sign_in') &&
+      response.request().method() === 'POST'
+  );
   await page.locator('button[type=submit]').click();
+  const response = await browserLogin;
+  if (response.status() === 409) {
+    await page
+      .getByRole('button', { name: /^(Encerrar|End)$/i })
+      .last()
+      .click();
+  } else {
+    expect(response.status()).toBe(200);
+  }
   await page.waitForURL(/\/app\/accounts\/\d+\//);
   for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: theme });
@@ -242,16 +259,17 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
       await page.goto(`${url}${path}${conversationPath}`);
       await expect(page.getByText(/Pix · (Paid|Pago)/).first()).toBeVisible();
       const contactPanel = page
-        .getByRole('button', { name: /^(Contact|Contato)$/ })
-        .first();
+        .getByRole('button', { name: /^(Contacts?|Contatos?)$/ })
+        .and(page.locator('[aria-expanded]'));
       if ((await contactPanel.getAttribute('aria-expanded')) === 'false') {
         await contactPanel.click();
       }
-      await expect(page.getByText('Balance to receive').first()).toBeVisible();
+      await expect(
+        page.getByText(/Balance to receive|Saldo a receber/).first()
+      ).toBeVisible();
       if (width === 1440 && theme === 'light') {
         const selector = page.getByRole('combobox', {
-          name: 'Deal in view',
-          exact: true,
+          name: /^(Deal in view|Negocia\u00e7\u00e3o em foco)$/u,
         });
         await selector.selectOption(String(alternative.id));
         await expect(
@@ -281,12 +299,15 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
       }
       await expect(
         page
-          .getByText('Pix payment confirmed')
+          .getByText(/Pix payment confirmed|Pagamento Pix confirmado/)
           .filter({ visible: true })
           .first()
       ).toBeVisible();
       await expect(
-        page.getByText('Pix receipt recorded').filter({ visible: true }).first()
+        page
+          .getByText(/Pix receipt recorded|Recebimento Pix registrado/)
+          .filter({ visible: true })
+          .first()
       ).toBeVisible();
       const pageWidth = await page.evaluate(
         () => document.documentElement.scrollWidth

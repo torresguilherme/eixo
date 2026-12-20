@@ -102,10 +102,13 @@ export const useCrmDealsStore = defineStore('crmDeals', {
       this.records = this.records.filter(record => record.id !== Number(id));
     },
 
-    async get(filters = {}, { silent = false } = {}) {
+    async get(filters = {}, { silent = false, signal } = {}) {
       if (!silent) this.setUIFlag({ fetchingList: true });
       try {
-        const { data } = await CrmDealsAPI.get(buildQueryParams(filters));
+        const { data } = await CrmDealsAPI.get(buildQueryParams(filters), {
+          signal,
+        });
+        signal?.throwIfAborted();
         this.records = camelizeDeal(data.payload || []);
         this.meta = normalizeMeta(data.meta);
         return this.records;

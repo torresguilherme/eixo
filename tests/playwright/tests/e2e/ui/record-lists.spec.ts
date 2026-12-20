@@ -163,3 +163,117 @@ test.describe('touch', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 });
+
+test('distinguishes proposal loading, API error, permission, empty list and no matches', async ({
+  page,
+  signedIn,
+}) => {
+  const endpoint = /\/api\/v1\/accounts\/\d+\/proposals(?:\?|$)/;
+  let status = 503;
+  let releaseResponse!: () => void;
+  const delayedResponse = new Promise<void>(resolve => {
+    releaseResponse = resolve;
+  });
+  await page.route(endpoint, async route => {
+    if (status === 503) await delayedResponse;
+    await route.fulfill({
+      status,
+      json: status === 200 ? { payload: [], meta: { count: 0 } } : {},
+    });
+  });
+
+  await page.goto(`${signedIn.dashboard}/proposals/list`);
+  const failure = page.getByRole('heading', {
+    name: 'Não foi possível carregar estes registros',
+  });
+  const forbidden = page.getByRole('heading', {
+    name: 'Você não tem permissão para ver estes registros',
+  });
+  const retry = page.getByRole('button', { name: 'Tentar novamente' });
+  try {
+    await expect(page.locator('svg.animate-spin').first()).toBeVisible();
+    await expect(failure).toBeHidden();
+    await expect(forbidden).toBeHidden();
+  } finally {
+    releaseResponse();
+  }
+  await expect(failure).toBeVisible();
+  status = 403;
+  await retry.click();
+  await expect(forbidden).toBeVisible();
+  await expect(retry).toBeHidden();
+
+  status = 200;
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: /nenhuma proposta|no proposals/i })
+  ).toBeVisible();
+
+  const search = page.getByRole('searchbox');
+  await search.fill('Proposta fictícia inexistente');
+  await expect(
+    page.getByRole('heading', { name: 'Nada encontrado com esses filtros' })
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Limpar filtros' }).click();
+  await expect(search).toHaveValue('');
+});
+
+test('keeps catalog searches and name validation usable at 320px', async ({
+  page,
+  signedIn,
+}) => {
+  for (const item of [
+    {
+      route: 'categories',
+      record: 'F3 Identidade de marca',
+      create: 'Nova categoria',
+      save: 'Salvar categoria',
+      error: 'O nome da categoria é obrigatório',
+    },
+    {
+      route: 'suppliers',
+      record: 'F3 Oficina Horizonte',
+      create: 'Novo fornecedor',
+      save: 'Salvar fornecedor',
+      error: 'O nome do fornecedor é obrigatório',
+    },
+  ]) {
+    await page.goto(`${signedIn.dashboard}/catalog/${item.route}`);
+    const row = page.getByRole('row', { name: new RegExp(item.record) });
+    await expect(row).toBeVisible();
+    const search = page.getByRole('searchbox');
+    await search.fill('Registro fictício inexistente');
+    await expect(
+      page.getByRole('heading', { name: 'Nada encontrado com esses filtros' })
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Limpar filtros' }).click();
+    await expect(row).toBeVisible();
+
+    await page.getByRole('button', { name: item.create, exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    const name = dialog.getByRole('textbox', { name: 'Nome', exact: true });
+    await expect(name).toBeFocused();
+    await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+    await dialog.getByRole('button', { name: item.save }).click();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(name).toHaveAccessibleDescription(item.error);
+  }
+});
+
+test('opens and closes the mobile navigation by keyboard from Home', async ({
+  page,
+  signedIn,
+}) => {
+  await page.goto(`${signedIn.dashboard}/inicio`);
+  const toggle = page.getByRole('button', { name: 'Alternar barra lateral' });
+  const sidebar = page.locator('#dashboard-sidebar');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar).toHaveAttribute('inert', '');
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(sidebar).not.toHaveAttribute('inert');
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar).toHaveAttribute('inert', '');
+});

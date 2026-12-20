@@ -13,6 +13,11 @@
     "ACCEPT": "Accept",
     "DISCARD": "Discard",
     "PREFERRED": "Preferred",
+    "LIST_ERROR": {
+      "TITLE": "Could not load these records",
+      "FORBIDDEN": "You do not have permission to view these records",
+      "RETRY": "Try again"
+    },
     "EMPTY_FILTERED": {
       "TITLE": "Nothing matches these filters",
       "SUBTITLE": "Change the search or clear the filters to see everything.",

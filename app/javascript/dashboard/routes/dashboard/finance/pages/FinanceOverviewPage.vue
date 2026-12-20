@@ -8,6 +8,7 @@ import {
   watch,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useListLoad } from 'dashboard/composables/useListLoad';
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
@@ -36,6 +37,7 @@ import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
+import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 import ModuleToolbar from 'dashboard/components-next/page/ModuleToolbar.vue';
 import ModuleSearchField from 'dashboard/components-next/page/ModuleSearchField.vue';
 import FinanceStatusBadge from '../components/FinanceStatusBadge.vue';
@@ -47,6 +49,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const TRANSACTIONS_PER_PAGE = 25;
 
 const { t } = useI18n();
+const { isPending: isLoading, loadError, load } = useListLoad();
 const showTransactionColumns =
   useBreakpoints(breakpointsTailwind).greaterOrEqual('md');
 const { isAdmin } = useAdmin();
@@ -85,9 +88,6 @@ const transactions = computed(() => transactionsStore.getTransactions);
 const meta = computed(() => transactionsStore.getMeta);
 const summary = computed(() => transactionsStore.getSummary);
 const uiFlags = computed(() => transactionsStore.getUIFlags);
-const isLoading = computed(
-  () => uiFlags.value.fetchingList && !transactions.value.length
-);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
@@ -170,13 +170,10 @@ const filterParams = () => ({
   end_date: filters.endDate || undefined,
 });
 
-const fetchTransactions = async () => {
-  try {
-    await transactionsStore.get({ ...filterParams(), page: page.value });
-  } catch (error) {
-    useAlert(error.message || t('FINANCE.COMMON.GENERIC_ERROR'));
-  }
-};
+const fetchTransactions = () =>
+  load(signal =>
+    transactionsStore.get({ ...filterParams(), page: page.value }, { signal })
+  );
 
 const fetchSummary = async () => {
   try {
@@ -468,6 +465,12 @@ const clearFilters = () => {
         <Spinner />
       </div>
 
+      <ListLoadError
+        v-else-if="loadError"
+        :error="loadError"
+        class="flex-1"
+        @retry="fetchTransactions"
+      />
       <EmptyStateLayout
         v-else-if="!transactions.length"
         :title="
@@ -631,7 +634,7 @@ const clearFilters = () => {
       </RecordTable>
 
       <PaginationFooter
-        v-if="meta.count > TRANSACTIONS_PER_PAGE"
+        v-if="!isLoading && !loadError && meta.count > TRANSACTIONS_PER_PAGE"
         :current-page="page"
         :total-items="meta.count"
         :items-per-page="TRANSACTIONS_PER_PAGE"

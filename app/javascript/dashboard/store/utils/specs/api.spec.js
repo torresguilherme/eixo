@@ -42,12 +42,17 @@ describe('#parseAPIErrorResponse', () => {
 
 describe('#throwErrorMessage', () => {
   it('throws correct error', () => {
-    const errorFn = function throwErrorMessageFn() {
-      throwErrorMessage({
-        response: { data: { message: 'Error Message [message]' } },
-      });
+    const responseError = {
+      response: { status: 403, data: { message: 'Error Message [message]' } },
     };
-    expect(errorFn).toThrow('Error Message [message]');
+    const errorFn = () => throwErrorMessage(responseError);
+
+    expect(errorFn).toThrow(
+      expect.objectContaining({
+        message: 'Error Message [message]',
+        cause: responseError,
+      })
+    );
   });
 });
 

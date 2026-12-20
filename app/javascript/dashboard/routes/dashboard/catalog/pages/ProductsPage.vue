@@ -8,6 +8,7 @@ import {
   watch,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
@@ -36,6 +37,7 @@ import RecordTableLink from 'dashboard/components-next/table/RecordTableLink.vue
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
+import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 import ProductTypeBadge from '../components/ProductTypeBadge.vue';
 import ProductFormDialog from '../components/ProductFormDialog.vue';
 
@@ -43,6 +45,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 const router = useRouter();
 const { t } = useI18n();
+const { isPending: isLoading, loadError, load } = useListLoad();
 const { accountScopedRoute } = useAccount();
 const { isAdmin } = useAdmin();
 const { resolvedLocale } = useLocale();
@@ -76,9 +79,6 @@ const products = computed(() => productsStore.getProducts);
 const uiFlags = computed(() => productsStore.getUIFlags);
 const categories = computed(() => categoriesStore.getCategories);
 const suppliers = computed(() => suppliersStore.getSuppliers);
-const isLoading = computed(
-  () => uiFlags.value.fetchingList && !products.value.length
-);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
@@ -120,21 +120,20 @@ const activeOptions = computed(() => [
 ]);
 
 // Search and filters are applied server side by the products endpoint.
-const fetchProducts = async ({ silent = false } = {}) => {
-  try {
-    await productsStore.get(
-      {
-        search: filters.search.trim() || undefined,
-        catalogCategoryId: filters.catalogCategoryId || undefined,
-        productType: filters.productType || undefined,
-        active: filters.active === '' ? undefined : filters.active === 'true',
-      },
-      { silent }
-    );
-  } catch (error) {
-    useAlert(error.message || t('CATALOG.COMMON.GENERIC_ERROR'));
-  }
-};
+const fetchProducts = ({ silent = false } = {}) =>
+  load(
+    signal =>
+      productsStore.get(
+        {
+          search: filters.search.trim() || undefined,
+          catalogCategoryId: filters.catalogCategoryId || undefined,
+          productType: filters.productType || undefined,
+          active: filters.active === '' ? undefined : filters.active === 'true',
+        },
+        { silent, signal }
+      ),
+    { silent }
+  );
 
 const scheduleSearch = () => {
   clearTimeout(searchTimer);
@@ -313,7 +312,13 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div v-if="!isLoading && !products.length" class="flex-1 min-h-0">
+      <ListLoadError
+        v-if="loadError && !isLoading"
+        :error="loadError"
+        class="flex-1"
+        @retry="fetchProducts"
+      />
+      <div v-else-if="!isLoading && !products.length" class="flex-1 min-h-0">
         <EmptyStateLayout
           :title="
             hasFilters

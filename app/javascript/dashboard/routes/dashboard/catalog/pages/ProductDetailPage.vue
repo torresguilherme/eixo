@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
@@ -256,7 +257,9 @@ watch(productId, async () => {
       >
         <div class="flex flex-col min-w-0 gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="mb-0 text-xl font-medium truncate text-n-slate-12">
+            <h1
+              class="mb-0 max-w-full text-lg font-semibold [overflow-wrap:anywhere] text-n-slate-12"
+            >
               {{ product.name }}
             </h1>
             <ProductTypeBadge :type="product.productType" />
@@ -321,7 +324,7 @@ watch(productId, async () => {
     <template v-if="product">
       <section
         v-show="activeTab === 'details'"
-        class="p-6 border rounded-lg border-n-weak bg-n-solid-1"
+        class="p-4 sm:p-5 border rounded-lg border-n-weak bg-n-solid-1"
       >
         <p
           v-if="product.description"
@@ -361,7 +364,7 @@ watch(productId, async () => {
 
       <section
         v-show="activeTab === 'components'"
-        class="p-6 border rounded-lg border-n-weak bg-n-solid-1"
+        class="p-4 sm:p-5 border rounded-lg border-n-weak bg-n-solid-1"
       >
         <h3 class="mb-4 text-base font-medium text-n-slate-12">
           {{ t('CATALOG.DETAIL.TABS.COMPONENTS') }}
@@ -374,48 +377,44 @@ watch(productId, async () => {
           {{ t('CATALOG.DETAIL.COMPONENTS.EMPTY') }}
         </p>
 
-        <table v-else class="w-full text-sm border-separate border-spacing-0">
+        <RecordTable v-else :label="t('CATALOG.DETAIL.TABS.COMPONENTS')">
           <thead>
-            <tr class="text-start text-n-slate-11">
-              <th class="px-4 py-3 font-medium text-start">
+            <tr>
+              <th class="text-start">
                 {{ t('CATALOG.DETAIL.COMPONENTS.COLUMNS.NAME') }}
               </th>
-              <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
+              <th class="hidden text-start lg:table-cell">
                 {{ t('CATALOG.DETAIL.COMPONENTS.COLUMNS.SKU') }}
               </th>
-              <th class="px-4 py-3 font-medium text-end">
+              <th class="text-end">
                 {{ t('CATALOG.DETAIL.COMPONENTS.COLUMNS.QUANTITY') }}
               </th>
-              <th class="px-4 py-3 font-medium text-end">
+              <th class="text-end">
                 {{ t('CATALOG.DETAIL.COMPONENTS.COLUMNS.STOCK') }}
               </th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="component in product.components" :key="component.id">
-              <td class="px-4 py-3 border-t border-n-weak">
+              <td>
                 <span class="font-medium text-n-slate-12 line-clamp-1">
                   {{ component.componentProduct?.name || '—' }}
                 </span>
               </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
+              <td class="hidden lg:table-cell">
                 <span class="text-n-slate-11">
                   {{ component.componentProduct?.sku || '—' }}
                 </span>
               </td>
-              <td
-                class="px-4 py-3 border-t border-n-weak text-end tabular-nums text-n-slate-12"
-              >
+              <td class="text-end tabular-nums text-n-slate-12">
                 {{ component.quantity }}
               </td>
-              <td
-                class="px-4 py-3 border-t border-n-weak text-end tabular-nums text-n-slate-11"
-              >
+              <td class="text-end tabular-nums text-n-slate-11">
                 {{ component.componentProduct?.stockQuantity ?? '—' }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </RecordTable>
       </section>
 
       <section

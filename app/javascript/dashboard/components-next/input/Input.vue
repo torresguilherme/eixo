@@ -35,6 +35,17 @@ const emit = defineEmits([
 // Generate a unique ID per component instance when `id` prop is not provided.
 const { uid } = getCurrentInstance();
 const uniqueId = computed(() => props.id || `input-${uid}`);
+const messageId = computed(() => `${uniqueId.value}-message`);
+
+const descriptionIds = description => {
+  const ids = String(description ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const externalIds = ids.filter(id => id !== messageId.value);
+  if (props.message) externalIds.push(messageId.value);
+  return externalIds.join(' ') || undefined;
+};
 
 const isFocused = ref(false);
 const inputRef = ref(null);
@@ -42,7 +53,7 @@ const inputRef = ref(null);
 const messageClass = computed(() => {
   switch (props.messageType) {
     case 'error':
-      return 'text-n-ruby-9 dark:text-n-ruby-9';
+      return 'text-n-ruby-11';
     case 'success':
       return 'text-n-teal-10 dark:text-n-teal-10';
     default:
@@ -53,7 +64,7 @@ const messageClass = computed(() => {
 const inputOutlineClass = computed(() => {
   switch (props.messageType) {
     case 'error':
-      return 'outline-n-ruby-8 dark:outline-n-ruby-8 hover:outline-n-ruby-9 dark:hover:outline-n-ruby-9 disabled:outline-n-ruby-8 dark:disabled:outline-n-ruby-8';
+      return 'outline-n-ruby-8 dark:outline-n-ruby-8 hover:outline-n-ruby-9 dark:hover:outline-n-ruby-9 disabled:outline-n-ruby-8 dark:disabled:outline-n-ruby-8 focus-visible:outline-2';
     default:
       return 'outline-n-weak dark:outline-n-weak hover:outline-n-slate-6 dark:hover:outline-n-slate-6 disabled:outline-n-weak dark:disabled:outline-n-weak focus:outline-n-brand dark:focus:outline-n-brand';
   }
@@ -129,6 +140,8 @@ onMounted(() => {
         },
       ]"
       :type="type"
+      :aria-invalid="messageType === 'error' ? 'true' : $attrs['aria-invalid']"
+      :aria-describedby="descriptionIds($attrs['aria-describedby'])"
       :placeholder="placeholder"
       :disabled="disabled"
       :min="['date', 'datetime-local', 'time'].includes(type) ? min : undefined"
@@ -145,7 +158,8 @@ onMounted(() => {
     />
     <p
       v-if="message"
-      class="min-w-0 mt-1 mb-0 text-label-small truncate transition-[outline-color,border-color,background-color] duration-150 ease-out"
+      :id="messageId"
+      class="min-w-0 mt-1 mb-0 text-label-small break-words transition-[outline-color,border-color,background-color] duration-150 ease-out"
       :class="messageClass"
     >
       {{ message }}

@@ -102,7 +102,7 @@ export const parseAPIErrorResponse = error => {
 
 export const throwErrorMessage = error => {
   const errorMessage = parseAPIErrorResponse(error);
-  throw new Error(errorMessage);
+  throw new Error(errorMessage, { cause: error });
 };
 
 export const parseLinearAPIErrorResponse = (error, defaultMessage) => {

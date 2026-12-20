@@ -6,8 +6,8 @@ class FinanceTransactionsAPI extends ApiClient {
     super('finance/transactions', { accountScoped: true });
   }
 
-  get(params = {}) {
-    return axios.get(this.url, { params });
+  get(params = {}, { signal } = {}) {
+    return axios.get(this.url, { params, signal });
   }
 
   show(id, { signal } = {}) {
