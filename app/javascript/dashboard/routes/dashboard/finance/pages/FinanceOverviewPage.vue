@@ -29,6 +29,8 @@ import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
+import RecordTableActions from 'dashboard/components-next/table/RecordTableActions.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 
@@ -357,51 +359,67 @@ const clearFilters = () => {
         :can-reconcile="isAdmin"
         @reconciled="refresh"
       />
-      <div
-        class="grid grid-cols-3 mx-4 mt-4 overflow-hidden border rounded-lg sm:mx-6 border-n-weak divide-x divide-n-weak"
+      <dl
+        class="grid mx-4 mt-4 border rounded-lg sm:mx-6 border-n-weak divide-y divide-n-weak lg:grid-cols-3 lg:divide-y-0 lg:divide-x lg:rtl:divide-x-reverse"
       >
-        <div class="flex flex-col min-w-0 gap-0.5 px-3 py-3 sm:px-4">
-          <span class="text-xs truncate text-n-slate-11">
+        <div
+          class="flex flex-wrap items-baseline justify-between min-w-0 gap-x-3 gap-y-1 px-3 py-2.5 lg:flex-col lg:items-stretch sm:px-4"
+        >
+          <dt class="text-xs font-medium text-n-slate-11">
             {{ t('FINANCE.OVERVIEW.INCOME') }}
-          </span>
-          <span
-            class="text-base font-semibold truncate sm:text-xl tabular-nums text-n-teal-11"
+          </dt>
+          <dd
+            data-finance-overview-total
+            class="min-w-0 max-w-full m-0 text-base font-semibold tabular-nums [overflow-wrap:anywhere] xl:text-xl text-n-teal-11"
           >
             {{ formatFinanceCurrency(summary.income.total, currency) }}
-          </span>
-          <span class="hidden text-xs truncate sm:block text-n-slate-11">{{
-            incomeBreakdown
-          }}</span>
+          </dd>
+          <dd
+            class="w-full m-0 text-xs leading-5 text-n-slate-11 [overflow-wrap:anywhere]"
+          >
+            {{ incomeBreakdown }}
+          </dd>
         </div>
-
-        <div class="flex flex-col min-w-0 gap-0.5 px-3 py-3 sm:px-4">
-          <span class="text-xs truncate text-n-slate-11">
+        <div
+          class="flex flex-wrap items-baseline justify-between min-w-0 gap-x-3 gap-y-1 px-3 py-2.5 lg:flex-col lg:items-stretch sm:px-4"
+        >
+          <dt class="text-xs font-medium text-n-slate-11">
             {{ t('FINANCE.OVERVIEW.EXPENSE') }}
-          </span>
-          <span
-            class="text-base font-semibold truncate sm:text-xl tabular-nums text-n-ruby-11"
+          </dt>
+          <dd
+            data-finance-overview-total
+            class="min-w-0 max-w-full m-0 text-base font-semibold tabular-nums [overflow-wrap:anywhere] xl:text-xl text-n-ruby-11"
           >
             {{ formatFinanceCurrency(summary.expense.total, currency) }}
-          </span>
-          <span class="hidden text-xs truncate sm:block text-n-slate-11">{{
-            expenseBreakdown
-          }}</span>
+          </dd>
+          <dd
+            class="w-full m-0 text-xs leading-5 text-n-slate-11 [overflow-wrap:anywhere]"
+          >
+            {{ expenseBreakdown }}
+          </dd>
         </div>
-
-        <div class="flex flex-col min-w-0 gap-0.5 px-3 py-3 sm:px-4">
-          <span class="text-xs truncate text-n-slate-11">
+        <div
+          class="flex flex-wrap items-baseline justify-between min-w-0 gap-x-3 gap-y-1 px-3 py-2.5 lg:flex-col lg:items-stretch sm:px-4"
+        >
+          <dt class="text-xs font-medium text-n-slate-11">
             {{ t('FINANCE.OVERVIEW.BALANCE') }}
-          </span>
-          <span
-            class="text-base font-semibold truncate sm:text-xl tabular-nums text-n-slate-12"
+          </dt>
+          <dd
+            data-finance-overview-total
+            class="min-w-0 max-w-full m-0 text-base font-semibold tabular-nums [overflow-wrap:anywhere] xl:text-xl"
+            :class="
+              summary.balance.total < 0 ? 'text-n-ruby-11' : 'text-n-slate-12'
+            "
           >
             {{ formatFinanceCurrency(summary.balance.total, currency) }}
-          </span>
-          <span class="hidden text-xs truncate sm:block text-n-slate-11">{{
-            balanceBreakdown
-          }}</span>
+          </dd>
+          <dd
+            class="w-full m-0 text-xs leading-5 text-n-slate-11 [overflow-wrap:anywhere]"
+          >
+            {{ balanceBreakdown }}
+          </dd>
         </div>
-      </div>
+      </dl>
 
       <ModuleToolbar>
         <ModuleSearchField
@@ -483,127 +501,124 @@ const clearFilters = () => {
         </template>
       </EmptyStateLayout>
 
-      <div v-else class="flex-1 min-h-0 overflow-auto">
-        <table class="w-full text-sm border-separate border-spacing-0">
-          <thead class="sticky top-0 z-[1] bg-n-surface-1">
-            <tr class="text-start text-n-slate-11">
-              <th class="px-4 py-3 font-medium text-start">
-                {{ t('FINANCE.TRANSACTIONS.COLUMNS.DESCRIPTION') }}
-              </th>
-              <th
-                class="hidden px-4 py-3 font-medium text-start md:table-cell whitespace-nowrap"
+      <RecordTable
+        v-else
+        :label="t('FINANCE.OVERVIEW.TITLE')"
+        class="flex-1 min-h-0"
+      >
+        <thead>
+          <tr>
+            <th class="text-start">
+              {{ t('FINANCE.TRANSACTIONS.COLUMNS.DESCRIPTION') }}
+            </th>
+            <th class="hidden text-start md:table-cell whitespace-nowrap">
+              {{ t('FINANCE.TRANSACTIONS.COLUMNS.DUE_DATE') }}
+            </th>
+            <th class="hidden text-start lg:table-cell">
+              {{ t('FINANCE.TRANSACTIONS.COLUMNS.ACCOUNT') }}
+            </th>
+            <th class="hidden text-start xl:table-cell">
+              {{ t('FINANCE.TRANSACTIONS.COLUMNS.CATEGORY') }}
+            </th>
+            <th class="text-start">
+              {{ t('FINANCE.TRANSACTIONS.COLUMNS.KIND') }}
+            </th>
+            <th class="text-start">
+              {{ t('FINANCE.TRANSACTIONS.COLUMNS.STATUS') }}
+            </th>
+            <th class="text-end">
+              {{ t('FINANCE.TRANSACTIONS.COLUMNS.AMOUNT') }}
+            </th>
+            <th v-if="isAdmin" class="text-end">
+              {{ t('FINANCE.TRANSACTIONS.COLUMNS.ACTIONS') }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="transaction in transactions" :key="transaction.id">
+            <td class="min-w-32">
+              <span class="block font-medium text-n-slate-12">
+                {{ transaction.description || `#${transaction.id}` }}
+              </span>
+              <span
+                v-if="transaction.dueDate"
+                class="block text-xs tabular-nums text-n-slate-11 md:hidden"
               >
                 {{ t('FINANCE.TRANSACTIONS.COLUMNS.DUE_DATE') }}
-              </th>
-              <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
-                {{ t('FINANCE.TRANSACTIONS.COLUMNS.ACCOUNT') }}
-              </th>
-              <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
-                {{ t('FINANCE.TRANSACTIONS.COLUMNS.CATEGORY') }}
-              </th>
-              <th class="px-4 py-3 font-medium text-start">
-                {{ t('FINANCE.TRANSACTIONS.COLUMNS.KIND') }}
-              </th>
-              <th class="px-4 py-3 font-medium text-start">
-                {{ t('FINANCE.TRANSACTIONS.COLUMNS.STATUS') }}
-              </th>
-              <th class="px-4 py-3 font-medium text-end">
-                {{ t('FINANCE.TRANSACTIONS.COLUMNS.AMOUNT') }}
-              </th>
-              <th class="w-24 px-4 py-3">
-                {{ t('FINANCE.TRANSACTIONS.COLUMNS.ACTIONS') }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="transaction in transactions"
-              :key="transaction.id"
-              class="group hover:bg-n-alpha-1"
+                {{ formatFinanceDate(transaction.dueDate) }}
+              </span>
+            </td>
+            <td class="hidden md:table-cell whitespace-nowrap tabular-nums">
+              <span class="text-n-slate-11">
+                {{ formatFinanceDate(transaction.dueDate) }}
+              </span>
+            </td>
+            <td class="hidden lg:table-cell">
+              <span class="text-n-slate-11">
+                {{ transaction.financeAccount?.name || '—' }}
+              </span>
+            </td>
+            <td class="hidden xl:table-cell">
+              <span class="text-n-slate-11">
+                {{ transaction.financeCategory?.name || '—' }}
+              </span>
+            </td>
+            <td>
+              <FinanceKindBadge :kind="transaction.kind" />
+            </td>
+            <td>
+              <FinanceStatusBadge :status="transaction.status" />
+            </td>
+            <td
+              class="text-end whitespace-nowrap tabular-nums"
+              :class="
+                transaction.kind === 'expense'
+                  ? 'text-n-ruby-11'
+                  : 'text-n-teal-11'
+              "
             >
-              <td class="px-4 py-3 border-t border-n-weak">
-                <span class="font-medium text-n-slate-12 line-clamp-1">
-                  {{ transaction.description || `#${transaction.id}` }}
-                </span>
-              </td>
-              <td
-                class="hidden px-4 py-3 border-t border-n-weak md:table-cell whitespace-nowrap tabular-nums"
-              >
-                <span class="text-n-slate-11">
-                  {{ formatFinanceDate(transaction.dueDate) }}
-                </span>
-              </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
-                <span class="text-n-slate-11">
-                  {{ transaction.financeAccount?.name || '—' }}
-                </span>
-              </td>
-              <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
-                <span class="text-n-slate-11">
-                  {{ transaction.financeCategory?.name || '—' }}
-                </span>
-              </td>
-              <td class="px-4 py-3 border-t border-n-weak">
-                <FinanceKindBadge :kind="transaction.kind" />
-              </td>
-              <td class="px-4 py-3 border-t border-n-weak">
-                <FinanceStatusBadge :status="transaction.status" />
-              </td>
-              <td
-                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums"
-                :class="
-                  transaction.kind === 'expense'
-                    ? 'text-n-ruby-11'
-                    : 'text-n-teal-11'
-                "
-              >
-                {{
-                  formatFinanceCurrency(
-                    transaction.amount,
-                    transaction.financeAccount?.currency
-                  )
-                }}
-              </td>
-              <td class="px-4 py-3 border-t border-n-weak">
-                <div
-                  class="flex items-center justify-end gap-1 transition-opacity opacity-0 group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
-                >
-                  <Button
-                    v-if="isAdmin && transaction.status === 'planned'"
-                    variant="ghost"
-                    color="slate"
-                    size="xs"
-                    icon="i-lucide-check"
-                    :aria-label="t('FINANCE.TRANSACTIONS.MARK_PAID')"
-                    :title="t('FINANCE.TRANSACTIONS.MARK_PAID')"
-                    @click="handleMarkPaid(transaction)"
-                  />
-                  <Button
-                    v-if="isAdmin"
-                    variant="ghost"
-                    color="slate"
-                    size="xs"
-                    icon="i-lucide-pencil"
-                    :aria-label="t('FINANCE.COMMON.EDIT')"
-                    @click="handleEdit(transaction)"
-                  />
-                  <ConfirmButton
-                    v-if="isAdmin"
-                    variant="ghost"
-                    color="slate"
-                    confirm-color="ruby"
-                    size="xs"
-                    icon="i-lucide-trash-2"
-                    :is-loading="isDeleting"
-                    :aria-label="t('FINANCE.COMMON.DELETE')"
-                    @click="handleDelete(transaction)"
-                  />
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              {{
+                formatFinanceCurrency(
+                  transaction.amount,
+                  transaction.financeAccount?.currency
+                )
+              }}
+            </td>
+            <td v-if="isAdmin">
+              <RecordTableActions>
+                <Button
+                  v-if="transaction.status === 'planned'"
+                  variant="ghost"
+                  color="slate"
+                  size="xs"
+                  icon="i-lucide-check"
+                  :aria-label="t('FINANCE.TRANSACTIONS.MARK_PAID')"
+                  :title="t('FINANCE.TRANSACTIONS.MARK_PAID')"
+                  @click="handleMarkPaid(transaction)"
+                />
+                <Button
+                  variant="ghost"
+                  color="slate"
+                  size="xs"
+                  icon="i-lucide-pencil"
+                  :aria-label="t('FINANCE.COMMON.EDIT')"
+                  @click="handleEdit(transaction)"
+                />
+                <ConfirmButton
+                  variant="ghost"
+                  color="slate"
+                  confirm-color="ruby"
+                  size="xs"
+                  icon="i-lucide-trash-2"
+                  :is-loading="isDeleting"
+                  :aria-label="t('FINANCE.COMMON.DELETE')"
+                  @click="handleDelete(transaction)"
+                />
+              </RecordTableActions>
+            </td>
+          </tr>
+        </tbody>
+      </RecordTable>
 
       <PaginationFooter
         v-if="meta.count > TRANSACTIONS_PER_PAGE"
