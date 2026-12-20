@@ -570,6 +570,9 @@ está disponível para atendimento humano.
 
 ## Continuidade comercial
 
+A implementação local segue na
+[documentação da Fase 2](FASE_2_CONTINUIDADE_COMERCIAL.md).
+
 O trabalho da Fase 2 está na `main` em `0aff18c36e`. O commit `4d5febea5b`
 implementa as APIs de contexto comercial do contato, histórico unificado
 e referências de proposta e Pix por mensagem, além do cálculo do próximo

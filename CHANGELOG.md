@@ -6,6 +6,18 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+### Adicionado
+
+- Consulte negociação, responsável, proposta, Pix e saldo no atendimento e na
+  ficha do contato. A ficha reúne o histórico comercial com acesso aos registros.
+- A conversa mostra o estado dos links de proposta e Pix enviados. Os atalhos
+  usam a negociação selecionada e permitem preparar a cobrança antes do envio.
+
+### Corrigido
+
+- Um Pix parcial evita o fechamento automático enquanto houver saldo. Confirmações
+  repetidas preservam o pagamento e o lançamento já registrados.
+
 ## [0.8.0-beta.16] — 2026-12-19
 
 Central do Agente de IA e revisão de sugestões pela equipe, para um piloto
