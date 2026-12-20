@@ -79,10 +79,87 @@ e a navegação móvel fica próxima da paginação de Contatos.
   [module-controls.spec.ts](../tests/playwright/tests/e2e/ui/module-controls.spec.ts)
   e usa `F3_LOCAL_URL=http://127.0.0.1:31629`.
 
-O próximo recorte é alinhar tabelas e listas. Começar pelas ações de linha
-em toque e teclado, pelo resumo financeiro truncado em telas estreitas e
-pela densidade das linhas. Em Contatos, revisar a proximidade entre o
-botão flutuante de navegação e a paginação em telas estreitas.
-Depois avançar em cabeçalhos de registros, abas
-e painéis de Contatos e Atendimento com a matriz da Fase 2 como referência
-para preservar o contexto comercial.
+## F3.3 — Listas, ações de linha e paginação
+
+O commit `dea65e6ae2` usa `RecordTable`, `RecordTableLink` e
+`RecordTableActions` nas listas tabulares de Negociações, Propostas,
+Pix e produtos do Catálogo. A tabela mantém os slots nativos de cabeçalho e
+corpo. Cada módulo continua responsável por colunas, ordenação, estado e
+permissões. O link de detalhe usa a rota existente. O grupo de ações
+reaproveita `Button` e `ConfirmButton`, aparece em repouso e mantém foco
+e área de toque. O rodapé reaproveita `PaginationFooter` com nomes nas ações
+e quebra de linha. Contatos e Empresas reservam espaço abaixo do rodapé
+para a navegação flutuante.
+
+Em Contatos, a seleção ficou disponível com teclado e toque e o formulário
+recolhido sai da ordem de foco. Empresas usa os mesmos cabeçalho, busca e
+barra de ferramentas da F3.2. A criação ficou acessível no cabeçalho e a
+abertura do registro na lista usa um botão nativo. As telas de categorias e
+fornecedores do Catálogo foram inspecionadas e ficaram para a próxima
+passagem, junto das tabelas auxiliares de Propostas e Financeiro.
+
+## F3.4 — Valores financeiros
+
+O commit `7c1d5704c2` reordena o resumo em linhas abaixo de `lg` e mostra
+os desdobramentos de receita, despesa e saldo sem elipse. A tabela usa a
+mesma região rolável das demais listas. O vencimento acompanha a descrição
+em telas estreitas. O formatador existente continua a produzir BRL e as
+outras moedas da conta em português brasileiro.
+
+A amostra local adiciona um recebimento de R$ 0,01, um lançamento de
+R$ 0,00 e uma despesa prevista de R$ 9.876.543.210,98. O saldo negativo é
+resultado do resumo da aplicação, com os cálculos e as regras da beta.17.
+Os registros pertencem ao banco fictício `eixo_f3_visual`.
+No ajuste `dbb2bbdd4d`, a tabela ganhou espaço de leitura no celular.
+Valor fica ao lado da descrição, situação e tipo aparecem juntos do
+vencimento, e as ações permanecem acessíveis na rolagem horizontal.
+
+## F3.5 — Registros, atendimento e formulários
+
+O commit `44df27bf4a` ajusta cabeçalhos da ficha de Contatos, ficha de
+Empresas e detalhe de Negociações. As ações podem quebrar linha e títulos
+longos ganham espaço. Os detalhes de Propostas e Pix continuam usando
+`ModulePageLayout`. O cabeçalho da conversa passou a usar altura conforme
+o conteúdo. Mensagens, compositor, abas e contexto comercial permanecem
+nos componentes existentes. O seletor compartilhado usa o mesmo token de
+foco dos campos e alinhamento lógico para os dois sentidos do texto.
+
+### Retomar este recorte
+
+- Use `http://127.0.0.1:31629` no ambiente local da Fase 3. O roteiro
+  `tmp/f3-listas.cjs` registra as comparações em `tmp/f3-listas`. O
+  argumento `depois` pode ser seguido pelos módulos a atualizar.
+- Os fixtures complementares estão em `tmp/f3-list-fixture.rb` e
+  `tmp/f3-list-user.rb`. Eles validam o banco antes de gravar e criam
+  dados comerciais fictícios e uma operadora para a regressão. A suíte
+  [record-lists.spec.ts](../tests/playwright/tests/e2e/ui/record-lists.spec.ts)
+  usa `F3_LOCAL_URL=http://127.0.0.1:31629` e autentica uma vez por worker.
+- O Chromium restringe as requisições ao próprio loopback. A galeria
+  `tmp/f3-listas/index.html` é gerada por
+  `tmp/f3-listas-galeria.py`. A galeria dos 38 pares anteriores continua em
+  `tmp/f3-evidencias/index.html`.
+
+### Validação deste recorte
+
+- O Chromium registrou 132 pares, com 11 superfícies em 320, 390, 768,
+  1024, 1440 e 1920 px, nos dois temas. Nenhuma amostra excedeu a largura
+  do documento. A rolagem horizontal das tabelas largas ficou dentro
+  da região. A primeira linha a 1440 px passou de 49 para 41 px em
+  Propostas, Pix, Financeiro e Catálogo. Em Negociações, passou de 65
+  para 49 px, com a etapa e a data legíveis.
+  Na captura financeira a 320 px, a estimativa de contraste por cor
+  amostrada ficou entre 4,52:1 e 10,02:1 para receita e saldo negativo.
+- As cinco regressões passaram no bundle final. Elas conferem valores
+  monetários, navegação por teclado, seleção de contato, abertura do
+  formulário Pix por toque e acesso ao compositor e contexto comercial.
+  Foram registradas também ordenação, busca vazia, carregamento e falha
+  simulada. A falha de listagem em Propostas ainda usa um aviso temporário
+  junto do estado vazio. O tratamento persistente de erro fica pendente.
+- O build de produção passou e o ESLint terminou sem erros. O arquivo
+  principal do dashboard passou de 1.251,06 para 1.251,37 kB em gzip,
+  com 0,31 kB de diferença. A validação usa a aplicação CE local.
+
+O próximo recorte é aplicar a densidade e as ações acessíveis nas listas de
+categorias e fornecedores do Catálogo. Depois, comparar os detalhes de
+Propostas e Pix com as fichas já ajustadas e revisar a relação entre
+compositor, lista de conversas e painel comercial em 768 e 1024 px.

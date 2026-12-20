@@ -291,10 +291,40 @@ no máximo três linhas curtas de “como funciona” em lista simples e **uma**
 numerados em cartões, sem emoji.
 
 ### Densidade
-Linhas de tabela com `40px`; cartões do funil com nome, valor e uma linha de
-contexto. Painéis laterais em vez de diálogos para editar sem perder o
-contexto. Tarefas recorrentes (mover etapa, concluir tarefa, copiar Pix)
-precisam caber em um clique a partir da lista.
+Use `RecordTable` nas listas tabulares de operação. Cabeçalhos de coluna
+usam 12 px em caixa normal. O corpo usa 14 px, com linhas de pelo menos
+40 px, divisores discretos e realce equivalente em hover e foco interno.
+Os recuos das células são de 12 px no estreito e 16 px a partir de `sm`.
+Linhas com metadados ou controles de toque ganham altura conforme o conteúdo.
+Tabelas largas têm rolagem dentro da região nomeada e acessível por teclado.
+
+O nome do registro faz a navegação por link quando há página de detalhe.
+Ações secundárias existentes ficam na célula final, com nomes acessíveis
+e confirmação para excluir. Use 32 px para os controles da linha e
+44 px com ponteiro de toque. O rodapé de paginação quebra linha e mantém
+a contagem e os botões visíveis.
+
+Contatos e Empresas usam listas que acomodam identificação e propriedades
+sem forçar a densidade tabular. Cartões do funil mantêm nome, valor e uma
+linha de contexto. Painéis laterais permitem editar e consultar mantendo
+o registro em foco.
+
+### Valores e estados
+
+Apresente valores monetários completos em português brasileiro, com
+alinhamento ao fim da célula e números tabulares. O resumo financeiro
+empilha receitas, despesas e saldo abaixo de `lg`, mostra os
+desdobramentos e permite a quebra de texto quando a largura exige.
+O sinal do saldo e o rótulo da situação complementam a cor. Nas linhas
+estreitas do Financeiro, o vencimento aparece abaixo da descrição.
+
+### Registros e atendimento
+
+Na abertura de um registro, mantenha a identificação e o estado juntos
+e permita que as ações quebrem linha. A ficha de Contatos mantém o
+contexto e o histórico no painel existente. No atendimento, o
+cabeçalho cresce com o conteúdo e usa apenas a altura necessária para
+identificação, estado e ações. Preserve o espaço de mensagens e resposta.
 
 ### Formulários e ações destrutivas
 
