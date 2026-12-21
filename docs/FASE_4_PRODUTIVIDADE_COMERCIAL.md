@@ -175,13 +175,34 @@ O ajuste da inicialização tem logs em `tmp/f4-dashboard-vitest.log`,
   reload e filtro na ficha de Negociações. Logs em
   `tmp/f43-crm-*.log` e `tmp/f43-playwright-deal-recheck.log`.
   Ainda falta a homologação Chromium dos campos em Empresas e Contatos.
+- O plano sintético do filtro de seleção usa o índice por conta e data.
+  Em 100 mil linhas, com 25 mil na conta, a primeira página de 25
+  resultados levou 1,016 ms e o total levou 22,073 ms. Evidência em
+  `tmp/f43-attribute-query-plan.log`.
 
-## Próximo recorte da F4.4
+## F4.4 — colunas nas listas comerciais
 
-Reaproveitar a tabela consolidada de Negociações e usar os IDs estáveis
-das definições como chaves de coluna. Manter a coluna de identificação
-e salvar coleções ordenadas nas visões. Preservar o modo de lista de
-Contatos e Empresas enquanto as colunas estiverem na configuração padrão.
+- Implementação em `200f644729`. Consultar `git show --stat 200f644729`
+  para os arquivos da unidade. O seletor comum mostra, oculta, ordena
+  e restaura colunas nas três listas. A identificação fica sempre na
+  primeira coluna. As configurações usam IDs de definições e descartam
+  referências indisponíveis ao renderizar. Contatos e Empresas usam
+  a lista da beta.18 com as colunas padrão.
+- As preferências da lista ficam no navegador, com chave por usuário,
+  conta e módulo. As visões pessoais e compartilhadas persistem as
+  colunas no servidor junto de filtros e ordenação. Empresas agora
+  usa a mesma API de visualizações de Negociações e Contatos.
+- Sem migrações novas. Passaram 30 exemplos RSpec, 48 testes Vitest,
+  ESLint com avisos existentes, RuboCop e o build Vite. O roteiro
+  Chromium integrado está em `tests/playwright/tests/e2e/ui/crm-saved-views.spec.ts`;
+  o log da execução atual está em `tmp/f44-playwright.log`.
+
+## Próxima ação
+
+Fechar a checagem Chromium de colunas e busca global. Após a
+validação, iniciar a F4.5 por um lote limitado a uma página da lista
+de Negociações, reaproveitando a política e os serviços de edição,
+com estado e retorno por negociação.
 
 Depois seguem campos personalizados, tabelas, ações em massa,
 atalhos e homologação integrada. A candidata beta.19 depende da conclusão
