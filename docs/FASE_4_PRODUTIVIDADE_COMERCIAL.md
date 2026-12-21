@@ -95,6 +95,27 @@ volumes `p13-node_modules` e `claudetest-gems`. Logs da ordenação em
 O ajuste da inicialização tem logs em `tmp/f4-dashboard-vitest.log`,
 `tmp/f4-build-ready.log` e `tmp/f4-ready-playwright.log`.
 
+## F4.2 — persistência de visualizações
+
+- Backend em `e576d64091`. Os arquivos da unidade estão em
+  `git show --stat e576d64091`. A API de filtros personalizados usa
+  Conta + usuário para visões pessoais, permite ler visões compartilhadas
+  na mesma conta e restringe edição e remoção ao autor. As consultas das
+  listas continuam aplicando as permissões dos respectivos módulos.
+- As migrações `20261221021945` e `20261221022034` adicionam
+  visibilidade, controle de versão e índice concorrente. Os segmentos
+  existentes começam pessoais. As visões de negócios passam a guardar
+  filtros e ordenação no servidor e aceitam chaves de colunas para a F4.4.
+- No banco fictício `eixo_f42_spec`, 23 exemplos RSpec passaram, incluindo
+  os filtros anteriores, duas contas, dois usuários, concorrência por
+  versão e visibilidade restrita dos negócios. RuboCop passou em sete
+  arquivos. O hook local do Windows não encontrou o Bundler. As
+  verificações Ruby foram executadas no container com Ruby 3.4.13.
+- Prática de recuperação de deploy: reverter o código com as colunas e
+  o índice aditivos preserva os segmentos legados e as novas visões.
+  Remover as colunas enquanto houver visões novas perderia a visibilidade
+  e a versão gravadas. Validar aplicação e reversão de estrutura em clone.
+
 ## Próximo recorte da F4.2
 
 Começar em `app/javascript/dashboard/routes/dashboard/crm/components/SavedViews.vue`
