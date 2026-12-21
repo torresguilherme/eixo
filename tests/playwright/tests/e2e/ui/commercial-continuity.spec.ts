@@ -7,7 +7,10 @@ const fixture = process.env.F2_FIXTURE;
 const email = 'marina@fase2.example.test';
 const password = 'Fase2-Ficticia-123!';
 const pixSecret = 'local-fixture-pix-secret-0123456789';
-const widths = [320, 390, 768, 1024, 1440, 1920];
+const widths =
+  process.env.F2_FOCUSED === '1'
+    ? [390, 1440]
+    : [320, 390, 768, 1024, 1440, 1920];
 
 test('connects a fictitious conversation to its proposal, two Pix receipts and contact history', async ({
   page,

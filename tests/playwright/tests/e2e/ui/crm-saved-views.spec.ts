@@ -417,6 +417,9 @@ test('shows shared custom field editors in contact and company records', async (
     `companies/${process.env.F43_COMPANY_ID}`,
   ]) {
     await page.goto(`${account()}/${path}`);
+    if (path.startsWith('companies/')) {
+      await page.getByRole('button', { name: /^(Alterar|Edit)$/i }).click();
+    }
     await field.click();
     const dialog = page.getByRole('dialog', { name: 'F4.3 Services' });
     await expect(dialog.getByRole('checkbox', { name: 'Sales' })).toBeChecked();
@@ -437,7 +440,6 @@ test('shows shared custom field editors in contact and company records', async (
 test('opens contextual commands by keyboard and removes them after navigation', async ({
   page,
 }) => {
-  test.skip(!process.env.F43_DEAL_ID, 'Requires the deal fixture');
   await page.goto(`${account()}/crm/deals`);
   await page.getByRole('searchbox').first().focus();
   await page.keyboard.press('Control+k');
@@ -447,11 +449,11 @@ test('opens contextual commands by keyboard and removes them after navigation', 
   await search.fill('Colunas');
   await expect(palette.getByText('Colunas', { exact: true })).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog', { name: 'Colunas' })).toBeVisible();
+  const columns = page.getByRole('dialog', { name: 'Colunas' });
+  await expect(columns).toBeVisible();
   await page.keyboard.press('Escape');
-  const dealName = 'F4.3 Campos auditados';
-  await page.getByRole('searchbox').first().fill(dealName);
-  await page.getByRole('link', { name: dealName, exact: true }).click();
+  await expect(columns).toBeHidden();
+  await page.locator('tbody a[href*="/crm/deals/"]').first().click();
   await expect(page).toHaveURL(/\/crm\/deals\/\d+$/);
   await page.keyboard.press('Control+k');
   await search.fill('Colunas');
