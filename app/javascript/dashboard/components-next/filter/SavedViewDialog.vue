@@ -62,7 +62,7 @@ defineExpose({ open, close });
     :disable-confirm-button="pending || !draft.name.trim()"
     @confirm="submit"
   >
-    <form class="flex flex-col gap-3" @submit.prevent="submit">
+    <div class="flex flex-col gap-3">
       <Input
         v-model="draft.name"
         :label="t('CRM.VIEWS.NAME_PLACEHOLDER')"
@@ -90,7 +90,6 @@ defineExpose({ open, close });
         />
         <span>{{ t('CRM.VIEWS.USE_CURRENT_FILTERS') }}</span>
       </label>
-      <button type="submit" class="hidden" />
-    </form>
+    </div>
   </Dialog>
 </template>

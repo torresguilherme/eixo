@@ -1,4 +1,9 @@
-import { expect, test as base, type BrowserContext, type Page } from '@playwright/test';
+import {
+  expect,
+  test as base,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test';
 
 const origin = process.env.F42_LOCAL_URL;
 const accountId = process.env.F42_ACCOUNT_ID;
@@ -38,7 +43,10 @@ const login = async (page: Page, owner: boolean) => {
 };
 
 type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
-const test = base.extend<object, { sessions: { owner: Session; colleague: Session } }>({
+const test = base.extend<
+  object,
+  { sessions: { owner: Session; colleague: Session } }
+>({
   sessions: [
     async ({ browser }, use) => {
       expect(new URL(origin!).hostname).toBe('127.0.0.1');
@@ -52,7 +60,10 @@ const test = base.extend<object, { sessions: { owner: Session; colleague: Sessio
           await context.close();
         }
       };
-      await use({ owner: await session(true), colleague: await session(false) });
+      await use({
+        owner: await session(true),
+        colleague: await session(false),
+      });
     },
     { scope: 'worker' },
   ],
@@ -320,7 +331,11 @@ test('persists column preferences and keeps shared view columns independent of p
   );
   await page.keyboard.press('Control+k');
   await dialog.getByRole('combobox').fill('Aurora');
-  await expect(dialog.getByText(/Alguns resultados não puderam|Some results could not be loaded/i)).toBeVisible();
+  await expect(
+    dialog.getByText(
+      /Alguns resultados não puderam|Some results could not be loaded/i
+    )
+  ).toBeVisible();
   await dialog.getByText('F4 Aurora Empresa', { exact: true }).click();
   await expect(page).toHaveURL(/\/companies\/\d+$/);
 });

@@ -90,6 +90,7 @@ const save = () => {
           class="flex shrink-0 gap-1"
         >
           <Button
+            type="button"
             variant="ghost"
             color="slate"
             size="sm"
@@ -99,6 +100,7 @@ const save = () => {
             @click="move(column.key, -1)"
           />
           <Button
+            type="button"
             variant="ghost"
             color="slate"
             size="sm"
@@ -113,6 +115,7 @@ const save = () => {
       </li>
     </ul>
     <Button
+      type="button"
       variant="ghost"
       color="slate"
       size="sm"
