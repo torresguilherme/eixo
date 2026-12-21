@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { usePageCommands } from 'dashboard/modules/command-bar/composables/usePageCommands';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import {
@@ -30,6 +31,15 @@ const open = () => {
   draft.value = normalizeColumns(props.columns, props.catalog);
   dialog.value.open();
 };
+
+usePageCommands(() => [
+  {
+    id: 'edit_record_columns',
+    title: t('CRM.TABLE_COLUMNS.TITLE'),
+    icon: 'i-lucide-columns-3',
+    run: open,
+  },
+]);
 
 const move = (key, offset) => {
   const index = draft.value.indexOf(key);

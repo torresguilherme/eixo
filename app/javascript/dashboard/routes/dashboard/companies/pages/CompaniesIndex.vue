@@ -2,6 +2,7 @@
 import { ref, computed, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { usePageCommands } from 'dashboard/modules/command-bar/composables/usePageCommands';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useMapGetter } from 'dashboard/composables/store';
@@ -223,6 +224,18 @@ const handleSort = async ({ sort, order }) => {
 };
 
 const { isReady, showPaywall } = useCompaniesPaywall();
+
+usePageCommands(() =>
+  isReady.value && !showPaywall.value
+    ? [
+        {
+          id: 'new_company',
+          title: t('COMPANIES.ACTIONS.CREATE'),
+          run: openCreateCompanyDialog,
+        },
+      ]
+    : []
+);
 
 const loadCompanies = () => {
   searchValue.value = searchQuery.value;

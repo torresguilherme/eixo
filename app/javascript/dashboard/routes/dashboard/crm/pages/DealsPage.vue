@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useRouter } from 'vue-router';
+import { usePageCommands } from 'dashboard/modules/command-bar/composables/usePageCommands';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
@@ -32,6 +33,7 @@ import RecordColumnPicker from 'dashboard/components-next/table/RecordColumnPick
 import { customFieldColumns } from 'dashboard/helper/crm/tableColumns';
 import SavedViews from 'dashboard/components-next/table/SavedViews.vue';
 import DealsTable from '../components/DealsTable.vue';
+import DealBulkActions from '../components/DealBulkActions.vue';
 import DealPreviewPanel from '../components/DealPreviewPanel.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
 
@@ -87,7 +89,9 @@ const tableColumns = computed(() =>
 );
 
 const formRef = ref(null);
+const bulkEditRef = ref(null);
 const page = ref(1);
+const selectedDeals = ref({});
 let searchTimer = null;
 
 const DEFAULT_FILTERS = {
@@ -119,6 +123,8 @@ const emptySteps = computed(() => [
 
 const pipelines = computed(() => pipelinesStore.getPipelines);
 const deals = computed(() => dealsStore.getDeals);
+const selection = computed(() => Object.values(selectedDeals.value));
+const selectedIds = computed(() => selection.value.map(deal => deal.id));
 const meta = computed(() => dealsStore.getMeta);
 const isDeleting = computed(() => dealsStore.getUIFlags.deletingItem);
 const isSubmitting = computed(
@@ -158,6 +164,7 @@ const fetchDeals = ({ silent = false } = {}) =>
   );
 
 const resetAndFetch = () => {
+  selectedDeals.value = {};
   page.value = 1;
   fetchDeals();
 };
@@ -174,14 +181,34 @@ const applySavedView = (next, savedColumns) => {
 };
 
 const handleClear = () => {
+  selectedDeals.value = {};
   Object.assign(filters, DEFAULT_FILTERS);
   page.value = 1;
   fetchDeals();
 };
 
 const handlePageChange = newPage => {
+  selectedDeals.value = {};
   page.value = newPage;
   fetchDeals();
+};
+
+const selectDeal = (deal, selected) => {
+  if (selected) selectedDeals.value[deal.id] = deal;
+  else delete selectedDeals.value[deal.id];
+};
+
+const selectPage = selected => {
+  selectedDeals.value = selected
+    ? Object.fromEntries(
+        deals.value.filter(deal => deal.revision).map(deal => [deal.id, deal])
+      )
+    : {};
+};
+
+const finishBulkEdit = ids => {
+  ids.forEach(id => delete selectedDeals.value[id]);
+  fetchDeals({ silent: true });
 };
 
 const handleCreate = () =>
@@ -189,6 +216,24 @@ const handleCreate = () =>
     pipelineId: activePipeline.value?.id,
     stageId: stageOptions.value[0]?.id,
   });
+
+usePageCommands(() => [
+  {
+    id: 'new_deal',
+    title: t('CRM.DEALS.NEW_DEAL'),
+    run: handleCreate,
+  },
+  ...(selection.value.length
+    ? [
+        {
+          id: 'edit_selected_deals',
+          title: t('CRM.BULK.EDIT'),
+          icon: 'i-lucide-pencil',
+          run: () => bulkEditRef.value?.open(),
+        },
+      ]
+    : []),
+]);
 
 const handleEdit = deal => formRef.value?.open({ deal });
 
@@ -309,6 +354,14 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
         />
       </div>
 
+      <DealBulkActions
+        ref="bulkEditRef"
+        :selection="selection"
+        :pipelines="pipelines"
+        @complete="finishBulkEdit"
+        @clear="selectedDeals = {}"
+      />
+
       <ListLoadError
         v-if="loadError && !isLoading"
         :error="loadError"
@@ -356,6 +409,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
         class="flex-1 min-h-0"
         :deals="deals"
         :columns="tableColumns"
+        :selected-ids="selectedIds"
         :is-loading="isLoading"
         :is-deleting="isDeleting"
         :can-delete="isAdmin"
@@ -363,6 +417,8 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
         @preview="handlePreview"
         @edit="handleEdit"
         @delete="handleDelete"
+        @select="selectDeal"
+        @select-all="selectPage"
       />
 
       <PaginationFooter

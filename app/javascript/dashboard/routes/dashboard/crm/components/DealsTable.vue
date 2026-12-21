@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
@@ -19,12 +20,20 @@ import { formatFieldValue } from 'dashboard/helper/crm/tableColumns';
 defineProps({
   deals: { type: Array, default: () => [] },
   columns: { type: Array, required: true },
+  selectedIds: { type: Array, default: () => [] },
   isLoading: { type: Boolean, default: false },
   isDeleting: { type: Boolean, default: false },
   canDelete: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['row-click', 'preview', 'edit', 'delete']);
+const emit = defineEmits([
+  'row-click',
+  'preview',
+  'edit',
+  'delete',
+  'select',
+  'selectAll',
+]);
 
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
@@ -44,6 +53,29 @@ const { accountScopedRoute } = useAccount();
         <tr
           class="text-start text-[11px] uppercase tracking-wide text-n-slate-10 border-b border-n-weak"
         >
+          <th class="w-8">
+            <label
+              class="inline-flex items-center justify-center min-w-8 min-h-8 [@media(pointer:coarse)]:min-h-11"
+            >
+              <span class="sr-only">{{ t('CRM.BULK.SELECT_ALL') }}</span>
+              <Checkbox
+                :model-value="
+                  selectedIds.length > 0 &&
+                  deals.every(
+                    deal => !deal.revision || selectedIds.includes(deal.id)
+                  )
+                "
+                :indeterminate="
+                  selectedIds.length > 0 &&
+                  deals.some(
+                    deal => deal.revision && !selectedIds.includes(deal.id)
+                  )
+                "
+                :disabled="isLoading || !deals.some(deal => deal.revision)"
+                @change="emit('selectAll', $event.target.checked)"
+              />
+            </label>
+          </th>
           <th
             v-for="column in columns"
             :key="column.key"
@@ -61,6 +93,20 @@ const { accountScopedRoute } = useAccount();
           class="cursor-pointer"
           @click="emit('row-click', deal)"
         >
+          <td @click.stop>
+            <label
+              class="inline-flex items-center justify-center min-w-8 min-h-8 [@media(pointer:coarse)]:min-h-11"
+            >
+              <span class="sr-only">{{
+                t('CRM.BULK.SELECT_ONE', { name: deal.name })
+              }}</span>
+              <Checkbox
+                :model-value="selectedIds.includes(deal.id)"
+                :disabled="isLoading || !deal.revision"
+                @change="emit('select', deal, $event.target.checked)"
+              />
+            </label>
+          </td>
           <td
             v-for="column in columns"
             :key="column.key"

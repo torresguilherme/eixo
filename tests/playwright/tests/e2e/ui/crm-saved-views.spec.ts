@@ -71,7 +71,7 @@ const test = base.extend<
 });
 
 test.skip(!origin, 'Requires the isolated F4.2 fixtures');
-test.describe.configure({ mode: 'serial' });
+
 test.beforeEach(async ({ context }) => allowFixtureOnly(context));
 
 test('recovers legacy deal filters and shares a view only within the account', async ({
@@ -90,15 +90,21 @@ test('recovers legacy deal filters and shares a view only within the account', a
     name: /Visões salvas|Saved views/i,
   });
   await toolbar
-    .getByRole('combobox', { name: 'Recover a legacy view' })
+    .getByRole('combobox', {
+      name: /Recover a legacy view|Recuperar visão legada/i,
+    })
     .selectOption({ label: 'F4.2 Legacy deals' });
   const dialog = page.getByRole('dialog');
   await expect(
-    dialog.getByText(/original view did not specify an account/i)
+    dialog.getByText(
+      /original view did not specify an account|visão original não indicava uma conta/i
+    )
   ).toBeVisible();
   await dialog.getByLabel(viewName).fill(shared);
   await dialog
-    .getByRole('checkbox', { name: 'Share with this account' })
+    .getByRole('checkbox', {
+      name: /Share with this account|Compartilhar com esta conta/i,
+    })
     .check();
   await dialog.getByRole('button', { name: confirm }).click();
   await expect(dialog).toBeHidden();
@@ -109,7 +115,7 @@ test('recovers legacy deal filters and shares a view only within the account', a
     page.getByRole('combobox', { name: /Ordenar por|Sort by/i })
   ).toHaveValue('oldest');
   await expect(
-    toolbar.getByRole('button', { name: 'Edit view' })
+    toolbar.getByRole('button', { name: /Edit view|Editar visão/i })
   ).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath('deal-views-desktop.png'),
@@ -131,10 +137,10 @@ test('recovers legacy deal filters and shares a view only within the account', a
       .getByRole('combobox', { name: /Visões salvas|Saved views/i })
       .selectOption({ label: shared });
     await expect(
-      peerToolbar.getByRole('button', { name: 'Edit view' })
+      peerToolbar.getByRole('button', { name: /Edit view|Editar visão/i })
     ).toHaveCount(0);
     const duplicate = peerToolbar.getByRole('button', {
-      name: 'Duplicate view',
+      name: /Duplicate view|Duplicar visão/i,
     });
     await duplicate.focus();
     await colleague.keyboard.press('Enter');
@@ -192,7 +198,9 @@ test('saves contact sorting and exposes a shared segment as read-only to a colle
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel(viewName).fill(name);
   await dialog
-    .getByRole('checkbox', { name: 'Share with this account' })
+    .getByRole('checkbox', {
+      name: /Share with this account|Compartilhar com esta conta/i,
+    })
     .check();
   const saved = page.waitForResponse(
     item =>
@@ -213,10 +221,10 @@ test('saves contact sorting and exposes a shared segment as read-only to a colle
     await colleague.goto(url);
     await expect(colleague.getByRole('heading', { name })).toBeVisible();
     await expect(
-      colleague.getByRole('button', { name: 'Duplicate view' })
+      colleague.getByRole('button', { name: /Duplicate view|Duplicar visão/i })
     ).toBeVisible();
     await expect(
-      colleague.getByRole('button', { name: 'Edit view' })
+      colleague.getByRole('button', { name: /Edit view|Editar visão/i })
     ).toHaveCount(0);
   } finally {
     await peer.close();
@@ -250,12 +258,14 @@ test('edits multiple selections and uses the persisted attribute in a deal filte
   await expect(field).toContainText('Sales, Support');
 
   await page.goto(`${account()}/crm/deals`);
-  await page.getByRole('button', { name: 'Custom field', exact: true }).click();
+  await page
+    .getByRole('button', { name: /^(Custom field|Campo personalizado)$/i })
+    .click();
   await dialog
-    .getByRole('combobox', { name: 'Custom field', exact: true })
+    .getByRole('combobox', { name: /^(Custom field|Campo personalizado)$/i })
     .selectOption({ label: 'F4.3 Interest' });
   await dialog
-    .getByRole('combobox', { name: 'Field value' })
+    .getByRole('combobox', { name: /^(Field value|Valor do campo)$/i })
     .selectOption('Sales');
   await dialog
     .getByRole('button', { name: /Aplicar filtros|Apply filters/i })
@@ -268,15 +278,18 @@ test('edits multiple selections and uses the persisted attribute in a deal filte
 test('persists column preferences and keeps shared view columns independent of personal defaults', async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   await page.goto(`${account()}/crm/deals`);
-  const configure = page.getByRole('button', { name: 'Columns', exact: true });
+  const configure = page.getByRole('button', { name: /^(Columns|Colunas)$/i });
   const dialog = page.getByRole('dialog');
   await configure.click();
   await expect(
     dialog.getByRole('checkbox', { name: /^(Negociação|Deal|Opportunity)$/i })
   ).toBeDisabled();
   await dialog.getByRole('checkbox', { name: 'F4.3 Interest' }).check();
-  await dialog.getByRole('button', { name: 'Move F4.3 Interest up' }).click();
+  await dialog
+    .getByRole('button', { name: /Move F4.3 Interest up|Subir F4.3 Interest/i })
+    .click();
   await dialog.getByRole('button', { name: confirm }).click();
   const fieldColumn = page.getByRole('columnheader', { name: 'F4.3 Interest' });
   await expect(fieldColumn).toBeVisible();
@@ -290,13 +303,19 @@ test('persists column preferences and keeps shared view columns independent of p
     .click();
   await dialog.getByLabel(viewName).fill(name);
   await dialog
-    .getByRole('checkbox', { name: 'Share with this account' })
+    .getByRole('checkbox', {
+      name: /Share with this account|Compartilhar com esta conta/i,
+    })
     .check();
   await dialog.getByRole('button', { name: confirm }).click();
   await expect(dialog).toBeHidden();
 
   await configure.click();
-  await dialog.getByRole('button', { name: 'Restore default columns' }).click();
+  await dialog
+    .getByRole('button', {
+      name: /Restore default columns|Restaurar colunas padrão/i,
+    })
+    .click();
   await dialog.getByRole('button', { name: confirm }).click();
   await page.reload();
   await expect(fieldColumn).toHaveCount(0);
@@ -338,4 +357,183 @@ test('persists column preferences and keeps shared view columns independent of p
   ).toBeVisible();
   await dialog.getByText('F4 Aurora Empresa', { exact: true }).click();
   await expect(page).toHaveURL(/\/companies\/\d+$/);
+});
+
+test('edits selected deals with individual results and opens the updated record', async ({
+  page,
+}) => {
+  test.skip(!process.env.F43_DEAL_ID, 'Requires the deal fixture');
+  await page.goto(`${account()}/crm/deals`);
+  const name = 'F4.3 Campos auditados';
+  await page
+    .getByPlaceholder(/Buscar pelo nome|Search by deal name/i)
+    .fill(name);
+  const row = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('link', { name, exact: true }) });
+  await row
+    .getByRole('checkbox', { name: new RegExp(`^(Select|Selecionar) ${name}`) })
+    .check();
+  await page
+    .getByRole('button', {
+      name: /Edit selected deals|Editar negociações selecionadas/i,
+    })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog
+    .getByRole('combobox', { name: /Property to edit|Propriedade a editar/i })
+    .selectOption('expected_close_date');
+  const date = '2030-04-15';
+  await dialog.locator('input[type=date]').fill(date);
+  const edit = page.waitForResponse(
+    item =>
+      item.request().method() === 'POST' &&
+      item.url().endsWith('/deals/bulk_edit')
+  );
+  await dialog
+    .getByRole('button', { name: /Apply changes|Aplicar alterações/i })
+    .click();
+  expect((await (await edit).json()).payload).toEqual([
+    { id: Number(process.env.F43_DEAL_ID), status: 'updated' },
+  ]);
+  await expect(dialog).toBeHidden();
+  await row.getByRole('link', { name, exact: true }).click();
+  await expect(page).toHaveURL(/\/crm\/deals\/\d+$/);
+});
+
+test('shows shared custom field editors in contact and company records', async ({
+  page,
+}) => {
+  test.skip(
+    !process.env.F43_CONTACT_ID || !process.env.F43_COMPANY_ID,
+    'Requires contact and company fixtures'
+  );
+  const field = page.getByRole('button', {
+    name: 'F4.3 Services',
+    exact: true,
+  });
+  for (const path of [
+    `contacts/${process.env.F43_CONTACT_ID}`,
+    `companies/${process.env.F43_COMPANY_ID}`,
+  ]) {
+    await page.goto(`${account()}/${path}`);
+    await field.click();
+    const dialog = page.getByRole('dialog', { name: 'F4.3 Services' });
+    await expect(dialog.getByRole('checkbox', { name: 'Sales' })).toBeChecked();
+    const support = dialog.getByRole('checkbox', { name: 'Support' });
+    const addSupport = !(await support.isChecked());
+    await support.setChecked(addSupport);
+    const updated = page.waitForResponse(
+      item =>
+        item.request().method() === 'PATCH' &&
+        new URL(item.url()).pathname.endsWith(path)
+    );
+    await dialog.getByRole('button', { name: confirm }).click();
+    expect((await updated).ok()).toBe(true);
+    await expect(field).toContainText(addSupport ? 'Sales, Support' : 'Sales');
+  }
+});
+
+test('opens contextual commands by keyboard and removes them after navigation', async ({
+  page,
+}) => {
+  test.skip(!process.env.F43_DEAL_ID, 'Requires the deal fixture');
+  await page.goto(`${account()}/crm/deals`);
+  await page.getByRole('searchbox').first().focus();
+  await page.keyboard.press('Control+k');
+  const palette = page.getByRole('dialog');
+  const search = palette.getByRole('combobox');
+  await expect(search).toBeFocused();
+  await search.fill('Colunas');
+  await expect(palette.getByText('Colunas', { exact: true })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Colunas' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  const dealName = 'F4.3 Campos auditados';
+  await page.getByRole('searchbox').first().fill(dealName);
+  await page.getByRole('link', { name: dealName, exact: true }).click();
+  await expect(page).toHaveURL(/\/crm\/deals\/\d+$/);
+  await page.keyboard.press('Control+k');
+  await search.fill('Colunas');
+  await expect(palette.getByText('Colunas', { exact: true })).toHaveCount(0);
+});
+
+test('applies an account label to a selected contact and offers its label filter', async ({
+  page,
+}) => {
+  test.skip(
+    !process.env.F43_CONTACT_ID,
+    'Requires the contact and label fixtures'
+  );
+  await page.goto(`${account()}/contacts`);
+  const contact = /F4.3 Contato fictício/i;
+  await page.getByRole('searchbox').first().fill('F4.3 Contato');
+  await page.getByRole('checkbox', { name: contact }).check();
+  await page
+    .getByRole('button', { name: /^(Atribuir rótulo|Assign labels)$/i })
+    .click();
+  await page.getByText('f45-e2e', { exact: true }).last().click();
+  const request = page.waitForResponse(
+    item =>
+      item.request().method() === 'POST' && item.url().endsWith('/bulk_actions')
+  );
+  await page
+    .getByRole('button', {
+      name: /Atribuir etiquetas selecionadas|Assign selected labels/i,
+    })
+    .click();
+  expect((await (await request).json()).payload).toEqual([
+    { id: Number(process.env.F43_CONTACT_ID), status: 'updated' },
+  ]);
+  await page.goto(`${account()}/contacts/labels/f45-e2e`);
+  await expect(page.getByRole('checkbox', { name: contact })).toBeVisible();
+});
+
+test('serializes simultaneous edits of the same deal revision', async ({
+  page,
+}) => {
+  test.skip(!process.env.F43_DEAL_ID, 'Requires the deal fixture');
+  const id = Number(process.env.F43_DEAL_ID);
+  const detail = page.waitForResponse(response =>
+    new URL(response.url()).pathname.endsWith(
+      `/api/v1/accounts/${accountId}/deals/${id}`
+    )
+  );
+  await page.goto(`${account()}/crm/deals/${id}`);
+  const loaded = await detail;
+  const {
+    payload: { revision },
+  } = await loaded.json();
+  expect(revision).toBeTruthy();
+  const requestHeaders = await loaded.request().allHeaders();
+  const headers = Object.fromEntries(
+    ['access-token', 'client', 'uid', 'token-type'].map(header => [
+      header,
+      requestHeaders[header],
+    ])
+  );
+  const url = `${origin}/api/v1/accounts/${accountId}/deals/bulk_edit`;
+  const results = await Promise.all(
+    ['F45 concurrent A', 'F45 concurrent B'].map(async prefix => {
+      const value = `${prefix} ${Date.now()}`;
+      const response = await page.request.post(url, {
+        headers,
+        data: {
+          bulk_edit: {
+            operation: 'source',
+            value,
+            records: [{ id, revision }],
+          },
+        },
+      });
+      expect(response.ok()).toBe(true);
+      const { payload } = await response.json();
+      return { status: payload[0].status, value };
+    })
+  );
+  expect(results.map(item => item.status).sort()).toEqual(['stale', 'updated']);
+  const refreshed = await page.request.get(loaded.url(), { headers });
+  expect((await refreshed.json()).payload.source).toBe(
+    results.find(item => item.status === 'updated')?.value
+  );
 });

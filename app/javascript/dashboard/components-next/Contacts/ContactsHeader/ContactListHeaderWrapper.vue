@@ -335,6 +335,19 @@ usePageCommands(() => [
     title: t('CONTACTS_LAYOUT.HEADER.ACTIONS.CONTACT_CREATION.ADD_CONTACT'),
     run: openCreateNewContactDialog,
   },
+  ...(!props.searchValue &&
+  !props.segmentsId &&
+  !props.isLabelView &&
+  !props.isActiveView
+    ? [
+        {
+          id: 'save_contact_view',
+          title: t('CRM.VIEWS.SAVE_CURRENT'),
+          icon: 'i-lucide-bookmark-plus',
+          run: () => openSavedViewDialog('create'),
+        },
+      ]
+    : []),
   ...(checkPermissions(['administrator', 'contact_manage'])
     ? [
         {

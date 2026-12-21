@@ -85,7 +85,7 @@ test('connects a fictitious conversation to its proposal, two Pix receipts and c
   const deal = await createDeal(dealName);
   const alternative = await createDeal('Visita técnica');
   await request('POST', `/deals/${deal.id}/deal_conversations`, {
-    conversation_id: conversationId,
+    conversation_display_id: conversationId,
   });
   await request('POST', `/deals/${deal.id}/move`, {
     pipeline_stage_id: openStages[1].id,

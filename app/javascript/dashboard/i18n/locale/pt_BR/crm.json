@@ -269,6 +269,9 @@
       "SAVE_ERROR": "Não foi possível salvar a negociação"
     },
     "FILTERS": {
+      "CUSTOM_FIELD": "Campo personalizado",
+      "CUSTOM_FIELD_VALUE": "Valor do campo",
+      "CLEAR_CUSTOM_FIELD": "Limpar filtro de campo personalizado",
       "PIPELINE": "Funil",
       "STAGE": "Etapa",
       "STATUS": "Situação",
@@ -773,6 +776,9 @@
     },
     "TIMELINE": {
       "FILTERS": {
+      "CUSTOM_FIELD": "Campo personalizado",
+      "CUSTOM_FIELD_VALUE": "Valor do campo",
+      "CLEAR_CUSTOM_FIELD": "Limpar filtro de campo personalizado",
         "LABEL": "Filtrar linha do tempo",
         "ALL": "Tudo",
         "CONVERSATIONS": "Conversas",
@@ -807,6 +813,19 @@
       "SKIP_REASON": "Motivo: {reason}"
     },
     "VIEWS": {
+      "PERSONAL": "Visões pessoais",
+      "SHARED": "Visões compartilhadas",
+      "SHARE": "Compartilhar com esta conta",
+      "EDIT": "Editar visão",
+      "DUPLICATE": "Duplicar visão",
+      "COPY_NAME": "Cópia de {name}",
+      "IMPORT": "Recuperar visão legada",
+      "IMPORT_DESCRIPTION": "Salve uma cópia nesta conta. A visão original não indicava uma conta.",
+      "USE_CURRENT_FILTERS": "Salvar filtros, ordenação e colunas atuais",
+      "DELETED": "Visão removida",
+      "ERROR": "Não foi possível salvar a alteração. Tente novamente.",
+      "STALE": "A visão mudou em outra sessão. Confira a versão atualizada e tente novamente.",
+      "RETRY": "Recarregar visões salvas",
       "LABEL": "Visões salvas",
       "MINE_OPEN": "Minhas abertas",
       "OPEN": "Abertas",
@@ -816,6 +835,29 @@
       "SAVE": "Salvar",
       "SAVED": "Visão “{name}” salva",
       "REMOVE": "Remover visão {name}"
+    },
+    "TABLE_COLUMNS": {
+      "TITLE": "Colunas",
+      "MOVE_UP": "Subir {name}",
+      "MOVE_DOWN": "Descer {name}",
+      "RESET": "Restaurar colunas padrão"
+    },
+    "BULK": {
+      "SELECT_ALL": "Selecionar negociações desta página",
+      "SELECT_ONE": "Selecionar {name}",
+      "SELECTED": "Uma negociação selecionada | {count} negociações selecionadas",
+      "EDIT": "Editar negociações selecionadas",
+      "CLEAR": "Limpar seleção",
+      "PROPERTY": "Propriedade a editar",
+      "APPLY": "Aplicar alterações",
+      "DONE": "Concluir",
+      "CLEAR_DATE": "Limpar data",
+      "CLEAR_SOURCE": "Limpar origem",
+      "RESULT": "{updated} atualizadas. {failed} com falha.",
+      "STALE": "A negociação mudou desde a seleção. Selecione-a novamente na lista atualizada.",
+      "UNAVAILABLE": "A negociação ou a etapa selecionada está indisponível.",
+      "INVALID": "A alteração é inválida para esta negociação.",
+      "ERROR": "Não foi possível aplicar as alterações. Atualize a lista antes de tentar novamente."
     },
     "AI_SUMMARY": {
       "TITLE": "Resumo com IA",

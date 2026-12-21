@@ -1,6 +1,10 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import {
+  recordCommands,
+  usePageCommands,
+} from 'dashboard/modules/command-bar/composables/usePageCommands';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -116,6 +120,23 @@ const start = (mode, view) => {
     legacy: isImport,
   });
 };
+
+usePageCommands(() => [
+  {
+    id: 'save_record_view',
+    title: t('CRM.VIEWS.SAVE_CURRENT'),
+    icon: 'i-lucide-bookmark-plus',
+    run: () => start('create'),
+  },
+  ...recordCommands({
+    id: 'apply_record_view',
+    title: t('CRM.VIEWS.LABEL'),
+    icon: 'i-lucide-bookmark',
+    records: [...builtIn.value, ...views.value],
+    label: view => view.name,
+    run: apply,
+  }),
+]);
 
 const startRecovery = async id => {
   selectedLegacy.value = id;

@@ -839,6 +839,23 @@
       "MOVE_DOWN": "Move {name} down",
       "RESET": "Restore default columns"
     },
+    "BULK": {
+      "SELECT_ALL": "Select all deals on this page",
+      "SELECT_ONE": "Select {name}",
+      "SELECTED": "One deal selected | {count} deals selected",
+      "EDIT": "Edit selected deals",
+      "CLEAR": "Clear selection",
+      "PROPERTY": "Property to edit",
+      "CLEAR_DATE": "Clear the expected close date",
+      "CLEAR_SOURCE": "Clear the source",
+      "APPLY": "Apply changes",
+      "DONE": "Done",
+      "RESULT": "Updated {updated}. Failed {failed}.",
+      "STALE": "Changed since selection. Refresh and select this deal again.",
+      "UNAVAILABLE": "This deal or its target stage is unavailable.",
+      "INVALID": "This change is invalid for the deal.",
+      "ERROR": "Could not apply the changes. Refresh before trying again."
+    },
     "AI_SUMMARY": {
       "TITLE": "AI summary",
       "GENERATE": "Summarize",

@@ -5,7 +5,7 @@ ActiveJob::Base.queue_adapter = :test
 Sidekiq::Testing.fake!
 
 account = User.find_by!(email: 'f3-listas@fase3.example.test').accounts.first!
-account.enable_features!('crm_pipeline')
+account.enable_features!('crm_pipeline', 'companies')
 account.update!(crm_deals_visibility: 'own')
 other_account = Account.find_or_create_by!(name: 'F4.2 Outra Conta')
 other_account.enable_features!('crm_pipeline')
@@ -44,4 +44,23 @@ deal = account.deals.find_or_create_by!(name: 'F4.3 Campos auditados') do |recor
   record.assign_attributes(pipeline: pipeline, pipeline_stage: pipeline.pipeline_stages.find_by!(stage_type: 'open'))
 end
 
-puts "F42_FIXTURE #{JSON.generate(account_id: account.id, other_account_id: other_account.id, deal_id: deal.id)}"
+%i[contact company].each do |model|
+  account.custom_attribute_definitions.find_or_create_by!(attribute_key: 'f43_services', attribute_model: "#{model}_attribute") do |definition|
+    definition.assign_attributes(attribute_display_name: 'F4.3 Services', attribute_display_type: :multi_list, attribute_values: %w[Sales Support])
+  end
+end
+
+contact = account.contacts.find_or_create_by!(email: 'contato@fase43.example.test') do |record|
+  record.assign_attributes(name: 'F4.3 Contato fictício', custom_attributes: { f43_services: ['Sales'] })
+end
+company = account.companies.find_or_create_by!(name: 'F4.3 Empresa fictícia') do |record|
+  record.custom_attributes = { f43_services: ['Sales'] }
+end
+
+account.labels.find_or_create_by!(title: 'f45-e2e')
+
+fixture = {
+  account_id: account.id, other_account_id: other_account.id, deal_id: deal.id,
+  contact_id: contact.id, company_id: company.id
+}
+puts "F42_FIXTURE #{JSON.generate(fixture)}"
