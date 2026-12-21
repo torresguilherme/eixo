@@ -1,0 +1,112 @@
+# Fase 4 — produtividade comercial
+
+## Retomada em 20/12/2026
+
+A VPS está na [beta.18](https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.18),
+revisão `4a63458bb1e60dac454cdce2a900d13a5ab3d536`. O primeiro corte
+voltou à beta.17 após uma falha de `docker top`. A retomada confirmou
+o backup, o retorno por imagem, a instalação pelo digest amd64,
+a saúde HTTPS e a pausa da IA. Consulte o
+[registro operacional](BETA_18_PUBLICACAO_CONTROLADA.md).
+
+- Branch local `feat/produtividade-comercial-f4`, worktree
+  `tmp/fase4-worktree`, criado sobre a tag `v0.8.0-beta.18`.
+  Último commit de implementação `d44ceafd80`. O worktree principal
+  conserva as duas alterações anteriores de documentação da beta.16.
+- Subfase em andamento F4.2. A sessão anterior deixou o inventário
+  em `../fase3-worktree/tmp/f4-inventario.md` e a linha de base em
+  `../fase3-worktree/tmp/f4-baseline`, com duas capturas e as rotas consultadas.
+- A F4.1 foi concluída em `29e01066a7`. A implementação reaproveita
+  a Jumpbar, os tokens de `DESIGN.md`
+  e os endpoints dos módulos. Empresas mostram o domínio, produtos
+  mostram o SKU e cobranças Pix mostram o contato e o valor. A busca
+  mantém debounce, cancela a consulta substituída e informa falhas
+  parciais enquanto exibe os outros resultados. O dashboard agora monta
+  a paleta na mesma renderização que disponibiliza o botão da barra
+  lateral, corrigindo a janela em que o primeiro clique podia se perder.
+  O bundle inicial ganhou cerca de 10,2 kB em gzip e deixou de buscar
+  o arquivo separado da paleta, que tinha 11,7 kB em gzip.
+- Laboratório CE com containers `eixo-f2-pg` e `eixo-f2-redis` na
+  rede interna `eixo-f2-local`. Banco fictício `eixo_f4_visual`
+  clonado de `eixo_f3_visual` e Redis 13. O par
+  `eixo-f4-web-assignment` / `eixo-f4-loopback-assignment` serve o
+  bundle da visão sem responsável em `http://127.0.0.1:31631`. O par
+  `eixo-f4-web-sort` / `eixo-f4-loopback-sort` serve o bundle de
+  ordenação em `http://127.0.0.1:31632`. O par final,
+  `eixo-f4-web-ready` / `eixo-f4-loopback-ready`, usa 31633.
+  A primeira execução foi em 31630. Testes Rails usam `eixo_f4_spec`
+  e Redis 14.
+- Chromium passou em 1440 px claro e 390 px escuro, com abertura da busca,
+  seleção por Enter, isolamento, cancelamento e falha parcial simulada
+  seguida de recuperação. A validação do bundle final também passou com
+  o primeiro clique após o login. A visão de negócios sem responsável passou
+  em 1440 px escuro. Evidências em `tmp/f4-search-evidencias` e
+  `tmp/f4-search-assignment-playwright.log`.
+- ESLint passou com quatro avisos existentes e 152 testes Vitest passaram
+  no recorte da busca e da visão sem responsável. As specs de empresas,
+  catálogo e Pix passaram com 75 exemplos antes do ajuste de preload.
+  A rechecagem de empresas com preload passou com 29 exemplos.
+  O recorte de ordenação passou com 21 testes Vitest e 71 exemplos RSpec
+  de negociações e do modelo, com RuboCop sem infrações.
+  O dashboard passou com 14 testes Vitest adicionais.
+- A cópia nova usa o catálogo fonte em inglês. O aviso de falha parcial
+  e as opções de ordenação aparecem em inglês nas traduções que ainda
+  não têm essas chaves.
+
+O limite de produtos foi medido em tabela temporária com 100 mil
+linhas, 25 mil na conta consultada. A busca comum retornou seis produtos
+em cerca de 0,085 ms com índice por conta e nome. A busca rara por SKU
+examinou as linhas da conta em cerca de 51 ms. O plano está em
+`tmp/f4-catalog-query-plan.log`.
+
+A F4.2 tem a visão sem responsável e a ordenação por data na lista.
+O filtro `assignment=unassigned` e as ordens `sort=newest` e
+`sort=oldest` atuam no servidor antes da paginação. A ordenação fica
+registrada quando a pessoa salva uma visão. O Chromium confirmou a
+reaplicação após recarregar a página e a apresentação em 1440 e 390 px.
+Visualizações antigas que
+não têm ordenação usam a ordem padrão. No plano com 25 mil negócios
+da conta consultada, o filtro sem responsável aproveitou o índice de
+conta e responsável, e a ordenação por data aproveitou o de conta e
+data de criação. O log está em `tmp/f4-deals-query-plan.log`.
+
+## Comandos de retomada
+
+No worktree `tmp/fase4-worktree`, reabrir os containers existentes e
+executar o roteiro Chromium após o HTTP de saúde responder.
+
+```powershell
+docker start eixo-f2-pg eixo-f2-redis
+docker start eixo-f4-web-ready eixo-f4-loopback-ready
+curl.exe -fsS http://127.0.0.1:31633/health
+$env:EIXO_F4_URL = 'http://127.0.0.1:31633'
+$env:EIXO_F4_ASSIGNMENT = '1'
+$env:EIXO_F4_SORT = '1'
+$env:EIXO_F4_CHECK_COLD_START = '1'
+node tmp/f4-search-playwright.cjs
+```
+
+O fixture fictício fica em `tmp/f4-search-fixture.rb`. O roteiro bloqueia
+URLs externas e captura as telas em `tmp/f4-search-evidencias`.
+As imagens locais de build reaproveitam `eixo-f4-local:baseline` e os
+volumes `p13-node_modules` e `claudetest-gems`. Logs da ordenação em
+`tmp/f4-sort-build-final.log`, `tmp/f4-sort-eslint-vitest.log`,
+`tmp/f4-sort-rspec-rubocop-final.log` e `tmp/f4-sort-playwright.log`.
+O ajuste da inicialização tem logs em `tmp/f4-dashboard-vitest.log`,
+`tmp/f4-build-ready.log` e `tmp/f4-ready-playwright.log`.
+
+## Próximo recorte da F4.2
+
+Começar em `app/javascript/dashboard/routes/dashboard/crm/components/SavedViews.vue`
+e no endpoint de filtros personalizados, que já restringe seus registros
+por conta e usuário. Persistir as visões de negociações com escopo por
+conta e regras distintas para visões pessoais e compartilhadas. A
+preferência legada `crm_deals_saved_views` não contém o ID da conta.
+Preservar os dados e validar a atribuição à conta antes de importar.
+Testar criação, aplicação e remoção com um mesmo agente em duas contas e
+um segundo agente na mesma conta. Preferências de apresentação seguem
+no recorte de personalização de tabelas da F4.4.
+
+Depois seguem campos personalizados, tabelas, ações em massa,
+atalhos e homologação integrada. A candidata beta.19 depende da conclusão
+e da validação da Fase 4.
