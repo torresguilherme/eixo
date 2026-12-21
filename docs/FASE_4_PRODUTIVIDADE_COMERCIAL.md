@@ -159,13 +159,29 @@ O ajuste da inicialização tem logs em `tmp/f4-dashboard-vitest.log`,
   visualizações da F4.2 no bundle da F4.3. A verificação do filtro
   na interface continua no roteiro Chromium.
 
-## Próximo recorte da F4.3
+## F4.3 — campos em Empresas e Contatos
 
-Usar `CustomAttributeDefinition` e o JSONB existente nas fichas de
-Contatos e Empresas. Reaproveitar o seletor de campo, o editor de
-seleção múltipla e a validação tipada. Depois usar as chaves estáveis
-nas tabelas. Manter os valores existentes ao retirar uma definição
-ou opção de seleção.
+- Implementação em `00732daf92`. A seleção múltipla usa as mesmas
+  definições e os mesmos editores em Contatos, no painel de atendimento
+  e em Empresas. O filtro de Contatos também vale no segmento e na
+  exportação. Empresas combina pesquisa, ordenação e filtro por
+  campo. Contatos preserva os formatos legados aceitos pelo widget.
+  Campos exclusivos do CRM e seleções múltiplas ficam fora das opções
+  de pré-atendimento do widget.
+- Passaram 114 exemplos RSpec e 105 testes Vitest no recorte integrado.
+  Os casos incluem definições de outra conta, preservação de valores e
+  filtros de exportação. RuboCop passou nos arquivos modificados após
+  ajuste de tamanho no controlador. O Chromium confirmou gravação,
+  reload e filtro na ficha de Negociações. Logs em
+  `tmp/f43-crm-*.log` e `tmp/f43-playwright-deal-recheck.log`.
+  Ainda falta a homologação Chromium dos campos em Empresas e Contatos.
+
+## Próximo recorte da F4.4
+
+Reaproveitar a tabela consolidada de Negociações e usar os IDs estáveis
+das definições como chaves de coluna. Manter a coluna de identificação
+e salvar coleções ordenadas nas visões. Preservar o modo de lista de
+Contatos e Empresas enquanto as colunas estiverem na configuração padrão.
 
 Depois seguem campos personalizados, tabelas, ações em massa,
 atalhos e homologação integrada. A candidata beta.19 depende da conclusão
