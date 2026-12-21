@@ -6,10 +6,25 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.19]
+
+Candidata local da fase de produtividade comercial.
+
+### Adicionado
+
 - A busca global abre empresas, cobranças Pix e produtos e inclui atalhos
   para as listas comerciais.
-- Negociações tem uma visão para registros sem responsável e permite
-  salvar a ordenação por data junto com os filtros da visão pessoal.
+- Contatos, Empresas e Negociações permitem personalizar as colunas e
+  salvar filtros, ordenação e colunas em visualizações pessoais ou
+  compartilhadas. Negociações inclui a visão Sem responsável e permite
+  recuperar visualizações legadas.
+- Campos personalizados, incluindo seleção múltipla, podem ser editados
+  nas fichas comerciais e usados em filtros e colunas.
+- A lista de Negociações edita responsável, etapa aberta, data prevista e
+  origem em lote. Contatos informa o resultado da aplicação ou remoção de
+  etiquetas por registro.
+- A paleta de comandos abre ações da lista, como criar registros, aplicar
+  visualizações e ajustar colunas pelo teclado.
 
 ## [0.8.0-beta.18] — 2026-12-20
 
