@@ -116,17 +116,39 @@ O ajuste da inicialização tem logs em `tmp/f4-dashboard-vitest.log`,
   Remover as colunas enquanto houver visões novas perderia a visibilidade
   e a versão gravadas. Validar aplicação e reversão de estrutura em clone.
 
-## Próximo recorte da F4.2
+## F4.2 — interface e validação
 
-Começar em `app/javascript/dashboard/routes/dashboard/crm/components/SavedViews.vue`
-e no endpoint de filtros personalizados, que já restringe seus registros
-por conta e usuário. Persistir as visões de negociações com escopo por
-conta e regras distintas para visões pessoais e compartilhadas. A
-preferência legada `crm_deals_saved_views` não contém o ID da conta.
-Preservar os dados e validar a atribuição à conta antes de importar.
-Testar criação, aplicação e remoção com um mesmo agente em duas contas e
-um segundo agente na mesma conta. Preferências de apresentação seguem
-no recorte de personalização de tabelas da F4.4.
+- Interface em `41c5d76483`. O resumo de arquivos está em
+  `git show --stat 41c5d76483`. Contatos reaproveita os segmentos e
+  Negociações mantém os atalhos da beta.18. Os dois módulos salvam,
+  aplicam, editam, duplicam e removem visualizações no escopo autorizado.
+  A cópia usa escopo pessoal por padrão. A recuperação de visões de
+  negócios sem conta explícita exige escolher a visão no contexto da
+  conta de destino e preserva a entrada legada.
+- Foi corrigida a cópia em português da ordenação de Negociações e da
+  falha parcial da busca. As novas chaves usam o catálogo fonte.
+- Vite completou o build local. Vitest passou em 47 testes. Chromium
+  passou nos cenários de recuperação, compartilhamento, escopo,
+  remoção e leitura de segmentos por segundo usuário. Foram verificadas
+  capturas em tela grande clara e a 390 px no tema escuro. Roteiro em
+  `tests/playwright/tests/e2e/ui/crm-saved-views.spec.ts` e evidências
+  locais em `tmp/f42-playwright*`. O ambiente usa
+  `http://127.0.0.1:31634`, clone `eixo_f42_visual` e
+  `tests/playwright/fixtures/crm_saved_views.rb`.
+- As duas migrações foram aplicadas, revertidas e reaplicadas no clone
+  antes de criar novas visões. Em uma tabela temporária com 100 mil
+  configurações e 25 mil na conta consultada, a consulta retornou 32
+  linhas em 0,149 ms e usou os dois ramos do índice de visibilidade.
+  Logs em `tmp/f42-migrations.log` e `tmp/f42-visibility-query-plan.log`.
+
+## Próximo recorte da F4.3
+
+Usar `CustomAttributeDefinition` e o JSONB existente nas fichas de
+Contatos, Empresas e Negociações. Começar pelo cadastro e pela edição
+tipada de campos na ficha de Negociações, que já exibe os dados
+legados. Depois usar as definições e as chaves estáveis nos filtros
+e nas tabelas. Manter os valores existentes ao retirar uma definição
+ou opção de seleção.
 
 Depois seguem campos personalizados, tabelas, ações em massa,
 atalhos e homologação integrada. A candidata beta.19 depende da conclusão
