@@ -7,5 +7,10 @@ FactoryBot.define do
     query { { labels: ['customer-support'], status: 'open' } }
     user
     account
+
+    trait :deal_view do
+      filter_type { :deal }
+      query { { status: 'open' } }
+    end
   end
 end

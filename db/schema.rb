@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_183952) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1806,6 +1806,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_183952) do
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "shared", default: false, null: false
+    t.integer "lock_version", default: 0, null: false
+    t.index ["account_id", "filter_type", "shared", "user_id"], name: "index_custom_filters_on_account_type_visibility"
     t.index ["account_id"], name: "index_custom_filters_on_account_id"
     t.index ["user_id"], name: "index_custom_filters_on_user_id"
   end
