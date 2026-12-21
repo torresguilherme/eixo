@@ -34,6 +34,26 @@ RSpec.describe 'Catalog Products API', type: :request do
         expect(ids).to eq([product.id])
         expect(ids).not_to include(other_product.id)
       end
+
+      it 'limits ordered SKU matches to the current account' do
+        create(:catalog_product, account: account, name: 'Italian pizza', sku: 'PIZZA-2')
+        create(:catalog_product, name: 'Foreign pizza', sku: 'PIZZA-1')
+
+        get "/api/v1/accounts/#{account.id}/catalog/products",
+            params: { q: 'PIZZA', limit: 1 }, headers: agent.create_new_auth_token
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['payload'].pluck('name')).to eq(['Italian pizza'])
+      end
+
+      it 'rejects malformed or out-of-range limits' do
+        headers = agent.create_new_auth_token
+        ['51', '0', ['6']].each do |limit|
+          get "/api/v1/accounts/#{account.id}/catalog/products", params: { limit: limit }, headers: headers
+
+          expect(response).to have_http_status(:unprocessable_entity)
+        end
+      end
     end
 
     context 'with a category filter' do

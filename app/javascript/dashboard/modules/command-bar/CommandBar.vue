@@ -5,7 +5,12 @@ import { useRoute } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useTrack } from 'dashboard/composables';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
-import { CommandBar, createFrecency, useCommandBar } from '@chatwoot/jumpbar';
+import {
+  CommandBar,
+  createFrecency,
+  fuzzyScore,
+  useCommandBar,
+} from '@chatwoot/jumpbar';
 import ConversationResolveAttributesModal from 'dashboard/components-next/ConversationWorkflow/ConversationResolveAttributesModal.vue';
 import { COMMAND_BAR_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import {
@@ -36,6 +41,7 @@ const props = defineProps({
 });
 
 const PREFIXES = ['@', '#', '/', '?'];
+const SEARCH_DEBOUNCE = 300;
 const atRoot = ({ page }) => !page;
 const onSnoozePage = ({ page }) => Boolean(SNOOZE_PAGES[page]);
 
@@ -68,6 +74,9 @@ const {
   searchContacts,
   searchDeals,
   searchProposals,
+  searchCompanies,
+  searchPixCharges,
+  searchProducts,
   searchArticles,
   searchEverything,
 } = useSearchCommands();
@@ -79,6 +88,8 @@ const {
 } = useMacroCommands();
 
 const resolveAttributesModalRef = ref(null);
+const hasSearchError = ref(false);
+const partialResultsText = computed(() => t('COMMAND_BAR.PARTIAL_RESULTS'));
 
 const scopes = computed(() => {
   const list = ['page'];
@@ -108,17 +119,29 @@ const scopeLabel = computed(() => {
   return '';
 });
 
-const hints = computed(() => [
-  { keys: ['↑', '↓'], label: t('COMMAND_BAR.HINTS.NAVIGATE') },
-  { keys: ['↵'], label: t('COMMAND_BAR.HINTS.SELECT') },
-  bar.page.value
-    ? { keys: ['⌫'], label: t('COMMAND_BAR.HINTS.BACK') }
-    : { keys: ['esc'], label: t('COMMAND_BAR.HINTS.CLOSE') },
-]);
+const hints = computed(() =>
+  hasSearchError.value
+    ? [{ keys: [], label: partialResultsText.value }]
+    : [
+        { keys: ['↑', '↓'], label: t('COMMAND_BAR.HINTS.NAVIGATE') },
+        { keys: ['↵'], label: t('COMMAND_BAR.HINTS.SELECT') },
+        bar.page.value
+          ? { keys: ['⌫'], label: t('COMMAND_BAR.HINTS.BACK') }
+          : { keys: ['esc'], label: t('COMMAND_BAR.HINTS.CLOSE') },
+      ]
+);
 
 const sources = computed(() => {
   const general = [
-    { id: 'goto', commands: () => goToCommands.value },
+    {
+      id: 'goto',
+      commands: ({ text }) =>
+        goToCommands.value.filter(command =>
+          [command.title, ...(command.keywords || [])].some(
+            label => fuzzyScore(text, label, { subsequence: false }) > 0
+          )
+        ),
+    },
     { id: 'appearance', commands: () => appearanceCommands.value },
   ];
   if (props.isPaywalled) return general;
@@ -149,18 +172,51 @@ const sources = computed(() => {
       {
         id: 'conversations',
         minQuery: 3,
-        debounce: 300,
+        debounce: SEARCH_DEBOUNCE,
         search: searchConversations,
       },
-      { id: 'contacts', minQuery: 3, debounce: 300, search: searchContacts },
-      { id: 'deals', minQuery: 2, debounce: 300, search: searchDeals },
+      {
+        id: 'contacts',
+        minQuery: 3,
+        debounce: SEARCH_DEBOUNCE,
+        search: searchContacts,
+      },
+      {
+        id: 'deals',
+        minQuery: 2,
+        debounce: SEARCH_DEBOUNCE,
+        search: searchDeals,
+      },
       {
         id: 'proposals',
         minQuery: 2,
-        debounce: 300,
+        debounce: SEARCH_DEBOUNCE,
         search: searchProposals,
       },
-      { id: 'articles', minQuery: 3, debounce: 300, search: searchArticles },
+      {
+        id: 'companies',
+        minQuery: 3,
+        debounce: SEARCH_DEBOUNCE,
+        search: searchCompanies,
+      },
+      {
+        id: 'pix_charges',
+        minQuery: 3,
+        debounce: SEARCH_DEBOUNCE,
+        search: searchPixCharges,
+      },
+      {
+        id: 'products',
+        minQuery: 3,
+        debounce: SEARCH_DEBOUNCE,
+        search: searchProducts,
+      },
+      {
+        id: 'articles',
+        minQuery: 3,
+        debounce: SEARCH_DEBOUNCE,
+        search: searchArticles,
+      },
       { id: 'everything', minQuery: 3, search: searchEverything },
     ].map(source => ({ ...source, when: atRoot })),
   ];
@@ -171,6 +227,9 @@ let keepContextMenuChat = false;
 bar.configure({
   prefixes: PREFIXES,
   context: () => ({ scopes: scopes.value }),
+  onError: () => {
+    hasSearchError.value = true;
+  },
   onSelect: item => {
     // The snooze handler clears the right-clicked conversation itself once done.
     keepContextMenuChat = item.parent === SNOOZE_CONVERSATION_PAGE;
@@ -180,10 +239,19 @@ bar.configure({
     });
   },
   onClose: () => {
+    hasSearchError.value = false;
     if (!keepContextMenuChat) store.dispatch('setContextMenuChatId', null);
     keepContextMenuChat = false;
   },
 });
+
+watch(
+  bar.query,
+  () => {
+    hasSearchError.value = false;
+  },
+  { flush: 'sync' }
+);
 
 watch(bar.isOpen, isOpen => {
   if (isOpen) {
@@ -193,7 +261,8 @@ watch(bar.isOpen, isOpen => {
 
 watch(
   () => accountId.value,
-  id => {
+  (id, previousId) => {
+    if (previousId !== undefined && bar.isOpen.value) bar.close();
     bar.configure({
       frecency: createFrecency({
         key: `command_bar_usage_${id}`,
@@ -256,7 +325,11 @@ useKeyboardEvents({
 <template>
   <CommandBar
     :placeholder="t('COMMAND_BAR.SEARCH_PLACEHOLDER')"
-    :empty-text="t('COMMAND_BAR.EMPTY', { query: bar.query.value })"
+    :empty-text="
+      hasSearchError
+        ? partialResultsText
+        : t('COMMAND_BAR.EMPTY', { query: bar.query.value })
+    "
     :scope-label="scopeLabel"
     :hints="hints"
     :dir="isRTL ? 'rtl' : 'ltr'"

@@ -19,9 +19,9 @@ class CompanyAPI extends ApiClient {
     return axios.get(requestURL);
   }
 
-  search(query = '', page = 1, sort = 'name') {
+  search(query = '', page = 1, sort = 'name', { signal } = {}) {
     const requestURL = `${this.url}/search?${buildParams({ q: query, page, sort })}`;
-    return axios.get(requestURL);
+    return axios.get(requestURL, { signal });
   }
 
   listContacts(id, page = 1, q = undefined) {

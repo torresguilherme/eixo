@@ -25,7 +25,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::BaseController
                     status: :unprocessable_entity
     end
 
-    companies = resolved_companies.search_by_name_or_domain(params[:q])
+    companies = resolved_companies.search_by_name_or_domain(params[:q]).with_attached_avatar
     @companies = fetch_companies(companies)
     @companies_count = @companies.total_count
   end

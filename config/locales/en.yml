@@ -228,6 +228,9 @@ en:
         invalid: Invalid email
       phone_number:
         invalid: should be in e164 format
+    catalog:
+      products:
+        invalid_limit: Limit must be an integer between 1 and %{max}
     companies:
       domain:
         invalid: must be a valid domain name
