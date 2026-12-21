@@ -34,6 +34,7 @@ const props = defineProps({
   headerTitle: { type: String, default: '' },
   segmentsId: { type: [String, Number], default: 0 },
   activeSegment: { type: Object, default: null },
+  columnKeys: { type: Array, default: () => [] },
   hasAppliedFilters: { type: Boolean, default: false },
   isLabelView: { type: Boolean, default: false },
   isActiveView: { type: Boolean, default: false },
@@ -189,6 +190,9 @@ const saveSegment = async ({ name, shared }) => {
         ...query,
         sort:
           mode === 'copy' ? query.sort || currentSort.value : currentSort.value,
+        ...(mode !== 'copy' && props.columnKeys.length
+          ? { columns: props.columnKeys }
+          : {}),
       },
     };
     const response = await (editing
@@ -251,6 +255,7 @@ const onUpdateSegment = async (payload, segmentName) => {
       ...view.query,
       ...filterQueryGenerator(useSnakeCase(payload)),
       sort: currentSort.value,
+      ...(props.columnKeys.length ? { columns: props.columnKeys } : {}),
     },
   };
   try {

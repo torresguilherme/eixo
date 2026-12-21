@@ -17,6 +17,7 @@ const props = defineProps({
   activeSort: { type: String, default: '' },
   activeOrdering: { type: String, default: '' },
   activeSegment: { type: Object, default: null },
+  columnKeys: { type: Array, default: () => [] },
   segmentsId: { type: [String, Number], default: 0 },
   hasAppliedFilters: { type: Boolean, default: false },
   isFetchingList: { type: Boolean, default: false },
@@ -89,6 +90,7 @@ const showPagination = computed(() => {
         :active-ordering="activeOrdering"
         :header-title="headerTitle"
         :active-segment="activeSegment"
+        :column-keys="columnKeys"
         :segments-id="segmentsId"
         :has-applied-filters="hasAppliedFilters"
         :is-label-view="isLabelView"

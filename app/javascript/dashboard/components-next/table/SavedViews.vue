@@ -15,6 +15,8 @@ import { CRM_UNASSIGNED } from 'dashboard/helper/crm/constants';
 const props = defineProps({
   filters: { type: Object, required: true },
   keys: { type: Array, required: true },
+  columns: { type: Array, default: () => [] },
+  type: { type: String, default: 'deal' },
 });
 
 const emit = defineEmits(['apply']);
@@ -34,28 +36,34 @@ let mounted = true;
 const pickFilters = source =>
   Object.fromEntries(props.keys.map(key => [key, source[key] ?? '']));
 
-const builtIn = computed(() => [
-  {
-    id: 'mine-open',
-    name: t('CRM.VIEWS.MINE_OPEN'),
-    query: { status: 'open', assigneeId: currentUser.value?.id || '' },
-  },
-  { id: 'open', name: t('CRM.VIEWS.OPEN'), query: { status: 'open' } },
-  { id: 'won', name: t('CRM.VIEWS.WON'), query: { status: 'won' } },
-  {
-    id: 'unassigned',
-    name: t('CRM.COMMON.UNASSIGNED'),
-    query: { assigneeId: CRM_UNASSIGNED },
-  },
-]);
+const builtIn = computed(() =>
+  props.type === 'deal'
+    ? [
+        {
+          id: 'mine-open',
+          name: t('CRM.VIEWS.MINE_OPEN'),
+          query: { status: 'open', assigneeId: currentUser.value?.id || '' },
+        },
+        { id: 'open', name: t('CRM.VIEWS.OPEN'), query: { status: 'open' } },
+        { id: 'won', name: t('CRM.VIEWS.WON'), query: { status: 'won' } },
+        {
+          id: 'unassigned',
+          name: t('CRM.COMMON.UNASSIGNED'),
+          query: { assigneeId: CRM_UNASSIGNED },
+        },
+      ]
+    : []
+);
 
 const matches = query =>
   props.keys.every(
     key => String(query[key] ?? '') === String(props.filters[key] ?? '')
   );
+const matchesColumns = query =>
+  JSON.stringify(query.columns || []) === JSON.stringify(props.columns);
 
-const legacyViews = computed(
-  () => uiSettings.value.crm_deals_saved_views || []
+const legacyViews = computed(() =>
+  props.type === 'deal' ? uiSettings.value.crm_deals_saved_views || [] : []
 );
 const selectedView = computed(() =>
   views.value.find(view => view.id === selectedId.value)
@@ -74,7 +82,7 @@ const viewGroups = computed(() =>
 const fetchViews = () =>
   load(async signal => {
     const { data } = await CustomViewsAPI.getCustomViewsByFilterType(
-      'deal',
+      props.type,
       signal
     );
     if (!signal.aborted) {
@@ -103,7 +111,8 @@ const start = (mode, view) => {
       ? t('CRM.VIEWS.COPY_NAME', { name: view.name }).slice(0, 255)
       : view?.name,
     shared: isEdit && view.shared,
-    canReplaceQuery: isEdit && !matches(view.query),
+    canReplaceQuery:
+      isEdit && (!matches(view.query) || !matchesColumns(view.query)),
     legacy: isImport,
   });
 };
@@ -140,10 +149,16 @@ const save = ({ name, shared, replaceQuery }) =>
   withMutation(async () => {
     const { mode, view } = operation.value;
     let query = view?.query || pickFilters(view?.filters || props.filters);
-    if (replaceQuery) query = { ...query, ...pickFilters(props.filters) };
+    if (mode === 'create' || replaceQuery) {
+      query = {
+        ...query,
+        ...pickFilters(props.filters),
+        ...(props.columns.length ? { columns: props.columns } : {}),
+      };
+    }
 
     const payload = {
-      custom_filter: { name, shared, query, filter_type: 'deal' },
+      custom_filter: { name, shared, query, filter_type: props.type },
     };
     const isEdit = mode === 'edit';
     if (isEdit) payload.custom_filter.lock_version = view.lock_version;
@@ -168,7 +183,11 @@ const askDelete = () => {
 const remove = () =>
   withMutation(async () => {
     const { view } = operation.value;
-    await CustomViewsAPI.deleteCustomViews(view.id, 'deal', view.lock_version);
+    await CustomViewsAPI.deleteCustomViews(
+      view.id,
+      props.type,
+      view.lock_version
+    );
     if (!mounted) return;
     views.value = views.value.filter(item => item.id !== view.id);
     selectedId.value = '';

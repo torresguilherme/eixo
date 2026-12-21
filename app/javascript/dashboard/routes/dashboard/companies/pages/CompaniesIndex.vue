@@ -5,6 +5,12 @@ import { useI18n } from 'vue-i18n';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useMapGetter } from 'dashboard/composables/store';
+import { useRecordTableColumns } from 'dashboard/composables/crm/useRecordTableColumns';
+import {
+  customFieldColumns,
+  formatFieldValue,
+} from 'dashboard/helper/crm/tableColumns';
+import { dynamicTime } from 'shared/helpers/timeHelper';
 import { useAlert } from 'dashboard/composables';
 import { debounce } from '@chatwoot/utils';
 import { useCompaniesStore } from 'dashboard/stores/companies';
@@ -15,6 +21,10 @@ import CompaniesListLayout from 'dashboard/components-next/Companies/CompaniesLi
 import CompaniesCard from 'dashboard/components-next/Companies/CompaniesCard/CompaniesCard.vue';
 import CompanyCreateDialog from 'dashboard/components-next/Companies/CompanyCreateDialog.vue';
 import RecordAttributeFilter from 'dashboard/components-next/CustomAttributes/RecordAttributeFilter.vue';
+import RecordColumnPicker from 'dashboard/components-next/table/RecordColumnPicker.vue';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
+import RecordTableLink from 'dashboard/components-next/table/RecordTableLink.vue';
+import SavedViews from 'dashboard/components-next/table/SavedViews.vue';
 import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 
 const DEFAULT_SORT_FIELD = 'name';
@@ -30,6 +40,28 @@ const { updateUISettings, uiSettings } = useUISettings();
 const { load, isPending: isFetchingList, loadError } = useListLoad();
 const definitions = useMapGetter('attributes/getCompanyAttributes');
 const attributeFilter = ref({ customFieldId: '', customFieldValue: '' });
+const defaultColumns = ['name', 'domain', 'contactsCount', 'lastActivityAt'];
+const columnCatalog = computed(() => [
+  { key: 'name', label: t('COMPANIES.SORT_BY.OPTIONS.NAME') },
+  { key: 'domain', label: t('COMPANIES.SORT_BY.OPTIONS.DOMAIN') },
+  {
+    key: 'contactsCount',
+    label: t('COMPANIES.SORT_BY.OPTIONS.CONTACTS_COUNT'),
+  },
+  {
+    key: 'lastActivityAt',
+    label: t('COMPANIES.SORT_BY.OPTIONS.LAST_ACTIVITY_AT'),
+  },
+  { key: 'description', label: t('COMPANIES.DETAIL.EDIT.DESCRIPTION') },
+  ...customFieldColumns(definitions.value),
+]);
+const {
+  keys: columnKeys,
+  columns,
+  isDefault: hasDefaultColumns,
+  applyViewColumns,
+  savePersonalColumns,
+} = useRecordTableColumns('companies', columnCatalog, defaultColumns);
 
 const companies = computed(() => companiesStore.getCompaniesList);
 const meta = computed(() => companiesStore.getMeta);
@@ -68,6 +100,12 @@ const buildSortAttr = () =>
   `${sortState.activeOrdering}${sortState.activeSort}`;
 
 const sortParam = computed(() => buildSortAttr());
+const viewKeys = ['search', 'sort', 'customFieldId', 'customFieldValue'];
+const viewFilters = computed(() => ({
+  search: searchValue.value,
+  sort: sortParam.value,
+  ...attributeFilter.value,
+}));
 
 const updateURLParams = (page, search = '', sort = '') => {
   const query = {
@@ -130,14 +168,33 @@ const onPageChange = page => {
   fetchCompanies(page, searchValue.value, sortParam.value);
 };
 
-const showCompany = companyId => {
-  router.push({
-    name: 'companies_dashboard_show',
-    params: {
-      accountId: route.params.accountId,
-      companyId,
-    },
-  });
+const companyRoute = companyId => ({
+  name: 'companies_dashboard_show',
+  params: {
+    accountId: route.params.accountId,
+    companyId,
+  },
+});
+const showCompany = companyId => router.push(companyRoute(companyId));
+
+const companyColumn = (company, column) => {
+  if (column.key === 'lastActivityAt' && company.lastActivityAt)
+    return dynamicTime(company.lastActivityAt);
+  return formatFieldValue(
+    column.attributeKey
+      ? company.customAttributes?.[column.attributeKey]
+      : company[column.key]
+  );
+};
+
+const applyView = (view, viewColumns) => {
+  const { search, sort: sortBy, customFieldId, customFieldValue } = view;
+  const { sort, order } = parseSortSettings(sortBy);
+  Object.assign(sortState, { activeSort: sort, activeOrdering: order });
+  searchValue.value = search;
+  attributeFilter.value = { customFieldId, customFieldValue };
+  applyViewColumns(viewColumns);
+  fetchCompanies(1, search, buildSortAttr());
 };
 
 const openCreateCompanyDialog = () => {
@@ -216,13 +273,28 @@ watch(
     @search="onSearch"
     @create="openCreateCompanyDialog"
   >
-    <RecordAttributeFilter
-      :definitions="definitions"
-      :field-id="attributeFilter.customFieldId"
-      :value="attributeFilter.customFieldValue"
-      class="mb-3"
-      @apply="applyAttributeFilter"
-    />
+    <div v-if="isReady" class="flex flex-wrap items-center gap-2 mb-3">
+      <SavedViews
+        :key="route.params.accountId"
+        type="company"
+        :keys="viewKeys"
+        :filters="viewFilters"
+        :columns="columnKeys"
+        @apply="applyView"
+      />
+      <RecordAttributeFilter
+        :definitions="definitions"
+        :field-id="attributeFilter.customFieldId"
+        :value="attributeFilter.customFieldValue"
+        @apply="applyAttributeFilter"
+      />
+      <RecordColumnPicker
+        :catalog="columnCatalog"
+        :columns="columnKeys"
+        :defaults="defaultColumns"
+        @save="savePersonalColumns"
+      />
+    </div>
     <ListLoadError
       v-if="loadError && !isFetchingList"
       :error="loadError"
@@ -244,6 +316,39 @@ watch(
         t('COMPANIES.EMPTY_STATE.TITLE')
       }}</span>
     </div>
+    <RecordTable v-else-if="!hasDefaultColumns" :label="t('COMPANIES.HEADER')">
+      <thead>
+        <tr>
+          <th
+            v-for="column in columns"
+            :key="column.key"
+            class="text-start whitespace-nowrap"
+          >
+            {{ column.label }}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="company in companies" :key="company.id">
+          <td v-for="column in columns" :key="column.key">
+            <RecordTableLink
+              v-if="column.key === 'name'"
+              :to="companyRoute(company.id)"
+              class="min-w-24"
+            >
+              {{ company.name }}
+            </RecordTableLink>
+            <span
+              v-else
+              class="block max-w-48 truncate text-n-slate-11"
+              :title="companyColumn(company, column)"
+            >
+              {{ companyColumn(company, column) }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </RecordTable>
     <div v-else class="divide-y divide-n-weak">
       <CompaniesCard
         v-for="company in companies"

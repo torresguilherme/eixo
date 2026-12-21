@@ -15,6 +15,7 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAlert } from 'dashboard/composables';
 import { useCrmRefreshOnFocus } from 'dashboard/composables/crm/useCrmRefreshOnFocus';
+import { useRecordTableColumns } from 'dashboard/composables/crm/useRecordTableColumns';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
 import { CRM_DEALS_PER_PAGE } from 'dashboard/helper/crm/constants';
@@ -27,7 +28,9 @@ import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vu
 import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 import DealFilters from '../components/DealFilters.vue';
 import RecordAttributeFilter from 'dashboard/components-next/CustomAttributes/RecordAttributeFilter.vue';
-import SavedViews from '../components/SavedViews.vue';
+import RecordColumnPicker from 'dashboard/components-next/table/RecordColumnPicker.vue';
+import { customFieldColumns } from 'dashboard/helper/crm/tableColumns';
+import SavedViews from 'dashboard/components-next/table/SavedViews.vue';
 import DealsTable from '../components/DealsTable.vue';
 import DealPreviewPanel from '../components/DealPreviewPanel.vue';
 import DealFormDialog from '../components/DealFormDialog.vue';
@@ -43,6 +46,45 @@ const { isAdmin } = useAdmin();
 const pipelinesStore = useCrmPipelinesStore();
 const dealsStore = useCrmDealsStore();
 const attributeDefinitions = useMapGetter('attributes/getDealAttributes');
+const columnVisibility = {
+  name: '',
+  contact: 'hidden lg:table-cell',
+  company: 'hidden xl:table-cell',
+  value: 'text-end',
+  stage: 'hidden md:table-cell',
+  owner: 'hidden xl:table-cell',
+  status: '',
+  updatedAt: 'hidden lg:table-cell',
+};
+const defaultColumns = Object.keys(columnVisibility);
+const columnCatalog = computed(() =>
+  [
+    { key: 'name', label: t('CRM.DEALS.COLUMNS.NAME') },
+    { key: 'contact', label: t('CRM.DEALS.COLUMNS.CONTACT') },
+    { key: 'company', label: t('CRM.DEALS.COLUMNS.COMPANY') },
+    { key: 'value', label: t('CRM.DEALS.COLUMNS.VALUE') },
+    { key: 'stage', label: t('CRM.DEALS.COLUMNS.STAGE') },
+    { key: 'owner', label: t('CRM.DEALS.COLUMNS.OWNER') },
+    { key: 'status', label: t('CRM.DEALS.COLUMNS.STATUS') },
+    { key: 'updatedAt', label: t('CRM.DEALS.COLUMNS.UPDATED_AT') },
+    ...customFieldColumns(attributeDefinitions.value),
+  ].map(column => ({ ...column, className: columnVisibility[column.key] }))
+);
+const {
+  keys: columnKeys,
+  columns,
+  isDefault: hasDefaultColumns,
+  applyViewColumns,
+  savePersonalColumns,
+} = useRecordTableColumns('deals', columnCatalog, defaultColumns);
+const tableColumns = computed(() =>
+  hasDefaultColumns.value
+    ? columns.value
+    : columns.value.map(column => ({
+        ...column,
+        className: column.key === 'value' ? 'text-end' : '',
+      }))
+);
 
 const formRef = ref(null);
 const page = ref(1);
@@ -126,6 +168,10 @@ const scheduleSearch = () => {
 };
 
 const handleFiltersUpdate = next => Object.assign(filters, next);
+const applySavedView = (next, savedColumns) => {
+  handleFiltersUpdate(next);
+  applyViewColumns(savedColumns);
+};
 
 const handleClear = () => {
   Object.assign(filters, DEFAULT_FILTERS);
@@ -237,7 +283,8 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
           class="mb-3"
           :filters="filters"
           :keys="VIEW_KEYS"
-          @apply="handleFiltersUpdate"
+          :columns="columnKeys"
+          @apply="applySavedView"
         />
         <DealFilters
           :filters="filters"
@@ -253,6 +300,12 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
           :field-id="filters.customFieldId"
           :value="filters.customFieldValue"
           @apply="handleFiltersUpdate"
+        />
+        <RecordColumnPicker
+          :catalog="columnCatalog"
+          :columns="columnKeys"
+          :defaults="defaultColumns"
+          @save="savePersonalColumns"
         />
       </div>
 
@@ -302,6 +355,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
         v-else
         class="flex-1 min-h-0"
         :deals="deals"
+        :columns="tableColumns"
         :is-loading="isLoading"
         :is-deleting="isDeleting"
         :can-delete="isAdmin"

@@ -59,12 +59,15 @@ class Api::V1::Accounts::CustomFiltersController < Api::V1::Accounts::BaseContro
     end
 
     authorize(Contact, :filter?) if filter_type == 'contact'
-    if filter_type == 'deal'
-      raise Pundit::NotAuthorizedError unless Current.account.feature_enabled?('crm_pipeline')
-
-      authorize(Deal, :index?)
-    end
+    authorize_crm_list(Deal, 'crm_pipeline') if filter_type == 'deal'
+    authorize_crm_list(Company, 'companies') if filter_type == 'company'
     true
+  end
+
+  def authorize_crm_list(model, feature)
+    raise Pundit::NotAuthorizedError unless Current.account.feature_enabled?(feature)
+
+    authorize(model, :index?)
   end
 
   def permitted_payload
@@ -84,7 +87,7 @@ class Api::V1::Accounts::CustomFiltersController < Api::V1::Accounts::BaseContro
   end
 
   def version_required?
-    @custom_filter.deal? || @custom_filter.shared?
+    @custom_filter.deal? || @custom_filter.company? || @custom_filter.shared?
   end
 
   def validate_visibility

@@ -95,4 +95,20 @@ RSpec.describe 'CRM saved views' do
     get "#{path}/#{shared.id}", headers: colleague_headers, as: :json
     expect(response).to have_http_status(:unauthorized)
   end
+
+  it 'shares a company table configuration within the account and validates its sorting' do
+    account.enable_features!('companies')
+    company_query = { search: 'Aurora', sort: '-contacts_count', columns: %w[name contactsCount custom:42] }
+    params = { custom_filter: { filter_type: 'company', name: 'Commercial accounts', shared: true, query: company_query } }
+    post path, params: params, headers: owner_headers, as: :json
+    expect(response).to have_http_status(:success)
+    view_id = response.parsed_body.fetch('id')
+
+    get "#{path}/#{view_id}", headers: colleague_headers, as: :json
+    expect(response.parsed_body).to include('query' => company_query.stringify_keys, 'editable' => false)
+
+    params[:custom_filter][:query][:sort] = 'unrecognized'
+    post path, params: params, headers: owner_headers, as: :json
+    expect(response).to have_http_status(:unprocessable_content)
+  end
 end

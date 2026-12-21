@@ -6,6 +6,7 @@ import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { debounce } from '@chatwoot/utils';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
+import { useRecordTableColumns } from 'dashboard/composables/crm/useRecordTableColumns';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import filterQueryGenerator from 'dashboard/helper/filterQueryGenerator';
 
@@ -15,7 +16,9 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ContactsList from 'dashboard/components-next/Contacts/Pages/ContactsList.vue';
 import ContactsBulkActionBar from '../components/ContactsBulkActionBar.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import RecordColumnPicker from 'dashboard/components-next/table/RecordColumnPicker.vue';
 import BulkActionsAPI from 'dashboard/api/bulkActions';
+import { customFieldColumns } from 'dashboard/helper/crm/tableColumns';
 
 // Only order backed by index_contacts_on_account_id_and_last_activity_at
 const DEFAULT_SORT = '-last_activity_at';
@@ -29,6 +32,32 @@ const { t } = useI18n();
 const { updateUISettings, uiSettings } = useUISettings();
 
 const contacts = useMapGetter('contacts/getContactsList');
+const attributeDefinitions = useMapGetter('attributes/getContactAttributes');
+const defaultColumns = ['name', 'email', 'phoneNumber', 'companyName'];
+const columnCatalog = computed(() => [
+  {
+    key: 'name',
+    label: t('CONTACTS_LAYOUT.HEADER.ACTIONS.SORT_BY.OPTIONS.NAME'),
+  },
+  {
+    key: 'email',
+    label: t('CONTACTS_LAYOUT.HEADER.ACTIONS.SORT_BY.OPTIONS.EMAIL'),
+  },
+  { key: 'phoneNumber', label: t('CONTACTS_LAYOUT.FILTER.PHONE_NUMBER') },
+  { key: 'companyName', label: t('CONTACTS_LAYOUT.FILTER.COMPANY') },
+  { key: 'city', label: t('CONTACTS_LAYOUT.FILTER.CITY') },
+  ...customFieldColumns(attributeDefinitions.value || []),
+]);
+const {
+  keys: columnKeys,
+  columns,
+  isDefault: hasDefaultColumns,
+  applyViewColumns,
+  savePersonalColumns,
+} = useRecordTableColumns('contacts', columnCatalog, defaultColumns);
+const customizedColumns = computed(() =>
+  hasDefaultColumns.value ? null : columns.value
+);
 const uiFlags = useMapGetter('contacts/getUIFlags');
 const customViewsUiFlags = useMapGetter('customViews/getUIFlags');
 const segments = useMapGetter('customViews/getContactCustomViews');
@@ -104,6 +133,9 @@ const hasSelection = computed(() => selectedCount.value > 0);
 const activeSegment = computed(() => {
   if (!activeSegmentId.value) return undefined;
   return segments.value.find(view => view.id === Number(activeSegmentId.value));
+});
+watch(() => activeSegment.value?.query?.columns, applyViewColumns, {
+  immediate: true,
 });
 const isMissingSegment = computed(
   () => activeSegmentId.value && !activeSegment.value
@@ -545,6 +577,7 @@ onMounted(async () => {
       :active-sort="sortState.activeSort"
       :active-ordering="sortState.activeOrdering"
       :active-segment="activeSegment"
+      :column-keys="columnKeys"
       :segments-id="activeSegmentId"
       :is-fetching-list="isFetchingList"
       :has-applied-filters="hasAppliedFilters"
@@ -560,6 +593,14 @@ onMounted(async () => {
       @clear-filters="fetchContacts"
       @load-more="loadMoreSearchResults"
     >
+      <div v-if="!isSearchView" class="flex justify-end">
+        <RecordColumnPicker
+          :catalog="columnCatalog"
+          :columns="columnKeys"
+          :defaults="defaultColumns"
+          @save="savePersonalColumns"
+        />
+      </div>
       <div
         v-if="isFetchingList && !(isSearchView && hasContacts)"
         class="flex items-center justify-center py-10 text-n-slate-11"
@@ -608,6 +649,7 @@ onMounted(async () => {
         <div v-else class="flex flex-col gap-4 pt-4 pb-6">
           <ContactsList
             :contacts="contacts"
+            :columns="isSearchView ? null : customizedColumns"
             :selected-contact-ids="selectedContactIds"
             @toggle-contact="toggleContactSelection"
           />

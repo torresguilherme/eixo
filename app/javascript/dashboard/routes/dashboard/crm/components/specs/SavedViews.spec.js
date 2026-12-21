@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { ref } from 'vue';
 import CustomViewsAPI from 'dashboard/api/customViews';
 import SavedViewDialog from 'dashboard/components-next/filter/SavedViewDialog.vue';
-import SavedViews from '../SavedViews.vue';
+import SavedViews from 'dashboard/components-next/table/SavedViews.vue';
 
 const uiSettings = ref({});
 const openSavedView = vi.fn();

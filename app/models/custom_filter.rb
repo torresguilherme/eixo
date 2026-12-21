@@ -19,14 +19,14 @@
 #  index_custom_filters_on_user_id     (user_id)
 #
 class CustomFilter < ApplicationRecord
-  CRM_TYPES = %w[contact deal].freeze
+  CRM_TYPES = %w[contact deal company].freeze
   CONTACT_SORTS = %w[email name phone_number last_activity_at created_at company_name city country].freeze
   MAX_SHARED_PER_TYPE = 100
 
   belongs_to :user
   belongs_to :account
 
-  enum :filter_type, { conversation: 0, contact: 1, report: 2, deal: 3 }, validate: true
+  enum :filter_type, { conversation: 0, contact: 1, report: 2, deal: 3, company: 4 }, validate: true
   scope :visible_to, ->(user) { where(shared: false, user: user).or(where(shared: true)) }
 
   validates :name, presence: true, length: { maximum: 255 }, if: :crm_view?
@@ -34,6 +34,7 @@ class CustomFilter < ApplicationRecord
   validate :validate_shared_view, if: :shared?
   validate :validate_crm_presentation, if: :crm_view?
   validates :query, deal_view_query: true, if: :deal?
+  validates :query, company_view_query: true, if: :company?
   after_create_commit :invalidate_filtered_unread_count_create
   after_update_commit :invalidate_filtered_unread_count_update
   after_destroy_commit :invalidate_filtered_unread_count_destroy

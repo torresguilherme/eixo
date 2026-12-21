@@ -14,9 +14,11 @@ import {
   formatDealValue,
 } from 'dashboard/helper/crm/dealFormatters';
 import { STAGE_COLOR_FALLBACK } from 'dashboard/helper/crm/constants';
+import { formatFieldValue } from 'dashboard/helper/crm/tableColumns';
 
 defineProps({
   deals: { type: Array, default: () => [] },
+  columns: { type: Array, required: true },
   isLoading: { type: Boolean, default: false },
   isDeleting: { type: Boolean, default: false },
   canDelete: { type: Boolean, default: false },
@@ -42,29 +44,12 @@ const { accountScopedRoute } = useAccount();
         <tr
           class="text-start text-[11px] uppercase tracking-wide text-n-slate-10 border-b border-n-weak"
         >
-          <th class="text-start">
-            {{ t('CRM.DEALS.COLUMNS.NAME') }}
-          </th>
-          <th class="hidden text-start lg:table-cell">
-            {{ t('CRM.DEALS.COLUMNS.CONTACT') }}
-          </th>
-          <th class="hidden text-start xl:table-cell">
-            {{ t('CRM.DEALS.COLUMNS.COMPANY') }}
-          </th>
-          <th class="text-end">
-            {{ t('CRM.DEALS.COLUMNS.VALUE') }}
-          </th>
-          <th class="hidden text-start md:table-cell">
-            {{ t('CRM.DEALS.COLUMNS.STAGE') }}
-          </th>
-          <th class="hidden text-start xl:table-cell">
-            {{ t('CRM.DEALS.COLUMNS.OWNER') }}
-          </th>
-          <th class="text-start">
-            {{ t('CRM.DEALS.COLUMNS.STATUS') }}
-          </th>
-          <th class="hidden text-start lg:table-cell">
-            {{ t('CRM.DEALS.COLUMNS.UPDATED_AT') }}
+          <th
+            v-for="column in columns"
+            :key="column.key"
+            :class="column.className"
+          >
+            {{ column.label }}
           </th>
           <th class="w-24" />
         </tr>
@@ -76,32 +61,41 @@ const { accountScopedRoute } = useAccount();
           class="cursor-pointer"
           @click="emit('row-click', deal)"
         >
-          <td class="min-w-28">
+          <td
+            v-for="column in columns"
+            :key="column.key"
+            :class="[column.className, { 'min-w-28': column.key === 'name' }]"
+          >
             <RecordTableLink
+              v-if="column.key === 'name'"
               :to="
                 accountScopedRoute('crm_deal_detail_index', { dealId: deal.id })
               "
             >
               {{ deal.name }}
             </RecordTableLink>
-          </td>
-          <td class="hidden lg:table-cell">
-            <span class="text-n-slate-11 line-clamp-1">
+            <span
+              v-else-if="column.key === 'contact'"
+              class="text-n-slate-11 line-clamp-1"
+            >
               {{ deal.contact?.name || '—' }}
             </span>
-          </td>
-          <td class="hidden xl:table-cell">
-            <span class="text-n-slate-11 line-clamp-1">
+            <span
+              v-else-if="column.key === 'company'"
+              class="text-n-slate-11 line-clamp-1"
+            >
               {{ deal.company?.name || '—' }}
             </span>
-          </td>
-          <td class="text-end whitespace-nowrap tabular-nums">
-            <span class="font-medium text-n-slate-12">
+            <span
+              v-else-if="column.key === 'value'"
+              class="font-medium text-n-slate-12 whitespace-nowrap tabular-nums"
+            >
               {{ formatDealValue(deal.value, deal.currency) }}
             </span>
-          </td>
-          <td class="hidden md:table-cell">
-            <span class="flex items-center gap-2 text-n-slate-11">
+            <span
+              v-else-if="column.key === 'stage'"
+              class="flex items-center gap-2 text-n-slate-11"
+            >
               <span
                 v-if="deal.pipelineStage"
                 class="rounded-full size-2 shrink-0"
@@ -111,31 +105,44 @@ const { accountScopedRoute } = useAccount();
               />
               {{ deal.pipelineStage?.name || '—' }}
             </span>
-          </td>
-          <td class="hidden xl:table-cell">
+            <template v-else-if="column.key === 'owner'">
+              <span
+                v-if="deal.assignee"
+                class="flex items-center gap-2 text-n-slate-11"
+              >
+                <Avatar
+                  :name="deal.assignee.name"
+                  :src="deal.assignee.thumbnail"
+                  :size="20"
+                  rounded-full
+                  hide-offline-status
+                />
+                {{ deal.assignee.name }}
+              </span>
+              <span v-else class="text-n-slate-10">
+                {{ t('CRM.COMMON.UNASSIGNED') }}
+              </span>
+            </template>
+            <DealStatusBadge
+              v-else-if="column.key === 'status'"
+              :status="deal.status"
+            />
             <span
-              v-if="deal.assignee"
-              class="flex items-center gap-2 text-n-slate-11"
+              v-else-if="column.key === 'updatedAt'"
+              class="text-n-slate-11"
             >
-              <Avatar
-                :name="deal.assignee.name"
-                :src="deal.assignee.thumbnail"
-                :size="20"
-                rounded-full
-                hide-offline-status
-              />
-              {{ deal.assignee.name }}
-            </span>
-            <span v-else class="text-n-slate-10">
-              {{ t('CRM.COMMON.UNASSIGNED') }}
-            </span>
-          </td>
-          <td>
-            <DealStatusBadge :status="deal.status" />
-          </td>
-          <td class="hidden lg:table-cell">
-            <span class="text-n-slate-11">
               {{ formatDealDate(deal.updatedAt) }}
+            </span>
+            <span
+              v-else
+              class="block max-w-48 truncate text-n-slate-11"
+              :title="
+                formatFieldValue(deal.customAttributes?.[column.attributeKey])
+              "
+            >
+              {{
+                formatFieldValue(deal.customAttributes?.[column.attributeKey])
+              }}
             </span>
           </td>
           <td>
