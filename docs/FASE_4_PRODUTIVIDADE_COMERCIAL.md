@@ -201,12 +201,54 @@ O ajuste da inicialização tem logs em `tmp/f4-dashboard-vitest.log`,
   de reordenação e restauração da confirmação do formulário e adiciona
   regressão no Vitest.
 
-## Próxima ação
+## Retomada da F4.5
 
-Validar na F4.5 o lote limitado a uma página da lista de Negociações,
-reaproveitando a política e os serviços de edição, com estado e retorno
-por negociação.
+Base recuperada em `6d20c2d367`. O diretório principal tinha duas alterações
+locais de documentação, preservadas. A worktree da Fase 4 tinha nove arquivos
+modificados fora do índice e quatro arquivos novos da edição em lote.
 
-Depois seguem campos personalizados, tabelas, ações em massa,
-atalhos e homologação integrada. A candidata beta.19 depende da conclusão
-e da validação da Fase 4.
+| Subfase | Estado na retomada | Evidência ou pendência |
+| --- | --- | --- |
+| F4.1 Busca global | Concluída e homologada | Chromium, Vitest e planos já registrados acima. |
+| F4.2 Visualizações | Concluída e homologada | Migrações, escopo pessoal e compartilhado, recuperação legada e Chromium registrados acima. |
+| F4.3 Campos personalizados | Implementada, aguardando validação | Falta concluir o cenário Chromium de Contatos e Empresas. |
+| F4.4 Colunas | Concluída e homologada | Quatro cenários Chromium em `tmp/f44-playwright-recheck.log`. |
+| F4.5 Edição em massa | Parcialmente implementada | Lote de Negociações recuperado. A confirmação atual de etiquetas em Contatos ocorre antes de o trabalho assíncrono terminar. |
+| F4.6 Atalhos | Parcialmente implementada | A paleta já oferece navegação comercial. Faltam ações contextuais no CRM. |
+| F4.7 Homologação integrada | Não iniciada | A candidata depende da validação das unidades finais. |
+
+Laboratório reaberto no Docker Desktop com `eixo-f2-pg`, `eixo-f2-redis`,
+`eixo-f42-dev` e `eixo-f42-loopback-http`. A aplicação do Chromium usa
+o clone fictício `eixo_f42_visual` na porta local 31634. O RSpec usa
+`eixo_f42_spec`. O container usa Ruby 3.4.13. As duas migrações de
+visualizações já haviam sido exercitadas. A edição em lote reutiliza
+a versão do registro e dispensa migração. Os logs recuperados
+`tmp/f45-rspec-final.log` e `tmp/f45-vite-build.log` registram 49 exemplos
+e um build bem-sucedido da sessão anterior.
+
+Próxima ação exata: terminar a validação do lote de Negociações no
+Chromium com `tests/playwright/tests/e2e/ui/crm-saved-views.spec.ts`,
+incluindo os dois editores de campos que faltavam.
+
+## F4.5 — backend e validação inicial
+
+- Commit `777da52fac` com alterações de responsável, etapa aberta, data
+  prevista e origem para até 25 negociações, com autorização e bloqueio
+  por negociação. O servidor compara a versão lida na lista e retorna
+  sucesso, revisão desatualizada, registro indisponível ou alteração inválida.
+  A movimentação reaproveita o serviço que registra o histórico comercial.
+- Contatos reaproveita etiquetas e regras de acesso da conta, com até 100
+  contatos e 25 etiquetas por chamada. O resultado informa a gravação por
+  contato, inclusive quando um registro da seleção já saiu da conta.
+- 77 exemplos RSpec passaram, incluindo escopo por conta, propriedade da
+  negociação, revisão desatualizada e compatibilidade do endpoint de lote
+  existente. RuboCop em nove arquivos e 20 testes Vitest passaram. ESLint
+  passou com três avisos existentes no cabeçalho de Contatos.
+- Sem migrações nesta unidade. Logs em `tmp/f4-candidate-rspec.log`,
+  `tmp/f4-candidate-rubocop.log` e `tmp/f4-candidate-vitest.log`.
+- A primeira retomada do Chromium expôs caracteres inválidos em um
+  bundle intermediário. Os catálogos foram corrigidos no código.
+  A validação seguinte usa o bundle `vite-f4-candidate`.
+
+Ação imediata: rodar os cenários da interface no Chromium no laboratório
+31634, com a fixture `tests/playwright/fixtures/crm_saved_views.rb`.
