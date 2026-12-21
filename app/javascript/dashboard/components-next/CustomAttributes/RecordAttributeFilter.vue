@@ -1,30 +1,29 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 
 const props = defineProps({
+  definitions: { type: Array, required: true },
   fieldId: { type: [String, Number], default: '' },
   value: { type: String, default: '' },
 });
 const emit = defineEmits(['apply']);
 const { t } = useI18n();
-const definitions = useMapGetter('attributes/getDealAttributes');
 const dialog = ref(null);
 const draftId = ref('');
 const draftValue = ref('');
 const field = computed(() =>
-  definitions.value.find(item => item.id === draftId.value)
+  props.definitions.find(item => item.id === draftId.value)
 );
 const activeField = computed(() =>
-  definitions.value.find(item => item.id === Number(props.fieldId))
+  props.definitions.find(item => item.id === Number(props.fieldId))
 );
 const fieldOptions = computed(() =>
-  definitions.value.map(item => ({
+  props.definitions.map(item => ({
     label: item.attributeDisplayName,
     value: item.id,
   }))

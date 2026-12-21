@@ -43,6 +43,7 @@
 # rubocop:enable Layout/LineLength
 
 class Contact < ApplicationRecord
+  validates :custom_attributes, crm_attribute_values: { model: :contact_attribute, types: [:multi_list] }, if: :will_save_change_to_custom_attributes?
   include Avatarable
   include AvailabilityStatusable
   include Labelable

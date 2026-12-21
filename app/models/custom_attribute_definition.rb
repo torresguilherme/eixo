@@ -51,8 +51,9 @@ class CustomAttributeDefinition < ApplicationRecord
   enum :attribute_display_type, { text: 0, number: 1, currency: 2, percent: 3, link: 4, date: 5, list: 6, checkbox: 7, multi_list: 8 }, validate: true
 
   belongs_to :account
-  validate :validate_deal_definition, if: :deal_attribute_before_or_after?
-  validate :validate_deal_choices, if: :deal_attribute?
+  validate :validate_deal_type, if: :deal_attribute?
+  validate :validate_definition_identity, if: :typed_definition_before_or_after?
+  validate :validate_crm_choices, if: :crm_list_definition?
   validate :validate_multi_list_model, if: :multi_list?
   after_update :update_widget_pre_chat_custom_fields, if: :widget_attribute?
   after_destroy :sync_widget_pre_chat_custom_fields, if: :widget_attribute?
@@ -65,12 +66,15 @@ class CustomAttributeDefinition < ApplicationRecord
     conversation_attribute? || contact_attribute?
   end
 
-  def deal_attribute_before_or_after?
-    deal_attribute? || attribute_model_in_database == 'deal_attribute'
+  def typed_definition_before_or_after?
+    deal_attribute? || attribute_model_in_database == 'deal_attribute' || multi_list? || attribute_display_type_in_database == 'multi_list'
   end
 
-  def validate_deal_definition
+  def validate_deal_type
     errors.add(:attribute_display_type, :invalid) unless attribute_display_type.in?(%w[text number link date list checkbox multi_list])
+  end
+
+  def validate_definition_identity
     return if new_record?
 
     %i[attribute_key attribute_model attribute_display_type].each do |key|
@@ -79,17 +83,21 @@ class CustomAttributeDefinition < ApplicationRecord
   end
 
   def validate_multi_list_model
-    errors.add(:attribute_display_type, :invalid) unless deal_attribute?
+    errors.add(:attribute_display_type, :invalid) if conversation_attribute?
   end
 
-  def validate_deal_choices
-    return unless list? || multi_list?
-    return if valid_deal_choices?
+  def crm_list_definition?
+    multi_list? || ((deal_attribute? || company_attribute?) && list?)
+  end
+
+  def validate_crm_choices
+    return unless new_record? || will_save_change_to_attribute_values?
+    return if valid_crm_choices?
 
     errors.add(:attribute_values, :invalid)
   end
 
-  def valid_deal_choices?
+  def valid_crm_choices?
     attribute_values.is_a?(Array) && attribute_values.size.between?(1, 100) &&
       attribute_values.uniq == attribute_values && attribute_values.all?(String) && attribute_values.none?(&:blank?)
   end

@@ -36,6 +36,14 @@ export const getCustomFields = ({ standardFields, customAttributes }) => {
   let customFields = [];
   const { pre_chat_fields: preChatFields } = standardFields;
   customAttributes.forEach(attribute => {
+    if (
+      !['conversation_attribute', 'contact_attribute'].includes(
+        attribute.attribute_model
+      ) ||
+      attribute.attribute_display_type === 'multi_list'
+    )
+      return;
+
     const itemExist = preChatFields.find(
       item => item.name === attribute.attribute_key
     );

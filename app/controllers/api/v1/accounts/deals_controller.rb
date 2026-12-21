@@ -139,8 +139,8 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   def attribute_filter
     return unless params.key?(:custom_field_id) || params.key?(:custom_field_value)
 
-    @attribute_filter ||= CrmPipeline::Deals::AttributeFilter.new(
-      account: Current.account, id: params[:custom_field_id], value: params[:custom_field_value]
+    @attribute_filter ||= CrmAttributeFilter.new(
+      account: Current.account, attribute_model: :deal_attribute, id: params[:custom_field_id], value: params[:custom_field_value]
     )
   end
 

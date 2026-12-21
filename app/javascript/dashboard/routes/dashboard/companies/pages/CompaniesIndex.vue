@@ -3,6 +3,8 @@ import { ref, computed, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { useListLoad } from 'dashboard/composables/useListLoad';
+import { useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { debounce } from '@chatwoot/utils';
 import { useCompaniesStore } from 'dashboard/stores/companies';
@@ -12,6 +14,8 @@ import Paywall from 'dashboard/components-next/captain/pageComponents/Paywall.vu
 import CompaniesListLayout from 'dashboard/components-next/Companies/CompaniesListLayout.vue';
 import CompaniesCard from 'dashboard/components-next/Companies/CompaniesCard/CompaniesCard.vue';
 import CompanyCreateDialog from 'dashboard/components-next/Companies/CompanyCreateDialog.vue';
+import RecordAttributeFilter from 'dashboard/components-next/CustomAttributes/RecordAttributeFilter.vue';
+import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 
 const DEFAULT_SORT_FIELD = 'name';
 const DEBOUNCE_DELAY = 300;
@@ -23,6 +27,9 @@ const router = useRouter();
 const { t } = useI18n();
 
 const { updateUISettings, uiSettings } = useUISettings();
+const { load, isPending: isFetchingList, loadError } = useListLoad();
+const definitions = useMapGetter('attributes/getCompanyAttributes');
+const attributeFilter = ref({ customFieldId: '', customFieldValue: '' });
 
 const companies = computed(() => companiesStore.getCompaniesList);
 const meta = computed(() => companiesStore.getMeta);
@@ -55,7 +62,6 @@ const sortState = reactive({
 const activeSort = computed(() => sortState.activeSort);
 const activeOrdering = computed(() => sortState.activeOrdering);
 
-const isFetchingList = computed(() => uiFlags.value.fetchingList);
 const isCreatingCompany = computed(() => uiFlags.value.creatingItem);
 
 const buildSortAttr = () =>
@@ -94,18 +100,25 @@ const fetchCompanies = async (page, search, sort) => {
     updateURLParams(currentPage, currentSearch, currentSort);
   }
 
-  if (currentSearch) {
-    await companiesStore.search({
-      search: currentSearch,
-      page: currentPage,
-      sort: currentSort,
-    });
-  } else {
-    await companiesStore.get({
-      page: currentPage,
-      sort: currentSort,
-    });
-  }
+  const { customFieldId, customFieldValue } = attributeFilter.value;
+  const params = {
+    page: currentPage,
+    sort: currentSort,
+    ...(customFieldId && {
+      custom_field_id: customFieldId,
+      custom_field_value: customFieldValue,
+    }),
+  };
+  await load(signal =>
+    currentSearch
+      ? companiesStore.search({ ...params, search: currentSearch }, { signal })
+      : companiesStore.get(params, { signal })
+  );
+};
+
+const applyAttributeFilter = filter => {
+  attributeFilter.value = filter;
+  fetchCompanies(1, searchValue.value);
 };
 
 const onSearch = debounce(query => {
@@ -165,8 +178,11 @@ const loadCompanies = () => {
 };
 
 watch(
-  [isReady, showPaywall],
-  ([ready, paywalled]) => {
+  [isReady, showPaywall, () => route.params.accountId],
+  ([ready, paywalled, accountId], [, , previousAccountId]) => {
+    if (accountId !== previousAccountId) {
+      attributeFilter.value = { customFieldId: '', customFieldValue: '' };
+    }
     if (ready && !paywalled) loadCompanies();
   },
   { immediate: true }
@@ -194,14 +210,26 @@ watch(
     :active-sort="activeSort"
     :active-ordering="activeOrdering"
     :is-fetching-list="isFetchingList"
-    :show-pagination-footer="!!companies.length"
+    :show-pagination-footer="!loadError && !!companies.length"
     @update:current-page="onPageChange"
     @update:sort="handleSort"
     @search="onSearch"
     @create="openCreateCompanyDialog"
   >
+    <RecordAttributeFilter
+      :definitions="definitions"
+      :field-id="attributeFilter.customFieldId"
+      :value="attributeFilter.customFieldValue"
+      class="mb-3"
+      @apply="applyAttributeFilter"
+    />
+    <ListLoadError
+      v-if="loadError && !isFetchingList"
+      :error="loadError"
+      @retry="fetchCompanies()"
+    />
     <div
-      v-if="isFetchingList || !isReady"
+      v-else-if="isFetchingList || !isReady"
       class="flex items-center justify-center p-8"
     >
       <span class="text-n-slate-11 text-base">{{

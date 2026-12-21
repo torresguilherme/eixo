@@ -76,7 +76,7 @@ export default {
     },
     types() {
       return ATTRIBUTE_TYPES.filter(
-        item => item.key !== 'MULTI_LIST' || this.attributeModel === 3
+        item => item.key !== 'MULTI_LIST' || this.attributeModel !== 0
       ).map(item => ({
         ...item,
         option: this.$t(`ATTRIBUTES_MGMT.ATTRIBUTE_TYPES.${item.key}`),
@@ -131,7 +131,7 @@ export default {
 
   watch: {
     attributeModel() {
-      if (this.attributeModel !== 3 && this.attributeType === 8) {
+      if (this.attributeModel === 0 && this.attributeType === 8) {
         this.attributeType = 0;
       }
     },

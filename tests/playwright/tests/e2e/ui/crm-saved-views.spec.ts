@@ -198,7 +198,7 @@ test('edits multiple selections and uses the persisted attribute in a deal filte
   );
   await login(page);
   await page.goto(`${account()}/crm/deals/${process.env.F43_DEAL_ID}`);
-  const field = page.getByRole('button', { name: 'F4.3 Interest' });
+    const field = page.getByRole('button', { name: 'F4.3 Interest', exact: true });
   await field.click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('checkbox', { name: 'Sales' }).check();

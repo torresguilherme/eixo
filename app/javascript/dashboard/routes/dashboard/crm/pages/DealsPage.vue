@@ -8,6 +8,7 @@ import {
   watch,
 } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useMapGetter } from 'dashboard/composables/store';
 import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -25,7 +26,7 @@ import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 import DealFilters from '../components/DealFilters.vue';
-import DealAttributeFilter from '../components/DealAttributeFilter.vue';
+import RecordAttributeFilter from 'dashboard/components-next/CustomAttributes/RecordAttributeFilter.vue';
 import SavedViews from '../components/SavedViews.vue';
 import DealsTable from '../components/DealsTable.vue';
 import DealPreviewPanel from '../components/DealPreviewPanel.vue';
@@ -41,6 +42,7 @@ const { isAdmin } = useAdmin();
 
 const pipelinesStore = useCrmPipelinesStore();
 const dealsStore = useCrmDealsStore();
+const attributeDefinitions = useMapGetter('attributes/getDealAttributes');
 
 const formRef = ref(null);
 const page = ref(1);
@@ -246,7 +248,8 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
           @update:filters="handleFiltersUpdate"
           @clear="handleClear"
         />
-        <DealAttributeFilter
+        <RecordAttributeFilter
+          :definitions="attributeDefinitions"
           :field-id="filters.customFieldId"
           :value="filters.customFieldValue"
           @apply="handleFiltersUpdate"

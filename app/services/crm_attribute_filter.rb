@@ -1,6 +1,7 @@
-class CrmPipeline::Deals::AttributeFilter
-  def initialize(account:, id:, value:)
+class CrmAttributeFilter
+  def initialize(account:, attribute_model:, id:, value:)
     @account = account
+    @attribute_model = attribute_model
     @id = id
     @value = value
   end
@@ -12,7 +13,7 @@ class CrmPipeline::Deals::AttributeFilter
   end
 
   def apply(scope)
-    scope.where(condition)
+    scope.where(condition(scope.klass.arel_table[:custom_attributes]))
   end
 
   private
@@ -23,7 +24,7 @@ class CrmPipeline::Deals::AttributeFilter
     when 'checkbox' then @value.in?(%w[true false])
     when 'list', 'multi_list' then @value.in?(Array(definition.attribute_values))
     when 'date' then valid_date?
-    when 'number' then number&.finite?
+    when 'number', 'currency', 'percent' then number&.finite?
     else false
     end
   end
@@ -31,7 +32,7 @@ class CrmPipeline::Deals::AttributeFilter
   def definition
     return @definition if defined?(@definition)
 
-    @definition = @account&.custom_attribute_definitions&.deal_attribute&.find_by(id: @id) if valid_id?
+    @definition = @account&.custom_attribute_definitions&.find_by(id: @id, attribute_model: @attribute_model) if valid_id?
   end
 
   def valid_id?
@@ -51,26 +52,26 @@ class CrmPipeline::Deals::AttributeFilter
     BigDecimal(@value, exception: false)
   end
 
-  def condition
+  def condition(column)
     case definition.attribute_display_type
     when 'multi_list'
-      contains(Arel::Nodes::NamedFunction.new('jsonb_build_array', [quoted(@value)]))
-    when 'number'
-      contains(quoted(number)).or(extracted_text.eq(@value))
+      contains(column, Arel::Nodes::NamedFunction.new('jsonb_build_array', [quoted(@value)]))
+    when 'number', 'currency', 'percent'
+      contains(column, quoted(number)).or(extracted_text(column).eq(@value))
     when 'date'
-      Arel::Nodes::NamedFunction.new('left', [extracted_text, quoted(10)]).eq(@value)
+      Arel::Nodes::NamedFunction.new('left', [extracted_text(column), quoted(10)]).eq(@value)
     else
-      extracted_text.eq(@value)
+      extracted_text(column).eq(@value)
     end
   end
 
-  def extracted_text
-    Arel::Nodes::InfixOperation.new('->>', Deal.arel_table[:custom_attributes], quoted(definition.attribute_key))
+  def extracted_text(column)
+    Arel::Nodes::InfixOperation.new('->>', column, quoted(definition.attribute_key))
   end
 
-  def contains(value)
+  def contains(column, value)
     json = Arel::Nodes::NamedFunction.new('jsonb_build_object', [quoted(definition.attribute_key), value])
-    Arel::Nodes::InfixOperation.new('@>', Deal.arel_table[:custom_attributes], json)
+    Arel::Nodes::InfixOperation.new('@>', column, json)
   end
 
   def quoted(value)

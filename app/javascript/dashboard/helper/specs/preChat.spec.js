@@ -53,6 +53,24 @@ describe('#Pre chat Helpers', () => {
     });
   });
   describe('getCustomFields', () => {
+    it('only offers fields that the widget can display and submit', () => {
+      const [field] = customAttributes;
+      expect(
+        getCustomFields({
+          standardFields: { pre_chat_fields: [] },
+          customAttributes: [
+            { ...field, attribute_model: 'company_attribute' },
+            { ...field, attribute_model: 'deal_attribute' },
+            {
+              ...field,
+              attribute_model: 'contact_attribute',
+              attribute_display_type: 'multi_list',
+            },
+          ],
+        })
+      ).toEqual([]);
+    });
+
     it('should return correct custom fields', () => {
       expect(
         getCustomFields({

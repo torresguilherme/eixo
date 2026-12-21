@@ -25,14 +25,23 @@ export const getters = {
       .filter(record => record.attribute_model === 'conversation_attribute')
       .map(camelcaseKeys);
   },
-  getContactAttributes: _state => {
+  getContactAttributes: (_state, _, __, rootGetters) => {
     return _state.records
-      .filter(record => record.attribute_model === 'contact_attribute')
+      .filter(
+        record =>
+          record.attribute_model === 'contact_attribute' &&
+          (record.attribute_display_type !== 'multi_list' ||
+            record.account_id === rootGetters.getCurrentAccountId)
+      )
       .map(camelcaseKeys);
   },
-  getCompanyAttributes: _state => {
+  getCompanyAttributes: (_state, _, __, rootGetters) => {
     return _state.records
-      .filter(record => record.attribute_model === 'company_attribute')
+      .filter(
+        record =>
+          record.attribute_model === 'company_attribute' &&
+          record.account_id === rootGetters.getCurrentAccountId
+      )
       .map(camelcaseKeys);
   },
   getDealAttributes: (_state, _, __, rootGetters) => {
@@ -48,7 +57,7 @@ export const getters = {
     return _state.records.filter(
       record =>
         record.attribute_model === attributeModel &&
-        (attributeModel !== 'deal_attribute' ||
+        (!['company_attribute', 'deal_attribute'].includes(attributeModel) ||
           record.account_id === rootGetters.getCurrentAccountId)
     );
   },

@@ -23,8 +23,8 @@ class DealViewQueryValidator < ActiveModel::EachValidator
     return true if CUSTOM_FIELD_KEYS.all? { |key| filter.fetch(key, '') == '' }
     return true if record.persisted? && record.query_in_database.slice(*CUSTOM_FIELD_KEYS) == filter
 
-    CrmPipeline::Deals::AttributeFilter.new(
-      account: record.account, id: filter['customFieldId'], value: filter['customFieldValue']
+    CrmAttributeFilter.new(
+      account: record.account, attribute_model: :deal_attribute, id: filter['customFieldId'], value: filter['customFieldValue']
     ).valid?
   end
 

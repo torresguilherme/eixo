@@ -5,6 +5,7 @@ import { useAlert } from 'dashboard/composables';
 import { useCompaniesStore } from 'dashboard/stores/companies';
 
 import ListAttribute from 'dashboard/components-next/CustomAttributes/ListAttribute.vue';
+import MultiListAttribute from 'dashboard/components-next/CustomAttributes/MultiListAttribute.vue';
 import CheckboxAttribute from 'dashboard/components-next/CustomAttributes/CheckboxAttribute.vue';
 import DateAttribute from 'dashboard/components-next/CustomAttributes/DateAttribute.vue';
 import OtherAttribute from 'dashboard/components-next/CustomAttributes/OtherAttribute.vue';
@@ -61,6 +62,7 @@ const handleUpdate = async value => {
 
 const componentMap = {
   list: ListAttribute,
+  multi_list: MultiListAttribute,
   checkbox: CheckboxAttribute,
   date: DateAttribute,
   default: OtherAttribute,

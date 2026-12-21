@@ -81,7 +81,7 @@ class Deal < ApplicationRecord
   validates :probability,
             numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100 },
             allow_nil: true
-  validates :custom_attributes, deal_attribute_values: true, if: :will_save_change_to_custom_attributes?
+  validates :custom_attributes, crm_attribute_values: { model: :deal_attribute }, if: :will_save_change_to_custom_attributes?
   # Currencies feed Intl.NumberFormat on the client, so only ISO 4217 shaped
   # codes are accepted. Blank is allowed and falls back to the default currency.
   validates :currency, format: { with: /\A[A-Z]{3}\z/ }, allow_blank: true
