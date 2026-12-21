@@ -8,7 +8,8 @@ e o versionamento semântico.
 
 ## [0.8.0-beta.18] — 2026-12-20
 
-Candidata local da unificação visual do EIXO.
+Pré-release da unificação visual do EIXO. Veja o
+[registro de publicação](docs/BETA_18_PUBLICACAO_CONTROLADA.md).
 
 ### Alterado
 
