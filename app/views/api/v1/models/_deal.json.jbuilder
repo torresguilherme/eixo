@@ -13,6 +13,7 @@ json.custom_attributes deal.custom_attributes
 json.last_activity_at deal.last_activity_at&.to_i
 json.created_at deal.created_at.to_i
 json.updated_at deal.updated_at.to_i
+json.revision deal.updated_at.utc.iso8601(6)
 
 json.pipeline_id deal.pipeline_id
 json.pipeline_stage_id deal.pipeline_stage_id

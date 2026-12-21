@@ -7,6 +7,8 @@ class Api::V1::Accounts::BulkActionsController < Api::V1::Accounts::BaseControll
       enqueue_conversation_job
       head :ok
     when 'Contact'
+      return edit_contact_labels if params[:action_name] == 'edit_labels'
+
       check_authorization_for_contact_action
       enqueue_contact_job
       head :ok
@@ -40,6 +42,15 @@ class Api::V1::Accounts::BulkActionsController < Api::V1::Accounts::BaseControll
       user: current_user,
       params: conversation_params
     )
+  end
+
+  def edit_contact_labels
+    authorize(Contact, :update?)
+    selection = contact_params.with_indifferent_access
+    edit = Contacts::BulkEditLabelsService.new(account: @current_account, ids: selection[:ids], labels: selection[:labels])
+    return render_could_not_create_error(I18n.t('errors.crm_pipeline.invalid_bulk_labels')) unless edit.valid?
+
+    render json: { payload: edit.perform }
   end
 
   def enqueue_contact_job

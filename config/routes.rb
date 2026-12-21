@@ -207,6 +207,7 @@ Rails.application.routes.draw do
             collection do
               get :summary
               post :reorder
+              resource :bulk_edit, only: [:create], module: :deals
             end
             member do
               post :move
