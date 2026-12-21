@@ -84,6 +84,7 @@ describe('crm deals store', () => {
         search: 'acme',
         from: '2024-01-01',
         to: '2024-01-31',
+        sort: 'newest',
         page: 3,
       });
 
@@ -93,6 +94,7 @@ describe('crm deals store', () => {
           q: 'acme',
           from: '2024-01-01',
           to: '2024-01-31',
+          sort: 'newest',
         },
         { signal: undefined }
       );
@@ -105,6 +107,19 @@ describe('crm deals store', () => {
 
       await expect(store.get()).rejects.toThrow('Nope');
       expect(store.getUIFlags.fetchingList).toBe(false);
+    });
+
+    it('sends a distinct filter for deals without an assignee', async () => {
+      CrmDealsAPI.get.mockResolvedValue({
+        data: { payload: [], meta: { count: 0, current_page: 1 } },
+      });
+
+      await store.get({ assigneeId: 'unassigned' });
+
+      expect(CrmDealsAPI.get).toHaveBeenCalledWith(
+        { page: 1, assignment: 'unassigned' },
+        { signal: undefined }
+      );
     });
 
     it('does not toggle the loading flag on a silent refresh', async () => {

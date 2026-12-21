@@ -5,6 +5,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useAlert } from 'dashboard/composables';
 import Button from 'dashboard/components-next/button/Button.vue';
+import { CRM_UNASSIGNED } from 'dashboard/helper/crm/constants';
 
 // Saved views, as in monday/Attio: ready-made views plus the person's own
 // filter combinations, one click away. Own views live in the user's UI
@@ -51,6 +52,11 @@ const builtIn = computed(() => [
     id: 'won',
     name: t('CRM.VIEWS.WON'),
     filters: { ...blank(), status: 'won' },
+  },
+  {
+    id: 'unassigned',
+    name: t('CRM.COMMON.UNASSIGNED'),
+    filters: { ...blank(), assigneeId: CRM_UNASSIGNED },
   },
 ]);
 

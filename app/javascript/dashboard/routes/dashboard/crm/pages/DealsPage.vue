@@ -45,7 +45,7 @@ const formRef = ref(null);
 const page = ref(1);
 let searchTimer = null;
 
-const filters = reactive({
+const DEFAULT_FILTERS = {
   search: '',
   pipelineId: '',
   pipelineStageId: '',
@@ -54,12 +54,16 @@ const filters = reactive({
   contactId: '',
   from: '',
   to: '',
-});
+  sort: '',
+};
+const filters = reactive({ ...DEFAULT_FILTERS });
 
 const VIEW_KEYS = Object.keys(filters);
 
 // With a filter on, an empty list means "nothing matches", not "nothing yet".
-const hasFilters = computed(() => Object.values(filters).some(Boolean));
+const hasFilters = computed(() =>
+  VIEW_KEYS.some(key => key !== 'sort' && filters[key])
+);
 const emptySteps = computed(() => [
   t('CRM.DEALS.EMPTY_STEP_1'),
   t('CRM.DEALS.EMPTY_STEP_2'),
@@ -97,6 +101,7 @@ const fetchDeals = ({ silent = false } = {}) =>
           search: filters.search.trim() || undefined,
           from: filters.from || undefined,
           to: filters.to || undefined,
+          sort: filters.sort || undefined,
         },
         { silent, signal }
       ),
@@ -116,16 +121,7 @@ const scheduleSearch = () => {
 const handleFiltersUpdate = next => Object.assign(filters, next);
 
 const handleClear = () => {
-  Object.assign(filters, {
-    search: '',
-    pipelineId: '',
-    pipelineStageId: '',
-    status: '',
-    assigneeId: '',
-    contactId: '',
-    from: '',
-    to: '',
-  });
+  Object.assign(filters, DEFAULT_FILTERS);
   page.value = 1;
   fetchDeals();
 };
@@ -188,6 +184,7 @@ watch(
     filters.contactId,
     filters.from,
     filters.to,
+    filters.sort,
   ],
   resetAndFetch
 );

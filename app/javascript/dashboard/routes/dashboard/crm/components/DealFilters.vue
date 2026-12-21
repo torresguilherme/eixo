@@ -6,7 +6,10 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import RelationSelect from './RelationSelect.vue';
-import { CRM_DEAL_STATUSES } from 'dashboard/helper/crm/constants';
+import {
+  CRM_DEAL_LIST_ORDERS,
+  CRM_DEAL_STATUSES,
+} from 'dashboard/helper/crm/constants';
 
 const props = defineProps({
   filters: { type: Object, required: true },
@@ -35,6 +38,12 @@ const statusOptions = computed(() => [
   { value: CRM_DEAL_STATUSES.OPEN, label: t('CRM.DEAL_STATUS.OPEN') },
   { value: CRM_DEAL_STATUSES.WON, label: t('CRM.DEAL_STATUS.WON') },
   { value: CRM_DEAL_STATUSES.LOST, label: t('CRM.DEAL_STATUS.LOST') },
+]);
+
+const sortOptions = computed(() => [
+  { value: '', label: t('CRM.FILTERS.SORT') },
+  { value: CRM_DEAL_LIST_ORDERS.NEWEST, label: t('CRM.FILTERS.SORT_NEWEST') },
+  { value: CRM_DEAL_LIST_ORDERS.OLDEST, label: t('CRM.FILTERS.SORT_OLDEST') },
 ]);
 
 const update = patch => emit('update:filters', { ...props.filters, ...patch });
@@ -92,6 +101,7 @@ const update = patch => emit('update:filters', { ...props.filters, ...patch });
       <RelationSelect
         :model-value="filters.assigneeId"
         kind="assignee"
+        include-unassigned
         :placeholder="t('CRM.FILTERS.ASSIGNEE')"
         @update:model-value="value => update({ assigneeId: value })"
       />
@@ -122,6 +132,13 @@ const update = patch => emit('update:filters', { ...props.filters, ...patch });
         @update:model-value="value => update({ to: value })"
       />
     </div>
+
+    <Select
+      :model-value="filters.sort"
+      :options="sortOptions"
+      :aria-label="t('CRM.FILTERS.SORT')"
+      @update:model-value="value => update({ sort: value })"
+    />
 
     <Button
       variant="ghost"

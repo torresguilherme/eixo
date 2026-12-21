@@ -44,6 +44,10 @@ class Deal < ApplicationRecord
   include Events::Types
 
   STATUSES = { open: 0, won: 1, lost: 2 }.freeze
+  LIST_ORDERS = {
+    'newest' => { created_at: :desc, id: :desc },
+    'oldest' => { created_at: :asc, id: :asc }
+  }.freeze
 
   belongs_to :account
   belongs_to :pipeline
@@ -94,6 +98,7 @@ class Deal < ApplicationRecord
   after_update_commit :dispatch_update_event
 
   scope :ordered, -> { order(:position, :id) }
+  scope :ordered_for_list, ->(sort) { reorder(LIST_ORDERS.fetch(sort)) }
 
   # With the account's "each agent sees their own deals" option on, agents see
   # the deals assigned to them plus the unassigned ones (so new leads are never

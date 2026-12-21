@@ -6,6 +6,11 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+- A busca global abre empresas, cobranças Pix e produtos e inclui atalhos
+  para as listas comerciais.
+- Negociações tem uma visão para registros sem responsável e permite
+  salvar a ordenação por data junto com os filtros da visão pessoal.
+
 ## [0.8.0-beta.18] — 2026-12-20
 
 Pré-release da unificação visual do EIXO. Veja o

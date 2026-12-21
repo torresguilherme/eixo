@@ -21,8 +21,8 @@ vi.mock('vue-i18n', () => ({
   }),
 }));
 
-const KEYS = ['search', 'status', 'assigneeId'];
-const empty = { search: '', status: '', assigneeId: '' };
+const KEYS = ['search', 'status', 'assigneeId', 'sort'];
+const empty = { search: '', status: '', assigneeId: '', sort: '' };
 
 const mountViews = filters =>
   mount(SavedViews, {
@@ -52,6 +52,7 @@ describe('SavedViews', () => {
       search: '',
       status: 'open',
       assigneeId: 42,
+      sort: '',
     });
   });
 
@@ -65,8 +66,21 @@ describe('SavedViews', () => {
     );
   });
 
+  it('applies the unassigned view without retaining other filters', async () => {
+    const wrapper = mountViews({ ...empty, status: 'open', assigneeId: 42 });
+    const unassigned = wrapper
+      .findAll('button')
+      .find(button => button.text() === 'CRM.COMMON.UNASSIGNED');
+
+    await unassigned.trigger('click');
+
+    expect(wrapper.emitted('apply')).toEqual([
+      [{ ...empty, assigneeId: 'unassigned' }],
+    ]);
+  });
+
   it('saves the current filters under a name and removes it', async () => {
-    const wrapper = mountViews({ ...empty, search: 'clínica' });
+    const wrapper = mountViews({ ...empty, search: 'clínica', sort: 'newest' });
     await wrapper.find('button.btn').trigger('click');
     await wrapper.find('form input').setValue('Clínicas');
     await wrapper.find('form').trigger('submit');
@@ -74,10 +88,15 @@ describe('SavedViews', () => {
     const [saved] = updateUISettings.mock.calls[0][0].views;
     expect(saved).toMatchObject({
       name: 'Clínicas',
-      filters: { search: 'clínica', status: '', assigneeId: '' },
+      filters: { ...empty, search: 'clínica', sort: 'newest' },
     });
 
     await wrapper.vm.$nextTick();
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'Clínicas')
+      .trigger('click');
+    expect(wrapper.emitted('apply')).toEqual([[saved.filters]]);
     await wrapper
       .find('[aria-label="CRM.VIEWS.REMOVE:Clínicas"]')
       .trigger('click');

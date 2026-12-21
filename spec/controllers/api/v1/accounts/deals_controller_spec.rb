@@ -39,6 +39,42 @@ RSpec.describe 'CRM Deals API', type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.parsed_body['error']).to eq(I18n.t('errors.filter.invalid'))
       end
+
+      it 'shows only unassigned deals in the account when requested' do
+        create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, assignee: agent)
+        create(:deal)
+
+        get "/api/v1/accounts/#{account.id}/deals",
+            params: { assignment: 'unassigned' }, headers: agent.create_new_auth_token
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['payload'].pluck('id')).to eq([deal.id])
+      end
+
+      it 'rejects conflicting assignment filters' do
+        get "/api/v1/accounts/#{account.id}/deals",
+            params: { assignment: 'unassigned', assignee_id: agent.id }, headers: agent.create_new_auth_token
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'orders only the current account results' do
+        older = create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, created_at: 1.week.ago)
+        create(:deal, created_at: 2.weeks.ago)
+
+        get "/api/v1/accounts/#{account.id}/deals",
+            params: { sort: 'oldest' }, headers: agent.create_new_auth_token
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['payload'].pluck('id')).to eq([older.id, deal.id])
+      end
+
+      it 'rejects unsupported sort orders' do
+        get "/api/v1/accounts/#{account.id}/deals",
+            params: { sort: 'unknown' }, headers: agent.create_new_auth_token
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
     end
 
     context 'when it is an unauthenticated user' do

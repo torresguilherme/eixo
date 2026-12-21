@@ -8,12 +8,14 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   PERIOD_PARAMS = %i[from to].freeze
 
   filter_values :status, Deal::STATUSES.keys
+  filter_values :assignment, %w[unassigned]
+  filter_values :sort, Deal::LIST_ORDERS.keys
 
   before_action :check_authorization
   before_action :fetch_deal, only: [:show, :update, :destroy, :move, :close, :reopen, :timeline, :ai_summary]
 
   def index
-    return render_invalid_filter_value if invalid_filter_value?
+    return render_invalid_filter_value if invalid_filter_value? || conflicting_assignment_filters?
     return render_invalid_period_error if invalid_period?
 
     @current_page = params[:page] || 1
@@ -115,7 +117,9 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   private
 
   def fetch_deals
-    filter_deals(base_deals).page(@current_page).per(RESULTS_PER_PAGE)
+    deals = filter_deals(base_deals)
+    deals = deals.ordered_for_list(params[:sort]) if params[:sort].present?
+    deals.page(@current_page).per(RESULTS_PER_PAGE)
   end
 
   def base_deals
@@ -131,9 +135,14 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   end
 
   def apply_attribute_filters(deals)
+    deals = deals.where(assignee_id: nil) if params[:assignment] == 'unassigned'
     FILTERABLE_PARAMS.reduce(deals) do |scope, key|
       params[key].present? ? scope.where(key => params[key]) : scope
     end
+  end
+
+  def conflicting_assignment_filters?
+    params[:assignment].present? && params[:assignee_id].present?
   end
 
   def apply_period_filter(deals)
