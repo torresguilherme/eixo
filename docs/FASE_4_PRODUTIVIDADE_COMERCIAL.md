@@ -252,3 +252,101 @@ incluindo os dois editores de campos que faltavam.
 
 Ação imediata: rodar os cenários da interface no Chromium no laboratório
 31634, com a fixture `tests/playwright/fixtures/crm_saved_views.rb`.
+
+## F4.5 e F4.6 — interface e atalhos
+
+- A interface está em `b9aa87b3b2`. A seleção de Negociações vale para
+  a página atual. O diálogo apresenta a falha de cada registro e a lista
+  recarrega depois do lote. Contatos informa o resultado da gravação das
+  etiquetas e abre os detalhes quando há falhas.
+- Os atalhos contextuais reaproveitam a paleta, com ações para criar
+  registros, salvar ou aplicar visualizações e configurar colunas.
+  Os diálogos usam o título visível como nome acessível. A interface usa
+  os catálogos em português brasileiro e inglês.
+- Em uma tabela temporária de 100 mil negociações distribuídas entre quatro
+  contas, os planos do agente e do administrador acessaram um ID pela
+  chave primária e aplicaram os filtros de conta e responsável sobre essa
+  linha. Cada plano levou menos de 0,1 ms no laboratório. A evidência
+  está em `tmp/f45-bulk-query-plan.log`.
+
+## F4.7 — candidata local 0.8.0-beta.19
+
+- A versão está em `b2a9f074a0`. Durante a retomada, o overlay reaproveitado
+  mostrou uma versão anterior do controlador de vínculos de conversas.
+  A homologação final usa um export do commit inteiro em
+  `/candidate-beta19` no container `eixo-f42-dev` e o bundle
+  `public/vite-beta19`. O tar fonte com LF está em
+  `tmp/f4-beta19-b2a9f074a0-lf.tar`.
+- O build de produção terminou em 2m41s. O dashboard gerado tem
+  1.274,41 kB em gzip. Vite ainda informa chunks acima de 500 kB.
+  Logs em `tmp/f4-beta19-exact-build.log`.
+- Passaram 114 exemplos RSpec, 20 testes Vitest e RuboCop em nove arquivos.
+  ESLint em código do dashboard teve três avisos de chaves dinâmicas
+  no cabeçalho de Contatos. Os checks estáticos reutilizaram os volumes
+  de dependências em container temporário sem rede. Logs em
+  `tmp/f4-beta19-exact-rspec.log` e `tmp/f4-beta19-exact-static.log`.
+- O clone fictício usa `eixo_f42_visual`, Redis 13 e o proxy
+  `eixo-f42-loopback-http` em `http://127.0.0.1:31634`. O PostgreSQL e o
+  Redis estão em `eixo-f2-pg` e `eixo-f2-redis`. A revisão continua com
+  as duas migrações de visualizações já exercitadas na F4.2. O estado
+  aplicado no clone está em `tmp/f4-beta19-migrations-status.log`.
+
+O servidor local usa o manifesto de produção gerado antes de iniciar.
+No diretório da worktree, com os containers e o export já disponíveis:
+
+```powershell
+curl.exe -fsS http://127.0.0.1:31634/health
+docker exec -w /candidate-beta19 -e VITE_RUBY_MODE=production -e VITE_RUBY_PUBLIC_OUTPUT_DIR=vite-beta19 eixo-f42-dev pnpm exec vite build --mode production
+docker exec -w /candidate-beta19 -e RAILS_ENV=development -e POSTGRES_DATABASE=eixo_f42_visual -e REDIS_URL=redis://eixo-f2-redis:6379/13 eixo-f42-dev bundle exec rails runner tests/playwright/fixtures/crm_saved_views.rb
+```
+
+O roteiro `crm-saved-views.spec.ts` usa `F42_LOCAL_URL`, `F42_ACCOUNT_ID`,
+`F42_OTHER_ACCOUNT_ID` e os IDs `F43_DEAL_ID`, `F43_CONTACT_ID` e
+`F43_COMPANY_ID` retornados pela fixture. O roteiro comercial
+`commercial-continuity.spec.ts` usa `F2_LOCAL_URL` e `F2_FIXTURE` com
+uma conversa fictícia nova no mesmo clone. O preparo local dessa conversa
+está em `tmp/f4-fresh-commercial-fixture.rb`.
+
+## Homologação local concluída
+
+| Subfase | Resultado |
+| --- | --- |
+| F4.1 Busca global | Concluída e homologada. O Chromium confirmou busca em Empresas e recuperação após falha parcial do Catálogo. |
+| F4.2 Visualizações | Concluída e homologada. O Chromium confirmou legado, ordenação persistente, cópia pessoal, compartilhamento e escopo por conta. |
+| F4.3 Campos personalizados | Concluída e homologada. O Chromium confirmou entrada e atualização de seleção múltipla em Contatos, Empresas e Negociações, além do filtro de Negociações. |
+| F4.4 Colunas | Concluída e homologada. O Chromium confirmou as três listas e a independência entre preferências individuais e visões compartilhadas. |
+| F4.5 Ações em massa | Concluída e homologada. Negociações tem edição por página e Contatos tem etiquetas em lote. A tentativa concorrente com a mesma revisão resultou em uma gravação e uma revisão desatualizada. |
+| F4.6 Atalhos | Concluída e homologada. O Chromium confirmou abertura e saída do diálogo pelo teclado e a disponibilidade do comando apenas na lista. |
+| F4.7 Candidata | Concluída e homologada no laboratório CE. A candidata 0.8.0-beta.19 está disponível localmente. |
+
+Os nove cenários de CRM passaram no mesmo bundle. Sete ficaram no log
+`tmp/f4-beta19-verified-playwright.log`. A rechecagem de dois cenários
+ajustou a entrada no editor de Empresas e a navegação de lista para
+ficha, com resultado em `tmp/f4-beta19-browser-recheck.log`. O lint dos
+roteiros terminou com zero erros e 22 avisos sobre condições e execução
+com fixtures, em `tmp/f4-beta19-playwright-eslint.log`.
+
+A jornada comercial passou com uma conversa fictícia nova, reutilizando
+o roteiro existente. O teste usa o ID público ao vincular a conversa e
+o modo `F2_FOCUSED=1` cobre 390 e 1440 px nos temas claro e escuro.
+O fluxo inclui proposta, dois Pix simulados, histórico e lançamento no
+Financeiro. As 11 capturas e a contagem de requisições estão em
+`tmp/f4-beta19-focused-commercial/` e o resultado em
+`tmp/f4-beta19-focused-commercial.log`. O Chromium também registrou
+as visões comerciais em desktop claro e mobile escuro em
+`tmp/f4-beta19-verified-playwright/`.
+
+O servidor local responde na porta 31634 e anuncia a versão 0.8.0-beta.19.
+Para reabri-lo quando estiver parado, com o bundle já compilado:
+
+```powershell
+docker start eixo-f2-pg eixo-f2-redis eixo-f42-dev eixo-f42-loopback-http
+docker exec -d -w /candidate-beta19 -e RAILS_ENV=development -e POSTGRES_DATABASE=eixo_f42_visual -e REDIS_URL=redis://eixo-f2-redis:6379/13 -e VITE_RUBY_MODE=production -e VITE_RUBY_AUTO_BUILD=false -e VITE_RUBY_PUBLIC_OUTPUT_DIR=vite-beta19 -e RAILS_SERVE_STATIC_FILES=true -e FRONTEND_URL=http://127.0.0.1:31634 -e DISABLE_MINI_PROFILER=1 -e LOG_LEVEL=warn eixo-f42-dev bundle exec rails server -b 0.0.0.0 -p 3000 -P /tmp/f4-beta19-browser.pid
+curl.exe -fsS http://127.0.0.1:31634/app/login
+```
+
+A revisão da aplicação homologada é `b2a9f074a0`. Os ajustes posteriores
+são de roteiro e registro. O hook do host Windows foi substituído
+pelas verificações manuais no Docker porque o host não tem o Bundler.
+A próxima ação autorizável é a revisão da candidata local. A publicação
+depende de autorização explícita.
