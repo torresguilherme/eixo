@@ -269,14 +269,15 @@ onMounted(() => {
   store.dispatch('inboxes/get');
   store.dispatch('notifications/unReadCount');
   store.dispatch('teams/get');
-  store.dispatch('attributes/get');
   store.dispatch('customViews/get', 'conversation');
 });
 
 watch(
   accountId,
   id => {
-    if (id) store.dispatch('customViews/get', 'contact');
+    if (!id) return;
+    store.dispatch('customViews/get', 'contact');
+    store.dispatch('attributes/get');
   },
   { immediate: true }
 );

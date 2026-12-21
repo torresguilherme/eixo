@@ -36,8 +36,11 @@ export const buildDealCreateParams = form => ({
 // the move/close/reopen endpoints.
 export const buildDealUpdateParams = form => ({
   deal: {
-    ...baseDealFields(form),
+    ...('name' in form ? baseDealFields(form) : {}),
     ...optionalRelations(form),
+    ...('customAttributes' in form
+      ? { custom_attributes: form.customAttributes }
+      : {}),
   },
 });
 

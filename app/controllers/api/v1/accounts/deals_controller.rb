@@ -17,6 +17,7 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   def index
     return render_invalid_filter_value if invalid_filter_value? || conflicting_assignment_filters?
     return render_invalid_period_error if invalid_period?
+    return render_invalid_filter_value if attribute_filter && !attribute_filter.valid?
 
     @current_page = params[:page] || 1
     @deals = fetch_deals
@@ -131,7 +132,16 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   def filter_deals(deals)
     deals = apply_attribute_filters(deals)
     deals = apply_period_filter(deals)
+    deals = attribute_filter.apply(deals) if attribute_filter
     apply_search_filter(deals)
+  end
+
+  def attribute_filter
+    return unless params.key?(:custom_field_id) || params.key?(:custom_field_value)
+
+    @attribute_filter ||= CrmPipeline::Deals::AttributeFilter.new(
+      account: Current.account, id: params[:custom_field_id], value: params[:custom_field_value]
+    )
   end
 
   def apply_attribute_filters(deals)

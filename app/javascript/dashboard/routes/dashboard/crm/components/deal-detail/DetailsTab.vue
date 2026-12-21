@@ -5,18 +5,14 @@ import {
   formatDealDate,
   formatDealDateTime,
   formatDealValue,
-  humanizeDealAttribute,
 } from 'dashboard/helper/crm/dealFormatters';
+import DealCustomAttributes from './DealCustomAttributes.vue';
 
 const props = defineProps({
   deal: { type: Object, required: true },
 });
 
 const { t } = useI18n();
-
-const customAttributes = computed(() =>
-  Object.entries(props.deal.customAttributes || {})
-);
 
 const fields = computed(() => {
   const deal = props.deal;
@@ -105,24 +101,6 @@ const fields = computed(() => {
       </div>
     </dl>
 
-    <template v-if="customAttributes.length">
-      <h4 class="mt-6 mb-3 text-sm font-medium text-n-slate-12">
-        {{ t('CRM.DEAL_DETAIL.FIELDS.CUSTOM_ATTRIBUTES') }}
-      </h4>
-      <dl
-        class="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3"
-      >
-        <div
-          v-for="[key, value] in customAttributes"
-          :key="key"
-          class="flex flex-col gap-1"
-        >
-          <dt class="text-xs text-n-slate-11">
-            {{ humanizeDealAttribute(key) }}
-          </dt>
-          <dd class="mb-0 text-sm break-words text-n-slate-12">{{ value }}</dd>
-        </div>
-      </dl>
-    </template>
+    <DealCustomAttributes :key="deal.id" :deal="deal" />
   </section>
 </template>

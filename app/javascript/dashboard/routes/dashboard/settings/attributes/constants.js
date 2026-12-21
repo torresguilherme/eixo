@@ -2,6 +2,7 @@ export const ATTRIBUTE_MODELS = [
   { id: 0, key: 'CONVERSATION' },
   { id: 1, key: 'CONTACT' },
   { id: 2, key: 'COMPANY' },
+  { id: 3, key: 'DEAL' },
 ];
 
 export const ATTRIBUTE_TYPES = [
@@ -11,4 +12,5 @@ export const ATTRIBUTE_TYPES = [
   { id: 5, key: 'DATE' },
   { id: 6, key: 'LIST' },
   { id: 7, key: 'CHECKBOX' },
+  { id: 8, key: 'MULTI_LIST' },
 ];

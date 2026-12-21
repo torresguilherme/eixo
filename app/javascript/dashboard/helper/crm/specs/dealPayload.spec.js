@@ -52,6 +52,14 @@ describe('crm dealPayload', () => {
   });
 
   describe('buildDealUpdateParams', () => {
+    it('updates custom attributes without writing blank commercial fields', () => {
+      expect(
+        buildDealUpdateParams({ customAttributes: { renewal: false } })
+      ).toEqual({
+        deal: { custom_attributes: { renewal: false } },
+      });
+    });
+
     it('never sends pipeline, stage or status', () => {
       const params = buildDealUpdateParams({
         name: 'Edited',

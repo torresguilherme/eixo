@@ -16,6 +16,7 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  dateOnly: Boolean,
 });
 
 const emit = defineEmits(['update', 'delete']);
@@ -28,15 +29,19 @@ const editedValue = ref(props.attribute.value || '');
 const rules = {
   editedValue: {
     required,
-    isDate: value => new Date(value).toISOString(),
+    isDate: value => Number.isFinite(new Date(value).getTime()),
   },
 };
 
 const v$ = useVuelidate(rules, { editedValue });
 
 const formattedDate = computed(() => {
-  return props.attribute.value
-    ? new Date(props.attribute.value).toLocaleDateString()
+  const date = new Date(props.attribute.value);
+  return props.attribute.value && Number.isFinite(date.getTime())
+    ? date.toLocaleDateString(
+        undefined,
+        props.dateOnly ? { timeZone: 'UTC' } : {}
+      )
     : t('CONTACTS_LAYOUT.SIDEBAR.ATTRIBUTES.TRIGGER.INPUT');
 });
 
@@ -45,7 +50,10 @@ const hasError = computed(() => v$.value.$errors.length > 0);
 const defaultDateValue = computed({
   get() {
     const existingDate = editedValue.value ?? props.attribute.value;
-    if (existingDate) return new Date(existingDate).toISOString().slice(0, 10);
+    const date = new Date(existingDate);
+    if (existingDate && Number.isFinite(date.getTime())) {
+      return date.toISOString().slice(0, 10);
+    }
     return isEditingValue.value && !hasError.value
       ? new Date().toISOString().slice(0, 10)
       : '';
@@ -69,7 +77,12 @@ const handleInputUpdate = async () => {
   const isValid = await v$.value.$validate();
   if (!isValid) return;
 
-  emit('update', parseISO(editedValue.value));
+  emit(
+    'update',
+    props.dateOnly
+      ? editedValue.value.slice(0, 10)
+      : parseISO(editedValue.value)
+  );
   isEditingValue.value = false;
 };
 </script>
@@ -104,7 +117,12 @@ const handleInputUpdate = async () => {
         color="slate"
         icon="i-lucide-pencil"
         size="xs"
-        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 hover:no-underline"
+        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 focus-visible:opacity-100 hover:no-underline"
+        :aria-label="
+          t('ATTRIBUTES_MGMT.EDIT_VALUE', {
+            name: attribute.attributeDisplayName,
+          })
+        "
         @click="toggleEditValue(true)"
       />
       <Button
@@ -112,7 +130,12 @@ const handleInputUpdate = async () => {
         color="ruby"
         icon="i-lucide-trash"
         size="xs"
-        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 hover:no-underline"
+        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 focus-visible:opacity-100 hover:no-underline"
+        :aria-label="
+          t('ATTRIBUTES_MGMT.CLEAR_VALUE', {
+            name: attribute.attributeDisplayName,
+          })
+        "
         @click="emit('delete')"
       />
     </div>

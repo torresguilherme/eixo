@@ -35,19 +35,34 @@ export const getters = {
       .filter(record => record.attribute_model === 'company_attribute')
       .map(camelcaseKeys);
   },
-  getAttributesByModel: _state => attributeModel => {
+  getDealAttributes: (_state, _, __, rootGetters) => {
+    return _state.records
+      .filter(
+        record =>
+          record.attribute_model === 'deal_attribute' &&
+          record.account_id === rootGetters.getCurrentAccountId
+      )
+      .map(camelcaseKeys);
+  },
+  getAttributesByModel: (_state, _, __, rootGetters) => attributeModel => {
     return _state.records.filter(
-      record => record.attribute_model === attributeModel
+      record =>
+        record.attribute_model === attributeModel &&
+        (attributeModel !== 'deal_attribute' ||
+          record.account_id === rootGetters.getCurrentAccountId)
     );
   },
 };
 
 export const actions = {
   get: async function getAttributesByModel({ commit }) {
+    const accountId = AttributeAPI.accountIdFromRoute;
     commit(types.SET_CUSTOM_ATTRIBUTE_UI_FLAG, { isFetching: true });
     try {
       const response = await AttributeAPI.getAttributesByModel();
-      commit(types.SET_CUSTOM_ATTRIBUTE, response.data);
+      if (accountId === AttributeAPI.accountIdFromRoute) {
+        commit(types.SET_CUSTOM_ATTRIBUTE, response.data);
+      }
     } catch (error) {
       // Ignore error
     } finally {

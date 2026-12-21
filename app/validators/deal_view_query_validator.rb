@@ -5,17 +5,28 @@ class DealViewQueryValidator < ActiveModel::EachValidator
     'contactId' => [:contacts, :id],
     'assigneeId' => [:account_users, :user_id]
   }.freeze
-  FILTER_KEYS = (FILTER_REFERENCES.keys + %w[status search from to sort columns]).freeze
+  CUSTOM_FIELD_KEYS = %w[customFieldId customFieldValue].freeze
+  FILTER_KEYS = (FILTER_REFERENCES.keys + CUSTOM_FIELD_KEYS + %w[status search from to sort columns]).freeze
 
   def validate_each(record, attribute, query)
     query = query.stringify_keys if query.is_a?(Hash)
     return if query.is_a?(Hash) && (query.keys - FILTER_KEYS).empty? &&
-              valid_values?(query) && valid_references?(record, query)
+              valid_values?(query) && valid_references?(record, query) && valid_custom_field?(record, query)
 
     record.errors.add(attribute, :invalid)
   end
 
   private
+
+  def valid_custom_field?(record, query)
+    filter = query.slice(*CUSTOM_FIELD_KEYS)
+    return true if CUSTOM_FIELD_KEYS.all? { |key| filter.fetch(key, '') == '' }
+    return true if record.persisted? && record.query_in_database.slice(*CUSTOM_FIELD_KEYS) == filter
+
+    CrmPipeline::Deals::AttributeFilter.new(
+      account: record.account, id: filter['customFieldId'], value: filter['customFieldValue']
+    ).valid?
+  end
 
   def valid_values?(query)
     string_filter?(query, 'search', 255) &&

@@ -4,12 +4,18 @@ require 'sidekiq/testing'
 ActiveJob::Base.queue_adapter = :test
 Sidekiq::Testing.fake!
 
-owner = User.find_by!(email: 'f3-listas@fase3.example.test')
-account = owner.accounts.first!
+account = User.find_by!(email: 'f3-listas@fase3.example.test').accounts.first!
 account.enable_features!('crm_pipeline')
 account.update!(crm_deals_visibility: 'own')
 other_account = Account.find_or_create_by!(name: 'F4.2 Outra Conta')
 other_account.enable_features!('crm_pipeline')
+owner = User.find_or_initialize_by(email: 'owner@fase42.example.test')
+if owner.new_record?
+  owner.assign_attributes(name: 'F4.2 Administradora', password: 'Fase42-Ficticia-123!', confirmed_at: Time.current, ui_settings: { locale: 'pt_BR' })
+  owner.skip_confirmation_notification!
+  owner.save!
+end
+account.account_users.find_or_create_by!(user: owner, role: :administrator)
 other_account.account_users.find_or_create_by!(user: owner, role: :administrator)
 
 colleague = User.find_or_initialize_by(email: 'agent@fase42.example.test')
@@ -30,4 +36,12 @@ account.custom_filters.find_or_create_by!(name: 'F4.2 Legacy contacts', user: ow
   }
 end
 
-puts "F42_FIXTURE #{JSON.generate(account_id: account.id, other_account_id: other_account.id)}"
+account.custom_attribute_definitions.find_or_create_by!(attribute_key: 'interest', attribute_model: :deal_attribute) do |definition|
+  definition.assign_attributes(attribute_display_name: 'F4.3 Interest', attribute_display_type: :multi_list, attribute_values: %w[Sales Support])
+end
+pipeline = account.pipelines.first!
+deal = account.deals.find_or_create_by!(name: 'F4.3 Campos auditados') do |record|
+  record.assign_attributes(pipeline: pipeline, pipeline_stage: pipeline.pipeline_stages.find_by!(stage_type: 'open'))
+end
+
+puts "F42_FIXTURE #{JSON.generate(account_id: account.id, other_account_id: other_account.id, deal_id: deal.id)}"

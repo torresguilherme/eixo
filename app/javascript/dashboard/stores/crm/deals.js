@@ -34,6 +34,10 @@ const buildQueryParams = (filters = {}) => {
   if (filters.from) params.from = filters.from;
   if (filters.to) params.to = filters.to;
   if (filters.sort) params.sort = filters.sort;
+  if (filters.customFieldId && filters.customFieldValue !== '') {
+    params.custom_field_id = filters.customFieldId;
+    params.custom_field_value = filters.customFieldValue;
+  }
   return params;
 };
 

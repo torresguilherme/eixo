@@ -25,6 +25,7 @@ import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 import DealFilters from '../components/DealFilters.vue';
+import DealAttributeFilter from '../components/DealAttributeFilter.vue';
 import SavedViews from '../components/SavedViews.vue';
 import DealsTable from '../components/DealsTable.vue';
 import DealPreviewPanel from '../components/DealPreviewPanel.vue';
@@ -55,6 +56,8 @@ const DEFAULT_FILTERS = {
   from: '',
   to: '',
   sort: '',
+  customFieldId: '',
+  customFieldValue: '',
 };
 const filters = reactive({ ...DEFAULT_FILTERS });
 
@@ -102,6 +105,8 @@ const fetchDeals = ({ silent = false } = {}) =>
           from: filters.from || undefined,
           to: filters.to || undefined,
           sort: filters.sort || undefined,
+          customFieldId: filters.customFieldId || undefined,
+          customFieldValue: filters.customFieldValue,
         },
         { silent, signal }
       ),
@@ -185,6 +190,8 @@ watch(
     filters.from,
     filters.to,
     filters.sort,
+    filters.customFieldId,
+    filters.customFieldValue,
   ],
   resetAndFetch
 );
@@ -238,6 +245,11 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
           show-period
           @update:filters="handleFiltersUpdate"
           @clear="handleClear"
+        />
+        <DealAttributeFilter
+          :field-id="filters.customFieldId"
+          :value="filters.customFieldValue"
+          @apply="handleFiltersUpdate"
         />
       </div>
 

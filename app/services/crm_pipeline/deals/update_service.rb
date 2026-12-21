@@ -9,8 +9,15 @@ class CrmPipeline::Deals::UpdateService
   # must go through CrmPipeline::Deals::MoveStageService so the history stays
   # consistent, and closures go through CrmPipeline::Deals::CloseService.
   def perform
-    deal.assign_attributes(attributes)
-    deal.save!
+    if params.key?(:custom_attributes)
+      deal.with_lock do
+        changes = attributes
+        changes[:custom_attributes] = deal.custom_attributes.merge(changes.fetch(:custom_attributes).stringify_keys)
+        deal.update!(changes)
+      end
+    else
+      deal.update!(attributes)
+    end
     deal
   end
 
