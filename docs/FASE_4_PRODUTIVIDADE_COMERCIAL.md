@@ -195,14 +195,17 @@ O ajuste da inicialização tem logs em `tmp/f4-dashboard-vitest.log`,
 - Sem migrações novas. Passaram 30 exemplos RSpec, 48 testes Vitest,
   ESLint com avisos existentes, RuboCop e o build Vite. O roteiro
   Chromium integrado está em `tests/playwright/tests/e2e/ui/crm-saved-views.spec.ts`;
-  o log da execução atual está em `tmp/f44-playwright.log`.
+  o log final está em `tmp/f44-playwright-recheck.log`. Os quatro cenários
+  passaram, incluindo colunas nas três listas e recuperação da busca
+  global após falha simulada. O commit `904f507041` separa as ações
+  de reordenação e restauração da confirmação do formulário e adiciona
+  regressão no Vitest.
 
 ## Próxima ação
 
-Fechar a checagem Chromium de colunas e busca global. Após a
-validação, iniciar a F4.5 por um lote limitado a uma página da lista
-de Negociações, reaproveitando a política e os serviços de edição,
-com estado e retorno por negociação.
+Validar na F4.5 o lote limitado a uma página da lista de Negociações,
+reaproveitando a política e os serviços de edição, com estado e retorno
+por negociação.
 
 Depois seguem campos personalizados, tabelas, ações em massa,
 atalhos e homologação integrada. A candidata beta.19 depende da conclusão
