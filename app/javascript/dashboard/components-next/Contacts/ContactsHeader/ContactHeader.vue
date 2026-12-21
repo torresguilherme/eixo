@@ -15,6 +15,7 @@ defineProps({
   activeSort: { type: String, default: 'last_activity_at' },
   activeOrdering: { type: String, default: '' },
   isSegmentsView: { type: Boolean, default: false },
+  canEditSegment: { type: Boolean, default: true },
   hasActiveFilters: { type: Boolean, default: false },
   isLabelView: { type: Boolean, default: false },
   isActiveView: { type: Boolean, default: false },
@@ -28,6 +29,8 @@ const emit = defineEmits([
   'import',
   'export',
   'createSegment',
+  'editSegment',
+  'duplicateSegment',
   'deleteSegment',
 ]);
 </script>
@@ -61,7 +64,11 @@ const emit = defineEmits([
       class="flex-1 basis-24 max-w-64"
       @update:model-value="emit('search', $event)"
     />
-    <div v-if="!isLabelView && !isActiveView">
+    <div
+      v-if="
+        !isLabelView && !isActiveView && (!isSegmentsView || canEditSegment)
+      "
+    >
       <Button
         id="toggleContactsFilterButton"
         :icon="isSegmentsView ? 'i-lucide-pen-line' : 'i-lucide-list-filter'"
@@ -84,9 +91,7 @@ const emit = defineEmits([
       <slot name="filter" />
     </div>
     <Button
-      v-if="
-        hasActiveFilters && !isSegmentsView && !isLabelView && !isActiveView
-      "
+      v-if="!searchValue && !isSegmentsView && !isLabelView && !isActiveView"
       icon="i-lucide-save"
       :aria-label="
         $t('CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.CREATE_SEGMENT.CONFIRM')
@@ -97,7 +102,25 @@ const emit = defineEmits([
       @click="emit('createSegment')"
     />
     <Button
-      v-if="isSegmentsView && !isLabelView && !isActiveView"
+      v-if="isSegmentsView && canEditSegment"
+      icon="i-lucide-settings-2"
+      :aria-label="$t('CRM.VIEWS.EDIT')"
+      color="slate"
+      size="sm"
+      variant="ghost"
+      @click="emit('editSegment')"
+    />
+    <Button
+      v-if="isSegmentsView"
+      icon="i-lucide-copy"
+      :aria-label="$t('CRM.VIEWS.DUPLICATE')"
+      color="slate"
+      size="sm"
+      variant="ghost"
+      @click="emit('duplicateSegment')"
+    />
+    <Button
+      v-if="isSegmentsView && canEditSegment"
       icon="i-lucide-trash"
       :aria-label="
         $t('CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.DELETE_SEGMENT.TITLE')

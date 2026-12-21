@@ -1,106 +1,185 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
+import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useAlert } from 'dashboard/composables';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import SavedViewDialog from 'dashboard/components-next/filter/SavedViewDialog.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
+import CustomViewsAPI from 'dashboard/api/customViews';
 import { CRM_UNASSIGNED } from 'dashboard/helper/crm/constants';
 
-// Saved views, as in monday/Attio: ready-made views plus the person's own
-// filter combinations, one click away. Own views live in the user's UI
-// settings, so they follow them across devices.
 const props = defineProps({
   filters: { type: Object, required: true },
-  // Keys that make up a view (the rest, such as the page, are left alone).
   keys: { type: Array, required: true },
-  storageKey: { type: String, required: true },
 });
 
 const emit = defineEmits(['apply']);
-
 const { t } = useI18n();
-const { uiSettings, updateUISettings } = useUISettings();
+const { uiSettings } = useUISettings();
 const currentUser = useMapGetter('getCurrentUser');
+const { isPending, loadError, load } = useListLoad();
+const views = ref([]);
+const selectedId = ref('');
+const selectedLegacy = ref('');
+const editor = ref(null);
+const confirmDelete = ref(null);
+const pending = ref(false);
+const operation = ref(null);
+let mounted = true;
 
-const isNaming = ref(false);
-const viewName = ref('');
-const nameInput = ref(null);
-
-const MAX_VIEWS = 12;
-
-const blank = () => Object.fromEntries(props.keys.map(key => [key, '']));
-const pick = source =>
+const pickFilters = source =>
   Object.fromEntries(props.keys.map(key => [key, source[key] ?? '']));
 
 const builtIn = computed(() => [
   {
     id: 'mine-open',
     name: t('CRM.VIEWS.MINE_OPEN'),
-    filters: {
-      ...blank(),
-      status: 'open',
-      assigneeId: currentUser.value?.id || '',
-    },
+    query: { status: 'open', assigneeId: currentUser.value?.id || '' },
   },
-  {
-    id: 'open',
-    name: t('CRM.VIEWS.OPEN'),
-    filters: { ...blank(), status: 'open' },
-  },
-  {
-    id: 'won',
-    name: t('CRM.VIEWS.WON'),
-    filters: { ...blank(), status: 'won' },
-  },
+  { id: 'open', name: t('CRM.VIEWS.OPEN'), query: { status: 'open' } },
+  { id: 'won', name: t('CRM.VIEWS.WON'), query: { status: 'won' } },
   {
     id: 'unassigned',
     name: t('CRM.COMMON.UNASSIGNED'),
-    filters: { ...blank(), assigneeId: CRM_UNASSIGNED },
+    query: { assigneeId: CRM_UNASSIGNED },
   },
 ]);
 
-const ownViews = computed(() => uiSettings.value[props.storageKey] || []);
+const matches = query =>
+  props.keys.every(
+    key => String(query[key] ?? '') === String(props.filters[key] ?? '')
+  );
 
-const sameFilters = (a, b) =>
-  props.keys.every(key => String(a[key] ?? '') === String(b[key] ?? ''));
-
-const activeId = computed(
-  () =>
-    [...builtIn.value, ...ownViews.value].find(view =>
-      sameFilters(view.filters, props.filters)
-    )?.id || null
+const legacyViews = computed(
+  () => uiSettings.value.crm_deals_saved_views || []
+);
+const selectedView = computed(() =>
+  views.value.find(view => view.id === selectedId.value)
+);
+const viewGroups = computed(() =>
+  [false, true]
+    .map(shared => ({
+      label: shared ? t('CRM.VIEWS.SHARED') : t('CRM.VIEWS.PERSONAL'),
+      options: views.value
+        .filter(view => view.shared === shared)
+        .map(view => ({ value: view.id, label: view.name })),
+    }))
+    .filter(group => group.options.length)
 );
 
-const canSave = computed(
-  () =>
-    props.keys.some(key => props.filters[key]) &&
-    !activeId.value &&
-    ownViews.value.length < MAX_VIEWS
-);
-
-const apply = view => emit('apply', { ...blank(), ...view.filters });
-
-const startNaming = async () => {
-  isNaming.value = true;
-  await nextTick();
-  nameInput.value?.focus();
-};
-
-const save = () => {
-  const name = viewName.value.trim();
-  if (!name) return;
-  const view = { id: `own-${Date.now()}`, name, filters: pick(props.filters) };
-  updateUISettings({ [props.storageKey]: [...ownViews.value, view] });
-  useAlert(t('CRM.VIEWS.SAVED', { name }));
-  isNaming.value = false;
-  viewName.value = '';
-};
-
-const remove = view =>
-  updateUISettings({
-    [props.storageKey]: ownViews.value.filter(item => item.id !== view.id),
+const fetchViews = () =>
+  load(async signal => {
+    const { data } = await CustomViewsAPI.getCustomViewsByFilterType(
+      'deal',
+      signal
+    );
+    if (!signal.aborted) {
+      views.value = data;
+      if (!selectedView.value) selectedId.value = '';
+    }
   });
+
+const apply = view => {
+  selectedId.value = typeof view.id === 'number' ? view.id : '';
+  emit('apply', pickFilters(view.query), view.query.columns);
+};
+
+const start = (mode, view) => {
+  operation.value = { mode, view };
+  const isEdit = mode === 'edit';
+  const isCopy = mode === 'copy';
+  const isImport = mode === 'import';
+  let title = t('CRM.VIEWS.SAVE_CURRENT');
+  if (isEdit) title = t('CRM.VIEWS.EDIT');
+  if (isCopy) title = t('CRM.VIEWS.DUPLICATE');
+  if (isImport) title = t('CRM.VIEWS.IMPORT');
+  editor.value.open({
+    title,
+    name: isCopy
+      ? t('CRM.VIEWS.COPY_NAME', { name: view.name }).slice(0, 255)
+      : view?.name,
+    shared: isEdit && view.shared,
+    canReplaceQuery: isEdit && !matches(view.query),
+    legacy: isImport,
+  });
+};
+
+const startRecovery = async id => {
+  selectedLegacy.value = id;
+  const legacyView = legacyViews.value.find(view => view.id === id);
+  start('import', legacyView);
+  await nextTick();
+  selectedLegacy.value = '';
+};
+
+const withMutation = async callback => {
+  if (pending.value) return;
+  pending.value = true;
+  try {
+    await callback();
+  } catch (error) {
+    if (!mounted) return;
+    if (error?.response?.status === 409) {
+      editor.value.close();
+      confirmDelete.value.close();
+      await fetchViews();
+      useAlert(t('CRM.VIEWS.STALE'));
+    } else {
+      useAlert(t('CRM.VIEWS.ERROR'));
+    }
+  } finally {
+    pending.value = false;
+  }
+};
+
+const save = ({ name, shared, replaceQuery }) =>
+  withMutation(async () => {
+    const { mode, view } = operation.value;
+    let query = view?.query || pickFilters(view?.filters || props.filters);
+    if (replaceQuery) query = { ...query, ...pickFilters(props.filters) };
+
+    const payload = {
+      custom_filter: { name, shared, query, filter_type: 'deal' },
+    };
+    const isEdit = mode === 'edit';
+    if (isEdit) payload.custom_filter.lock_version = view.lock_version;
+    const { data } = await (isEdit
+      ? CustomViewsAPI.update(view.id, payload)
+      : CustomViewsAPI.create(payload));
+    if (!mounted) return;
+
+    views.value = isEdit
+      ? views.value.map(item => (item.id === data.id ? data : item))
+      : [...views.value, data];
+    apply(data);
+    editor.value.close();
+    useAlert(t('CRM.VIEWS.SAVED', { name }));
+  });
+
+const askDelete = () => {
+  operation.value = { mode: 'delete', view: selectedView.value };
+  confirmDelete.value.open();
+};
+
+const remove = () =>
+  withMutation(async () => {
+    const { view } = operation.value;
+    await CustomViewsAPI.deleteCustomViews(view.id, 'deal', view.lock_version);
+    if (!mounted) return;
+    views.value = views.value.filter(item => item.id !== view.id);
+    selectedId.value = '';
+    confirmDelete.value.close();
+    useAlert(t('CRM.VIEWS.DELETED'));
+  });
+
+onMounted(fetchViews);
+onBeforeUnmount(() => {
+  mounted = false;
+});
 </script>
 
 <template>
@@ -113,75 +192,95 @@ const remove = view =>
       v-for="view in builtIn"
       :key="view.id"
       type="button"
-      class="h-7 px-2.5 text-xs font-medium rounded-full transition-colors"
+      class="h-8 px-2.5 text-xs font-medium rounded-full transition-colors focus-visible:outline-n-brand"
       :class="
-        activeId === view.id
+        !selectedId && matches(view.query)
           ? 'bg-n-slate-12 text-n-slate-1'
           : 'bg-n-alpha-1 text-n-slate-11 hover:bg-n-alpha-2'
       "
-      :aria-pressed="activeId === view.id"
+      :aria-pressed="!selectedId && matches(view.query)"
       @click="apply(view)"
     >
       {{ view.name }}
     </button>
-    <span
-      v-for="view in ownViews"
-      :key="view.id"
-      class="inline-flex items-center h-7 text-xs font-medium rounded-full"
-      :class="
-        activeId === view.id
-          ? 'bg-n-brand-solid text-white'
-          : 'bg-n-brand/10 text-n-blue-11'
-      "
-    >
-      <button
-        type="button"
-        class="h-full ps-2.5 pe-1"
-        :aria-pressed="activeId === view.id"
-        @click="apply(view)"
-      >
-        <span class="i-lucide-bookmark size-3 me-1 align-[-2px]" />
-        {{ view.name }}
-      </button>
-      <button
-        type="button"
-        class="flex items-center h-full pe-2 opacity-60 hover:opacity-100"
-        :aria-label="t('CRM.VIEWS.REMOVE', { name: view.name })"
-        @click="remove(view)"
-      >
-        <span class="i-lucide-x size-3" />
-      </button>
-    </span>
-    <form
-      v-if="isNaming"
-      class="inline-flex items-center gap-1"
-      @submit.prevent="save"
-      @keydown.esc="isNaming = false"
-    >
-      <input
-        ref="nameInput"
-        v-model="viewName"
-        type="text"
-        maxlength="40"
-        :placeholder="t('CRM.VIEWS.NAME_PLACEHOLDER')"
-        :aria-label="t('CRM.VIEWS.NAME_PLACEHOLDER')"
-        class="h-7 px-2 mb-0 text-xs border-0 rounded-full w-44 bg-n-alpha-1 text-n-slate-12"
-      />
-      <Button
-        type="submit"
-        xs
-        :label="t('CRM.VIEWS.SAVE')"
-        :disabled="!viewName.trim()"
-      />
-    </form>
+    <Select
+      v-if="views.length"
+      :model-value="selectedId"
+      :groups="viewGroups"
+      :placeholder="t('CRM.VIEWS.LABEL')"
+      :aria-label="t('CRM.VIEWS.LABEL')"
+      :disabled="pending"
+      class="[&_select]:max-w-56"
+      size="sm"
+      @update:model-value="id => apply(views.find(view => view.id === id))"
+    />
     <Button
-      v-else-if="canSave"
+      v-if="selectedView?.editable"
+      xs
+      ghost
+      slate
+      icon="i-lucide-pencil"
+      :aria-label="t('CRM.VIEWS.EDIT')"
+      :disabled="pending"
+      @click="start('edit', selectedView)"
+    />
+    <Button
+      v-if="selectedView"
+      xs
+      ghost
+      slate
+      icon="i-lucide-copy"
+      :aria-label="t('CRM.VIEWS.DUPLICATE')"
+      :disabled="pending"
+      @click="start('copy', selectedView)"
+    />
+    <Button
+      v-if="selectedView?.editable"
+      xs
+      ghost
+      slate
+      icon="i-lucide-trash"
+      :aria-label="t('CRM.VIEWS.REMOVE', { name: selectedView.name })"
+      :disabled="pending"
+      @click="askDelete"
+    />
+    <Button
       xs
       ghost
       slate
       icon="i-lucide-bookmark-plus"
       :label="t('CRM.VIEWS.SAVE_CURRENT')"
-      @click="startNaming"
+      :disabled="pending || isPending"
+      @click="start('create')"
+    />
+    <Select
+      v-if="legacyViews.length"
+      :model-value="selectedLegacy"
+      :options="legacyViews.map(view => ({ value: view.id, label: view.name }))"
+      :placeholder="t('CRM.VIEWS.IMPORT')"
+      :aria-label="t('CRM.VIEWS.IMPORT')"
+      :disabled="pending || isPending"
+      class="[&_select]:max-w-56"
+      size="sm"
+      @update:model-value="startRecovery"
+    />
+    <Button
+      v-if="loadError"
+      xs
+      ghost
+      slate
+      icon="i-lucide-rotate-cw"
+      :label="t('CRM.VIEWS.RETRY')"
+      @click="fetchViews"
+    />
+    <SavedViewDialog ref="editor" :pending="pending" @save="save" />
+    <Dialog
+      ref="confirmDelete"
+      type="alert"
+      :title="t('CRM.VIEWS.REMOVE', { name: operation?.view?.name })"
+      :is-loading="pending"
+      :disable-close="pending"
+      @confirm="remove"
     />
   </div>
 </template>

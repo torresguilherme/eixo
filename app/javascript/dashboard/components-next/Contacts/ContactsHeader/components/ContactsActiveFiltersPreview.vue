@@ -52,7 +52,9 @@ const activeFilterQueryData = computed(() => {
 <template>
   <ActiveFilterPreview
     :applied-filters="activeFilterQueryData"
-    :max-visible-filters="2"
+    :max-visible-filters="
+      activeSegment?.editable === false ? activeFilterQueryData.length : 2
+    "
     :more-filters-label="
       t('CONTACTS_LAYOUT.FILTER.ACTIVE_FILTERS.MORE_FILTERS', {
         count: activeFilterQueryData.length - 2,
@@ -62,6 +64,7 @@ const activeFilterQueryData = computed(() => {
       t('CONTACTS_LAYOUT.FILTER.ACTIVE_FILTERS.CLEAR_FILTERS')
     "
     :show-clear-button="!hasActiveSegments"
+    :editable="activeSegment?.editable !== false"
     class="max-w-5xl"
     @open-filter="emit('openFilter')"
     @clear-filters="emit('clearFilters')"

@@ -27,7 +27,7 @@ class CustomFilter < ApplicationRecord
   belongs_to :account
 
   enum :filter_type, { conversation: 0, contact: 1, report: 2, deal: 3 }, validate: true
-  scope :visible_to, ->(user) { where(user: user).or(where(shared: true)) }
+  scope :visible_to, ->(user) { where(shared: false, user: user).or(where(shared: true)) }
 
   validates :name, presence: true, length: { maximum: 255 }, if: :crm_view?
   validate :validate_number_of_filters, on: :create

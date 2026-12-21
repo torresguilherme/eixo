@@ -815,7 +815,20 @@
       "NAME_PLACEHOLDER": "View name",
       "SAVE": "Save",
       "SAVED": "View “{name}” saved",
-      "REMOVE": "Remove view {name}"
+      "REMOVE": "Remove view {name}",
+      "PERSONAL": "Personal views",
+      "SHARED": "Shared views",
+      "SHARE": "Share with this account",
+      "EDIT": "Edit view",
+      "DUPLICATE": "Duplicate view",
+      "COPY_NAME": "Copy of {name}",
+      "IMPORT": "Recover a legacy view",
+      "IMPORT_DESCRIPTION": "Save a copy to this account. The original view did not specify an account.",
+      "USE_CURRENT_FILTERS": "Save current filters and sorting",
+      "DELETED": "View removed",
+      "ERROR": "Could not save the view change. Try again.",
+      "STALE": "The view changed in another session. Review the updated view and try again.",
+      "RETRY": "Reload saved views"
     },
     "AI_SUMMARY": {
       "TITLE": "AI summary",

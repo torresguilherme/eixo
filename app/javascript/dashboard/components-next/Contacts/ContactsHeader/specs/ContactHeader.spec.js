@@ -9,10 +9,18 @@ vi.mock('dashboard/composables/usePolicy');
 const ADD_CONTACT =
   'CONTACTS_LAYOUT.HEADER.ACTIONS.CONTACT_CREATION.ADD_CONTACT';
 
-const mountHeader = () =>
+const mountHeader = (props = {}) =>
   shallowMount(ContactHeader, {
-    props: { headerTitle: 'Contacts', buttonLabel: 'Send message' },
-    global: { mocks: { $t: key => key } },
+    props: { headerTitle: 'Contacts', buttonLabel: 'Send message', ...props },
+    global: {
+      mocks: { $t: key => key },
+      stubs: {
+        ModulePageHeader: {
+          template: '<header><slot name="actions" /></header>',
+        },
+        ModuleToolbar: { template: '<div><slot /></div>' },
+      },
+    },
   });
 
 describe('ContactHeader', () => {
@@ -26,6 +34,19 @@ describe('ContactHeader', () => {
     expect(addButton).toBeDefined();
     await addButton.vm.$emit('click');
     expect(wrapper.emitted('add')).toHaveLength(1);
+  });
+
+  it('allows a shared segment to be duplicated when it cannot be edited', () => {
+    const wrapper = mountHeader({
+      isSegmentsView: true,
+      canEditSegment: false,
+    });
+
+    expect(wrapper.find('[aria-label="CRM.VIEWS.DUPLICATE"]').exists()).toBe(
+      true
+    );
+    expect(wrapper.find('[aria-label="CRM.VIEWS.EDIT"]').exists()).toBe(false);
+    expect(wrapper.find('#toggleContactsFilterButton').exists()).toBe(false);
   });
 });
 

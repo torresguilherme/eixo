@@ -35,7 +35,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const router = useRouter();
 const { t } = useI18n();
 const { isPending: isLoading, loadError, load } = useListLoad();
-const { accountScopedRoute } = useAccount();
+const { accountId, accountScopedRoute } = useAccount();
 const { isAdmin } = useAdmin();
 
 const pipelinesStore = useCrmPipelinesStore();
@@ -224,10 +224,10 @@ onBeforeUnmount(() => clearTimeout(searchTimer));
     <div class="flex flex-col h-full min-h-0">
       <div class="px-6 py-4 border-b border-n-weak">
         <SavedViews
+          :key="accountId"
           class="mb-3"
           :filters="filters"
           :keys="VIEW_KEYS"
-          storage-key="crm_deals_saved_views"
           @apply="handleFiltersUpdate"
         />
         <DealFilters

@@ -9,6 +9,7 @@ defineProps({
   clearButtonLabel: { type: String, default: '' },
   moreFiltersLabel: { type: String, default: '' },
   showClearButton: { type: Boolean, default: true },
+  editable: { type: Boolean, default: true },
 });
 
 const emit = defineEmits(['clearFilters', 'openFilter']);
@@ -55,8 +56,11 @@ const formatFilterValue = value => {
         v-if="index < maxVisibleFilters"
         class="inline-flex items-center gap-2 h-7"
       >
-        <div
-          class="flex items-center h-full min-w-0 gap-1 px-2 py-1 text-xs border rounded-lg hover:bg-n-solid-2 max-w-72 border-n-weak hover:cursor-pointer"
+        <component
+          :is="editable ? 'button' : 'div'"
+          :type="editable ? 'button' : undefined"
+          class="flex items-center h-full min-w-0 gap-1 px-2 py-1 text-xs border rounded-lg max-w-72 border-n-weak"
+          :class="{ 'hover:bg-n-solid-2': editable }"
           @click="emit('openFilter')"
         >
           <span
@@ -79,7 +83,7 @@ const formatFilterValue = value => {
           >
             {{ formatFilterValue(filter.values) }}
           </span>
-        </div>
+        </component>
         <template
           v-if="
             index < maxVisibleFilters - 1 && index < appliedFilters.length - 1
@@ -93,13 +97,14 @@ const formatFilterValue = value => {
         </template>
       </div>
     </template>
-    <div
+    <button
       v-if="appliedFilters.length > maxVisibleFilters"
+      type="button"
       class="inline-flex items-center content-center px-1 text-xs rounded-lg text-n-slate-10 hover:text-n-slate-11 h-7 hover:cursor-pointer"
       @click="emit('openFilter')"
     >
       {{ moreFiltersLabel }}
-    </div>
+    </button>
     <div v-if="showClearButton" class="w-px h-3 rounded-lg bg-n-strong" />
     <Button
       v-if="showClearButton"

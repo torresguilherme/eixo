@@ -271,8 +271,15 @@ onMounted(() => {
   store.dispatch('teams/get');
   store.dispatch('attributes/get');
   store.dispatch('customViews/get', 'conversation');
-  store.dispatch('customViews/get', 'contact');
 });
+
+watch(
+  accountId,
+  id => {
+    if (id) store.dispatch('customViews/get', 'contact');
+  },
+  { immediate: true }
+);
 
 // The Tasks badge counts the signed-in user's overdue and due-today tasks.
 const hasCrmPipeline = computed(() =>
@@ -690,6 +697,7 @@ const menuItems = computed(() => {
           children: contactCustomViews.value.map(view => ({
             name: `${view.name}-${view.id}`,
             label: view.name,
+            ...(view.shared ? { icon: 'i-lucide-users' } : {}),
             to: accountScopedRoute(
               'contacts_dashboard_segments_index',
               { segmentId: view.id },

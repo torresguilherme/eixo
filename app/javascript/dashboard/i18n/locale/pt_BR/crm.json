@@ -276,6 +276,9 @@
       "CONTACT": "Contato",
       "FROM": "De",
       "TO": "Até",
+      "SORT": "Ordenar por",
+      "SORT_NEWEST": "Mais recentes primeiro",
+      "SORT_OLDEST": "Mais antigas primeiro",
       "CLEAR": "Limpar filtros"
     },
     "SETTINGS": {

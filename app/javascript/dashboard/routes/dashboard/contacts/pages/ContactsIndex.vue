@@ -105,6 +105,15 @@ const activeSegment = computed(() => {
   if (!activeSegmentId.value) return undefined;
   return segments.value.find(view => view.id === Number(activeSegmentId.value));
 });
+const isMissingSegment = computed(
+  () => activeSegmentId.value && !activeSegment.value
+);
+const applySegmentSort = () => {
+  const { sort, order } = parseSortSettings(
+    activeSegment.value?.query?.sort || uiSettings.value?.contacts_sort_by
+  );
+  Object.assign(sortState, { activeSort: sort, activeOrdering: order });
+};
 
 const hasContacts = computed(() => contacts.value.length > 0);
 const isContactIndexView = computed(
@@ -135,7 +144,7 @@ const showEmptyText = computed(() => {
 const headerTitle = computed(() => {
   if (searchQuery.value) return t('CONTACTS_LAYOUT.HEADER.SEARCH_TITLE');
   if (isActiveView.value) return t('CONTACTS_LAYOUT.HEADER.ACTIVE_TITLE');
-  if (activeSegmentId.value) return activeSegment.value?.name;
+  if (activeSegment.value) return activeSegment.value.name;
   if (activeLabel.value) return `#${activeLabel.value}`;
   return t('CONTACTS_LAYOUT.HEADER.TITLE');
 });
@@ -323,7 +332,7 @@ const fetchContactsBasedOnContext = async (page, options = {}) => {
     clearSelection();
   }
   updatePageParam(page, searchValue.value);
-  if (isFetchingContacts.value) return;
+  if (isMissingSegment.value || customViewsUiFlags.value.isFetching) return;
   if (searchQuery.value) {
     await searchContacts(searchQuery.value, page, false, {
       clearSelection: shouldClearSelection,
@@ -430,9 +439,9 @@ const deleteContacts = async () => {
 const handleSort = async ({ sort, order }) => {
   Object.assign(sortState, { activeSort: sort, activeOrdering: order });
 
-  await updateUISettings({
-    contacts_sort_by: buildSortAttr(),
-  });
+  if (!activeSegmentId.value) {
+    await updateUISettings({ contacts_sort_by: buildSortAttr() });
+  }
 
   if (searchQuery.value) {
     await searchContacts(searchValue.value, pageNumber.value, false, {
@@ -467,12 +476,8 @@ watch(hasSelection, value => {
 
 watch(
   () => uiSettings.value?.contacts_sort_by,
-  newSortBy => {
-    if (newSortBy) {
-      const { sort, order } = parseSortSettings(newSortBy);
-      sortState.activeSort = sort;
-      sortState.activeOrdering = order;
-    }
+  () => {
+    if (!activeSegmentId.value) applySegmentSort();
   },
   { immediate: true }
 );
@@ -480,6 +485,7 @@ watch(
 watch(
   [activeLabel, activeSegment, isActiveView],
   () => {
+    applySegmentSort();
     fetchContactsBasedOnContext(pageNumber.value);
   },
   { deep: true }
@@ -515,6 +521,7 @@ onMounted(async () => {
     }
     await fetchContacts(pageNumber.value);
   } else if (activeSegment.value && activeSegmentId.value) {
+    applySegmentSort();
     await fetchSavedOrAppliedFilteredContact(
       activeSegment.value.query,
       pageNumber.value
@@ -532,7 +539,9 @@ onMounted(async () => {
       :header-title="headerTitle"
       :current-page="currentPage"
       :total-items="totalItems"
-      :show-pagination-footer="!isFetchingList && hasContacts && !isSearchView"
+      :show-pagination-footer="
+        !isFetchingList && !isMissingSegment && hasContacts && !isSearchView
+      "
       :active-sort="sortState.activeSort"
       :active-ordering="sortState.activeOrdering"
       :active-segment="activeSegment"
@@ -559,11 +568,11 @@ onMounted(async () => {
       </div>
 
       <p
-        v-else-if="filterError"
+        v-else-if="filterError || isMissingSegment"
         role="alert"
         class="py-10 text-center text-base text-n-ruby-11"
       >
-        {{ filterError }}
+        {{ filterError || t('CONTACTS_LAYOUT.FILTER.INVALID_SEGMENT') }}
       </p>
 
       <template v-else>
