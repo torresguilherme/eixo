@@ -141,13 +141,30 @@ O ajuste da inicialização tem logs em `tmp/f4-dashboard-vitest.log`,
   linhas em 0,149 ms e usou os dois ramos do índice de visibilidade.
   Logs em `tmp/f42-migrations.log` e `tmp/f42-visibility-query-plan.log`.
 
+## F4.3 — campos em Negociações
+
+- Implementação em `4977a8ea82`, com arquivos em
+  `git show --stat 4977a8ea82`. Configurações → Atributos personalizados
+  ganhou a aba Negociação. A ficha reaproveita os editores para texto,
+  número, data, lista, seleção múltipla, booleano e URL. Alterações
+  individuais são mescladas sob bloqueio da negociação. A remoção de
+  definições e opções preserva os dados existentes.
+- A lista filtra por campo e valor antes da paginação e pode guardar o
+  filtro em uma visualização, usando o ID da definição. Se o campo for
+  removido, o filtro informa erro e pode ser limpo na lista.
+- Sem migrações novas. O código usa a definição existente e os valores
+  JSONB de cada negociação. Passaram 96 exemplos RSpec, RuboCop em nove
+  arquivos, Vitest nas suítes do formulário, atributos e store, e o
+  build Vite em laboratório. O Chromium confirmou os dois cenários de
+  visualizações da F4.2 no bundle da F4.3. A verificação do filtro
+  na interface continua no roteiro Chromium.
+
 ## Próximo recorte da F4.3
 
 Usar `CustomAttributeDefinition` e o JSONB existente nas fichas de
-Contatos, Empresas e Negociações. Começar pelo cadastro e pela edição
-tipada de campos na ficha de Negociações, que já exibe os dados
-legados. Depois usar as definições e as chaves estáveis nos filtros
-e nas tabelas. Manter os valores existentes ao retirar uma definição
+Contatos e Empresas. Reaproveitar o seletor de campo, o editor de
+seleção múltipla e a validação tipada. Depois usar as chaves estáveis
+nas tabelas. Manter os valores existentes ao retirar uma definição
 ou opção de seleção.
 
 Depois seguem campos personalizados, tabelas, ações em massa,
