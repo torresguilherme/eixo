@@ -15,10 +15,13 @@ import DealCard from '../DealCard.vue';
 withFullI18n();
 
 vi.mock('dashboard/composables/store', () => ({
-  useMapGetter: name => ({
-    value:
-      name === 'accounts/isFeatureEnabledonAccount' ? () => false : { id: 9 },
-  }),
+  useMapGetter: name => {
+    if (name === 'accounts/isFeatureEnabledonAccount') {
+      return { value: () => false };
+    }
+    if (name === 'attributes/getDealAttributes') return { value: [] };
+    return { value: { id: 9 } };
+  },
 }));
 vi.mock('dashboard/composables/useAdmin', () => ({
   useAdmin: () => ({ isAdmin: false }),
