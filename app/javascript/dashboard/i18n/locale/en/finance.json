@@ -75,6 +75,7 @@
       "TO": "To",
       "EMPTY": "No entries yet",
       "EMPTY_SUBTITLE": "Record your first income or expense to get started.",
+      "EMPTY_SUBTITLE_MEMBER": "Entries show up here when an administrator records them or a Pix charge is paid.",
       "CREATE_SUCCESS": "Entry created",
       "UPDATE_SUCCESS": "Entry updated",
       "SAVE_ERROR": "Could not save the entry",

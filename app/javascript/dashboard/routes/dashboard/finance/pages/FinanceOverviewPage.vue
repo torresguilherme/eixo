@@ -78,11 +78,17 @@ const filters = reactive({
 
 // With a filter on, an empty list means "nothing matches", not "nothing yet".
 const hasFilters = computed(() => Object.values(filters).some(Boolean));
-const emptySteps = computed(() => [
-  t('FINANCE.TRANSACTIONS.EMPTY_STEP_1'),
-  t('FINANCE.TRANSACTIONS.EMPTY_STEP_2'),
-  t('FINANCE.TRANSACTIONS.EMPTY_STEP_3'),
-]);
+// Only administrators record entries, so a member is told where entries come
+// from instead of being asked to create one.
+const emptySteps = computed(() =>
+  isAdmin.value
+    ? [
+        t('FINANCE.TRANSACTIONS.EMPTY_STEP_1'),
+        t('FINANCE.TRANSACTIONS.EMPTY_STEP_2'),
+        t('FINANCE.TRANSACTIONS.EMPTY_STEP_3'),
+      ]
+    : [t('FINANCE.TRANSACTIONS.EMPTY_STEP_3')]
+);
 
 const transactions = computed(() => transactionsStore.getTransactions);
 const meta = computed(() => transactionsStore.getMeta);
@@ -481,7 +487,9 @@ const clearFilters = () => {
         :subtitle="
           hasFilters
             ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
-            : t('FINANCE.TRANSACTIONS.EMPTY_SUBTITLE')
+            : isAdmin
+              ? t('FINANCE.TRANSACTIONS.EMPTY_SUBTITLE')
+              : t('FINANCE.TRANSACTIONS.EMPTY_SUBTITLE_MEMBER')
         "
         :show-backdrop="false"
         :icon="hasFilters ? 'i-lucide-search-x' : 'i-lucide-wallet'"

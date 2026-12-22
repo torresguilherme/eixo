@@ -56,6 +56,7 @@
       "TO": "Até",
       "EMPTY": "Nenhum lançamento ainda",
       "EMPTY_SUBTITLE": "Registre sua primeira receita ou despesa para começar.",
+      "EMPTY_SUBTITLE_MEMBER": "Os lançamentos aparecem aqui quando um administrador os registra ou quando uma cobrança Pix é paga.",
       "CREATE_SUCCESS": "Lançamento criado",
       "UPDATE_SUCCESS": "Lançamento atualizado",
       "SAVE_ERROR": "Não foi possível salvar o lançamento",

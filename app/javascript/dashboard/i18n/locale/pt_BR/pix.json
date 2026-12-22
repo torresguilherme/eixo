@@ -59,7 +59,8 @@
       "EMPTY_STEP_2": "Crie a cobrança com valor e descrição: o EIXO gera o QR Code e o copia e cola.",
       "EMPTY_STEP_3": "Envie ao cliente pela conversa e acompanhe aqui quando for pago.",
       "SETUP_RECEIVER": "Configurar recebedor",
-      "EMPTY_NO_RECEIVER": "Antes da primeira cobrança, informe a chave Pix que vai receber os pagamentos."
+      "EMPTY_NO_RECEIVER": "Antes da primeira cobrança, informe a chave Pix que vai receber os pagamentos.",
+      "EMPTY_MEMBER_NO_RECEIVER": "Um administrador precisa cadastrar a chave Pix da empresa. Depois disso, você já pode criar cobranças aqui."
     },
     "DETAIL": {
       "SEND_IN_CONVERSATION": "Enviar na conversa",

@@ -59,7 +59,8 @@
       "EMPTY_STEP_2": "Create the charge with amount and description: EIXO generates the QR code and copy-paste code.",
       "EMPTY_STEP_3": "Send it in the conversation and track here when it is paid.",
       "SETUP_RECEIVER": "Set up receiver",
-      "EMPTY_NO_RECEIVER": "Before the first charge, enter the Pix key that will receive payments."
+      "EMPTY_NO_RECEIVER": "Before the first charge, enter the Pix key that will receive payments.",
+      "EMPTY_MEMBER_NO_RECEIVER": "An administrator needs to add the company’s Pix key first. After that you can create charges here."
     },
     "DETAIL": {
       "SEND_IN_CONVERSATION": "Send in conversation",
