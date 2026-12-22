@@ -174,6 +174,20 @@ describe('Dashboard', () => {
     });
   });
 
+  describe('on a phone', () => {
+    it('closes the menu once a menu item opens another page', async () => {
+      const { router } = await mountDashboard();
+
+      wrapper.vm.toggleMobileSidebar();
+      expect(wrapper.vm.isMobileSidebarOpen).toBe(true);
+
+      await router.push({ name: 'billing_settings_index' });
+      await flushPromises();
+
+      expect(wrapper.vm.isMobileSidebarOpen).toBe(false);
+    });
+  });
+
   describe('across the paywall transition', () => {
     it('does not remount the command bar when the upgrade page takes over', async () => {
       const { isPaywalled, commandBar } = await mountDashboard();

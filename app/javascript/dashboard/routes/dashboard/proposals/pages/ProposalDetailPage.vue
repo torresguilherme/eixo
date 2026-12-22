@@ -100,6 +100,14 @@ const discountAmount = computed(() => {
   return Math.max(subtotal - total, 0);
 });
 
+// Payments are a separate state from acceptance: a paid Pix only says how much
+// arrived, never that the proposal or the deal is settled.
+const paidAmount = computed(() => Number(proposal.value?.paidAmount) || 0);
+const remainingAmount = computed(() => {
+  const total = Number(proposal.value?.total) || 0;
+  return Math.max(total - paidAmount.value, 0);
+});
+
 const lineTotal = item =>
   item.total === undefined || item.total === null
     ? itemLineTotal(item)
@@ -601,6 +609,32 @@ watch(
               {{ formatProposalCurrency(proposal.total, proposal.currency) }}
             </span>
           </div>
+          <template v-if="paidAmount > 0">
+            <div
+              class="flex flex-wrap items-center justify-between gap-x-4 text-sm"
+            >
+              <span class="text-n-slate-11">
+                {{ t('PROPOSALS.DETAIL.TOTALS.PAID') }}
+              </span>
+              <span
+                class="tabular-nums [overflow-wrap:anywhere] text-n-teal-11"
+              >
+                {{ formatProposalCurrency(paidAmount, proposal.currency) }}
+              </span>
+            </div>
+            <div
+              class="flex flex-wrap items-center justify-between gap-x-4 text-sm font-medium"
+            >
+              <span class="text-n-slate-12">
+                {{ t('PROPOSALS.DETAIL.TOTALS.REMAINING') }}
+              </span>
+              <span
+                class="tabular-nums [overflow-wrap:anywhere] text-n-slate-12"
+              >
+                {{ formatProposalCurrency(remainingAmount, proposal.currency) }}
+              </span>
+            </div>
+          </template>
         </div>
       </div>
 

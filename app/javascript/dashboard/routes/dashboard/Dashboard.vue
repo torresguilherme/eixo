@@ -84,6 +84,11 @@ export default {
     },
   },
   watch: {
+    // On a phone the menu covers the page: once a menu item opens another
+    // page, close it so the person sees where they landed.
+    '$route.path': function closeMenuAfterNavigation() {
+      this.closeMobileSidebar();
+    },
     isSmallScreen: {
       handler() {
         const { LAYOUT_TYPES } = wootConstants;
