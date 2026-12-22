@@ -120,14 +120,15 @@
       "RECEIVER_CITY_TOO_LONG": "The receiver city must be at most {max} characters",
       "INVALID_TXID": "Use up to {max} letters and numbers only (no spaces or symbols)",
       "RECEIVER_LOCKED_TITLE": "Payment destination",
-      "RECEIVER_NOT_CONFIGURED": "No Pix receiver configured yet. Ask an administrator to configure the account receiver."
+      "RECEIVER_NOT_CONFIGURED": "No Pix receiver configured yet. Ask an administrator to configure the account receiver.",
+      "TXID_HELP": "Optional. With it, the bank payment notice marks this charge as paid on its own."
     },
     "SETTINGS": {
       "OPEN": "Configure receiver",
       "TITLE": "Pix receiver",
       "DESCRIPTION": "Set the account bank details used by every Pix charge. Only administrators can change them.",
       "WEBHOOK_TITLE": "Confirmation webhook",
-      "WEBHOOK_DESCRIPTION": "Register this secret in your bank or automation so payment confirmations are authenticated.",
+      "WEBHOOK_DESCRIPTION": "Use this secret only in the automation that confirms payments: it signs each notice with it (HMAC-SHA256, headers X-Pix-Timestamp and X-Pix-Signature). Do not send the secret in a message.",
       "WEBHOOK_LOADING": "Loading secret…",
       "ROTATE": "Rotate secret",
       "SAVE_SUCCESS": "Receiver updated",

@@ -105,7 +105,7 @@
       "PIX_KEY": "Chave Pix",
       "RECEIVER_NAME": "Nome do recebedor",
       "RECEIVER_CITY": "Cidade do recebedor",
-      "TXID": "Identificador da transação",
+      "TXID": "Código da cobrança (txid)",
       "EXPIRES_AT": "Expira em",
       "CONTACT": "Contato",
       "DEAL": "Negociação",
@@ -120,20 +120,21 @@
       "RECEIVER_CITY_TOO_LONG": "A cidade do recebedor deve ter no máximo {max} caracteres",
       "INVALID_TXID": "Use apenas letras e números, até {max} caracteres (sem espaços ou símbolos)",
       "RECEIVER_LOCKED_TITLE": "Destino do pagamento",
-      "RECEIVER_NOT_CONFIGURED": "Nenhum recebedor Pix configurado ainda. Peça a um administrador para configurar o recebedor da conta."
+      "RECEIVER_NOT_CONFIGURED": "Nenhum recebedor Pix configurado ainda. Peça a um administrador para configurar o recebedor da conta.",
+      "TXID_HELP": "Opcional. Com ele, o aviso de pagamento do banco marca esta cobrança como paga sozinho."
     },
     "SETTINGS": {
       "OPEN": "Configurar recebedor",
       "TITLE": "Recebedor Pix",
       "DESCRIPTION": "Defina os dados bancários da conta usados em todas as cobranças Pix. Somente administradores podem alterá-los.",
       "WEBHOOK_TITLE": "Webhook de confirmação",
-      "WEBHOOK_DESCRIPTION": "Cadastre este segredo no seu banco ou automação para autenticar as confirmações de pagamento.",
+      "WEBHOOK_DESCRIPTION": "Use este segredo só na automação que confirma pagamentos: ela assina cada aviso com ele (HMAC-SHA256, cabeçalhos X-Pix-Timestamp e X-Pix-Signature). Não envie o segredo por mensagem.",
       "WEBHOOK_LOADING": "Carregando segredo…",
-      "ROTATE": "Rotacionar segredo",
+      "ROTATE": "Gerar novo segredo",
       "SAVE_SUCCESS": "Recebedor atualizado",
       "SAVE_ERROR": "Não foi possível salvar o recebedor",
-      "ROTATE_SUCCESS": "Segredo do webhook rotacionado",
-      "ROTATE_ERROR": "Não foi possível rotacionar o segredo do webhook",
+      "ROTATE_SUCCESS": "Novo segredo gerado. Atualize a automação que confirma pagamentos.",
+      "ROTATE_ERROR": "Não foi possível gerar um novo segredo",
       "BACEN_TITLE": "Endereço para o seu banco (padrão API Pix do Banco Central)",
       "BACEN_DESCRIPTION": "Cadastre este endereço como webhook da sua chave Pix no banco ou provedor de pagamento (Efí, Inter, Sicoob e outros). Quando o Pix cair, a cobrança com o mesmo txid fica paga sozinha. Se o provedor pedir mTLS, escolha a opção que dispensa."
     }

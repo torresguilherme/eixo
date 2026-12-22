@@ -400,7 +400,7 @@ const handleSubmit = () => {
       <Input
         v-model="form.txid"
         :label="t('PIX.FORM.TXID')"
-        :message="reveal('txid', txidError)"
+        :message="reveal('txid', txidError) || t('PIX.FORM.TXID_HELP')"
         :message-type="reveal('txid', txidError) ? 'error' : 'info'"
         @blur="touch('txid')"
       />
