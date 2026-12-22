@@ -6,25 +6,48 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
-## [0.8.0-beta.19]
+## [0.8.0-beta.19] — 2026-12-22
 
-Candidata local da fase de produtividade comercial.
+Pré-release da produtividade comercial: encontrar, organizar e atualizar
+registros com menos cliques. Veja o
+[registro de publicação](docs/BETA_19_PUBLICACAO_CONTROLADA.md).
 
 ### Adicionado
 
-- A busca global abre empresas, cobranças Pix e produtos e inclui atalhos
-  para as listas comerciais.
-- Contatos, Empresas e Negociações permitem personalizar as colunas e
-  salvar filtros, ordenação e colunas em visualizações pessoais ou
-  compartilhadas. Negociações inclui a visão Sem responsável e permite
-  recuperar visualizações legadas.
-- Campos personalizados, incluindo seleção múltipla, podem ser editados
-  nas fichas comerciais e usados em filtros e colunas.
-- A lista de Negociações edita responsável, etapa aberta, data prevista e
-  origem em lote. Contatos informa o resultado da aplicação ou remoção de
-  etiquetas por registro.
-- A paleta de comandos abre ações da lista, como criar registros, aplicar
-  visualizações e ajustar colunas pelo teclado.
+- **Busca global ampliada.** Ctrl+K ou Cmd+K abre empresas, cobranças Pix e
+  produtos, além dos registros que já eram encontrados. Se uma das fontes
+  falhar, os demais resultados continuam visíveis.
+- **Visualizações pessoais e compartilhadas.** Contatos, Empresas e
+  Negociações guardam filtros, ordenação e colunas. Cada visualização pode
+  ser criada, renomeada, duplicada, removida e compartilhada com a equipe.
+  Compartilhar não amplia o acesso: cada pessoa continua vendo apenas os
+  registros que já podia ver. Negociações ganhou a visão Sem responsável e
+  a ordenação por data.
+- **Campos personalizados nas fichas comerciais.** Texto, número, data,
+  seleção única, seleção múltipla, sim/não e URL podem ser editados em
+  Contatos, Empresas e Negociações e usados em filtros e colunas.
+- **Tabelas personalizáveis.** Cada pessoa mostra, oculta, reordena e
+  restaura as colunas das listas comerciais, sem mudar a lista de outros
+  usuários. O nome do registro continua sempre na primeira coluna.
+- **Edição rápida e ações em massa.** A lista de Negociações altera
+  responsável, etapa, data prevista e origem de até 25 negociações de uma
+  vez, e Contatos adiciona ou remove etiquetas em até 100 registros. O
+  resultado informa o que foi gravado e o que falhou em cada registro.
+- **Atalhos de produtividade.** A paleta de comandos oferece, na lista
+  aberta, criar registros, aplicar ou salvar visualizações e ajustar
+  colunas pelo teclado.
+
+### Segurança e consistência
+
+- Visualizações compartilhadas só podem ser editadas ou removidas pela
+  pessoa que as criou, e uma edição simultânea é recusada sem sobrescrever
+  a outra.
+- As ações em massa respeitam as permissões de cada registro, só mudam a
+  etapa dentro do funil da própria negociação e recusam registros que outra
+  pessoa alterou depois de a lista ser carregada.
+- Os valores dos campos personalizados são validados no servidor. Remover
+  um campo ou uma opção preserva os dados já gravados, e filtros que usavam
+  um campo removido avisam e podem ser limpos.
 
 ## [0.8.0-beta.18] — 2026-12-20
 
