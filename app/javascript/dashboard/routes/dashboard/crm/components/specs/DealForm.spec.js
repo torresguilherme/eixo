@@ -68,6 +68,20 @@ describe('DealForm', () => {
     expect(wrapper.text()).toContain(message);
   });
 
+  it('waits for a contact being created before saving', async () => {
+    const wrapper = mountForm();
+    const contactPicker = wrapper.findComponent({ name: 'RelationSelect' });
+
+    await wrapper.find('input').setValue('New deal');
+    contactPicker.vm.$emit('pending', true);
+    await wrapper.find('form').trigger('submit');
+    expect(wrapper.emitted('submit')).toBeUndefined();
+
+    contactPicker.vm.$emit('pending', false);
+    await wrapper.find('form').trigger('submit');
+    expect(wrapper.emitted('submit')).toHaveLength(1);
+  });
+
   it('makes the creator the owner of a new deal', async () => {
     const wrapper = mountForm();
 

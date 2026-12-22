@@ -60,5 +60,22 @@ export function useCrmRelationOptions() {
     }
   };
 
-  return { uiFlags, loadOptions };
+  // Creates the contact or company typed in a picker, so a first deal doesn't
+  // send someone to another screen. Only the name is set; the rest of the
+  // record is filled in on its own page. Errors reach the caller.
+  const createOption = async (kind, name) => {
+    uiFlags.value = { ...uiFlags.value, [kind]: true };
+    try {
+      if (kind === 'contact') {
+        const { data } = await ContactAPI.create({ name });
+        return toContactOption(data.payload.contact);
+      }
+      const { data } = await CompanyAPI.create({ company: { name } });
+      return toCompanyOption(data.payload);
+    } finally {
+      uiFlags.value = { ...uiFlags.value, [kind]: false };
+    }
+  };
+
+  return { uiFlags, loadOptions, createOption };
 }

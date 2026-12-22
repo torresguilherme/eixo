@@ -60,6 +60,14 @@ const nameError = computed(() =>
 // The required-name message waits until the field was left empty or a save
 // was tried: an error on a form nobody has typed into yet reads as a failure.
 const nameTouched = ref(false);
+// Contacts or companies being created from their pickers.
+const pendingRelations = ref(0);
+const trackPending = isPending => {
+  pendingRelations.value = Math.max(
+    0,
+    pendingRelations.value + (isPending ? 1 : -1)
+  );
+};
 const shownNameError = computed(() =>
   nameTouched.value ? nameError.value : ''
 );
@@ -158,7 +166,7 @@ const handlePipelineChange = value => {
 
 const handleSubmit = () => {
   nameTouched.value = true;
-  if (nameError.value || stageError.value) return;
+  if (nameError.value || stageError.value || pendingRelations.value) return;
   // Include the id when editing so callers can route the payload to update
   // instead of create. It is undefined for a new deal.
   emit('submit', { ...form, id: props.deal?.id });
@@ -245,8 +253,10 @@ const handleSubmit = () => {
         <RelationSelect
           v-model="form.contactId"
           kind="contact"
+          creatable
           :label="contactLabel"
           :placeholder="t('CRM.FORM.CONTACT')"
+          @pending="trackPending"
         />
       </label>
       <label class="flex flex-col gap-1">
@@ -256,8 +266,10 @@ const handleSubmit = () => {
         <RelationSelect
           v-model="form.companyId"
           kind="company"
+          creatable
           :label="companyLabel"
           :placeholder="t('CRM.FORM.COMPANY')"
+          @pending="trackPending"
         />
       </label>
       <label class="flex flex-col gap-1">
@@ -292,8 +304,8 @@ const handleSubmit = () => {
         type="submit"
         color="blue"
         :label="t('CRM.FORM.SUBMIT')"
-        :is-loading="isSubmitting"
-        :disabled="Boolean(stageError)"
+        :is-loading="isSubmitting || pendingRelations > 0"
+        :disabled="Boolean(stageError) || pendingRelations > 0"
       />
     </div>
   </form>

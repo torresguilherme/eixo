@@ -266,7 +266,9 @@
       "REQUIRED": "O nome da negociação é obrigatório",
       "CREATE_SUCCESS": "Negociação criada",
       "UPDATE_SUCCESS": "Negociação atualizada",
-      "SAVE_ERROR": "Não foi possível salvar a negociação"
+      "SAVE_ERROR": "Não foi possível salvar a negociação",
+      "CREATE_OPTION": "Criar “{name}”",
+      "CREATE_OPTION_ERROR": "Não foi possível criar “{name}”. Tente de novo ou cadastre na página própria."
     },
     "FILTERS": {
       "CUSTOM_FIELD": "Campo personalizado",
@@ -776,9 +778,9 @@
     },
     "TIMELINE": {
       "FILTERS": {
-      "CUSTOM_FIELD": "Campo personalizado",
-      "CUSTOM_FIELD_VALUE": "Valor do campo",
-      "CLEAR_CUSTOM_FIELD": "Limpar filtro de campo personalizado",
+        "CUSTOM_FIELD": "Campo personalizado",
+        "CUSTOM_FIELD_VALUE": "Valor do campo",
+        "CLEAR_CUSTOM_FIELD": "Limpar filtro de campo personalizado",
         "LABEL": "Filtrar linha do tempo",
         "ALL": "Tudo",
         "CONVERSATIONS": "Conversas",
