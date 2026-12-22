@@ -108,13 +108,13 @@ onMounted(refreshDetection);
   >
     <div class="w-full max-w-6xl px-6 py-8 mx-auto space-y-6">
       <header
-        class="relative overflow-hidden text-white rounded-lg bg-n-brand-solid p-6 lg:p-8"
+        class="relative overflow-hidden text-white rounded-lg bg-n-brand-solid dark:bg-[#172A3B] p-6 lg:p-8"
       >
         <div class="relative flex flex-wrap items-center gap-6">
           <ProgressRing :percent="progressPercent" :size="96" light />
           <div class="flex-1 min-w-[16rem]">
             <p
-              class="text-xs font-medium tracking-wide uppercase text-white/60"
+              class="text-xs font-medium tracking-wide uppercase text-white/85"
             >
               {{ t('SETUP_GUIDE.TITLE') }}
             </p>
@@ -127,7 +127,7 @@ onMounted(refreshDetection);
                     })
               }}
             </h1>
-            <p class="max-w-2xl mt-1 text-sm text-white/70">
+            <p class="max-w-2xl mt-1 text-sm text-white/85">
               {{
                 isComplete
                   ? t('SETUP_GUIDE.HERO.DONE_SUBTITLE')
@@ -159,7 +159,7 @@ onMounted(refreshDetection);
             <NextButton
               type="button"
               sm
-              class="!bg-white !text-n-brand"
+              class="!bg-white !text-[#172A3B]"
               @click="goToHome"
             >
               {{ t('SETUP_GUIDE.GO_TO_DASHBOARD') }}
