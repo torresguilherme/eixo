@@ -77,6 +77,25 @@ const showSetupCard = computed(
     setup.progress.value.done < setup.progress.value.total &&
     setup.pendingSteps.value.length > 0
 );
+// Until the pipelines answer, the page can't tell "no pipeline yet" from
+// "not loaded yet": it keeps the skeleton instead of telling someone who just
+// created a pipeline that it doesn't exist.
+const pipelinesReady = ref(false);
+const loadPipelines = async () => {
+  try {
+    await pipelinesStore.ensureLoaded();
+  } catch {
+    // Without pipelines the CRM card shows its "create a pipeline" state.
+  } finally {
+    pipelinesReady.value = true;
+  }
+};
+const isPageLoading = computed(
+  () =>
+    (isLoading.value && !hasLoaded.value) ||
+    (canSeeCrm.value && !pipelinesReady.value)
+);
+
 // A new account has nothing to show in the tasks, conversations and stats
 // blocks yet: the setup card goes first and the empty stats strip is left out,
 // so the first screen leads to the first sale. Any activity brings the usual
@@ -84,7 +103,7 @@ const showSetupCard = computed(
 const isGettingStarted = computed(
   () =>
     showSetupCard.value &&
-    hasLoaded.value &&
+    !isPageLoading.value &&
     !conversationCounts.value?.all_count &&
     !recentConversations.value?.length &&
     !tasks.value?.records?.length &&
@@ -118,7 +137,10 @@ const today = computed(() => {
 const todayLine = computed(() =>
   [
     today.value,
-    t('HOME.SUBTITLE', { company: currentAccount.value?.name || '' }),
+    // While the account loads there is no name yet: no "na  agora".
+    currentAccount.value?.name
+      ? t('HOME.SUBTITLE', { company: currentAccount.value.name })
+      : '',
   ]
     .filter(Boolean)
     .join(' · ')
@@ -161,14 +183,6 @@ const taskHelper = computed(() =>
     : t('HOME.STATS.TASKS_HELPER')
 );
 
-const loadPipelines = async () => {
-  try {
-    await pipelinesStore.ensureLoaded();
-  } catch {
-    // Without pipelines the CRM card shows its "create a pipeline" state.
-  }
-};
-
 // The account features and the user's role can arrive after the page mounts:
 // load the CRM blocks as soon as they allow it.
 watch(canSeeCrm, async (allowed, wasAllowed) => {
@@ -188,7 +202,7 @@ onMounted(async () => {
     class="flex flex-col w-full h-full min-h-0 overflow-y-auto bg-n-surface-1"
   >
     <div
-      class="flex flex-col w-full gap-4 px-4 pt-5 pb-20 mx-auto md:pb-5 max-w-7xl sm:px-6"
+      class="w-full px-4 pt-5 pb-20 mx-auto space-y-4 md:pb-5 max-w-7xl sm:px-6"
     >
       <header class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
@@ -219,7 +233,7 @@ onMounted(async () => {
       </header>
 
       <div
-        v-if="isLoading && !hasLoaded"
+        v-if="isPageLoading"
         class="space-y-4"
         role="status"
         :aria-label="t('HOME.LOADING')"
@@ -241,12 +255,32 @@ onMounted(async () => {
           @hide="hideSetupCard"
         />
 
-        <!-- While the account is starting, everything below the pipeline moves
-             after it (flex order), so the first sale comes before empty lists. -->
+        <!-- A starting account sees the pipeline before the empty task and
+             conversation lists, in the DOM too, so keyboard and screen reader
+             users meet the blocks in the order they are shown. -->
         <div
-          class="grid items-start gap-4 lg:grid-cols-5"
-          :class="{ 'order-1': isGettingStarted }"
+          v-if="canSeeCrm && isGettingStarted"
+          class="grid items-start gap-4 lg:grid-cols-3"
         >
+          <HomePipelineCard
+            :class="inboxes.length ? 'lg:col-span-2' : 'lg:col-span-3'"
+            :summary="dealsSummary"
+            :pipeline="pipeline"
+            :account-id="accountId"
+            :is-admin="isAdmin"
+            :show-pix-summary="canSeePixSummary"
+          />
+          <!-- Without channels the conversations card already offers to
+               connect one: no second empty card saying the same. -->
+          <HomeChannelsCard
+            v-if="inboxes.length"
+            :inboxes="inboxes"
+            :account-id="accountId"
+            :is-admin="isAdmin"
+          />
+        </div>
+
+        <div class="grid items-start gap-4 lg:grid-cols-5">
           <HomeTasksCard
             v-if="canSeeCrm"
             :key="accountId"
@@ -323,7 +357,6 @@ onMounted(async () => {
         <section
           v-if="insights.length"
           class="border rounded-lg border-n-weak bg-n-solid-1"
-          :class="{ 'order-1': isGettingStarted }"
           :aria-label="t('HOME.INSIGHTS.TITLE')"
         >
           <h2
@@ -354,7 +387,10 @@ onMounted(async () => {
           </ul>
         </section>
 
-        <div v-if="canSeeCrm" class="grid items-start gap-4 lg:grid-cols-3">
+        <div
+          v-if="canSeeCrm && !isGettingStarted"
+          class="grid items-start gap-4 lg:grid-cols-3"
+        >
           <HomePipelineCard
             :class="inboxes.length ? 'lg:col-span-2' : 'lg:col-span-3'"
             :summary="dealsSummary"
@@ -378,7 +414,6 @@ onMounted(async () => {
             (showSetupCard && !isGettingStarted) || (isAdmin && inboxes.length)
           "
           class="grid items-start gap-4 lg:grid-cols-3"
-          :class="{ 'order-1': isGettingStarted }"
         >
           <HomeSetupCard
             v-if="showSetupCard && !isGettingStarted"
