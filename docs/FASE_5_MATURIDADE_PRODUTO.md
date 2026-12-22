@@ -519,13 +519,61 @@ de cada um está na triagem acima.
   registrada).
 - O detector do impeccable apontou 10 e 11 px no editor de automações.
 
+## Encerramento definitivo — pendências da beta.20 (22/12/2026, madrugada)
+
+Pedido: busca global de negociações, módulos vistos só vazios, mapa de
+calor, desempenho em modo production, push, CI, merge, tag e publicação
+controlada. Push, merge, tag e publicação foram autorizados nesse pedido,
+condicionados aos critérios de segurança e qualidade.
+
+### Busca global de negociações (`2464186a34`)
+
+- Diagnóstico: a paleta Ctrl+K já buscava negociações desde
+  `bd51e5f921` (título, contato, e-mail do contato e empresa, pelo
+  endpoint `/deals?q=`, que já filtra por conta e por visibilidade). A
+  falha estava na página "Ver todos os resultados", que só conhecia
+  contatos, conversas, mensagens e artigos. Não foi regressão.
+- Correção: aba e seção **Negociações** na página de busca, com o mesmo
+  endpoint, cancelamento da consulta anterior (AbortController), valor,
+  situação, contato e etapa. Também a concordância do estado vazio
+  ("Nenhum resultado em negociações…") e "Messagem" → "Mensagens".
+- Testado como a vendedora Bianca (agente, conta 26) no Chromium: a
+  própria negociação aparece e abre com Enter; a negociação de um colega
+  que ela não pode ver não aparece; a busca sem resultado mostra o estado
+  vazio; a última consulta prevalece. Spec nova: negociação homônima de
+  outra conta nunca aparece (`deals_controller_spec`, 41/0).
+
+### Produtos, Agenda, Consultas e Central de Ajuda com dados (`90b13e9b50`)
+
+Dados fictícios na conta 26, criados pela interface como administradora:
+categoria "Madeira maciça F5", fornecedor "Serraria Fictícia F5",
+produto "Painel ripado F5", evento "Medição na casa da Fernanda F5",
+consulta da Fernanda com a profissional Bianca e o portal "Central Casa
+Ipê F5" com uma categoria e um artigo publicado.
+
+| Módulo | Fluxo exercitado | Defeitos encontrados e corrigidos |
+|---|---|---|
+| Produtos | criar, validar, buscar por SKU, busca vazia, filtro por categoria, editar, custo negativo, usar numa proposta (nome e preço vêm do catálogo, total R$ 1.990,00), excluir | formulário abria com erros em vermelho (o SidePanel tirava o foco do campo); "Price deve ser…"; exclusão sem rótulo de confirmação distinto |
+| Agenda | criar, validar, término antes do início, editar situação, filtrar, excluir, 390 px | "Término must be after the start time"; "Negócio" em vez de "Negociação"; ações invisíveis em toque |
+| Consultas | finalidade: agendar atendimentos com contato, profissional e situação; criar, buscar, editar situação, excluir, 390 px | mesmos padrões de validação e ações em toque |
+| Central de Ajuda | criar portal, categoria e artigo, publicar, portal público, busca pública e global, 390 px | slug perdia letras acentuadas; portal nascia em inglês; "How can we help?", datas em inglês e data do autor no lugar da do artigo; "Published" e "Portuguese (Brazil)"; dois botões só com ícone sem nome |
+
+axe (WCAG 2 A/AA) com dados: Agenda 0, Consultas 0, lista de artigos 0
+após a correção. Sem rolagem horizontal da página em 390 px. Limitações:
+Google Agenda (integração externa) e lembrete por e-mail não testados.
+
+### Mapa de calor (`41507a51d7`)
+
+O resumo para leitor de tela vem fixo da `@chatwoot/viz` 0.1.6, sem
+opção de idioma. O parágrafo da biblioteca é escondido pela classe
+pública `cw-viz-heatmap__description` e o componente tem resumo próprio
+traduzido ("7 dias nas 24 horas."), conferido no navegador. Encontrada e
+corrigida uma regressão desta fase: a data longa das linhas quebrava
+sobre o dia da semana; agora "16 de dez".
+
 ## Próxima ação
 
-Fase 5 encerrada localmente. A candidata `0.8.0-beta.20` está em
-`5ec12f64f3`, classificada como **pronta com ressalvas documentadas**
-(veja o relatório final). Não houve tag, push, merge nem publicação.
-
-Próximo passo, que depende de autorização: push da branch, CI remoto
-completo e decisão sobre a publicação controlada da beta.20. Sem
-autorização, sobram os P3 do relatório e a medição do Início em modo
-production.
+Branch `feat/maturidade-produto-f5`, worktree `tmp/fase5-worktree`,
+último commit de código `41507a51d7`. Produção continua na beta.19.
+Próximo passo: medir desempenho com Rails e Vite em modo production no
+laboratório, depois push e CI remoto.
