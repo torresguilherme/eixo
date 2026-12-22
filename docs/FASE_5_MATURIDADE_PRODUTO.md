@@ -213,7 +213,12 @@ exceto o webhook assinado, que simula a automação do banco.
 
 Pendentes desta jornada:
 
-- P2: marcar uma cobrança como Paga direto no seletor, sem confirmação.
+- Corrigido em `b6f6e204a1`: marcar como Paga pede confirmação, com o
+  valor e o efeito. Cancelar devolve o seletor para a situação real.
+  Verificado no laboratório na cobrança 58 da conta 25 (fictícia).
+- Corrigido em `b6f6e204a1` (achado novo): uma nova cobrança aberta pela
+  lista de Pix vinha com a chave, o nome e a cidade vazios, mesmo com um
+  recebedor salvo, e oferecia salvá-lo outra vez. Agora vem preenchida.
 - P2: a página da proposta não mostra quanto já foi recebido nem o
   saldo. A aba "Propostas e pagamentos" da negociação mostra.
 - Decisão de produto: o valor da negociação (R$ 9.200,00) não acompanha
