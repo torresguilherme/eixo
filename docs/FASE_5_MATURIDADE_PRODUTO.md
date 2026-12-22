@@ -397,11 +397,14 @@ em aparelho físico.
 
 ## Próxima ação
 
-1. Limpar o banco `eixo_f42_spec` (só o laboratório) e repetir o spec
-   do Line; conferir o extrator de PDF e as 7 ofensas de RuboCop do
-   agente.
-2. Candidata beta.20 local: CHANGELOG, `config/app.yml` e
-   `package.json` em 0.8.0-beta.20, seguindo o commit `b2a9f074a0`. Sem
-   tag e sem publicação.
-3. Relatório final: os 24 itens, notas de antes e depois e as perguntas
-   críticas.
+Fase 5 concluída localmente; o relatório final está em
+[FASE_5_RELATORIO_FINAL.md](FASE_5_RELATORIO_FINAL.md). Candidata
+ em , com build de produção do frontend
+aprovado. Spec do Line: 10/10 depois da limpeza do banco de teste local
+(4 contatos órfãos). Ofensas de RuboCop herdadas do agente: zeradas em
+.
+
+Próximo passo, que depende de autorização: push da branch, CI completo e
+decisão sobre a publicação controlada da beta.20. Sem autorização, os
+próximos itens são os P3 da seção 9 do relatório e a medição do Início
+em modo production.
