@@ -77,6 +77,8 @@ const PT_BR_PATTERNS = {
   'MMM d, yyyy h:mm a': "d 'de' MMM 'de' yyyy, HH:mm",
   'MMM dd, yyyy hh:mm a': "dd 'de' MMM 'de' yyyy, HH:mm",
   'LLLL yyyy': "LLLL 'de' yyyy",
+  'MMM d, yyyy · h:mm a': "d 'de' MMM 'de' yyyy · HH:mm",
+  'EEEE, MMM d': "EEEE, d 'de' MMM",
 };
 
 const formatInLocale = (date, pattern) => {
@@ -157,7 +159,7 @@ export const dynamicTime = time => {
  */
 export const dateFormat = (time, df = 'MMM d, yyyy') => {
   const unixTime = fromUnixTime(time);
-  return format(unixTime, df);
+  return formatInLocale(unixTime, df);
 };
 
 /**
