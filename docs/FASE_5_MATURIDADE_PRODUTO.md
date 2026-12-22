@@ -399,10 +399,10 @@ em aparelho físico.
 
 Fase 5 concluída localmente; o relatório final está em
 [FASE_5_RELATORIO_FINAL.md](FASE_5_RELATORIO_FINAL.md). Candidata
- em , com build de produção do frontend
+`0.8.0-beta.20` em `27563ebf68`, com build de produção do frontend
 aprovado. Spec do Line: 10/10 depois da limpeza do banco de teste local
 (4 contatos órfãos). Ofensas de RuboCop herdadas do agente: zeradas em
-.
+`188cf72a0d`.
 
 Próximo passo, que depende de autorização: push da branch, CI completo e
 decisão sobre a publicação controlada da beta.20. Sem autorização, os
