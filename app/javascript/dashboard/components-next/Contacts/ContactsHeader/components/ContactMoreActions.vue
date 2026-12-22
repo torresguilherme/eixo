@@ -56,6 +56,7 @@ const handleContactAction = ({ action }) => {
   >
     <Button
       icon="i-lucide-ellipsis-vertical"
+      :aria-label="t('CONVERSATION.HEADER.MORE_ACTIONS')"
       color="slate"
       variant="ghost"
       size="sm"

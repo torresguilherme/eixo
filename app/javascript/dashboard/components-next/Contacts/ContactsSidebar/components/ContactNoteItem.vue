@@ -87,6 +87,7 @@ onMounted(() => {
         color="ruby"
         size="xs"
         icon="i-lucide-trash"
+        :aria-label="t('CONTACTS_LAYOUT.SIDEBAR.NOTES.DELETE_NOTE')"
         class="opacity-0 group-hover/note:opacity-100"
         @click="handleDelete"
       />
@@ -105,6 +106,12 @@ onMounted(() => {
         color="blue"
         size="xs"
         :icon="isExpanded ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+        :aria-label="
+          isExpanded
+            ? t('CONTACTS_LAYOUT.SIDEBAR.NOTES.COLLAPSE')
+            : t('CONTACTS_LAYOUT.SIDEBAR.NOTES.EXPAND')
+        "
+        :aria-expanded="isExpanded"
         @click="() => toggleExpanded()"
       >
         <template v-if="isExpanded">

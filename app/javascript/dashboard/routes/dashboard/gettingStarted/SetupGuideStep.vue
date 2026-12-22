@@ -53,7 +53,7 @@ const isSkipped = computed(() => props.status === 'skipped');
     </span>
     <span
       v-if="step.essential && !isDone"
-      class="px-1.5 py-px text-[10px] font-medium rounded bg-n-amber-3 text-n-amber-11 shrink-0"
+      class="px-1.5 py-px text-[10px] font-medium rounded bg-n-amber-3 text-n-amber-12 shrink-0"
     >
       {{ t('SETUP_GUIDE.BADGES.ESSENTIAL') }}
     </span>

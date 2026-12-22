@@ -85,7 +85,7 @@ const remaining = computed(() => props.progress.total - props.progress.done);
               </span>
               <span
                 v-if="step.essential"
-                class="px-1.5 text-[11px] leading-[18px] font-medium rounded-md bg-n-amber-3 text-n-amber-11"
+                class="px-1.5 text-[11px] leading-[18px] font-medium rounded-md bg-n-amber-3 text-n-amber-12"
               >
                 {{ t('SETUP_GUIDE.BADGES.ESSENTIAL') }}
               </span>
