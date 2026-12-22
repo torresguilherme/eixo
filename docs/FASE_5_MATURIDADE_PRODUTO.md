@@ -395,6 +395,56 @@ em aparelho físico.
   às 17:24 por uma execução sem transação. Não foi limpo. Ainda é preciso
   confirmar no CI se a falha herdada tem a mesma causa.
 
+## Encerramento — pendências técnicas (22/12/2026, noite)
+
+Rodada a partir de `1017b9b4e1`.
+
+- **Line (7 falhas na CI):** a causa foi confirmada no log da CI do
+  `main` (`got: "Contact 561"`, em banco novo). `ExecutionEvidence` roda
+  fora da transação e apagava só a conta: contatos, conversas e caixas
+  usam `destroy_async`, o job nunca rodava e sobravam 4 contatos. O Line,
+  que conta `Contact.all`, falhava quando rodava depois no mesmo
+  processo. Correção na origem (`2c44692db6`), sem tocar no spec do Line.
+  O mesmo tratamento foi aplicado a `conversation_data_exports` e
+  `event_sync_concurrency`. Verificado com o banco `eixo_f42_spec`
+  recriado e uma contagem de todas as tabelas depois de cada spec: sobra
+  só um `active_storage_blob` (remoção assíncrona por desenho).
+- **Extrator de PDF (1 falha na CI):** `spec/assets/sample.pdf` foi
+  gravado como texto (autocrlf) e o blob perdeu 198 bytes; na CI (Linux)
+  o xref apontava para o lugar errado (`MalformedPDFError`). Agora
+  `*.pdf` é binário e o arquivo volta aos 3.028 bytes originais
+  (`cb95804c6d`). O blob antigo reproduz a falha no laboratório e o novo
+  passa. O extrator não mudou: continua recusando PDF corrompido,
+  criptografado ou digitalizado, com limites de páginas e caracteres.
+- **RuboCop (7 ofensas):** zeradas em `188cf72a0d`, só estilo.
+- **Páginas públicas (116 falhas):** a causa era o laboratório, não o
+  código. O contêiner herdava `VITE_RUBY_MODE=production` e
+  `VITE_RUBY_PUBLIC_OUTPUT_DIR=vite-f3` de outra fase. Sem essas
+  variáveis, `pnpm exec vite build --mode test` gera `public/vite-test`,
+  como o `autoBuild` da CI faz. Resultado: `spec/controllers/public`, 211
+  exemplos, 0 falhas, com assets reais e sem mocks (Pix público, prévia e
+  aceite de proposta, portais).
+- **E2E "secretary flow" (falhava no `main` desde a beta.19):**
+  - o seletor encontrava primeiro o rótulo oculto da seleção em massa;
+  - a proposta de teste não tinha itens nem moeda, e a regra de saldo
+    recusava o Pix, com razão;
+  - ao rodar contra o laboratório apareceu um defeito real: a API dizia
+    "Translation missing: pt_BR.pix.proposal_balance". Havia 22 chaves
+    de backend sem pt-BR (Pix, visualizações salvas, edição em massa,
+    campos personalizados, catálogo e agente de IA), todas traduzidas.
+  - Commit `954c2a46e2`. Telas 7/7 e API 1/1 contra a conta fictícia 26.
+- **Acessibilidade (`400832c32e`):**
+  - iniciais dos avatares;
+  - selos teal e amber (Aceita, Paga, Pendente);
+  - botões azuis outline, ghost e link no escuro;
+  - "Padrão" nos ajustes do funil;
+  - o funil passou a ser selecionável pelo teclado.
+  - axe-core com 0 violações nas 12 telas, nas quatro combinações (390 e
+    1440 px, claro e escuro).
+- **P3 de API, não alterado:** uma proposta criada pela API sem moeda
+  fica com `currency` vazio, e o Pix a recusa ("em reais"). A interface
+  sempre envia BRL.
+
 ## Próxima ação
 
 Fase 5 concluída localmente; o relatório final está em
