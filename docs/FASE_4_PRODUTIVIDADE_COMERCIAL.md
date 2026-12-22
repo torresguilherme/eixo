@@ -385,3 +385,14 @@ candidata local 0.8.0-beta.19 tem a aplicação em `b2a9f074a0`.
 Próxima ação exata: aguardar a autorização para push, merge e
 publicação da beta.19, seguindo o roteiro de `BETA_18_PUBLICACAO_CONTROLADA.md`.
 A Fase 5 não deve ser iniciada antes dessa autorização.
+
+## Publicação da beta.19 (22/12/2026)
+
+A beta.19 está em produção desde as 11h19 BRT. A revisão é `5bb0b02459`,
+merge da branch no `main` com a tag `v0.8.0-beta.19`, e a imagem amd64 é
+`sha256:d24b8306…`. O registro completo, com validação final, CI,
+backup, corte, smoke e retorno, está em
+[BETA_19_PUBLICACAO_CONTROLADA.md](BETA_19_PUBLICACAO_CONTROLADA.md).
+Depois dela, o `main` recebeu a correção de teste `580bfe58ff`, em
+`5a31119076`. A Fase 4 está encerrada. A continuidade segue em
+[FASE_5_MATURIDADE_PRODUTO.md](FASE_5_MATURIDADE_PRODUTO.md).
