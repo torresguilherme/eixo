@@ -29,6 +29,18 @@ describe('CalendarEventForm', () => {
     expect(wrapper.emitted('submit')).toBeUndefined();
   });
 
+  it('blocks an end before the start and says so under the field', async () => {
+    const wrapper = mountForm();
+
+    await inputByLabel(wrapper, 'Title').setValue('Medição');
+    await inputByLabel(wrapper, 'Starts at').setValue('2026-02-10T13:00');
+    await inputByLabel(wrapper, 'Ends at').setValue('2026-02-10T12:00');
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('submit')).toBeUndefined();
+    expect(wrapper.text()).toContain('The end must be after the start');
+  });
+
   it('submits a create payload with an undefined id', async () => {
     const wrapper = mountForm();
 

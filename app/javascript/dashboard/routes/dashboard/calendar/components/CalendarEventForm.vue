@@ -81,6 +81,14 @@ const startsAtError = computed(() =>
   form.startsAt ? '' : t('CALENDAR.EVENTS.FORM.REQUIRED_STARTS_AT')
 );
 
+// Same rule as the server (ends_at must be after starts_at), shown under the
+// field instead of a toast. datetime-local values compare as plain strings.
+const endsAtError = computed(() =>
+  form.startsAt && form.endsAt && form.endsAt <= form.startsAt
+    ? t('CALENDAR.EVENTS.FORM.ENDS_BEFORE_START')
+    : ''
+);
+
 const toContactOption = contact => ({
   value: contact.id,
   label: contact.email ? `${contact.name} (${contact.email})` : contact.name,
@@ -197,7 +205,7 @@ const buildPayload = () => ({
 
 const handleSubmit = () => {
   attempt();
-  if (titleError.value || startsAtError.value) return;
+  if (titleError.value || startsAtError.value || endsAtError.value) return;
   emit('submit', { payload: buildPayload(), id: props.event?.id });
 };
 </script>
@@ -251,6 +259,9 @@ const handleSubmit = () => {
         v-model="form.endsAt"
         type="datetime-local"
         :label="t('CALENDAR.EVENTS.FORM.ENDS_AT')"
+        :message="reveal('endsAt', endsAtError)"
+        :message-type="reveal('endsAt', endsAtError) ? 'error' : 'info'"
+        @blur="touch('endsAt')"
       />
     </div>
 

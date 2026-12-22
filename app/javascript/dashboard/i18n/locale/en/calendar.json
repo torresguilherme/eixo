@@ -82,6 +82,7 @@
         "ASSIGNED_TO": "Agent",
         "REQUIRED_TITLE": "The event title is required",
         "REQUIRED_STARTS_AT": "The start time is required",
+        "ENDS_BEFORE_START": "The end must be after the start",
         "REMINDER": "Email reminder",
         "REMINDER_HELP": "Sends an email to the contact before the event."
       }

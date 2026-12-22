@@ -82,6 +82,7 @@
         "ASSIGNED_TO": "Agente",
         "REQUIRED_TITLE": "O título do evento é obrigatório",
         "REQUIRED_STARTS_AT": "O horário de início é obrigatório",
+        "ENDS_BEFORE_START": "O término deve ser depois do início",
         "REMINDER": "Lembrete por e-mail",
         "REMINDER_HELP": "Envia um e-mail ao contato antes do evento."
       }
