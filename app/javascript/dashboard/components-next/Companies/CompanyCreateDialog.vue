@@ -71,14 +71,15 @@ defineExpose({ dialogRef, onSuccess, open });
         <div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             v-model="form.name"
-            :placeholder="t('COMPANIES.DETAIL.PROFILE.FIELDS.NAME')"
+            :label="t('COMPANIES.DETAIL.PROFILE.FIELDS.NAME')"
             :disabled="isLoading"
             custom-input-class="h-8 !pt-1 !pb-1 [&:not(.error,.focus)]:!outline-transparent"
             autofocus
           />
           <Input
             v-model="form.domain"
-            :placeholder="t('COMPANIES.DETAIL.PROFILE.FIELDS.DOMAIN')"
+            :label="t('COMPANIES.DETAIL.PROFILE.FIELDS.DOMAIN')"
+            :placeholder="t('COMPANIES.DETAIL.EDIT.PLACEHOLDERS.DOMAIN')"
             :disabled="isLoading"
             custom-input-class="h-8 !pt-1 !pb-1 [&:not(.error,.focus)]:!outline-transparent"
           />
@@ -86,6 +87,7 @@ defineExpose({ dialogRef, onSuccess, open });
       </div>
       <TextArea
         v-model="form.description"
+        :label="t('COMPANIES.DETAIL.EDIT.DESCRIPTION')"
         :placeholder="t('COMPANIES.DETAIL.PROFILE.DESCRIPTION_PLACEHOLDER')"
         :disabled="isLoading"
         :max-length="280"
