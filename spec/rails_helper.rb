@@ -46,6 +46,11 @@ RSpec.configure do |config|
   # Installation config is cached in Redis, which is not rolled back with the
   # database: start every example without values cached by an earlier one.
   config.before { GlobalConfig.clear_cache }
+  # Current holds thread variables, not CurrentAttributes, so nothing resets
+  # them between examples. ApplicationController resets them after each
+  # request; do the same here, or an account set by AccountBuilder leaks into
+  # the next example (a rolled-back account ended up in a Devise mail).
+  config.after { Current.reset }
 
   config.include FactoryBot::Syntax::Methods
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
