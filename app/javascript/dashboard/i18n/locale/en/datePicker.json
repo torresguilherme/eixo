@@ -2,6 +2,7 @@
   "DATE_PICKER": {
     "PREVIOUS_PERIOD": "Previous period",
     "NEXT_PERIOD": "Next period",
+    "SELECT_RANGE": "Select a date range",
     "WEEK_NUMBER": "Week #{weekNumber}",
     "APPLY_BUTTON": "Apply",
     "CLEAR_BUTTON": "Clear",

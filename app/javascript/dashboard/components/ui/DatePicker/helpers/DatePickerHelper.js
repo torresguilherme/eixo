@@ -18,17 +18,17 @@ import {
   isSameDay,
   isWithinInterval,
 } from 'date-fns';
+import { formatInLocale } from 'shared/helpers/timeHelper';
 
 // Constants for calendar and date ranges
-export const calendarWeeks = [
-  { id: 1, label: 'M' },
-  { id: 2, label: 'T' },
-  { id: 3, label: 'W' },
-  { id: 4, label: 'T' },
-  { id: 5, label: 'F' },
-  { id: 6, label: 'S' },
-  { id: 7, label: 'S' },
-];
+// Weekday initials from Monday to Sunday in the dashboard language
+// (M T W T F S S in English, S T Q Q S S D in Portuguese). 1 January 2024
+// was a Monday.
+export const calendarWeekLabels = () =>
+  [1, 2, 3, 4, 5, 6, 7].map(day => ({
+    id: day,
+    label: formatInLocale(new Date(2024, 0, day), 'EEEEE').toUpperCase(),
+  }));
 
 export const dateRanges = [
   { label: 'DATE_PICKER.DATE_RANGE_OPTIONS.LAST_7_DAYS', value: 'last7days' },
@@ -82,7 +82,10 @@ export const CALENDAR_PERIODS = {
 };
 
 // Utility functions for date operations
-export const monthName = currentDate => format(currentDate, 'MMMM');
+export const monthName = currentDate => {
+  const name = formatInLocale(currentDate, 'LLLL');
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
 export const yearName = currentDate => format(currentDate, 'yyyy');
 
 export const getIntlDateFormatForLocale = () => {

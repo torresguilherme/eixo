@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
-import { format, getMonth, setMonth, startOfMonth } from 'date-fns';
+import { getMonth, setMonth, startOfMonth } from 'date-fns';
+import { formatInLocale } from 'shared/helpers/timeHelper';
 import {
   yearName,
   CALENDAR_TYPES,
@@ -22,8 +23,15 @@ const emit = defineEmits(['selectMonth', 'prev', 'next', 'setView']);
 const { START_CALENDAR } = CALENDAR_TYPES;
 const { MONTH, YEAR } = CALENDAR_PERIODS;
 
-const months = Array.from({ length: 12 }, (_, index) =>
-  format(setMonth(startOfMonth(new Date()), index), 'MMM')
+// Short month names in the dashboard language ("jan", "fev" in Portuguese).
+const months = computed(() =>
+  Array.from({ length: 12 }, (_, index) => {
+    const name = formatInLocale(
+      setMonth(startOfMonth(new Date()), index),
+      'LLL'
+    );
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  })
 );
 
 const activeMonthIndex = computed(() => {

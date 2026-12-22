@@ -1,4 +1,6 @@
+import { setRelativeTimeLocale } from 'shared/helpers/timeHelper';
 import {
+  calendarWeekLabels,
   monthName,
   yearName,
   getIntlDateFormatForLocale,
@@ -31,6 +33,22 @@ describe('Date formatting functions', () => {
 
   it('returns the correct year from a date', () => {
     expect(yearName(testDate)).toBe('2020');
+  });
+
+  it('follows the dashboard language for months and weekdays', () => {
+    setRelativeTimeLocale('pt_BR');
+    expect(monthName(testDate)).toBe('Maio');
+    expect(
+      calendarWeekLabels()
+        .map(day => day.label)
+        .join('')
+    ).toBe('STQQSSD');
+    setRelativeTimeLocale('en');
+    expect(
+      calendarWeekLabels()
+        .map(day => day.label)
+        .join('')
+    ).toBe('MTWTFSS');
   });
 
   it('returns the correct date format for the current locale en-US', () => {

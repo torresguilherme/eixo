@@ -81,7 +81,7 @@ const PT_BR_PATTERNS = {
   'EEEE, MMM d': "EEEE, d 'de' MMM",
 };
 
-const formatInLocale = (date, pattern) => {
+export const formatInLocale = (date, pattern) => {
   if (!isPortuguese()) return format(date, pattern);
   return format(date, PT_BR_PATTERNS[pattern] || pattern, { locale: ptBR });
 };
