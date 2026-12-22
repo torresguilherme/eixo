@@ -496,6 +496,7 @@
       }
     },
     "SIDEBAR": {
+      "LABEL": "Detalhes do contato",
       "TABS": {
         "ATTRIBUTES": "Atributos",
         "HISTORY": "Histórico",
