@@ -96,7 +96,7 @@
 
 ## EIXO continuity
 
-- Start every session from the current phase document: [docs/FASE_4_PRODUTIVIDADE_COMERCIAL.md](docs/FASE_4_PRODUTIVIDADE_COMERCIAL.md) (branch `feat/produtividade-comercial-f4`, worktree `tmp/fase4-worktree`). Earlier phases: `docs/FASE_2_CONTINUIDADE_COMERCIAL.md`, `docs/FASE_3_UNIFICACAO_VISUAL.md`; production state in the latest `docs/BETA_*_PUBLICACAO_CONTROLADA.md`.
+- Start every session from the current phase document: [docs/FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md) (branch `feat/maturidade-produto-f5`, worktree `tmp/fase5-worktree`). Earlier phases: `docs/FASE_2_CONTINUIDADE_COMERCIAL.md`, `docs/FASE_3_UNIFICACAO_VISUAL.md`, `docs/FASE_4_PRODUTIVIDADE_COMERCIAL.md`; production state in the latest `docs/BETA_*_PUBLICACAO_CONTROLADA.md`.
 - Update that document after each stable unit with branch, last commit, state, evidence and the exact next action. Do not deploy, tag, push, merge or reactivate the AI agent without explicit authorization.
 
 ## EIXO AI agent
