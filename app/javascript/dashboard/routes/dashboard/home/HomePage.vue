@@ -119,15 +119,8 @@ const count = value => (value === null || value === undefined ? '—' : value);
 const insights = computed(() => {
   const items = [];
   const unassigned = conversationCounts.value?.unassigned_count || 0;
-  if (!inboxes.value.length && isAdmin.value) {
-    items.push({
-      id: 'no-inbox',
-      icon: 'i-lucide-plug',
-      tone: 'amber',
-      text: t('HOME.INSIGHTS.NO_INBOX'),
-      to: route('settings_inbox_new'),
-    });
-  }
+  // A missing channel is already offered by the conversations and channels
+  // cards, so it is not repeated here.
   // Without the CRM the stats strip shows unassigned instead of tasks.
   if (unassigned && tasks.value) {
     items.push({

@@ -128,6 +128,15 @@
         "HOW_2": "Cadastre as primeiras negociações ou crie a partir de uma conversa.",
         "HOW_3": "Arraste os cards entre as etapas conforme a venda avança."
       },
+      "PIX": {
+        "TITLE": "Recebimento por Pix",
+        "DESCRIPTION": "Informe a chave Pix que vai receber os pagamentos das suas vendas.",
+        "TIME": "2 minutos",
+        "WHY": "Com o recebedor configurado, cada proposta aceita pode virar uma cobrança Pix, e o pagamento aparece na negociação e no Financeiro.",
+        "HOW_1": "Abra Pix e clique em Configurar recebedor.",
+        "HOW_2": "Informe a chave Pix, o nome do recebedor e a cidade, como aparecem no seu banco.",
+        "HOW_3": "Crie a primeira cobrança a partir de uma negociação ou da lista de Pix."
+      },
       "CATALOG": {
         "TITLE": "Catálogo & estoque",
         "DESCRIPTION": "Cadastre produtos, categorias e fornecedores.",

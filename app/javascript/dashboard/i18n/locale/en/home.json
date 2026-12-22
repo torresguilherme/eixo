@@ -34,7 +34,6 @@
     "INSIGHTS": {
       "TITLE": "What needs your attention",
       "ALL_CLEAR": "All caught up. Nothing pending right now.",
-      "NO_INBOX": "Connect WhatsApp or another channel to start receiving customer messages.",
       "OVERDUE_TASKS": "You have {count} overdue task | You have {count} overdue tasks",
       "UNATTENDED": "{count} conversation has no first reply yet | {count} conversations have no first reply yet",
       "UNASSIGNED": "{count} conversation has no assignee | {count} conversations have no assignee",

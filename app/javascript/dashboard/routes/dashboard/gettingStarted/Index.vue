@@ -33,13 +33,15 @@ const orderedSteps = computed(() =>
   sections.flatMap(section => section.steps.map(step => ({ step, section })))
 );
 
-// The step shown on the right. Starts on the first thing still to do, so the
-// admin always lands on "what's next" instead of a list to read.
+// The step shown on the right. Starts on the first thing still to do, essential
+// steps first, so the admin always lands on "what's next" instead of a list.
 const selectedId = ref(null);
 const selected = computed(
   () =>
     orderedSteps.value.find(item => item.step.id === selectedId.value) ||
-    orderedSteps.value.find(item => statusFor(item.step.id) === 'pending') ||
+    orderedSteps.value.find(
+      item => item.step.id === pendingSteps.value[0]?.id
+    ) ||
     orderedSteps.value[0]
 );
 const selectedPosition = computed(
@@ -57,13 +59,22 @@ const selectNext = () => {
   if (next) selectedId.value = next.step.id;
 };
 
+// Pins the step on screen before changing its status: otherwise the default
+// selection (first pending step) would move on its own and "next" would skip
+// the step that followed.
+const pinSelected = () => {
+  selectedId.value = selected.value.step.id;
+};
+
 const markDoneAndAdvance = async () => {
+  pinSelected();
   const wasDone = statusFor(selected.value.step.id) === 'done';
   await markConfigured(selected.value.step.id);
   if (!wasDone) selectNext();
 };
 
 const toggleSkipAndAdvance = async () => {
+  pinSelected();
   const wasSkipped = statusFor(selected.value.step.id) === 'skipped';
   await toggleStep(selected.value.step.id);
   if (!wasSkipped) selectNext();
@@ -97,9 +108,6 @@ onMounted(refreshDetection);
       <header
         class="relative overflow-hidden text-white rounded-lg bg-n-brand-solid p-6 lg:p-8"
       >
-        <div
-          class="absolute rounded-full pointer-events-none -top-24 -right-16 size-72 bg-[#2E6BD8] opacity-25 blur-3xl"
-        />
         <div class="relative flex flex-wrap items-center gap-6">
           <ProgressRing :percent="progressPercent" :size="96" light />
           <div class="flex-1 min-w-[16rem]">
@@ -108,7 +116,7 @@ onMounted(refreshDetection);
             >
               {{ t('SETUP_GUIDE.TITLE') }}
             </p>
-            <h1 class="text-2xl font-semibold leading-snug">
+            <h1 class="text-2xl font-semibold leading-snug text-white">
               {{
                 isComplete
                   ? t('SETUP_GUIDE.HERO.DONE_TITLE')

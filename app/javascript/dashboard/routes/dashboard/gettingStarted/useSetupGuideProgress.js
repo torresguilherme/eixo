@@ -4,13 +4,19 @@ import { useAlert } from 'dashboard/composables';
 import { useStore } from 'dashboard/composables/store';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
+import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import { SETUP_GUIDE_SECTIONS } from './setupGuideSteps';
 
 // Auto-detection reads from stores the dashboard already loads elsewhere. It is
 // best-effort: a step that can't be detected simply stays pending and the admin
 // can mark it done or skip it.
 const DETECTORS = {
-  account: account => Boolean(account?.custom_attributes?.website),
+  // The onboarding form already confirms the company, language and time zone,
+  // so finishing it completes the profile; a website is optional.
+  account: account =>
+    Boolean(account) &&
+    (!account.custom_attributes?.onboarding_step ||
+      Boolean(account.custom_attributes?.website)),
   inboxes: (_account, store) =>
     Boolean(store.getters['inboxes/getInboxes']?.length),
   agents: (_account, store) =>
@@ -21,6 +27,8 @@ const DETECTORS = {
   portals: (_account, store) => (store.getters['portals/count'] || 0) > 0,
   pipelines: (_account, _store, crm) => Boolean(crm?.getPipelines?.length),
   aiAgent: (_account, _store, _crm, ai) => Boolean(ai?.getActiveAgents?.length),
+  pixReceiver: (_account, _store, _crm, _ai, pix) =>
+    Boolean(pix?.getReceiver?.configured),
   canned: (_account, store) =>
     Boolean(store.getters.getCannedResponses?.length),
 };
@@ -44,6 +52,15 @@ const useAiAgentsIfAvailable = () => {
   }
 };
 
+// And for the Pix receiver, read from the same store the Pix screen uses.
+const usePixIfAvailable = () => {
+  try {
+    return usePixChargesStore();
+  } catch {
+    return null;
+  }
+};
+
 export function useSetupGuideProgress(
   account,
   sections = SETUP_GUIDE_SECTIONS
@@ -51,6 +68,7 @@ export function useSetupGuideProgress(
   const store = useStore();
   const pipelinesStore = usePipelinesIfAvailable();
   const aiAgentsStore = useAiAgentsIfAvailable();
+  const pixStore = usePixIfAvailable();
   const { t } = useI18n();
   const isRefreshing = ref(false);
 
@@ -66,7 +84,7 @@ export function useSetupGuideProgress(
     const step = allSteps.value.find(item => item.id === id);
     const detector = step?.detect && DETECTORS[step.detect];
     return detector
-      ? detector(account.value, store, pipelinesStore, aiAgentsStore)
+      ? detector(account.value, store, pipelinesStore, aiAgentsStore, pixStore)
       : false;
   };
 
@@ -106,6 +124,9 @@ export function useSetupGuideProgress(
         store.dispatch('portals/index'),
         pipelinesStore?.ensureLoaded(),
         aiAgentsStore?.fetch(),
+        pixStore && !pixStore.getReceiver?.configured
+          ? pixStore.fetchReceiver()
+          : null,
         store.dispatch('getCannedResponse'),
       ]);
     } finally {
