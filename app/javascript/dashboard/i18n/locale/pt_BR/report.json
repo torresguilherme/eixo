@@ -804,6 +804,7 @@
     "HEADER": "Visão geral",
     "LIVE": "Em tempo real",
     "HEATMAP_ARIA_LABEL": "{metric} por dia e hora",
+    "HEATMAP_SUMMARY": "{count} dia nas 24 horas. | {count} dias nas 24 horas.",
     "ACCOUNT_CONVERSATIONS": {
       "HEADER": "Conversas Abertas",
       "LOADING_MESSAGE": "Carregando métricas de conversa...",

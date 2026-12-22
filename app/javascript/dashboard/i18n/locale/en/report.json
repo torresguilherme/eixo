@@ -804,6 +804,7 @@
     "HEADER": "Overview",
     "LIVE": "Live",
     "HEATMAP_ARIA_LABEL": "{metric} by day and hour",
+    "HEATMAP_SUMMARY": "{count} day across 24 hours. | {count} days across 24 hours.",
     "ACCOUNT_CONVERSATIONS": {
       "HEADER": "Open Conversations",
       "LOADING_MESSAGE": "Loading conversation metrics...",
