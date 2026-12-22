@@ -190,6 +190,42 @@ Achados registrados para depois:
 - Terminologia: "Salesbot" é o nome do recurso (`docs/PRODUTO.md`) e
   fica como nome próprio no glossário.
 
+## F5.1 — jornada do autônomo até o Pix pago (commit `374e746c3e`)
+
+Conta 25 (Ateliê, uma pessoa, sem canal), conduzida só pela interface,
+exceto o webhook assinado, que simula a automação do banco.
+
+| # | Etapa | Resultado | Achado ou correção |
+|---|---|---|---|
+| 1 | Funil por modelo "Prestação de serviços" | Aprovada | Um clique, com indicador de carregamento |
+| 2 | Negociação com contato novo | Aprovada após correção | Criar contato no próprio campo; Salvar espera a criação |
+| 3 | Prévia da negociação → Nova proposta | Aprovada após correção | A seção comercial vinha recolhida e escondia a ação |
+| 4 | Proposta com 2 itens e 5% de desconto | Aprovada | Título agora vem da negociação; total R$ 8.740,00 conferido |
+| 5 | Página pública e aceite | Aprovada após correção | Quantidade "1.0" → "1"; botões nas cores da marca |
+| 6 | Aceite → etapa | Aprovada | A negociação vai para "Acompanhamento" e continua aberta |
+| 7 | Pix sem configuração prévia | Aprovada | O recebedor é informado no próprio formulário e fica salvo |
+| 8 | Entrada de 50% editada e marcada como paga | Aprovada com ressalva | Marcar como Pago no seletor não pede confirmação (P2, pendente) |
+| 9 | Cobrança do saldo | Aprovada | O valor sugerido é o saldo (R$ 4.370,00) |
+| 10 | Webhook assinado enviado duas vezes | Aprovada | HTTP 200 nas duas vezes, sem duplicar o recebimento |
+| 11 | Quitação → negociação | Aprovada | "Ganha" só com a quitação; o parcial manteve aberta (regra do `FollowMoneyService`) |
+| 12 | Financeiro | Aprovada após correção | Os Pix pagos antes de existir conta ficam "aguardando conciliação" (regra da Fase 2). O bloco agora explica o motivo e o estado vazio não promete lançamento automático. "Registrar recebimento" lança na conta Caixa |
+| 13 | Limite de sessões (achado lateral) | Aprovada após correção | Data em inglês e "Chrome on Windows" → pt-BR; layout no celular |
+
+Pendentes desta jornada:
+
+- P2: marcar uma cobrança como Paga direto no seletor, sem confirmação.
+- P2: a página da proposta não mostra quanto já foi recebido nem o
+  saldo. A aba "Propostas e pagamentos" da negociação mostra.
+- Decisão de produto: o valor da negociação (R$ 9.200,00) não acompanha
+  o total da proposta aceita (R$ 8.740,00). A regra não foi alterada.
+- Decisão de produto, não alterada: a conta Caixa é criada quando o
+  Financeiro é aberto pela primeira vez. Uma tentativa de criá-la no
+  primeiro Pix quebrou sete testes da regra da Fase 2 e foi revertida.
+- P3: "Identificador da transação" é um termo técnico no formulário do Pix.
+- P3: a tela de login diz "CRM com pipelines" (glossário: funil).
+- P3: "Voltar" centralizado abaixo do cabeçalho na proposta e no Pix, e
+  situação repetida (seletor e selo).
+
 ## Ferramentas de exploração
 
 - `tmp/f5-web.sh` (no contêiner, em `/tmp/f5-web.sh`) recompila o
@@ -201,14 +237,23 @@ Achados registrados para depois:
   `shot()`, que salva a captura e imprime o texto da tela. Também
   registra erros de console e respostas HTTP com status 400 ou mais. Os
   passos ficam em `tmp/f5-steps/`.
+- `tmp/f5-lint.sh [caminhos do vitest]`: ESLint com `--fix` e Vitest no
+  `eixo-b19-static`. Reabre o contêiner se ele tiver parado e só copia de
+  volta leituras não vazias. Não use laços manuais de `docker exec cat`:
+  com o contêiner parado, um deles esvaziou 14 arquivos (recuperados).
+- `tmp/f5-pix-webhook.rb <id da cobrança>` (rodar com `rails runner` no
+  contêiner, a partir de `/tmp/f5-pix-webhook.rb`) envia duas vezes o
+  webhook assinado.
+- O explorador sai da conta ao final. Se o limite de sessões for
+  atingido, ele usa "Encerrar todas as sessões" na própria tela.
 - Fixture da conta 25 (Ateliê, autônomo): `tmp/f5-fx-b.json`. Uma conta
   nova sai de `/tmp/f51.rb` (veja a seção Laboratório).
 
 ## Próxima ação
 
-Continuar a jornada da conta 25 pela interface: abrir a negociação
-"Banheiro suíte — Rafael Teixeira", criar a proposta (com e sem
-catálogo), revisar, simular o envio e o aceite, gerar o Pix simulado,
-registrar pagamento parcial e depois o restante, e conferir o
-Financeiro e o histórico. Em seguida: Casa Ipê Interiores com equipe
-(recorte B), matriz de cobertura e glossário.
+Recorte B, segunda parte: criar a Casa Ipê Interiores com
+administrador, vendedores, atendente e dados realistas (fixture
+permitida para dados). Depois, avaliar convites, permissões,
+visibilidade das negociações ("só as próprias"), equipes, catálogo e
+campos personalizados como administrador, e a operação como vendedor.
+Em seguida, montar a matriz de cobertura e o glossário.
