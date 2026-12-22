@@ -148,6 +148,7 @@ const inboxIcon = computed(() => {
       <Button
         v-if="showAnalytics"
         v-tooltip.top="t('CAMPAIGN.WHATSAPP.CARD.ANALYTICS')"
+        :aria-label="t('CAMPAIGN.WHATSAPP.CARD.ANALYTICS')"
         variant="faded"
         size="sm"
         color="slate"

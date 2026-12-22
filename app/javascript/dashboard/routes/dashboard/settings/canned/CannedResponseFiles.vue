@@ -160,6 +160,7 @@ const { isOverDropZone } = useDropZone(dropZone, { onDrop: addFiles });
         </div>
         <Button
           v-tooltip.top="t('CANNED_MGMT.FILES.REMOVE')"
+          :aria-label="t('CANNED_MGMT.FILES.REMOVE')"
           type="button"
           ghost
           slate

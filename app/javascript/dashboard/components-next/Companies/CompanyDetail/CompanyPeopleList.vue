@@ -147,6 +147,7 @@ const removeContact = async contact => {
         </div>
         <Button
           v-tooltip.top="t('COMPANIES.DETAIL.CONTACTS.ACTIONS.REMOVE')"
+          :aria-label="t('COMPANIES.DETAIL.CONTACTS.ACTIONS.REMOVE')"
           icon="i-lucide-unlink"
           slate
           sm

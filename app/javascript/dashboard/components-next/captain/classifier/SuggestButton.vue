@@ -12,6 +12,7 @@ const emit = defineEmits(['click']);
 <template>
   <NextButton
     v-tooltip.top="$t('CONVERSATION.SUGGESTIONS.SUGGEST')"
+    :aria-label="$t('CONVERSATION.SUGGESTIONS.SUGGEST')"
     :variant="isActive ? 'faded' : 'ghost'"
     blue
     xs

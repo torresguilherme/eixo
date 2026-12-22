@@ -188,6 +188,7 @@ const openDelete = inbox => {
             >
               <Button
                 v-tooltip.top="$t('INBOX_MGMT.VIEW_CONVERSATIONS')"
+                :aria-label="$t('INBOX_MGMT.VIEW_CONVERSATIONS')"
                 icon="i-woot-messages"
                 slate
                 sm
@@ -202,6 +203,7 @@ const openDelete = inbox => {
               <Button
                 v-if="isAdmin"
                 v-tooltip.top="$t('INBOX_MGMT.SETTINGS')"
+                :aria-label="$t('INBOX_MGMT.SETTINGS')"
                 icon="i-woot-settings"
                 slate
                 sm
@@ -210,6 +212,7 @@ const openDelete = inbox => {
             <Button
               v-if="isAdmin"
               v-tooltip.top="$t('INBOX_MGMT.DELETE.BUTTON_TEXT')"
+              :aria-label="$t('INBOX_MGMT.DELETE.BUTTON_TEXT')"
               icon="i-woot-bin"
               slate
               sm

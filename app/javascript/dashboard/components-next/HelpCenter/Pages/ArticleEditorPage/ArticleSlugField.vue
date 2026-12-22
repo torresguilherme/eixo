@@ -97,6 +97,9 @@ const saveSlug = () => {
           v-tooltip.top="
             t('HELP_CENTER.EDIT_ARTICLE_PAGE.ARTICLE_PROPERTIES.SLUG_USE_TITLE')
           "
+          :aria-label="
+            t('HELP_CENTER.EDIT_ARTICLE_PAGE.ARTICLE_PROPERTIES.SLUG_USE_TITLE')
+          "
           icon="i-lucide-refresh-cw"
           size="xs"
           variant="ghost"

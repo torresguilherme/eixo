@@ -74,6 +74,7 @@ const handleDismiss = () => {
   <div ref="containerRef" class="relative">
     <Button
       v-tooltip="$t('BULK_ACTION.MACROS.EXECUTE_MACRO')"
+      :aria-label="$t('BULK_ACTION.MACROS.EXECUTE_MACRO')"
       icon="i-lucide-toy-brick"
       slate
       xs

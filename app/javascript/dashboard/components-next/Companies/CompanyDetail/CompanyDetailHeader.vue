@@ -225,6 +225,13 @@ const handleDelete = () => {
                 })
               : t('COMPANIES.DETAIL.PROFILE.ACTIONS.REFRESH')
           "
+          :aria-label="
+            enrichedAt
+              ? t('COMPANIES.DETAIL.HEADER.REFRESH_WITH_TIME', {
+                  time: enrichedAt,
+                })
+              : t('COMPANIES.DETAIL.PROFILE.ACTIONS.REFRESH')
+          "
           icon="i-lucide-refresh-cw"
           variant="ghost"
           color="slate"
