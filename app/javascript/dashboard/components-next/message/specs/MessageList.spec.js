@@ -9,6 +9,12 @@ vi.mock('dashboard/composables/store.js', () => ({
   useMapGetter: () => ref({}),
 }));
 
+// The commercial status (proposal/Pix links) reads the account from the
+// route; it is outside what this spec checks, so it reports no links.
+vi.mock('dashboard/composables/crm/useConversationCommercialRefs', () => ({
+  useConversationCommercialRefs: () => new Map(),
+}));
+
 const MessageStub = defineComponent({
   props: {
     id: { type: Number, required: true },
