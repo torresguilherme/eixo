@@ -48,6 +48,7 @@
       "EMPTY_DESCRIPTION": "Quando um cliente mandar mensagem, ela aparece aqui.",
       "NO_INBOX_TITLE": "Nenhum canal conectado",
       "NO_INBOX_DESCRIPTION": "Conecte o WhatsApp, Instagram, e-mail ou o chat do site para receber mensagens.",
+      "NO_INBOX_DESCRIPTION_MEMBER": "Quando um administrador conectar o WhatsApp, o Instagram, o e-mail ou o chat do site, as conversas aparecem aqui.",
       "CONNECT_CHANNEL": "Conectar canal"
     },
     "TASKS": {

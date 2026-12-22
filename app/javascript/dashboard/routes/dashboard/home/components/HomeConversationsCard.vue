@@ -83,7 +83,11 @@ const lastMessage = conversation => {
       v-else-if="!hasInboxes"
       icon="i-lucide-plug"
       :title="t('HOME.CONVERSATIONS.NO_INBOX_TITLE')"
-      :description="t('HOME.CONVERSATIONS.NO_INBOX_DESCRIPTION')"
+      :description="
+        isAdmin
+          ? t('HOME.CONVERSATIONS.NO_INBOX_DESCRIPTION')
+          : t('HOME.CONVERSATIONS.NO_INBOX_DESCRIPTION_MEMBER')
+      "
       :action-label="isAdmin ? t('HOME.CONVERSATIONS.CONNECT_CHANNEL') : ''"
       :action-to="{ name: 'settings_inbox_new', params: { accountId } }"
     />

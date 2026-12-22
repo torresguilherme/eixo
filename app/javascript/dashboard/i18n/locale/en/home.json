@@ -48,6 +48,7 @@
       "EMPTY_DESCRIPTION": "When a customer sends a message, it shows up here.",
       "NO_INBOX_TITLE": "No channel connected",
       "NO_INBOX_DESCRIPTION": "Connect WhatsApp, Instagram, email or the website chat to receive messages.",
+      "NO_INBOX_DESCRIPTION_MEMBER": "When an administrator connects WhatsApp, Instagram, email or the website chat, conversations show up here.",
       "CONNECT_CHANNEL": "Connect channel"
     },
     "TASKS": {
