@@ -165,7 +165,11 @@ export function useSetupGuideProgress(
         store.dispatch('labels/get'),
         store.dispatch('portals/index'),
         pipelinesStore?.ensureLoaded(),
-        aiAgentsStore?.fetch(),
+        // The AI agent API is for administrators; an agent's home would
+        // only collect a 401 in the console.
+        store.getters.getCurrentRole === 'administrator'
+          ? aiAgentsStore?.fetch()
+          : null,
         pixStore && !pixStore.getReceiver?.configured
           ? pixStore.fetchReceiver()
           : null,
