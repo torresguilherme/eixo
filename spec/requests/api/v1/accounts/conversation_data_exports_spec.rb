@@ -162,12 +162,16 @@ RSpec.describe 'Conversation data exports', type: :request do
   context 'when Sidekiq runs the committed request' do
     self.use_transactional_tests = false
 
+    # destroy! only enqueues destroy_async outside the rollback; run those jobs
+    # here so contact inboxes, working hours and tokens do not leak.
     after do
-      account.conversations.destroy_all
-      account.contacts.destroy_all
-      account.inboxes.destroy_all
-      account.destroy!
-      admin.destroy!
+      perform_enqueued_jobs(only: ActiveRecord::DestroyAssociationAsyncJob) do
+        account.conversations.destroy_all
+        account.contacts.destroy_all
+        account.inboxes.destroy_all
+        admin.destroy!
+        account.destroy!
+      end
     end
 
     it 'selects matches at job execution and publishes a downloadable CSV' do

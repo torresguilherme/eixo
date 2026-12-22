@@ -4,6 +4,8 @@ require 'timeout'
 # Runs outside the transactional rollback so two writers can use separate
 # committed connections and actually overlap. Cleanup is explicit.
 RSpec.describe GoogleCalendar::EventSync do
+  include ActiveJob::TestHelper
+
   self.use_transactional_tests = false
 
   let(:account) { create(:account) }
@@ -20,8 +22,10 @@ RSpec.describe GoogleCalendar::EventSync do
     CalendarEvent.where(account_id: account.id).delete_all
     CalendarConnection.where(account_id: account.id).delete_all
     Audited::Audit.where(associated: account).delete_all
-    account.users.to_a.each(&:destroy!)
-    account.destroy!
+    perform_enqueued_jobs(only: ActiveRecord::DestroyAssociationAsyncJob) do
+      account.users.to_a.each(&:destroy!)
+      account.destroy!
+    end
   end
 
   it 'creates a single remote event when two syncs race for the same calendar event' do
