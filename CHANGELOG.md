@@ -6,6 +6,49 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.20]
+
+Candidata local da maturidade do produto: primeiro acesso, clareza,
+permissões, acessibilidade e textos em português. Ainda não publicada.
+Veja [FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md).
+
+### Adicionado
+
+- O início e o guia levam a conta nova até o primeiro resultado
+  comercial: contato, negociação, proposta e Pix.
+- O formulário de negociação cria o contato ou a empresa sem sair dele.
+- A proposta mostra quanto já entrou por Pix e quanto falta receber.
+
+### Alterado
+
+- Marcar uma cobrança Pix como paga pede confirmação, e uma cobrança
+  nova já vem com o recebedor salvo da conta.
+- Telas vazias de Início, Financeiro e Pix não pedem ao agente o que só
+  um administrador pode fazer.
+- Textos em português: "equipe" no lugar de "time", "EIXO" no lugar de
+  "Chatwoot", "situação" em Agenda e Consultas, "Central de Ajuda" em toda
+  a interface, menu em caixa de frase, e o txid e o segredo do webhook do
+  Pix explicados.
+- No celular, o menu lateral fecha quando a página muda, e o zoom deixa de
+  ser bloqueado.
+
+### Corrigido
+
+- O relatório de vendas respeita a visibilidade "cada agente vê as suas"
+  e não mostra mais os totais dos outros vendedores.
+- O início de um agente não consulta mais o agente de IA, o que gerava
+  erro 401.
+- Acessibilidade: a página declara o idioma, os botões só com ícone têm
+  nome, os campos estão ligados aos rótulos, e o texto secundário, os
+  selos e o tema escuro passam a ter contraste mínimo de 4,5:1 nas telas
+  auditadas com axe.
+
+### Segurança
+
+- vite 6.4.6, papaparse 5.7.1, rubyzip 3.9.0, action_text-trix 2.1.21 e
+  omniauth 2.4.3; overrides nas dependências dos testes Playwright. O jwt
+  continua em 2.x por exigência de googleauth, signet e twilio-ruby.
+
 ## [0.8.0-beta.19] — 2026-12-22
 
 Pré-release da produtividade comercial: encontrar, organizar e atualizar
