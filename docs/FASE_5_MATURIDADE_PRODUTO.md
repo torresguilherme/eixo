@@ -274,6 +274,63 @@ Pendências registradas:
   EIXO.
 - P3: "Catálogo & estoque" no guia.
 
+## F5.3 — Desempenho no laboratório
+
+Medido pelo navegador: tempo de cada chamada à API ao abrir o Início, o
+funil e o Financeiro com a conta da Casa Ipê.
+
+| Medição | Resultado |
+|---|---|
+| Navegador, abrindo o Início (cerca de 30 chamadas) | 1 a 7 s por chamada; `cache_keys` 7 vezes, até 7,3 s |
+| Uma chamada por vez, dentro do contêiner (curl) | 28 a 35 ms; `deals?page=1` 95 ms |
+| Uma chamada por vez, pelo proxy do laboratório | 34 a 52 ms |
+| 30 chamadas simultâneas, dentro do contêiner | mín. 1,3 s, mediana 4,5 s, máx. 8,6 s |
+
+Conclusão: a lentidão é do ambiente. O servidor roda em modo
+development (recarga de código, Bullet, Tidewave, 5 threads), e as
+consultas respondem em dezenas de milissegundos. Não houve consulta lenta
+nem N+1 grave nas telas medidas; o Bullet só apontou um `includes`
+desnecessário na lista de Pix. Observação de produto (P3): o cliente com
+cache herdado consulta `cache_keys` uma vez por modelo; não foi alterado.
+Um número de produção exige medir em modo production, o que não foi
+feito.
+
+## F5.G — Acessibilidade e responsividade (axe-core 4, WCAG 2 A/AA)
+
+Varredura com `tmp/f5-steps/50-auditoria.cjs` em 12 telas (Início,
+guia, CRM: visão geral, funil, negociações e ajustes; propostas, Pix,
+Financeiro, contatos, equipes, agentes), como administradora da Casa
+Ipê. Nenhuma tela tem rolagem lateral a 390 px.
+
+| Rodada | Violações |
+|---|---|
+| 390 px, claro, antes | `html-has-lang` e `meta-viewport` nas 12 telas; `color-contrast` em 8; `role-img-alt` em 3; `button-name` em 2 (11 botões) |
+| 390 px, claro, depois | só `color-contrast` das iniciais dos avatares, em contatos e agentes (cor gerada por nome) |
+| 1440 px, escuro, antes | `button-name` (nova conversa) e `color-contrast` (busca da barra lateral) nas 12 telas |
+| 1440 px, escuro, depois | iniciais dos avatares (contatos) e um texto secundário nos ajustes do funil |
+
+Correções: `924ccc080c`, `f551d5a951`, `5498f05352`. Isto não é uma
+declaração de conformidade WCAG. Não houve teste com leitor de tela nem
+em aparelho físico.
+
+## Matriz de cobertura (F5.1 a F5.G)
+
+| Módulo | Funciona | Encontrável | PT-BR | Visual | 390 px | Permissões | Estado |
+|---|---|---|---|---|---|---|---|
+| Primeiro acesso e guia | Sim | Sim | Sim | Sim | Sim | Sim | Aprovada |
+| Início | Sim | Sim | Sim | Sim | Sim | Sim (agente sem canal) | Aprovada |
+| CRM: funil, negociação, modelos | Sim | Sim | Sim | Sim | Sim | Sim | Aprovada |
+| CRM: visibilidade e relatório | Sim | Ressalva (no fim dos ajustes) | Sim | Sim | Sim | Corrigida (P1) | Aprovada com ressalvas |
+| Propostas e página pública | Sim | Sim | Sim | Sim | Não testada a 390 px | Sim | Aprovada com ressalvas |
+| Pix (cobrança, saldo, webhook) | Sim | Sim | Ressalva ("Identificador da transação") | Sim | Sim | Sim | Aprovada com ressalvas |
+| Financeiro e conciliação | Sim | Sim | Sim | Sim | Sim | Sim (financeiro precisa ser admin) | Aprovada com ressalvas |
+| Contatos | Sim | Sim | Sim | Ressalva (iniciais) | Sim | Não testada | Aprovada com ressalvas |
+| Equipes e agentes | Sim | Corrigida | Corrigida | Sim | Sim | Sim | Aprovada |
+| Conversas e canais | Não testada | | | | | | Bloqueada por integração externa (sem canal no laboratório) |
+| Agente de IA | Não testada | | | | | | Não testada (recorte E, só com provedores simulados) |
+| Catálogo, Agenda, Consultas, Rastreamento | Não testada | | | | | | Não testada |
+| Relatórios gerais, Campanhas, Central de Ajuda | Não testada | | | | | | Não testada |
+
 ## Glossário (pt-BR)
 
 | Termo no EIXO | Evitar | Observação |
@@ -317,10 +374,12 @@ Pendências registradas:
 
 ## Próxima ação
 
-1. F5.3, lentidão do laboratório: o POST de contato leva cerca de 10 s e
-   as telas levam de 5 a 12 s para carregar. Medir no `development.log`
-   e separar o que é ambiente (dev, Bullet, sem cache) do que é produto.
-2. Menções a "Chatwoot" que aparecem na tela.
-3. Matriz de cobertura por módulo, a 390 px e no tema escuro, com axe.
-4. Atendente com um canal de site local (sem serviço externo).
-5. Recortes C a H, depois a candidata beta.20 local.
+1. Módulos não testados na matriz: Catálogo, Agenda, Consultas,
+   Rastreamento, Relatórios e Central de Ajuda. Usar a jornada da Casa
+   Ipê, como administrador e como agente.
+2. Proposta e página pública a 390 px; avatar com contraste mínimo nas
+   iniciais.
+3. Recorte E (agente de IA só no laboratório, com provedores simulados)
+   e F5.4 (CI: MessageList, alertas restantes).
+4. Candidata beta.20 local: notas, verificação completa e lista de
+   commits. Sem tag e sem publicação.
