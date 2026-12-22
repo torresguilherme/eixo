@@ -571,9 +571,74 @@ traduzido ("7 dias nas 24 horas."), conferido no navegador. Encontrada e
 corrigida uma regressão desta fase: a data longa das linhas quebrava
 sobre o dia da semana; agora "16 de dez".
 
+### Desempenho com o build de produção (22/12/2026)
+
+**Ambiente (local, não é capacidade da VPS):** contêiner `eixo-f42-dev`
+no Docker Desktop do Windows, Rails 8.1 em `RAILS_ENV=production`
+(Puma modo único, 5 threads), bundle `vite build --mode production`,
+Postgres e Redis em contêineres vizinhos, Chromium headless 1440×900 no
+mesmo computador, sem compressão (na VPS o Traefik comprime em br/gzip).
+Conta fictícia "Volume F5 Móveis" (conta 27 do laboratório) criada por
+`tmp/f5-volume-seed.rb`: 3.000 contatos, 300 empresas, 1.500
+negociações (um funil de 7 etapas), 400 conversas com 2.400 mensagens,
+300 propostas e 600 lançamentos. Mediana de 3 visitas com cache quente
+do navegador; "utilizável" = até o primeiro dado real aparecer.
+Roteiro: `tmp/f5-perf.cjs`; resultado bruto: `tmp/f5-perf-prod.json`.
+
+| Tela | Utilizável (ms) | Requisições à API | Duplicadas | CLS | Erros |
+|---|---|---|---|---|---|
+| Login (primeira carga, sem cache) | 302 | — | — | — | 0 |
+| Login → Início | 1.678 | 36 | ver abaixo | — | 0 |
+| Início | 1.201 | 31 | `pipelines`, `labels`, `teams` 2x; `cache_keys` | 0,063 | 0 |
+| Atendimento | 396 | 17 | `cache_keys` 3x | 0,068 | 0 |
+| Contatos | 823 | 14 | `cache_keys` 3x | 0,048 | 0 |
+| Negociações | 1.194 | 18 | `cache_keys` 3x | 0,130 | 0 |
+| Funil (1.500 negociações) | 2.308 | 35 (20 páginas) | `cache_keys` 3x | 0,184 | 0 |
+| Propostas | 706 | 14 | `cache_keys` 3x | 0,051 | 0 |
+| Financeiro | 578 | 17 | `cache_keys` 3x | 0,051 | 0 |
+| Busca global ("cozinha") | 1.183 | 19 | `cache_keys` 3x | 0,138 | 0 |
+
+| Ação | Mediana (ms) |
+|---|---|
+| Ctrl+K: digitar e ver a negociação | 161 |
+| Abrir negociação a partir da lista | 63 |
+| Filtrar negociações por etapa | 138 |
+| Abrir conversa | 103 |
+
+Tarefas longas: no máximo 132 ms (Contatos). Nenhum erro de JavaScript
+nem resposta 4xx/5xx nas medições finais. O JavaScript baixado no
+primeiro acesso soma cerca de 8,4 MB sem compressão (o pacote principal
+tem 4,6 MB, ou 1,27 MB com gzip).
+
+**Achados e decisões (sem nova campanha de otimização):**
+
+- Funil: o quadro carrega até 20 páginas de 25 negociações, uma após a
+  outra (cerca de 65 ms cada no servidor), e mostra o aviso de quadro
+  parcial acima de 500. Testei buscar as páginas 4 a 4 em paralelo: o
+  tempo não mudou (2,2–2,3 s), porque o servidor processa por CPU e as
+  requisições só se enfileiraram (cada uma passou a cerca de 275 ms). A
+  mudança foi descartada, sem commit; o diff ficou na área temporária da
+  sessão. A solução de verdade é paginar por etapa no servidor, que é
+  item de planejamento, não desta beta.
+- CLS do funil (0,12 das 0,18): as colunas vazias são estreitas de
+  propósito e se alargam quando as negociações chegam, no mesmo quadro em
+  que a camada opaca de carregamento some; a métrica conta, mas a pessoa
+  não vê o salto. Testei alinhar o esqueleto ao quadro: sem efeito
+  medido, descartado.
+- Um deslocamento de 4 px do menu lateral (cerca de 0,06) aparece em
+  todo carregamento completo, não na navegação interna; na lista de
+  Negociações a linha de filtros entra acima da tabela (0,05) e na Busca
+  os esqueletos somem (0,08). Ficam como melhoria (P3).
+- Requisições duplicadas: `cache_keys` repetido é comportamento herdado
+  do Chatwoot; `labels`/`teams`/`pipelines` 2x no Início vêm do menu
+  lateral e do guia de configuração, são pequenas (≈30 ms) e não
+  justificam mudança.
+- Não há comparação com uma medição anterior em modo production: ela não
+  existia. A medição em modo desenvolvimento do F5.3 não é comparável.
+
 ## Próxima ação
 
-Branch `feat/maturidade-produto-f5`, worktree `tmp/fase5-worktree`,
-último commit de código `41507a51d7`. Produção continua na beta.19.
-Próximo passo: medir desempenho com Rails e Vite em modo production no
-laboratório, depois push e CI remoto.
+Branch `feat/maturidade-produto-f5`, worktree `tmp/fase5-worktree`.
+Produção continua na beta.19. Desempenho medido em modo production, sem
+mudança de código. Próximo passo: avaliar as 15 ofensas antigas do
+RuboCop, rodar Vitest, ESLint e build completos, depois push e CI remoto.
