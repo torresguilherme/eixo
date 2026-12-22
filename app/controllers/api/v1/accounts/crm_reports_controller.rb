@@ -12,7 +12,9 @@ class Api::V1::Accounts::CrmReportsController < Api::V1::Accounts::BaseControlle
     pipeline = report_pipeline
     return render json: { payload: nil } if pipeline.nil?
 
-    render json: { payload: CrmPipeline::Reports::SalesService.new(account: Current.account, pipeline: pipeline, range: range).perform }
+    report = CrmPipeline::Reports::SalesService.new(account: Current.account, pipeline: pipeline, range: range,
+                                                    account_user: Current.account_user)
+    render json: { payload: report.perform }
   end
 
   private

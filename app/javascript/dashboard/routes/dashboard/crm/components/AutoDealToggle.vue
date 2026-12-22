@@ -107,6 +107,7 @@ watch(() => props.pipeline.id, load, { immediate: true });
     <Switch
       :model-value="isOn"
       :disabled="isLoading || isSaving"
+      :aria-label="t('CRM.AUTO_DEAL.LABEL')"
       @update:model-value="toggle"
     />
     {{ t('CRM.AUTO_DEAL.LABEL') }}
