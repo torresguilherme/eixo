@@ -106,6 +106,9 @@ pt_BR:
       next: 'Próxima ›'
       truncate: '…'
   errors:
+    catalog:
+      products:
+        invalid_limit: 'O limite deve ser um número inteiro entre 1 e %{max}'
     installation_config:
       invalid_billing_help: "A ajuda de cobrança deve ser um objeto JSON com o texto em markdown por idioma, por exemplo {\"pt_BR\": \"...\"}."
       invalid_dpa_signing_url: 'A URL de assinatura do DPA deve ser um link HTTPS para %{host}.'
@@ -290,12 +293,16 @@ pt_BR:
       validations:
         name: 'não deve iniciar ou terminar com símbolos e não deve ter os caracteres: < > / \ @.'
     custom_filters:
+      invalid_type: 'Tipo de visualização inválido.'
+      invalid_visibility: 'A visibilidade da visualização deve ser verdadeira ou falsa.'
+      stale_view: 'Esta visualização mudou em outra sessão. Recarregue e tente de novo.'
       number_of_records: Limite atingido. O número máximo de filtros personalizados permitidos para um usuário por conta é de 1000.
       invalid_attribute: Chave de atributo inválido - [%{key}]. A chave deve ser uma das [%{allowed_keys}] ou um atributo personalizado definido na conta.
       invalid_operator: Operador inválido. Os operadores permitidos para %{attribute_name} são [%{allowed_keys}].
       invalid_query_operator: Operador de consulta deve ser "E" ou "OU".
       invalid_value: Valor inválido. Os valores fornecidos para %{attribute_name} são inválidos
     custom_attribute_definition:
+      invalid_field_value: '%{name} tem um valor inválido.'
       attribute_key_format: deve conter apenas letras, números, sublinhados, hífens, e pontos
       key_conflict: A chave fornecida não é permitida pois pode entrar em conflito com os atributos padrão.
     mfa:
@@ -340,6 +347,8 @@ pt_BR:
     filter:
       invalid: 'Valor de filtro inválido'
     crm_pipeline:
+      invalid_bulk_edit: 'Selecione até 25 negociações e uma alteração válida.'
+      invalid_bulk_labels: 'Selecione até 100 contatos e até 25 etiquetas desta conta.'
       automation_flows:
         answer_invalid: 'Essa resposta não é válida. Por favor, tente novamente.'
       pipeline_has_deals: 'Não é possível excluir um funil que ainda tem negociações'

@@ -17,3 +17,7 @@ pt_BR:
       copy: 'Copiar código'
       unavailable: 'Esta cobrança Pix não está mais disponível.'
       footer: 'Gerado em %{date}'
+    proposal_balance: 'deve caber no saldo que falta receber da proposta, em reais'
+    deal_balance: 'deve caber no saldo disponível da negociação, em reais'
+    proposal_deal_mismatch: 'Esta proposta pertence a outra negociação.'
+    receipt_already_recorded: 'Com o recebimento Pix registrado, o valor, a situação e os vínculos ficam travados.'

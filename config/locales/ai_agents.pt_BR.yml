@@ -34,3 +34,20 @@ pt_BR:
         no_text: 'Nenhum texto legível foi encontrado neste arquivo.'
         no_records: 'Nenhuma linha foi encontrada neste arquivo.'
         internal_error: 'Não foi possível ler o arquivo. Confira e tente de novo.'
+    activity:
+      invalid_filter: 'Escolha um filtro de atividade disponível.'
+    gaps:
+      existing_faq: 'Já existe uma pergunta frequente igual. Revise-a no rascunho do agente.'
+      invalid_faq: 'Preencha a pergunta e a resposta antes de salvar o rascunho.'
+    lab:
+      consent_required: 'Confirme o uso de créditos antes de testar com o provedor configurado.'
+      invalid_input: 'Confira a mensagem, a memória fictícia e os limites de gravação.'
+    memory:
+      invalid_operation: 'Confira o campo da memória e o valor informado.'
+    transition:
+      edit_draft: 'Edite a configuração na central do agente de IA e revise o rascunho antes de publicar.'
+      publish_first: 'Publique a primeira versão antes de ligar o agente.'
+      stale_draft: 'O rascunho mudou. Revise-o de novo antes de publicar.'
+    usage:
+      invalid_input: 'Confira os filtros de uso e os campos de preço.'
+      limit_reached: 'O agente atingiu um limite de uso.'
