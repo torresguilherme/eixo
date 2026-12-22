@@ -20,8 +20,8 @@ class Api::V1::Accounts::AiAgents::KnowledgeConflictsController < Api::V1::Accou
 
   def fetch_conflict
     @conflict = Current.account.ai_knowledge_conflicts
-                             .joins(:ai_knowledge_source)
-                             .merge(@ai_agent.knowledge_sources)
-                             .find(params[:id])
+                       .joins(:ai_knowledge_source)
+                       .merge(@ai_agent.knowledge_sources)
+                       .find(params[:id])
   end
 end

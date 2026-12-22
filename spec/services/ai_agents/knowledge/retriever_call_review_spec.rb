@@ -4,7 +4,7 @@ require 'rails_helper'
 # Each example pins down one concern: common-word false positives, the result
 # cap, the open conflict keeping a piece out, the whole-row guarantee and the
 # fact that document text is quoted, never executed as an instruction.
-RSpec.describe 'Knowledge retrieval, point review' do
+RSpec.describe AiAgents::Knowledge::Retriever, '#call' do
   let(:account) { create(:account) }
   let(:agent) { create(:ai_agent, account: account) }
 
@@ -33,9 +33,10 @@ RSpec.describe 'Knowledge retrieval, point review' do
     # "qual" and "tem" appear in almost every question; a piece that only shares
     # one of them must not outrank one that shares the meaningful word.
     it 'ranks the piece with the meaningful word above one sharing only a stopword' do
-      noise = text_source('Temos vários itens em estoque nesta loja.')
+      # The noise piece is created first on purpose, so the ordering cannot be
+      # an accident of the id.
+      text_source('Temos vários itens em estoque nesta loja.')
       relevant = text_source('Entregamos sob encomenda para todo o estado.')
-      noise # created first on purpose, so ordering cannot be an accident of the id
 
       hits = search('vocês entregam?')
       expect(hits.first.source).to eq(relevant)
@@ -67,7 +68,7 @@ RSpec.describe 'Knowledge retrieval, point review' do
 
   describe 'open conflicts' do
     it 'never feeds a piece whose line disagrees with the catalog' do
-      source, chunk = row_source(%w[Produto Preco], ['Bolo', '45'])
+      source, chunk = row_source(%w[Produto Preco], %w[Bolo 45])
       AiKnowledgeConflict.create!(account: account, ai_knowledge_source: source, ai_knowledge_chunk: chunk,
                                   kind: 'price', status: 'open', details: { 'documented' => 45.0 })
       # A second, conflict-free piece so the query still has something to match.
@@ -79,7 +80,7 @@ RSpec.describe 'Knowledge retrieval, point review' do
     end
 
     it 'feeds the piece again once the conflict is resolved' do
-      source, chunk = row_source(%w[Produto Preco], ['Bolo', '45'])
+      source, chunk = row_source(%w[Produto Preco], %w[Bolo 45])
       conflict = AiKnowledgeConflict.create!(account: account, ai_knowledge_source: source, ai_knowledge_chunk: chunk,
                                              kind: 'price', status: 'open', details: {})
       conflict.update!(status: 'resolved')
