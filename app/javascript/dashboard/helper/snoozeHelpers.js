@@ -13,6 +13,7 @@ import {
   setSeconds,
 } from 'date-fns';
 import wootConstants from 'dashboard/constants/globals';
+import { formatInLocale } from 'shared/helpers/timeHelper';
 import {
   generateDateSuggestions,
   parseDateFromText,
@@ -60,9 +61,10 @@ export const findSnoozeTime = (snoozeType, currentDate = new Date()) => {
 export const snoozedReopenTime = snoozedUntil => {
   if (!snoozedUntil) return null;
   const date = new Date(snoozedUntil);
-  if (isToday(date)) return format(date, 'h.mmaaa');
-  if (!isSameYear(date, new Date())) return format(date, 'd MMM yyyy, h.mmaaa');
-  return format(date, 'd MMM, h.mmaaa');
+  if (isToday(date)) return formatInLocale(date, 'h.mmaaa');
+  if (!isSameYear(date, new Date()))
+    return formatInLocale(date, 'd MMM yyyy, h.mmaaa');
+  return formatInLocale(date, 'd MMM, h.mmaaa');
 };
 
 export const snoozedReopenTimeToTimestamp = snoozedUntil =>
