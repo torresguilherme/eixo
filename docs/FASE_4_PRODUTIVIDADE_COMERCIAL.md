@@ -350,3 +350,38 @@ são de roteiro e registro. O hook do host Windows foi substituído
 pelas verificações manuais no Docker porque o host não tem o Bundler.
 A próxima ação autorizável é a revisão da candidata local. A publicação
 depende de autorização explícita.
+
+## Revisão da candidata em 22/12/2026
+
+Retomada pelo Claude Code após a interrupção do Codex. A worktree estava
+limpa em `c1e09dd169`. O diretório principal conserva as duas alterações
+de documentação da beta.16, ainda sem commit. A entrada
+`lint-staged automatic backup` no stash compartilhado foi preservada.
+
+- As evidências conferem com o registro. O RSpec teve 114 exemplos sem
+  falhas. O Playwright teve 7 + 2 cenários de CRM e a jornada comercial.
+  O log `f4-beta19-exact-vitest.log` registra uma primeira tentativa sem
+  `node_modules` ("Cannot find module"). A rodada válida, com 20 testes
+  aprovados, está em `f4-beta19-exact-static.log`.
+- Foi revisado o backend sensível: compartilhamento de visões, edição em
+  lote de negociações e etiquetas de contatos. Não houve bloqueador.
+  A visão compartilhada só é lida na mesma conta. Edição e remoção cabem
+  apenas ao autor, e as listas continuam aplicando `visible_to` e as
+  políticas do módulo. O lote respeita o escopo do agente, bloqueia a
+  linha e compara a revisão. A etapa só pode mudar dentro do pipeline
+  da própria negociação, porque o `MoveStageService` busca a etapa nesse
+  pipeline. Uma etapa de outro pipeline volta como `unavailable`.
+  O responsável segue a mesma validação de conta da edição individual.
+- O Docker Desktop estava parado nesta retomada. Nenhum teste novo foi
+  executado.
+- Limitações reais: o Vite ainda avisa sobre chunks acima de 500 kB.
+  Restam três avisos de ESLint, já existentes, no cabeçalho de Contatos.
+  Faltam a validação em dispositivos físicos e a validação com
+  tecnologias assistivas.
+
+Estado: a Fase 4 está concluída e homologada no laboratório CE. A
+candidata local 0.8.0-beta.19 tem a aplicação em `b2a9f074a0`.
+
+Próxima ação exata: aguardar a autorização para push, merge e
+publicação da beta.19, seguindo o roteiro de `BETA_18_PUBLICACAO_CONTROLADA.md`.
+A Fase 5 não deve ser iniciada antes dessa autorização.
