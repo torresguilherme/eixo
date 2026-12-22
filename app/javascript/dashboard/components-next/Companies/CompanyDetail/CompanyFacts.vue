@@ -101,7 +101,7 @@ const emptyCells = computed(
         </dt>
         <dd
           class="flex items-start gap-1.5 text-heading-3"
-          :class="fact.value ? 'text-n-slate-12' : 'text-n-slate-9'"
+          :class="fact.value ? 'text-n-slate-12' : 'text-n-slate-11'"
         >
           <Flag
             v-if="fact.value && fact.countryCode"
