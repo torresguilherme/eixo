@@ -50,9 +50,7 @@ const { accountScopedRoute } = useAccount();
 
     <RecordTable :label="t('CRM.DEALS.TITLE')" class="flex-1 min-h-0">
       <thead>
-        <tr
-          class="text-start text-[11px] uppercase tracking-wide text-n-slate-10 border-b border-n-weak"
-        >
+        <tr class="text-start border-b border-n-weak">
           <th class="w-8">
             <label
               class="inline-flex items-center justify-center min-w-8 min-h-8 [@media(pointer:coarse)]:min-h-11"
