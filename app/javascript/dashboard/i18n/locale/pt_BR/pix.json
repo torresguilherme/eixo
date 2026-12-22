@@ -87,7 +87,12 @@
       "UPDATE_SUCCESS": "Cobrança atualizada",
       "SAVE_ERROR": "Não foi possível salvar a cobrança",
       "DELETE_SUCCESS": "Cobrança excluída",
-      "DELETE_ERROR": "Não foi possível excluir a cobrança"
+      "DELETE_ERROR": "Não foi possível excluir a cobrança",
+      "CONFIRM_PAID": {
+        "TITLE": "Marcar esta cobrança como paga?",
+        "DESCRIPTION": "Faça isso só depois de conferir que {amount} entrou na sua conta. O valor é lançado como receita no Financeiro e, se quitar a negociação, ela é marcada como ganha.",
+        "CONFIRM": "Marcar como paga"
+      }
     },
     "FORM": {
       "SAVE_AS_RECEIVER": "Salvar como recebedor padrão da conta",
