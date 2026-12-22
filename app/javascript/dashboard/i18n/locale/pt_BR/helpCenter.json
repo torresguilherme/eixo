@@ -1,8 +1,8 @@
 {
   "HELP_CENTER": {
-    "TITLE": "Centro de Ajuda",
+    "TITLE": "Central de Ajuda",
     "NEW_PAGE": {
-      "DESCRIPTION": "Crie portais centrais de ajuda de auto-serviço para seus clientes. Ajude-os a encontrar respostas rapidamente, sem esperar. Agilize dúvidas, aumente a eficiência dos agentes e eleve o suporte ao cliente.",
+      "DESCRIPTION": "Publique artigos para os clientes encontrarem respostas sozinhos, sem esperar atendimento. Sua equipe recebe menos perguntas repetidas.",
       "CREATE_PORTAL_BUTTON": "Criar portal"
     },
     "HEADER": {
@@ -506,7 +506,7 @@
       "BACK_RESULTS": "Voltar aos resultados"
     },
     "UPGRADE_PAGE": {
-      "TITLE": "Centro de Ajuda",
+      "TITLE": "Central de Ajuda",
       "DESCRIPTION": "Crie portais de autoatendimento amigáveis ao usuário. Ajude seus usuários a acessar os artigos e obter suporte 24/7. Atualize sua assinatura para habilitar essa função.",
       "SELF_HOSTED_DESCRIPTION": "Crie portais de autoatendimento amigáveis ao usuário. Ajude seus usuários a acessar os artigos e obter suporte 24/7. Por favor, contate seu administrador para habilitar essa função.",
       "BUTTON": {

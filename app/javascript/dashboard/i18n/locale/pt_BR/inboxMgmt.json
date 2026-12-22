@@ -1473,12 +1473,12 @@
       "UPDATE_PRE_CHAT_FORM_SETTINGS": "Atualizar configurações do Formulário Pre Chat"
     },
     "HELP_CENTER": {
-      "LABEL": "Centro de Ajuda",
-      "PLACEHOLDER": "Selecionar Centro de Ajuda",
-      "SELECT_PLACEHOLDER": "Selecionar Centro de Ajuda",
+      "LABEL": "Central de Ajuda",
+      "PLACEHOLDER": "Selecionar central de ajuda",
+      "SELECT_PLACEHOLDER": "Selecionar central de ajuda",
       "NONE": "Nenhuma",
-      "REMOVE": "Remover Centro de Ajuda",
-      "SUB_TEXT": "Anexe um Centro de Ajuda com a caixa de entrada"
+      "REMOVE": "Remover central de ajuda",
+      "SUB_TEXT": "Ligue uma central de ajuda a esta caixa de entrada"
     },
     "AUTO_ASSIGNMENT": {
       "MAX_ASSIGNMENT_LIMIT": "Limite de atribuição automática",
