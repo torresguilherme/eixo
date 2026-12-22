@@ -6,6 +6,7 @@ module Filters::CustomAttributeFilterHelper
     @custom_attribute_type = custom_attribute_type
     attribute_data_type
     return '' if @custom_attribute.blank?
+    return Filters::ContactMultipleSelection.new(@custom_attribute, query_hash).to_query if @custom_attribute.multi_list?
 
     build_custom_attr_query(query_hash, current_index)
   end

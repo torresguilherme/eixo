@@ -575,6 +575,11 @@
     "LOAD_MORE": "Carregar mais"
   },
   "CONTACTS_BULK_ACTIONS": {
+    "LABEL_LIMIT": "Selecione até {contacts} contatos e {labels} etiquetas.",
+    "LABEL_FAILURES": "Contatos com falha na alteração de etiquetas",
+    "LABEL_UNAVAILABLE": "O contato #{id} está indisponível.",
+    "LABEL_INVALID": "A alteração de etiquetas do contato #{id} é inválida.",
+    "LABEL_ERROR": "Não foi possível alterar as etiquetas. Atualize a lista antes de tentar novamente.",
     "ASSIGN_LABELS": "Atribuir rótulo",
     "REMOVE_LABELS": "Remover Etiquetas",
     "ASSIGN_LABELS_SUCCESS": "Rótulos atribuídos com sucesso.",

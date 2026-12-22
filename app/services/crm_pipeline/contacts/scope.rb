@@ -7,7 +7,7 @@
 # visible, as they do on their own module pages. Modules that are switched off
 # return nothing.
 class CrmPipeline::Contacts::Scope
-  pattr_initialize [:account_user!, :contact!]
+  pattr_initialize [:account_user!, :contact!, { conversation: nil }]
 
   def account
     contact.account
@@ -29,7 +29,7 @@ class CrmPipeline::Contacts::Scope
 
   # The contact's deals, plus any deal explicitly linked to one of the given
   # conversations (a deal can be opened from a chat with someone else).
-  def deals(conversation: nil)
+  def deals(conversation: @conversation)
     own = visible_deals.where(contact_id: contact.id)
     return own if conversation.nil?
 
@@ -54,18 +54,18 @@ class CrmPipeline::Contacts::Scope
     return account.pix_charges.none unless module?('pix')
 
     charges = account.pix_charges
-    restrict(charges.where(contact_id: contact.id)
-                    .or(charges.where(deal_id: deal_ids))
-                    .or(charges.where(proposal_id: proposals.select(:id))))
+    candidates = charges.where(contact_id: contact.id).or(charges.where(deal_id: deal_ids))
+                        .or(charges.where(proposal_id: proposals.select(:id)))
+    visible_charge_deals(candidates)
   end
 
   def finance_transactions
     return account.finance_transactions.none unless module?('finance')
 
     entries = account.finance_transactions
-    restrict(entries.where(contact_id: contact.id)
-                    .or(entries.where(deal_id: deal_ids))
-                    .or(entries.where(pix_charge_id: pix_charges.select(:id))))
+    related = entries.where(contact_id: contact.id).or(entries.where(deal_id: deal_ids))
+    direct = related.where(pix_charge_id: nil)
+    restrict(direct.or(entries.where(pix_charge_id: pix_charges.select(:id))))
   end
 
   def tasks
@@ -98,5 +98,11 @@ class CrmPipeline::Contacts::Scope
   # Keeps records without a deal and those whose deal this member can see.
   def restrict(relation)
     relation.where(deal_id: nil).or(relation.where(deal_id: visible_deals.select(:id)))
+  end
+
+  def visible_charge_deals(relation)
+    allowed = restrict(relation)
+    hidden_proposals = account.proposals.where.not(deal_id: nil).where.not(deal_id: visible_deals.select(:id))
+    allowed.where(proposal_id: nil).or(allowed.where.not(proposal_id: hidden_proposals.select(:id)))
   end
 end

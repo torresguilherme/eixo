@@ -14,6 +14,7 @@ class ContactMergeAction
       merge_contact_inboxes
       merge_contact_notes
       merge_calls
+      AiAgents::ContactMemoryMerge.new(@base_contact, @mergee_contact).perform
       merge_and_remove_mergee_contact
     end
     @base_contact

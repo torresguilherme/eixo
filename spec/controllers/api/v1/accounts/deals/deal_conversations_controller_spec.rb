@@ -9,7 +9,10 @@ RSpec.describe 'CRM Deal Conversations API', type: :request do
   let(:deal) { create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage) }
   let(:conversation) { create(:conversation, account: account) }
 
-  before { account.enable_features!('crm_pipeline') }
+  before do
+    account.enable_features!('crm_pipeline')
+    create(:inbox_member, inbox: conversation.inbox, user: agent)
+  end
 
   describe 'GET /api/v1/accounts/{account.id}/deals/{deal.id}/deal_conversations' do
     before { create(:deal_conversation, deal: deal, conversation: conversation, account: account) }
@@ -21,6 +24,15 @@ RSpec.describe 'CRM Deal Conversations API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(response.parsed_body['payload'].pluck('conversation_id')).to eq([conversation.id])
+      end
+
+      it 'omits links to conversations in inboxes inaccessible to the agent' do
+        hidden = create(:conversation, account: account)
+        create(:deal_conversation, deal: deal, conversation: hidden, account: account)
+
+        get "/api/v1/accounts/#{account.id}/deals/#{deal.id}/deal_conversations", headers: agent.create_new_auth_token
+
+        expect(response.parsed_body['payload'].pluck('conversation_display_id')).to eq([conversation.display_id])
       end
     end
 
@@ -46,6 +58,24 @@ RSpec.describe 'CRM Deal Conversations API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(response.parsed_body['payload']['conversation_id']).to eq(conversation.id)
+      end
+
+      it 'links the visible number while retaining the internal ID in the response' do
+        post "/api/v1/accounts/#{account.id}/deals/#{deal.id}/deal_conversations",
+             params: { conversation_display_id: conversation.display_id }, headers: agent.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['payload']).to include('conversation_id' => conversation.id,
+                                                           'conversation_display_id' => conversation.display_id)
+      end
+
+      it 'rejects the visible number of a conversation in an inaccessible inbox' do
+        hidden = create(:conversation, account: account)
+
+        post "/api/v1/accounts/#{account.id}/deals/#{deal.id}/deal_conversations",
+             params: { conversation_display_id: hidden.display_id }, headers: agent.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:not_found)
       end
 
       it 'returns unprocessable entity when the conversation is already linked' do
@@ -83,6 +113,7 @@ RSpec.describe 'CRM Deal Conversations API', type: :request do
 
       it 'returns unprocessable entity and does not create the link' do
         other_conversation = create(:conversation, account: account)
+        create(:inbox_member, inbox: other_conversation.inbox, user: agent)
 
         expect do
           post "/api/v1/accounts/#{account.id}/deals/#{deal.id}/deal_conversations",

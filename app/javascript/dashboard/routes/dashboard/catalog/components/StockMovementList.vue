@@ -1,5 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
 import { useLocale } from 'shared/composables/useLocale';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import WootLabel from 'dashboard/components-next/label/Label.vue';
@@ -53,80 +54,76 @@ const movementDate = movement =>
     :subtitle="t('CATALOG.STOCK.EMPTY_SUBTITLE')"
   />
 
-  <table v-else class="w-full text-sm border-separate border-spacing-0">
+  <RecordTable v-else :label="t('CATALOG.STOCK.TITLE')">
     <thead>
-      <tr class="text-start text-n-slate-11">
-        <th class="px-4 py-3 font-medium text-start">
+      <tr>
+        <th class="text-start">
           {{ t('CATALOG.STOCK.COLUMNS.DATE') }}
         </th>
-        <th class="px-4 py-3 font-medium text-start">
+        <th class="text-start">
           {{ t('CATALOG.STOCK.COLUMNS.TYPE') }}
         </th>
-        <th class="hidden px-4 py-3 font-medium text-start md:table-cell">
+        <th class="hidden text-start md:table-cell">
           {{ t('CATALOG.STOCK.COLUMNS.VARIANT') }}
         </th>
-        <th class="px-4 py-3 font-medium text-end">
+        <th class="text-end">
           {{ t('CATALOG.STOCK.COLUMNS.QUANTITY') }}
         </th>
-        <th class="hidden px-4 py-3 font-medium text-end lg:table-cell">
+        <th class="hidden text-end lg:table-cell">
           {{ t('CATALOG.STOCK.COLUMNS.UNIT_COST') }}
         </th>
-        <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
+        <th class="hidden text-start xl:table-cell">
           {{ t('CATALOG.STOCK.COLUMNS.REASON') }}
         </th>
-        <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
+        <th class="hidden text-start xl:table-cell">
           {{ t('CATALOG.STOCK.COLUMNS.REFERENCE') }}
         </th>
-        <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
+        <th class="hidden text-start lg:table-cell">
           {{ t('CATALOG.STOCK.COLUMNS.USER') }}
         </th>
       </tr>
     </thead>
     <tbody>
       <tr v-for="movement in movements" :key="movement.id">
-        <td class="px-4 py-3 border-t border-n-weak">
+        <td>
           <span class="text-n-slate-11">
             {{ formatDateTime(movementDate(movement)) }}
           </span>
         </td>
-        <td class="px-4 py-3 border-t border-n-weak">
+        <td>
           <WootLabel
             compact
             :color="typeColor(movement.movementType)"
             :label="typeLabel(movement.movementType)"
           />
         </td>
-        <td class="hidden px-4 py-3 border-t border-n-weak md:table-cell">
+        <td class="hidden md:table-cell">
           <span class="text-n-slate-11">
             {{ movement.variant?.name || '—' }}
           </span>
         </td>
-        <td
-          class="px-4 py-3 font-medium border-t border-n-weak text-end tabular-nums text-n-slate-12"
-        >
+        <td class="text-end tabular-nums text-n-slate-12">
           {{ quantityDisplay(movement) }}
         </td>
-        <td
-          class="hidden px-4 py-3 border-t border-n-weak text-end tabular-nums text-n-slate-11 lg:table-cell"
-        >
+        <td class="hidden text-end tabular-nums text-n-slate-11 lg:table-cell">
           {{
             movement.unitCost === null || movement.unitCost === undefined
               ? '—'
               : formatCurrency(movement.unitCost)
           }}
         </td>
-        <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
+        <td class="hidden xl:table-cell">
           <span class="text-n-slate-11">{{ movement.reason || '—' }}</span>
         </td>
-        <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
+        <td class="hidden xl:table-cell">
           <span class="text-n-slate-11">{{ movement.reference || '—' }}</span>
         </td>
-        <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
+        <td class="hidden lg:table-cell">
           <span class="text-n-slate-11">
             {{ movement.user?.name || '—' }}
           </span>
         </td>
       </tr>
     </tbody>
-  </table>
+  </RecordTable>
 </template>

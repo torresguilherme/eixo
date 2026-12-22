@@ -93,7 +93,7 @@ export default {
       return this.$t('ATTRIBUTES_MGMT.ADD.FORM.KEY.ERROR');
     },
     isAttributeTypeList() {
-      return this.attributeType === 6;
+      return [6, 8].includes(this.attributeType);
     },
     isAttributeTypeText() {
       return this.attributeType === 0;

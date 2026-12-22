@@ -56,7 +56,11 @@ const handleDraftInConversation = async () => {
       'PIX.SHARE.MESSAGE',
       pixChargeShareParams(charge.value, window.location.origin)
     );
-    const opened = await draftInDealConversation(chargeDealId.value, message);
+    const opened = await draftInDealConversation(
+      chargeDealId.value,
+      message,
+      route.query.conversationId
+    );
     if (!opened) useAlert(t('PIX.DETAIL.NO_CONVERSATION'));
   } catch {
     useAlert(t('PIX.COMMON.GENERIC_ERROR'));
@@ -196,10 +200,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
 </script>
 
 <template>
-  <ModulePageLayout
-    :title="charge?.description || t('PIX.DETAIL.TITLE')"
-    :subtitle="charge ? formatPixCurrency(charge.amount) : ''"
-  >
+  <ModulePageLayout :title="charge?.description || t('PIX.DETAIL.TITLE')">
     <template #actions>
       <template v-if="charge">
         <Select
@@ -279,11 +280,26 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
       />
     </section>
 
-    <div v-else class="w-full max-w-4xl p-6 mx-auto">
-      <div
-        class="flex flex-col gap-6 p-6 border rounded-lg border-n-weak bg-n-solid-1"
-      >
-        <div class="flex items-center justify-between gap-3">
+    <div v-else class="w-full min-w-0 max-w-5xl px-4 py-4 mx-auto sm:px-6">
+      <div class="flex flex-col gap-4">
+        <div>
+          <Button
+            variant="link"
+            color="slate"
+            size="sm"
+            icon="i-lucide-arrow-left"
+            :label="t('PIX.COMMON.BACK')"
+            @click="goToList"
+          />
+        </div>
+        <div
+          class="flex flex-wrap items-center gap-3 pb-3 border-b border-n-weak"
+        >
+          <span
+            class="text-xl font-semibold tabular-nums [overflow-wrap:anywhere] text-n-slate-12"
+          >
+            {{ formatPixCurrency(charge.amount) }}
+          </span>
           <PixStatusBadge :status="charge.status" />
           <span
             v-if="charge.overdue"
@@ -293,13 +309,13 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
           </span>
         </div>
 
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div class="flex flex-col gap-4 py-3 sm:flex-row sm:items-start">
           <div class="flex flex-col items-center gap-2">
             <img
               v-if="qrDataUrl"
               :src="qrDataUrl"
               :alt="t('PIX.DETAIL.QR_ALT')"
-              class="border rounded-lg border-n-weak"
+              class="w-44 h-auto rounded-lg border border-n-weak sm:w-52"
               width="220"
               height="220"
             />
@@ -309,14 +325,18 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
           </div>
 
           <div class="flex flex-col flex-1 gap-2 min-w-0">
-            <span class="text-sm font-medium text-n-slate-12">
+            <label
+              for="pix-payment-code"
+              class="text-sm font-medium text-n-slate-12"
+            >
               {{ t('PIX.DETAIL.CODE') }}
-            </span>
+            </label>
             <textarea
+              id="pix-payment-code"
               readonly
               rows="4"
               :value="charge.brCode"
-              class="w-full p-3 text-xs font-mono reset-base border rounded-lg border-n-weak bg-n-alpha-black2 text-n-slate-12"
+              class="w-full p-3 text-xs font-mono break-all reset-base border rounded-lg border-n-weak bg-n-alpha-black2 text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
             />
             <div class="flex items-center gap-2">
               <Button
@@ -331,9 +351,11 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
           </div>
         </div>
 
-        <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <dl
+          class="grid gap-x-6 gap-y-3 py-3 border-y border-n-weak sm:grid-cols-2 lg:grid-cols-3"
+        >
           <div>
-            <dt class="text-xs uppercase text-n-slate-10">
+            <dt class="text-xs text-n-slate-11">
               {{ t('PIX.DETAIL.RECEIVER') }}
             </dt>
             <dd class="mt-1 mb-0 text-n-slate-12">
@@ -342,12 +364,14 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
             <dd class="mt-0 mb-0 text-sm text-n-slate-11">
               {{ charge.receiverCity }}
             </dd>
-            <dd class="mt-0 mb-0 text-sm text-n-slate-11">
+            <dd
+              class="mt-0 mb-0 text-sm [overflow-wrap:anywhere] text-n-slate-11"
+            >
               {{ charge.pixKey }}
             </dd>
           </div>
           <div>
-            <dt class="text-xs uppercase text-n-slate-10">
+            <dt class="text-xs text-n-slate-11">
               {{ t('PIX.DETAIL.EXPIRES_AT') }}
             </dt>
             <dd class="mt-1 mb-0 text-n-slate-12">
@@ -357,7 +381,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
                   : t('PIX.COMMON.NONE')
               }}
             </dd>
-            <dt class="mt-3 text-xs uppercase text-n-slate-10">
+            <dt class="mt-3 text-xs text-n-slate-11">
               {{ t('PIX.DETAIL.PAID_AT') }}
             </dt>
             <dd class="mt-1 mb-0 text-n-slate-12">
@@ -369,19 +393,57 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
             </dd>
           </div>
           <div>
-            <dt class="text-xs uppercase text-n-slate-10">
+            <dt class="text-xs text-n-slate-11">
               {{ t('PIX.DETAIL.CONTACT') }}
             </dt>
             <dd class="mt-1 mb-0 text-n-slate-12">
-              {{ charge.contact?.name || t('PIX.COMMON.NONE') }}
+              <RouterLink
+                v-if="charge.contact?.id"
+                :to="
+                  accountScopedRoute('contacts_edit', {
+                    contactId: charge.contact.id,
+                  })
+                "
+                class="rounded-sm [overflow-wrap:anywhere] text-n-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+              >
+                {{ charge.contact.name }}
+              </RouterLink>
+              <template v-else>{{ t('PIX.COMMON.NONE') }}</template>
             </dd>
           </div>
           <div>
-            <dt class="text-xs uppercase text-n-slate-10">
+            <dt class="text-xs text-n-slate-11">
               {{ t('PIX.DETAIL.PROPOSAL') }}
             </dt>
             <dd class="mt-1 mb-0 text-n-slate-12">
-              {{ charge.proposal?.title || t('PIX.COMMON.NONE') }}
+              <RouterLink
+                v-if="charge.proposal?.id"
+                :to="
+                  accountScopedRoute('proposal_detail_index', {
+                    proposalId: charge.proposal.id,
+                  })
+                "
+                class="rounded-sm [overflow-wrap:anywhere] text-n-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+              >
+                {{ charge.proposal.title }}
+              </RouterLink>
+              <template v-else>{{ t('PIX.COMMON.NONE') }}</template>
+            </dd>
+          </div>
+
+          <div v-if="charge.deal?.id">
+            <dt class="text-xs text-n-slate-11">{{ t('PIX.FORM.DEAL') }}</dt>
+            <dd class="mt-1 mb-0 text-sm">
+              <RouterLink
+                :to="
+                  accountScopedRoute('crm_deal_detail_index', {
+                    dealId: charge.deal.id,
+                  })
+                "
+                class="rounded-sm [overflow-wrap:anywhere] text-n-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+              >
+                {{ charge.deal.name }}
+              </RouterLink>
             </dd>
           </div>
         </dl>
@@ -396,11 +458,12 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
           <span class="text-sm text-n-slate-11">
             {{ t('PIX.DETAIL.WEBHOOK_DESCRIPTION') }}
           </span>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <input
               readonly
+              :aria-label="t('PIX.DETAIL.WEBHOOK_TITLE')"
               :value="webhookUrl"
-              class="flex-1 p-2 text-xs reset-base border rounded-lg border-n-weak bg-n-alpha-black2 text-n-slate-12"
+              class="flex-1 min-w-0 p-2 text-xs reset-base border rounded-lg border-n-weak bg-n-alpha-black2 text-n-slate-12"
             />
             <Button
               variant="outline"

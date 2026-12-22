@@ -10,6 +10,7 @@ import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import CustomAttribute from 'dashboard/components/CustomAttribute.vue';
+import MultiListAttribute from 'dashboard/components-next/CustomAttributes/MultiListAttribute.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import UnverifiedLinkPrompt from 'dashboard/components-next/Conversation/UnverifiedLinkPrompt.vue';
 
@@ -211,9 +212,9 @@ const onUpdate = async (key, value) => {
         customAttributes: updatedAttributes,
       });
     } else {
-      store.dispatch('contacts/update', {
+      await store.dispatch('contacts/update', {
         id: props.contactId,
-        customAttributes: updatedAttributes,
+        customAttributes: { [key]: value },
       });
     }
     useAlert(t('CUSTOM_ATTRIBUTES.FORM.UPDATE.SUCCESS'));
@@ -233,7 +234,7 @@ const onDelete = async key => {
         customAttributes: updatedAttributes,
       });
     } else {
-      store.dispatch('contacts/deleteCustomAttributes', {
+      await store.dispatch('contacts/deleteCustomAttributes', {
         id: props.contactId,
         customAttributes: [key],
       });
@@ -291,6 +292,25 @@ const evenClass = [
           <template v-if="element.type === 'static_attribute'">
             <slot name="staticItem" :element="element" />
           </template>
+
+          <div
+            v-else-if="element.attribute_display_type === 'multi_list'"
+            class="flex items-center justify-between gap-2 px-3 py-1"
+          >
+            <span class="text-sm text-n-slate-12">{{
+              element.attribute_display_name
+            }}</span>
+            <MultiListAttribute
+              :attribute="{
+                attributeDisplayName: element.attribute_display_name,
+                attributeValues: element.attribute_values,
+                value: element.value,
+              }"
+              is-editing-view
+              @update="onUpdate(element.attribute_key, $event)"
+              @delete="onDelete(element.attribute_key)"
+            />
+          </div>
 
           <template v-else>
             <CustomAttribute

@@ -57,11 +57,11 @@ const modelValue = defineModel({
       v-model="modelValue"
       :disabled="disabled"
       :aria-label="ariaLabel || undefined"
-      class="appearance-none bg-none rounded-lg border-0 outline-1 outline -outline-offset-1 transition-colors duration-150 bg-n-alpha-black2 !mb-0 px-3 pr-10 text-sm"
+      class="appearance-none bg-none rounded-lg border-0 outline-1 outline -outline-offset-1 transition-colors duration-150 bg-n-alpha-black2 !mb-0 ps-3 pe-10 text-sm focus-visible:outline-2"
       :class="{
         'h-8 py-0': size === 'sm',
         'py-2': size !== 'sm',
-        'outline-n-weak hover:outline-n-slate-6 focus:outline-n-blue-9':
+        'outline-n-weak hover:outline-n-slate-6 focus:outline-n-brand':
           !error && !disabled,
         'outline-n-red-9 focus:outline-n-red-9': error && !disabled,
         'outline-n-weak bg-n-slate-2 cursor-not-allowed opacity-60': disabled,
@@ -98,7 +98,7 @@ const modelValue = defineModel({
       </template>
     </select>
     <div
-      class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none"
+      class="absolute inset-y-0 end-0 flex items-center pe-3 pointer-events-none"
     >
       <Icon
         icon="i-lucide-chevron-down"

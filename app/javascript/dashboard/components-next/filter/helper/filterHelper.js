@@ -52,6 +52,7 @@ export const getCustomAttributeInputType = key => {
     case 'text':
       return 'plainText';
     case 'list':
+    case 'multi_list':
       return 'searchSelect';
     case 'checkbox':
       return 'booleanSelect';
@@ -88,10 +89,9 @@ export const buildAttributesFilterTypes = (
       inputType: getCustomAttributeInputType(attr.attributeDisplayType),
       attributeDisplayType: attr.attributeDisplayType,
       filterOperators: getOperatorTypes(attr.attributeDisplayType),
-      options:
-        attr.attributeDisplayType === 'list'
-          ? attr.attributeValues.map(item => ({ id: item, name: item }))
-          : [],
+      options: ['list', 'multi_list'].includes(attr.attributeDisplayType)
+        ? attr.attributeValues.map(item => ({ id: item, name: item }))
+        : [],
       attributeModel: 'customAttributes',
     }));
 };

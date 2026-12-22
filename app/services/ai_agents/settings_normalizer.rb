@@ -2,7 +2,7 @@
 # keys, trims the texts and drops frequent questions without an answer, so
 # what reaches the prompt is clean whatever came in.
 class AiAgents::SettingsNormalizer
-  TEXT_KEYS = (AiAgent::PROFILE_FIELDS + %w[business_type tone reply_length emoji_mode]).freeze
+  TEXT_KEYS = (AiAgent::PROFILE_FIELDS + %w[business_type tone reply_length emoji_mode name_timing]).freeze
 
   def initialize(raw)
     @raw = (raw || {}).to_h.stringify_keys
@@ -11,7 +11,7 @@ class AiAgents::SettingsNormalizer
   def perform
     clean = @raw.slice(*TEXT_KEYS).transform_values { |value| value.to_s.strip }.compact_blank
     clean['use_emojis'] = ActiveModel::Type::Boolean.new.cast(@raw['use_emojis']) if @raw.key?('use_emojis')
-    clean['rules'] = Array(@raw['rules']).map(&:to_s).uniq if @raw.key?('rules')
+    clean['rules'] = Array(@raw['rules']).map(&:to_s).uniq - AiAgents::Rules::LEGACY_RULES if @raw.key?('rules')
     clean['faq'] = faq if @raw.key?('faq')
     clean['limits'] = limits if @raw['limits'].present?
     clean

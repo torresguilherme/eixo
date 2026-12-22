@@ -237,14 +237,16 @@ serve à tarefa: achar, decidir, agir. Referência de qualidade: Linear, Attio,
 Stripe e Intercom, pela precisão e contenção, não pela aparência.
 
 ### Anatomia da página
-- **Cabeçalho único** (`56px`, `px-6`, borda inferior de 1px): título
-  (`text-base`, peso 600) e uma linha de apoio opcional em `text-sm`
-  `slate-11`; ações à direita, no máximo uma primária. Sem sobretítulo em caixa
-  alta repetindo o nome do menu e sem ícone em bloco ao lado do título: o menu
-  já diz onde a pessoa está.
-- **Barra de filtros** logo abaixo, com controles de `32px` alinhados na mesma
-  linha de base; datas usam o mesmo campo dos outros filtros, sem rótulo
-  flutuando por cima.
+- **Cabeçalho de módulo** (`ModulePageHeader`): altura mínima de `56px`,
+  recuo de 16 px em telas estreitas e 24 px a partir de `sm`, com borda
+  inferior. O título é um `h1` em `text-base` e peso 600. O apoio opcional
+  usa `text-sm` e `slate-11`. Título, apoio e ações podem quebrar linha
+  para preservar o conteúdo em telas estreitas. Use até uma ação primária.
+- **Barra de ferramentas** (`ModuleToolbar`): usa o mesmo recuo do cabeçalho,
+  agrupa busca e filtros com 8 px entre controles e permite quebra por linha.
+  A busca (`ModuleSearchField`) reutiliza o campo e o ícone existentes,
+  mantém 32 px de altura e recebe nome acessível. Datas seguem a mesma
+  altura, com o rótulo ao lado do campo.
 - **Conteúdo** encostado na grade de 4px; listas e tabelas ocupam a largura e
   rolam dentro do próprio contêiner.
 
@@ -289,10 +291,56 @@ no máximo três linhas curtas de “como funciona” em lista simples e **uma**
 numerados em cartões, sem emoji.
 
 ### Densidade
-Linhas de tabela com `40px`; cartões do funil com nome, valor e uma linha de
-contexto. Painéis laterais em vez de diálogos para editar sem perder o
-contexto. Tarefas recorrentes (mover etapa, concluir tarefa, copiar Pix)
-precisam caber em um clique a partir da lista.
+Use `RecordTable` nas listas tabulares de operação. Cabeçalhos de coluna
+usam 12 px em caixa normal. O corpo usa 14 px, com linhas de pelo menos
+40 px, divisores discretos e realce equivalente em hover e foco interno.
+Os recuos das células são de 12 px no estreito e 16 px a partir de `sm`.
+Linhas com metadados ou controles de toque ganham altura conforme o conteúdo.
+Tabelas largas têm rolagem dentro da região nomeada e acessível por teclado.
+
+O nome do registro faz a navegação por link quando há página de detalhe.
+Ações secundárias existentes ficam na célula final, com nomes acessíveis
+e confirmação para excluir. Use 32 px para os controles da linha e
+44 px com ponteiro de toque. O rodapé de paginação quebra linha e mantém
+a contagem e os botões visíveis.
+
+Contatos e Empresas usam listas que acomodam identificação e propriedades
+sem forçar a densidade tabular. Cartões do funil mantêm nome, valor e uma
+linha de contexto. Painéis laterais permitem editar e consultar mantendo
+o registro em foco.
+
+### Valores e estados
+
+Apresente valores monetários completos em português brasileiro, com
+alinhamento ao fim da célula e números tabulares. O resumo financeiro
+empilha receitas, despesas e saldo abaixo de `lg`, mostra os
+desdobramentos e permite a quebra de texto quando a largura exige.
+O sinal do saldo e o rótulo da situação complementam a cor. Nas linhas
+estreitas do Financeiro, o vencimento aparece abaixo da descrição.
+
+### Registros e atendimento
+
+Na abertura de um registro, mantenha a identificação e o estado juntos
+e permita que as ações quebrem linha. A ficha de Contatos mantém o
+contexto e o histórico no painel existente. No atendimento, o
+cabeçalho cresce com o conteúdo e usa apenas a altura necessária para
+identificação, estado e ações. Preserve o espaço de mensagens e resposta.
+
+### Listagens e detalhes comerciais
+
+Use a mesma tabela e os mesmos controles de linha para Produtos, Categorias
+e Fornecedores. A busca local de Categorias e Fornecedores mantém o título
+e as ações fora da região rolável. Coloque o estado do registro e os valores
+perto do título. Nos detalhes de Propostas e Pix, mantenha os vínculos com
+contato e negociação na ficha, e deixe a consulta do link separada das
+ações da venda. No Pix, agrupe QR Code, código copiável e situação; os dados
+do recebedor e da cobrança completam a leitura.
+
+Distinga carregamento, lista vazia, busca sem resultados e falha na consulta.
+Em falhas recuperáveis, mantenha o erro visível na região da lista e ofereça
+**Tentar novamente** com os filtros atuais. Quando a API negar acesso,
+mostre a falta de permissão. O resultado de uma consulta substituída por
+outra busca não pode atualizar a listagem.
 
 ### Formulários e ações destrutivas
 
@@ -307,6 +355,9 @@ precisam caber em um clique a partir da lista.
 - Ações de linha que aparecem no hover também aparecem no foco do teclado e
   ficam sempre visíveis em telas de toque.
 - Botões só com ícone têm `aria-label` e `title`; o ícone corresponde à ação.
+
+Na navegação móvel, o botão do menu informa seu nome e estado. A barra
+lateral fechada fica fora da ordem de foco.
 
 ### Cor da marca
 

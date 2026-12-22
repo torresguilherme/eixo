@@ -1,15 +1,20 @@
-import { mount, flushPromises } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import ConversationDeals from '../ConversationDeals.vue';
 
-const dealsApi = vi.hoisted(() => ({
-  get: vi.fn(),
-  create: vi.fn(),
-  move: vi.fn(),
-}));
-const dealConversationsApi = vi.hoisted(() => ({ create: vi.fn() }));
+const dealApi = vi.hoisted(() => ({ create: vi.fn(), move: vi.fn() }));
+const linkApi = vi.hoisted(() => ({ create: vi.fn() }));
 const pixApi = vi.hoisted(() => ({ create: vi.fn() }));
-const dispatch = vi.hoisted(() => vi.fn());
-const push = vi.fn();
+const state = vi.hoisted(() => ({
+  context: {},
+  refresh: vi.fn(),
+  selectDeal: vi.fn(),
+  fetchReceiver: vi.fn(),
+  openPix: vi.fn(),
+  closePix: vi.fn(),
+  chat: { id: 7, meta: { assignee: { id: 4 } } },
+}));
 
 const stages = [
   { id: 11, name: 'Novo', stageType: 'open' },
@@ -17,59 +22,71 @@ const stages = [
   { id: 13, name: 'Ganho', stageType: 'won' },
   { id: 14, name: 'Perdido', stageType: 'lost' },
 ];
-const pipeline = { id: 1, name: 'Vendas', pipelineStages: stages };
 
-vi.mock('dashboard/api/crm/deals', () => ({ default: dealsApi }));
-vi.mock('dashboard/api/crm/dealConversations', () => ({
-  default: dealConversationsApi,
-}));
+vi.mock('dashboard/api/crm/deals', () => ({ default: dealApi }));
+vi.mock('dashboard/api/crm/dealConversations', () => ({ default: linkApi }));
+vi.mock('dashboard/api/pix/charges', () => ({ default: pixApi }));
 vi.mock('dashboard/stores/crm/pipelines', () => ({
   useCrmPipelinesStore: () => ({
-    ensureLoaded: vi.fn().mockResolvedValue([pipeline]),
-    getDefaultPipeline: pipeline,
-    getPipeline: id => (Number(id) === 1 ? pipeline : null),
+    ensureLoaded: vi.fn().mockResolvedValue([]),
+    getDefaultPipeline: { id: 1, pipelineStages: stages },
   }),
 }));
-vi.mock('dashboard/api/pix/charges', () => ({ default: pixApi }));
+vi.mock('dashboard/stores/pix/charges', () => ({
+  usePixChargesStore: () => ({ fetchReceiver: state.fetchReceiver }),
+}));
 vi.mock('vuex', () => ({
-  useStore: () => ({
-    dispatch,
-    getters: { getSelectedChat: { meta: { assignee: { id: 4 } } } },
-  }),
+  useStore: () => ({ getters: { getSelectedChat: state.chat } }),
 }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/composables/useAccount', () => ({
   useAccount: () => ({
+    accountId: { value: 1 },
     accountScopedRoute: (name, params) => ({ name, params }),
   }),
 }));
-vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }));
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
-
-const apiDeal = (overrides = {}) => ({
-  id: 5,
-  name: 'Implante',
-  value: 1500,
-  currency: 'BRL',
-  status: 'open',
-  pipeline_id: 1,
-  pipeline_stage_id: 11,
-  pipeline_stage: { id: 11, name: 'Novo' },
-  updated_at: 100,
-  ...overrides,
+vi.mock('dashboard/composables/crm/useCommercialContext', async () => {
+  const { computed, ref } = await import('vue');
+  return {
+    useCommercialContext: () => {
+      const context = ref(state.context);
+      return {
+        context,
+        active: computed(() => context.value.active),
+        isError: ref(false),
+        isPending: ref(false),
+        isSelecting: ref(false),
+        refresh: state.refresh,
+        selectDeal: state.selectDeal,
+      };
+    },
+  };
 });
+vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('vue-i18n', () => ({
+  useI18n: () => ({ t: key => key, locale: { value: 'pt_BR' } }),
+}));
 
-const mountPanel = (props = {}) =>
+const PixChargeFormDialog = {
+  emits: ['submit'],
+  setup(_, { expose }) {
+    expose({ open: state.openPix, close: state.closePix });
+  },
+  template: '<div />',
+};
+
+const mountPanel = () =>
   mount(ConversationDeals, {
-    props: { conversationId: 7, contactId: 3, contactName: 'Maria', ...props },
+    props: { conversationId: 7, contactId: 3, contactName: 'Maria' },
     global: {
       stubs: {
-        Spinner: true,
+        CommercialNextStep: true,
+        PixChargeFormDialog,
+        RouterLink: true,
         Button: {
-          props: ['label'],
-          emits: ['click'],
+          props: ['label', 'type'],
           template:
-            '<button class="create" @click="$emit(\'click\')">{{ label }}</button>',
+            '<button :type="type || \'button\'" :data-label="label">{{ label }}</button>',
         },
       },
     },
@@ -77,135 +94,111 @@ const mountPanel = (props = {}) =>
 
 describe('ConversationDeals', () => {
   beforeEach(() => {
-    Object.values(dealsApi).forEach(fn => fn.mockReset());
-    dealConversationsApi.create.mockReset();
-    push.mockReset();
-  });
-
-  it("lists the contact's deals with a stage picker without lost", async () => {
-    dealsApi.get.mockResolvedValue({ data: { payload: [apiDeal()] } });
-    const wrapper = mountPanel();
-    await flushPromises();
-
-    expect(dealsApi.get).toHaveBeenCalledWith({ contact_id: 3 });
-    expect(wrapper.text()).toContain('Implante');
-    const options = wrapper.findAll('option').map(option => option.text());
-    expect(options).toEqual(['Novo', 'Proposta', 'Ganho']);
-  });
-
-  it('moves the deal when another stage is picked', async () => {
-    dealsApi.get.mockResolvedValue({ data: { payload: [apiDeal()] } });
-    dealsApi.move.mockResolvedValue({
-      data: { payload: apiDeal({ pipeline_stage_id: 12 }) },
-    });
-    const wrapper = mountPanel();
-    await flushPromises();
-
-    await wrapper.find('select').setValue('12');
-    await flushPromises();
-
-    expect(dealsApi.move).toHaveBeenCalledWith(5, {
-      pipeline_stage_id: 12,
-    });
-  });
-
-  it('creates a deal for the contact and links the conversation', async () => {
-    dealsApi.get.mockResolvedValue({ data: { payload: [] } });
-    dealsApi.create.mockResolvedValue({
-      data: { payload: apiDeal({ id: 9 }) },
-    });
-    dealConversationsApi.create.mockResolvedValue({});
-    const wrapper = mountPanel();
-    await flushPromises();
-    expect(wrapper.text()).toContain('CONVERSATION_DEALS.EMPTY');
-
-    await wrapper.find('button.create').trigger('click');
-    // The quick form opens with the contact's name; a value is all it asks.
-    expect(wrapper.find('input[type="text"]').element.value).toBe('Maria');
-    expect(dealsApi.create).not.toHaveBeenCalled();
-    await wrapper.find('input[type="number"]').setValue('2500');
-    await wrapper.find('form').trigger('submit');
-    await flushPromises();
-
-    const [params] = dealsApi.create.mock.calls[0];
-    expect(params.deal).toMatchObject({
-      name: 'Maria',
-      value: 2500,
-      assignee_id: 4,
-      pipeline_id: 1,
-      pipeline_stage_id: 11,
-      contact_id: 3,
-    });
-    expect(dealConversationsApi.create).toHaveBeenCalledWith(9, {
-      conversation_id: 7,
-    });
-    expect(wrapper.text()).toContain('Implante');
-  });
-
-  describe('send Pix', () => {
-    const PixButton = {
-      props: ['label'],
-      emits: ['click'],
-      template:
-        '<button class="btn" :data-label="label" @click="$emit(\'click\')">{{ label }}</button>',
-    };
-    const mountWithPix = isPixEnabled =>
-      mount(ConversationDeals, {
-        props: { conversationId: 7, contactId: 3, isPixEnabled },
-        global: { stubs: { Spinner: true, Button: PixButton } },
-      });
-    const byLabel = (wrapper, label) =>
-      wrapper.find(`button[data-label="${label}"]`);
-
-    beforeEach(() => {
-      pixApi.create.mockReset();
-      dispatch.mockReset();
-    });
-
-    it('is hidden when Pix is off or the deal has no value', async () => {
-      dealsApi.get.mockResolvedValue({
-        data: { payload: [apiDeal(), apiDeal({ id: 6, value: 0 })] },
-      });
-      const off = mountWithPix(false);
-      await flushPromises();
-      expect(byLabel(off, 'CONVERSATION_DEALS.PIX_BUTTON').exists()).toBe(
-        false
-      );
-
-      const on = mountWithPix(true);
-      await flushPromises();
-      expect(
-        on.findAll('button[data-label="CONVERSATION_DEALS.PIX_BUTTON"]')
-      ).toHaveLength(1);
-    });
-
-    it('asks first, then charges the deal value and posts the link', async () => {
-      dealsApi.get.mockResolvedValue({ data: { payload: [apiDeal()] } });
-      pixApi.create.mockResolvedValue({
-        data: { payload: { id: 1, amount: 1500, public_path: '/pix/abc' } },
-      });
-      dispatch.mockResolvedValue({});
-      const wrapper = mountWithPix(true);
-      await flushPromises();
-
-      await byLabel(wrapper, 'CONVERSATION_DEALS.PIX_BUTTON').trigger('click');
-      expect(pixApi.create).not.toHaveBeenCalled();
-      expect(wrapper.text()).toContain('CONVERSATION_DEALS.PIX_CONFIRM');
-
-      await byLabel(wrapper, 'CONVERSATION_DEALS.PIX_SEND').trigger('click');
-      await flushPromises();
-
-      expect(pixApi.create).toHaveBeenCalledWith({
-        pix_charge: {
-          description: 'Implante',
-          amount: 1500,
-          contact_id: 3,
-          deal_id: 5,
+    vi.clearAllMocks();
+    state.chat.id = 7;
+    state.context = {
+      modules: { pix: true },
+      deals: [],
+      active: {
+        deal: {
+          id: 5,
+          contactId: 3,
+          name: 'Implante',
+          value: 1500,
+          currency: 'BRL',
+          status: 'open',
+          stage: stages[0],
         },
-      });
-      const [action, message] = dispatch.mock.calls[0];
-      expect(action).toBe('sendMessageWithData');
-      expect(message.conversationId).toBe(7);
+        stages,
+        payment: {
+          currency: 'BRL',
+          remainingAmount: 900,
+          paidAmount: 600,
+          referenceSource: 'deal',
+        },
+      },
+    };
+  });
+
+  it('moves the selected deal to another open stage', async () => {
+    dealApi.move.mockResolvedValue({});
+    const wrapper = mountPanel();
+    const stage = wrapper.get(
+      'select[aria-label="COMMERCIAL_CONTEXT.CHANGE_STAGE"]'
+    );
+    expect(wrapper.text()).toContain('R$ 1.500,00');
+    expect(stage.findAll('option').map(option => option.text())).toEqual([
+      'Novo',
+      'Proposta',
+    ]);
+
+    await stage.setValue('12');
+    await flushPromises();
+
+    expect(dealApi.move).toHaveBeenCalledWith(5, { pipeline_stage_id: 12 });
+    expect(state.refresh).toHaveBeenCalledOnce();
+  });
+
+  it('creates a deal and links the visible conversation number', async () => {
+    state.context.active = null;
+    dealApi.create.mockResolvedValue({ data: { payload: { id: 9 } } });
+    linkApi.create.mockResolvedValue({});
+    const wrapper = mountPanel();
+
+    await wrapper
+      .get('[data-label="CONVERSATION_DEALS.CREATE"]')
+      .trigger('click');
+    await flushPromises();
+    expect(wrapper.get('input[type="text"]').element.value).toBe('Maria');
+    await wrapper.get('input[type="number"]').setValue('2500');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(dealApi.create).toHaveBeenCalledWith({
+      deal: expect.objectContaining({
+        name: 'Maria',
+        value: 2500,
+        assignee_id: 4,
+        pipeline_id: 1,
+        pipeline_stage_id: 11,
+        contact_id: 3,
+      }),
     });
+    expect(linkApi.create).toHaveBeenCalledWith(9, {
+      conversation_display_id: 7,
+    });
+    expect(state.selectDeal).toHaveBeenCalledWith(9);
+  });
+
+  it('prefills the available balance and prepares a draft when the form is submitted', async () => {
+    pixApi.create.mockResolvedValue({
+      data: { payload: { id: 2, amount: 300, public_path: '/pix/local' } },
+    });
+    const emit = vi.spyOn(emitter, 'emit');
+    const wrapper = mountPanel();
+
+    await wrapper.get('[data-label="PIX.FORM.CREATE_TITLE"]').trigger('click');
+    await flushPromises();
+    expect(state.openPix).toHaveBeenCalledWith({
+      charge: { description: 'Implante', amount: 900 },
+    });
+    expect(pixApi.create).not.toHaveBeenCalled();
+
+    wrapper
+      .getComponent(PixChargeFormDialog)
+      .vm.$emit('submit', { payload: { amount: 300 } });
+    await flushPromises();
+
+    expect(pixApi.create).toHaveBeenCalledWith({
+      pix_charge: { amount: 300, deal_id: 5, contact_id: 3 },
+    });
+    expect(emit).toHaveBeenCalledExactlyOnceWith(
+      BUS_EVENTS.DRAFT_COMMERCIAL_REPLY,
+      {
+        content: 'PIX.SHARE.MESSAGE',
+        conversationId: 7,
+      }
+    );
+    emit.mockRestore();
   });
 });

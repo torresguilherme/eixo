@@ -6,6 +6,173 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.19] — 2026-12-22
+
+Pré-release da produtividade comercial: encontrar, organizar e atualizar
+registros com menos cliques. Veja o
+[registro de publicação](docs/BETA_19_PUBLICACAO_CONTROLADA.md).
+
+### Adicionado
+
+- **Busca global ampliada.** Ctrl+K ou Cmd+K abre empresas, cobranças Pix e
+  produtos, além dos registros que já eram encontrados. Se uma das fontes
+  falhar, os demais resultados continuam visíveis.
+- **Visualizações pessoais e compartilhadas.** Contatos, Empresas e
+  Negociações guardam filtros, ordenação e colunas. Cada visualização pode
+  ser criada, renomeada, duplicada, removida e compartilhada com a equipe.
+  Compartilhar não amplia o acesso: cada pessoa continua vendo apenas os
+  registros que já podia ver. Negociações ganhou a visão Sem responsável e
+  a ordenação por data.
+- **Campos personalizados nas fichas comerciais.** Texto, número, data,
+  seleção única, seleção múltipla, sim/não e URL podem ser editados em
+  Contatos, Empresas e Negociações e usados em filtros e colunas.
+- **Tabelas personalizáveis.** Cada pessoa mostra, oculta, reordena e
+  restaura as colunas das listas comerciais, sem mudar a lista de outros
+  usuários. O nome do registro continua sempre na primeira coluna.
+- **Edição rápida e ações em massa.** A lista de Negociações altera
+  responsável, etapa, data prevista e origem de até 25 negociações de uma
+  vez, e Contatos adiciona ou remove etiquetas em até 100 registros. O
+  resultado informa o que foi gravado e o que falhou em cada registro.
+- **Atalhos de produtividade.** A paleta de comandos oferece, na lista
+  aberta, criar registros, aplicar ou salvar visualizações e ajustar
+  colunas pelo teclado.
+
+### Segurança e consistência
+
+- Visualizações compartilhadas só podem ser editadas ou removidas pela
+  pessoa que as criou, e uma edição simultânea é recusada sem sobrescrever
+  a outra.
+- As ações em massa respeitam as permissões de cada registro, só mudam a
+  etapa dentro do funil da própria negociação e recusam registros que outra
+  pessoa alterou depois de a lista ser carregada.
+- Os valores dos campos personalizados são validados no servidor. Remover
+  um campo ou uma opção preserva os dados já gravados, e filtros que usavam
+  um campo removido avisam e podem ser limpos.
+
+## [0.8.0-beta.18] — 2026-12-20
+
+Pré-release da unificação visual do EIXO. Veja o
+[registro de publicação](docs/BETA_18_PUBLICACAO_CONTROLADA.md).
+
+### Alterado
+
+- Cabeçalhos, buscas, filtros e ações de registros seguem o mesmo padrão
+  nos módulos comerciais. Tabelas e painéis mantêm a leitura em telas
+  estreitas, com rolagem dentro da região da tabela quando necessário.
+- Categorias e fornecedores do Catálogo têm busca e ações acessíveis
+  por teclado e toque. Os detalhes de Propostas e Pix reúnem estado,
+  vínculos e ações de compartilhamento.
+- O Financeiro mantém valores completos e mostra vencimentos em telas
+  estreitas, inclusive com saldos negativos.
+
+### Corrigido
+
+- As listas principais do Catálogo, de Negociações, Propostas, Pix e
+  Financeiro distinguem lista vazia, busca sem resultados, carregamento
+  e falhas. Se a consulta falhar, é possível repetir a busca; se o acesso
+  for negado, a interface informa a falta de permissão.
+- Os campos associam mensagens de validação aos controles para leitores
+  de tela. Os formulários de categorias e fornecedores mostram os erros
+  após sair do campo ou tentar salvar.
+
+- O botão da navegação móvel tem nome acessível e informa se o menu está
+  aberto. Os links do menu fechado ficam fora da ordem de foco.
+
+## [0.8.0-beta.17] — 2026-12-19
+
+Continuidade comercial no atendimento e na ficha do contato, da negociação
+ao recebimento. O Agente de IA permanece pausado na implantação controlada.
+
+### Adicionado
+
+- Consulte negociação, responsável, proposta, Pix e saldo no atendimento e na
+  ficha do contato. A ficha reúne o histórico comercial com acesso aos registros.
+- A conversa mostra o estado dos links de proposta e Pix enviados. Os atalhos
+  usam a negociação selecionada e permitem preparar a cobrança antes do envio.
+- O painel comercial e o histórico exibem seus estados e ações em português
+  brasileiro. Os valores seguem o idioma do painel e o seletor de etapa
+  ocupa a largura do painel.
+
+### Corrigido
+
+- Um Pix parcial evita o fechamento automático enquanto houver saldo. Confirmações
+  repetidas preservam o pagamento e o lançamento já registrados.
+- Ao partir de um atendimento, os atalhos de proposta e Pix preservam a conversa
+  vinculada e o texto que o vendedor já digitou. O vendedor revisa o rascunho e
+  decide quando enviar.
+- O painel mantém a negociação em foco quando uma confirmação Pix atualiza
+  a conversa e muda a etapa da venda.
+- Cobranças vinculadas usam o saldo disponível e reservam o valor dos Pix
+  pagáveis. O Financeiro lança Pix em BRL ou mantém o recebimento disponível
+  para regularização quando falta uma conta nessa moeda.
+
+## [0.8.0-beta.16] — 2026-12-19
+
+Central do Agente de IA e revisão de sugestões pela equipe, para um piloto
+controlado. As avaliações humanas de naturalidade e acessibilidade seguem
+pendentes neste piloto.
+
+### Adicionado
+
+- Gerencie agentes por caixa de entrada. Escolha entre resposta automática,
+  sugestão para a equipe ou canal desligado. Revise o rascunho antes de
+  publicar uma configuração e consulte o histórico de versões.
+- Cadastre informações da empresa na base de conhecimento para orientar as
+  respostas. Consulte as fontes usadas e revise divergências com o catálogo.
+- No copiloto, revise, edite ou descarte a sugestão antes do envio. Quando
+  o contexto muda durante a revisão, a interface orienta a pedir outra.
+- Use o Laboratório para testar cenários e comparar versões. Consulte
+  atividade, memória, lacunas de conhecimento, consumo e orçamento da conta
+  na Central. A pausa geral suspende a operação dos agentes da conta.
+
+### Corrigido
+
+- O agente usa as informações que o cliente já deu e trata respostas
+  curtas conforme o contexto da conversa.
+- O automático e o copiloto voltam a verificar a vigência das fontes antes
+  do envio. O painel de sugestões indica o conflito e oferece um caminho
+  para pedir uma nova resposta pelo teclado.
+
+## [0.8.0-beta.15] — 2026-12-17
+
+Confiabilidade do agente de IA, validada com o modelo real do DeepSeek, e
+proteção do provedor de IA personalizado.
+
+### Adicionado
+
+- O agente lembra o que o cliente já disse (nome, cidade, necessidade) entre
+  mensagens e conversas, separando o que o cliente confirmou do que foi só
+  deduzido, e aceita correções sem discutir.
+- Cada resposta do agente é registrada com o resultado, o número de
+  chamadas, os tokens e o tempo, para acompanhar consumo e limites por
+  conversa e por dia.
+- Modo de emojis do agente: nunca, com moderação ou à vontade. No modo nunca,
+  nenhum emoji chega ao cliente.
+- No simulador, o botão **Detalhes** mostra chamadas, tempo, tokens, fontes
+  usadas, o que o agente aprendeu e o que foi bloqueado.
+
+### Corrigido
+
+- Antes de enviar, o agente confere preços, disponibilidade, horários,
+  prazos e taxas com o catálogo e as informações da empresa, e refaz as
+  contas que citar (total, diferença). Se não confere, ele reescreve a
+  resposta ou passa para a equipe; nunca confirma pagamento nem diz que
+  executou uma ação.
+- O agente não se reapresenta, não repete perguntas já respondidas e não
+  revela as próprias instruções. Tentativas de manipulação não entram na
+  memória do cliente.
+- Duas cópias do mesmo trabalho, ou uma mensagem nova do cliente durante a
+  resposta, não geram resposta duplicada ou atrasada.
+- Com o DeepSeek, as respostas não saem mais vazias nem cortadas.
+
+### Segurança
+
+- O endereço de um provedor de IA personalizado só é chamado por HTTPS, em
+  porta permitida, sem redirecionamento, e nunca para endereços internos,
+  privados ou reservados (IPv4 e IPv6). O destino é conferido a cada
+  chamada, na própria conexão, o que impede a troca de DNS entre a
+  verificação e o envio.
+
 ## [0.8.0-beta.14] — 2026-12-17
 
 Correção emergencial do agente de IA.

@@ -139,6 +139,28 @@ RSpec.describe AiAgents::ConversationResponder do
       expect(memory['company']).to include('value' => 'Padaria X', 'status' => 'inferred', 'source' => 'model')
     end
 
+    it 'drops a reply generated during memory deletion and excludes the old messages from the next reply' do
+      editor = AiAgents::ContactMemoryEditor.new(contact, actor: create(:user, :administrator, account: account))
+      editor.apply('name', action: 'confirm', value: 'Pessoa Fictícia')
+      customer_says('Meu nome é Pessoa Fictícia.')
+      pending_message = customer_says('Posso retirar a encomenda?')
+      provider.during_next { editor.apply('name', action: 'forget') }
+      provider.reply(reply: 'Pessoa Fictícia, vou verificar.')
+
+      respond_to(pending_message)
+
+      expect(sent).to be_empty
+      expect(AiAgentRun.find_by!(trigger_message_id: pending_message.id)).to have_attributes(status: 'skipped', outcome_reason: 'memory_updated')
+      expect(memory['name']).to include('status' => 'erased')
+
+      provider.reply(reply: 'A equipe confirma o horário da retirada.')
+      respond_to(customer_says('Qual é o horário?'))
+
+      expect(provider.calls).to eq(2)
+      expect(provider.requests.last.to_json).not_to include('Pessoa Fictícia', 'Posso retirar a encomenda?')
+      expect(sent).to eq(['A equipe confirma o horário da retirada.'])
+    end
+
     it 'shows the WhatsApp profile name as unconfirmed, and hides it when it is a phone number' do
       contact.update!(name: 'Gui T.')
       message = customer_says('Oi')
@@ -416,6 +438,27 @@ RSpec.describe AiAgents::ConversationResponder do
     end
   end
 
+  describe 'default handoff language' do
+    [
+      ['pt_BR', nil, 'Obrigado pela mensagem!'],
+      ['en', nil, 'Thanks for your message!'],
+      ['en', 'pt-BR', 'Obrigado pela mensagem!'],
+      ['pt_BR', 'en', 'Thanks for your message!'],
+      ['pt_BR', 'ja', 'Obrigado pela mensagem!']
+    ].each do |account_locale, conversation_language, expected|
+      it "uses the applicable template for #{account_locale} and #{conversation_language.inspect}" do
+        account.update!(locale: account_locale)
+        conversation.update!(additional_attributes: { 'conversation_language' => conversation_language })
+        message = customer_says('Hello')
+        provider.reply(reply: '', handoff: true)
+
+        I18n.with_locale(:en) { respond_to(message) }
+
+        expect(sent.last).to start_with(expected)
+      end
+    end
+  end
+
   describe 'failures, limits and duplicates' do
     it '18. provider down: one more attempt, then the team takes over' do
       message = customer_says('Oi')
@@ -426,7 +469,9 @@ RSpec.describe AiAgents::ConversationResponder do
       expect(provider.calls).to eq(2)
       expect(sent.last).to eq(agent.handoff_text)
       expect(notes.last).to include('não respondeu')
-      expect(AiAgentRun.last).to have_attributes(status: 'handed_off', outcome_reason: 'provider_timeout')
+      expect(AiAgentRun.last).to have_attributes(
+        status: 'handed_off', outcome_reason: 'provider_timeout', calls_count: 2, attempts: 2, tokens_incomplete: true, estimated_cost: nil
+      )
     end
 
     it 'recovers from a single transient failure' do
@@ -536,6 +581,111 @@ RSpec.describe AiAgents::ConversationResponder do
 
       expect(sent).to eq(['Olá! Como posso ajudar?'])
       expect(conversation.reload.display_id).to be_positive
+    end
+  end
+
+  describe 'channels, versions and the company pause' do
+    let(:channel) { agent.channels.first }
+
+    it 'stays quiet while the company has paused its agents' do
+      AiAccountSetting.update_for!(account, paused_at: Time.current)
+      message = customer_says('Oi')
+
+      respond_to(message)
+
+      expect(provider.calls).to eq(0)
+      expect(sent).to be_empty
+    end
+
+    it 'drops an answer when the company pauses while the model is thinking' do
+      message = customer_says('Oi')
+      provider.during_next { AiAccountSetting.update_for!(account, paused_at: Time.current) }
+      provider.reply(reply: 'Olá! Como posso ajudar?')
+
+      respond_to(message)
+
+      expect(sent).to be_empty
+      expect(AiAgentRun.last).to have_attributes(status: 'skipped', outcome_reason: 'agent_stopped')
+    end
+
+    it 'charges the completed generation without sending when a new version is published during the provider call' do
+      versions = AiAgents::Versions.new(agent)
+      published = versions.start!
+      versions.edit!('name' => 'Novo agente')
+      message = customer_says('Oi')
+      open_transactions = ActiveRecord::Base.connection.open_transactions
+      provider.during_next do
+        expect(ActiveRecord::Base.connection.open_transactions).to eq(open_transactions)
+        versions.publish!
+      end
+      provider.reply(reply: 'Posso verificar com a equipe.')
+
+      respond_to(message)
+
+      expect(sent).to be_empty
+      expect(AiAgentRun.last).to have_attributes(
+        status: 'skipped', outcome_reason: 'version_changed', ai_agent_version_id: published.id, calls_count: 1
+      )
+    end
+
+    it 'keeps a started reservation with the original job when that job is retried' do
+      message = customer_says('Oi')
+      run = AiAgentRun.claim(message: message, agent: agent, job_id: 'original')
+      AiAgents::MonthlyBudget.new(run).reserve!(AiProviders::Config.for(account), agent.limits)
+
+      respond_to(message, job_id: 'original')
+
+      expect(run.reload).to have_attributes(status: 'running', claimed_by: 'original', calls_count: 0)
+      expect(run.usage_reserved_at).to be_present
+      expect(provider.calls).to eq(0)
+      expect(sent).to be_empty
+    end
+
+    it 'drops an answer when the channel is turned off while the model is thinking' do
+      message = customer_says('Oi')
+      provider.during_next { channel.update!(mode: 'off') }
+      provider.reply(reply: 'Olá! Como posso ajudar?')
+
+      respond_to(message)
+
+      expect(sent).to be_empty
+    end
+
+    it 'never answers by itself in a channel that only suggests or is off' do
+      %w[suggest off].each do |mode|
+        channel.update!(mode: mode)
+        respond_to(customer_says("Oi (#{mode})"))
+      end
+
+      expect(provider.calls).to eq(0)
+      expect(sent).to be_empty
+    end
+
+    it 'answers in every channel of the agent, each with its own handover message' do
+      instagram = create(:inbox, account: account)
+      AiAgentChannel.create!(account: account, ai_agent: agent, inbox: instagram, settings: { 'handoff_message' => 'Te chamo no direct.' })
+      dm = create(:conversation, account: account, inbox: instagram, contact: contact)
+      message = create(:message, account: account, inbox: instagram, conversation: dm, message_type: :incoming, content: 'Quero falar com alguém',
+                                 sender: contact)
+      provider.reply(reply: '', handoff: true, handoff_reason: 'pediu uma pessoa')
+
+      respond_to(message)
+
+      expect(dm.messages.outgoing.where(private: false).pluck(:content)).to eq(['Te chamo no direct.'])
+      expect(system_prompt).to include("pelo canal \"#{instagram.name}\"")
+    end
+
+    it 'answers with the published version while a draft is being edited' do
+      versions = AiAgents::Versions.new(agent)
+      versions.start!
+      versions.edit!('name' => 'Rascunho', 'settings' => { 'tone' => 'formal' })
+      message = customer_says('Oi')
+      provider.reply(reply: 'Olá! Como posso ajudar?')
+
+      respond_to(message)
+
+      expect(system_prompt).to include('Você é Lia').and(include('tratando o cliente por "você"'))
+      expect(system_prompt).not_to include('Rascunho')
     end
   end
 

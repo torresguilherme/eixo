@@ -6,6 +6,9 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import SearchAPI from 'dashboard/api/search';
 import CrmDealsAPI from 'dashboard/api/crm/deals';
 import ProposalsAPI from 'dashboard/api/proposals/proposals';
+import CompaniesAPI from 'dashboard/api/companies';
+import PixChargesAPI from 'dashboard/api/pix/charges';
+import CatalogProductsAPI from 'dashboard/api/catalog/products';
 import { useSearchCommands } from '../useSearchCommands';
 
 vi.mock('vue-i18n');
@@ -15,6 +18,9 @@ vi.mock('dashboard/composables/usePolicy');
 vi.mock('dashboard/api/search');
 vi.mock('dashboard/api/crm/deals');
 vi.mock('dashboard/api/proposals/proposals');
+vi.mock('dashboard/api/companies');
+vi.mock('dashboard/api/pix/charges');
+vi.mock('dashboard/api/catalog/products');
 
 const conversation = {
   id: 12,
@@ -250,5 +256,66 @@ describe('useSearchCommands', () => {
     expect(await searchProposals({ text: 'impl' })).toEqual([]);
     expect(CrmDealsAPI.get).not.toHaveBeenCalled();
     expect(ProposalsAPI.get).not.toHaveBeenCalled();
+  });
+
+  it('opens a company, Pix charge and product in the account that returned them', async () => {
+    CompaniesAPI.search.mockResolvedValue({
+      data: { payload: [{ id: 3, name: 'Acme', domain: 'acme.example' }] },
+    });
+    PixChargesAPI.get.mockResolvedValue({
+      data: { payload: [{ id: 4, description: 'Acme invoice', amount: 55 }] },
+    });
+    CatalogProductsAPI.get.mockResolvedValue({
+      data: { payload: [{ id: 5, name: 'Acme kit', sku: 'ACME-5' }] },
+    });
+    const { searchCompanies, searchPixCharges, searchProducts } =
+      useSearchCommands();
+    const signal = new AbortController().signal;
+    const request = { text: 'acme', signal };
+    const [[company], [pix], [product]] = await Promise.all([
+      searchCompanies(request),
+      searchPixCharges(request),
+      searchProducts(request),
+    ]);
+
+    expect(CompaniesAPI.search).toHaveBeenCalledWith('acme', 1, 'name', {
+      signal,
+    });
+    expect(PixChargesAPI.get).toHaveBeenCalledWith({ q: 'acme' }, { signal });
+    expect(CatalogProductsAPI.get).toHaveBeenCalledWith(
+      { q: 'acme', limit: 6 },
+      { signal }
+    );
+    expect(company.subtitle).toBe('acme.example');
+    expect(pix.title).toBe('Acme invoice');
+    expect(product.subtitle).toBe('ACME-5');
+    getters.getCurrentAccountId = 2;
+    [company, pix, product].forEach(item => item.run());
+    expect(useRouter().push.mock.calls).toEqual([
+      ['/app/accounts/1/companies/3'],
+      ['/app/accounts/1/pix/4'],
+      ['/app/accounts/1/catalog/products/5'],
+    ]);
+  });
+
+  it('skips requests for unavailable commercial modules', async () => {
+    CompaniesAPI.search.mockClear();
+    PixChargesAPI.get.mockClear();
+    CatalogProductsAPI.get.mockClear();
+    disabledFeatures = [
+      FEATURE_FLAGS.COMPANIES,
+      FEATURE_FLAGS.PIX,
+      FEATURE_FLAGS.CATALOG,
+    ];
+    const { searchCompanies, searchPixCharges, searchProducts } =
+      useSearchCommands();
+
+    const requests = [searchCompanies, searchPixCharges, searchProducts].map(
+      search => search({ text: 'acme' })
+    );
+    expect(await Promise.all(requests)).toEqual([[], [], []]);
+    expect(CompaniesAPI.search).not.toHaveBeenCalled();
+    expect(PixChargesAPI.get).not.toHaveBeenCalled();
+    expect(CatalogProductsAPI.get).not.toHaveBeenCalled();
   });
 });

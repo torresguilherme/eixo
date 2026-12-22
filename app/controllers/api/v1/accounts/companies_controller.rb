@@ -11,6 +11,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::BaseController
   before_action :ensure_companies_enabled!
   before_action :check_authorization
   before_action :set_current_page, only: [:index, :search]
+  before_action :validate_attribute_filter, only: [:index, :search]
   before_action :fetch_company, only: [:show, :update, :destroy, :avatar, :destroy_custom_attributes]
   before_action :validate_social_profiles, only: [:create, :update]
 
@@ -25,7 +26,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::BaseController
                     status: :unprocessable_entity
     end
 
-    companies = resolved_companies.search_by_name_or_domain(params[:q])
+    companies = resolved_companies.search_by_name_or_domain(params[:q]).with_attached_avatar
     @companies = fetch_companies(companies)
     @companies_count = @companies.total_count
   end
@@ -38,15 +39,20 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::BaseController
   end
 
   def update
-    @company.update!(company_update_params)
+    if company_params.key?(:custom_attributes)
+      @company.with_lock { @company.update!(company_update_params) }
+    else
+      @company.update!(company_params)
+    end
   end
 
   def destroy_custom_attributes
     custom_attributes = custom_attributes_to_destroy
     return if performed?
 
-    @company.custom_attributes = @company.custom_attributes.excluding(*custom_attributes)
-    @company.save!
+    @company.with_lock do
+      @company.update!(custom_attributes: @company.custom_attributes.excluding(*custom_attributes))
+    end
   end
 
   def destroy
@@ -61,7 +67,19 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::BaseController
   private
 
   def resolved_companies
-    @resolved_companies ||= Current.account.companies
+    companies = Current.account.companies
+    @attribute_filter ? @attribute_filter.apply(companies) : companies
+  end
+
+  def validate_attribute_filter
+    return unless params.key?(:custom_field_id) || params.key?(:custom_field_value)
+
+    @attribute_filter = CrmAttributeFilter.new(
+      account: Current.account, attribute_model: :company_attribute, id: params[:custom_field_id], value: params[:custom_field_value]
+    )
+    return if @attribute_filter.valid?
+
+    render_could_not_create_error(I18n.t('errors.filter.invalid'))
   end
 
   def set_current_page

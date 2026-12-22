@@ -1,4 +1,6 @@
 class FinanceTransaction < ApplicationRecord
+  include CommercialUpdateBroadcast
+
   KINDS = { income: 0, expense: 1 }.freeze
   STATUSES = { planned: 0, paid: 1 }.freeze
 
@@ -18,6 +20,7 @@ class FinanceTransaction < ApplicationRecord
   validate :finance_account_must_belong_to_account
   validate :associations_must_belong_to_account
   validate :category_kind_matches_transaction
+  validate :pix_receipt_preserves_payment, on: :update
 
   before_save :record_paid_at
 
@@ -30,6 +33,14 @@ class FinanceTransaction < ApplicationRecord
   end
 
   private
+
+  def pix_receipt_preserves_payment
+    return if pix_charge_id_in_database.blank?
+
+    payment_changed = %w[amount kind status paid_at contact_id deal_id pix_charge_id].any? { |field| will_save_change_to_attribute?(field) }
+    currency_changed = will_save_change_to_finance_account_id? && [nil, '', 'BRL'].exclude?(finance_account&.currency)
+    errors.add(:base, I18n.t('pix.receipt_already_recorded')) if payment_changed || currency_changed
+  end
 
   def record_paid_at
     self.paid_at = paid? ? (paid_at || Time.current) : nil

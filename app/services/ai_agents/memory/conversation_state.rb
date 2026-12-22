@@ -5,6 +5,8 @@
 #                   subject is visible
 #   'asked'         what the agent asked and whether it was answered:
 #                   [{ 'key' => 'name', 'at' => iso8601, 'answered' => true }]
+#   'last_asks'     what the agent's latest reply asked (not asked again right
+#                   away when the customer leaves it unanswered)
 #   'summary'       a short running summary (helps once old messages drop out
 #                   of the context)
 #   'introduced_at' when the agent introduced itself (never again after that)
@@ -18,7 +20,7 @@ class AiAgents::Memory::ConversationState
   INTENT_HISTORY = 3
   ASKED_LIMIT = 12
   SUMMARY_LIMIT = 400
-  LOOP_CODES = %w[repeated_reply repeated_intro asks_known].freeze
+  LOOP_CODES = %w[repeated_reply repeated_intro asks_known repeated_ask].freeze
 
   attr_reader :data
 
@@ -56,6 +58,11 @@ class AiAgents::Memory::ConversationState
 
   def pending_keys
     asked.reject { |entry| entry['answered'] }.pluck('key').uniq
+  end
+
+  # Asked in the agent's latest reply and not answered since.
+  def last_asks
+    Array(data['last_asks']) & pending_keys
   end
 
   def facts
@@ -98,6 +105,7 @@ class AiAgents::Memory::ConversationState
   end
 
   def record_asks(keys, now)
+    data['last_asks'] = Array(keys).uniq
     new_entries = Array(keys).map { |key| { 'key' => key, 'at' => now.utc.iso8601, 'answered' => false } }
     data['asked'] = (asked.reject { |entry| Array(keys).include?(entry['key']) } + new_entries).last(ASKED_LIMIT)
   end

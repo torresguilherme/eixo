@@ -5,6 +5,8 @@
 module AccountBusinessModules
   extend ActiveSupport::Concern
   include AccountPix
+  include AccountAiAgents
+  include AccountAiKnowledge
 
   included do
     has_many :pipelines, dependent: :destroy_async
@@ -13,7 +15,6 @@ module AccountBusinessModules
     has_many :deal_loss_reasons, dependent: :destroy_async
     has_many :crm_tasks, dependent: :destroy_async
     has_many :crm_goals, dependent: :destroy_async
-    has_many :ai_agents, dependent: :destroy_async
     has_many :automation_flows, dependent: :destroy_async
     has_many :automation_flow_runs, dependent: :destroy_async
 

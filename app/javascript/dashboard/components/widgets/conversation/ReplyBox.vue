@@ -21,6 +21,7 @@ import ArticleSearchPopover from 'dashboard/routes/dashboard/helpcenter/componen
 import CopilotEditorSection from './CopilotEditorSection.vue';
 import MessageSignatureMissingAlert from './MessageSignatureMissingAlert.vue';
 import ReplyBoxBanner from './ReplyBoxBanner.vue';
+import AgentSuggestion from './AgentSuggestion.vue';
 import QuotedEmailPreview from './QuotedEmailPreview.vue';
 import { REPLY_EDITOR_MODES } from 'dashboard/components/widgets/WootWriter/constants';
 import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
@@ -78,6 +79,7 @@ export default {
     AttachmentPreview,
     AudioRecorder,
     ReplyBoxBanner,
+    AgentSuggestion,
     EmojiIconPicker,
     MessageSignatureMissingAlert,
     ReplyBottomPanel,
@@ -674,6 +676,7 @@ export default {
       this.onInsertWhileCopilotActive
     );
     emitter.on(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
+    emitter.on(BUS_EVENTS.DRAFT_COMMERCIAL_REPLY, this.draftCommercialReply);
   },
   unmounted() {
     document.removeEventListener('paste', this.onPaste);
@@ -688,8 +691,26 @@ export default {
       this.onInsertWhileCopilotActive
     );
     emitter.off(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
+    emitter.off(BUS_EVENTS.DRAFT_COMMERCIAL_REPLY, this.draftCommercialReply);
   },
   methods: {
+    draftCommercialReply({ conversationId, content }) {
+      if (
+        !this.canSendPublicReply ||
+        String(conversationId) !== String(this.conversationIdByRoute)
+      )
+        return;
+
+      if (this.replyType !== REPLY_EDITOR_MODES.REPLY) {
+        this.setReplyMode();
+      }
+      this.$nextTick(() => {
+        if (String(conversationId) !== String(this.conversationIdByRoute))
+          return;
+        this.addIntoEditor(content);
+        useAlert(this.$t('COMMERCIAL_CONTEXT.DRAFTED_PIX'));
+      });
+    },
     openContactInfoTemplateModal() {
       this.requestContactInfoTemplatesOnly = true;
       this.showWhatsAppTemplatesModal = true;
@@ -1447,6 +1468,12 @@ export default {
 <template>
   <ReplyBoxBanner :message="message" :is-on-private-note="isOnPrivateNote" />
   <div class="reply-box" :class="replyBoxClass">
+    <AgentSuggestion
+      v-if="conversationId && !isPrivate"
+      :key="conversationId"
+      :conversation-id="conversationId"
+      :activity="`${currentChat.last_activity_at}-${currentChat.updated_at}-${currentChat.status}`"
+    />
     <ReplyTopPanel
       :mode="replyType"
       :conversation-id="conversationId"

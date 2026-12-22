@@ -8,7 +8,7 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
 
   before_action -> { check_authorization(PixCharge) }
   before_action :fetch_charge, only: [:show, :update, :destroy]
-  before_action :ensure_proposals_available, only: [:active_for_proposal, :create_for_proposal]
+  before_action :ensure_proposals_available, only: [:active_for_proposal]
 
   def index
     return render_invalid_filter_value if invalid_filter_value?
@@ -22,12 +22,25 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
   def show; end
 
   def create
-    @pix_charge = Current.account.pix_charges.create!(permitted_params.merge(created_by: Current.user))
+    attributes = permitted_params
+    return create_linked_proposal_charge(attributes) if attributes[:proposal_id].present?
+
+    charge = Current.account.pix_charges.build(attributes.merge(created_by: Current.user))
+    deal = visible_deal(attributes[:deal_id]) if attributes[:deal_id].present?
+    @pix_charge = if deal
+                    deal.with_lock { Pix::CommercialCharge.new(charge: charge, deal: deal).perform }
+                  else
+                    charge.tap(&:save!)
+                  end
+    render :create
   end
 
   def active_for_proposal
-    proposal = Current.account.proposals.find(params[:proposal_id])
-    @pix_charge = active_charge(proposal)
+    proposal = visible_proposal(params[:proposal_id])
+    @pix_charge = paid_charge_if_settled(proposal) || active_charge(proposal)
+    if !@pix_charge && params[:include_balance] == 'true'
+      return render json: { payload: nil, meta: { remaining_amount: proposal_balance(proposal)&.to_f } }
+    end
     return head :no_content unless @pix_charge
 
     render :create
@@ -35,21 +48,15 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
 
   def create_for_proposal
     attributes = permitted_params
-    proposal = Current.account.proposals.find(attributes.require(:proposal_id))
-    proposal.with_lock do
-      next unless proposal.accepted?
-
-      @pix_charge = active_charge(proposal) || Current.account.pix_charges.create!(
-        attributes.merge(created_by: Current.user, contact_id: proposal.contact_id, deal_id: proposal.deal_id, proposal: proposal, status: :pending)
-      )
-    end
-    return render :create if @pix_charge
-
-    render json: { error: I18n.t('pix.proposal_not_accepted') }, status: :unprocessable_entity
+    attributes.require(:proposal_id)
+    create_linked_proposal_charge(attributes)
   end
 
   def update
-    @pix_charge.update!(permitted_params)
+    @pix_charge.with_lock do
+      @pix_charge.assign_attributes(permitted_params)
+      save_updated_charge(@pix_charge)
+    end
   end
 
   def destroy
@@ -91,6 +98,66 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
 
   def active_charge(proposal)
     Current.account.pix_charges.payable.where(proposal: proposal).ordered.first
+  end
+
+  def visible_proposal(id)
+    proposal = Current.account.proposals.find(id)
+    visible_deal(proposal.deal_id) if proposal.deal_id?
+    proposal
+  end
+
+  def visible_deal(id)
+    Current.account.deals.visible_to(Current.account_user).find(id)
+  end
+
+  def create_linked_proposal_charge(attributes)
+    ensure_proposals_available
+    proposal = visible_proposal(attributes[:proposal_id])
+    deal = proposal.deal
+    unless requested_deal_matches_proposal?(attributes[:deal_id], proposal)
+      return render json: { error: I18n.t('pix.proposal_deal_mismatch') }, status: :unprocessable_entity
+    end
+
+    @pix_charge = if deal
+                    deal.with_lock { issue_proposal_charge(proposal, attributes, deal) }
+                  else
+                    issue_proposal_charge(proposal, attributes, nil)
+                  end
+    return render :create if @pix_charge
+
+    render json: { error: I18n.t('pix.proposal_not_accepted') }, status: :unprocessable_entity
+  end
+
+  def requested_deal_matches_proposal?(deal_id, proposal)
+    deal_id.blank? || deal_id.to_s == proposal.deal_id.to_s
+  end
+
+  def issue_proposal_charge(proposal, attributes, deal)
+    proposal.with_lock do
+      next unless proposal.accepted? && proposal.deal_id == deal&.id
+
+      paid_charge_if_settled(proposal) || active_charge(proposal) ||
+        Pix::CommercialCharge.for_proposal(proposal: proposal, attributes: attributes, created_by: Current.user, deal: deal)
+    end
+  end
+
+  def save_updated_charge(charge)
+    return charge.save! unless Pix::CommercialCharge.capacity_changed?(charge)
+
+    proposal = visible_proposal(charge.proposal_id) if charge.proposal_id?
+    deal_id = charge.deal_id || proposal&.deal_id
+    deal = visible_deal(deal_id) if deal_id
+    (deal || proposal).with_lock { Pix::CommercialCharge.new(charge: charge, proposal: proposal, deal: deal).perform }
+  end
+
+  def proposal_balance(proposal)
+    return unless proposal.total.positive?
+
+    [proposal.total - proposal.pix_charges.paid.sum(:amount), 0].max
+  end
+
+  def paid_charge_if_settled(proposal)
+    proposal.pix_charges.paid.order(paid_at: :desc, id: :desc).first if proposal_balance(proposal)&.zero?
   end
 
   def filtered_charges

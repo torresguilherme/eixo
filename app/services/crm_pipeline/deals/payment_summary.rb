@@ -20,15 +20,19 @@ class CrmPipeline::Deals::PaymentSummary
       reference_amount: reference_amount.to_f,
       reference_source: accepted_proposal ? 'proposal' : 'deal',
       paid_amount: paid_amount.to_f,
-      pending_amount: sum(charges.select(&:pending?)).to_f,
-      planned_amount: sum(transactions.select { |entry| entry.income? && entry.planned? }).to_f,
+      pending_amount: pix_amount(:pending).to_f,
+      planned_amount: income.planned.sum(:amount).to_f,
       remaining_amount: remaining_amount.to_f,
       status: status
     }
   end
 
   def accepted_proposal
-    @accepted_proposal ||= proposals.select(&:accepted?).max_by { |proposal| [proposal.accepted_at || proposal.updated_at, proposal.id] }
+    return @accepted_proposal if defined?(@accepted_proposal)
+
+    table = Proposal.arel_table
+    effective_date = Arel::Nodes::NamedFunction.new('COALESCE', [table[:accepted_at], table[:updated_at]])
+    @accepted_proposal = proposals.accepted.reorder(effective_date.desc, id: :desc).first
   end
 
   def reference_amount
@@ -36,12 +40,18 @@ class CrmPipeline::Deals::PaymentSummary
   end
 
   def paid_amount
-    @paid_amount ||= sum(charges.select(&:paid?)) +
-                     sum(transactions.select { |entry| entry.income? && entry.paid? && entry.pix_charge_id.nil? })
+    @paid_amount ||= pix_amount(:paid) + manual_paid_amount
   end
 
   def remaining_amount
     [reference_amount - paid_amount, 0].max
+  end
+
+  def available_for_pix
+    return 0 unless currency == 'BRL'
+
+    reserved_pix = charges.paid.or(charges.payable).sum(:amount)
+    [reference_amount - manual_paid_amount - reserved_pix, 0].max
   end
 
   def status
@@ -51,13 +61,24 @@ class CrmPipeline::Deals::PaymentSummary
     paid_amount >= reference_amount ? 'settled' : 'partial'
   end
 
-  private
-
   def currency
     accepted_proposal&.currency.presence || deal.currency.presence || 'BRL'
   end
 
-  def sum(records)
-    records.sum(BigDecimal(0), &:amount)
+  private
+
+  def manual_paid_amount
+    income.paid.where(pix_charge_id: nil).sum(:amount)
+  end
+
+  def pix_amount(status)
+    return 0 unless currency == 'BRL'
+
+    charges.where(status: status).sum(:amount)
+  end
+
+  def income
+    currencies = currency == 'BRL' ? [nil, '', 'BRL'] : [currency]
+    transactions.income.joins(:finance_account).where(finance_accounts: { currency: currencies })
   end
 end

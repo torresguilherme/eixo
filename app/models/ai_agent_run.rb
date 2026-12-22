@@ -4,12 +4,15 @@
 # run already claimed or finished. The numbers feed usage limits and
 # monitoring; no message text is kept here.
 class AiAgentRun < ApplicationRecord
-  STATUSES = %w[running sent handed_off skipped failed].freeze
+  STATUSES = %w[running sent handed_off skipped failed suggested].freeze
   # A run still "running" after this long was abandoned (worker restarted).
   STALE_AFTER = 2.minutes
 
   belongs_to :account
   belongs_to :ai_agent, optional: true
+  belongs_to :ai_agent_version, optional: true
+  belongs_to :inbox, optional: true
+  has_many :reviews, class_name: 'AiAgentRunReview', dependent: :delete_all
   belongs_to :conversation, optional: true
 
   validates :status, inclusion: { in: STATUSES }
@@ -22,23 +25,24 @@ class AiAgentRun < ApplicationRecord
   def self.claim(message:, agent:, job_id:, **attributes)
     conversation = message.conversation
     transaction(requires_new: true) do
-      create!(account: conversation.account, inbox_id: conversation.inbox_id, ai_agent: agent,
+      create!(account: conversation.account, inbox_id: conversation.inbox_id, ai_agent_id: agent.id,
               conversation: conversation, trigger_message_id: message.id, claimed_by: job_id,
               started_at: Time.current, channel_type: conversation.inbox.channel_type, **attributes)
     end
   rescue ActiveRecord::RecordNotUnique
-    take_over(message, job_id) if attributes[:status].in?([nil, 'running'])
+    take_over(message, agent, job_id, **attributes) if attributes[:status].in?([nil, 'running'])
   end
 
   # Same job retried, or a run left behind by a worker that died. The
   # conditional update makes sure only one job wins.
-  def self.take_over(message, job_id)
+  def self.take_over(message, agent, job_id, **attributes)
     run = find_by(conversation_id: message.conversation_id, trigger_message_id: message.id)
-    return if run.nil? || !run.running?
+    return if run.nil? || !run.running? || run.usage_month?
     return unless run.claimed_by == job_id || run.stale?
 
-    taken = where(id: run.id, status: 'running', claimed_by: run.claimed_by)
-            .update_all(claimed_by: job_id, started_at: Time.current, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+    identity = { ai_agent_id: agent.id, inbox_id: message.inbox_id, ai_agent_version_id: attributes[:ai_agent_version_id] }
+    taken = where(id: run.id, status: 'running', claimed_by: run.claimed_by, started_at: run.started_at, usage_month: nil)
+            .update_all(identity.merge(claimed_by: job_id, started_at: Time.current, updated_at: Time.current)) # rubocop:disable Rails/SkipsModelValidations
     taken == 1 ? run.reload : nil
   end
 

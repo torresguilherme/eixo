@@ -199,6 +199,7 @@
     "SNOOZE_PLACEHOLDER": "Digite um horário, por exemplo: amanhã, 2 horas, próxima sexta-feira, 15 de jan...",
     "CONFIRM_BULK_PLACEHOLDER": "Aplicar a {n} conversa? | Aplicar a {n} conversas?",
     "EMPTY": "Nenhum resultado para \"{query}\"",
+    "PARTIAL_RESULTS": "Alguns resultados não puderam ser carregados. Altere a busca para tentar novamente.",
     "LINK_COPIED": "Link da conversa copiado",
     "SELECTED_COUNT": "{count} selecionado",
     "HINTS": {

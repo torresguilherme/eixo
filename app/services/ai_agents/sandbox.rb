@@ -9,12 +9,13 @@ class AiAgents::Sandbox
   class LimitError < StandardError; end
 
   HISTORY_LIMIT = 30
-  STATE_KEYS = %w[intent intents summary asked introduced_at no_progress last_action].freeze
+  STATE_KEYS = %w[intent intents summary asked last_asks introduced_at no_progress last_action].freeze
 
-  def initialize(agent:, messages:, memory: {})
+  def initialize(agent:, messages:, memory: {}, version: nil)
     @agent = agent
     @messages = Array(messages).last(HISTORY_LIMIT)
     @memory = (memory || {}).to_h.stringify_keys
+    @version = version
   end
 
   def perform
@@ -22,21 +23,24 @@ class AiAgents::Sandbox
     raise MissingApiKeyError if config.nil?
     raise LimitError if @agent.limits.exceeded(account_id: @agent.account_id)
 
-    run = AiAgentRun.create!(account_id: @agent.account_id, inbox_id: @agent.inbox_id, ai_agent_id: @agent.id,
+    run = AiAgentRun.create!(account_id: @agent.account_id, inbox_id: @agent.inbox&.id, ai_agent_id: @agent.id, ai_agent_version: @version,
                              sandbox: true, status: 'running', started_at: Time.current)
-    result = pipeline(config)
+    result = pipeline(config, run)
     finish(run, result)
     payload(result)
   rescue AiProviders::Completion::Error => e
     run&.finish!('failed', reason: "provider_#{e.kind}")
     raise
+  rescue AiAgents::MonthlyBudget::Denied => e
+    run&.finish!('failed', reason: e.message)
+    raise LimitError, e.message
   end
 
   private
 
-  def pipeline(config)
+  def pipeline(config, run)
     context = AiAgents::ContextBuilder.new(agent: @agent, history: @messages, facts: facts, state: state).build
-    AiAgents::Pipeline.new(agent: @agent, config: config, context: context, facts: facts, state: state).perform
+    AiAgents::Pipeline.new(agent: @agent, config: config, context: context, facts: facts, state: state, usage_run: run).perform
   end
 
   def facts

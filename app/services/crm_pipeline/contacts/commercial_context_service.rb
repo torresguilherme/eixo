@@ -27,7 +27,7 @@ class CrmPipeline::Contacts::CommercialContextService
   private
 
   def scope
-    @scope ||= CrmPipeline::Contacts::Scope.new(account_user: account_user, contact: contact)
+    @scope ||= CrmPipeline::Contacts::Scope.new(account_user: account_user, contact: contact, conversation: conversation)
   end
 
   def modules
@@ -41,7 +41,7 @@ class CrmPipeline::Contacts::CommercialContextService
 
   def deal_list
     @deal_list ||= scope.deals(conversation: conversation)
-                        .includes(:assignee, :pipeline_stage, pipeline: :pipeline_stages)
+                        .includes(:pipeline_stage, assignee: { avatar_attachment: :blob }, pipeline: :pipeline_stages)
                         .order(Arel.sql('CASE WHEN deals.status = 0 THEN 0 ELSE 1 END'), updated_at: :desc, id: :desc)
                         .limit(DEALS_LIMIT).to_a
   end
@@ -99,15 +99,15 @@ class CrmPipeline::Contacts::CommercialContextService
   end
 
   def deal_detail
-    deal_summary(active_deal).merge(expected_close_date: active_deal.expected_close_date, probability: active_deal.probability,
-                                    stage_entered_at: stage_entered_at(active_deal))
+    deal_summary(active_deal).merge(contact_id: active_deal.contact_id, expected_close_date: active_deal.expected_close_date,
+                                    probability: active_deal.probability, stage_entered_at: stage_entered_at(active_deal))
   end
 
   def records_payload
     {
       proposals: proposals.first(RECORDS_LIMIT).map { |proposal| proposal_json(proposal) },
       pix_charges: charges.first(RECORDS_LIMIT).map { |charge| charge_json(charge) },
-      receivables: transactions.select(&:income?).first(RECORDS_LIMIT).map { |entry| transaction_json(entry) }
+      receivables: transactions.map { |entry| transaction_json(entry) }
     }
   end
 
@@ -116,21 +116,30 @@ class CrmPipeline::Contacts::CommercialContextService
   end
 
   def proposals
-    @proposals ||= scope.proposals.where(deal_id: active_deal.id).order(created_at: :desc, id: :desc).limit(50).to_a
+    @proposals ||= proposal_relation.order(created_at: :desc, id: :desc).limit(50).to_a
   end
 
   # A charge generated from one of the deal's proposals counts even if it was
   # not tied to the deal itself.
   def charges
-    @charges ||= scope.pix_charges.where(deal_id: active_deal.id)
-                      .or(scope.pix_charges.where(deal_id: nil, proposal_id: proposals.map(&:id)))
-                      .order(created_at: :desc, id: :desc).limit(50).to_a
+    @charges ||= charge_relation.order(created_at: :desc, id: :desc).limit(50).to_a
   end
 
   def transactions
-    @transactions ||= scope.finance_transactions.where(deal_id: active_deal.id)
-                           .or(scope.finance_transactions.where(pix_charge_id: charges.map(&:id)))
-                           .order(due_date: :desc, id: :desc).limit(50).to_a
+    @transactions ||= transaction_relation.income.includes(:finance_account).order(due_date: :desc, id: :desc).limit(RECORDS_LIMIT)
+  end
+
+  def proposal_relation
+    @proposal_relation ||= scope.proposals.where(deal_id: active_deal.id)
+  end
+
+  def charge_relation
+    @charge_relation ||= scope.pix_charges.where(id: active_deal.commercial_pix_charges.select(:id))
+  end
+
+  def transaction_relation
+    @transaction_relation ||= scope.finance_transactions.where(deal_id: active_deal.id)
+                                   .or(scope.finance_transactions.where(pix_charge_id: charge_relation.select(:id)))
   end
 
   def tasks
@@ -147,11 +156,15 @@ class CrmPipeline::Contacts::CommercialContextService
   end
 
   def payment_summary
-    CrmPipeline::Deals::PaymentSummary.new(deal: active_deal, proposals: proposals, charges: charges,
-                                           transactions: transactions).perform
+    CrmPipeline::Deals::PaymentSummary.new(deal: active_deal, proposals: proposal_relation, charges: charge_relation,
+                                           transactions: transaction_relation).perform
   end
 
   def next_step(payment)
+    if modules[:finance] && account_user.administrator? && (id = charge_relation.unreconciled.pick(:id))
+      return { code: 'payment_unrecorded', weight: 105, tone: 'warning', data: { charge_id: id }, candidates: [] }
+    end
+
     CrmPipeline::Deals::NextStepService.new(deal: active_deal, proposals: proposals, charges: charges, tasks: tasks,
                                             payment: payment, modules: modules, now: now).perform
   end
@@ -161,7 +174,11 @@ class CrmPipeline::Contacts::CommercialContextService
   end
 
   def recent_events
-    CrmPipeline::Contacts::HistoryService.new(scope: scope, per_page: RECENT_EVENTS, deal_id: active_deal.id).perform[:events]
+    return [] unless conversation
+
+    CrmPipeline::Contacts::HistoryService.new(
+      scope: scope, per_page: RECENT_EVENTS, deal_id: active_deal.id, categories: %w[sales finance]
+    ).perform[:events]
   end
 
   def proposal_json(proposal)
@@ -177,7 +194,7 @@ class CrmPipeline::Contacts::CommercialContextService
   end
 
   def transaction_json(entry)
-    { id: entry.id, amount: entry.amount.to_f, status: entry.status, due_date: entry.due_date&.iso8601,
+    { id: entry.id, amount: entry.amount.to_f, currency: entry.finance_account.currency, status: entry.status, due_date: entry.due_date&.iso8601,
       paid_at: entry.paid_at&.to_i, description: entry.description, pix_charge_id: entry.pix_charge_id }
   end
 

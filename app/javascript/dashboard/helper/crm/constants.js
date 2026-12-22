@@ -12,6 +12,11 @@ export const CRM_STAGE_TYPES = {
 
 // Matches RESULTS_PER_PAGE in the deals controller.
 export const CRM_DEALS_PER_PAGE = 25;
+export const CRM_UNASSIGNED = 'unassigned';
+export const CRM_DEAL_LIST_ORDERS = {
+  NEWEST: 'newest',
+  OLDEST: 'oldest',
+};
 
 // The pipeline board loads every deal of the selected pipeline. This caps how
 // many pages we walk so an oversized pipeline cannot hang the board.

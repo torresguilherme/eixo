@@ -94,6 +94,16 @@
 - For new endpoints, services, and models, consider the extension points Enterprise needs to avoid hard forks. Put Enterprise specs under `spec/enterprise`, mirroring OSS layout where applicable.
 - Follow the [Enterprise development handbook](https://chatwoot.help/hc/handbook/articles/developing-enterprise-edition-features-38).
 
+## EIXO continuity
+
+- Start every session from the current phase document: [docs/FASE_4_PRODUTIVIDADE_COMERCIAL.md](docs/FASE_4_PRODUTIVIDADE_COMERCIAL.md) (branch `feat/produtividade-comercial-f4`, worktree `tmp/fase4-worktree`). Earlier phases: `docs/FASE_2_CONTINUIDADE_COMERCIAL.md`, `docs/FASE_3_UNIFICACAO_VISUAL.md`; production state in the latest `docs/BETA_*_PUBLICACAO_CONTROLADA.md`.
+- Update that document after each stable unit with branch, last commit, state, evidence and the exact next action. Do not deploy, tag, push, merge or reactivate the AI agent without explicit authorization.
+
+## EIXO AI agent
+
+- Keep the P1 roadmap, implementation status, and validation in [docs/AGENTE_IA_P1.md](docs/AGENTE_IA_P1.md).
+- Run laboratory and regression tests with fictional data and simulated or recorded completions. Real provider calls, publishing releases, and deployments require explicit authorization.
+
 ## AI Models
 
 - Before adding/changing an OpenAI model, check the [deprecations page](https://developers.openai.com/api/docs/deprecations). Do not choose a model with a shutdown date; use its recommended replacement. Select models through `config/llm.yml` and `Llm::FeatureRouter`, not hardcoded names.

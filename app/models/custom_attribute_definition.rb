@@ -26,7 +26,9 @@ class CustomAttributeDefinition < ApplicationRecord
     :conversation => %w[status priority assignee_id inbox_id team_id display_id campaign_id labels browser_language country_code referer created_at
                         last_activity_at],
     :contact => %w[name email phone_number identifier country_code city company_name created_at last_activity_at referer blocked],
-    :company => %w[name domain description contacts_count created_at updated_at last_activity_at]
+    :company => %w[name domain description contacts_count created_at updated_at last_activity_at],
+    :deal => %w[name value currency probability expected_close_date source pipeline_id pipeline_stage_id status contact_id company_id assignee_id
+                loss_note lost_reason_id position created_at updated_at last_activity_at]
   }.freeze
 
   # Keys automation rules use for conditions that are not backed by an attribute.
@@ -45,16 +47,60 @@ class CustomAttributeDefinition < ApplicationRecord
   validates :attribute_model, presence: true
   validate :attribute_must_not_conflict, on: :create
 
-  enum :attribute_model, { conversation_attribute: 0, contact_attribute: 1, company_attribute: 2 }
-  enum :attribute_display_type, { text: 0, number: 1, currency: 2, percent: 3, link: 4, date: 5, list: 6, checkbox: 7 }
+  enum :attribute_model, { conversation_attribute: 0, contact_attribute: 1, company_attribute: 2, deal_attribute: 3 }, validate: true
+  enum :attribute_display_type, { text: 0, number: 1, currency: 2, percent: 3, link: 4, date: 5, list: 6, checkbox: 7, multi_list: 8 }, validate: true
 
   belongs_to :account
-  after_update :update_widget_pre_chat_custom_fields, unless: :company_attribute?
-  after_destroy :sync_widget_pre_chat_custom_fields, unless: :company_attribute?
+  validate :validate_deal_type, if: :deal_attribute?
+  validate :validate_definition_identity, if: :typed_definition_before_or_after?
+  validate :validate_crm_choices, if: :crm_list_definition?
+  validate :validate_multi_list_model, if: :multi_list?
+  after_update :update_widget_pre_chat_custom_fields, if: :widget_attribute?
+  after_destroy :sync_widget_pre_chat_custom_fields, if: :widget_attribute?
   after_update_commit :invalidate_filtered_unread_count_filters_update, if: :conversation_attribute_before_or_after?
   after_destroy_commit :invalidate_filtered_unread_count_filters_destroy, if: :conversation_attribute?
 
   private
+
+  def widget_attribute?
+    conversation_attribute? || contact_attribute?
+  end
+
+  def typed_definition_before_or_after?
+    deal_attribute? || attribute_model_in_database == 'deal_attribute' || multi_list? || attribute_display_type_in_database == 'multi_list'
+  end
+
+  def validate_deal_type
+    errors.add(:attribute_display_type, :invalid) unless attribute_display_type.in?(%w[text number link date list checkbox multi_list])
+  end
+
+  def validate_definition_identity
+    return if new_record?
+
+    %i[attribute_key attribute_model attribute_display_type].each do |key|
+      errors.add(key, :invalid) if will_save_change_to_attribute?(key)
+    end
+  end
+
+  def validate_multi_list_model
+    errors.add(:attribute_display_type, :invalid) if conversation_attribute?
+  end
+
+  def crm_list_definition?
+    multi_list? || ((deal_attribute? || company_attribute?) && list?)
+  end
+
+  def validate_crm_choices
+    return unless new_record? || will_save_change_to_attribute_values?
+    return if valid_crm_choices?
+
+    errors.add(:attribute_values, :invalid)
+  end
+
+  def valid_crm_choices?
+    attribute_values.is_a?(Array) && attribute_values.size.between?(1, 100) &&
+      attribute_values.uniq == attribute_values && attribute_values.all?(String) && attribute_values.none?(&:blank?)
+  end
 
   def normalize_attribute_fields
     self.attribute_key = attribute_key.strip if attribute_key.present?

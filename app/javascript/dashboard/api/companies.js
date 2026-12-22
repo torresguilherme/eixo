@@ -13,15 +13,25 @@ class CompanyAPI extends ApiClient {
     super('companies', { accountScoped: true });
   }
 
-  get(params = {}) {
-    const { page = 1, sort = 'name' } = params;
-    const requestURL = `${this.url}?${buildParams({ page, sort })}`;
-    return axios.get(requestURL);
+  get(params = {}, { signal } = {}) {
+    const {
+      page = 1,
+      sort = 'name',
+      custom_field_id,
+      custom_field_value,
+    } = params;
+    const requestURL = `${this.url}?${buildParams({ page, sort, custom_field_id, custom_field_value })}`;
+    return signal ? axios.get(requestURL, { signal }) : axios.get(requestURL);
   }
 
-  search(query = '', page = 1, sort = 'name') {
-    const requestURL = `${this.url}/search?${buildParams({ q: query, page, sort })}`;
-    return axios.get(requestURL);
+  search(
+    query = '',
+    page = 1,
+    sort = 'name',
+    { signal, custom_field_id, custom_field_value } = {}
+  ) {
+    const requestURL = `${this.url}/search?${buildParams({ q: query, page, sort, custom_field_id, custom_field_value })}`;
+    return axios.get(requestURL, { signal });
   }
 
   listContacts(id, page = 1, q = undefined) {

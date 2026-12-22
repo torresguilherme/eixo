@@ -13,11 +13,11 @@ module AiAgents::Redactor
 
   module_function
 
-  def call(text)
+  def call(text, limit: LIMIT)
     redacted = text.to_s.dup
     PATTERNS.each do |pattern|
       redacted = redacted.gsub(pattern) { |_match| Regexp.last_match(2) ? "#{Regexp.last_match(1)}#{Regexp.last_match(2)}[REDACTED]" : '[REDACTED]' }
     end
-    redacted.truncate(LIMIT)
+    limit ? redacted.truncate(limit) : redacted
   end
 end

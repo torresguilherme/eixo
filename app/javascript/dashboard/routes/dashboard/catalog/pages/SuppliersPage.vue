@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useListLoad } from 'dashboard/composables/useListLoad';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useCatalogSuppliersStore } from 'dashboard/stores/catalog/suppliers';
@@ -14,9 +15,15 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
+import ModuleToolbar from 'dashboard/components-next/page/ModuleToolbar.vue';
+import ModuleSearchField from 'dashboard/components-next/page/ModuleSearchField.vue';
+import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
+import RecordTableActions from 'dashboard/components-next/table/RecordTableActions.vue';
 import SupplierForm from '../components/SupplierForm.vue';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const { isPending, loadError, load } = useListLoad();
 const { isAdmin } = useAdmin();
 
 const suppliersStore = useCatalogSuppliersStore();
@@ -26,9 +33,15 @@ const supplier = ref(null);
 
 const suppliers = computed(() => suppliersStore.getSuppliers);
 const uiFlags = computed(() => suppliersStore.getUIFlags);
-const isLoading = computed(
-  () => uiFlags.value.fetchingList && !suppliers.value.length
-);
+const search = ref('');
+const hasSearch = computed(() => !!search.value.trim());
+const visibleRecords = computed(() => {
+  const searchLocale = locale.value.replace('_', '-');
+  const query = search.value.trim().toLocaleLowerCase(searchLocale);
+  return suppliers.value.filter(record =>
+    record.name.toLocaleLowerCase(searchLocale).includes(query)
+  );
+});
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
@@ -70,13 +83,8 @@ const handleDelete = async supplierToDelete => {
   }
 };
 
-onMounted(async () => {
-  try {
-    await suppliersStore.get();
-  } catch (error) {
-    useAlert(error.message || t('CATALOG.COMMON.GENERIC_ERROR'));
-  }
-});
+const fetchRecords = () => load(() => suppliersStore.get());
+onMounted(fetchRecords);
 </script>
 
 <template>
@@ -95,19 +103,50 @@ onMounted(async () => {
       />
     </template>
 
-    <div v-if="isLoading" class="flex items-center justify-center h-full">
+    <ModuleToolbar>
+      <ModuleSearchField
+        v-model="search"
+        :label="t('COMBOBOX.SEARCH_PLACEHOLDER')"
+        :placeholder="t('COMBOBOX.SEARCH_PLACEHOLDER')"
+        class="w-full sm:w-64"
+      />
+    </ModuleToolbar>
+
+    <div v-if="isPending" class="flex items-center justify-center h-full">
       <Spinner />
     </div>
 
+    <ListLoadError
+      v-else-if="loadError"
+      :error="loadError"
+      @retry="fetchRecords"
+    />
+
     <EmptyStateLayout
-      v-else-if="!suppliers.length"
-      :title="t('CATALOG.SUPPLIERS.EMPTY')"
-      :subtitle="t('CATALOG.SUPPLIERS.EMPTY_SUBTITLE')"
+      v-else-if="!visibleRecords.length"
+      :title="
+        hasSearch
+          ? t('GENERAL.EMPTY_FILTERED.TITLE')
+          : t('CATALOG.SUPPLIERS.EMPTY')
+      "
+      :subtitle="
+        hasSearch
+          ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
+          : t('CATALOG.SUPPLIERS.EMPTY_SUBTITLE')
+      "
+      :icon="hasSearch ? 'i-lucide-search-x' : 'i-lucide-folder'"
       :show-backdrop="false"
     >
       <template #actions>
         <Button
-          v-if="isAdmin"
+          v-if="hasSearch"
+          variant="faded"
+          color="slate"
+          :label="t('GENERAL.EMPTY_FILTERED.CLEAR')"
+          @click="search = ''"
+        />
+        <Button
+          v-else-if="isAdmin"
           color="blue"
           :label="t('CATALOG.SUPPLIERS.NEW')"
           @click="openCreate"
@@ -115,62 +154,62 @@ onMounted(async () => {
       </template>
     </EmptyStateLayout>
 
-    <table v-else class="w-full text-sm border-separate border-spacing-0">
-      <thead class="sticky top-0 z-[1] bg-n-surface-1">
-        <tr class="text-start text-n-slate-11">
-          <th class="px-6 py-3 font-medium text-start">
+    <RecordTable v-else :label="t('CATALOG.SUPPLIERS.TITLE')">
+      <thead>
+        <tr>
+          <th class="text-start">
             {{ t('CATALOG.SUPPLIERS.COLUMNS.NAME') }}
           </th>
-          <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
+          <th class="hidden text-start lg:table-cell">
             {{ t('CATALOG.SUPPLIERS.COLUMNS.DOCUMENT') }}
           </th>
-          <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
+          <th class="hidden text-start xl:table-cell">
             {{ t('CATALOG.SUPPLIERS.COLUMNS.EMAIL') }}
           </th>
-          <th class="hidden px-4 py-3 font-medium text-start xl:table-cell">
+          <th class="hidden text-start xl:table-cell">
             {{ t('CATALOG.SUPPLIERS.COLUMNS.PHONE') }}
           </th>
-          <th class="px-4 py-3 font-medium text-end">
+          <th class="text-end">
             {{ t('CATALOG.SUPPLIERS.COLUMNS.PRODUCTS') }}
           </th>
-          <th class="px-4 py-3 font-medium text-start">
+          <th class="text-start">
             {{ t('CATALOG.SUPPLIERS.COLUMNS.ACTIVE') }}
           </th>
-          <th v-if="isAdmin" class="w-24 px-4 py-3" />
+          <th v-if="isAdmin" class="w-24" />
         </tr>
       </thead>
       <tbody>
-        <tr v-for="row in suppliers" :key="row.id" class="group">
-          <td class="px-6 py-3 border-t border-n-weak">
-            <span class="font-medium text-n-slate-12 line-clamp-1">
+        <tr v-for="row in visibleRecords" :key="row.id">
+          <td>
+            <span
+              class="block min-w-24 break-words font-medium text-n-slate-12"
+            >
               {{ row.name }}
             </span>
           </td>
-          <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
+          <td class="hidden lg:table-cell">
             <span class="text-n-slate-11">{{ row.document || '—' }}</span>
           </td>
-          <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
+          <td class="hidden xl:table-cell">
             <span class="text-n-slate-11 line-clamp-1">
               {{ row.email || '—' }}
             </span>
           </td>
-          <td class="hidden px-4 py-3 border-t border-n-weak xl:table-cell">
+          <td class="hidden xl:table-cell">
             <span class="text-n-slate-11">{{ row.phone || '—' }}</span>
           </td>
-          <td
-            class="px-4 py-3 border-t border-n-weak text-end tabular-nums text-n-slate-11"
-          >
+          <td class="text-end tabular-nums text-n-slate-11">
             {{ row.catalogProductsCount }}
           </td>
-          <td class="px-4 py-3 border-t border-n-weak">
+          <td>
             <WootLabel
               compact
               :color="row.active ? 'teal' : 'slate'"
               :label="t(activeLabelKey(row.active))"
             />
           </td>
-          <td v-if="isAdmin" class="px-4 py-3 border-t border-n-weak">
-            <div class="flex items-center justify-end gap-1">
+          <td v-if="isAdmin">
+            <RecordTableActions>
               <Button
                 variant="ghost"
                 color="slate"
@@ -189,11 +228,11 @@ onMounted(async () => {
                 :aria-label="t('CATALOG.COMMON.DELETE')"
                 @click="handleDelete(row)"
               />
-            </div>
+            </RecordTableActions>
           </td>
         </tr>
       </tbody>
-    </table>
+    </RecordTable>
 
     <SidePanel
       ref="panelRef"

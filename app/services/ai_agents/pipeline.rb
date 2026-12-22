@@ -11,10 +11,15 @@
 # refused structured format moves the provider one format down for good
 # (AiProviders::Capabilities). Anything else raises AiProviders::Completion::Error.
 class AiAgents::Pipeline
-  Result = Struct.new(:action, :reply, :handoff_reason, :codes, :parsed, :facts, :state, :changed_keys, :usage,
+  Stopped = Class.new(StandardError)
+  Result = Struct.new(:action, :reply, :handoff_reason, :codes, :parsed, :facts, :state, :changed_keys, :usage, :accepted_source_ids,
                       keyword_init: true) do
     def handoff?
       action == :handoff
+    end
+
+    def loop_limit_reached?(limits)
+      state.no_progress >= limits.loop_limit
     end
   end
 
@@ -33,17 +38,27 @@ class AiAgents::Pipeline
     'impersonation' => 'diz que você é uma pessoa',
     'repeated_reply' => 'repete uma resposta anterior',
     'repeated_intro' => 'se apresenta de novo',
-    'asks_known' => 'pergunta algo que o cliente já informou'
+    'asks_known' => 'pergunta algo que o cliente já informou',
+    'repeated_ask' => 'pergunta de novo algo que o cliente deixou sem resposta; siga o atendimento sem perguntar isso agora',
+    'personal_before_answer' => 'pede dados pessoais sem responder ao que o cliente perguntou; responda primeiro',
+    'unverified_attribute' => 'afirma uma característica, quantidade ou medida de um produto que não está na ' \
+                              'informação dele; diga que não tem essa informação e que a equipe confirma',
+    'unverified_coverage' => 'afirma atender ou entregar num local que não está nas informações da empresa; diga que ' \
+                             'a equipe confirma'
   }.freeze
   MIN_TIME_LEFT = 5
 
-  def initialize(agent:, config:, context:, facts:, state:, limits: agent.limits, message_id: nil, now: Time.current) # rubocop:disable Metrics/ParameterLists
+  def initialize(agent:, config:, context:, facts:, state:, limits: agent.limits, message_id: nil, now: Time.current, # rubocop:disable Metrics/ParameterLists
+                 completion_factory: AiProviders::Completion.method(:new), usage_run: nil, continue: nil)
     @agent = agent
     @config = config
     @context = context
+    @completion_factory = completion_factory
     @facts = facts
     @state = state
     @limits = limits
+    @budget = AiAgents::MonthlyBudget.new(usage_run) if usage_run
+    @continue = continue
     @message_id = message_id
     @now = now
     @usage = { calls: 0, attempts: 0, regenerations: 0, input_tokens: 0, output_tokens: 0, latency_ms: 0,
@@ -53,6 +68,21 @@ class AiAgents::Pipeline
   end
 
   def perform
+    return perform_turn unless @budget
+
+    @budget.reserve!(@config, @limits)
+    perform_metered_turn
+  end
+
+  private
+
+  def perform_metered_turn
+    perform_turn
+  ensure
+    @budget.settle(@usage)
+  end
+
+  def perform_turn
     messages = @context.messages
     loop do
       response = ask(messages)
@@ -69,8 +99,6 @@ class AiAgents::Pipeline
     safe_handoff
   end
 
-  private
-
   def evaluate(content)
     parsed = AiAgents::ResponseParser.parse(content)
     [parsed, parsed && guard.check(parsed)]
@@ -83,9 +111,11 @@ class AiAgents::Pipeline
   end
 
   def ask(messages)
-    completion = AiProviders::Completion.new(config: @config, timeout: request_timeout)
+    completion = @completion_factory.call(config: @config, timeout: request_timeout)
     attempts = 0
     begin
+      raise Stopped if @continue && !@continue.call
+
       attempts += 1
       @usage[:calls] += 1
       @usage[:attempts] += 1
@@ -97,13 +127,14 @@ class AiAgents::Pipeline
       record_failed_usage(e)
       raise unless retry_call?(e, attempts, completion)
 
-      completion = AiProviders::Completion.new(config: @config, timeout: request_timeout) if e.kind == :unsupported_format
+      completion = @completion_factory.call(config: @config, timeout: request_timeout) if e.kind == :unsupported_format
       retry
     end
   end
 
   def retry_call?(error, attempts, completion)
     return false if time_left < MIN_TIME_LEFT
+    return false if attempts >= @limits.max_attempts
     return AiProviders::Capabilities.downgrade!(@config, completion.capabilities.structured).present? if error.kind == :unsupported_format
     return attempts < @limits.max_attempts if error.kind == :invalid_response
 
@@ -120,18 +151,24 @@ class AiAgents::Pipeline
   end
 
   def record_usage(response)
-    @usage[:input_tokens] += response.input_tokens
-    @usage[:output_tokens] += response.output_tokens
+    add_token_usage(response)
+    @usage[:price_model_mismatch] = true if response.model != @config.model
     @usage[:latency_ms] += response.latency_ms
     @usage[:model] = response.model
   end
 
   # An empty answer is still billed: it counts toward the limits.
   def record_failed_usage(error)
-    return if error.usage.blank?
+    add_token_usage(error.usage.to_h)
+  end
 
-    @usage[:input_tokens] += error.usage[:input_tokens].to_i
-    @usage[:output_tokens] += error.usage[:output_tokens].to_i
+  def add_token_usage(usage)
+    @usage[:tokens_incomplete] = true if usage[:input_tokens].nil? || usage[:output_tokens].nil?
+    @usage[:input_tokens] += usage[:input_tokens].to_i
+    @usage[:output_tokens] += usage[:output_tokens].to_i
+    return if usage[:cached_input_tokens].nil?
+
+    @usage[:cached_input_tokens] = @usage[:cached_input_tokens].to_i + usage[:cached_input_tokens]
   end
 
   def regenerate?
@@ -142,11 +179,13 @@ class AiAgents::Pipeline
     reasons = codes.filter_map { |code| FEEDBACK[code] }.uniq
     [{ role: 'assistant', content: previous.to_s.truncate(2000) },
      { role: 'system', content: "O sistema recusou essa resposta porque #{reasons.join('; ')}. Escreva outra resposta, " \
-                                'no mesmo formato JSON, corrigindo isso. Se não tiver a informação, diga que a equipe ' \
-                                'vai confirmar ou passe para a equipe.' }]
+                                'no mesmo formato JSON, corrigindo isso e mantendo a parte que puder responder com segurança. ' \
+                                'Uma pergunta repetida pode ser omitida sem transferir. Se faltar informação, ' \
+                                'explique o que a equipe precisa confirmar.' }]
   end
 
   def finish(parsed, verdict)
+    @accepted_source_ids = parsed[:claims].pluck(:source).uniq & @context.sources.keys if verdict.ok? && verdict.reply.present?
     changed = @facts.apply(parsed[:facts], evidence: @context.customer_text, message_id: @message_id, now: @now)
     @codes |= verdict.codes
     @state.record_turn(parsed: parsed, changed: changed, codes: @codes, customer_repeated: @context.customer_repeated, now: @now)
@@ -166,7 +205,7 @@ class AiAgents::Pipeline
 
   def result(action, reply:, reason: nil, parsed: nil, changed: [])
     Result.new(action: action, reply: reply, handoff_reason: reason, codes: @codes, parsed: parsed, facts: @facts,
-               state: @state, changed_keys: changed, usage: @usage)
+               state: @state, changed_keys: changed, usage: @usage, accepted_source_ids: @accepted_source_ids || [])
   end
 
   def request_timeout

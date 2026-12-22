@@ -10,9 +10,8 @@
 #   check, and the agent drops its answer;
 # - one still being written waits for the agent's commit and lands after it.
 #
-# There is no second lock to take in another order, so this adds no deadlock
-# risk, and the call to the AI provider happens before, outside any
-# transaction or lock.
+# Final checks acquire the account, agent and channel locks in that order
+# after the conversation. The provider call runs outside this transaction.
 #
 # The row is re-read under the lock (reload with FOR UPDATE), so the checks
 # see the conversation as it is now (status, handover) and not as it was when

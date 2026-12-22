@@ -83,19 +83,21 @@ const handleOrderChange = value => {
 </script>
 
 <template>
-  <div class="relative">
+  <div class="sm:relative">
     <Button
       icon="i-lucide-arrow-down-up"
       color="slate"
       size="sm"
       variant="ghost"
+      :aria-label="t('COMPANIES.SORT_BY.LABEL')"
+      :aria-expanded="isMenuOpen"
       :class="isMenuOpen ? 'bg-n-alpha-2' : ''"
       @click="isMenuOpen = !isMenuOpen"
     />
     <div
       v-if="isMenuOpen"
       v-on-clickaway="() => (isMenuOpen = false)"
-      class="absolute top-full mt-1 end-0 flex flex-col gap-4 bg-n-alpha-3 backdrop-blur-[100px] border border-n-weak w-72 rounded-xl p-4"
+      class="absolute top-full mt-1 start-4 sm:start-0 flex flex-col gap-4 bg-n-surface-1 border border-n-weak w-72 rounded-xl p-4 shadow-lg"
     >
       <div class="flex items-center justify-between gap-2">
         <span class="text-sm text-n-slate-12">

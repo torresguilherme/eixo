@@ -12,6 +12,7 @@ export const generateCustomAttributesInputType = type => {
     date: 'string',
     checkbox: 'multi_select',
     list: 'multi_select',
+    multi_list: 'multi_select',
     link: 'string',
   };
   return filterInputTypes[type];
@@ -22,7 +23,7 @@ export const getAttributeInputType = (key, allCustomAttributes) => {
     attr => attr.attribute_key === key
   );
 
-  const { attribute_display_type } = customAttribute;
+  const { attribute_display_type } = customAttribute || {};
   const filterInputTypes = generateCustomAttributesInputType(
     attribute_display_type
   );
@@ -130,11 +131,11 @@ export const generateValuesForEditCustomViews = (filter, params) => {
       allCustomAttributes
     );
     return filterInputTypes === 'string'
-      ? values[0].toString()
+      ? String(values[0] ?? '')
       : { id: values[0], name: values[0] };
   }
 
   return inputType === 'multi_select' || inputType === 'search_select'
     ? getValuesForFilter(filter, params)
-    : values[0].toString();
+    : String(values[0] ?? '');
 };

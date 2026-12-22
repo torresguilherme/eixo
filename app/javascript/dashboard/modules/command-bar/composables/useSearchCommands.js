@@ -5,6 +5,9 @@ import { usePolicy } from 'dashboard/composables/usePolicy';
 import SearchAPI from 'dashboard/api/search';
 import CrmDealsAPI from 'dashboard/api/crm/deals';
 import ProposalsAPI from 'dashboard/api/proposals/proposals';
+import CompaniesAPI from 'dashboard/api/companies';
+import PixChargesAPI from 'dashboard/api/pix/charges';
+import CatalogProductsAPI from 'dashboard/api/catalog/products';
 import { formatDealValue } from 'dashboard/helper/crm/dealFormatters';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import {
@@ -148,6 +151,68 @@ export function useSearchCommands() {
     }));
   };
 
+  const searchCompanies = async ({ text, signal }) => {
+    if (
+      !isFeatureFlagEnabled(FEATURE_FLAGS.COMPANIES) ||
+      !checkPermissions(ROLES)
+    )
+      return [];
+
+    const id = accountId.value;
+    const { data } = await CompaniesAPI.search(text, 1, 'name', { signal });
+    return data.payload.slice(0, LIMIT).map(company => ({
+      id: `company-${company.id}`,
+      title: company.name,
+      subtitle: company.domain,
+      section: t('SIDEBAR.COMPANIES'),
+      icon: 'i-lucide-building-2',
+      run: () =>
+        router.push(frontendURL(`accounts/${id}/companies/${company.id}`)),
+    }));
+  };
+
+  const searchPixCharges = async ({ text, signal }) => {
+    if (!isFeatureFlagEnabled(FEATURE_FLAGS.PIX) || !checkPermissions(ROLES))
+      return [];
+
+    const id = accountId.value;
+    const { data } = await PixChargesAPI.get({ q: text }, { signal });
+    return data.payload.slice(0, LIMIT).map(charge => ({
+      id: `pix-${charge.id}`,
+      title: charge.description || `${t('PIX.DETAIL.TITLE')} #${charge.id}`,
+      subtitle: charge.contact?.name,
+      badge: formatDealValue(charge.amount, 'BRL'),
+      section: t('PIX.NAV.TITLE'),
+      icon: 'i-lucide-qr-code',
+      run: () => router.push(frontendURL(`accounts/${id}/pix/${charge.id}`)),
+    }));
+  };
+
+  const searchProducts = async ({ text, signal }) => {
+    if (
+      !isFeatureFlagEnabled(FEATURE_FLAGS.CATALOG) ||
+      !checkPermissions(ROLES)
+    )
+      return [];
+
+    const id = accountId.value;
+    const { data } = await CatalogProductsAPI.get(
+      { q: text, limit: LIMIT },
+      { signal }
+    );
+    return data.payload.map(product => ({
+      id: `product-${product.id}`,
+      title: product.name,
+      subtitle: product.sku,
+      section: t('CATALOG.NAV.PRODUCTS'),
+      icon: 'i-lucide-package',
+      run: () =>
+        router.push(
+          frontendURL(`accounts/${id}/catalog/products/${product.id}`)
+        ),
+    }));
+  };
+
   const searchArticles = async ({ text, signal }) => {
     if (!canSearchArticles()) return [];
 
@@ -192,6 +257,9 @@ export function useSearchCommands() {
     searchContacts,
     searchDeals,
     searchProposals,
+    searchCompanies,
+    searchPixCharges,
+    searchProducts,
     searchArticles,
     searchEverything,
   };

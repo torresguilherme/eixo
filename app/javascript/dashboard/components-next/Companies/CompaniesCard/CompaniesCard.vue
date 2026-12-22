@@ -70,7 +70,7 @@ const formattedLastActivityAt = computed(() => {
 
 <template>
   <div
-    class="flex items-start justify-between gap-4 py-4 cursor-pointer group max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:gap-x-3 max-sm:gap-y-1"
+    class="flex items-start justify-between gap-3 py-2.5 cursor-pointer group hover:bg-n-alpha-1 focus-within:bg-n-alpha-1 max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:gap-y-1"
     @click="onClickViewDetails"
   >
     <div class="flex items-start flex-1 min-w-0 gap-3 max-sm:contents">
@@ -82,11 +82,13 @@ const formattedLastActivityAt = computed(() => {
         hide-offline-status
       />
       <div class="flex flex-col flex-1 min-w-0 gap-1 max-sm:contents">
-        <span
-          class="block truncate text-heading-3 text-n-slate-12 group-hover:text-n-blue-11 max-sm:col-start-2"
+        <button
+          type="button"
+          class="w-fit max-w-full rounded-sm text-start text-sm font-medium break-words text-n-slate-12 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand max-sm:col-start-2 [@media(pointer:coarse)]:min-h-11"
+          @click.stop="onClickViewDetails"
         >
           {{ displayName }}
-        </span>
+        </button>
         <p
           v-if="description"
           class="mb-0 text-n-slate-11 text-body-main line-clamp-2 sm:line-clamp-1 max-sm:col-start-2 max-sm:col-span-2"

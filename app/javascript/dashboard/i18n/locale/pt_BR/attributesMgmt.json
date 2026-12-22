@@ -8,10 +8,13 @@
     "COUNT": "{n} atributo | {n} atributos",
     "SEARCH_PLACEHOLDER": "Pesquisar atributos...",
     "NO_RESULTS": "Nenhum atributo encontrado correspondente à sua busca",
+    "CLEAR_VALUE": "Limpar {name}",
+    "EDIT_VALUE": "Editar {name}",
     "ATTRIBUTE_MODELS": {
       "CONVERSATION": "Conversas",
       "CONTACT": "Contato",
-      "COMPANY": "Empresa"
+      "COMPANY": "Empresa",
+      "DEAL": "Negociação"
     },
     "ATTRIBUTE_TYPES": {
       "TEXT": "Texto",
@@ -19,7 +22,8 @@
       "LINK": "Link",
       "DATE": "Data",
       "LIST": "Lista",
-      "CHECKBOX": "Caixa de seleção"
+      "CHECKBOX": "Caixa de seleção",
+      "MULTI_LIST": "Seleção múltipla"
     },
     "ADD": {
       "TITLE": "Adicionar atributo personalizado",
@@ -110,7 +114,8 @@
       "HEADER": "Atributos Personalizados",
       "CONVERSATION": "Conversas",
       "CONTACT": "Contato",
-      "COMPANY": "Empresa"
+      "COMPANY": "Empresa",
+      "DEAL": "Negociação"
     },
     "LIST": {
       "TABLE_HEADER": {

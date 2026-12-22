@@ -12,7 +12,7 @@ class PixChargesAPI extends ApiClient {
 
   activeForProposal(proposalId) {
     return axios.get(`${this.url}/active_for_proposal`, {
-      params: { proposal_id: proposalId },
+      params: { proposal_id: proposalId, include_balance: true },
     });
   }
 

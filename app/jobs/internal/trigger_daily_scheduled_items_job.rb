@@ -6,6 +6,7 @@ class Internal::TriggerDailyScheduledItemsJob < ApplicationJob
     # across the day without changing its slot on deploys or restarts.
     schedule_version_check
     Internal::ExpireDataOperationFilesJob.perform_later
+    AiAgents::RetentionJob.perform_later
   end
 
   private

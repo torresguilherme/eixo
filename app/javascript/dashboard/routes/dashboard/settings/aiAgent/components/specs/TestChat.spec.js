@@ -76,6 +76,56 @@ describe('TestChat', () => {
     expect(runPreview.mock.calls[1][0]).toHaveLength(1);
   });
 
+  it('can replay consecutive customer messages in a single turn', async () => {
+    const runPreview = vi.fn().mockResolvedValue(answer('Entendi.', null));
+    const wrapper = mountChat(runPreview);
+
+    await wrapper.find('input').setValue('Olá');
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'AI_AGENT.CENTRAL.LAB.QUEUE')
+      .trigger('click');
+    await say(wrapper, 'Preciso de uma caixa');
+
+    expect(runPreview).toHaveBeenCalledOnce();
+    expect(runPreview.mock.calls[0][0]).toEqual([
+      { role: 'user', content: 'Olá' },
+      { role: 'user', content: 'Preciso de uma caixa' },
+    ]);
+  });
+
+  it('renders untrusted simulated output as text', async () => {
+    const text = '<img src="bad" onerror="alert(1)">';
+    const wrapper = mountChat(vi.fn().mockResolvedValue(answer(text, null)));
+
+    await say(wrapper, 'Oi');
+
+    expect(wrapper.text()).toContain(text);
+    expect(wrapper.find('img').exists()).toBe(false);
+  });
+
+  it('does not restore an answer received after resetting the test', async () => {
+    let resolve;
+    const wrapper = mountChat(
+      vi.fn(
+        () =>
+          new Promise(done => {
+            resolve = done;
+          })
+      )
+    );
+
+    await say(wrapper, 'Oi');
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'AI_AGENT.TEST.RESTART')
+      .trigger('click');
+    resolve(answer('Resposta antiga', null));
+    await flushPromises();
+
+    expect(wrapper.text()).not.toContain('Resposta antiga');
+  });
+
   it('shows how the answer was made on request', async () => {
     const wrapper = mountChat(vi.fn().mockResolvedValue(answer('Oi!', null)));
 

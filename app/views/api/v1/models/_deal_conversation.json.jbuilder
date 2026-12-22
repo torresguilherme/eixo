@@ -1,5 +1,6 @@
 json.id deal_conversation.id
 json.deal_id deal_conversation.deal_id
 json.conversation_id deal_conversation.conversation_id
+json.conversation_display_id deal_conversation.conversation.display_id
 json.account_id deal_conversation.account_id
 json.created_at deal_conversation.created_at.to_i

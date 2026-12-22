@@ -269,10 +269,18 @@ onMounted(() => {
   store.dispatch('inboxes/get');
   store.dispatch('notifications/unReadCount');
   store.dispatch('teams/get');
-  store.dispatch('attributes/get');
   store.dispatch('customViews/get', 'conversation');
-  store.dispatch('customViews/get', 'contact');
 });
+
+watch(
+  accountId,
+  id => {
+    if (!id) return;
+    store.dispatch('customViews/get', 'contact');
+    store.dispatch('attributes/get');
+  },
+  { immediate: true }
+);
 
 // The Tasks badge counts the signed-in user's overdue and due-today tasks.
 const hasCrmPipeline = computed(() =>
@@ -690,6 +698,7 @@ const menuItems = computed(() => {
           children: contactCustomViews.value.map(view => ({
             name: `${view.name}-${view.id}`,
             label: view.name,
+            ...(view.shared ? { icon: 'i-lucide-users' } : {}),
             to: accountScopedRoute(
               'contacts_dashboard_segments_index',
               { segmentId: view.id },
@@ -1162,7 +1171,7 @@ const menuItems = computed(() => {
           name: 'Settings AI Agent',
           label: t('AI_AGENT.HEADER'),
           icon: 'i-lucide-headset',
-          to: accountScopedRoute('settings_ai_agent'),
+          to: accountScopedRoute('settings_ai_agent_central'),
         },
         {
           name: 'Settings Templates',
@@ -1284,6 +1293,7 @@ const sectionItems = section =>
 
 <template>
   <aside
+    id="dashboard-sidebar"
     v-on-click-outside="[
       closeMobileSidebar,
       {
@@ -1294,6 +1304,7 @@ const sectionItems = section =>
         ],
       },
     ]"
+    :inert="isMobile && !isMobileSidebarOpen"
     class="bg-n-background flex flex-col text-sm pb-px fixed top-0 ltr:left-0 rtl:right-0 h-full z-40 w-[200px] md:w-auto md:relative md:flex-shrink-0 md:ltr:translate-x-0 md:rtl:translate-x-0 ltr:border-r rtl:border-l border-n-weak md:ltr:border-r-0 md:rtl:border-l-0"
     :class="[
       {

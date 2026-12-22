@@ -8,13 +8,16 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   PERIOD_PARAMS = %i[from to].freeze
 
   filter_values :status, Deal::STATUSES.keys
+  filter_values :assignment, %w[unassigned]
+  filter_values :sort, Deal::LIST_ORDERS.keys
 
   before_action :check_authorization
   before_action :fetch_deal, only: [:show, :update, :destroy, :move, :close, :reopen, :timeline, :ai_summary]
 
   def index
-    return render_invalid_filter_value if invalid_filter_value?
+    return render_invalid_filter_value if invalid_filter_value? || conflicting_assignment_filters?
     return render_invalid_period_error if invalid_period?
+    return render_invalid_filter_value if attribute_filter && !attribute_filter.valid?
 
     @current_page = params[:page] || 1
     @deals = fetch_deals
@@ -115,7 +118,9 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   private
 
   def fetch_deals
-    filter_deals(base_deals).page(@current_page).per(RESULTS_PER_PAGE)
+    deals = filter_deals(base_deals)
+    deals = deals.ordered_for_list(params[:sort]) if params[:sort].present?
+    deals.page(@current_page).per(RESULTS_PER_PAGE)
   end
 
   def base_deals
@@ -127,13 +132,27 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
   def filter_deals(deals)
     deals = apply_attribute_filters(deals)
     deals = apply_period_filter(deals)
+    deals = attribute_filter.apply(deals) if attribute_filter
     apply_search_filter(deals)
   end
 
+  def attribute_filter
+    return unless params.key?(:custom_field_id) || params.key?(:custom_field_value)
+
+    @attribute_filter ||= CrmAttributeFilter.new(
+      account: Current.account, attribute_model: :deal_attribute, id: params[:custom_field_id], value: params[:custom_field_value]
+    )
+  end
+
   def apply_attribute_filters(deals)
+    deals = deals.where(assignee_id: nil) if params[:assignment] == 'unassigned'
     FILTERABLE_PARAMS.reduce(deals) do |scope, key|
       params[key].present? ? scope.where(key => params[key]) : scope
     end
+  end
+
+  def conflicting_assignment_filters?
+    params[:assignment].present? && params[:assignee_id].present?
   end
 
   def apply_period_filter(deals)

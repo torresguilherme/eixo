@@ -3,6 +3,7 @@ import { computed, useSlots, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { vOnClickOutside } from '@vueuse/components';
+import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Breadcrumb from 'dashboard/components-next/breadcrumb/Breadcrumb.vue';
@@ -27,6 +28,7 @@ const slots = useSlots();
 const route = useRoute();
 
 const isContactSidebarOpen = ref(false);
+const isDesktop = useBreakpoints(breakpointsTailwind).greaterOrEqual('lg');
 
 const contactId = computed(() => route.params.contactId);
 
@@ -78,16 +80,16 @@ const closeMobileSidebar = () => {
     <div
       class="flex flex-col w-full h-full transition-all duration-300 ltr:2xl:ml-56 rtl:2xl:mr-56"
     >
-      <header class="sticky top-0 z-10 px-6 3xl:px-0">
+      <header class="sticky top-0 z-10 px-4 sm:px-6 3xl:px-0">
         <div class="w-full mx-auto max-w-[40.625rem]">
           <div
-            class="flex flex-col xs:flex-row items-start xs:items-center justify-between w-full py-7 gap-2"
+            class="flex flex-wrap items-center justify-between w-full py-4 gap-2"
           >
             <Breadcrumb
               :items="breadcrumbItems"
               @click="handleBreadcrumbClick"
             />
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <Button
                 :label="
                   !isContactBlocked
@@ -118,7 +120,7 @@ const closeMobileSidebar = () => {
           </div>
         </div>
       </header>
-      <main class="flex-1 px-6 overflow-y-auto 3xl:px-px">
+      <main class="flex-1 px-4 overflow-y-auto sm:px-6 3xl:px-px">
         <div class="w-full py-4 mx-auto max-w-[40.625rem]">
           <slot name="default" />
         </div>
@@ -127,7 +129,7 @@ const closeMobileSidebar = () => {
 
     <!-- Desktop sidebar -->
     <div
-      v-if="slots.sidebar"
+      v-if="slots.sidebar && isDesktop"
       class="hidden lg:flex flex-col min-w-52 w-full max-w-md border-l border-n-weak bg-n-solid-2"
     >
       <div class="shrink-0">
@@ -140,7 +142,7 @@ const closeMobileSidebar = () => {
 
     <!-- Mobile sidebar container -->
     <div
-      v-if="slots.sidebar"
+      v-if="slots.sidebar && !isDesktop"
       class="lg:hidden fixed top-0 ltr:right-0 rtl:left-0 h-full z-50 flex justify-end transition-all duration-200 ease-in-out"
       :class="isContactSidebarOpen ? 'w-full' : 'w-16'"
     >
@@ -163,6 +165,8 @@ const closeMobileSidebar = () => {
           sm
           class="!rounded-full rtl:rotate-180"
           :class="{ 'bg-n-alpha-2': isContactSidebarOpen }"
+          :aria-label="t('CONTACTS_LAYOUT.SIDEBAR.LABEL')"
+          :aria-expanded="isContactSidebarOpen"
           :icon="
             isContactSidebarOpen
               ? 'i-lucide-panel-right-close'

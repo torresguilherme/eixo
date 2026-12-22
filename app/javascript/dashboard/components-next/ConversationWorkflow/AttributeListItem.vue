@@ -23,6 +23,7 @@ const iconByType = {
   text: 'i-lucide-menu',
   checkbox: 'i-lucide-circle-check-big',
   list: 'i-lucide-list',
+  multi_list: 'i-lucide-list-checks',
   date: 'i-lucide-calendar',
   link: 'i-lucide-link',
   number: 'i-lucide-hash',

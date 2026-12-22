@@ -3,11 +3,11 @@ import {
   STAGE_COLOR_FALLBACK,
 } from 'dashboard/helper/crm/constants';
 
-export const formatDealValue = (value, currency = DEFAULT_DEAL_CURRENCY) => {
+export const formatDealValue = (value, currency, locale) => {
   const amount = Number(value) || 0;
 
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: currency || DEFAULT_DEAL_CURRENCY,
       maximumFractionDigits: 2,

@@ -6,6 +6,7 @@ import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { debounce } from '@chatwoot/utils';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
+import { useRecordTableColumns } from 'dashboard/composables/crm/useRecordTableColumns';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import filterQueryGenerator from 'dashboard/helper/filterQueryGenerator';
 
@@ -15,11 +16,15 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ContactsList from 'dashboard/components-next/Contacts/Pages/ContactsList.vue';
 import ContactsBulkActionBar from '../components/ContactsBulkActionBar.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import RecordColumnPicker from 'dashboard/components-next/table/RecordColumnPicker.vue';
 import BulkActionsAPI from 'dashboard/api/bulkActions';
+import { customFieldColumns } from 'dashboard/helper/crm/tableColumns';
 
 // Only order backed by index_contacts_on_account_id_and_last_activity_at
 const DEFAULT_SORT = '-last_activity_at';
 const DEBOUNCE_DELAY = 300;
+const MAX_LABEL_CONTACTS = 100;
+const MAX_BULK_LABELS = 25;
 
 const store = useStore();
 const route = useRoute();
@@ -29,6 +34,32 @@ const { t } = useI18n();
 const { updateUISettings, uiSettings } = useUISettings();
 
 const contacts = useMapGetter('contacts/getContactsList');
+const attributeDefinitions = useMapGetter('attributes/getContactAttributes');
+const defaultColumns = ['name', 'email', 'phoneNumber', 'companyName'];
+const columnCatalog = computed(() => [
+  {
+    key: 'name',
+    label: t('CONTACTS_LAYOUT.HEADER.ACTIONS.SORT_BY.OPTIONS.NAME'),
+  },
+  {
+    key: 'email',
+    label: t('CONTACTS_LAYOUT.HEADER.ACTIONS.SORT_BY.OPTIONS.EMAIL'),
+  },
+  { key: 'phoneNumber', label: t('CONTACTS_LAYOUT.FILTER.PHONE_NUMBER') },
+  { key: 'companyName', label: t('CONTACTS_LAYOUT.FILTER.COMPANY') },
+  { key: 'city', label: t('CONTACTS_LAYOUT.FILTER.CITY') },
+  ...customFieldColumns(attributeDefinitions.value || []),
+]);
+const {
+  keys: columnKeys,
+  columns,
+  isDefault: hasDefaultColumns,
+  applyViewColumns,
+  savePersonalColumns,
+} = useRecordTableColumns('contacts', columnCatalog, defaultColumns);
+const customizedColumns = computed(() =>
+  hasDefaultColumns.value ? null : columns.value
+);
 const uiFlags = useMapGetter('contacts/getUIFlags');
 const customViewsUiFlags = useMapGetter('customViews/getUIFlags');
 const segments = useMapGetter('customViews/getContactCustomViews');
@@ -82,6 +113,8 @@ const isSearchView = computed(() => !!searchQuery.value);
 const selectedContactIds = ref([]);
 const isBulkActionLoading = ref(false);
 const bulkDeleteDialogRef = ref(null);
+const bulkLabelReportRef = ref(null);
+const bulkLabelReport = ref([]);
 const selectedCount = computed(() => selectedContactIds.value.length);
 const bulkDeleteDialogTitle = computed(() =>
   selectedCount.value > 1
@@ -105,6 +138,18 @@ const activeSegment = computed(() => {
   if (!activeSegmentId.value) return undefined;
   return segments.value.find(view => view.id === Number(activeSegmentId.value));
 });
+watch(() => activeSegment.value?.query?.columns, applyViewColumns, {
+  immediate: true,
+});
+const isMissingSegment = computed(
+  () => activeSegmentId.value && !activeSegment.value
+);
+const applySegmentSort = () => {
+  const { sort, order } = parseSortSettings(
+    activeSegment.value?.query?.sort || uiSettings.value?.contacts_sort_by
+  );
+  Object.assign(sortState, { activeSort: sort, activeOrdering: order });
+};
 
 const hasContacts = computed(() => contacts.value.length > 0);
 const isContactIndexView = computed(
@@ -135,7 +180,7 @@ const showEmptyText = computed(() => {
 const headerTitle = computed(() => {
   if (searchQuery.value) return t('CONTACTS_LAYOUT.HEADER.SEARCH_TITLE');
   if (isActiveView.value) return t('CONTACTS_LAYOUT.HEADER.ACTIVE_TITLE');
-  if (activeSegmentId.value) return activeSegment.value?.name;
+  if (activeSegment.value) return activeSegment.value.name;
   if (activeLabel.value) return `#${activeLabel.value}`;
   return t('CONTACTS_LAYOUT.HEADER.TITLE');
 });
@@ -323,7 +368,7 @@ const fetchContactsBasedOnContext = async (page, options = {}) => {
     clearSelection();
   }
   updatePageParam(page, searchValue.value);
-  if (isFetchingContacts.value) return;
+  if (isMissingSegment.value || customViewsUiFlags.value.isFetching) return;
   if (searchQuery.value) {
     await searchContacts(searchQuery.value, page, false, {
       clearSelection: shouldClearSelection,
@@ -360,45 +405,46 @@ const fetchContactsBasedOnContext = async (page, options = {}) => {
 const onPageChange = page =>
   fetchContactsBasedOnContext(page, { clearSelection: false });
 
-const assignLabels = async labels => {
-  if (!labels.length || !selectedContactIds.value.length) {
+const editLabels = async (operation, labels) => {
+  const ids = [...selectedContactIds.value];
+  if (!labels.length || !ids.length || isBulkActionLoading.value) return;
+  if (ids.length > MAX_LABEL_CONTACTS || labels.length > MAX_BULK_LABELS) {
+    useAlert(
+      t('CONTACTS_BULK_ACTIONS.LABEL_LIMIT', {
+        contacts: MAX_LABEL_CONTACTS,
+        labels: MAX_BULK_LABELS,
+      })
+    );
     return;
   }
 
   isBulkActionLoading.value = true;
   try {
-    await BulkActionsAPI.create({
+    const { data } = await BulkActionsAPI.create({
       type: 'Contact',
-      ids: selectedContactIds.value,
-      labels: { add: labels },
+      action_name: 'edit_labels',
+      ids,
+      labels: { [operation]: labels },
     });
-    useAlert(t('CONTACTS_BULK_ACTIONS.ASSIGN_LABELS_SUCCESS'));
-    clearSelection();
-    await fetchContactsBasedOnContext(pageNumber.value);
-  } catch (error) {
-    useAlert(t('CONTACTS_BULK_ACTIONS.ASSIGN_LABELS_FAILED'));
-  } finally {
-    isBulkActionLoading.value = false;
-  }
-};
-
-const removeLabels = async labels => {
-  if (!labels.length || !selectedContactIds.value.length) {
-    return;
-  }
-
-  isBulkActionLoading.value = true;
-  try {
-    await BulkActionsAPI.create({
-      type: 'Contact',
-      ids: selectedContactIds.value,
-      labels: { remove: labels },
+    bulkLabelReport.value = data.payload.filter(
+      item => item.status !== 'updated'
+    );
+    const summary = t('CRM.BULK.RESULT', {
+      updated: data.payload.length - bulkLabelReport.value.length,
+      failed: bulkLabelReport.value.length,
     });
-    useAlert(t('CONTACTS_BULK_ACTIONS.REMOVE_LABELS_SUCCESS'));
-    clearSelection();
-    await fetchContactsBasedOnContext(pageNumber.value);
-  } catch (error) {
-    useAlert(t('CONTACTS_BULK_ACTIONS.REMOVE_LABELS_FAILED'));
+    selectedContactIds.value = selectedContactIds.value.filter(
+      id => !ids.includes(id)
+    );
+    if (bulkLabelReport.value.length) {
+      bulkLabelReportRef.value?.open();
+    }
+    useAlert(summary);
+    await fetchContactsBasedOnContext(pageNumber.value, {
+      clearSelection: false,
+    });
+  } catch {
+    useAlert(t('CONTACTS_BULK_ACTIONS.LABEL_ERROR'));
   } finally {
     isBulkActionLoading.value = false;
   }
@@ -430,9 +476,9 @@ const deleteContacts = async () => {
 const handleSort = async ({ sort, order }) => {
   Object.assign(sortState, { activeSort: sort, activeOrdering: order });
 
-  await updateUISettings({
-    contacts_sort_by: buildSortAttr(),
-  });
+  if (!activeSegmentId.value) {
+    await updateUISettings({ contacts_sort_by: buildSortAttr() });
+  }
 
   if (searchQuery.value) {
     await searchContacts(searchValue.value, pageNumber.value, false, {
@@ -467,12 +513,8 @@ watch(hasSelection, value => {
 
 watch(
   () => uiSettings.value?.contacts_sort_by,
-  newSortBy => {
-    if (newSortBy) {
-      const { sort, order } = parseSortSettings(newSortBy);
-      sortState.activeSort = sort;
-      sortState.activeOrdering = order;
-    }
+  () => {
+    if (!activeSegmentId.value) applySegmentSort();
   },
   { immediate: true }
 );
@@ -480,6 +522,7 @@ watch(
 watch(
   [activeLabel, activeSegment, isActiveView],
   () => {
+    applySegmentSort();
     fetchContactsBasedOnContext(pageNumber.value);
   },
   { deep: true }
@@ -515,6 +558,7 @@ onMounted(async () => {
     }
     await fetchContacts(pageNumber.value);
   } else if (activeSegment.value && activeSegmentId.value) {
+    applySegmentSort();
     await fetchSavedOrAppliedFilteredContact(
       activeSegment.value.query,
       pageNumber.value
@@ -532,10 +576,13 @@ onMounted(async () => {
       :header-title="headerTitle"
       :current-page="currentPage"
       :total-items="totalItems"
-      :show-pagination-footer="!isFetchingList && hasContacts && !isSearchView"
+      :show-pagination-footer="
+        !isFetchingList && !isMissingSegment && hasContacts && !isSearchView
+      "
       :active-sort="sortState.activeSort"
       :active-ordering="sortState.activeOrdering"
       :active-segment="activeSegment"
+      :column-keys="columnKeys"
       :segments-id="activeSegmentId"
       :is-fetching-list="isFetchingList"
       :has-applied-filters="hasAppliedFilters"
@@ -551,6 +598,14 @@ onMounted(async () => {
       @clear-filters="fetchContacts"
       @load-more="loadMoreSearchResults"
     >
+      <div v-if="!isSearchView" class="flex justify-end">
+        <RecordColumnPicker
+          :catalog="columnCatalog"
+          :columns="columnKeys"
+          :defaults="defaultColumns"
+          @save="savePersonalColumns"
+        />
+      </div>
       <div
         v-if="isFetchingList && !(isSearchView && hasContacts)"
         class="flex items-center justify-center py-10 text-n-slate-11"
@@ -559,11 +614,11 @@ onMounted(async () => {
       </div>
 
       <p
-        v-else-if="filterError"
+        v-else-if="filterError || isMissingSegment"
         role="alert"
         class="py-10 text-center text-base text-n-ruby-11"
       >
-        {{ filterError }}
+        {{ filterError || t('CONTACTS_LAYOUT.FILTER.INVALID_SEGMENT') }}
       </p>
 
       <template v-else>
@@ -574,8 +629,8 @@ onMounted(async () => {
           :is-loading="isBulkActionLoading"
           @toggle-all="toggleSelectAll"
           @clear-selection="clearSelection"
-          @assign-labels="assignLabels"
-          @remove-labels="removeLabels"
+          @assign-labels="labels => editLabels('add', labels)"
+          @remove-labels="labels => editLabels('remove', labels)"
           @delete-selected="openBulkDeleteDialog"
         />
         <ContactEmptyState
@@ -599,6 +654,7 @@ onMounted(async () => {
         <div v-else class="flex flex-col gap-4 pt-4 pb-6">
           <ContactsList
             :contacts="contacts"
+            :columns="isSearchView ? null : customizedColumns"
             :selected-contact-ids="selectedContactIds"
             @toggle-contact="toggleContactSelection"
           />
@@ -614,6 +670,23 @@ onMounted(async () => {
           />
         </div>
       </template>
+      <Dialog
+        ref="bulkLabelReportRef"
+        :title="t('CONTACTS_BULK_ACTIONS.LABEL_FAILURES')"
+        :show-cancel-button="false"
+        :confirm-button-label="t('CRM.BULK.DONE')"
+        @confirm="bulkLabelReportRef.close()"
+      >
+        <ul class="max-h-48 overflow-y-auto text-sm text-n-slate-11">
+          <li v-for="{ id, status } in bulkLabelReport" :key="id" class="py-1">
+            {{
+              status === 'unavailable'
+                ? t('CONTACTS_BULK_ACTIONS.LABEL_UNAVAILABLE', { id })
+                : t('CONTACTS_BULK_ACTIONS.LABEL_INVALID', { id })
+            }}
+          </li>
+        </ul>
+      </Dialog>
     </ContactsListLayout>
   </div>
 </template>

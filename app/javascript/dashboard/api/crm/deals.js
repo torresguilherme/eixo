@@ -22,6 +22,10 @@ class CrmDealsAPI extends ApiClient {
     return axios.post(`${this.url}/reorder`, data);
   }
 
+  bulkEdit(data) {
+    return axios.post(`${this.url}/bulk_edit`, { bulk_edit: data });
+  }
+
   move(id, data) {
     return axios.post(`${this.url}/${id}/move`, data);
   }

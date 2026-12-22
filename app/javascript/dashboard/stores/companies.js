@@ -127,19 +127,22 @@ export const useCompaniesStore = createStore({
         (this.contactSearchRequestToken || 0) + 1;
     },
 
-    async get({ page = 1, sort = 'name' } = {}) {
+    async get({ page = 1, sort = 'name', ...filters } = {}, { signal } = {}) {
       this.setUIFlag({ fetchingList: true });
       try {
         const {
           data: { payload, meta },
-        } = await CompanyAPI.get({ page, sort });
+        } = await (signal
+          ? CompanyAPI.get({ page, sort, ...filters }, { signal })
+          : CompanyAPI.get({ page, sort, ...filters }));
+        if (signal?.aborted) return [];
         this.records = camelizeCompany(payload);
         this.setMeta(meta);
         return this.records;
       } catch (error) {
         return throwErrorMessage(error);
       } finally {
-        this.setUIFlag({ fetchingList: false });
+        if (!signal?.aborted) this.setUIFlag({ fetchingList: false });
       }
     },
 
@@ -223,19 +226,25 @@ export const useCompaniesStore = createStore({
       }
     },
 
-    async search({ search, page = 1, sort = 'name' }) {
+    async search(
+      { search, page = 1, sort = 'name', ...filters },
+      { signal } = {}
+    ) {
       this.setUIFlag({ fetchingList: true });
       try {
         const {
           data: { payload, meta },
-        } = await CompanyAPI.search(search, page, sort);
+        } = await (signal || filters.custom_field_id
+          ? CompanyAPI.search(search, page, sort, { ...filters, signal })
+          : CompanyAPI.search(search, page, sort));
+        if (signal?.aborted) return [];
         this.records = camelizeCompany(payload);
         this.setMeta(meta);
         return this.records;
       } catch (error) {
         return throwErrorMessage(error);
       } finally {
-        this.setUIFlag({ fetchingList: false });
+        if (!signal?.aborted) this.setUIFlag({ fetchingList: false });
       }
     },
 

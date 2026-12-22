@@ -26,7 +26,7 @@ const emit = defineEmits(['update', 'delete']);
 
 const { t } = useI18n();
 const isEditingValue = ref(false);
-const editedValue = ref(props.attribute.value || '');
+const editedValue = ref(props.attribute.value ?? '');
 
 const isAttributeTypeLink = computed(
   () => props.attribute.attributeDisplayType === 'link'
@@ -109,7 +109,7 @@ const toggleEditValue = value => {
     typeof value === 'boolean' ? value : !isEditingValue.value;
   if (isEditingValue.value) {
     v$.value.$reset();
-    editedValue.value = props.attribute.value || '';
+    editedValue.value = props.attribute.value ?? '';
   }
 };
 
@@ -154,8 +154,9 @@ const handleInputUpdate = async () => {
       </a>
       <template v-else>
         {{
-          attribute.value ||
-          t('CONTACTS_LAYOUT.SIDEBAR.ATTRIBUTES.TRIGGER.INPUT')
+          attribute.value === '' || attribute.value == null
+            ? t('CONTACTS_LAYOUT.SIDEBAR.ATTRIBUTES.TRIGGER.INPUT')
+            : attribute.value
         }}
       </template>
     </span>
@@ -169,7 +170,12 @@ const handleInputUpdate = async () => {
         color="slate"
         icon="i-lucide-pencil"
         size="xs"
-        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 hover:no-underline"
+        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 focus-visible:opacity-100 hover:no-underline"
+        :aria-label="
+          t('ATTRIBUTES_MGMT.EDIT_VALUE', {
+            name: attribute.attributeDisplayName,
+          })
+        "
         @click="toggleEditValue(true)"
       />
       <Button
@@ -177,7 +183,12 @@ const handleInputUpdate = async () => {
         color="ruby"
         icon="i-lucide-trash"
         size="xs"
-        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 hover:no-underline"
+        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 focus-visible:opacity-100 hover:no-underline"
+        :aria-label="
+          t('ATTRIBUTES_MGMT.CLEAR_VALUE', {
+            name: attribute.attributeDisplayName,
+          })
+        "
         @click="emit('delete')"
       />
     </div>

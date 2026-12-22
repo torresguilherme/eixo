@@ -53,11 +53,72 @@ RSpec.describe 'Pix charges from a proposal', type: :request do
     expect(proposal.pix_charges).to be_empty
   end
 
+  it 'charges only the remaining proposal balance and reopens the receipt once settled' do
+    proposal.proposal_items.create!(name: 'Projeto', quantity: 1, unit_price: 200)
+    create(:pix_charge, account: account, proposal: proposal, amount: 50, status: :paid)
+    headers = agent.create_new_auth_token
+
+    get "#{path}/active_for_proposal", params: { proposal_id: proposal.id, include_balance: 'true' }, headers: headers
+    expect(response.parsed_body.dig('meta', 'remaining_amount')).to eq(150)
+
+    post "#{path}/for_proposal", params: { pix_charge: { proposal_id: proposal.id, amount: 200 } }, headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+
+    post "#{path}/for_proposal", params: { pix_charge: { proposal_id: proposal.id, amount: 150 } }, headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    receipt = proposal.pix_charges.find(response.parsed_body.dig('payload', 'id'))
+    receipt.confirm_payment!
+
+    expect do
+      post "#{path}/for_proposal", params: { pix_charge: { proposal_id: proposal.id, amount: 150 } }, headers: headers, as: :json
+    end.not_to change(proposal.pix_charges, :count)
+    expect(response.parsed_body.dig('payload', 'id')).to eq(receipt.id)
+  end
+
   it 'does not look up charges for another account’s proposal' do
     foreign_proposal = create(:proposal)
 
     get "#{path}/active_for_proposal", params: { proposal_id: foreign_proposal.id }, headers: agent.create_new_auth_token
 
     expect(response).to have_http_status(:not_found)
+  end
+
+  it 'applies the proposal balance and deal association on the general creation route' do
+    proposal.proposal_items.create!(name: 'Projeto', quantity: 1, unit_price: 200)
+    other_deal = create(:deal, account: account)
+    headers = agent.create_new_auth_token
+    data = { proposal_id: proposal.id, amount: 250 }
+
+    post path, params: { pix_charge: data }, headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+
+    post path, params: { pix_charge: data.merge(amount: 100, deal_id: other_deal.id) }, headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(proposal.pix_charges).to be_empty
+  end
+
+  it 'reserves a pending direct charge when assessing new charges against the same deal' do
+    proposal.proposal_items.create!(name: 'Projeto', quantity: 1, unit_price: 200)
+    create(:pix_charge, account: account, deal: deal, amount: 150)
+    create(:pix_charge, account: account, deal: deal, amount: 200, status: :canceled)
+    headers = agent.create_new_auth_token
+
+    post "#{path}/for_proposal", params: { pix_charge: { proposal_id: proposal.id, amount: 100 } }, headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+
+    post "#{path}/for_proposal", params: { pix_charge: { proposal_id: proposal.id, amount: 50 } }, headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(proposal.pix_charges.sole.amount).to eq(50)
+  end
+
+  it 'does not let a pending charge be edited above the available deal balance' do
+    proposal.proposal_items.create!(name: 'Projeto', quantity: 1, unit_price: 200)
+    create(:pix_charge, account: account, deal: deal, amount: 150)
+    charge = create(:pix_charge, account: account, deal: deal, proposal: proposal, amount: 50)
+
+    patch "#{path}/#{charge.id}", params: { pix_charge: { amount: 60 } }, headers: agent.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(charge.reload.amount).to eq(50)
   end
 end

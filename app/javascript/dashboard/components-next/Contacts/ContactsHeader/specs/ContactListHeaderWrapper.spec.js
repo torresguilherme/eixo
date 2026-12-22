@@ -22,6 +22,7 @@ describe('Contacts import shortcuts', () => {
         'contacts/getAppliedContactFiltersV4': () => [],
         'attributes/getContactAttributes': () => [],
         'labels/getLabels': () => [],
+        'customViews/getUIFlags': () => ({ isCreating: false }),
       },
     });
     vi.spyOn(store, 'dispatch');

@@ -82,8 +82,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
 
   # TODO : refactor this method into dedicated contacts/custom_attributes controller class and routes
   def destroy_custom_attributes
-    @contact.custom_attributes = @contact.custom_attributes.excluding(params[:custom_attributes])
-    @contact.save!
+    @contact.with_lock { @contact.update!(custom_attributes: @contact.custom_attributes.excluding(params[:custom_attributes])) }
   end
 
   def create
@@ -97,6 +96,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
 
   def update
     ActiveRecord::Base.transaction do
+      @contact.lock! if params[:custom_attributes].present?
       @contact.assign_attributes(contact_update_params)
       Contacts::CompanyAssociationService.new.associate_company_from_name(@contact) if params[:resolve_legacy_company].to_s == 'true'
       @contact.save!

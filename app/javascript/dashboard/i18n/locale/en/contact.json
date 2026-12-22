@@ -497,6 +497,7 @@
       }
     },
     "SIDEBAR": {
+      "LABEL": "Contact details",
       "TABS": {
         "ATTRIBUTES": "Attributes",
         "HISTORY": "History",
@@ -576,6 +577,11 @@
     "LOAD_MORE": "Load more"
   },
   "CONTACTS_BULK_ACTIONS": {
+    "LABEL_LIMIT": "Select up to {contacts} contacts and {labels} labels.",
+    "LABEL_FAILURES": "Contacts with label changes that failed",
+    "LABEL_UNAVAILABLE": "Contact #{id} is unavailable.",
+    "LABEL_INVALID": "The label change was invalid for contact #{id}.",
+    "LABEL_ERROR": "Could not apply the label changes. Refresh the list before trying again.",
     "ASSIGN_LABELS": "Assign Labels",
     "REMOVE_LABELS": "Remove Labels",
     "ASSIGN_LABELS_SUCCESS": "Labels assigned successfully.",

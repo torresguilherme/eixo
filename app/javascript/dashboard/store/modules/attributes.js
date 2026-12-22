@@ -25,29 +25,53 @@ export const getters = {
       .filter(record => record.attribute_model === 'conversation_attribute')
       .map(camelcaseKeys);
   },
-  getContactAttributes: _state => {
+  getContactAttributes: (_state, _, __, rootGetters) => {
     return _state.records
-      .filter(record => record.attribute_model === 'contact_attribute')
+      .filter(
+        record =>
+          record.attribute_model === 'contact_attribute' &&
+          (record.attribute_display_type !== 'multi_list' ||
+            record.account_id === rootGetters.getCurrentAccountId)
+      )
       .map(camelcaseKeys);
   },
-  getCompanyAttributes: _state => {
+  getCompanyAttributes: (_state, _, __, rootGetters) => {
     return _state.records
-      .filter(record => record.attribute_model === 'company_attribute')
+      .filter(
+        record =>
+          record.attribute_model === 'company_attribute' &&
+          record.account_id === rootGetters.getCurrentAccountId
+      )
       .map(camelcaseKeys);
   },
-  getAttributesByModel: _state => attributeModel => {
+  getDealAttributes: (_state, _, __, rootGetters) => {
+    return _state.records
+      .filter(
+        record =>
+          record.attribute_model === 'deal_attribute' &&
+          record.account_id === rootGetters.getCurrentAccountId
+      )
+      .map(camelcaseKeys);
+  },
+  getAttributesByModel: (_state, _, __, rootGetters) => attributeModel => {
     return _state.records.filter(
-      record => record.attribute_model === attributeModel
+      record =>
+        record.attribute_model === attributeModel &&
+        (!['company_attribute', 'deal_attribute'].includes(attributeModel) ||
+          record.account_id === rootGetters.getCurrentAccountId)
     );
   },
 };
 
 export const actions = {
   get: async function getAttributesByModel({ commit }) {
+    const accountId = AttributeAPI.accountIdFromRoute;
     commit(types.SET_CUSTOM_ATTRIBUTE_UI_FLAG, { isFetching: true });
     try {
       const response = await AttributeAPI.getAttributesByModel();
-      commit(types.SET_CUSTOM_ATTRIBUTE, response.data);
+      if (accountId === AttributeAPI.accountIdFromRoute) {
+        commit(types.SET_CUSTOM_ATTRIBUTE, response.data);
+      }
     } catch (error) {
       // Ignore error
     } finally {

@@ -12,34 +12,12 @@ RSpec.describe AiAgent do
     expect(agent.errors[:inbox]).to be_present
   end
 
-  it 'allows one agent per inbox' do
-    create(:ai_agent, account: account, inbox: inbox)
-
-    expect(build(:ai_agent, account: account, inbox: inbox)).not_to be_valid
-  end
-
   it 'only accepts the known schedules' do
     expect(build(:ai_agent, account: account, inbox: inbox, schedule: 'weekends')).not_to be_valid
   end
 
-  describe '#on_duty?' do
-    it 'is off while the agent is disabled' do
-      expect(build(:ai_agent, account: account, inbox: inbox, enabled: false)).not_to be_on_duty
-    end
-
-    it 'answers all the time on the "always" schedule' do
-      expect(build(:ai_agent, account: account, inbox: inbox, schedule: 'always')).to be_on_duty
-    end
-
-    it 'answers outside business hours only on that schedule' do
-      agent = build(:ai_agent, account: account, inbox: inbox, schedule: 'outside_business_hours')
-
-      allow(inbox).to receive(:out_of_office?).and_return(false)
-      expect(agent).not_to be_on_duty
-
-      allow(inbox).to receive(:out_of_office?).and_return(true)
-      expect(agent).to be_on_duty
-    end
+  it 'may exist without a channel, while it is being set up' do
+    expect(build(:ai_agent, account: account, inbox: nil)).to be_valid
   end
 
   it 'falls back to the default handover text' do
@@ -52,11 +30,11 @@ RSpec.describe AiAgent do
   describe 'settings' do
     let(:agent) { create(:ai_agent) }
 
-    it 'keeps the known fields, trims them and drops incomplete questions' do
-      agent.update!(settings: { 'address' => '  Rua A, 1 ', 'hack' => 'x', 'rules' => %w[ask_name],
+    it 'keeps the known fields, trims them and drops incomplete questions and the retired name rule' do
+      agent.update!(settings: { 'address' => '  Rua A, 1 ', 'hack' => 'x', 'rules' => %w[ask_name one_question],
                                 'faq' => [{ 'question' => 'Entrega?', 'answer' => 'Sim' }, { 'question' => 'Só pergunta' }] })
 
-      expect(agent.reload.settings).to eq('address' => 'Rua A, 1', 'rules' => %w[ask_name],
+      expect(agent.reload.settings).to eq('address' => 'Rua A, 1', 'rules' => %w[one_question],
                                           'faq' => [{ 'question' => 'Entrega?', 'answer' => 'Sim' }])
     end
 

@@ -13,11 +13,12 @@ class AiAgents::ResponseParser
   SCHEMA = {
     type: 'object',
     additionalProperties: false,
-    required: %w[reply handoff handoff_reason intent summary introduces_self asks facts claims],
+    required: %w[reply handoff handoff_reason knowledge_gap intent summary introduces_self asks facts claims],
     properties: {
       reply: { type: 'string' },
       handoff: { type: 'boolean' },
       handoff_reason: { type: 'string' },
+      knowledge_gap: { type: %w[string null], enum: AiKnowledgeGap::REASONS + [nil] },
       intent: { type: 'string' },
       summary: { type: 'string' },
       introduces_self: { type: 'boolean' },
@@ -67,7 +68,7 @@ class AiAgents::ResponseParser
 
   def build(data, reply, handoff)
     {
-      reply: reply, handoff: handoff,
+      reply: reply, handoff: handoff, knowledge_gap: data['knowledge_gap'].presence_in(AiKnowledgeGap::REASONS),
       handoff_reason: text(data['handoff_reason'], 300), intent: text(data['intent'], 80),
       summary: text(data['summary'], 400), introduces_self: boolean(data['introduces_self']) || false,
       asks: Array(data['asks']).map(&:to_s).select { |key| ASK_KEYS.include?(key) }.uniq,

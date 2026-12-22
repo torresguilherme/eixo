@@ -76,7 +76,7 @@ const currentOperator = computed(() =>
 );
 
 const getInputType = (operator, filter) =>
-  operator.inputOverride ?? filter.inputType;
+  operator?.inputOverride ?? filter?.inputType;
 
 const inputType = computed(() =>
   getInputType(currentOperator.value, currentFilter.value)
@@ -105,6 +105,8 @@ const booleanOptions = computed(() => [
 ]);
 
 const validationError = computed(() => {
+  if (!currentFilter.value) return 'INVALID_ATTRIBUTE';
+
   if (
     currentFilter.value?.attributeDisplayType === 'number' &&
     CONTAINMENT_OPERATORS.includes(filterOperator.value)

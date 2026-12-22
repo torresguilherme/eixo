@@ -110,7 +110,7 @@ const copyConversationId = async () => {
 <template>
   <div
     ref="conversationHeader"
-    class="flex flex-col gap-3 items-center justify-between flex-1 w-full min-w-0 xl:flex-row px-3 pt-3 pb-2 h-24 xl:h-12"
+    class="flex flex-col items-center justify-between w-full min-w-0 min-h-12 shrink-0 gap-2 px-3 py-2 xl:flex-row"
   >
     <div
       class="flex items-center justify-start w-full xl:w-auto max-w-full min-w-0 xl:flex-1"
@@ -131,6 +131,7 @@ const copyConversationId = async () => {
         <div class="flex flex-row items-center max-w-full gap-1 p-0 m-0">
           <span
             class="text-sm font-medium truncate leading-tight text-n-slate-12"
+            :title="currentContact.name"
           >
             {{ currentContact.name }}
           </span>
@@ -142,7 +143,7 @@ const copyConversationId = async () => {
         >
           <button
             type="button"
-            class="truncate shrink-0 text-label-small text-n-slate-11 hover:text-n-slate-12 !p-0 cucursor-pointer"
+            class="truncate shrink-0 text-label-small text-n-slate-11 hover:text-n-slate-12 !p-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
             @click="copyConversationId"
           >
             {{ `#${chat.id}` }}
@@ -168,7 +169,7 @@ const copyConversationId = async () => {
       </div>
     </div>
     <div
-      class="flex flex-row items-center justify-start xl:justify-end flex-shrink-0 gap-2 w-full xl:w-auto header-actions-wrap"
+      class="flex flex-wrap items-center justify-start xl:justify-end shrink-0 gap-2 w-full xl:w-auto header-actions-wrap"
     >
       <SLACardLabel
         v-if="hasSlaPolicyId"

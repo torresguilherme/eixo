@@ -1,11 +1,18 @@
 class Api::V1::Accounts::Catalog::ProductsController < Api::V1::Accounts::BaseController
   include CatalogFeatureGate
 
+  MAX_LIMIT = 50
+
   before_action -> { check_authorization(CatalogProduct) }
   before_action :fetch_product, only: [:show, :update, :destroy]
 
   def index
+    if params.key?(:limit) && !valid_limit?
+      return render json: { error: I18n.t('errors.catalog.products.invalid_limit', max: MAX_LIMIT) }, status: :unprocessable_entity
+    end
+
     @catalog_products = filtered_products
+    @catalog_products = @catalog_products.limit(params[:limit].to_i) if params.key?(:limit)
   end
 
   def show; end
@@ -24,6 +31,11 @@ class Api::V1::Accounts::Catalog::ProductsController < Api::V1::Accounts::BaseCo
   end
 
   private
+
+  def valid_limit?
+    limit = params[:limit]
+    limit.is_a?(String) && limit.match?(/\A[1-9]\d?\z/) && limit.to_i <= MAX_LIMIT
+  end
 
   def filtered_products
     products = base_products

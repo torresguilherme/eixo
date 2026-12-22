@@ -51,6 +51,10 @@ const toggleSidebar = () => {
     >
       <Button
         icon="i-lucide-menu"
+        :aria-label="$t('KEYBOARD_SHORTCUTS.TITLE.TOGGLE_SIDEBAR')"
+        :title="$t('KEYBOARD_SHORTCUTS.TITLE.TOGGLE_SIDEBAR')"
+        :aria-expanded="isMobileSidebarOpen"
+        aria-controls="dashboard-sidebar"
         no-animation
         class="!rounded-full !bg-n-solid-3 dark:!bg-n-alpha-2 !text-n-slate-12 text-xl transition-all duration-200 ease-out hover:brightness-110"
         lg

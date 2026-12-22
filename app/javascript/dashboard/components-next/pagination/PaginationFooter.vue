@@ -71,20 +71,22 @@ const pageInfo = computed(() => {
 
 <template>
   <div
-    class="flex justify-between h-[3.375rem] w-full border-t border-n-weak mx-auto bg-n-surface-1 py-3 px-6 items-center before:absolute before:inset-x-0 before:-top-4 before:bg-gradient-to-t before:from-n-surface-1 before:from-0% before:to-transparent before:h-4 before:pointer-events-none"
+    class="relative flex flex-wrap justify-between min-h-[3.375rem] w-full border-t border-n-weak mx-auto bg-n-surface-1 gap-x-4 gap-y-1 py-2 px-3 sm:px-6 items-center"
   >
     <div class="flex items-center gap-3">
-      <span class="min-w-0 text-body-main line-clamp-1 text-n-slate-11">
+      <span class="min-w-0 text-body-main text-n-slate-11">
         {{ currentPageInformation }}
       </span>
     </div>
-    <div class="flex items-center gap-2">
+    <div
+      class="flex flex-wrap items-center gap-1 sm:gap-2 [&>button]:size-8 [&>button:focus-visible]:outline-2 [&>button:focus-visible]:outline-n-brand [@media(pointer:coarse)]:[&>button]:size-11"
+    >
       <Button
         icon="i-lucide-chevrons-left"
         variant="ghost"
         size="sm"
         color="slate"
-        class="!w-8 !h-6"
+        :aria-label="t('PAGINATION_FOOTER.FIRST_PAGE')"
         :disabled="isFirstPage"
         @click="changePage(1)"
       />
@@ -93,7 +95,7 @@ const pageInfo = computed(() => {
         variant="ghost"
         color="slate"
         size="sm"
-        class="!w-8 !h-6"
+        :aria-label="t('PAGINATION_FOOTER.PREVIOUS_PAGE')"
         :disabled="isFirstPage"
         @click="changePage(currentPage - 1)"
       />
@@ -103,7 +105,7 @@ const pageInfo = computed(() => {
         >
           {{ formatFullNumber(currentPage) }}
         </span>
-        <span class="truncate text-body-main text-n-slate-11">
+        <span class="text-body-main text-n-slate-11">
           {{ pageInfo }}
         </span>
       </div>
@@ -112,7 +114,7 @@ const pageInfo = computed(() => {
         variant="ghost"
         color="slate"
         size="sm"
-        class="!w-8 !h-6"
+        :aria-label="t('PAGINATION_FOOTER.NEXT_PAGE')"
         :disabled="isLastPage"
         @click="changePage(currentPage + 1)"
       />
@@ -121,7 +123,7 @@ const pageInfo = computed(() => {
         variant="ghost"
         color="slate"
         size="sm"
-        class="!w-8 !h-6"
+        :aria-label="t('PAGINATION_FOOTER.LAST_PAGE')"
         :disabled="isLastPage"
         @click="changePage(totalPages)"
       />

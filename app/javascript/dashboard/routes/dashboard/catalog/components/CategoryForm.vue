@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -14,6 +15,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { reveal, touch, attempt, reset } = useRevealErrors();
 
 const form = reactive({
   name: '',
@@ -27,6 +29,7 @@ const nameError = computed(() =>
 );
 
 const resetForm = () => {
+  reset();
   const category = props.category || {};
   form.name = category.name || '';
   form.description = category.description || '';
@@ -37,6 +40,7 @@ const resetForm = () => {
 watch(() => props.category, resetForm, { immediate: true });
 
 const handleSubmit = () => {
+  attempt();
   if (nameError.value) return;
   emit('submit', { ...form, id: props.category?.id });
 };
@@ -48,9 +52,10 @@ const handleSubmit = () => {
       v-model="form.name"
       :label="t('CATALOG.CATEGORIES.FORM.NAME')"
       :placeholder="t('CATALOG.CATEGORIES.FORM.NAME_PLACEHOLDER')"
-      :message="nameError"
-      :message-type="nameError ? 'error' : 'info'"
+      :message="reveal('name', nameError)"
+      :message-type="reveal('name', nameError) ? 'error' : 'info'"
       autofocus
+      @blur="touch('name')"
     />
 
     <TextArea
@@ -74,7 +79,9 @@ const handleSubmit = () => {
       </span>
     </label>
 
-    <div class="flex items-center justify-end gap-2">
+    <div
+      class="flex flex-wrap items-center justify-end gap-2 border-t border-n-weak pt-4"
+    >
       <Button
         type="button"
         variant="outline"
@@ -87,7 +94,6 @@ const handleSubmit = () => {
         color="blue"
         :label="t('CATALOG.CATEGORIES.FORM.SUBMIT')"
         :is-loading="isSubmitting"
-        :disabled="Boolean(nameError)"
       />
     </div>
   </form>

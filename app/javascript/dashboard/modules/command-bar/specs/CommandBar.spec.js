@@ -132,6 +132,11 @@ vi.mock('dashboard/modules/command-bar/composables/useSearchCommands', () => ({
     searchLoadedConversations: () => [],
     searchConversations: async () => [command('remote_conversation')],
     searchContacts: async () => [],
+    searchDeals: async () => [],
+    searchProposals: async () => [],
+    searchCompanies: async () => [],
+    searchPixCharges: async () => [],
+    searchProducts: async () => [],
     searchArticles: async () => [],
     searchEverything: () => [],
   }),
@@ -246,15 +251,15 @@ describe('CommandBar', () => {
     expect(bar.isLoading.value).toBe(true);
   });
 
-  it('adds remote results after the commands at the root', async () => {
+  it('shows remote records without unrelated navigation matches at the root', async () => {
     await mountCommandBar();
     bar.open({ query: 'sar' });
     await vi.advanceTimersByTimeAsync(400);
 
     expect(ids()).toContain('remote_conversation');
-    expect(ids().indexOf('goto')).toBeLessThan(
-      ids().indexOf('remote_conversation')
-    );
+    expect(ids()).not.toContain('goto');
+    bar.setQuery('goto');
+    expect(ids()).toContain('goto');
   });
 
   it('tracks opening the bar with the page it opened on', async () => {

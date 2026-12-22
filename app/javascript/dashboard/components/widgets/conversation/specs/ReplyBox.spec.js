@@ -136,6 +136,42 @@ const editor = wrapper =>
   wrapper.findComponent({ name: 'WootMessageEditor' }).props();
 
 describe('ReplyBox', () => {
+  describe('commercial reply drafts', () => {
+    it('moves a matching draft into the public composer without sending it', async () => {
+      const { wrapper, store } = mountWith({
+        inbox: { channel_type: 'Channel::Api' },
+      });
+      wrapper.vm.setReplyMode(REPLY_EDITOR_MODES.NOTE);
+      const send = vi.spyOn(wrapper.vm, 'sendMessage');
+      const content = 'Pix: https://local.example.test/pix/fictitious';
+
+      emitter.emit(BUS_EVENTS.DRAFT_COMMERCIAL_REPLY, {
+        conversationId: REPLIABLE.id,
+        content,
+      });
+      await nextTick();
+      expect(store.state.replyEditorMode).toBe(REPLY_EDITOR_MODES.REPLY);
+      expect(wrapper.vm.updateEditorSelectionWith).toBe(content);
+      expect(send).not.toHaveBeenCalled();
+      wrapper.unmount();
+    });
+
+    it('ignores a draft for another conversation', async () => {
+      const { wrapper } = mountWith({
+        inbox: { channel_type: 'Channel::Api' },
+      });
+      const content = 'Pix: https://local.example.test/pix/wrong-conversation';
+
+      emitter.emit(BUS_EVENTS.DRAFT_COMMERCIAL_REPLY, {
+        conversationId: REPLIABLE.id + 1,
+        content,
+      });
+      await nextTick();
+      expect(wrapper.vm.updateEditorSelectionWith).not.toBe(content);
+      wrapper.unmount();
+    });
+  });
+
   describe('Instagram incident restriction', () => {
     it('opens in note mode and restores only the private-note draft', async () => {
       const { wrapper, store } = mountWith({

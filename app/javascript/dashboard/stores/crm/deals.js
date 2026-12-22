@@ -4,6 +4,7 @@ import CrmDealsAPI from 'dashboard/api/crm/deals';
 import {
   CRM_DEALS_PER_PAGE,
   CRM_DEALS_MAX_PAGES,
+  CRM_UNASSIGNED,
 } from 'dashboard/helper/crm/constants';
 import {
   buildDealCreateParams,
@@ -23,11 +24,20 @@ const buildQueryParams = (filters = {}) => {
   if (filters.pipelineStageId)
     params.pipeline_stage_id = filters.pipelineStageId;
   if (filters.status) params.status = filters.status;
-  if (filters.assigneeId) params.assignee_id = filters.assigneeId;
+  if (filters.assigneeId === CRM_UNASSIGNED) {
+    params.assignment = CRM_UNASSIGNED;
+  } else if (filters.assigneeId) {
+    params.assignee_id = filters.assigneeId;
+  }
   if (filters.contactId) params.contact_id = filters.contactId;
   if (filters.search) params.q = filters.search;
   if (filters.from) params.from = filters.from;
   if (filters.to) params.to = filters.to;
+  if (filters.sort) params.sort = filters.sort;
+  if (filters.customFieldId && filters.customFieldValue !== '') {
+    params.custom_field_id = filters.customFieldId;
+    params.custom_field_value = filters.customFieldValue;
+  }
   return params;
 };
 
@@ -102,10 +112,13 @@ export const useCrmDealsStore = defineStore('crmDeals', {
       this.records = this.records.filter(record => record.id !== Number(id));
     },
 
-    async get(filters = {}, { silent = false } = {}) {
+    async get(filters = {}, { silent = false, signal } = {}) {
       if (!silent) this.setUIFlag({ fetchingList: true });
       try {
-        const { data } = await CrmDealsAPI.get(buildQueryParams(filters));
+        const { data } = await CrmDealsAPI.get(buildQueryParams(filters), {
+          signal,
+        });
+        signal?.throwIfAborted();
         this.records = camelizeDeal(data.payload || []);
         this.meta = normalizeMeta(data.meta);
         return this.records;

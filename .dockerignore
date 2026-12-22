@@ -18,3 +18,6 @@ vendor/bundle
 *.swp
 *~
 backups
+/eixo-e2e-evidence/
+/docs/AGENTE_IA_P1_FORMULARIO_CEGO.html
+/docs/AGENTE_IA_P1_REVISAO_CEGA.md

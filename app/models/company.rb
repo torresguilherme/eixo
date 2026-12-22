@@ -34,6 +34,7 @@ class Company < ApplicationRecord
   validates :domain, uniqueness: { scope: :account_id }, if: -> { domain.present? }
   validates :description, length: { maximum: Limits::COMPANY_DESCRIPTION_LENGTH_LIMIT }
   validates :custom_attributes, jsonb_attributes_length: true
+  validates :custom_attributes, crm_attribute_values: { model: :company_attribute }, if: :will_save_change_to_custom_attributes?
 
   belongs_to :account
   has_many :contacts, dependent: :nullify

@@ -65,6 +65,7 @@ export const state = {
   },
   [VIEW_TYPES.CONTACT]: {
     records: [],
+    accountId: null,
   },
   uiFlags: {
     isFetching: false,
@@ -85,8 +86,9 @@ export const getters = {
   getConversationCustomViews(_state) {
     return _state[VIEW_TYPES.CONVERSATION].records;
   },
-  getContactCustomViews(_state) {
-    return _state[VIEW_TYPES.CONTACT].records;
+  getContactCustomViews(_state, _, __, rootGetters) {
+    const { accountId, records } = _state[VIEW_TYPES.CONTACT];
+    return Number(accountId) === rootGetters.getCurrentAccountId ? records : [];
   },
   getActiveConversationFolder(_state) {
     return _state.activeConversationFolder;
@@ -98,25 +100,36 @@ export const getters = {
 
 export const actions = {
   get: async function getCustomViews({ commit }, filterType) {
+    const accountId = CustomViewsAPI.accountIdFromRoute;
     commit(types.SET_CUSTOM_VIEW_UI_FLAG, { isFetching: true });
     try {
       const response =
         await CustomViewsAPI.getCustomViewsByFilterType(filterType);
-      commit(types.SET_CUSTOM_VIEW, { data: response.data, filterType });
+      if (accountId === CustomViewsAPI.accountIdFromRoute) {
+        commit(types.SET_CUSTOM_VIEW, {
+          data: response.data,
+          filterType,
+          ...(filterType === VIEW_TYPES.CONTACT ? { accountId } : {}),
+        });
+      }
     } catch (error) {
       // Ignore error
     } finally {
-      commit(types.SET_CUSTOM_VIEW_UI_FLAG, { isFetching: false });
+      if (accountId === CustomViewsAPI.accountIdFromRoute) {
+        commit(types.SET_CUSTOM_VIEW_UI_FLAG, { isFetching: false });
+      }
     }
   },
   create: async function createCustomViews(
     { commit, dispatch, rootGetters },
     obj
   ) {
+    const accountId = CustomViewsAPI.accountIdFromRoute;
     commit(types.SET_CUSTOM_VIEW_UI_FLAG, { isCreating: true });
     try {
       const response = await CustomViewsAPI.create(obj);
       const filterType = FILTER_KEYS[obj.filter_type];
+      if (accountId !== CustomViewsAPI.accountIdFromRoute) return null;
       commit(types.ADD_CUSTOM_VIEW, {
         data: response.data,
         filterType,
@@ -125,7 +138,7 @@ export const actions = {
       return response;
     } catch (error) {
       const errorMessage = error?.response?.data?.message;
-      throw new Error(errorMessage);
+      throw new Error(errorMessage, { cause: error });
     } finally {
       commit(types.SET_CUSTOM_VIEW_UI_FLAG, { isCreating: false });
     }
@@ -134,30 +147,42 @@ export const actions = {
     { commit, dispatch, rootGetters },
     obj
   ) {
+    const accountId = CustomViewsAPI.accountIdFromRoute;
     commit(types.SET_CUSTOM_VIEW_UI_FLAG, { isCreating: true });
     try {
       const response = await CustomViewsAPI.update(obj.id, obj);
       const filterType = FILTER_KEYS[obj.filter_type];
+      if (accountId !== CustomViewsAPI.accountIdFromRoute) return null;
       commit(types.UPDATE_CUSTOM_VIEW, {
         data: response.data,
         filterType,
       });
       refreshConversationUnreadCounts({ dispatch, rootGetters }, filterType);
+      return response;
     } catch (error) {
       const errorMessage = error?.response?.data?.message;
-      throw new Error(errorMessage);
+      throw new Error(errorMessage, { cause: error });
     } finally {
       commit(types.SET_CUSTOM_VIEW_UI_FLAG, { isCreating: false });
     }
   },
-  delete: async ({ commit, dispatch, rootGetters }, { id, filterType }) => {
+  delete: async (
+    { commit, dispatch, rootGetters },
+    { id, filterType, lockVersion }
+  ) => {
+    const accountId = CustomViewsAPI.accountIdFromRoute;
     commit(types.SET_CUSTOM_VIEW_UI_FLAG, { isDeleting: true });
     try {
-      await CustomViewsAPI.deleteCustomViews(id, filterType);
+      await CustomViewsAPI.deleteCustomViews(
+        id,
+        filterType,
+        ...(lockVersion === undefined ? [] : [lockVersion])
+      );
+      if (accountId !== CustomViewsAPI.accountIdFromRoute) return;
       commit(types.DELETE_CUSTOM_VIEW, { data: id, filterType });
       refreshConversationUnreadCounts({ dispatch, rootGetters }, filterType);
     } catch (error) {
-      throw new Error(error);
+      throw new Error(error.message, { cause: error });
     } finally {
       commit(types.SET_CUSTOM_VIEW_UI_FLAG, { isDeleting: false });
     }
@@ -181,8 +206,10 @@ export const mutations = {
   [types.ADD_CUSTOM_VIEW]: (_state, { data, filterType }) => {
     MutationHelpers.create(_state[filterType], data);
   },
-  [types.SET_CUSTOM_VIEW]: (_state, { data, filterType }) => {
+  [types.SET_CUSTOM_VIEW]: (_state, { data, filterType, accountId }) => {
     MutationHelpers.set(_state[filterType], data);
+    if (filterType === VIEW_TYPES.CONTACT)
+      _state[filterType].accountId = accountId;
   },
   [types.UPDATE_CUSTOM_VIEW]: (_state, { data, filterType }) => {
     MutationHelpers.update(_state[filterType], data);

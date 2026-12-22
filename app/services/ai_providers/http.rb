@@ -42,7 +42,7 @@ module AiProviders::Http
   def request(verb, url, options)
     buffer = +''
     reader = ->(response) { read_capped(response, buffer) }
-    response = if options[:guarded] && !SafeFetch.allow_private_network?
+    response = if options[:guarded]
                  guarded_request(verb, url, options, &reader)
                else
                  direct_request(verb, url, options, &reader)

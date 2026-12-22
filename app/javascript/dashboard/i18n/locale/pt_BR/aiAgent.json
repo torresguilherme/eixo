@@ -2,6 +2,247 @@
   "AI_AGENT": {
     "HEADER": "Agente de IA",
     "DESCRIPTION": "Um assistente que responde seus clientes no WhatsApp a qualquer hora, com as informações da sua empresa, e chama a equipe quando precisa.",
+    "CENTRAL": {
+      "TITLE": "Agente de IA",
+      "SUBTITLE": "Configure, ensine e teste seu assistente e decida o que chega ao cliente.",
+      "LOADING": "Carregando…",
+      "NEW_AGENT": "Novo agente",
+      "CREATED": "Agente criado",
+      "STATUS": {
+        "ACTIVE": "Ligado",
+        "PAUSED": "Desligado"
+      },
+      "MODES": {
+        "auto": "Responde sozinho",
+        "suggest": "Sugere para a equipe",
+        "off": "Desligado"
+      },
+      "TABS": {
+        "OVERVIEW": "Visão geral",
+        "BEHAVIOR": "Comportamento",
+        "KNOWLEDGE": "Conhecimento",
+        "CHANNELS": "Canais e consumo",
+        "LAB": "Laboratório",
+        "ACTIVITY": "Atividade"
+      },
+      "NO_AGENT": {
+        "TITLE": "Nenhum agente ainda",
+        "DESCRIPTION": "Crie um agente para responder em um dos seus canais."
+      },
+      "PUBLISH": {
+        "IN_USE": "Em uso",
+        "IN_USE_HELP": "A versão publicada {number} está respondendo aos clientes.",
+        "LOADING": "Verificando o que os clientes veem…",
+        "PENDING": "Alterações não publicadas",
+        "PENDING_HELP": "{count} alteração(ões) aguardando publicação. Os clientes ainda veem a versão publicada.",
+        "PENDING_FIRST_HELP": "{count} alteração(ões) no rascunho. O agente ainda não responde aos clientes.",
+        "REVIEW": "Revisar alterações",
+        "PUBLISH": "Publicar",
+        "REVIEW_TITLE": "Revise as alterações",
+        "REVIEW_HELP": "Estas alterações só chegam aos clientes depois de publicadas.",
+        "CONFIRM": "Publicar",
+        "PUBLISHED": "Alterações publicadas",
+        "DISCARD": "Descartar",
+        "DISCARDED": "Rascunho descartado",
+        "NOTE_LABEL": "Nota (opcional)",
+        "NOTE_PLACEHOLDER": "Ex.: nova tabela de preços"
+      },
+      "OVERVIEW": {
+        "PAUSE_ON": "Agentes pausados",
+        "PAUSE_OFF": "Agentes ativos",
+        "PAUSE_ON_HELP": "Nenhum agente está respondendo. Desligue a pausa para retomar.",
+        "PAUSE_OFF_HELP": "Pause todos os agentes de uma vez numa emergência.",
+        "PAUSED": "Agentes pausados",
+        "RESUMED": "Agentes retomados",
+        "STATE": "Estado",
+        "MODE": "Modo",
+        "PROVIDER": "Provedor de IA",
+        "PROVIDER_MODEL": "· {model}",
+        "CHANNELS": "Canais",
+        "EMOJIS": "Emojis",
+        "CATALOG": "Catálogo",
+        "ON": "Ligado",
+        "OFF": "Desligado",
+        "NONE": "Não definido",
+        "TURN_ON": "Ligar",
+        "TEST": "Testar no Laboratório",
+        "ATTENTION_TITLE": "Precisa de atenção",
+        "ATTENTION": {
+          "NO_PROVIDER": "Nenhum provedor de IA configurado. O agente não consegue responder.",
+          "NO_CHANNEL": "O agente não tem canal. Adicione onde ele deve responder.",
+          "NO_COMPANY": "Conte ao agente sobre a sua empresa para ele conseguir responder.",
+          "PAUSED": "O agente está desligado e não está respondendo."
+        }
+      },
+      "BEHAVIOR": {
+        "IDENTITY": "Identidade",
+        "COMMUNICATION": "Comunicação",
+        "CONDUCT": "Condução do atendimento",
+        "ADVANCED": "Instruções avançadas e detalhes",
+        "SAVE_DRAFT": "Salvar rascunho",
+        "SAVE_HELP": "Salvo como rascunho. Só publica depois de você revisar e publicar.",
+        "SAVED_DRAFT": "Rascunho salvo"
+      },
+      "KNOWLEDGE": {
+        "TITLE": "Base de conhecimento",
+        "HELP": "Documentos que o agente pode citar: listas de preços, políticas, catálogos.",
+        "UPLOAD": "Adicionar arquivo",
+        "ADD_TEXT": "Adicionar texto",
+        "SEARCH": "Buscar por nome",
+        "DROP_HELP": "Arraste arquivos aqui ou use Adicionar arquivo. PDF, DOCX, XLSX, CSV ou texto, até 10 MB.",
+        "PENDING_PUBLISH": "Algumas fontes ainda não chegam aos clientes. Publique o agente para usá-las.",
+        "EMPTY": "Nenhum documento ainda. Adicione um arquivo ou um texto acima.",
+        "EMPTY_FILTER": "Nenhuma fonte corresponde a este filtro.",
+        "RECORDS": "{count} registros",
+        "PAGES": "{count} páginas",
+        "TEXT_NAME": "Nome",
+        "TEXT_BODY": "Texto",
+        "TEXT_ADD": "Adicionar fonte",
+        "TEXT_CANCEL": "Cancelar",
+        "CONFLICT_RESOLVED": "Conflito resolvido",
+        "FILTERS": {
+          "LABEL": "Filtrar",
+          "ALL": "Todas",
+          "AVAILABLE": "Disponível",
+          "WAITING": "Aguardando",
+          "CONFLICT": "Com conflito",
+          "FAILED": "Com falha"
+        },
+        "COLUMNS": {
+          "NAME": "Nome",
+          "TYPE": "Tipo",
+          "STATUS": "Estado",
+          "DETAIL": "Conteúdo",
+          "UPDATED": "Adicionado",
+          "ACTIVE": "Ligado"
+        },
+        "KINDS": {
+          "document": "Arquivo",
+          "text": "Texto",
+          "faq": "FAQ",
+          "catalog": "Catálogo"
+        },
+        "STATES": {
+          "AVAILABLE": "Disponível",
+          "WAITING": "Aguardando",
+          "PROCESSING": "Processando",
+          "CONFLICT": "Com conflito",
+          "FAILED": "Falhou",
+          "EXPIRED": "Expirado",
+          "DISABLED": "Desligado",
+          "DISCARDED": "Removido"
+        },
+        "ACTIONS": {
+          "LABEL": "Ações",
+          "VIEW": "Ver conteúdo",
+          "CONFLICTS": "Resolver conflitos",
+          "REPROCESS": "Ler de novo",
+          "REPLACE": "Substituir arquivo",
+          "DELETE": "Excluir"
+        },
+        "PREVIEW": {
+          "HELP": "O que o agente pode citar desta fonte.",
+          "CONTENT_TITLE": "Conteúdo extraído",
+          "NO_CONTENT": "Nenhum conteúdo extraído ainda.",
+          "CONFLICTS_TITLE": "{count} conflito(s) para você resolver",
+          "CONFLICT_HELP": "O documento discorda do catálogo sobre {name} ({kind}). Escolha o que vale.",
+          "KEEP_CATALOG": "Manter o catálogo",
+          "KEEP_DOCUMENT": "Manter o documento",
+          "KINDS": {
+            "price": "preço",
+            "stock": "estoque",
+            "value": "valor"
+          }
+        }
+      },
+      "CHANNELS": {
+        "TITLE": "Canais",
+        "HELP": "Onde o agente responde e como ele se comporta em cada canal.",
+        "MODE": "Modo",
+        "SCHEDULE": "Quando responde",
+        "SUGGEST_NOTICE": "\"Sugere para a equipe\" ainda não funciona por completo: é concluído em uma próxima etapa. Até lá, use \"Responde sozinho\" ou \"Desligado\".",
+        "SUGGEST_ROW": "Ainda não funciona por completo (próxima etapa).",
+        "EMPTY": "Nenhum canal ainda. Adicione onde o agente deve responder.",
+        "ATTACH": "Adicionar canal",
+        "DETACH": "Remover canal",
+        "ACTIONS": "Ações do canal",
+        "MODES": {
+          "auto": "Responde sozinho",
+          "suggest": "Sugere para a equipe",
+          "off": "Desligado"
+        },
+        "PAUSE_HELP": "Pause todos os agentes de uma vez numa emergência. Respostas na fila também param.",
+        "PAUSE": "Pausar agentes",
+        "RESUME": "Retomar agentes"
+      },
+      "LAB": {
+        "TITLE": "Laboratório",
+        "HELP": "Converse com o agente sem tocar em conversas reais.",
+        "VERSION": "Testar",
+        "VERSIONS": {
+          "published": "Publicada",
+          "draft": "Rascunho"
+        },
+        "PROVIDER_NOTICE": "O teste usa o provedor de IA real e a chave dele. Custa como uma resposta real.",
+        "NOT_READY": "Conecte um provedor de IA e um canal para testar o agente."
+      },
+      "ACTIVITY": {
+        "TITLE": "Atividade",
+        "HELP": "Versões publicadas do agente, mais recentes primeiro.",
+        "EMPTY": "Nenhuma versão publicada ainda.",
+        "VERSION": "v{number}",
+        "BY": "{date} · {name}",
+        "NO_NOTE": "Versão publicada",
+        "RESTORE": "Restaurar como rascunho",
+        "RESTORE_HELP": "Traz esta versão de volta como rascunho, para revisar e publicar.",
+        "RESTORED": "Versão restaurada como rascunho"
+      },
+      "ONBOARDING": {
+        "TITLE": "Configurar o agente",
+        "SUBTITLE": "Três passos rápidos. Nada entra no ar sem você ligar.",
+        "STEPS": {
+          "IDENTITY": "Identidade",
+          "KNOWLEDGE": "Conhecimento",
+          "CONNECTION": "Conexão e teste"
+        },
+        "KNOWLEDGE_HELP": "Cole as informações mais frequentes, como políticas e entrega. Você pode adicionar arquivos depois.",
+        "KNOWLEDGE_NAME_PLACEHOLDER": "Ex.: Entrega e devoluções",
+        "CONNECTION_HELP": "Escolha onde o agente deve responder. Você pode adicionar mais canais depois.",
+        "CHANNEL": "Canal",
+        "CONNECTION_NOTICE": "O agente é salvo como rascunho. Ele só responde aos clientes depois de você revisar e ligar.",
+        "TEST_HINT": "Depois de salvar, use o Laboratório para conversar com o agente antes de ligar.",
+        "SAVED": "Agente salvo como rascunho",
+        "BACK": "Voltar",
+        "NEXT": "Avançar",
+        "FINISH": "Salvar como rascunho"
+      },
+      "FIELDS": {
+        "EMPTY": "vazio",
+        "name": "Nome",
+        "enabled": "Ligado",
+        "business_description": "Sobre a empresa",
+        "instructions": "Instruções",
+        "handoff_message": "Mensagem de transferência",
+        "schedule": "Horário",
+        "use_catalog": "Catálogo",
+        "SETTINGS_TONE": "Tom",
+        "SETTINGS_REPLY_LENGTH": "Tamanho da resposta",
+        "SETTINGS_EMOJI_MODE": "Emojis",
+        "SETTINGS_NAME_TIMING": "Quando usa o nome",
+        "SETTINGS_BUSINESS_TYPE": "Tipo de negócio",
+        "SETTINGS_ADDRESS": "Endereço",
+        "SETTINGS_SERVICE_AREA": "Região atendida",
+        "SETTINGS_PAYMENT_METHODS": "Formas de pagamento",
+        "SETTINGS_DELIVERY_INFO": "Entrega",
+        "SETTINGS_EXTRA_CONTACT": "Outros contatos",
+        "SETTINGS_RULES": "Regras",
+        "SETTINGS_FAQ": "FAQ",
+        "CHANNEL": "Canal: {field}",
+        "CHANNEL_HANDOFF_MESSAGE": "mensagem de transferência",
+        "CHANNEL_INSTRUCTIONS": "instruções",
+        "CHANNEL_RULES": "regras"
+      }
+    },
     "SAVED": "Alterações salvas",
     "ACTIVATED": "Agente de IA ligado",
     "DEACTIVATED": "Agente de IA desligado",
@@ -271,6 +512,57 @@
       "EMPTY": "Nenhuma pergunta ainda. Use um modelo pronto ou adicione as suas.",
       "SUGGESTIONS": "Qual o horário de atendimento?;Vocês entregam?;Quais as formas de pagamento?;Onde fica a empresa?;Tem estacionamento?;Fazem orçamento sem compromisso?;Qual o prazo de entrega?;Parcelam no cartão?;Como faço para agendar?;Tem garantia?;Como funciona a troca?;Atendem aos fins de semana?"
     },
+    "KNOWLEDGE": {
+      "TITLE": "Base de conhecimento",
+      "HELP": "Documentos que o agente pode citar: tabelas de preço, políticas, catálogos. Ele só responde com o que estiver neles.",
+      "DESCRIPTION": "Envie arquivos PDF, DOCX, XLSX ou CSV, ou digite um texto. O agente cita esses documentos ao responder.",
+      "ADD_FILE": "Adicionar arquivo",
+      "ADD_TEXT": "Adicionar texto",
+      "FILE": "Arquivo",
+      "NAME": "Nome",
+      "NAME_PLACEHOLDER": "Ex.: Tabela de preços 2026",
+      "TEXT": "Texto",
+      "TEXT_PLACEHOLDER": "Digite ou cole as informações que o agente deve usar.",
+      "EMPTY": "Nenhum documento ainda. Adicione um arquivo ou um texto acima.",
+      "EMPTY_INBOX_HINT": "Aceitos: PDF, DOCX, XLSX, CSV e arquivos de texto até 10 MB. Arquivos .doc/.xls antigos e com macros não são aceitos.",
+      "UPLOADING": "Enviando…",
+      "SENDING": "Enviando…",
+      "READING": "Lendo o arquivo…",
+      "READY": "Pronto",
+      "PENDING": "Processando",
+      "FAILED": "Falhou",
+      "ACTIVE": "Ativa",
+      "INACTIVE": "Desligada",
+      "ACTIVATE": "Ligar",
+      "DEACTIVATE": "Desligar",
+      "REPROCESS": "Ler de novo",
+      "DELETE": "Excluir",
+      "CONFIRM_DELETE": "Excluir esta fonte? O agente deixa de usá-la na hora.",
+      "PENDING_PUBLISH": "{count} fonte(s) esperando publicação para chegar aos clientes.",
+      "PENDING_PUBLISH_ONE": "Esta fonte ainda não chega aos clientes. Publique o agente para usá-la.",
+      "RECORDS": "{count} registros",
+      "PAGES": "{count} páginas",
+      "USES": "Usada {count}x",
+      "EXPIRES": "Válida até",
+      "CONFLICTS": "{count} conflito(s) para você resolver",
+      "UPLOAD_ERROR": "Não foi possível adicionar a fonte",
+      "FILE_HINT": "PDF, DOCX, XLSX, CSV ou texto, até 10 MB.",
+      "FAILURE": {
+        "unknown_type": "Este tipo de arquivo não é aceito. Envie um PDF, um DOCX, um XLSX, um CSV ou um arquivo de texto.",
+        "too_large": "Este arquivo é grande demais para a base de conhecimento.",
+        "too_many_entries": "Este arquivo tem partes demais e foi recusado.",
+        "too_large_uncompressed": "Este arquivo se abre em conteúdo demais e foi recusado.",
+        "corrupt_archive": "Este arquivo está corrompido e não pôde ser lido.",
+        "corrupt_file": "Este arquivo está corrompido e não pôde ser lido.",
+        "macro": "Arquivos com macros não são aceitos. Salve uma cópia sem macros e envie de novo.",
+        "legacy_office": "Arquivos antigos do Office (.doc, .xls, .ppt) não são aceitos. Salve como .docx, .xlsx ou PDF e envie de novo.",
+        "scanned_pdf": "Este PDF não tem texto legível (parece digitalizado). Envie um PDF de texto ou digite o conteúdo aqui.",
+        "encrypted_pdf": "Este PDF tem senha e não pôde ser lido.",
+        "no_text": "Nenhum texto legível foi encontrado neste arquivo.",
+        "no_records": "Nenhuma linha foi encontrada neste arquivo.",
+        "internal_error": "Não foi possível ler o arquivo. Confira e tente de novo."
+      }
+    },
     "STYLE": {
       "TONE_LABEL": "Jeito de falar",
       "LENGTH_LABEL": "Tamanho das respostas",
@@ -284,6 +576,17 @@
         "never": "Nenhuma mensagem automática terá emojis, nem a de transferência.",
         "moderate": "No máximo dois por mensagem.",
         "natural": "Como numa conversa de WhatsApp."
+      },
+      "NAME_TIMING_LABEL": "Quando pedir o nome",
+      "NAME_TIMINGS": {
+        "when_useful": "Quando for útil",
+        "early": "Logo no início",
+        "never": "Não pedir"
+      },
+      "NAME_TIMING_HELP": {
+        "when_useful": "Responde primeiro à dúvida e só pede o nome quando precisar dele para continuar, como num pedido.",
+        "early": "Pede o nome depois de responder à primeira dúvida.",
+        "never": "Usa o nome apenas se o cliente disser."
       },
       "TONES": {
         "friendly": {
@@ -309,7 +612,6 @@
       "TITLE": "Regras prontas",
       "HELP": "Ligue as que valem para a sua empresa. As regras de segurança abaixo valem sempre.",
       "ITEMS": {
-        "ask_name": "Perguntar o nome do cliente",
         "one_question": "Fazer uma pergunta por vez",
         "qualify_lead": "Entender o que o cliente precisa antes de chamar a equipe",
         "handoff_purchase": "Chamar a equipe para fechar a venda",

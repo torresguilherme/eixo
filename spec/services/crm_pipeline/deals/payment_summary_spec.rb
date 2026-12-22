@@ -5,16 +5,18 @@ RSpec.describe CrmPipeline::Deals::PaymentSummary do
   let(:deal) { create(:deal, account: account, value: 1800) }
 
   def summary(proposals: [], charges: [], transactions: [])
-    described_class.new(deal: deal, proposals: proposals, charges: charges, transactions: transactions).perform
+    described_class.new(deal: deal, proposals: account.proposals.where(id: proposals.map(&:id)),
+                        charges: account.pix_charges.where(id: charges.map(&:id)),
+                        transactions: account.finance_transactions.where(id: transactions.map(&:id))).perform
   end
 
   def charge(status, amount)
-    build_stubbed(:pix_charge, account: account, deal: deal, status: status, amount: amount)
+    create(:pix_charge, account: account, deal: deal, status: status, amount: amount)
   end
 
   def entry(status, amount, pix_charge_id: nil, kind: 'income')
-    build_stubbed(:finance_transaction, account: account, deal: deal, status: status, amount: amount, kind: kind,
-                                        pix_charge_id: pix_charge_id)
+    create(:finance_transaction, account: account, finance_account: create(:finance_account, account: account),
+                                 deal: deal, status: status, amount: amount, kind: kind, pix_charge_id: pix_charge_id)
   end
 
   it 'reports nothing received yet' do
@@ -46,10 +48,25 @@ RSpec.describe CrmPipeline::Deals::PaymentSummary do
     expect(result).to include(status: 'partial', paid_amount: 300.0, planned_amount: 1500.0)
   end
 
+  it 'counts a receipt in a legacy account without a currency as BRL' do
+    receipt = entry('paid', 300)
+    receipt.finance_account.update!(currency: nil)
+
+    expect(summary(transactions: [receipt])).to include(paid_amount: 300.0, remaining_amount: 1500.0)
+  end
+
   it 'compares with the accepted proposal total when there is one' do
-    proposal = build_stubbed(:proposal, account: account, deal: deal, status: 'accepted', total: 2000, accepted_at: Time.current)
+    proposal = create(:proposal, account: account, deal: deal, status: 'accepted',
+                                 proposal_items_attributes: [{ name: 'Projeto', quantity: 1, unit_price: 2000 }])
     result = summary(proposals: [proposal], charges: [charge('paid', 1800)])
     expect(result).to include(status: 'partial', reference_amount: 2000.0, reference_source: 'proposal')
+  end
+
+  it 'keeps BRL Pix and unrelated account currencies out of a USD balance' do
+    deal.update!(currency: 'USD')
+    expect(summary(charges: [charge('paid', 500)], transactions: [entry('paid', 300)])).to include(
+      currency: 'USD', status: 'none', paid_amount: 0.0, remaining_amount: 1800.0
+    )
   end
 
   it 'reports money received on a deal without an amount' do

@@ -24,6 +24,8 @@ class PixCharge < ApplicationRecord
   validates :txid, format: { with: TXID_FORMAT }, allow_blank: true
   validates :txid, uniqueness: { scope: :account_id, case_sensitive: false }, allow_blank: true
   validate :associations_must_belong_to_account
+  validate :proposal_matches_deal, if: -> { will_save_change_to_proposal_id? || will_save_change_to_deal_id? }
+  validate :recorded_receipt_must_match, on: :update
 
   before_validation :assign_public_token, on: :create
   before_validation :assign_webhook_token, on: :create
@@ -33,8 +35,7 @@ class PixCharge < ApplicationRecord
   # Recording the income after the payment is committed keeps a finance problem
   # (for example no financial account set up yet) from rolling back the payment
   # the payer already made.
-  after_commit :record_finance_income, on: %i[create update], if: :just_paid?
-  after_commit :win_deal, on: %i[create update], if: :just_paid?
+  after_commit :handle_payment, on: %i[create update], if: :just_paid?
 
   scope :ordered, -> { order(created_at: :desc) }
   scope :payable, -> { pending.where(expires_at: nil).or(pending.where(expires_at: Time.current..)) }
@@ -45,6 +46,10 @@ class PixCharge < ApplicationRecord
 
   def public_path
     "/pix/#{public_token}"
+  end
+
+  def commercial_deal
+    deal || proposal&.deal
   end
 
   # Endpoint a payment provider (or an account automation) calls to confirm the
@@ -58,9 +63,9 @@ class PixCharge < ApplicationRecord
   # replayed webhook cannot resurrect it and book phantom income. A repeated
   # callback for an already paid charge keeps the original paid_at.
   def confirm_payment!
-    return unless pending?
-
-    update!(status: :paid)
+    with_lock do
+      update!(status: :paid) if pending?
+    end
   end
 
   # EMV BR Code (Pix copia-e-cola) built from the stored receiver and amount.
@@ -80,7 +85,7 @@ class PixCharge < ApplicationRecord
   private
 
   def commercial_change?
-    destroyed? || saved_change_to_status? || saved_change_to_id?
+    destroyed? || (!just_paid? && (saved_change_to_status? || saved_change_to_id?))
   end
 
   def assign_public_token
@@ -132,19 +137,30 @@ class PixCharge < ApplicationRecord
     paid? && saved_change_to_paid_at? && paid_at_before_last_save.nil?
   end
 
-  # The charge's own deal, or the deal of the proposal it was generated from.
-  def win_deal
-    target = deal || proposal&.deal
-    CrmPipeline::Deals::FollowMoneyService.new(deal: target, event: :pix_paid).perform if target
-  end
-
-  def record_finance_income
+  def handle_payment
+    # Announce the payment before recording income reloads the charge under a lock.
+    broadcast_commercial_update
     Finance::RecordPixIncome.new(pix_charge: self).perform
+    target = commercial_deal
+    CrmPipeline::Deals::FollowMoneyService.new(deal: target, event: :pix_paid).perform if target
   end
 
   def associations_must_belong_to_account
     [contact, deal, proposal].each { |record| validate_belongs_to_account(record) }
     validate_creator_belongs_to_account
+  end
+
+  def proposal_matches_deal
+    return if proposal&.deal_id.blank? || deal_id.blank? || proposal.deal_id == deal_id
+
+    errors.add(:proposal, :invalid)
+  end
+
+  def recorded_receipt_must_match
+    return unless %w[amount status deal_id proposal_id contact_id].any? { |field| will_save_change_to_attribute?(field) }
+    return unless finance_transaction
+
+    errors.add(:base, I18n.t('pix.receipt_already_recorded'))
   end
 
   def validate_belongs_to_account(record)

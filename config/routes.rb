@@ -207,6 +207,7 @@ Rails.application.routes.draw do
             collection do
               get :summary
               post :reorder
+              resource :bulk_edit, only: [:create], module: :deals
             end
             member do
               post :move
@@ -229,6 +230,46 @@ Rails.application.routes.draw do
               put :provider
               post :models
             end
+            member do
+              post :publish
+            end
+            scope module: :ai_agents do
+              resources :channels, only: [:create, :update, :destroy]
+              resource :lab, only: [:create], controller: :lab do
+                post :paid
+              end
+              resource :operation, only: [:show], controller: :operation
+              resources :gaps, only: [:index, :show, :update]
+              resources :runs, only: [:index, :show] do
+                put :review, on: :member
+              end
+              resources :scenarios, only: [:index, :show, :create, :update, :destroy] do
+                post :run, on: :member
+                get :execution, on: :member
+              end
+              resource :draft, only: [:show, :update, :destroy]
+              resources :knowledge_sources, only: [:index, :create, :show, :update, :destroy] do
+                member do
+                  post :reprocess
+                  get :content
+                  get :conflicts
+                end
+              end
+              resources :knowledge_conflicts, only: [] do
+                member do
+                  patch :resolve
+                end
+              end
+              resources :versions, only: [:index, :show] do
+                member do
+                  post :restore
+                end
+              end
+            end
+          end
+          resource :ai_agent_settings, only: [:show, :update]
+          resource :ai_usage, only: [:show, :update], controller: :ai_usage do
+            put :price
           end
           resource :crm_report, only: [:show]
           namespace :catalog do
@@ -310,6 +351,13 @@ Rails.application.routes.draw do
             resource :twilio_channel, only: [:create]
           end
           resources :conversations, only: [:index, :create, :show, :update, :destroy] do
+            resource :ai_memory, only: [:show, :update]
+            resources :ai_reply_suggestions, only: [:index, :create], module: :conversations do
+              member do
+                post :approve
+                post :discard
+              end
+            end
             collection do
               get :meta
               get :search
@@ -387,6 +435,7 @@ Rails.application.routes.draw do
             end
           end
           resources :contacts, only: [:index, :show, :update, :create, :destroy] do
+            resource :ai_memory, only: [:show, :update]
             collection do
               get :active
               get :search

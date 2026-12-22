@@ -1,4 +1,5 @@
 <script setup>
+import ContactMemory from '../settings/aiAgent/components/ContactMemory.vue';
 import { computed, watch, onMounted, ref } from 'vue';
 import {
   useMapGetter,
@@ -85,9 +86,6 @@ const currentAccountId = useMapGetter('getCurrentAccountId');
 const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
-const isPixEnabled = computed(() =>
-  isFeatureEnabledonAccount.value(currentAccountId.value, FEATURE_FLAGS.PIX)
-);
 const isCrmEnabled = computed(() =>
   isFeatureEnabledonAccount.value(
     currentAccountId.value,
@@ -170,6 +168,11 @@ onMounted(() => {
       </template>
     </ContactInfo>
     <div class="px-2 pb-8 list-group">
+      <ContactMemory
+        v-if="conversationId && contactId"
+        :key="conversationId"
+        :conversation-id="Number(conversationId)"
+      />
       <Draggable
         :list="conversationSidebarItems"
         animation="200"
@@ -198,7 +201,11 @@ onMounted(() => {
               />
             </AccordionItem>
           </div>
-          <div v-else-if="element.name === 'crm_deals' && isCrmEnabled">
+          <div
+            v-else-if="
+              element.name === 'crm_deals' && isCrmEnabled && contactId
+            "
+          >
             <AccordionItem
               :title="$t('CONVERSATION_SIDEBAR.ACCORDION.DEALS')"
               :is-open="!isContactSidebarItemOpen('is_crm_deals_closed')"
@@ -206,10 +213,10 @@ onMounted(() => {
               @toggle="toggleSidebarUIState('is_crm_deals_closed')"
             >
               <ConversationDeals
+                :key="`${conversationId}:${contactId}`"
                 :conversation-id="conversationId"
                 :contact-id="contactId"
                 :contact-name="contact.name || ''"
-                :is-pix-enabled="isPixEnabled"
               />
             </AccordionItem>
           </div>

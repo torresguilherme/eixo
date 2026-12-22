@@ -199,6 +199,7 @@
     "SNOOZE_PLACEHOLDER": "Type a time e.g. tomorrow, 2 hours, next friday, jan 15...",
     "CONFIRM_BULK_PLACEHOLDER": "Apply to {n} conversation? | Apply to {n} conversations?",
     "EMPTY": "No matches for \"{query}\"",
+    "PARTIAL_RESULTS": "Some results could not be loaded. Edit your search to try again.",
     "LINK_COPIED": "Conversation link copied",
     "SELECTED_COUNT": "{count} selected",
     "HINTS": {

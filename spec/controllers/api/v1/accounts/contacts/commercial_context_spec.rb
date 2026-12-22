@@ -150,6 +150,26 @@ RSpec.describe 'Contact commercial context, history and message refs', type: :re
       expect(keys).to include("conversation_started:#{conversation.id}")
       expect(keys).not_to include("conversation_started:#{hidden.id}")
     end
+
+    it 'pages the latest public message without including a private note or an older message' do
+      older = create(:message, account: account, inbox: inbox, conversation: conversation, created_at: 2.minutes.ago)
+      latest = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming)
+      create(:message, account: account, inbox: inbox, conversation: conversation, private: true)
+
+      body = history_for(agent, categories: 'conversations')
+      expect(body['payload'].pluck('key')).to include("last_message:#{latest.id}")
+      expect(body['payload'].pluck('key')).not_to include("last_message:#{older.id}")
+    end
+
+    it 'hides a charge and its receipt when only the proposal links them to a hidden deal' do
+      account.update!(crm_deals_visibility: 'own')
+      charge = create(:pix_charge, account: account, contact: contact, proposal: their_proposal)
+      entry = create(:finance_transaction, account: account, finance_account: create(:finance_account, account: account),
+                                           contact: contact, pix_charge: charge, kind: :income, status: :paid)
+
+      keys = history_for(agent)['payload'].pluck('key')
+      expect(keys).not_to include("pix_created:#{charge.id}", "pix_recorded:#{entry.id}")
+    end
   end
 
   describe 'message refs' do
@@ -198,7 +218,8 @@ RSpec.describe 'Contact commercial context, history and message refs', type: :re
 
   describe 'realtime' do
     it 'announces a paid charge with ids only' do
-      expect { my_charge.confirm_payment! }
+      charge = my_charge
+      expect { charge.confirm_payment! }
         .to have_enqueued_job(ActionCableBroadcastJob)
         .with(["account_#{account.id}"], 'commercial.updated', { account_id: account.id, contact_id: contact.id, deal_id: mine.id })
     end

@@ -44,6 +44,13 @@ describe('#getters', () => {
           attribute_description: 'Company industry',
           attribute_key: 'industry',
           attribute_model: 'company_attribute',
+          account_id: 1,
+        },
+        {
+          attribute_display_name: 'Other industry',
+          attribute_key: 'other_industry',
+          attribute_model: 'company_attribute',
+          account_id: 2,
         },
         {
           attribute_display_name: 'Language',
@@ -54,13 +61,16 @@ describe('#getters', () => {
         },
       ],
     };
-    expect(getters.getCompanyAttributes(state)).toEqual([
+    expect(
+      getters.getCompanyAttributes(state, {}, {}, { getCurrentAccountId: 1 })
+    ).toEqual([
       {
         attributeDisplayName: 'Industry',
         attributeDisplayType: 0,
         attributeDescription: 'Company industry',
         attributeKey: 'industry',
         attributeModel: 'company_attribute',
+        accountId: 1,
       },
     ]);
   });

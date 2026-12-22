@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useMapGetter } from 'dashboard/composables/store';
@@ -184,7 +185,13 @@ const pixPrefill = computed(() => {
 });
 
 const openCharge = chargeId =>
-  router.push(accountScopedRoute('pix_detail_index', { chargeId }));
+  router.push(
+    accountScopedRoute(
+      'pix_detail_index',
+      { chargeId },
+      { conversationId: route.query.conversationId }
+    )
+  );
 
 const openPixForm = async () => {
   const id = proposalId.value;
@@ -196,7 +203,12 @@ const openPixForm = async () => {
       await openCharge(data.payload.id);
       return;
     }
-    pixFormRef.value?.open({ charge: pixPrefill.value });
+    pixFormRef.value?.open({
+      charge: {
+        ...pixPrefill.value,
+        amount: data?.meta?.remaining_amount ?? pixPrefill.value.amount,
+      },
+    });
   } catch {
     useAlert(t('PROPOSALS.DETAIL.GENERATE_PIX_ERROR'));
   } finally {
@@ -242,7 +254,8 @@ const handleDraftInConversation = async () => {
     );
     const opened = await draftInDealConversation(
       proposal.value.deal.id,
-      message
+      message,
+      route.query.conversationId
     );
     if (!opened) useAlert(t('PROPOSALS.DETAIL.NO_CONVERSATION'));
   } catch {
@@ -325,16 +338,6 @@ watch(
           :label="t('PROPOSALS.COMMON.EDIT')"
           @click="handleEdit"
         />
-        <Button
-          v-if="publicUrl"
-          variant="outline"
-          color="slate"
-          size="sm"
-          icon="i-lucide-link"
-          :aria-label="t('PROPOSALS.DETAIL.COPY_LINK')"
-          :title="t('PROPOSALS.DETAIL.COPY_LINK')"
-          @click="copyPublicLink"
-        />
         <ConfirmButton
           v-if="isAdmin"
           variant="outline"
@@ -368,7 +371,18 @@ watch(
       />
     </section>
 
-    <div v-else class="flex flex-col w-full max-w-4xl gap-4 p-6 mx-auto">
+    <div
+      v-else
+      class="flex flex-col w-full min-w-0 max-w-5xl gap-4 px-4 py-4 mx-auto sm:px-6"
+    >
+      <Button
+        variant="link"
+        color="slate"
+        size="sm"
+        icon="i-lucide-arrow-left"
+        :label="t('PROPOSALS.COMMON.BACK')"
+        @click="goToList"
+      />
       <div class="flex flex-wrap items-center gap-3">
         <StatusBadge :status="proposal.status" />
         <span class="text-sm text-n-slate-11">
@@ -379,7 +393,7 @@ watch(
 
       <div
         v-if="isAccepted && (canGeneratePix || showFinance)"
-        class="flex flex-wrap items-center gap-2 px-4 py-3 border rounded-lg border-n-weak bg-n-solid-1"
+        class="flex flex-wrap items-center gap-2 py-3 border-y border-n-weak"
       >
         <span class="text-sm text-n-slate-12 me-auto">
           {{ t('PROPOSALS.DETAIL.NEXT_STEPS') }}
@@ -412,56 +426,87 @@ watch(
         {{ t('PROPOSALS.DETAIL.VALIDITY_ELAPSED') }}
       </div>
 
-      <div
-        class="grid grid-cols-1 gap-4 p-5 border sm:grid-cols-3 rounded-lg border-n-weak bg-n-solid-1"
-      >
+      <dl class="grid gap-x-6 gap-y-3 py-3 sm:grid-cols-2 lg:grid-cols-3">
         <div class="flex flex-col gap-0.5">
-          <span class="text-xs text-n-slate-11">
+          <dt class="text-xs text-n-slate-11">
             {{ t('PROPOSALS.DETAIL.CONTACT') }}
-          </span>
-          <span class="text-sm text-n-slate-12">
-            {{ proposal.contact?.name || t('PROPOSALS.COMMON.NONE') }}
-          </span>
+          </dt>
+          <dd class="m-0 text-sm [overflow-wrap:anywhere] text-n-slate-12">
+            <RouterLink
+              v-if="proposal.contact?.id"
+              :to="
+                accountScopedRoute('contacts_edit', {
+                  contactId: proposal.contact.id,
+                })
+              "
+              class="rounded-sm text-n-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+            >
+              {{ proposal.contact.name }}
+            </RouterLink>
+            <template v-else>
+              {{ proposal.contact?.name || t('PROPOSALS.COMMON.NONE') }}
+            </template>
+          </dd>
         </div>
         <div class="flex flex-col gap-0.5">
-          <span class="text-xs text-n-slate-11">
+          <dt class="text-xs text-n-slate-11">
             {{ t('PROPOSALS.DETAIL.DEAL') }}
-          </span>
-          <span class="text-sm text-n-slate-12">
-            {{ proposal.deal?.name || t('PROPOSALS.COMMON.NONE') }}
-          </span>
+          </dt>
+          <dd class="m-0 text-sm [overflow-wrap:anywhere] text-n-slate-12">
+            <RouterLink
+              v-if="proposal.deal?.id"
+              :to="
+                accountScopedRoute('crm_deal_detail_index', {
+                  dealId: proposal.deal.id,
+                })
+              "
+              class="rounded-sm text-n-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+            >
+              {{ proposal.deal.name }}
+            </RouterLink>
+            <template v-else>
+              {{ proposal.deal?.name || t('PROPOSALS.COMMON.NONE') }}
+            </template>
+          </dd>
         </div>
         <div class="flex flex-col gap-0.5">
-          <span class="text-xs text-n-slate-11">
+          <dt class="text-xs text-n-slate-11">
             {{ t('PROPOSALS.DETAIL.CREATED_BY') }}
-          </span>
-          <span class="text-sm text-n-slate-12">
+          </dt>
+          <dd class="m-0 text-sm [overflow-wrap:anywhere] text-n-slate-12">
             {{ proposal.createdBy?.name || t('PROPOSALS.COMMON.NONE') }}
-          </span>
+          </dd>
         </div>
         <div class="flex flex-col gap-0.5">
-          <span class="text-xs text-n-slate-11">
+          <dt class="text-xs text-n-slate-11">
             {{ t('PROPOSALS.DETAIL.CREATED_AT') }}
-          </span>
-          <span class="text-sm text-n-slate-12">
+          </dt>
+          <dd class="m-0 text-sm [overflow-wrap:anywhere] text-n-slate-12">
             {{ formatProposalDateTime(proposal.createdAt) }}
-          </span>
+          </dd>
         </div>
         <div class="flex flex-col gap-0.5">
-          <span class="text-xs text-n-slate-11">
+          <dt class="text-xs text-n-slate-11">
             {{ t('PROPOSALS.DETAIL.CURRENCY') }}
-          </span>
-          <span class="text-sm text-n-slate-12">
+          </dt>
+          <dd class="m-0 text-sm [overflow-wrap:anywhere] text-n-slate-12">
             {{ proposal.currency }}
-          </span>
+          </dd>
         </div>
-      </div>
+      </dl>
 
       <div
         v-if="publicUrl"
-        class="flex items-center justify-between gap-3 px-4 py-3 border rounded-lg border-n-weak bg-n-solid-1"
+        class="flex flex-wrap items-center gap-2 py-3 border-y border-n-weak"
       >
-        <span class="text-sm truncate text-n-slate-11">{{ publicUrl }}</span>
+        <Button
+          variant="outline"
+          color="slate"
+          size="sm"
+          icon="i-lucide-link"
+          :label="t('PROPOSALS.DETAIL.COPY_LINK')"
+          @click="copyPublicLink"
+        />
         <Button
           variant="ghost"
           color="slate"
@@ -472,85 +517,87 @@ watch(
         />
       </div>
 
-      <div class="rounded-lg border border-n-weak bg-n-solid-1">
-        <table class="w-full text-sm border-separate border-spacing-0">
+      <div class="min-w-0 border-y border-n-weak">
+        <RecordTable :label="t('PROPOSALS.FORM.ITEMS.TITLE')">
           <thead>
-            <tr class="text-start text-n-slate-11">
-              <th class="px-4 py-3 font-medium text-start">
+            <tr>
+              <th class="text-start">
                 {{ t('PROPOSALS.DETAIL.ITEMS.NAME') }}
               </th>
-              <th class="px-4 py-3 font-medium text-end">
+              <th class="text-end">
                 {{ t('PROPOSALS.DETAIL.ITEMS.QUANTITY') }}
               </th>
-              <th class="px-4 py-3 font-medium text-end">
+              <th class="text-end">
                 {{ t('PROPOSALS.DETAIL.ITEMS.UNIT_PRICE') }}
               </th>
-              <th class="px-4 py-3 font-medium text-end">
+              <th class="text-end">
                 {{ t('PROPOSALS.DETAIL.ITEMS.DISCOUNT') }}
               </th>
-              <th class="px-4 py-3 font-medium text-end">
+              <th class="text-end">
                 {{ t('PROPOSALS.DETAIL.ITEMS.TOTAL') }}
               </th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="item in items" :key="item.id">
-              <td class="px-4 py-3 border-t border-n-weak">
+              <td>
                 <span class="text-n-slate-12">{{ item.name }}</span>
                 <p v-if="item.description" class="mb-0 text-xs text-n-slate-11">
                   {{ item.description }}
                 </p>
               </td>
-              <td
-                class="px-4 py-3 border-t border-n-weak text-end tabular-nums text-n-slate-12"
-              >
+              <td class="text-end tabular-nums text-n-slate-12">
                 {{ item.quantity }}
               </td>
               <td
-                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+                class="text-end whitespace-nowrap tabular-nums text-n-slate-12"
               >
                 {{ formatProposalCurrency(item.unitPrice, proposal.currency) }}
               </td>
               <td
-                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+                class="text-end whitespace-nowrap tabular-nums text-n-slate-12"
               >
                 {{ formatProposalCurrency(item.discount, proposal.currency) }}
               </td>
               <td
-                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+                class="text-end whitespace-nowrap tabular-nums text-n-slate-12"
               >
                 {{ formatProposalCurrency(lineTotal(item), proposal.currency) }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </RecordTable>
 
         <div
           class="flex flex-col gap-1 p-4 border-t border-n-weak ms-auto w-full max-w-xs"
         >
-          <div class="flex items-center justify-between text-sm">
+          <div
+            class="flex flex-wrap items-center justify-between gap-x-4 text-sm"
+          >
             <span class="text-n-slate-11">
               {{ t('PROPOSALS.DETAIL.TOTALS.SUBTOTAL') }}
             </span>
-            <span class="tabular-nums text-n-slate-12">
+            <span class="tabular-nums [overflow-wrap:anywhere] text-n-slate-12">
               {{ formatProposalCurrency(proposal.subtotal, proposal.currency) }}
             </span>
           </div>
-          <div class="flex items-center justify-between text-sm">
+          <div
+            class="flex flex-wrap items-center justify-between gap-x-4 text-sm"
+          >
             <span class="text-n-slate-11">
               {{ t('PROPOSALS.DETAIL.TOTALS.DISCOUNT') }}
             </span>
-            <span class="tabular-nums text-n-slate-12">
+            <span class="tabular-nums [overflow-wrap:anywhere] text-n-slate-12">
               {{ formatProposalCurrency(discountAmount, proposal.currency) }}
             </span>
           </div>
           <div
-            class="flex items-center justify-between pt-2 mt-1 text-base font-medium border-t border-n-weak"
+            class="flex flex-wrap items-center justify-between gap-x-4 pt-2 mt-1 text-base font-semibold border-t border-n-weak"
           >
             <span class="text-n-slate-12">
               {{ t('PROPOSALS.DETAIL.TOTALS.TOTAL') }}
             </span>
-            <span class="tabular-nums text-n-slate-12">
+            <span class="tabular-nums [overflow-wrap:anywhere] text-n-slate-12">
               {{ formatProposalCurrency(proposal.total, proposal.currency) }}
             </span>
           </div>
@@ -559,7 +606,7 @@ watch(
 
       <div
         v-if="proposal.notes"
-        class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
+        class="flex flex-col gap-1 py-3 border-b border-n-weak"
       >
         <span class="text-xs text-n-slate-11">
           {{ t('PROPOSALS.DETAIL.NOTES') }}
@@ -571,7 +618,7 @@ watch(
 
       <div
         v-if="proposal.terms"
-        class="flex flex-col gap-1 p-4 border rounded-lg border-n-weak bg-n-solid-1"
+        class="flex flex-col gap-1 py-3 border-b border-n-weak"
       >
         <span class="text-xs text-n-slate-11">
           {{ t('PROPOSALS.DETAIL.TERMS') }}
@@ -581,16 +628,35 @@ watch(
         </p>
       </div>
 
-      <div>
-        <Button
-          variant="link"
-          color="slate"
-          size="sm"
-          icon="i-lucide-arrow-left"
-          :label="t('PROPOSALS.COMMON.BACK')"
-          @click="goToList"
-        />
-      </div>
+      <dl
+        v-if="proposal.sentAt || proposal.acceptedAt || proposal.rejectedAt"
+        class="grid gap-x-6 gap-y-3 py-3 sm:grid-cols-3"
+      >
+        <div v-if="proposal.sentAt">
+          <dt class="text-xs text-n-slate-11">
+            {{ t('PROPOSALS.STATUSES.SENT') }}
+          </dt>
+          <dd class="m-0 text-sm tabular-nums text-n-slate-12">
+            {{ formatProposalDateTime(proposal.sentAt) }}
+          </dd>
+        </div>
+        <div v-if="proposal.acceptedAt">
+          <dt class="text-xs text-n-slate-11">
+            {{ t('PROPOSALS.STATUSES.ACCEPTED') }}
+          </dt>
+          <dd class="m-0 text-sm tabular-nums text-n-slate-12">
+            {{ formatProposalDateTime(proposal.acceptedAt) }}
+          </dd>
+        </div>
+        <div v-if="proposal.rejectedAt">
+          <dt class="text-xs text-n-slate-11">
+            {{ t('PROPOSALS.STATUSES.REJECTED') }}
+          </dt>
+          <dd class="m-0 text-sm tabular-nums text-n-slate-12">
+            {{ formatProposalDateTime(proposal.rejectedAt) }}
+          </dd>
+        </div>
+      </dl>
     </div>
 
     <PixChargeFormDialog

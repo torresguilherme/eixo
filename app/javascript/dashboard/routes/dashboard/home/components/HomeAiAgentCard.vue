@@ -18,7 +18,7 @@ const inboxNames = computed(() =>
   activeAgents.value.map(agent => agent.inboxName).join(', ')
 );
 const setupRoute = computed(() => ({
-  name: 'settings_ai_agent',
+  name: 'settings_ai_agent_central',
   params: { accountId: props.accountId },
 }));
 

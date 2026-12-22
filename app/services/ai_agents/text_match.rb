@@ -2,6 +2,16 @@
 # reply checks ("São Paulo" == "sao paulo"; "Guilherme" appears in
 # "meu nome é guilherme torres").
 module AiAgents::TextMatch
+  # Words that carry no information about the company (articles,
+  # prepositions, pronouns, "aqui"). Left out when measuring how much of a
+  # statement a source supports: "aqui do Cambuí" is supported by an address
+  # in Cambuí. Normalized (no accents).
+  FUNCTION_WORDS = %w[
+    a o as os um uma uns umas de da do das dos em na no nas nos num numa por pela pelo pelas pelos para pra pro com sem
+    e ou mas que se ao aos sim nao ja ate mais muito bem aqui ali la ai isso isto esse essa este esta aquele aquela
+    nosso nossa nossos nossas seu sua seus suas voce voces gente tambem so como quando onde
+  ].to_set.freeze
+
   module_function
 
   def normalize(text)
@@ -15,6 +25,11 @@ module AiAgents::TextMatch
 
   def tokens(text)
     normalize(text).split
+  end
+
+  # Tokens without FUNCTION_WORDS.
+  def content_tokens(text)
+    tokens(text).reject { |word| FUNCTION_WORDS.include?(word) }
   end
 
   # Whether all words of `needle`, in order, appear in `haystack`.

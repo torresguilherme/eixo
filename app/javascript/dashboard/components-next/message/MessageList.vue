@@ -7,6 +7,8 @@ import { MESSAGE_TYPES } from './constants.js';
 import { useCamelCase } from 'dashboard/composables/useTransformKeys';
 import { useMapGetter } from 'dashboard/composables/store.js';
 import MessageApi from 'dashboard/api/inbox/message.js';
+import { useConversationCommercialRefs } from 'dashboard/composables/crm/useConversationCommercialRefs';
+import CommercialMessageStatus from './CommercialMessageStatus.vue';
 
 /**
  * Props definition for the component
@@ -58,6 +60,7 @@ const allMessages = computed(() => {
 });
 
 const currentChat = useMapGetter('getSelectedChat');
+const commercialRefs = useConversationCommercialRefs(currentChat, allMessages);
 
 const unverifiedLinkPrompt = ref(null);
 
@@ -225,7 +228,16 @@ const onMessageClick = event => {
         :current-user-id="currentUserId"
         data-clarity-mask="True"
         @retry="emit('retry', entry.message)"
-      />
+      >
+        <template
+          v-if="commercialRefs.get(entry.message.id)?.length"
+          #commercialStatus
+        >
+          <CommercialMessageStatus
+            :references="commercialRefs.get(entry.message.id)"
+          />
+        </template>
+      </Message>
     </template>
     <slot name="after" />
     <UnverifiedLinkPrompt ref="unverifiedLinkPrompt" />

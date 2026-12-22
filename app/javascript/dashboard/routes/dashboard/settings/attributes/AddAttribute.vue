@@ -21,7 +21,7 @@ export default {
       type: Function,
       default: () => {},
     },
-    // Passes 0, 1 or 2 (the attribute_model enum) based on the selected tab
+    // Passes the attribute_model enum based on the selected tab.
     // Needs a better data type, todo: refactor this component later
     selectedAttributeModelTab: {
       type: Number,
@@ -61,15 +61,23 @@ export default {
         this.accountId,
         FEATURE_FLAGS.COMPANIES
       );
+      const dealsEnabled = this.isFeatureEnabledonAccount(
+        this.accountId,
+        FEATURE_FLAGS.CRM_PIPELINE
+      );
       return ATTRIBUTE_MODELS.filter(
-        item => item.key !== 'COMPANY' || companiesEnabled
+        item =>
+          (item.key !== 'COMPANY' || companiesEnabled) &&
+          (item.key !== 'DEAL' || dealsEnabled)
       ).map(item => ({
         ...item,
         option: this.$t(`ATTRIBUTES_MGMT.ATTRIBUTE_MODELS.${item.key}`),
       }));
     },
     types() {
-      return ATTRIBUTE_TYPES.map(item => ({
+      return ATTRIBUTE_TYPES.filter(
+        item => item.key !== 'MULTI_LIST' || this.attributeModel !== 0
+      ).map(item => ({
         ...item,
         option: this.$t(`ATTRIBUTES_MGMT.ATTRIBUTE_TYPES.${item.key}`),
       }));
@@ -98,7 +106,7 @@ export default {
       return this.$t('ATTRIBUTES_MGMT.ADD.FORM.KEY.ERROR');
     },
     isAttributeTypeList() {
-      return this.attributeType === 6;
+      return [6, 8].includes(this.attributeType);
     },
     isAttributeTypeText() {
       return this.attributeType === 0;
@@ -122,6 +130,11 @@ export default {
   },
 
   watch: {
+    attributeModel() {
+      if (this.attributeModel === 0 && this.attributeType === 8) {
+        this.attributeType = 0;
+      }
+    },
     attributeType() {
       this.tagInputTouched = false;
       this.values = [];

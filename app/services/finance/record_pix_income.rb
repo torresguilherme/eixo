@@ -32,15 +32,20 @@ class Finance::RecordPixIncome
       status: :paid,
       amount: pix_charge.amount,
       description: description,
-      contact: pix_charge.contact,
-      deal: pix_charge.deal,
-      due_date: paid_at.to_date,
+      contact: pix_charge.contact || pix_charge.commercial_deal&.contact,
+      deal: pix_charge.commercial_deal,
+      due_date: accounting_date,
       paid_at: paid_at
     }
   end
 
   def paid_at
     @paid_at ||= pix_charge.paid_at || Time.current
+  end
+
+  def accounting_date
+    zone = ActiveSupport::TimeZone[pix_charge.account.reporting_timezone.to_s] || Time.zone
+    paid_at.in_time_zone(zone).to_date
   end
 
   def description
@@ -52,28 +57,10 @@ class Finance::RecordPixIncome
     contact_name.present? ? "Pix · #{contact_name}" : 'Pix'
   end
 
-  # Prefer the account that works in the proposal currency, so a Pix from a
-  # USD proposal does not land in a BRL account. Pix is a BRL payment, so
-  # without a currency hint (a standalone charge) the default is the BRL
-  # account, never an arbitrary one picked by name. Falls back to the first
-  # active account only when the account has no BRL account at all.
+  # Pix amounts are denominated in BRL, including legacy charges linked to
+  # proposals in other currencies. Leave a receipt unreconciled until an
+  # active BRL account exists.
   def receiving_account
-    @receiving_account ||= matching_currency_account || brl_account || active_accounts.first
-  end
-
-  def matching_currency_account
-    currency = pix_charge.proposal&.currency
-    return if currency.blank?
-
-    active_accounts.find_by(currency: currency)
-  end
-
-  # A blank currency is the BRL default, matching Finance::Summary.
-  def brl_account
-    active_accounts.find { |account| account.currency.blank? || account.currency.casecmp?('BRL') }
-  end
-
-  def active_accounts
-    @active_accounts ||= pix_charge.account.finance_accounts.active.ordered
+    pix_charge.account.finance_accounts.active.ordered.find_by(currency: [nil, '', 'BRL'])
   end
 end

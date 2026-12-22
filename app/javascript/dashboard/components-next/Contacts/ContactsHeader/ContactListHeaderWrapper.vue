@@ -20,7 +20,7 @@ import {
 
 import ContactsHeader from 'dashboard/components-next/Contacts/ContactsHeader/ContactHeader.vue';
 import CreateNewContactDialog from 'dashboard/components-next/Contacts/ContactsForm/CreateNewContactDialog.vue';
-import CreateSegmentDialog from 'dashboard/components-next/Contacts/ContactsForm/CreateSegmentDialog.vue';
+import SavedViewDialog from 'dashboard/components-next/filter/SavedViewDialog.vue';
 import DeleteSegmentDialog from 'dashboard/components-next/Contacts/ContactsForm/DeleteSegmentDialog.vue';
 import ContactsFilter from 'dashboard/components-next/filter/ContactsFilter.vue';
 import { usePageCommands } from 'dashboard/modules/command-bar/composables/usePageCommands';
@@ -34,6 +34,7 @@ const props = defineProps({
   headerTitle: { type: String, default: '' },
   segmentsId: { type: [String, Number], default: 0 },
   activeSegment: { type: Object, default: null },
+  columnKeys: { type: Array, default: () => [] },
   hasAppliedFilters: { type: Boolean, default: false },
   isLabelView: { type: Boolean, default: false },
   isActiveView: { type: Boolean, default: false },
@@ -54,12 +55,15 @@ const route = useRoute();
 const accountId = useMapGetter('getCurrentAccountId');
 
 const createNewContactDialogRef = ref(null);
-const createSegmentDialogRef = ref(null);
+const savedViewDialog = ref(null);
 const deleteSegmentDialogRef = ref(null);
+const viewDraft = ref(null);
+const segmentToDelete = ref(null);
+const segmentToFilter = ref(null);
+const viewsUiFlags = useMapGetter('customViews/getUIFlags');
 
 const showFiltersModal = ref(false);
 const appliedFilter = ref([]);
-const segmentsQuery = ref({});
 
 const appliedFilters = useMapGetter('contacts/getAppliedContactFiltersV4');
 const contactAttributes = useMapGetter('attributes/getContactAttributes');
@@ -68,6 +72,10 @@ const hasActiveSegments = computed(
   () => props.activeSegment && props.segmentsId !== 0
 );
 const activeSegmentName = computed(() => props.activeSegment?.name);
+const canEditSegment = computed(() => props.activeSegment?.editable !== false);
+const currentSort = computed(
+  () => `${props.activeOrdering}${props.activeSort}`
+);
 
 const openCreateNewContactDialog = () => {
   createNewContactDialogRef.value?.dialogRef.open();
@@ -106,10 +114,26 @@ const openContactExportDialog = () => {
     useAlert(t('DATA_EXPORTS.DRAFT_UNAVAILABLE'));
   }
 };
-const openCreateSegmentDialog = () =>
-  createSegmentDialogRef.value?.dialogRef.open();
-const openDeleteSegmentDialog = () =>
+const openSavedViewDialog = mode => {
+  const view = props.activeSegment;
+  viewDraft.value = { mode, view };
+  const editing = mode === 'edit';
+  const copying = mode === 'copy';
+  let title = t('CRM.VIEWS.SAVE_CURRENT');
+  if (editing) title = t('CRM.VIEWS.EDIT');
+  if (copying) title = t('CRM.VIEWS.DUPLICATE');
+  savedViewDialog.value.open({
+    title,
+    name: copying
+      ? t('CRM.VIEWS.COPY_NAME', { name: view.name }).slice(0, 255)
+      : view?.name,
+    shared: editing && view.shared,
+  });
+};
+const openDeleteSegmentDialog = () => {
+  segmentToDelete.value = props.activeSegment;
   deleteSegmentDialogRef.value?.dialogRef.open();
+};
 
 const onCreate = async contact => {
   try {
@@ -134,36 +158,66 @@ const onCreate = async contact => {
   }
 };
 
-const onCreateSegment = async payload => {
+const closeAdvanceFiltersModal = () => {
+  showFiltersModal.value = false;
+  appliedFilter.value = [];
+};
+
+const onViewWriteError = async error => {
+  if (error?.cause?.response?.status === 409) {
+    closeAdvanceFiltersModal();
+    savedViewDialog.value?.close();
+    deleteSegmentDialogRef.value?.dialogRef.close();
+    await store.dispatch('customViews/get', 'contact');
+    useAlert(t('CRM.VIEWS.STALE'));
+  } else {
+    useAlert(t('CRM.VIEWS.ERROR'));
+  }
+};
+
+const saveSegment = async ({ name, shared }) => {
+  if (viewsUiFlags.value.isCreating) return;
+  const { mode, view } = viewDraft.value;
+  const editing = mode === 'edit';
   try {
-    const payloadData = {
-      ...payload,
-      query: segmentsQuery.value,
+    const query =
+      view?.query || filterQueryGenerator(useSnakeCase(appliedFilters.value));
+    const payload = {
+      name,
+      shared,
+      filter_type: 'contact',
+      query: {
+        ...query,
+        sort:
+          mode === 'copy' ? query.sort || currentSort.value : currentSort.value,
+        ...(mode !== 'copy' && props.columnKeys.length
+          ? { columns: props.columnKeys }
+          : {}),
+      },
     };
-    const response = await store.dispatch('customViews/create', payloadData);
-    createSegmentDialogRef.value?.dialogRef.close();
-    useAlert(
-      t('CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.CREATE_SEGMENT.SUCCESS_MESSAGE')
-    );
+    const response = await (editing
+      ? store.dispatch('customViews/update', { ...view, ...payload })
+      : store.dispatch('customViews/create', payload));
+    if (!response) return;
+    savedViewDialog.value.close();
+    useAlert(t('CRM.VIEWS.SAVED', { name }));
     const segmentId = response?.data?.id;
-    if (!segmentId) return;
-    // Navigate to the created segment
+    if (editing || !segmentId) return;
     router.push({
       name: 'contacts_dashboard_segments_index',
       params: { segmentId },
       query: { page: 1 },
     });
-  } catch {
-    useAlert(
-      t('CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.CREATE_SEGMENT.ERROR_MESSAGE')
-    );
+  } catch (error) {
+    await onViewWriteError(error);
   }
 };
 
 const onDeleteSegment = async payload => {
   try {
     await store.dispatch('customViews/delete', {
-      id: Number(props.segmentsId),
+      id: segmentToDelete.value.id,
+      lockVersion: segmentToDelete.value.lock_version,
       ...payload,
     });
     router.push({
@@ -177,15 +231,8 @@ const onDeleteSegment = async payload => {
       t('CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.DELETE_SEGMENT.SUCCESS_MESSAGE')
     );
   } catch (error) {
-    useAlert(
-      t('CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.DELETE_SEGMENT.ERROR_MESSAGE')
-    );
+    await onViewWriteError(error);
   }
-};
-
-const closeAdvanceFiltersModal = () => {
-  showFiltersModal.value = false;
-  appliedFilter.value = [];
 };
 
 const clearFilters = async () => {
@@ -194,20 +241,30 @@ const clearFilters = async () => {
 
 const onApplyFilter = async payload => {
   payload = useSnakeCase(payload);
-  segmentsQuery.value = filterQueryGenerator(payload);
   emit('applyFilter', filterQueryGenerator(payload));
   showFiltersModal.value = false;
 };
 
 const onUpdateSegment = async (payload, segmentName) => {
-  payload = useSnakeCase(payload);
+  if (viewsUiFlags.value.isCreating) return;
+  const view = segmentToFilter.value;
   const payloadData = {
-    ...props.activeSegment,
+    ...view,
     name: segmentName,
-    query: filterQueryGenerator(payload),
+    query: {
+      ...view.query,
+      ...filterQueryGenerator(useSnakeCase(payload)),
+      sort: currentSort.value,
+      ...(props.columnKeys.length ? { columns: props.columnKeys } : {}),
+    },
   };
-  await store.dispatch('customViews/update', payloadData);
-  closeAdvanceFiltersModal();
+  try {
+    await store.dispatch('customViews/update', payloadData);
+    closeAdvanceFiltersModal();
+    useAlert(t('CRM.VIEWS.SAVED', { name: segmentName }));
+  } catch (error) {
+    await onViewWriteError(error);
+  }
 };
 
 const setParamsForEditSegmentModal = () => {
@@ -247,8 +304,10 @@ const initializeSegmentToFilterModal = segment => {
 };
 
 const onToggleFilters = () => {
+  if (hasActiveSegments.value && !canEditSegment.value) return;
   appliedFilter.value = [];
   if (hasActiveSegments.value) {
+    segmentToFilter.value = props.activeSegment;
     initializeSegmentToFilterModal(props.activeSegment);
   } else {
     appliedFilter.value = props.hasAppliedFilters
@@ -276,6 +335,19 @@ usePageCommands(() => [
     title: t('CONTACTS_LAYOUT.HEADER.ACTIONS.CONTACT_CREATION.ADD_CONTACT'),
     run: openCreateNewContactDialog,
   },
+  ...(!props.searchValue &&
+  !props.segmentsId &&
+  !props.isLabelView &&
+  !props.isActiveView
+    ? [
+        {
+          id: 'save_contact_view',
+          title: t('CRM.VIEWS.SAVE_CURRENT'),
+          icon: 'i-lucide-bookmark-plus',
+          run: () => openSavedViewDialog('create'),
+        },
+      ]
+    : []),
   ...(checkPermissions(['administrator', 'contact_manage'])
     ? [
         {
@@ -299,6 +371,7 @@ usePageCommands(() => [
     :active-ordering="activeOrdering"
     :header-title="headerTitle"
     :is-segments-view="hasActiveSegments"
+    :can-edit-segment="canEditSegment"
     :is-label-view="isLabelView"
     :is-active-view="isActiveView"
     :has-active-filters="hasAppliedFilters"
@@ -309,13 +382,13 @@ usePageCommands(() => [
     @import="openContactImportDialog"
     @export="openContactExportDialog"
     @filter="onToggleFilters"
-    @create-segment="openCreateSegmentDialog"
+    @create-segment="openSavedViewDialog('create')"
+    @edit-segment="openSavedViewDialog('edit')"
+    @duplicate-segment="openSavedViewDialog('copy')"
     @delete-segment="openDeleteSegmentDialog"
   >
     <template #filter>
-      <div
-        class="absolute mt-1 ltr:-right-52 rtl:-left-52 sm:ltr:right-0 sm:rtl:left-0 top-full"
-      >
+      <div class="absolute mt-1 start-4 sm:start-6 top-full">
         <ContactsFilter
           v-if="showFiltersModal"
           v-model="appliedFilter"
@@ -331,6 +404,10 @@ usePageCommands(() => [
   </ContactsHeader>
 
   <CreateNewContactDialog ref="createNewContactDialogRef" @create="onCreate" />
-  <CreateSegmentDialog ref="createSegmentDialogRef" @create="onCreateSegment" />
+  <SavedViewDialog
+    ref="savedViewDialog"
+    :pending="viewsUiFlags.isCreating"
+    @save="saveSegment"
+  />
   <DeleteSegmentDialog ref="deleteSegmentDialogRef" @delete="onDeleteSegment" />
 </template>

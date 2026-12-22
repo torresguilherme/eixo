@@ -8,10 +8,13 @@
     "COUNT": "{n} attribute | {n} attributes",
     "SEARCH_PLACEHOLDER": "Search attributes...",
     "NO_RESULTS": "No attributes found matching your search",
+    "CLEAR_VALUE": "Clear {name}",
+    "EDIT_VALUE": "Edit {name}",
     "ATTRIBUTE_MODELS": {
       "CONVERSATION": "Conversation",
       "CONTACT": "Contact",
-      "COMPANY": "Company"
+      "COMPANY": "Company",
+      "DEAL": "Deal"
     },
     "ATTRIBUTE_TYPES": {
       "TEXT": "Text",
@@ -19,7 +22,8 @@
       "LINK": "Link",
       "DATE": "Date",
       "LIST": "List",
-      "CHECKBOX": "Checkbox"
+      "CHECKBOX": "Checkbox",
+      "MULTI_LIST": "Multiple selection"
     },
     "ADD": {
       "TITLE": "Add Custom Attribute",
@@ -110,7 +114,8 @@
       "HEADER": "Custom Attributes",
       "CONVERSATION": "Conversation",
       "CONTACT": "Contact",
-      "COMPANY": "Company"
+      "COMPANY": "Company",
+      "DEAL": "Deal"
     },
     "LIST": {
       "TABLE_HEADER": {

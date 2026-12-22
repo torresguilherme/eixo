@@ -38,14 +38,16 @@ describe('#CompanyAPI', () => {
     it('#search encodes query params', () => {
       companyAPI.search('acme & co', 2, 'domain');
       expect(axiosMock.get).toHaveBeenCalledWith(
-        '/api/v1/companies/search?q=acme+%26+co&page=2&sort=domain'
+        '/api/v1/companies/search?q=acme+%26+co&page=2&sort=domain',
+        { signal: undefined }
       );
     });
 
     it('#search keeps empty query param for backend validation', () => {
       companyAPI.search('', 1, 'name');
       expect(axiosMock.get).toHaveBeenCalledWith(
-        '/api/v1/companies/search?q=&page=1&sort=name'
+        '/api/v1/companies/search?q=&page=1&sort=name',
+        { signal: undefined }
       );
     });
 

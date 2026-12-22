@@ -6,12 +6,16 @@ class CustomViewsAPI extends ApiClient {
     super('custom_filters', { accountScoped: true });
   }
 
-  getCustomViewsByFilterType(type) {
-    return axios.get(`${this.url}?filter_type=${type}`);
+  getCustomViewsByFilterType(type, signal) {
+    const url = `${this.url}?filter_type=${type}`;
+    return signal ? axios.get(url, { signal }) : axios.get(url);
   }
 
-  deleteCustomViews(id, type) {
-    return axios.delete(`${this.url}/${id}?filter_type=${type}`);
+  deleteCustomViews(id, type, lockVersion) {
+    const url = `${this.url}/${id}?filter_type=${type}`;
+    if (lockVersion === undefined) return axios.delete(url);
+
+    return axios.delete(url, { params: { lock_version: lockVersion } });
   }
 }
 

@@ -1,5 +1,7 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
+import RecordTableActions from 'dashboard/components-next/table/RecordTableActions.vue';
 import { useLocale } from 'shared/composables/useLocale';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -56,64 +58,60 @@ const formatCurrency = value =>
       :subtitle="t('CATALOG.VARIANTS.EMPTY_SUBTITLE')"
     />
 
-    <table v-else class="w-full text-sm border-separate border-spacing-0">
+    <RecordTable v-else :label="t('CATALOG.VARIANTS.TITLE')">
       <thead>
-        <tr class="text-start text-n-slate-11">
-          <th class="px-4 py-3 font-medium text-start">
+        <tr>
+          <th class="text-start">
             {{ t('CATALOG.VARIANTS.COLUMNS.NAME') }}
           </th>
-          <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
+          <th class="hidden text-start lg:table-cell">
             {{ t('CATALOG.VARIANTS.COLUMNS.SKU') }}
           </th>
-          <th class="px-4 py-3 font-medium text-end">
+          <th class="text-end">
             {{ t('CATALOG.VARIANTS.COLUMNS.PRICE') }}
           </th>
-          <th class="hidden px-4 py-3 font-medium text-end lg:table-cell">
+          <th class="hidden text-end lg:table-cell">
             {{ t('CATALOG.VARIANTS.COLUMNS.COST') }}
           </th>
-          <th class="px-4 py-3 font-medium text-end">
+          <th class="text-end">
             {{ t('CATALOG.VARIANTS.COLUMNS.STOCK') }}
           </th>
-          <th class="px-4 py-3 font-medium text-start">
+          <th class="text-start">
             {{ t('CATALOG.VARIANTS.COLUMNS.ACTIVE') }}
           </th>
-          <th class="w-24 px-4 py-3" />
+          <th v-if="canManage" class="w-24" />
         </tr>
       </thead>
       <tbody>
         <tr v-for="variant in variants" :key="variant.id">
-          <td class="px-4 py-3 border-t border-n-weak">
+          <td>
             <span class="font-medium text-n-slate-12 line-clamp-1">
               {{ variant.name }}
             </span>
           </td>
-          <td class="hidden px-4 py-3 border-t border-n-weak lg:table-cell">
+          <td class="hidden lg:table-cell">
             <span class="text-n-slate-11">{{ variant.sku || '—' }}</span>
           </td>
-          <td
-            class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
-          >
+          <td class="text-end whitespace-nowrap tabular-nums text-n-slate-12">
             {{ formatCurrency(variant.price) }}
           </td>
           <td
-            class="hidden px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-11 lg:table-cell"
+            class="hidden text-end whitespace-nowrap tabular-nums text-n-slate-11 lg:table-cell"
           >
             {{ formatCurrency(variant.cost) }}
           </td>
-          <td
-            class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
-          >
+          <td class="text-end whitespace-nowrap tabular-nums text-n-slate-12">
             {{ variant.stockQuantity }}
           </td>
-          <td class="px-4 py-3 border-t border-n-weak">
+          <td>
             <WootLabel
               compact
               :color="variant.active ? 'teal' : 'slate'"
               :label="t(activeLabelKey(variant.active))"
             />
           </td>
-          <td class="px-4 py-3 border-t border-n-weak">
-            <div v-if="canManage" class="flex items-center justify-end gap-1">
+          <td v-if="canManage">
+            <RecordTableActions>
               <Button
                 variant="ghost"
                 color="slate"
@@ -132,10 +130,10 @@ const formatCurrency = value =>
                 :aria-label="t('CATALOG.COMMON.DELETE')"
                 @click="emit('delete', variant)"
               />
-            </div>
+            </RecordTableActions>
           </td>
         </tr>
       </tbody>
-    </table>
+    </RecordTable>
   </section>
 </template>
