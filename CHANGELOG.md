@@ -31,6 +31,10 @@ Veja [FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md).
   Pix explicados.
 - No celular, o menu lateral fecha quando a página muda, e o zoom deixa de
   ser bloqueado.
+- A lista de negociações usa o mesmo cabeçalho de coluna das outras listas,
+  sem caixa alta.
+- O guia de instalação em VPS explica como voltar para a versão anterior
+  com segurança, e o README lista as versões até a beta.19.
 
 ### Corrigido
 
@@ -41,7 +45,19 @@ Veja [FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md).
 - Acessibilidade: a página declara o idioma, os botões só com ícone têm
   nome, os campos estão ligados aos rótulos, e o texto secundário, os
   selos e o tema escuro passam a ter contraste mínimo de 4,5:1 nas telas
-  auditadas com axe.
+  auditadas com axe. As iniciais dos avatares, os selos teal e âmbar e os
+  botões azuis no escuro também passam de 4,5:1, o funil pode ser
+  escolhido pelo teclado nos ajustes, e o formulário de nova empresa tem
+  rótulos visíveis.
+- Português: 264 textos que apareciam em inglês, 242 na interface
+  (principalmente a central do agente de IA e a memória do contato) e 22
+  mensagens de erro do servidor (Pix, visualizações salvas, edição em
+  massa, campos personalizados e catálogo); singular e plural na
+  paginação e na Central de Ajuda; datas da ficha da empresa, do seletor
+  de período dos relatórios e da conversa adiada no formato brasileiro.
+- Testes: especificações sem transação limpavam só a conta e deixavam
+  contatos para trás (a falha do Line no CI), e o PDF de exemplo da base
+  de conhecimento era corrompido pela conversão de fim de linha.
 
 ### Segurança
 
