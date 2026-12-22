@@ -372,14 +372,36 @@ em aparelho físico.
 - Fixture da conta 25 (Ateliê, autônomo): `tmp/f5-fx-b.json`. Uma conta
   nova sai de `/tmp/f51.rb` (veja a seção Laboratório).
 
+## Rodada de 22/12/2026 (tarde)
+
+- A11y: `f551d5a951` (slate-10, barra lateral, contatos) e `5498f05352`
+  (guia e botões faded no escuro). O axe a 1440 px no tema escuro deixou
+  só as iniciais dos avatares e um texto dos ajustes do funil.
+- PT-BR: Agenda e Consultas dizem "situação" (`ce902a3f53`); "Central de
+  Ajuda" unificado (`69653d47ff`); menu em caixa de frase (`da9f4fb73a`);
+  txid e segredo do webhook explicados (`e663e4375b`).
+- Proposta mostra "Recebido por Pix" e "Falta receber"; o menu do celular
+  fecha ao navegar (`4397d26cb3`). Verificado a 390 px na conta 25.
+- CI: `MessageList.spec.js` corrigido (`e61dd7190b`). O Vitest completo
+  passa: 699 arquivos e 6179 testes.
+- RSpec no laboratório:
+  - CRM, Pix, Financeiro, propostas e views: 326 exemplos, 0 falhas;
+  - agente de IA, com provedores simulados: 330 exemplos, 0 falhas;
+  - RuboCop limpo nos arquivos alterados;
+  - páginas públicas (portais e Pix): 116 falhas, todas por falta do
+    manifesto Vite de teste no laboratório. Precisam rodar no CI.
+- `Line::IncomingMessageService` (7 falhas): no laboratório, a causa é
+  sujeira no banco de teste. Há 4 contatos órfãos (ids 610–613), criados
+  às 17:24 por uma execução sem transação. Não foi limpo. Ainda é preciso
+  confirmar no CI se a falha herdada tem a mesma causa.
+
 ## Próxima ação
 
-1. Módulos não testados na matriz: Catálogo, Agenda, Consultas,
-   Rastreamento, Relatórios e Central de Ajuda. Usar a jornada da Casa
-   Ipê, como administrador e como agente.
-2. Proposta e página pública a 390 px; avatar com contraste mínimo nas
-   iniciais.
-3. Recorte E (agente de IA só no laboratório, com provedores simulados)
-   e F5.4 (CI: MessageList, alertas restantes).
-4. Candidata beta.20 local: notas, verificação completa e lista de
-   commits. Sem tag e sem publicação.
+1. Limpar o banco `eixo_f42_spec` (só o laboratório) e repetir o spec
+   do Line; conferir o extrator de PDF e as 7 ofensas de RuboCop do
+   agente.
+2. Candidata beta.20 local: CHANGELOG, `config/app.yml` e
+   `package.json` em 0.8.0-beta.20, seguindo o commit `b2a9f074a0`. Sem
+   tag e sem publicação.
+3. Relatório final: os 24 itens, notas de antes e depois e as perguntas
+   críticas.
