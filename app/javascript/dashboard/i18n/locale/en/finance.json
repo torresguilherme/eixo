@@ -31,6 +31,7 @@
     },
     "PIX_RECEIPTS": {
       "TITLE": "Pix payments awaiting reconciliation",
+      "DESCRIPTION": "Paid before the account had a financial account in BRL. Record each one to post it as income; later payments are posted on their own.",
       "FIRST_PAGE": "Back to first page",
       "NEXT_PAGE": "Next page",
       "LOAD_ERROR": "Could not load Pix payments.",
@@ -109,7 +110,7 @@
         "INVALID_AMOUNT": "The amount must be zero or greater"
       },
       "EMPTY_STEP_1": "Record income and expenses, with due date and category.",
-      "EMPTY_STEP_2": "Paid Pix charges show up here on their own.",
+      "EMPTY_STEP_2": "Paid Pix charges are posted here as income.",
       "EMPTY_STEP_3": "See the period balance and export it for your accountant."
     },
     "ACCOUNTS": {

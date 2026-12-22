@@ -91,7 +91,7 @@
         "INVALID_AMOUNT": "O valor deve ser maior ou igual a zero"
       },
       "EMPTY_STEP_1": "Lance receitas e despesas, com vencimento e categoria.",
-      "EMPTY_STEP_2": "Cobranças Pix pagas entram aqui sozinhas.",
+      "EMPTY_STEP_2": "Cobranças Pix pagas são lançadas aqui como receita.",
       "EMPTY_STEP_3": "Veja o saldo do período e exporte para o contador."
     },
     "ACCOUNTS": {
@@ -161,6 +161,7 @@
     },
     "PIX_RECEIPTS": {
       "TITLE": "Pix recebidos aguardando conciliação",
+      "DESCRIPTION": "Pagos antes de a conta ter uma conta financeira em reais. Registre cada um para lançá-lo como receita; os próximos entram sozinhos.",
       "FIRST_PAGE": "Voltar à primeira página",
       "NEXT_PAGE": "Próxima página",
       "LOAD_ERROR": "Não foi possível carregar os pagamentos Pix.",

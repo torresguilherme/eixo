@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { format, parseISO } from 'date-fns';
 
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -15,7 +14,7 @@ const props = defineProps({
 
 const emit = defineEmits(['revoke', 'revokeAll', 'cancel']);
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const revokingId = ref(null);
 const revokingAll = ref(false);
 
@@ -25,23 +24,27 @@ const sortedSessions = computed(() =>
   )
 );
 
-const formatDate = dateStr => {
+// In the interface language: "22 de dezembro de 2026 às 12:33" in pt-BR,
+// not "December 22, 2026, 12:33PM".
+const formatStarted = dateStr => {
   if (!dateStr) return '';
-  return format(parseISO(dateStr), 'MMMM d, yyyy');
-};
-
-const formatTime = dateStr => {
-  if (!dateStr) return '';
-  return format(parseISO(dateStr), 'hh:mma');
+  return new Date(dateStr).toLocaleString(
+    String(locale.value || '').replace('_', '-') || undefined,
+    { dateStyle: 'long', timeStyle: 'short' }
+  );
 };
 
 const isUnknown = val => !val || val === 'Unknown' || val === 'Unknown Browser';
 
 const sessionLabel = session => {
-  const parts = [];
-  if (!isUnknown(session.browser_name)) parts.push(session.browser_name);
-  if (!isUnknown(session.platform_name)) parts.push(session.platform_name);
-  return parts.join(' on ') || t('SESSION_LIMIT.UNKNOWN_DEVICE');
+  const browser = isUnknown(session.browser_name) ? '' : session.browser_name;
+  const platform = isUnknown(session.platform_name)
+    ? ''
+    : session.platform_name;
+  if (browser && platform) {
+    return t('SESSION_LIMIT.DEVICE', { browser, platform });
+  }
+  return browser || platform || t('SESSION_LIMIT.UNKNOWN_DEVICE');
 };
 
 watch(
@@ -66,11 +69,11 @@ const handleRevokeAll = () => {
 <template>
   <div class="w-full max-w-lg mx-auto">
     <div
-      class="bg-white shadow dark:bg-n-solid-2 p-11 sm:shadow-lg sm:rounded-lg"
+      class="p-6 bg-white shadow dark:bg-n-solid-2 sm:p-11 sm:shadow-lg sm:rounded-lg"
     >
-      <!-- Header -->
-      <div class="flex items-start justify-between gap-4 mb-6">
-        <div>
+      <!-- Header: the button wraps below the text on narrow screens -->
+      <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div class="flex-1 min-w-[14rem]">
           <h2 class="text-2xl font-semibold text-n-slate-12">
             {{ $t('SESSION_LIMIT.TITLE') }}
           </h2>
@@ -108,7 +111,7 @@ const handleRevokeAll = () => {
               </span>
               <span class="text-xs text-n-slate-10">
                 {{
-                  `${$t('SESSION_LIMIT.STARTED')} ${formatDate(session.created_at)}, ${formatTime(session.created_at)}`
+                  `${$t('SESSION_LIMIT.STARTED')} ${formatStarted(session.created_at)}`
                 }}
               </span>
             </div>
