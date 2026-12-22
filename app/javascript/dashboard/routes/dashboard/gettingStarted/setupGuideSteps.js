@@ -83,6 +83,8 @@ export const SETUP_GUIDE_SECTIONS = [
       {
         id: 'pix',
         essential: true,
+        // Pix is a Brazilian payment method: other accounts don't see it.
+        brazilOnly: true,
         icon: 'i-lucide-qr-code',
         routeName: 'pix_index',
         detect: 'pixReceiver',

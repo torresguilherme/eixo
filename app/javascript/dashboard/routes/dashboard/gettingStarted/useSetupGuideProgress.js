@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
 import { useStore } from 'dashboard/composables/store';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
@@ -61,18 +62,59 @@ const usePixIfAvailable = () => {
   }
 };
 
+// The router, when installed, tells which module each step opens and the
+// feature flag that module needs.
+const useRouterIfAvailable = () => {
+  try {
+    return useRouter() || null;
+  } catch {
+    return null;
+  }
+};
+
 export function useSetupGuideProgress(
   account,
-  sections = SETUP_GUIDE_SECTIONS
+  allSections = SETUP_GUIDE_SECTIONS
 ) {
   const store = useStore();
+  const router = useRouterIfAvailable();
   const pipelinesStore = usePipelinesIfAvailable();
   const aiAgentsStore = useAiAgentsIfAvailable();
   const pixStore = usePixIfAvailable();
   const { t } = useI18n();
   const isRefreshing = ref(false);
 
-  const allSteps = computed(() => sections.flatMap(section => section.steps));
+  // A step whose module is off for the account (its route's feature flag) or
+  // that only applies in Brazil (Pix, on an account in another language) is
+  // left out: the guide never sends the admin to a screen they can't open.
+  const isAvailable = step => {
+    if (step.brazilOnly && account.value?.locale !== 'pt_BR') return false;
+    if (!router || !step.routeName) return true;
+    let flag;
+    try {
+      flag = router.resolve({
+        name: step.routeName,
+        params: { accountId: account.value?.id || 0 },
+      }).meta?.featureFlag;
+    } catch {
+      return true;
+    }
+    const isEnabled = store.getters['accounts/isFeatureEnabledonAccount'];
+    return !flag || !isEnabled || isEnabled(account.value?.id, flag);
+  };
+
+  const sections = computed(() =>
+    allSections
+      .map(section => ({
+        ...section,
+        steps: section.steps.filter(isAvailable),
+      }))
+      .filter(section => section.steps.length)
+  );
+
+  const allSteps = computed(() =>
+    sections.value.flatMap(section => section.steps)
+  );
 
   const guideState = computed(
     () => account.value?.custom_attributes?.setup_guide || {}

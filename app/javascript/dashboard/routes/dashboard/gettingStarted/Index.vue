@@ -30,7 +30,9 @@ const {
 const openStep = useOpenSetupStep(accountId, statusFor);
 
 const orderedSteps = computed(() =>
-  sections.flatMap(section => section.steps.map(step => ({ step, section })))
+  sections.value.flatMap(section =>
+    section.steps.map(step => ({ step, section }))
+  )
 );
 
 // The step shown on the right. Starts on the first thing still to do, essential

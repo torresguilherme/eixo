@@ -77,6 +77,19 @@ const showSetupCard = computed(
     setup.progress.value.done < setup.progress.value.total &&
     setup.pendingSteps.value.length > 0
 );
+// A new account has nothing to show in the tasks, conversations and stats
+// blocks yet: the setup card goes first and the empty stats strip is left out,
+// so the first screen leads to the first sale. Any activity brings the usual
+// layout back.
+const isGettingStarted = computed(
+  () =>
+    showSetupCard.value &&
+    hasLoaded.value &&
+    !conversationCounts.value?.all_count &&
+    !recentConversations.value?.length &&
+    !tasks.value?.records?.length &&
+    !dealsSummary.value?.totalCount
+);
 const hideSetupCard = () => {
   snoozeSetupReminder(accountId.value);
   setupHidden.value = true;
@@ -175,7 +188,7 @@ onMounted(async () => {
     class="flex flex-col w-full h-full min-h-0 overflow-y-auto bg-n-surface-1"
   >
     <div
-      class="w-full px-4 pt-5 pb-20 mx-auto space-y-4 md:pb-5 max-w-7xl sm:px-6"
+      class="flex flex-col w-full gap-4 px-4 pt-5 pb-20 mx-auto md:pb-5 max-w-7xl sm:px-6"
     >
       <header class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0">
@@ -219,7 +232,21 @@ onMounted(async () => {
       </div>
 
       <template v-else>
-        <div class="grid items-start gap-4 lg:grid-cols-5">
+        <HomeSetupCard
+          v-if="isGettingStarted"
+          :progress="setup.progress.value"
+          :next-steps="setup.pendingSteps.value.slice(0, 3)"
+          :guide-to="route('setup_guide_index')"
+          @open-step="openSetupStep"
+          @hide="hideSetupCard"
+        />
+
+        <!-- While the account is starting, everything below the pipeline moves
+             after it (flex order), so the first sale comes before empty lists. -->
+        <div
+          class="grid items-start gap-4 lg:grid-cols-5"
+          :class="{ 'order-1': isGettingStarted }"
+        >
           <HomeTasksCard
             v-if="canSeeCrm"
             :key="accountId"
@@ -248,6 +275,7 @@ onMounted(async () => {
         </div>
 
         <div
+          v-if="!isGettingStarted"
           class="grid grid-cols-2 overflow-hidden border rounded-lg lg:grid-cols-4 border-n-weak bg-n-solid-1 [&>*]:border-n-weak [&>*:nth-child(odd)]:border-e [&>*:nth-child(-n+2)]:border-b lg:[&>*]:!border-b-0 lg:[&>*:not(:last-child)]:border-e"
         >
           <HomeStatCard
@@ -295,6 +323,7 @@ onMounted(async () => {
         <section
           v-if="insights.length"
           class="border rounded-lg border-n-weak bg-n-solid-1"
+          :class="{ 'order-1': isGettingStarted }"
           :aria-label="t('HOME.INSIGHTS.TITLE')"
         >
           <h2
@@ -327,14 +356,17 @@ onMounted(async () => {
 
         <div v-if="canSeeCrm" class="grid items-start gap-4 lg:grid-cols-3">
           <HomePipelineCard
-            class="lg:col-span-2"
+            :class="inboxes.length ? 'lg:col-span-2' : 'lg:col-span-3'"
             :summary="dealsSummary"
             :pipeline="pipeline"
             :account-id="accountId"
             :is-admin="isAdmin"
             :show-pix-summary="canSeePixSummary"
           />
+          <!-- Without channels the conversations card already offers to
+               connect one: no second empty card saying the same. -->
           <HomeChannelsCard
+            v-if="inboxes.length"
             :inboxes="inboxes"
             :account-id="accountId"
             :is-admin="isAdmin"
@@ -342,11 +374,14 @@ onMounted(async () => {
         </div>
 
         <div
-          v-if="showSetupCard || (isAdmin && inboxes.length)"
+          v-if="
+            (showSetupCard && !isGettingStarted) || (isAdmin && inboxes.length)
+          "
           class="grid items-start gap-4 lg:grid-cols-3"
+          :class="{ 'order-1': isGettingStarted }"
         >
           <HomeSetupCard
-            v-if="showSetupCard"
+            v-if="showSetupCard && !isGettingStarted"
             class="lg:col-span-2"
             :progress="setup.progress.value"
             :next-steps="setup.pendingSteps.value.slice(0, 3)"

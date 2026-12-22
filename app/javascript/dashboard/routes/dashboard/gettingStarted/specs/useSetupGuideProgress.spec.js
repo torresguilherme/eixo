@@ -3,6 +3,7 @@ import { createStore } from 'vuex';
 import { createPinia, setActivePinia } from 'pinia';
 import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import { mount } from '@vue/test-utils';
+import { createRouter, createMemoryHistory } from 'vue-router';
 import { useSetupGuideProgress } from '../useSetupGuideProgress';
 import { useAlert } from 'dashboard/composables';
 
@@ -16,11 +17,15 @@ const teamsGet = vi.fn();
 const labelsGet = vi.fn();
 const portalsIndex = vi.fn();
 
-const buildStore = () =>
+const buildStore = (disabledFlags = []) =>
   createStore({
     modules: {
       accounts: {
         namespaced: true,
+        getters: {
+          isFeatureEnabledonAccount: () => (_id, flag) =>
+            !disabledFlags.includes(flag),
+        },
         actions: { updateSetupGuide },
       },
       inboxes: {
@@ -52,8 +57,14 @@ const buildStore = () =>
     },
   });
 
-const mountProgress = (accountOverrides = {}, plugins = []) => {
+const mountProgress = (
+  accountOverrides = {},
+  plugins = [buildStore()],
+  locale = 'pt_BR'
+) => {
   const account = ref({
+    id: 1,
+    locale,
     custom_attributes: {
       website: 'acme.com',
       setup_guide: { configured: ['crm'], skipped: ['finance'] },
@@ -68,7 +79,7 @@ const mountProgress = (accountOverrides = {}, plugins = []) => {
       },
       template: '<div />',
     }),
-    { global: { plugins: [buildStore(), ...plugins] } }
+    { global: { plugins } }
   );
 
   return { wrapper, account };
@@ -124,10 +135,39 @@ describe('useSetupGuideProgress', () => {
     setActivePinia(pinia);
     usePixChargesStore().receiver = { configured: true, pixKey: 'k' };
 
-    const { wrapper } = mountProgress({}, [pinia]);
+    const { wrapper } = mountProgress({}, [buildStore(), pinia]);
     expect(wrapper.vm.statusFor('pix')).toBe('done');
     // Leave the other cases without Pinia, as on screens without it.
     setActivePinia(undefined);
+  });
+
+  it('leaves Pix out of the guide for accounts outside Brazil', () => {
+    const { wrapper } = mountProgress({}, [buildStore()], 'en');
+    const ids = wrapper.vm.sections.flatMap(section =>
+      section.steps.map(step => step.id)
+    );
+    expect(ids).not.toContain('pix');
+    expect(wrapper.vm.progress.total).toBe(13);
+  });
+
+  it('leaves out the steps whose module is off for the account', () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/app/accounts/:accountId/pix',
+          name: 'pix_index',
+          component: { template: '<div />' },
+          meta: { featureFlag: 'pix' },
+        },
+      ],
+    });
+    const { wrapper } = mountProgress({}, [buildStore(['pix']), router]);
+    const ids = wrapper.vm.sections.flatMap(section =>
+      section.steps.map(step => step.id)
+    );
+    expect(ids).not.toContain('pix');
+    expect(ids).toContain('crm');
   });
 
   it('counts only done steps in the progress total', () => {
