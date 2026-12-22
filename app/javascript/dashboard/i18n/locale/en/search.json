@@ -3,12 +3,14 @@
     "TABS": {
       "ALL": "All results",
       "CONTACTS": "Contacts",
+      "DEALS": "Deals",
       "CONVERSATIONS": "Conversations",
       "MESSAGES": "Messages",
       "ARTICLES": "Articles"
     },
     "SECTION": {
       "CONTACTS": "Contacts",
+      "DEALS": "Deals",
       "CONVERSATIONS": "Conversations",
       "MESSAGES": "Messages",
       "ARTICLES": "Articles"
@@ -24,7 +26,7 @@
     "RECENT_SEARCHES": "Recent searches",
     "CLEAR_ALL": "Clear all",
     "MOST_RECENT": "Most recent",
-    "EMPTY_STATE_DEFAULT": "Search by conversation id, email, phone number, messages for better search results. ",
+    "EMPTY_STATE_DEFAULT": "Search deals, contacts, conversation IDs, emails, phone numbers and messages.",
     "BOT_LABEL": "Bot",
     "READ_MORE": "Read more",
     "READ_LESS": "Read less",
