@@ -132,7 +132,7 @@
       }
     },
     "HEADER": "Integrações",
-    "DESCRIPTION": "Chatwoot se integra com várias ferramentas e serviços para melhorar a eficiência de seu time. Explore a lista abaixo para configurar seus aplicativos favoritos.",
+    "DESCRIPTION": "O EIXO se conecta a várias ferramentas e serviços para deixar sua equipe mais eficiente. Veja a lista abaixo para configurar os aplicativos que você já usa.",
     "LEARN_MORE": "Aprenda mais sobre integrações",
     "LOADING": "Obtendo integrações",
     "SEARCH_PLACEHOLDER": "Pesquisar integrações...",
@@ -258,7 +258,7 @@
       "HELP_TEXT": {
         "TITLE": "Usando a integração com Slack",
         "BODY": "Com essa integração, todas as suas conversas recebidas serão sincronizadas com o canal ***{selectedChannelName}*** em seu espaço de trabalho Slack. Você pode gerenciar todas as suas conversas com clientes diretamente no canal e nunca perder uma mensagem.\n\nAqui estão os principais recursos da integração:\n\n**Responda a conversas de dentro do Slack:** Para responder a uma conversa no canal ***{selectedChannelName}*** Slack, simplesmente digite a sua mensagem e envie-a como um tópico. Isso criará uma resposta ao cliente por meio do Chatwoot. Simples assim!\n\n **Crie notas privadas:** Se você quiser criar notas privadas em vez de respostas, inicie sua mensagem com ***`nota:`***. Isso garante que sua mensagem seja privada e não seja visível para o cliente.\n\n**Associar um perfil de agente:** Se a pessoa que respondeu no Slack tem um perfil de agente no Chatwoot sob o mesmo e-mail, as respostas serão associadas automaticamente com esse perfil de agente. Isso significa que você pode facilmente controlar quem disse o quê e quando. Por outro lado, quando o respondente não tiver um perfil de agente associado, as respostas aparecerão do perfil do bot para o cliente.",
-        "BODY_ALERT": "Com esta integração, todas as suas conversas recebidas serão sincronizadas com o canal ***{selectedChannelName}*** no seu workspace do Slack, para que seu time possa atendê-las assim que chegarem.\n\nEsta integração está configurada como **Somente alertas**, o que significa que a thread do Slack é um espaço seguro para discussões internas. Tudo o que seu time publicar nela permanecerá no Slack e nunca será enviado ao cliente.\n\n**Responda ao cliente pelo Chatwoot:** Abra a conversa pelo link compartilhado na thread e responda pelo painel do Chatwoot. As respostas e notas privadas adicionadas no Chatwoot continuarão aparecendo na thread do Slack, mantendo todos informados.",
+        "BODY_ALERT": "Com esta integração, todas as suas conversas recebidas serão sincronizadas com o canal ***{selectedChannelName}*** no seu workspace do Slack, para que sua equipe possa atendê-las assim que chegarem.\n\nEsta integração está configurada como **Somente alertas**, o que significa que a thread do Slack é um espaço seguro para discussões internas. Tudo o que sua equipe publicar nela permanecerá no Slack e nunca será enviado ao cliente.\n\n**Responda ao cliente pelo EIXO:** Abra a conversa pelo link compartilhado na thread e responda pelo painel do EIXO. As respostas e notas privadas adicionadas no EIXO continuarão aparecendo na thread do Slack, mantendo todos informados.",
         "SELECTED": "selecionar"
       },
       "MESSAGE_MODE": {
@@ -435,7 +435,7 @@
       "HEADER": "Linear",
       "ADD_OR_LINK_BUTTON": "Criar/Ligar Issue Linear",
       "LOADING": "Buscando problemas lineares...",
-      "LOADING_ERROR": "Houve um erro ao buscar as entidades do time, por favor, tente novamente",
+      "LOADING_ERROR": "Não foi possível carregar os dados da equipe. Tente de novo.",
       "CREATE": "Criar",
       "LINK": {
         "SEARCH": "Pesquisar issues",
@@ -462,10 +462,10 @@
             "PLACEHOLDER": "Insira a descrição"
           },
           "TEAM": {
-            "LABEL": "Times",
-            "PLACEHOLDER": "Selecionar time",
-            "SEARCH": "Pesquisar time",
-            "REQUIRED_ERROR": "O time é obrigatório"
+            "LABEL": "Equipe",
+            "PLACEHOLDER": "Selecionar equipe",
+            "SEARCH": "Pesquisar equipe",
+            "REQUIRED_ERROR": "Escolha uma equipe"
           },
           "ASSIGNEE": {
             "LABEL": "Responsável",
@@ -497,8 +497,8 @@
         "CANCEL": "Cancelar",
         "CREATE_SUCCESS": "Pasta criada com sucesso",
         "CREATE_ERROR": "Houve um erro ao criar a questão, por favor, tente novamente",
-        "LOADING_TEAM_ERROR": "Houve um erro ao buscar os times, por favor, tente novamente",
-        "LOADING_TEAM_ENTITIES_ERROR": "Houve um erro ao buscar as entidades do time, por favor, tente novamente"
+        "LOADING_TEAM_ERROR": "Não foi possível carregar as equipes. Tente de novo.",
+        "LOADING_TEAM_ENTITIES_ERROR": "Não foi possível carregar os dados da equipe. Tente de novo."
       },
       "ISSUE": {
         "STATUS": "Status",
@@ -597,17 +597,17 @@
       "METRICS": {
         "HANDLED": {
           "LABEL": "Conversas atendidas",
-          "HINT": "Conversas em que o Captain respondeu ao cliente ou transferiu a conversa para o seu time.",
+          "HINT": "Conversas em que o Captain respondeu ao cliente ou transferiu a conversa para a sua equipe.",
           "NOTE": "Cada conversa conta se o Captain respondeu ou a transferiu para sua equipe. Uma transferência pedida pelo próprio cliente também conta."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "Taxa de resolução automática",
-          "HINT": "A proporção de conversas atendidas que o Captain resolveu sem a ajuda do seu time. Quanto maior, mais conversas o Captain resolveu sozinho.",
+          "HINT": "A proporção de conversas atendidas que o Captain resolveu sem ajuda da sua equipe. Quanto maior, mais conversas o Captain resolveu sozinho.",
           "NOTE": "Esta taxa divide as conversas que o Captain resolveu sozinho pelas conversas que o Captain atendeu."
         },
         "HANDOFF": {
           "LABEL": "Taxa de transferência para atendente",
-          "HINT": "A proporção de conversas atendidas que o Captain transferiu para o seu time. Quanto menor, menos conversas precisaram de um agente.",
+          "HINT": "A proporção de conversas atendidas que o Captain transferiu para a sua equipe. Quanto menor, menos conversas precisaram de um agente.",
           "NOTE": "Esta taxa divide as conversas transferidas para sua equipe pelas conversas que o Captain atendeu."
         },
         "HOURS_SAVED": {
@@ -703,12 +703,12 @@
           "OF_TOTAL": "de {total}"
         },
         "RESOLUTION_FLOW": {
-          "ARIA_LABEL": "Fluxo de conversas atendidas pelo Captain e resultados do time",
+          "ARIA_LABEL": "Fluxo das conversas atendidas pelo Captain e resultados da equipe",
           "NODES": {
             "HANDLED": "Atendidas",
             "RESOLVED_BY_CAPTAIN": "Resolvidas pelo Captain",
             "HANDED_OFF": "Transferidas",
-            "CLOSED_WITH_TEAM": "Encerradas com o time",
+            "CLOSED_WITH_TEAM": "Encerradas com a equipe",
             "REOPENED": "Reabertas em 7 dias",
             "STAYED_CLOSED": "Permaneceram encerradas",
             "OTHER_REASONS": "Outros motivos"
@@ -743,7 +743,7 @@
         "CSAT": {
           "TITLE": "CSAT do Captain",
           "AUTONOMOUS": "Conversas resolvidas pelo Captain",
-          "AUTONOMOUS_HINT": "A avaliação média dos clientes nas conversas que o Captain resolveu sem a ajuda do seu time.",
+          "AUTONOMOUS_HINT": "A avaliação média dos clientes nas conversas que o Captain resolveu sem ajuda da sua equipe.",
           "ASSISTED": "Conversas assistidas pelo Captain",
           "ASSISTED_HINT": "A avaliação média dos clientes quando o Captain ajudou antes de sua equipe resolver a conversa.",
           "HINT_NOTE": "Esta nota é a média das avaliações de satisfação dos clientes nestas conversas. A comparação usa o período anterior de mesma duração.",
@@ -883,8 +883,8 @@
           "ADD_LABELS": "Adicionar {labels} a {count} conversa | Adicionar {labels} a {count} conversas",
           "ASSIGN_AGENT": "Atribuir {count} conversa a {agents} | Atribuir {count} conversas a {agents}",
           "UNASSIGN_AGENT": "Remover o agente responsável de {count} conversa | Remover o agente responsável de {count} conversas",
-          "ASSIGN_TEAM": "Atribuir {count} conversa ao time {team} | Atribuir {count} conversas ao time {team}",
-          "REMOVE_TEAM": "Remover o time de {count} conversa | Remover o time de {count} conversas",
+          "ASSIGN_TEAM": "Atribuir {count} conversa à equipe {team} | Atribuir {count} conversas à equipe {team}",
+          "REMOVE_TEAM": "Remover a equipe de {count} conversa | Remover a equipe de {count} conversas",
           "SET_STATUS_OPEN": "Reabrir {count} conversa | Reabrir {count} conversas",
           "SET_STATUS_RESOLVED": "Resolver {count} conversa | Resolver {count} conversas",
           "SET_STATUS_PENDING": "Marcar {count} conversa como pendente | Marcar {count} conversas como pendentes",

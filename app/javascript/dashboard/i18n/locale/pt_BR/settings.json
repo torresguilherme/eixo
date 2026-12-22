@@ -369,14 +369,14 @@
     "CUSTOM_ATTRIBUTES": "Atributos Personalizados",
     "AUTOMATION": "Automação",
     "MACROS": "Macros",
-    "TEAMS": "Times",
+    "TEAMS": "Equipes",
     "BILLING": "Cobrança",
     "CUSTOM_VIEWS_FOLDER": "Pastas",
     "CUSTOM_VIEWS_SEGMENTS": "Segmentos",
     "ALL_CONTACTS": "Todos os Contatos",
     "TAGGED_WITH": "Marcado com",
     "NEW_LABEL": "Nova etiqueta",
-    "NEW_TEAM": "Novo time",
+    "NEW_TEAM": "Nova equipe",
     "NEW_INBOX": "Nova caixa de entrada",
     "REPORTS_CONVERSATION": "Conversas",
     "CSAT": "CSAT",
@@ -391,7 +391,7 @@
     "REPORTS_AGENT": "Agentes",
     "REPORTS_LABEL": "Etiquetas",
     "REPORTS_INBOX": "Caixa de Entrada",
-    "REPORTS_TEAM": "Time",
+    "REPORTS_TEAM": "Equipe",
     "AGENT_ASSIGNMENT": "Atribuição de Agentes",
     "SET_AVAILABILITY_TITLE": "Defina como",
     "SET_YOUR_AVAILABILITY": "Disponibilidade",
@@ -679,7 +679,7 @@
   },
   "COPILOT_SETTINGS": {
     "TITLE": "Copilot",
-    "DESCRIPTION": "O Copilot ajuda seus agentes dentro do EIXO. Ele é visível apenas para o time.",
+    "DESCRIPTION": "O Copilot ajuda seus agentes dentro do EIXO. Só a sua equipe o vê.",
     "LINK_TEXT": "Saiba mais sobre o Copilot",
     "LOADING": "Carregando configurações do Copilot...",
     "HOME_SCREEN": {
@@ -698,7 +698,7 @@
       "GROUPS": {
         "CONVERSATIONS": {
           "TITLE": "Conversas, contatos e relatórios",
-          "DESCRIPTION": "Consulta conversas, contatos, relatórios e a lista de membros do seu time. Só faz alterações em massa após a aprovação do agente."
+          "DESCRIPTION": "Consulta conversas, contatos, relatórios e a lista de membros da sua equipe. Só faz alterações em massa depois da aprovação do agente."
         },
         "ARTICLES": {
           "TITLE": "Artigos da Central de Ajuda",
@@ -722,7 +722,7 @@
       "CONNECT_LINEAR": "Conectar",
       "ADD_MORE": {
         "TITLE": "Adicionar mais",
-        "DESCRIPTION": "Adicione ao Copilot ferramentas dos aplicativos que seu time já usa.",
+        "DESCRIPTION": "Adicione ao Copilot ferramentas dos aplicativos que sua equipe já usa.",
         "CATALOG": {
           "TITLE": "Do catálogo",
           "DESCRIPTION": "Adicione ferramentas prontas para aplicativos populares em poucos cliques."
@@ -766,7 +766,7 @@
       "ACTION": "Resolver pagamento"
     },
     "TITLE": "Cobrança",
-    "DESCRIPTION": "Gerencie sua assinatura aqui, faça o upgrade do seu plano e obtenha mais para seu time.",
+    "DESCRIPTION": "Gerencie sua assinatura, mude de plano e tenha mais recursos para sua equipe.",
     "CURRENT_PLAN": {
       "TITLE": "Plano Atual",
       "PLAN_NOTE": "Você está atualmente inscrito no plano **{plan}** com **{quantity}** licenças",

@@ -157,6 +157,7 @@ const confirmPlaceHolderText = computed(() =>
               <Button
                 v-if="isAdmin"
                 v-tooltip.top="$t('TEAMS_SETTINGS.LIST.EDIT_TEAM')"
+                :aria-label="$t('TEAMS_SETTINGS.LIST.EDIT_TEAM')"
                 icon="i-woot-settings"
                 slate
                 sm
@@ -166,6 +167,7 @@ const confirmPlaceHolderText = computed(() =>
             <Button
               v-if="isAdmin"
               v-tooltip.top="$t('TEAMS_SETTINGS.DELETE.BUTTON_TEXT')"
+              :aria-label="$t('TEAMS_SETTINGS.DELETE.BUTTON_TEXT')"
               icon="i-woot-bin"
               slate
               sm

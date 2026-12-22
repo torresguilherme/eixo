@@ -76,6 +76,7 @@ const currentInputType = computed(() => {
     </template>
     <input
       v-bind="$attrs"
+      :id="$attrs.id || name"
       v-model="model"
       :name="name"
       :type="currentInputType"

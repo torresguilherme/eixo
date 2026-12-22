@@ -3,7 +3,7 @@
     "HEADER": "Auditoria",
     "HEADER_BTN_TXT": "Adicionar Logs de Auditoria",
     "LOADING": "Buscando Logs de Auditoria",
-    "DESCRIPTION": "Logs de Auditoria mantêm um registro de atividades em sua conta, permitindo que você acompanhe e auditore sua conta, time ou serviços.",
+    "DESCRIPTION": "A auditoria registra as atividades da conta, para você acompanhar o que mudou na conta, nas equipes e nos serviços.",
     "LEARN_MORE": "Saiba mais sobre os logs de auditoria",
     "SEARCH_404": "Não existem itens correspondentes a esta consulta",
     "SIDEBAR_TXT": "<p><b>Logs de Auditoria</b> </p><p> Os Logs de Auditoria são rastros para eventos e ações nesta plataforma. </p>",
@@ -15,15 +15,15 @@
       "CLEAR_ALL": "Limpar filtros",
       "EVENT_TYPE_GROUPS": {
         "ACCESS": "Acesso",
-        "AGENTS_TEAMS": "Agentes e times",
+        "AGENTS_TEAMS": "Agentes e equipes",
         "CONFIGURATION": "Configuração",
         "CONVERSATIONS": "Conversas"
       },
       "EVENT_TYPES": {
         "SIGN_IN_OUT": "Entrar / sair",
         "AGENTS": "Agentes",
-        "TEAMS": "Times",
-        "TEAM_MEMBERS": "Membros do time",
+        "TEAMS": "Equipes",
+        "TEAM_MEMBERS": "Membros da equipe",
         "INBOX_MEMBERS": "Colaboradores da caixa de entrada",
         "ACCOUNT": "Conta",
         "INBOXES": "Caixas de Entrada",
@@ -82,9 +82,9 @@
       "SIGN_OUT": "{agentName} Se desconectou"
     },
     "TEAM": {
-      "ADD": "{agentName} criou um time (#{id})",
-      "EDIT": "{agentName} atualizou um time (#{id})",
-      "DELETE": "{agentName} excluiu um time (#{id})"
+      "ADD": "{agentName} criou uma equipe (#{id})",
+      "EDIT": "{agentName} atualizou uma equipe (#{id})",
+      "DELETE": "{agentName} excluiu uma equipe (#{id})"
     },
     "MACRO": {
       "ADD": "{agentName} criou uma nova macro (#{id})",
@@ -96,8 +96,8 @@
       "REMOVE": "{agentName} removeu {user} da caixa de entrada (#{inbox_id})"
     },
     "TEAM_MEMBER": {
-      "ADD": "{agentName} adicionou {user} ao time (#{team_id})",
-      "REMOVE": "{agentName} removeu {user} do time (#{team_id})"
+      "ADD": "{agentName} adicionou {user} à equipe (#{team_id})",
+      "REMOVE": "{agentName} removeu {user} da equipe (#{team_id})"
     },
     "ACCOUNT": {
       "EDIT": "O {agentName} atualizou a configuração da conta (#{id})"
