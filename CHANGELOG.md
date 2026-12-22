@@ -6,10 +6,10 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
-## [0.8.0-beta.20]
+## [0.8.0-beta.20] — 2026-12-22
 
-Candidata local da maturidade do produto: primeiro acesso, clareza,
-permissões, acessibilidade e textos em português. Ainda não publicada.
+Maturidade do produto: primeiro acesso, clareza, permissões,
+acessibilidade e textos em português.
 Veja [FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md).
 
 ### Adicionado
@@ -18,6 +18,9 @@ Veja [FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md).
   comercial: contato, negociação, proposta e Pix.
 - O formulário de negociação cria o contato ou a empresa sem sair dele.
 - A proposta mostra quanto já entrou por Pix e quanto falta receber.
+- A página "Ver todos os resultados" da busca global mostra negociações,
+  com valor, situação, contato e etapa, respeitando o que cada agente pode
+  ver (a busca rápida Ctrl+K já mostrava).
 
 ### Alterado
 
@@ -55,6 +58,18 @@ Veja [FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md).
   massa, campos personalizados e catálogo); singular e plural na
   paginação e na Central de Ajuda; datas da ficha da empresa, do seletor
   de período dos relatórios e da conversa adiada no formato brasileiro.
+- Catálogo, Agenda e Consultas: os formulários não abrem mais com erros
+  em vermelho antes de a pessoa digitar; as mensagens de validação do
+  servidor saem em português ("Preço de venda", "Término deve ser depois
+  do início"); o término antes do início é avisado no próprio campo; as
+  ações das linhas aparecem em telas de toque.
+- Central de Ajuda: o endereço do portal e das categorias mantém as letras
+  sem acento ("cuidados-com-moveis"); o portal novo nasce no idioma da
+  conta; o portal público mostra "Como podemos ajudar?" e datas em
+  português, e a lista de artigos usa a data do artigo, não a do autor;
+  idiomas, situação dos artigos e dois botões só com ícone com nome.
+- Relatórios: o resumo do mapa de calor para leitor de tela sai em
+  português, e as datas das linhas não se sobrepõem mais.
 - Testes: especificações sem transação limpavam só a conta e deixavam
   contatos para trás (a falha do Line no CI), e o PDF de exemplo da base
   de conhecimento era corrompido pela conversão de fim de linha.
