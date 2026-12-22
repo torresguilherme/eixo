@@ -1,7 +1,7 @@
 {
   "PAGINATION_FOOTER": {
-    "SHOWING": "Exibindo {startItem} - {endItem} de {totalItems} itens",
-    "CURRENT_PAGE_INFO": "{currentPage} de {totalPages} páginas",
+    "SHOWING": "Exibindo {startItem} - {endItem} de {totalItems} item | Exibindo {startItem} - {endItem} de {totalItems} itens",
+    "CURRENT_PAGE_INFO": "{currentPage} de {totalPages} página | {currentPage} de {totalPages} páginas",
     "FIRST_PAGE": "Primeira página",
     "PREVIOUS_PAGE": "Página anterior",
     "NEXT_PAGE": "Próxima página",
