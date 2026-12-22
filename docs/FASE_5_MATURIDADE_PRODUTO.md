@@ -32,6 +32,11 @@ beta.20. A beta.20 só será publicada com autorização.
 - Validação em dispositivos físicos e com leitores de tela ainda não
   realizada.
 
+Situação em 22/12/2026, noite: as cinco pendências da CI estão
+resolvidas na branch (`e61dd7190b`, `2c44692db6`, `cb95804c6d`,
+`188cf72a0d`, `beefd66a20`). Ainda falta confirmar no CI remoto, que só
+roda depois de um push autorizado.
+
 ## Laboratório
 
 O laboratório usa `eixo-f2-pg`, `eixo-f2-redis`, `eixo-f42-dev` e
@@ -313,23 +318,35 @@ Correções: `924ccc080c`, `f551d5a951`, `5498f05352`. Isto não é uma
 declaração de conformidade WCAG. Não houve teste com leitor de tela nem
 em aparelho físico.
 
-## Matriz de cobertura (F5.1 a F5.G)
+## Matriz de cobertura (final, revisão `5ec12f64f3`)
 
-| Módulo | Funciona | Encontrável | PT-BR | Visual | 390 px | Permissões | Estado |
-|---|---|---|---|---|---|---|---|
-| Primeiro acesso e guia | Sim | Sim | Sim | Sim | Sim | Sim | Aprovada |
-| Início | Sim | Sim | Sim | Sim | Sim | Sim (agente sem canal) | Aprovada |
-| CRM: funil, negociação, modelos | Sim | Sim | Sim | Sim | Sim | Sim | Aprovada |
-| CRM: visibilidade e relatório | Sim | Ressalva (no fim dos ajustes) | Sim | Sim | Sim | Corrigida (P1) | Aprovada com ressalvas |
-| Propostas e página pública | Sim | Sim | Sim | Sim | Não testada a 390 px | Sim | Aprovada com ressalvas |
-| Pix (cobrança, saldo, webhook) | Sim | Sim | Ressalva ("Identificador da transação") | Sim | Sim | Sim | Aprovada com ressalvas |
-| Financeiro e conciliação | Sim | Sim | Sim | Sim | Sim | Sim (financeiro precisa ser admin) | Aprovada com ressalvas |
-| Contatos | Sim | Sim | Sim | Ressalva (iniciais) | Sim | Não testada | Aprovada com ressalvas |
-| Equipes e agentes | Sim | Corrigida | Corrigida | Sim | Sim | Sim | Aprovada |
-| Conversas e canais | Não testada | | | | | | Bloqueada por integração externa (sem canal no laboratório) |
-| Agente de IA | Não testada | | | | | | Não testada (recorte E, só com provedores simulados) |
-| Catálogo, Agenda, Consultas, Rastreamento | Não testada | | | | | | Não testada |
-| Relatórios gerais, Campanhas, Central de Ajuda | Não testada | | | | | | Não testada |
+Perfis: **Adm** (administrador), **Vend** (vendedor, agente), **Atd**
+(atendente, agente), **Fin** (financeiro). Contas fictícias: 25 (Ateliê,
+uma pessoa), 26 (Casa Ipê, seis pessoas) e 1 e 10 (Fase 2 e Fase 4). As
+evidências ficam em `tmp/f5-*`, que o git ignora.
+
+| Módulo | Cenário executado | Perfil | Observado | Evidência | Problemas e correções | Estado |
+|---|---|---|---|---|---|---|
+| Cadastro e autenticação | cadastro, login, limite de sessões | Adm | conta criada; sessões encerradas pela tela | `tmp/f51-*`, specs de auth | data do limite em inglês (corrigido) | Aprovada |
+| Primeiro acesso e onboarding | conta nova até o guia | Adm | guia leva ao funil, à proposta e ao Pix | `tmp/f51-*` | guia levava a canais (corrigido) | Aprovada |
+| Início | 1440 e 390 px, por papel | Adm, Vend, Fin | sem pedidos de administrador ao agente | `tmp/f5-ipe-*` | 401 e telas vazias (corrigidos) | Aprovada |
+| Atendimento (conversas) | conversa fictícia de API → negociação pelo painel | Adm | painel da conversa cria a negociação; "Memória do agente" em inglês | `tmp/f5-j55` | 242 textos de interface sem pt-BR (`7266c4717b`) | Aprovada com ressalva: canais reais não testados |
+| Contatos | lista, ficha, campos, etiquetas em massa | Adm, Atd | E2E 9/9 | `crm-saved-views.spec.ts` | plural da paginação (`b00a7660c8`) | Aprovada |
+| Empresas | criar pela interface, ficha, editor de campos | Adm, Atd | POST 200, ficha abre | `tmp/f5-j57`, `tmp/f5-j58` | data em inglês (`abb6ad6e77`), campos sem rótulo (`93730954e3`), contraste do "Desconhecido" (`5ec12f64f3`) | Aprovada |
+| Negociações e funil | criar, mover, visibilidade, edição em massa, concorrência | Adm, Vend | E2E 9/9 e jornada 1/1 | `tmp/f5-j56`, E2E | relatório vazava totais (P1, `d8138f12b5`); cabeçalho em caixa alta (`c99b55a65c`) | Aprovada |
+| Propostas e aceite | criar, página pública, aceite, saldo | Adm | aceite não muda pagamento | jornada F2, `tmp/f5-j53` | saldo recebido ausente (`4397d26cb3`) | Aprovada |
+| Pix | cobrança, parcial, restante, webhook repetido | Adm | sem duplicar recebimento | jornada F2 (2 Pix), specs Pix 47/0 | tradução do erro de saldo (`954c2a46e2`) | Aprovada (banco real não testado) |
+| Financeiro | lançamento do Pix, conciliação, estado vazio | Adm, Fin | lançamento aparece; agente vê estado próprio | jornada F2, `tmp/f5-ipe-*` | financeiro precisa ser administrador (limitação) | Aprovada com ressalva |
+| Produtos, categorias, fornecedores | abertura e estado vazio | Atd | telas em pt-BR, sem erro | `tmp/f5-j56` | — | Parcial: sem cadastro com dados nesta fase |
+| Agenda e Consultas | abertura e estado vazio | Atd, Adm | telas em pt-BR | `tmp/f5-j56` | "situação" (`ce902a3f53`) | Parcial: sem eventos |
+| Busca global | busca por empresa e contato | Vend | não vaza; não acha negociações | Fase 4 + `tmp/f5-ipe-*` | — | Aprovada com ressalva (P3) |
+| Visualizações salvas, campos, colunas, edição rápida, ações em massa, atalhos | 9 cenários E2E (persistência, compartilhamento, isolamento entre contas, concorrência) | Adm, Vend | 9/9 na revisão atual | `crm-saved-views.spec.ts` contra o laboratório | — | Aprovada |
+| Relatórios | Visão geral, seletor de período, mapa de calor | Adm | datas e dias em inglês | `tmp/f5-j58` | `db65f50f6d`, `1c02a05526`; resumo do gráfico em inglês na biblioteca (P3) | Aprovada com ressalva |
+| Agente de IA | criar rascunho fictício, abas, sem ativar nem provedor | Adm | rascunho desligado; textos em pt-BR | `tmp/f5-j59b`, `tmp/f5-j61`, `tmp/f5-j62` | 236 textos (`7266c4717b`), plurais e interruptores (`6e266cf336`) | Aprovada no laboratório; resposta real não testada |
+| Configurações, equipes e agentes | criar equipe, membros, funil | Adm | ok | `tmp/f5-ipe-*` | termos e rótulos (`29b9f7a818`) | Aprovada |
+| Páginas públicas | proposta, aceite, Pix, portais | anônimo | 211/0 com assets reais | `spec/controllers/public` | causa era o ambiente | Aprovada |
+| Central de Ajuda | abertura e estado vazio | Adm | pt-BR | `tmp/f5-*` | "Visualização 12 de 12" (`b00a7660c8`) | Parcial: sem portal com artigos |
+| Conversa adiada | horário de reabertura | — | coberto por teste unitário | `snoozeHelpers.spec.js` | "9.00am" (`c3bf6b35d9`) | Aprovada (sem tela) |
 
 ## Glossário (pt-BR)
 
@@ -445,16 +462,70 @@ Rodada a partir de `1017b9b4e1`.
   fica com `currency` vazio, e o Pix a recusa ("em reais"). A interface
   sempre envia BRL.
 
+## Encerramento — homologação (22/12/2026, noite)
+
+Rodada de `bb553ad024` a `5ec12f64f3`. Revisão homologada: `5ec12f64f3`.
+
+**Correções:**
+
+- PT-BR:
+  - 242 chaves de interface sem tradução (`7266c4717b`);
+  - plurais (`b00a7660c8`, `6e266cf336`);
+  - datas em `dateFormat` (`abb6ad6e77`), no seletor de período
+    (`db65f50f6d`), na conversa adiada (`c3bf6b35d9`) e no mapa de
+    calor (`1c02a05526`).
+- Acessibilidade:
+  - rótulos do formulário de empresa (`93730954e3`);
+  - interruptores da central de IA com nome (`6e266cf336`);
+  - contraste dos fatos vazios da empresa (`5ec12f64f3`).
+- Visual: cabeçalho da lista de negociações (`c99b55a65c`).
+- Documentação self-hosted: procedimento para voltar à versão anterior
+  e README (`b8073a4da6`).
+- Testes: `Current` vazava entre exemplos (`6415ff2095`). Causa
+  confirmada: o `account_builder_spec` deixava `Current.account` com uma
+  conta desfeita no rollback, que ia parar no e-mail de confirmação do
+  `agent_builder_spec`. Em produção, o `ApplicationController` já faz
+  `Current.reset`.
+
+**Homologação na revisão `5ec12f64f3`:**
+
+| Verificação | Resultado | Classificação |
+|---|---|---|
+| RSpec completo (árvore LF, banco recriado) | 10.483 exemplos, 10 falhas, 147 pendentes | 10 falhas de ambiente: 8 do `WebsiteBrandingService` (o laboratório não tem DNS, e o SafeFetch resolve antes do stub) e 2 do instalador Linux (sem `bash` no Alpine). As três passam na CI do `main`. Os pendentes são MFA e criptografia sem chaves no ambiente |
+| Primeira rodada com a cópia CRLF | 13 falhas | `schedule_spec` e ordenação de contatos vinham do CRLF da cópia e somem na árvore LF |
+| RuboCop completo | 3.340 arquivos, 15 ofensas | herdadas, em 9 migrações e 1 spec que a branch não alterou; a CI só confere arquivos alterados; migrações não foram tocadas |
+| Vitest completo | 699 arquivos, 6.183 testes, 0 falhas | aprovado |
+| ESLint completo | 0 erros, 724 avisos (o mesmo número da CI do `main`) | aprovado |
+| Build de produção do frontend | aprovado em 1 min 59 s (`eixo-f5-deps`, lockfile congelado) | aprovado |
+| E2E contra o laboratório | telas 7/7, API 1/1, produtividade 9/9, jornada comercial 1/1 | aprovado |
+| axe-core, 12 telas | 0 violações em 390 e 1440 px, claro e escuro; mais as 6 telas desta rodada nos dois temas | aprovado (não é declaração WCAG) |
+| Leitor de tela, aparelho físico | não executado | sem recurso nesta sessão |
+| CI remoto | não executado | depende de push autorizado |
+
+**Segurança (seção 4):** os 21 alertas críticos e altos do Dependabot
+continuam abertos no GitHub porque ele avalia o `main`. Na branch, todos
+estão nas versões corrigidas: vite 6.4.6 (dois críticos e o alto do
+launch-editor), papaparse 5.7.1, cross-spawn 7.1.1, fast-uri 3.1.7,
+js-yaml 4.3.2, brace-expansion 1.1.16 e 5.0.7. As gems também:
+rubyzip 3.9.0, action_text-trix 2.1.21 e omniauth 2.4.3. A exposição
+de cada um está na triagem acima.
+
+**Pendências P3 novas, sem correção:**
+
+- O resumo "N rows across M columns." do mapa de calor está fixo na
+  biblioteca `@chatwoot/viz`, sem opção de tradução.
+- "Todas As Equipes" aparece capitalizado pela classe `capitalize`, que
+  existe porque os nomes de equipe ficam em minúsculas (regra já
+  registrada).
+- O detector do impeccable apontou 10 e 11 px no editor de automações.
+
 ## Próxima ação
 
-Fase 5 concluída localmente; o relatório final está em
-[FASE_5_RELATORIO_FINAL.md](FASE_5_RELATORIO_FINAL.md). Candidata
-`0.8.0-beta.20` em `27563ebf68`, com build de produção do frontend
-aprovado. Spec do Line: 10/10 depois da limpeza do banco de teste local
-(4 contatos órfãos). Ofensas de RuboCop herdadas do agente: zeradas em
-`188cf72a0d`.
+Fase 5 encerrada localmente. A candidata `0.8.0-beta.20` está em
+`5ec12f64f3`, classificada como **pronta com ressalvas documentadas**
+(veja o relatório final). Não houve tag, push, merge nem publicação.
 
-Próximo passo, que depende de autorização: push da branch, CI completo e
-decisão sobre a publicação controlada da beta.20. Sem autorização, os
-próximos itens são os P3 da seção 9 do relatório e a medição do Início
-em modo production.
+Próximo passo, que depende de autorização: push da branch, CI remoto
+completo e decisão sobre a publicação controlada da beta.20. Sem
+autorização, sobram os P3 do relatório e a medição do Início em modo
+production.
