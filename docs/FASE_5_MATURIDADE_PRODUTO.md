@@ -636,9 +636,72 @@ tem 4,6 MB, ou 1,27 MB com gzip).
 - Não há comparação com uma medição anterior em modo production: ela não
   existia. A medição em modo desenvolvimento do F5.3 não é comparável.
 
+### RuboCop, revisão de UX, segurança e CI (22/12/2026, noite)
+
+**RuboCop (15 ofensas antigas).** O CI só aplica o RuboCop aos arquivos
+alterados (`backend.yml`), então elas não bloqueiam a esteira.
+- Corrigidas: as duas do spec do Super Admin (`update_column` →
+  `update!`, `532c711282`, 14/0).
+- Não corrigidas: as 13 das migrações já aplicadas (12 de tamanho de
+  método e uma de alinhamento). Mexer em uma delas faria o CI passar a
+  vê-la como alterada e reprovar as ofensas de tamanho que já existiam
+  nela; reescrever migrações aplicadas não traz ganho.
+
+**Revisão de UX das telas alteradas** (heurística, sem usuários reais):
+- Busca: o cartão da negociação tem hierarquia clara (nome, valor à
+  direita, situação, contato e etapa). Fica como P3 herdado: a ordem das
+  seções (Mensagens antes de Conversas) difere da ordem das abas, e as
+  seções vazias ocupam espaço em "Todos os resultados".
+- Agenda: o erro de término antes do início aparecia só num aviso sobre
+  o título do painel. Agora aparece sob o campo Término e o formulário não
+  envia (`27ced4cc1b`), conferido no Chromium em modo production: zero
+  POST e a mensagem no campo.
+
+**Verificações locais antes do push.**
+- ESLint oficial (`pnpm run eslint`, `.js`/`.vue`): 0 erros e 725 avisos.
+  Rodar o ESLint sobre a pasta inteira acusa 67 erros nos JSON de
+  tradução, que o CI não verifica.
+- Vitest completo: 6.194 aprovados. A única falha foi uma corrida (o spec
+  novo da Agenda foi copiado durante a execução); isolado, passa (15/15).
+- Build de produção do Vite aprovado.
+
+**Segurança.**
+- Os 21 alertas críticos e altos do Dependabot seguem abertos porque
+  apontam para o `main`. Os lockfiles da branch têm vite 6.4.6,
+  papaparse 5.7.1, cross-spawn 7.1.1, fast-uri 3.1.7, js-yaml 4.3.2,
+  brace-expansion 1.1.16/5.0.7, rubyzip 3.9.0, action_text-trix 2.1.21
+  e omniauth 2.4.3, todas iguais ou acima das versões corrigidas.
+- Novo nesta rodada: o `bundle-audit` com a base de avisos atual
+  apontou o `pdf-reader` 2.16.0 (sete avisos altos de negação de serviço
+  com PDF malicioso, lido pelo extrator da base de conhecimento) e o
+  `rack-mini-profiler` 4.0.1 (XSS, só em desenvolvimento). Ambos foram
+  atualizados para 2.17.0 e 5.0.2 (`f8361064a1`), com o checksum das
+  gems conferido no rubygems.org. Specs do extrator: 49/0.
+- Resta o `jwt` 2.10.3 (GHSA-gp6v-qjfx-hrxc, severidade baixa: `nbf`
+  não numérico pula a checagem). A correção exige jwt 3.3.1, bloqueada
+  por googleauth, signet e twilio-ruby (`< 3.0`). Não se aplica na
+  prática: o único JWT de terceiros verificado
+  (`ContactIdentity::Strategies::JwtStrategy`) já exige `exp` e `nbf`
+  numéricos, e os outros são assinados pelo próprio EIXO ou chegam do
+  provedor por TLS. Ele faz o job `audit` falhar. Registrar a exceção
+  no `.bundler-audit.yml` depende de decisão do responsável; ela não foi
+  aplicada.
+
+**Push e CI.**
+- Branch enviada sem force push.
+- Os workflows só rodam em PR para `main`, em push no `main` ou
+  manualmente, e o de frontend não aceita disparo manual. Por isso foi
+  aberto o [PR #58](https://github.com/torresguilherme/eixo/pull/58).
+- "Lint PR" termina em `startup_failure` em todos os PRs do repositório,
+  inclusive nos do Dependabot: problema de infraestrutura preexistente.
+
 ## Próxima ação
 
-Branch `feat/maturidade-produto-f5`, worktree `tmp/fase5-worktree`.
-Produção continua na beta.19. Desempenho medido em modo production, sem
-mudança de código. Próximo passo: avaliar as 15 ofensas antigas do
-RuboCop, rodar Vitest, ESLint e build completos, depois push e CI remoto.
+Branch `feat/maturidade-produto-f5` (worktree `tmp/fase5-worktree`)
+enviada; PR #58 com CI completo em `f8361064a1`. Produção continua na
+beta.19 (`5bb0b02459`), saudável no preflight das 20h02. Roteiros da
+publicação prontos em `tmp/beta20-vps-backup.sh`, `tmp/beta20-deploy.sh`
+(sem migrações; nunca roda `db:migrate`) e `tmp/beta20-smoke.rb`
+(aprovado no laboratório). Próximo passo: classificar o CI; decisão do
+responsável sobre a exceção do `jwt` no `bundle-audit`; depois merge,
+tag, imagem e corte.
