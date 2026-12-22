@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { HeatmapChart } from '@chatwoot/viz';
 
-import format from 'date-fns/format';
+import { formatInLocale } from 'shared/helpers/timeHelper';
 import getDay from 'date-fns/getDay';
 
 import { groupHeatmapByDay } from 'helpers/ReportsDataHelper';
@@ -39,7 +39,7 @@ const emit = defineEmits(['cellClick']);
 const { t } = useI18n();
 
 function formatDate(dateString) {
-  return format(new Date(dateString), 'MMM d, yyyy');
+  return formatInLocale(new Date(dateString), 'MMM d, yyyy');
 }
 
 const DAYS_OF_WEEK = [

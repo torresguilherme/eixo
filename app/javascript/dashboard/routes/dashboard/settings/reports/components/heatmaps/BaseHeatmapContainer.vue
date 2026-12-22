@@ -19,6 +19,7 @@ import getUnixTime from 'date-fns/getUnixTime';
 import startOfDay from 'date-fns/startOfDay';
 import startOfMonth from 'date-fns/startOfMonth';
 import subDays from 'date-fns/subDays';
+import { formatInLocale } from 'shared/helpers/timeHelper';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { useI18n } from 'vue-i18n';
@@ -258,7 +259,7 @@ const openDrilldown = cell => {
     metricName: props.title,
     bucketTimestamp: cell.timestamp,
     bucketValue: cell.value,
-    bucketLabel: format(cell.date, 'MMM d, yyyy HH:mm'),
+    bucketLabel: formatInLocale(cell.date, 'MMM d, yyyy HH:mm'),
   };
 };
 

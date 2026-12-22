@@ -113,6 +113,9 @@ describe('#dateFormat', () => {
     expect(dateFormat(1612971343, 'EEEE, MMM d')).toEqual(
       'quarta-feira, 10 de fev'
     );
+    expect(dateFormat(1612971343, 'MMM d, yyyy HH:mm')).toEqual(
+      '10 de fev de 2021, 15:35'
+    );
   });
 });
 
