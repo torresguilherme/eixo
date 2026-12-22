@@ -89,7 +89,7 @@
     "markdown-it-link-attributes": "^4.0.1",
     "mitt": "^3.0.1",
     "opus-recorder": "^8.0.5",
-    "papaparse": "5.7.0",
+    "papaparse": "5.7.1",
     "pinia": "^3.0.4",
     "qrcode": "^1.5.4",
     "semver": "7.6.3",
@@ -150,7 +150,7 @@
     "rollup-plugin-visualizer": "7.0.1",
     "size-limit": "^8.2.4",
     "tailwindcss": "^3.4.19",
-    "vite": "6.4.2",
+    "vite": "6.4.6",
     "vite-plugin-ruby": "^5.2.1",
     "vitest": "4.1.12"
   },
@@ -165,7 +165,7 @@
   },
   "pnpm": {
     "overrides": {
-      "vite": "6.4.5",
+      "vite": "6.4.6",
       "vitest": "4.1.12",
       "minimatch@<4": "3.1.5",
       "minimatch@>=9.0.0 <11.0.8": "11.0.13",
