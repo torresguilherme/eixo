@@ -78,7 +78,7 @@ class CalendarEvent < ApplicationRecord
     return if starts_at.blank? || ends_at.blank?
     return if ends_at > starts_at
 
-    errors.add(:ends_at, 'must be after the start time')
+    errors.add(:ends_at, I18n.t('calendar.errors.ends_before_start'))
   end
 
   def associations_must_belong_to_account

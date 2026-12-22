@@ -2,9 +2,12 @@
 import { computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useMapGetter, useStore } from 'dashboard/composables/store.js';
-import allLocales from 'shared/constants/locales.js';
+import { useI18n } from 'vue-i18n';
+import { localeDisplayName } from 'shared/helpers/localeDisplayName';
 
 import CategoriesPage from 'dashboard/components-next/HelpCenter/Pages/CategoryPage/CategoriesPage.vue';
+
+const { locale: uiLocale } = useI18n();
 
 const store = useStore();
 const route = useRoute();
@@ -26,7 +29,7 @@ const allowedLocales = computed(() => {
   return allAllowedLocales.map(locale => {
     return {
       id: locale.code,
-      name: allLocales[locale.code],
+      name: localeDisplayName(locale.code, uiLocale.value),
       code: locale.code,
     };
   });

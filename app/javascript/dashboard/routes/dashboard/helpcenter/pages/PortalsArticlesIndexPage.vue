@@ -4,9 +4,12 @@ import { useRoute, useRouter } from 'vue-router';
 import { useMapGetter, useStore } from 'dashboard/composables/store.js';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
-import allLocales from 'shared/constants/locales.js';
+import { useI18n } from 'vue-i18n';
+import { localeDisplayName } from 'shared/helpers/localeDisplayName';
 import { getArticleStatus } from 'dashboard/helper/portalHelper.js';
 import ArticlesPage from 'dashboard/components-next/HelpCenter/Pages/ArticlePage/ArticlesPage.vue';
+
+const { locale: uiLocale } = useI18n();
 
 const route = useRoute();
 const router = useRouter();
@@ -44,7 +47,7 @@ const allowedLocales = computed(() => {
   return allAllowedLocales.map(locale => {
     return {
       id: locale.code,
-      name: allLocales[locale.code],
+      name: localeDisplayName(locale.code, uiLocale.value),
       code: locale.code,
     };
   });

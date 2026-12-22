@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
@@ -13,6 +14,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { reveal, touch, attempt, reset } = useRevealErrors();
 
 const form = reactive({
   name: '',
@@ -29,6 +31,7 @@ const nameError = computed(() =>
 );
 
 const resetForm = () => {
+  reset();
   const variant = props.variant || {};
   form.name = variant.name || '';
   form.sku = variant.sku || '';
@@ -42,6 +45,7 @@ const resetForm = () => {
 watch(() => props.variant, resetForm, { immediate: true });
 
 const handleSubmit = () => {
+  attempt();
   if (nameError.value) return;
   emit('submit', { ...form, id: props.variant?.id });
 };
@@ -53,9 +57,10 @@ const handleSubmit = () => {
       v-model="form.name"
       :label="t('CATALOG.VARIANTS.FORM.NAME')"
       :placeholder="t('CATALOG.VARIANTS.FORM.NAME_PLACEHOLDER')"
-      :message="nameError"
-      :message-type="nameError ? 'error' : 'info'"
+      :message="reveal('name', nameError)"
+      :message-type="reveal('name', nameError) ? 'error' : 'info'"
       autofocus
+      @blur="touch('name')"
     />
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -109,7 +114,6 @@ const handleSubmit = () => {
         color="blue"
         :label="t('CATALOG.VARIANTS.FORM.SUBMIT')"
         :is-loading="isSubmitting"
-        :disabled="Boolean(nameError)"
       />
     </div>
   </form>

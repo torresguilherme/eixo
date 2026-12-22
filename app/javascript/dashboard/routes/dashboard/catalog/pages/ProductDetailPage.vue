@@ -315,7 +315,7 @@ watch(productId, async () => {
         confirm-color="ruby"
         size="sm"
         icon="i-lucide-trash-2"
-        :confirm-label="t('CATALOG.DETAIL.DELETE')"
+        :confirm-label="t('CATALOG.DETAIL.CONFIRM_DELETE')"
         :label="t('CATALOG.DETAIL.DELETE')"
         @click="handleDeleteProduct"
       />

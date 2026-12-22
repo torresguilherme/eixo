@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { frontendURL } from 'dashboard/helper/URLHelper';
 import { dynamicTime } from 'shared/helpers/timeHelper';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
@@ -22,6 +23,21 @@ const props = defineProps({
 });
 
 const exactTimestamp = useExactTimestamp();
+const { t } = useI18n();
+
+const STATUS_LABEL_KEYS = {
+  [ARTICLE_STATUSES.DRAFT]: 'DRAFT',
+  [ARTICLE_STATUSES.PUBLISHED]: 'PUBLISHED',
+  [ARTICLE_STATUSES.ARCHIVED]: 'ARCHIVED',
+};
+
+// The API sends the raw status; show the same label as the article cards.
+const statusLabel = computed(() => {
+  const key = STATUS_LABEL_KEYS[props.status];
+  return key
+    ? t(`HELP_CENTER.ARTICLES_PAGE.ARTICLE_CARD.CARD.STATUS.${key}`)
+    : props.status;
+});
 
 const MAX_LENGTH = 300;
 
@@ -78,7 +94,7 @@ const statusTextColor = computed(() => {
             <div v-if="category" class="w-px h-4 bg-n-strong mx-2" />
             <span
               v-if="category"
-              class="text-xs inline-flex items-center font-medium rounded-md whitespace-nowrap capitalize bg-n-alpha-2 px-1.5 h-6 text-n-slate-12"
+              class="text-xs inline-flex items-center font-medium rounded-md whitespace-nowrap bg-n-alpha-2 px-1.5 h-6 text-n-slate-12"
             >
               {{ category }}
             </span>
@@ -87,7 +103,7 @@ const statusTextColor = computed(() => {
               class="text-xs inline-flex items-center font-medium rounded-md whitespace-nowrap capitalize bg-n-alpha-2 px-2 h-6"
               :class="statusTextColor"
             >
-              {{ status }}
+              {{ statusLabel }}
             </span>
           </div>
           <span

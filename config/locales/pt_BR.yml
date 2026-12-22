@@ -764,6 +764,7 @@ pt_BR:
       authors_others: "%{names} e %{count} outros"
       primary_nav: Primário
     hero:
+      title: Como podemos ajudar?
       sub_title: Pesquise os artigos aqui ou navegue pelas categorias abaixo.
     common:
       home: Principal

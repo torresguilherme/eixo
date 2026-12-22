@@ -2,6 +2,7 @@ en:
   calendar:
     errors:
       not_configured: 'Google Calendar credentials are not configured'
+      ends_before_start: 'must be after the start time'
     statuses:
       scheduled: 'Scheduled'
       done: 'Done'

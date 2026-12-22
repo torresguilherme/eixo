@@ -241,6 +241,9 @@ const handleClick = id => {
             color="slate"
             size="xs"
             class="rounded-md group-hover:bg-n-alpha-2"
+            :aria-label="
+              t('HELP_CENTER.ARTICLES_PAGE.ARTICLE_CARD.CARD.MORE_ACTIONS')
+            "
             @click="toggleDropdown()"
           />
           <DropdownMenu

@@ -58,7 +58,10 @@ const open = () => {
 // in delays the slide by a frame, so it waits until the panel has arrived.
 const onAfterEnter = () => {
   isScrollLocked.value = true;
-  panelRef.value?.focus();
+  // Keep a field the form already focused (autofocus); taking focus away from
+  // it loses the cursor and reads as a blur, which reveals validation errors.
+  if (!panelRef.value?.contains(document.activeElement))
+    panelRef.value?.focus();
 };
 
 const close = () => {

@@ -99,6 +99,7 @@
       "BACK": "Back to products",
       "EDIT": "Edit product",
       "DELETE": "Delete",
+      "CONFIRM_DELETE": "Confirm deletion",
       "DELETE_SUCCESS": "Product deleted",
       "DELETE_ERROR": "Could not delete the product",
       "LOAD_ERROR": "Could not load the product",

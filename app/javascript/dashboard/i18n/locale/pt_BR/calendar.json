@@ -78,7 +78,7 @@
         "LOCATION": "Local",
         "DESCRIPTION": "Descrição",
         "CONTACT": "Contato",
-        "DEAL": "Negócio",
+        "DEAL": "Negociação",
         "ASSIGNED_TO": "Agente",
         "REQUIRED_TITLE": "O título do evento é obrigatório",
         "REQUIRED_STARTS_AT": "O horário de início é obrigatório",

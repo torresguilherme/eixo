@@ -20,7 +20,7 @@
             <div>
               <h5 class="mb-2 text-base font-medium text-slate-900 dark:text-white"><%= article.author.name %></h5>
               <p class="text-sm font-normal text-slate-700 dark:text-slate-100">
-                <%= article.author.updated_at.strftime("%B %d %Y") %></p>
+                <%= portal_article_date(article.updated_at) %></p>
             </div>
           </div>
         </div>

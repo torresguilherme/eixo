@@ -1,6 +1,7 @@
 <script setup>
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -22,6 +23,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { reveal, touch, attempt, reset } = useRevealErrors();
 
 const form = reactive({
   name: '',
@@ -69,6 +71,7 @@ const supplierOptions = computed(() =>
 );
 
 const resetForm = () => {
+  reset();
   const product = props.product || {};
   form.name = product.name || '';
   form.sku = product.sku || '';
@@ -93,6 +96,7 @@ const resetForm = () => {
 watch(() => props.product, resetForm, { immediate: true });
 
 const handleSubmit = () => {
+  attempt();
   if (nameError.value || unitError.value) return;
   // Include the id when editing so callers route the payload to update.
   emit('submit', { ...form, id: props.product?.id });
@@ -105,9 +109,10 @@ const handleSubmit = () => {
       v-model="form.name"
       :label="t('CATALOG.FORM.NAME')"
       :placeholder="t('CATALOG.FORM.NAME_PLACEHOLDER')"
-      :message="nameError"
-      :message-type="nameError ? 'error' : 'info'"
+      :message="reveal('name', nameError)"
+      :message-type="reveal('name', nameError) ? 'error' : 'info'"
       autofocus
+      @blur="touch('name')"
     />
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -141,8 +146,9 @@ const handleSubmit = () => {
         v-model="form.unit"
         :label="t('CATALOG.FORM.UNIT')"
         :placeholder="t('CATALOG.FORM.UNIT_PLACEHOLDER')"
-        :message="unitError"
-        :message-type="unitError ? 'error' : 'info'"
+        :message="reveal('unit', unitError)"
+        :message-type="reveal('unit', unitError) ? 'error' : 'info'"
+        @blur="touch('unit')"
       />
       <label class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
@@ -234,7 +240,6 @@ const handleSubmit = () => {
         color="blue"
         :label="t('CATALOG.FORM.SUBMIT')"
         :is-loading="isSubmitting"
-        :disabled="Boolean(nameError || unitError)"
       />
     </div>
   </form>

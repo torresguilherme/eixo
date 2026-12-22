@@ -553,7 +553,8 @@
           "PENDING_EDITS_TOOLTIP": "Este artigo publicado possui alterações não publicadas",
           "CATEGORY": {
             "UNCATEGORISED": "Sem categoria"
-          }
+          },
+          "MORE_ACTIONS": "Mais ações"
         }
       },
       "ARTICLES_HEADER": {
@@ -886,7 +887,8 @@
       "CREATE_PORTAL": "Crie e gerencie vários portais",
       "ARTICLES": "artigos",
       "DOMAIN": "domínio",
-      "PORTAL_NAME": "Nome do portal"
+      "PORTAL_NAME": "Nome do portal",
+      "SWITCH": "Trocar de portal"
     },
     "CREATE_PORTAL_DIALOG": {
       "TITLE": "Criar novo portal",
@@ -900,7 +902,7 @@
       },
       "SLUG": {
         "LABEL": "Slug",
-        "PLACEHOLDER": "user-guide",
+        "PLACEHOLDER": "guia-do-usuario",
         "ERROR": "Slug é obrigatório",
         "FORMAT_ERROR": "Por favor, insira um slug válido, por exemplo: guia do usuário"
       }

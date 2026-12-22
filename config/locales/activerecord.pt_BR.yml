@@ -52,6 +52,36 @@ pt_BR:
       proposal_document:
         name: Nome
         kind: Tipo
+      catalog_category:
+        name: Nome
+      catalog_supplier:
+        name: Nome
+      catalog_product:
+        name: Nome
+        unit: Unidade
+        sku: SKU
+        price: Preço de venda
+        cost: Custo
+        stock_quantity: Quantidade em estoque
+        minimum_stock: Estoque mínimo
+      catalog_product_variant:
+        name: Nome
+        sku: SKU
+        price: Preço de venda
+        cost: Custo
+        stock_quantity: Quantidade em estoque
+      catalog_product_component:
+        quantity: Quantidade
+      catalog_stock_movement:
+        quantity: Quantidade
+        unit_cost: Custo unitário
+      calendar_event:
+        title: Título
+        starts_at: Início
+        ends_at: Término
+        reminder_minutes_before: Lembrete
+      consultation:
+        scheduled_at: Data
     errors:
       messages:
         record_invalid: 'A validação falhou: %{errors}'
