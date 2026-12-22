@@ -287,8 +287,8 @@
         "IN_USE_HELP": "Published version {number} is answering customers.",
         "LOADING": "Checking what customers see…",
         "PENDING": "Unpublished changes",
-        "PENDING_HELP": "{count} change(s) waiting to be published. Customers still see the published version.",
-        "PENDING_FIRST_HELP": "{count} change(s) in the draft. The agent is not answering customers yet.",
+        "PENDING_HELP": "{count} change waiting to be published. Customers still see the published version. | {count} changes waiting to be published. Customers still see the published version.",
+        "PENDING_FIRST_HELP": "{count} change in the draft. The agent is not answering customers yet. | {count} changes in the draft. The agent is not answering customers yet.",
         "REVIEW": "Review changes",
         "PUBLISH": "Publish",
         "REVIEW_TITLE": "Review the changes",
@@ -397,7 +397,7 @@
           "HELP": "What the agent may quote from this source.",
           "CONTENT_TITLE": "Extracted content",
           "NO_CONTENT": "No content extracted yet.",
-          "CONFLICTS_TITLE": "{count} conflict(s) for you to resolve",
+          "CONFLICTS_TITLE": "{count} conflict for you to resolve | {count} conflicts for you to resolve",
           "CONFLICT_HELP": "The document disagrees with the catalog about {name} ({kind}). Choose what stands.",
           "KEEP_CATALOG": "Keep the catalog",
           "KEEP_DOCUMENT": "Keep the document",
@@ -545,7 +545,7 @@
       "CATALOG_LABEL": "Use the product catalog",
       "CATALOG_HELP": "The agent shares names, prices and availability from your catalog (active products only).",
       "ABOUT_PLACEHOLDER": "What the company does, what it sells, to whom, what makes it different…",
-      "BRACKETS": "There are still {count} part(s) in [brackets] to fill in. The agent ignores anything in brackets."
+      "BRACKETS": "There is still {count} part in [brackets] to fill in. The agent ignores anything in brackets. | There are still {count} parts in [brackets] to fill in. The agent ignores anything in brackets."
     },
     "BEHAVIOR": {
       "TITLE": "Set how it answers",
@@ -786,6 +786,7 @@
       "SUGGESTIONS": "What are your opening hours?;Do you deliver?;Which payment methods do you take?;Where are you?;Is there parking?;Do you give free quotes?;What is the delivery time?;Can I pay in instalments?;How do I book?;Is there a warranty?;How do returns work?;Are you open at weekends?"
     },
     "KNOWLEDGE": {
+      "USE_SOURCE": "Use the source {name}",
       "TITLE": "Knowledge base",
       "HELP": "Documents the agent may quote: price lists, policies, catalogues. It only answers with what is in them.",
       "DESCRIPTION": "Upload PDF, DOCX, XLSX or CSV files, or type a text. The agent quotes these documents when answering.",
@@ -811,13 +812,13 @@
       "REPROCESS": "Read again",
       "DELETE": "Delete",
       "CONFIRM_DELETE": "Delete this source? The agent stops using it right away.",
-      "PENDING_PUBLISH": "{count} source(s) are waiting to be published to reach customers.",
+      "PENDING_PUBLISH": "{count} source is waiting to be published to reach customers. | {count} sources are waiting to be published to reach customers.",
       "PENDING_PUBLISH_ONE": "This source is not reaching customers yet. Publish the agent to use it.",
       "RECORDS": "{count} records",
       "PAGES": "{count} pages",
       "USES": "Used {count}x",
       "EXPIRES": "Valid until",
-      "CONFLICTS": "{count} conflict(s) for you to resolve",
+      "CONFLICTS": "{count} conflict for you to resolve | {count} conflicts for you to resolve",
       "UPLOAD_ERROR": "Could not add the source",
       "FILE_HINT": "PDF, DOCX, XLSX, CSV or text, up to 10 MB.",
       "FAILURE": {

@@ -204,6 +204,9 @@ onMounted(load);
           <Switch
             :model-value="source.active && !source.discarded"
             :disabled="source.discarded"
+            :aria-label="
+              t('AI_AGENT.KNOWLEDGE.USE_SOURCE', { name: source.name })
+            "
             @change="toggleActive(source)"
           />
           <Button

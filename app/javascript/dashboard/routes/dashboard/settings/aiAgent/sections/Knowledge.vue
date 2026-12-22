@@ -376,6 +376,9 @@ defineExpose({ reload: load });
               <Switch
                 :model-value="source.active"
                 :disabled="source.status !== 'ready'"
+                :aria-label="
+                  t('AI_AGENT.KNOWLEDGE.USE_SOURCE', { name: source.name })
+                "
                 @change="toggleActive(source)"
               />
             </td>

@@ -133,7 +133,11 @@ const toggleAgent = async () => {
           }}
         </span>
       </span>
-      <Switch :model-value="store.settings.paused" @change="togglePause" />
+      <Switch
+        :model-value="store.settings.paused"
+        :aria-label="t('AI_AGENT.CENTRAL.CHANNELS.PAUSE')"
+        @change="togglePause"
+      />
     </section>
 
     <!-- Facts -->
