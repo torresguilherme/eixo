@@ -231,6 +231,67 @@ Pendentes desta jornada:
 - P3: "Voltar" centralizado abaixo do cabeçalho na proposta e no Pix, e
   situação repetida (seletor e selo).
 
+## F5.1 — Casa Ipê Interiores: equipe e permissões
+
+Conta 26 do laboratório, fictícia. A fixture `tmp/f5-casa-ipe-fixture.rb`
+cria só pessoas e clientes, e `tmp/f5-casa-ipe-deals.rb` as negociações.
+Equipe, funil e visibilidade foram configurados pela interface.
+
+O EIXO tem dois papéis, administrador e agente. Mapeamento usado:
+Helena (dona) e Marcos (gerente comercial) são administradores; Bianca
+e Diego (vendedores), Júlia (atendente) e Rita (financeiro) são
+agentes. Limitação do produto: quem só lança no Financeiro precisa ser
+administrador e passa a ver tudo. Fica registrado, não foi criado papel
+novo (fora do escopo).
+
+| # | Etapa | Perfil | Resultado | Achado ou correção |
+|---|---|---|---|---|
+| 1 | Primeiro acesso e guia | Admin | Aprovada | A etapa "Equipe" já vem marcada (6 pessoas) |
+| 2 | Encontrar onde montar a equipe | Admin | Aprovada após correção | O guia dizia "Equipes" e o menu dizia "Times" (glossário, `29b9f7a818`) |
+| 3 | Criar a equipe Vendas | Admin | Aprovada após correção | "Nome do Time" sem rótulo ligado; botões só com ícone e sem nome; textos errados ("Agente excluído com sucesso" ao excluir equipe, "Sua caixa de entrada está pronta!") |
+| 4 | Escolher os membros | Admin | Aprovada após correção | Checkboxes sem nome; clicar no nome não marcava |
+| 5 | Funil pelo modelo "Vendas consultivas" | Admin | Aprovada | O seletor da Visão geral ficava vazio enquanto carregava (corrigido) |
+| 6 | "Quem vê cada negociação" → "Cada agente vê as suas" | Admin | Aprovada com ressalva | Fica no fim de "Ajustes do funil"; o interruptor "Conversa nova vira negociação" era anunciado como "Alternar botão" (corrigido) |
+| 7 | Funil, lista e Início da vendedora | Agente | Aprovada | Vê 3 de 6: as dela e a sem responsável (R$ 99.700,00) |
+| 8 | API de negociação de outro vendedor | Agente | Aprovada | 404 nas negociações 63 e 64 |
+| 9 | Relatório de vendas do CRM | Agente | Aprovada após correção (P1) | Mostrava o valor em aberto de cada colega; agora segue a visibilidade (`d8138f12b5`) |
+| 10 | Busca global | Agente | Aprovada com ressalva | Não vaza, mas também não procura negociações (P3) |
+| 11 | Financeiro e Pix vazios | Agente (financeiro) | Aprovada após correção | Pediam ações exclusivas de administrador (`1165fbeba2`) |
+| 12 | Início sem canal | Agente | Aprovada após correção | Pedia para conectar canais (`44adf9249c`) |
+| 13 | Console | Agente | Aprovada após correção | 401 em `/ai_agents` em todo Início (`7596c5a22d`) |
+
+Pendências registradas:
+
+- P3: nomes de equipe gravados em minúsculas ("vendas"); a lista
+  capitaliza, mas o título "Agentes da equipe vendas" não. É regra do
+  modelo `Team`, não foi alterada.
+- P3: etapas numeradas "#0 · 10%" nos ajustes do funil.
+- P3: os itens do menu em pt-BR usam iniciais maiúsculas ("Caixas de
+  Entrada", "Atributos Personalizados", "Respostas Prontas"), e o último
+  aparece cortado.
+- P2: 45 menções a "Chatwoot" nos textos pt-BR. É preciso conferir quais
+  aparecem na tela; o texto de integrações e a ajuda do Slack já dizem
+  EIXO.
+- P3: "Catálogo & estoque" no guia.
+
+## Glossário (pt-BR)
+
+| Termo no EIXO | Evitar | Observação |
+|---|---|---|
+| Equipe | Time | Grupo de agentes (`Team`) |
+| Agente | Atendente, operador | Papel de quem não é administrador |
+| Administrador | Admin | |
+| Funil (de vendas) | Pipeline | "Ajustes do funil" |
+| Etapa | Estágio, stage | |
+| Negociação | Deal, oportunidade | |
+| Responsável | Dono, assignee | |
+| Proposta | Orçamento (na interface) | Nos modelos, "orçamento" é o nome da etapa |
+| Cobrança Pix | Charge | |
+| Conciliação / registrar recebimento | Reconciliar | Pix pago → lançamento no Financeiro |
+| Lançamento | Transação | Financeiro |
+| Caixa de entrada | Inbox | Canal conectado |
+| Salesbot | | Nome de produto, mantido |
+
 ## Ferramentas de exploração
 
 - `tmp/f5-web.sh` (no contêiner, em `/tmp/f5-web.sh`) recompila o
@@ -256,9 +317,10 @@ Pendentes desta jornada:
 
 ## Próxima ação
 
-Recorte B, segunda parte: criar a Casa Ipê Interiores com
-administrador, vendedores, atendente e dados realistas (fixture
-permitida para dados). Depois, avaliar convites, permissões,
-visibilidade das negociações ("só as próprias"), equipes, catálogo e
-campos personalizados como administrador, e a operação como vendedor.
-Em seguida, montar a matriz de cobertura e o glossário.
+1. F5.3, lentidão do laboratório: o POST de contato leva cerca de 10 s e
+   as telas levam de 5 a 12 s para carregar. Medir no `development.log`
+   e separar o que é ambiente (dev, Bullet, sem cache) do que é produto.
+2. Menções a "Chatwoot" que aparecem na tela.
+3. Matriz de cobertura por módulo, a 390 px e no tema escuro, com axe.
+4. Atendente com um canal de site local (sem serviço externo).
+5. Recortes C a H, depois a candidata beta.20 local.
