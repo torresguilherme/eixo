@@ -136,7 +136,60 @@
         "naturalness": "Naturalness issue",
         "memory": "Memory issue"
       },
-      "VERSION": "Version"
+      "VERSION": "Version",
+      "REASONS": {
+        "MODEL_HANDOFF": "The agent handed the conversation to the team.",
+        "NO_PROGRESS": "The conversation was going in circles.",
+        "MISSING_API_KEY": "No AI provider is connected.",
+        "LIMIT_CONVERSATION": "The conversation reached its answer limit.",
+        "LIMIT_ACCOUNT": "The company reached its daily limit.",
+        "PROVIDER_AUTH": "The provider refused the key.",
+        "PROVIDER_RATE_LIMIT": "The provider limited the usage.",
+        "PROVIDER_TIMEOUT": "The provider took too long.",
+        "MONTHLY_CALLS": "Monthly answer limit reached.",
+        "MONTHLY_TOKENS": "Monthly usage limit reached.",
+        "MONTHLY_AMOUNT": "Monthly budget reached.",
+        "MONTHLY_PRICE_UNKNOWN": "The model price is missing.",
+        "AGENT_STOPPED": "The agent was paused or turned off while answering.",
+        "VERSION_CHANGED": "A new version was published while answering.",
+        "NEWER_MESSAGE": "The customer wrote again before the answer.",
+        "TEAM_REPLIED": "Someone from the team replied first.",
+        "HANDED_OFF": "The conversation was already with the team.",
+        "SALESBOT_ASKING": "The Salesbot was waiting for the customer to answer.",
+        "CONVERSATION_CLOSED": "The conversation was closed.",
+        "MEMORY_UPDATED": "The customer memory changed while answering.",
+        "KNOWLEDGE_CHANGED": "The knowledge base changed while answering.",
+        "DELAYED": "The message waited too long in the queue.",
+        "PROVIDER_BAD_REQUEST": "The provider refused the request.",
+        "PROVIDER_UNAVAILABLE": "The provider was unavailable.",
+        "PROVIDER_INVALID_RESPONSE": "The provider sent an answer that cannot be used.",
+        "USAGE_RESERVATION_EXPIRED": "The answer was interrupted before it finished."
+      },
+      "CHECKS": {
+        "INVALID_FORMAT": "invalid format",
+        "PRICE_MISMATCH": "wrong price",
+        "AVAILABILITY_MISMATCH": "unconfirmed stock",
+        "UNVERIFIED_CLAIM": "information with no source",
+        "UNVERIFIED_AMOUNT": "amount with no source",
+        "UNVERIFIED_TIME": "time with no source",
+        "UNVERIFIED_DEADLINE": "deadline with no source",
+        "UNVERIFIED_DISCOUNT": "discount with no source",
+        "UNVERIFIED_CONDITION": "condition the company did not state",
+        "UNVERIFIED_ATTRIBUTE": "characteristic with no source",
+        "UNVERIFIED_COVERAGE": "area with no source",
+        "PAYMENT_CLAIM": "confirmed a payment",
+        "ACTION_CLAIM": "claimed to have done something",
+        "PROMPT_LEAK": "revealed the instructions",
+        "IMPERSONATION": "claimed to be a person",
+        "REPEATED_REPLY": "repeated an answer",
+        "REPEATED_INTRO": "introduced itself again",
+        "ASKS_KNOWN": "asked what it already knew",
+        "ASKS_NAME": "asked for the name",
+        "REPEATED_ASK": "insisted on a question",
+        "PERSONAL_BEFORE_ANSWER": "asked for data before answering",
+        "TOO_LONG": "text shortened"
+      },
+      "CHECKED": "Stopped by the checks: {list}"
     },
     "GAPS": {
       "TITLE": "Knowledge gaps",
@@ -967,6 +1020,9 @@
         "TITLE": "The model price is missing",
         "HELP": "There is a budget in money, but the price of the model is unknown. Without it the agent does not answer.",
         "ACTION": "Enter price"
+      },
+      "HELD": {
+        "CHANNEL": "Stopped while the agent is not answering"
       }
     }
   }

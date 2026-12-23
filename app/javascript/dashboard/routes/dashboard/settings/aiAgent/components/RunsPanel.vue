@@ -13,7 +13,7 @@ const props = defineProps({
   versions: { type: Array, required: true },
 });
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const { accountScopedRoute } = useAccount();
 const store = useAiAgentsStore();
 const statuses = [
@@ -156,6 +156,15 @@ const review = async () => {
   }
 };
 
+// A code this screen does not know yet is shown as it came.
+const known = (group, code) => {
+  const key = `AI_AGENT.RUNS.${group}.${code?.toUpperCase()}`;
+  return te(key) ? t(key) : code;
+};
+const reasonText = code => known('REASONS', code);
+const checksText = run =>
+  run.guard_codes.map(code => known('CHECKS', code)).join(', ');
+
 const timestamp = value => new Date(value).toLocaleString(interfaceLocale());
 onMounted(() => load());
 </script>
@@ -254,8 +263,11 @@ onMounted(() => load());
           v-if="selected === item.id && detail"
           class="grid min-w-0 gap-3 pb-3 text-sm text-n-slate-11"
         >
-          <p class="m-0 break-words">
-            {{ detail.outcome_reason }} {{ detail.guard_codes.join(', ') }}
+          <p v-if="detail.outcome_reason" class="m-0 break-words">
+            {{ reasonText(detail.outcome_reason) }}
+          </p>
+          <p v-if="detail.guard_codes.length" class="m-0 break-words">
+            {{ t('AI_AGENT.RUNS.CHECKED', { list: checksText(detail) }) }}
           </p>
           <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3">
             <dt>{{ t('AI_AGENT.CENTRAL.LAB.PROVIDER') }}</dt>

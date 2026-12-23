@@ -9,7 +9,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import AgentState from '../components/AgentState.vue';
 import OperationStatus from '../components/OperationStatus.vue';
-import { readinessDot, readinessKey } from '../agentReadiness';
+import { channelState, readinessDot, readinessKey } from '../agentReadiness';
 
 const props = defineProps({
   agent: { type: Object, required: true },
@@ -33,22 +33,13 @@ const saveRetention = async () => {
   }
 };
 
-const channelStates = computed(
-  () =>
-    new Map(
-      (props.agent.readiness?.channels || []).map(({ id, state }) => [
-        id,
-        state,
-      ])
-    )
-);
 const channels = computed(() =>
   (props.agent.channels || []).map(channel => ({
     ...channel,
     name:
       props.inboxes.find(inbox => inbox.id === channel.inboxId)?.name ||
       channel.inboxName,
-    state: channelStates.value.get(channel.id) || 'channel_off',
+    state: channelState(props.agent, channel.id) || 'channel_off',
   }))
 );
 

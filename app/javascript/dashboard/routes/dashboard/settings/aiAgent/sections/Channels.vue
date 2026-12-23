@@ -9,7 +9,7 @@ import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.v
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ProviderStep from '../components/ProviderStep.vue';
 import UsagePanel from '../components/UsagePanel.vue';
-import { readinessDot, readinessKey } from '../agentReadiness';
+import { channelState, readinessDot, readinessKey } from '../agentReadiness';
 
 const props = defineProps({
   agent: { type: Object, required: true },
@@ -37,8 +37,7 @@ const availableInboxes = computed(() => {
   return props.inboxes.filter(inbox => !taken.has(inbox.id));
 });
 
-const stateOf = channel =>
-  props.agent.readiness?.channels?.find(({ id }) => id === channel.id)?.state;
+const stateOf = channel => channelState(props.agent, channel.id);
 
 const modeOptions = [
   { value: 'auto', label: t('AI_AGENT.CENTRAL.CHANNELS.MODES.auto') },

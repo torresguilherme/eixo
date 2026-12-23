@@ -4,6 +4,7 @@ const TONES = {
   answering: 'teal',
   suggesting: 'teal',
   waiting_hours: 'slate',
+  held: 'slate',
   agent_off: 'slate',
   channel_off: 'slate',
   company_paused: 'ruby',
@@ -37,5 +38,13 @@ export const readinessKey = (state, part) =>
 export const readinessTone = state => TONES[state] || 'amber';
 export const readinessDot = state => DOTS[readinessTone(state)];
 export const readinessSection = state => SECTIONS[state] || null;
+// A channel set to answer does nothing while its agent is stopped ("held").
+export const channelState = (agent, id) => {
+  const { blockers = [], channels = [] } = agent?.readiness || {};
+  const state = channels.find(channel => channel.id === id)?.state;
+  return blockers.length && ['answering', 'suggesting'].includes(state)
+    ? 'held'
+    : state;
+};
 export const isWorking = agent =>
   ['answering', 'suggesting'].includes(readinessState(agent));

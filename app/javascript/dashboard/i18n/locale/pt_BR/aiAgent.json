@@ -136,7 +136,60 @@
         "naturalness": "Problema de naturalidade",
         "memory": "Problema de memória"
       },
-      "VERSION": "Versão"
+      "VERSION": "Versão",
+      "REASONS": {
+        "MODEL_HANDOFF": "O agente passou a conversa para a equipe.",
+        "NO_PROGRESS": "A conversa não avançava.",
+        "MISSING_API_KEY": "Não há provedor de IA conectado.",
+        "LIMIT_CONVERSATION": "A conversa atingiu o limite de respostas.",
+        "LIMIT_ACCOUNT": "A empresa atingiu o limite diário.",
+        "PROVIDER_AUTH": "O provedor recusou a chave.",
+        "PROVIDER_RATE_LIMIT": "O provedor limitou o uso.",
+        "PROVIDER_TIMEOUT": "O provedor demorou demais.",
+        "MONTHLY_CALLS": "Limite mensal de respostas atingido.",
+        "MONTHLY_TOKENS": "Limite mensal de uso atingido.",
+        "MONTHLY_AMOUNT": "Orçamento do mês atingido.",
+        "MONTHLY_PRICE_UNKNOWN": "Falta o preço do modelo.",
+        "AGENT_STOPPED": "O agente foi pausado ou desligado durante a resposta.",
+        "VERSION_CHANGED": "Uma nova versão foi publicada durante a resposta.",
+        "NEWER_MESSAGE": "O cliente escreveu de novo antes da resposta.",
+        "TEAM_REPLIED": "Uma pessoa da equipe respondeu antes.",
+        "HANDED_OFF": "A conversa já estava com a equipe.",
+        "SALESBOT_ASKING": "O Salesbot estava esperando a resposta do cliente.",
+        "CONVERSATION_CLOSED": "A conversa foi encerrada.",
+        "MEMORY_UPDATED": "A memória do cliente mudou durante a resposta.",
+        "KNOWLEDGE_CHANGED": "A base de conhecimento mudou durante a resposta.",
+        "DELAYED": "A mensagem esperou demais na fila.",
+        "PROVIDER_BAD_REQUEST": "O provedor recusou o pedido.",
+        "PROVIDER_UNAVAILABLE": "O provedor estava indisponível.",
+        "PROVIDER_INVALID_RESPONSE": "O provedor respondeu algo que não dá para usar.",
+        "USAGE_RESERVATION_EXPIRED": "A resposta foi interrompida antes de terminar."
+      },
+      "CHECKS": {
+        "INVALID_FORMAT": "formato inválido",
+        "PRICE_MISMATCH": "preço errado",
+        "AVAILABILITY_MISMATCH": "estoque sem confirmação",
+        "UNVERIFIED_CLAIM": "informação sem fonte",
+        "UNVERIFIED_AMOUNT": "valor sem fonte",
+        "UNVERIFIED_TIME": "horário sem fonte",
+        "UNVERIFIED_DEADLINE": "prazo sem fonte",
+        "UNVERIFIED_DISCOUNT": "desconto sem fonte",
+        "UNVERIFIED_CONDITION": "condição que a empresa não informou",
+        "UNVERIFIED_ATTRIBUTE": "característica sem fonte",
+        "UNVERIFIED_COVERAGE": "região sem fonte",
+        "PAYMENT_CLAIM": "confirmou um pagamento",
+        "ACTION_CLAIM": "disse que fez algo que não faz",
+        "PROMPT_LEAK": "revelou as instruções",
+        "IMPERSONATION": "se passou por uma pessoa",
+        "REPEATED_REPLY": "repetiu uma resposta",
+        "REPEATED_INTRO": "se apresentou de novo",
+        "ASKS_KNOWN": "perguntou o que já sabia",
+        "ASKS_NAME": "perguntou o nome",
+        "REPEATED_ASK": "insistiu numa pergunta",
+        "PERSONAL_BEFORE_ANSWER": "pediu dados antes de responder",
+        "TOO_LONG": "texto encurtado"
+      },
+      "CHECKED": "Barrado na conferência: {list}"
     },
     "GAPS": {
       "TITLE": "Lacunas de conhecimento",
@@ -967,6 +1020,9 @@
         "TITLE": "Falta o preço do modelo",
         "HELP": "Há um orçamento em dinheiro, mas o preço do modelo não foi informado. Sem ele, o agente não responde.",
         "ACTION": "Informar preço"
+      },
+      "HELD": {
+        "CHANNEL": "Parado enquanto o agente não responde"
       }
     }
   }

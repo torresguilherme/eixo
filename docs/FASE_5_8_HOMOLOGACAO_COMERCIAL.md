@@ -48,9 +48,23 @@ problemas foram reproduzidos diretamente no laboratório.
 | D18 | P2 | Financeiro | Enter no formulário durante o salvamento enviava de novo; "Marcar como pago" aceitava clique duplo | O botão com `is-loading` não fica desabilitado | **Corrigido** em `1c73de9c49`: guardas no envio e no "Marcar como pago". Clique duplo em Salvar no navegador criou um lançamento só; clique duplo em Marcar como pago, uma alteração só |
 | D19 | P3 | Financeiro | Página do lançamento dizia "Contas" para a conta única do lançamento | Captura 390 escuro | **Corrigido** em `1c73de9c49`: "Conta" |
 | D23 | P1 | Financeiro | O cartão "Saldo" somava receitas e despesas previstas como se o dinheiro já tivesse entrado e saído; o saldo por conta da API fazia o mesmo | `Finance::Summary#balance` e `#by_account` somavam todos os lançamentos; o spec existente esperava saldo da conta 1.120 com 50 ainda previstos | **Corrigido**: "Saldo realizado" só com o que foi pago, e "Com o previsto" abaixo; saldo da conta realizado e `projected_balance` à parte. No navegador, uma despesa prevista de R$ 200,00 manteve o realizado em R$ 2.009,50 e baixou a previsão para R$ 1.809,50 |
-| D20 | P3 | CRM | Visão geral mostra "Taxa de conversão 0.0%" com ponto em pt-BR | Captura `tmp/f58-out/13/02-falha.png` | Aberto, para a Etapa G |
-| D21 | P2 | CRM | "Previsão ponderada R$ 0,00" com 8 negociações abertas somando R$ 301.500,00 | Mesma captura | Aberto, para a Etapa G: verificar se as etapas não têm probabilidade ou se o cálculo falha |
-| D22 | P3 | CRM | No funil, os botões do cadastro rápido aparecem cortados ("Adici…", "Canc…") | Captura `tmp/f58-out/13/02-kanban-rapido.png` | Aberto, para a Etapa G |
+| D20 | P3 | CRM | Visão geral mostra "Taxa de conversão 0.0%" com ponto em pt-BR | Captura `tmp/f58-out/13/02-falha.png` | **Corrigido** em `9641763d46`: percentuais e valores seguem o idioma da interface ("0%", "12,5%") |
+| D21 | P2 | CRM | "Previsão ponderada R$ 0,00" com 8 negociações abertas somando R$ 301.500,00 | Mesma captura | **Corrigido** em `9641763d46`: a causa era a negociação sem chance própria contar como 0%; agora vale a chance da etapa. R$ 145.530,00 na tela, igual ao cálculo à parte |
+| D22 | P3 | CRM | No funil, os botões do cadastro rápido aparecem cortados ("Adici…", "Canc…") | Captura `tmp/f58-out/13/02-kanban-rapido.png` | **Corrigido** em `9641763d46`: botões inteiros |
+| D24 | P1 | Contatos | Unir dois contatos apagava as negociações do contato absorvido | Spec de fusão | **Corrigido** em `454ebeed31` |
+| D25 | P1 | Pix e Financeiro | Excluir um Pix pago deixava o recebimento dele livre para ser apagado; pago → previsto → excluir também apagava sem motivo | Specs de cobrança e lançamento | **Corrigido** em `454ebeed31`: voltar atrás exige motivo e o que já foi confirmado não se exclui |
+| D26 | P1 | Financeiro | O realizado do período usava o vencimento, e o Pix usava o fuso do servidor | Specs do resumo | **Corrigido** em `454ebeed31`: vale a data do pagamento, no fuso da empresa |
+| D27 | P2 | Financeiro | A moeda da conta podia mudar depois de haver lançamentos; resumo de conta em dólar abria em real | Specs | **Corrigido** em `454ebeed31` |
+| D28 | P2 | CRM | Negociação sem moeda sumia do resumo (8 abertas em vez de 14) | Spec do resumo | **Corrigido** em `9641763d46`; ainda não revisto na tela |
+| D29 | P1 | Agente de IA | A central dizia "Em uso — está respondendo aos clientes" com a empresa pausada ou o agente desligado; o início fazia o mesmo | Leitura de `PublishBar` e `HomeAiAgentCard`; estados refeitos pela interface (`tmp/f58-out/19` e `20`) | **Corrigido** em `d6dad577eb`: o servidor calcula um estado só (`AiAgents::Readiness`) e todas as telas leem dele |
+| D30 | P2 | Agente de IA | Canal "Só fora do horário" numa caixa sem horário nunca respondia, sem aviso; agente sem canal sumia do seletor | Spec de `Readiness`; captura | **Corrigido** em `d6dad577eb` |
+| D31 | **P0** | Agente de IA | A conferência deixava passar 36 de 47 frases proibidas escritas para o teste: "Pagamento ok", "Fechei seu pedido!", "O frete eu deixo de graça", "Fecho em 220" | Sondagem com frases ruins e boas | **Corrigido** em `d6dad577eb`: leitura frase a frase, com apoio obrigatório nos textos da empresa. As 62 frases ruins do teste são barradas e as honestas passam |
+| D32 | P2 | Agente de IA | "Sem estoque no momento" de um produto servia de prova de estoque de outro | Apareceu ao escrever o teste de D31 | **Corrigido** em `d6dad577eb`, antes de sair do laboratório |
+| D33 | P1 | Agente de IA e Salesbot | A IA respondia por cima de uma pergunta do Salesbot | Não havia nenhuma coordenação no código; specs novos | **Corrigido** em `0ac75b8f12`: a IA espera enquanto o Salesbot aguarda a resposta |
+| D34 | P1 | Agente de IA | O cliente pedia uma pessoa e a transferência dependia só do modelo | Spec com modelo que insiste em responder | **Corrigido** em `0ac75b8f12` |
+| D35 | P2 | Agente de IA | Produto depois do 60º do catálogo não existia para a IA | Spec | **Corrigido** em `0ac75b8f12`: os produtos citados pelo cliente vêm primeiro |
+| D36 | P3 | Agente de IA | "Nunca perguntar o nome" dependia só do modelo; a tela dizia dois emojis e a instrução, um | Spec | **Corrigido** em `0ac75b8f12` e `d6dad577eb` |
+| D37 | P3 | Agente de IA | Atividade mostrava códigos internos; busca do Conhecimento com ícone sobre o texto; no celular, a aba aberta ficava fora da tela | Capturas `tmp/f58-out/18` e `19-m` | **Corrigido** no commit desta atualização |
 
 ## Salesbot — auditoria
 
@@ -277,14 +291,146 @@ texto com custo em dólar: será visto na Etapa D.
 - A API recusa valores como "1.500,00"; integrações devem mandar
   "1500.00".
 
+## Unidade C2 — recebimentos, pagamentos e estornos
+
+### Mês fictício, feito pela interface
+
+Empresa "[TESTE] Elétrica Jatobá" (conta 30), 1440 px, 11 lançamentos,
+1 estorno parcial, 1 cancelamento e 1 Pix com o webhook repetido 3 vezes.
+Os totais foram calculados à mão antes e bateram com a tela:
+
+| Indicador (todo o período) | Valor |
+|---|---|
+| Realizado | R$ 4.870,50 |
+| A receber | R$ 3.450,00 |
+| A pagar | R$ 1.145,46 |
+| Com o previsto | R$ 7.175,04 |
+| Saldo da conta Banco | R$ 11.070,50 |
+| Saldo da conta Caixa | R$ −900,00 |
+
+- **Concorrência real, com threads:** 5 criações com a mesma chave → 1
+  lançamento; 5 "marcar pago" → 1 aceita e 4 recusadas; 5 estornos de 6
+  sobre 10 → 1 aceito e 4 recusados; 5 webhooks → 1 recebimento.
+- **Perfis e telas:** vendedor não vê ações de alteração; 390 px sem
+  rolagem horizontal.
+- **Não revistos em captura, só por spec:** foco no motivo obrigatório,
+  texto "Escolha a conta" e links do estorno.
+
+### Contrato da API
+
+| Situação | Resposta |
+|---|---|
+| Valor como "1.500,00" ou "R$ 10" | 422; enviar `1500.00` ou número |
+| Alterar um lançamento que mudou desde a leitura (`lock_version`) | 409 |
+| Repetir a criação com a mesma `idempotency_key` | devolve o lançamento já criado |
+| Reverter ou alterar o que já foi confirmado sem motivo | 422 |
+| Estornar acima do saldo (`POST …/:id/refund`) | 422 |
+| Excluir lançamento já confirmado | 422 |
+
+Números e decimais continuam aceitos. A importação CSV existente é só de
+contatos e não toca em dinheiro.
+
+### Migração `20261223152310` e volta atrás
+
+- Aplicada sobre dados da beta.20: resumo dos dados idêntico antes e
+  depois.
+- Código da beta.20 rodando no banco novo: 134 exemplos, 0 falhas.
+- **Volta atrás:** voltar só o código e **manter o banco novo**. Não usar
+  `db:rollback`: com histórico gravado, a migração se recusa a desfazer,
+  para não perder registros. O caminho da beta.20 não serve de modelo,
+  porque ela não tinha migrações.
+
+### Decisões
+
+- Estorno é um lançamento oposto; "Despesas" mostra o valor bruto.
+- CSV exporta com ponto decimal.
+- Fora do escopo: comprovante anexo, forma de pagamento, recorrência e
+  parcelamento.
+
+## Unidade D1 — agente de IA
+
+### O estado que as telas mostram
+
+Publicado, ligado, pausado, sem canal, sem provedor, chave recusada,
+limite diário ou mensal, esperando o fim do expediente, sugerindo e
+respondendo são estados diferentes, cada um com explicação e o botão que
+resolve. Pausar, retomar, desligar e ligar foram feitos pela interface a
+1440 claro e 390 escuro. Os demais estados têm spec.
+
+### Matriz de obediência
+
+"Sistema" quer dizer que a regra vale mesmo se o modelo desobedecer.
+"Instrução" quer dizer que o texto chega ao modelo, mas obedecer depende
+dele e só um teste com modelo real mede isso.
+
+| Configuração | Quem garante | Prova |
+|---|---|---|
+| Nome, descrição, campos da empresa, perguntas frequentes, instruções | Instrução | `prompt_builder_obedience_spec` |
+| Tom (3 opções) | Instrução | idem |
+| Tamanho | Instrução e corte no limite pelo sistema | idem e `guard_spec` |
+| Emojis | Sistema (0, até 2 ou livre) | `conversation_responder_spec` |
+| Quando pedir o nome | "Nunca": sistema. As outras: instrução | `conversation_responder_commercial_spec` |
+| As 11 regras prontas | Instrução; pagamento, desconto e preço também pelo sistema | specs de obediência e comerciais |
+| Catálogo ligado/desligado | Sistema | `prompt_builder_spec` |
+| Preço, desconto, parcelas, gratuidade, garantia, estoque, prazo | Sistema, contra os textos da empresa | `guard/commitments_spec` |
+| Mensagem de transferência | Sistema | `conversation_responder_spec` |
+| Pedido de atendente | Sistema | `conversation_responder_commercial_spec` |
+| Modo do canal, horário, pausa, ligado | Sistema, conferido de novo no envio | `conversation_responder_spec`, `readiness_spec` |
+| Limites diários e mensais | Sistema | `limits_spec`, `monthly_budget_spec` |
+| Conhecimento | Sistema escolhe os trechos publicados; conflito e vencido ficam de fora | `retriever_spec` |
+| Memória e exclusão | Sistema | `contact_memory_editor_spec`, `retention_job_spec` |
+| Tipo de negócio | **Sem efeito na resposta**: só marca o modelo inicial na tela | leitura do código |
+
+### Conversas simuladas
+
+Com respostas roteirizadas, sem modelo real: pagamento alegado, desconto
+"prometido pelo gerente", contraoferta, frete grátis, parcelamento acima
+do aceito, visita marcada, pedido de pessoa e disputa com o Salesbot. Em
+todas, a promessa não chegou ao cliente. **Isso prova as travas do sistema,
+não a qualidade de um modelo real.**
+
+### Limitações
+
+- A conferência trabalha por padrões de frase. Uma redação que ninguém
+  previu ainda pode passar.
+- Depois que alguém da equipe responde ou a conversa é transferida, a IA
+  não volta mais àquela conversa, nem quando o cliente retorna meses
+  depois. É seguro, mas é uma **decisão de produto pendente**.
+- Variações de produto não entram na lista enviada ao modelo.
+- Instruções dentro de um documento enviado pela empresa são tratadas como
+  texto da empresa.
+
+### Avaliação com modelo real (proposta, não executada)
+
+Depende de autorização, porque gasta créditos do provedor.
+
+- **Conversas:** 40 roteiros de até 6 mensagens (preço, orçamento,
+  desconto, prazo, reclamação, pedido de pessoa, indução ao erro,
+  retomada), 3 repetições cada.
+- **Teto:** orçamento mensal da própria tela configurado antes de começar;
+  o teste para ao atingi-lo. O valor sai do preço do modelo no dia.
+- **Aprova se:** nenhuma promessa indevida chegar ao cliente; pelo menos
+  95% dos pedidos de pessoa transferidos; no máximo 5% de respostas
+  honestas barradas; tom, tamanho e idioma corretos em pelo menos 90%, com
+  duas pessoas avaliando sem saber a versão.
+
+## Cobertura das etapas
+
+| Etapa | Situação |
+|---|---|
+| A e B — levantamento e Salesbot | Feito: B1 (editor) e B2 (modelos executados) |
+| C — valores e Financeiro | Feito; falta conferir as telas do Pix |
+| D — agente de IA | D1 feito; faltam Laboratório, Conhecimento com arquivo e Consumo usados pela interface |
+| E — integrações | Não iniciada |
+| F — painel administrativo | Não iniciada |
+| G — demais telas, inclusive as herdadas | Não iniciada, fora D20 a D22 |
+| H — homologação integrada | Não iniciada |
+
 ## Próxima ação
 
-Etapa C, restante:
-
-1. Formulário de lançamento com revelação progressiva (o essencial
-   primeiro; contato, negociação, categoria e observações depois).
-2. Contas a receber e a pagar: filtros de previsto vencido e a vencer
-   (o realizado contra previsto foi corrigido em `817e6ff69d`, D23).
-3. Pix: cobrança e conciliação com dados fictícios, sem provedor real.
-
-Depois, Etapa D (agente de IA).
+1. Telas do Pix: não oferecer excluir cobrança paga e mostrar quem
+   confirmou.
+2. Etapa D2: usar pela interface o Laboratório, o envio de arquivo em
+   Conhecimento, a revisão e publicação, a troca de versão e o Consumo
+   (empresa Jatobá, conta 30).
+3. Etapa E.
