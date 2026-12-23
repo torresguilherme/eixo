@@ -60,7 +60,8 @@ Falhas encontradas na primeira execução e corrigidas na causa:
 |---|---|---|
 | Versão das migrações | Três números arredondados, que podem colidir entre branches | Renumeradas; atualização e volta testadas de novo |
 | Auditoria | Avisos novos em `bootsnap` e `rdoc` | Atualizados para 1.27.1 e 8.2.0 |
-| Lint | Alinhamento em quatro views | Corrigido |
+| Auditoria, de novo em 23/12 | Aviso publicado no dia sobre o `tidewave`, usado só em desenvolvimento | Atualizado para 0.9.2 |
+| Lint | Alinhamento em quatro views; depois, uma linha longa | Corrigido |
 
 As 10 falhas que apareciam só no laboratório (8 por falta de internet, 2 por
 falta de `bash`) **passam na CI**: eram mesmo do ambiente.

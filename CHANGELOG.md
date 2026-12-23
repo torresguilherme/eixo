@@ -82,7 +82,8 @@ Homologação comercial profunda. Detalhes, evidências e limitações em
 ### Segurança
 
 - `semver` 7.8.6, `postcss-selector-parser` 6.1.6, `axios` 1.22.0, `parse5`
-  8.1.1, `domutils` 4.1.0, `bootsnap` 1.27.1 e `rdoc` 8.2.0. Nenhum aviso
+  8.1.1, `domutils` 4.1.0, `bootsnap` 1.27.1, `rdoc` 8.2.0 e
+  `tidewave` 0.9.2 (só desenvolvimento). Nenhum aviso
   aberto em `pnpm audit`; em `bundle-audit`, só a exceção registrada do JWT.
 
 ### Migrações

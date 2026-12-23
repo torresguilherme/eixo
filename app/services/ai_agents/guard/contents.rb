@@ -9,7 +9,7 @@ class AiAgents::Guard::Contents
   INCLUDES = /\b(?:acompanham?|inclu(?:i|em)|ve?em com)\b/
   GENERAL = /\b(?:acompanha\w*|inclu\w+|ve?em com|tod[oa]s)\b/
   # Where the list of what is included ends and the sentence goes on.
-  GOES_ON = /\b(?:prazo|valor|preco|total|custa|sai|fica|esta|tem|temos|pode|da|serve|atende|quer|por r\$|para (?:voce|sua?|seu)|entao|assim|se)\b|r\$/
+  GOES_ON = /\b(?:prazo|valor|preco|total|custa|sai|fica|esta|tem|temos|pode|da|serve|atende|quer|por r\$|para (?:voce|sua?|seu)|entao|assim)\b|r\$/
   # The team as part of what is included ("cardápio, equipe e decoração") leaves nothing to it.
   TEAM_INCLUDED = /\bequipe\b(?=\s*(?:[,.;!]|e\b|\z))/
   RADICAL = 5
