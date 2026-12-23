@@ -211,6 +211,7 @@ onMounted(async () => {
             :agent="selectedAgent"
             :inboxes="inboxes"
             @go-to="switchTab"
+            @review="publishBar?.review()"
           />
         </template>
         <template #behavior>

@@ -64,7 +64,7 @@ RSpec.describe AiAgents::PromptBuilder do
     prompt = described_class.new(agent).perform
 
     expect(prompt).to include(*AiAgents::Rules::DEFAULT_RULES.map { |key| AiAgents::Rules::RULES[key] })
-    expect(prompt).to include('tratando o cliente por "você"', 'Pode usar no máximo um emoji')
+    expect(prompt).to include('tratando o cliente por "você"', 'Pode usar no máximo dois emojis')
   end
 
   # The old default asked for the name "no começo da conversa"; the real model

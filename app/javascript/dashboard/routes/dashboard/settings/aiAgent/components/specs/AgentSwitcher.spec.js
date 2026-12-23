@@ -22,15 +22,16 @@ const mountSwitcher = (agents, selectedId = null) =>
   });
 
 describe('AgentSwitcher', () => {
-  it('lists only agents whose inbox still exists', () => {
+  it('keeps an agent without a channel listed, so one can be added', () => {
     const wrapper = mountSwitcher([
-      { id: 1, inboxId: 4, name: 'Lia', enabled: true },
-      { id: 2, inboxId: 99, name: 'Órfão', enabled: false },
+      { id: 1, inboxId: 4, name: 'Lia' },
+      { id: 2, inboxId: null, name: 'Bia' },
     ]);
 
-    const buttons = wrapper.findAll('[role="tab"]');
-    expect(buttons).toHaveLength(1);
-    expect(buttons[0].text()).toContain('Lia');
+    expect(wrapper.findAll('[role="tab"]').map(tab => tab.text())).toEqual([
+      'Lia',
+      'Bia',
+    ]);
   });
 
   it('marks the selected agent and emits the id when another is picked', async () => {
@@ -49,16 +50,23 @@ describe('AgentSwitcher', () => {
     expect(wrapper.emitted('select')).toEqual([[1]]);
   });
 
-  it('shows the on/off status of each agent', () => {
+  it('shows whether each agent can answer now, not just whether it is on', () => {
     const wrapper = mountSwitcher([
-      { id: 1, inboxId: 4, name: 'Lia', enabled: true },
-      { id: 2, inboxId: 5, name: 'Bia', enabled: false },
+      { id: 1, inboxId: 4, enabled: true, readiness: { state: 'answering' } },
+      {
+        id: 2,
+        inboxId: 5,
+        enabled: true,
+        readiness: { state: 'company_paused' },
+      },
     ]);
 
     const dots = wrapper.findAll('[aria-label]');
     expect(dots.map(dot => dot.attributes('aria-label'))).toEqual([
-      'AI_AGENT.CENTRAL.STATUS.ACTIVE',
-      'AI_AGENT.CENTRAL.STATUS.PAUSED',
+      'AI_AGENT.READINESS.ANSWERING.TITLE',
+      'AI_AGENT.READINESS.COMPANY_PAUSED.TITLE',
     ]);
+    expect(dots[0].classes()).toContain('bg-n-teal-9');
+    expect(dots[1].classes()).not.toContain('bg-n-teal-9');
   });
 });

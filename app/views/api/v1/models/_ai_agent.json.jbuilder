@@ -26,5 +26,7 @@ json.settings do
   json.rules ai_agent.rules
   json.faq ai_agent.faq
 end
-json.on_duty ai_agent.enabled && first_channel.present? && first_channel.answers? && first_channel.on_schedule?
+readiness = (@readiness ||= AiAgents::Readiness.new(ai_agent.account)).for(ai_agent)
+json.readiness readiness
+json.on_duty readiness[:blockers].empty? && readiness[:channels].first&.fetch(:state) == 'answering'
 json.updated_at ai_agent.updated_at.to_i

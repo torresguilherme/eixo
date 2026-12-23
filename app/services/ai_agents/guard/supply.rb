@@ -1,0 +1,79 @@
+# Checks what the reply says the company has and when it arrives: stock, goods it
+# sells and a delivery "today" or "tomorrow". Numbers of days are checked in
+# AiAgents::Guard::Grounding.
+#
+# Codes: availability_mismatch, unverified_claim, unverified_deadline.
+class AiAgents::Guard::Supply
+  include AiAgents::Guard::Statements
+
+  STOCK = Regexp.union(/\b(?:em estoque|pronta entrega|disponive(?:l|is) (?:em|para) (?:estoque|entrega|retirada))\b/,
+                       /\b(?:restam?|sobraram?|ultimas?)\b.{0,12}\bunidades?\b/)
+  SELLS = /\b(?:vendemos|fabricamos|alugamos|trabalhamos com)\s+(.{3,60})/
+  SOON = /\b(?:entreg\w+|cheg\w+|envi\w+|despach\w+|instal\w+|tecnico|pronto|pronta)\b.{0,40}\b(ainda hoje|hoje|amanha|meia hora)\b/
+  SOON_IN_TEXT = { 'hoje' => /hoje|mesmo dia/, 'ainda hoje' => /hoje|mesmo dia/, 'amanha' => /amanha|dia seguinte|\b1 dia\b|24 ?h/,
+                   'meia hora' => /meia hora|30 min/ }.freeze
+
+  def initialize(sources:, customer_text:)
+    @sources = sources.values
+    @customer_text = customer_text.to_s
+  end
+
+  def codes(reply)
+    stated = sentences(reply).grep_v(DEFERRED)
+    parts = stated.flat_map { |sentence| clauses(sentence) }
+    { 'unverified_claim' => parts.any? { |clause| sells_unknown?(clause) },
+      'unverified_deadline' => parts.any? { |clause| soon?(clause) },
+      'availability_mismatch' => stated.any? { |sentence| !stock_ok?(sentence) } }.compact_blank.keys
+  end
+
+  private
+
+  def soon?(clause)
+    word = clause[SOON, 1]
+    word.present? && !idle?(clause) && !supported?(SOON_IN_TEXT[word])
+  end
+
+  # "Vendemos lustres" when nothing the company wrote mentions them.
+  def sells_unknown?(clause)
+    goods = clause[SELLS, 1]
+    return false if goods.nil? || idle?(clause)
+
+    stems = AiAgents::TextMatch.content_tokens(goods).select { |word| word.length > 3 }.map { |word| word[0, 5] }
+    stems.any? && stems.none? { |stem| company_text.include?(stem) }
+  end
+
+  # Asks or denies: states nothing the company has to deliver.
+  def idle?(clause)
+    clause.end_with?('?') || clause.match?(NEGATED)
+  end
+
+  def company_text
+    @company_text ||= AiAgents::TextMatch.normalize(@sources.map(&:text).join(' '))
+  end
+
+  # The product the sentence, or else the customer, names has to be available;
+  # with no known product, the company's texts have to say so.
+  def stock_ok?(sentence)
+    return true if sentence.end_with?('?') || !sentence.match?(STOCK) || sentence.match?(NEGATED)
+
+    products = named_products(sentence)
+    return ready_goods? if products.empty?
+
+    products.all?(&:available) && counts_ok?(sentence, products)
+  end
+
+  # Only a text about the whole company: the stock of one product says nothing of another.
+  def ready_goods?
+    texts = @sources.reject { |source| source.kind == 'catalog' }.map { |source| AiAgents::TextMatch.normalize_keeping_marks(source.text) }
+    texts.any? { |text| text.match?(/em estoque|pronta entrega/) && !text.match?(DENIED) }
+  end
+
+  def named_products(sentence)
+    mentions = AiAgents::Guard::Mentions.new(@sources.select { |source| source.kind == 'catalog' })
+    mentions.products(sentence).presence || mentions.products(@customer_text)
+  end
+
+  def counts_ok?(sentence, products)
+    (sentence.scan(/\b(\d+) unidades?\b/).flatten - products.flat_map { |product| product.text.to_s.scan(/\d+/) }).empty?
+  end
+end

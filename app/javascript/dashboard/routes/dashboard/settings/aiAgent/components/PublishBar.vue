@@ -54,6 +54,7 @@ const load = async () => {
 };
 
 const review = () => {
+  if (!draft.value) return;
   reviewedDraft.value = draft.value;
   note.value = '';
   reviewDialog.value?.open();
@@ -99,7 +100,7 @@ const discard = async () => {
 
 onMounted(load);
 watch(() => props.agent?.id, load);
-defineExpose({ reload: load });
+defineExpose({ reload: load, review });
 </script>
 
 <template>
@@ -110,7 +111,7 @@ defineExpose({ reload: load });
       <span class="flex items-center gap-2 text-sm font-medium text-n-slate-12">
         <span
           class="size-1.5 rounded-full"
-          :class="hasDraft ? 'bg-n-amber-9' : 'bg-n-teal-9'"
+          :class="hasDraft ? 'bg-n-amber-9' : 'bg-n-slate-8'"
         />
         {{
           hasDraft

@@ -22,7 +22,7 @@ class AiAgents::PromptBuilder
   }.freeze
   EMOJI_LINES = {
     'never' => 'Não use emojis em nenhuma mensagem.',
-    'moderate' => 'Pode usar no máximo um emoji por mensagem, só quando combinar com o tom.',
+    'moderate' => 'Pode usar no máximo dois emojis por mensagem, só quando combinar com o tom.',
     'natural' => 'Pode usar emojis com naturalidade, como numa conversa de WhatsApp.'
   }.freeze
 

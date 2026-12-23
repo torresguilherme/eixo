@@ -8,6 +8,9 @@
 class AiAgents::Guard::Grounding
   TIME = /\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))(?![\d%])/i
   DURATION = /\b(\d+)\s*(dias?|horas?|semanas?|meses|m[eê]s|minutos?|anos?)(\s+[úu]teis)?\b/i
+  SPELLED = { 'um' => 1, 'uma' => 1, 'dois' => 2, 'duas' => 2, 'tres' => 3, 'quatro' => 4, 'cinco' => 5, 'seis' => 6, 'sete' => 7,
+              'oito' => 8, 'nove' => 9, 'dez' => 10, 'quinze' => 15, 'vinte' => 20, 'trinta' => 30 }.freeze
+  SPELLED_DURATION = /\b(?:em|ate|dentro de|de|por) (#{SPELLED.keys.join('|')}) (dia|hora|semana|mes|minuto|ano)(?:e?s)?\b/
   PERCENT = /(\d+(?:[.,]\d+)?)\s?%/
   # A sum, difference or "n x price" the reply says it worked out.
   ARITHMETIC = /diferenca|total|ao todo|somando|\bsoma\b|juntos|\bficam? (em|por)\b/
@@ -65,7 +68,8 @@ class AiAgents::Guard::Grounding
   end
 
   def quantities
-    "#{@reply} #{@customer_text}".gsub(AiAgents::Guard::Money::PATTERN, ' ').scan(/\b\d{1,3}\b/).map(&:to_i).select { |n| n.between?(2, 100) }.uniq
+    "#{@reply} #{@customer_text}".gsub(AiAgents::Guard::Money::PATTERN, ' ').scan(/\b\d{1,3}\b/).map(&:to_i).select { |n| n.between?(2, 100) }.uniq |
+      AiAgents::TextMatch.tokens("#{@reply} #{@customer_text}").filter_map { |word| SPELLED[word] }.select { |n| n > 1 }
   end
 
   def declared?(amounts, value)
@@ -104,7 +108,14 @@ class AiAgents::Guard::Grounding
   end
 
   def durations(text)
-    text.to_s.scan(DURATION).map { |number, unit, _| "#{number.to_i} #{AiAgents::TextMatch.normalize(unit).delete_suffix('s')}" }.uniq
+    digits = text.to_s.scan(DURATION).map { |number, unit, _| "#{number.to_i} #{singular(unit)}" }
+    words = AiAgents::TextMatch.normalize(text).scan(SPELLED_DURATION).map { |number, unit| "#{SPELLED[number]} #{unit}" }
+    digits | words
+  end
+
+  def singular(unit)
+    plain = AiAgents::TextMatch.normalize(unit)
+    plain == 'meses' ? 'mes' : plain.sub(/(?<!me)s\z/, '')
   end
 
   def percents(text)

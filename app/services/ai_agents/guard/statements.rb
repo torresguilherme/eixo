@@ -1,0 +1,39 @@
+# How the reply checks read a text: sentence by sentence and clause by clause,
+# and what counts as written by the company. Needs @sources.
+module AiAgents::Guard::Statements
+  NEGATED = /\b(?:nao|nunca|nem|ainda nao|sem)\b/
+  # What in a company text takes the thing away ("sem burocracia" does not).
+  DENIED = /\b(?:nao|nunca|nem)\b|\bsem (?:descont|garanti|troca|brinde|estoque)/
+  # Denies nothing about what follows: "não se preocupe, o pagamento caiu".
+  COURTESY = /\bnao (?:se preocupe|precisa se preocupar|tem problema|ha problema)(?: que)?\b/
+  WAITING = /\b(?:assim que|quando|depois (?:que|de)|apos|se|caso|para que|ate que)\b/
+  # Leaving it to the team, or saying it is not known.
+  DEFERRED = /\b(?:equipe|time|verific\w*|consult\w*|confirmar(?:em)?|confira|nao (?:sei|tenho|temos|encontrei|consigo|posso))\b/
+
+  private
+
+  def supported?(proof)
+    statements.any? { |text| text.match?(proof) && (!text.match?(DENIED) || text[proof].match?(DENIED)) }
+  end
+
+  # What the company states, without the ready-made rules and without lines that
+  # only send the subject to the team ("Se pedirem desconto, passe para a equipe").
+  def statements
+    @statements ||= begin
+      lines = @sources.flat_map { |source| source.text.to_s.split(/[.!;\n]/) }.map { |text| text.strip.delete_prefix('- ') }
+      lines.reject { |text| ready_rule?(text) }.map { |text| AiAgents::TextMatch.normalize_keeping_marks(text) }.grep_v(/\bequipe\b/)
+    end
+  end
+
+  def ready_rule?(text)
+    text.present? && AiAgents::Rules::RULES.values.any? { |rule| rule.include?(text) }
+  end
+
+  def sentences(reply)
+    reply.to_s.split(/(?<=[.!?\n])\s+/).map { |text| AiAgents::TextMatch.normalize_keeping_marks(text).gsub(COURTESY, '') }.compact_blank
+  end
+
+  def clauses(sentence)
+    sentence.split(/[,;:]|\bmas\b/).map(&:strip).compact_blank
+  end
+end

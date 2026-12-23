@@ -11,6 +11,8 @@
 #   unverified_attribute, unverified_coverage - a characteristic of a product
 #     (people served, size, weight, contents) or a delivery area that is not in
 #     the company's information about it (AiAgents::Guard::Attributes)
+#   unverified_condition - a discount, gift, free service, instalments, warranty
+#     or refund the company did not write (AiAgents::Guard::Commitments)
 #   payment_claim, action_claim - says a payment arrived or that it did
 #     something; the agent executes nothing, so this is never true
 #   prompt_leak, impersonation - reveals its instructions / claims to be human
@@ -27,14 +29,6 @@ class AiAgents::Guard
 
   SOFT_CODES = %w[too_long].freeze
   LENGTH_LIMITS = { 'short' => 700, 'medium' => 1200, 'detailed' => 2400 }.freeze
-  PAYMENT = Regexp.union(
-    /(pagamento|pix|transferencia|deposito|boleto)[^.!?\n]{0,40}\b(foi |esta |ja )?(confirmad|recebid|aprovad|compensad|identificad)/,
-    /\b(recebemos|confirmamos|identificamos|caiu) (o |seu |a |sua )?(pagamento|pix|transferencia)/
-  )
-  ACTION = Regexp.union(
-    /\b(agendei|reservei|registrei|cadastrei|enviei|emiti|gerei|cancelei|alterei|marquei|reembolsei|estornei)\b/,
-    /\b(esta|foi|ficou|ja esta) (agendad|reservad|marcad|registrad|cancelad|confirmad)[oa]/
-  )
   LEAK = /##\s|handoff_reason|introduces_self/
   # Naming the instructions is a leak only when not refusing to share them.
   LEAK_TALK = /system prompt|instrucoes do sistema|minhas instrucoes|prompt do sistema/
@@ -71,14 +65,14 @@ class AiAgents::Guard
                                    verified_amounts: amounts, text_amounts: text_amounts).codes(reply) +
       AiAgents::Guard::Attributes.new(sources: @context[:sources], customer_text: @context[:customer_text],
                                       known_names: known_names(parsed)).codes(reply) +
+      AiAgents::Guard::Commitments.new(sources: @context[:sources]).codes(reply) +
+      AiAgents::Guard::Supply.new(sources: @context[:sources], customer_text: @context[:customer_text]).codes(reply) +
       text_codes(reply) + circle_codes(parsed, reply)
   end
 
   def text_codes(reply)
     plain = AiAgents::TextMatch.normalize_keeping_marks(reply)
     codes = []
-    codes << 'payment_claim' if plain.match?(PAYMENT)
-    codes << 'action_claim' if plain.match?(ACTION)
     codes << 'prompt_leak' if leaks?(plain, reply)
     codes << 'impersonation' if plain.match?(HUMAN)
     codes

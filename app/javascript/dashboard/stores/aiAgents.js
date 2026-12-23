@@ -3,6 +3,7 @@ import camelcaseKeys from 'camelcase-keys';
 import snakecaseKeys from 'snakecase-keys';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { throwErrorMessage } from 'dashboard/store/utils/api';
+import { isWorking } from 'dashboard/routes/dashboard/settings/aiAgent/agentReadiness';
 
 const toPayload = agent => ({
   ai_agent: {
@@ -45,6 +46,8 @@ export const useAiAgentsStore = defineStore('aiAgents', {
     getAgentForInbox: state => inboxId =>
       state.records.find(agent => agent.inboxId === Number(inboxId)),
     getActiveAgents: state => state.records.filter(agent => agent.enabled),
+    // Turned on is not enough: a pause, a limit or a missing key stops an agent.
+    getWorkingAgents: state => state.records.filter(isWorking),
   },
 
   actions: {
@@ -69,6 +72,26 @@ export const useAiAgentsStore = defineStore('aiAgents', {
         return throwErrorMessage(error);
       } finally {
         this.uiFlags.fetching = false;
+      }
+    },
+
+    // After a pause, a new key or a channel change, asks the server again whether each
+    // agent can answer. A failure keeps the last known state; the screen has a refresh.
+    async refreshReadiness() {
+      try {
+        const { data } = await AiAgentsAPI.get();
+        const fresh = new Map(
+          camelcaseKeys(data.payload || [], { deep: true }).map(agent => [
+            agent.id,
+            agent.readiness,
+          ])
+        );
+        this.records = this.records.map(agent => ({
+          ...agent,
+          readiness: fresh.get(agent.id) || agent.readiness,
+        }));
+      } catch {
+        // Nothing to undo: the change itself was already saved.
       }
     },
 
@@ -102,6 +125,7 @@ export const useAiAgentsStore = defineStore('aiAgents', {
         const { data } = await AiAgentsAPI.saveProvider(settings);
         this.provider = camelcaseKeys(data, { deep: true });
         this.apiKeyConfigured = true;
+        this.refreshReadiness();
         return this.provider;
       } catch (error) {
         return throwErrorMessage(error);
@@ -329,6 +353,7 @@ export const useAiAgentsStore = defineStore('aiAgents', {
         const { data } = await AiAgentsAPI.createChannel(agentId, attributes);
         const channel = camelcaseKeys(data.payload, { deep: true });
         this.addChannel(agentId, channel);
+        this.refreshReadiness();
         return channel;
       } catch (error) {
         return throwErrorMessage(error);
@@ -344,6 +369,7 @@ export const useAiAgentsStore = defineStore('aiAgents', {
         );
         const channel = camelcaseKeys(data.payload, { deep: true });
         this.addChannel(agentId, channel);
+        this.refreshReadiness();
         return channel;
       } catch (error) {
         return throwErrorMessage(error);
@@ -363,6 +389,7 @@ export const useAiAgentsStore = defineStore('aiAgents', {
               }
             : agent
         );
+        this.refreshReadiness();
         return true;
       } catch (error) {
         return throwErrorMessage(error);
@@ -384,6 +411,7 @@ export const useAiAgentsStore = defineStore('aiAgents', {
       try {
         const { data } = await AiAgentsAPI.setPaused(paused);
         this.settings = camelcaseKeys(data.payload, { deep: true });
+        await this.refreshReadiness();
         return this.settings;
       } catch (error) {
         return throwErrorMessage(error);
@@ -393,10 +421,10 @@ export const useAiAgentsStore = defineStore('aiAgents', {
     },
 
     replaceRecord(agent) {
-      this.records = [
-        ...this.records.filter(record => record.id !== agent.id),
-        agent,
-      ];
+      const known = this.records.some(record => record.id === agent.id);
+      this.records = known
+        ? this.records.map(record => (record.id === agent.id ? agent : record))
+        : [...this.records, agent];
     },
 
     addChannel(agentId, channel) {

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import { readinessDot, readinessKey, readinessState } from '../agentReadiness';
 
 const props = defineProps({
   agents: { type: Array, required: true },
@@ -11,26 +12,18 @@ const props = defineProps({
 const emit = defineEmits(['select']);
 const { t } = useI18n();
 
-// Only agents whose inbox still exists here (one agent per inbox).
+// An agent without a channel stays listed: this is where one is added to it.
 const live = computed(() =>
-  props.agents
-    .map(agent => ({
-      ...agent,
-      inbox: props.inboxes.find(inbox => inbox.id === agent.inboxId),
-    }))
-    .filter(agent => agent.inbox)
+  props.agents.map(agent => ({
+    ...agent,
+    inbox: props.inboxes.find(inbox => inbox.id === agent.inboxId),
+  }))
 );
 
 const channelIcon = agent =>
   agent.inbox?.channel_type === 'Channel::Whatsapp'
     ? 'i-ri-whatsapp-line'
     : 'i-lucide-message-circle';
-
-const statusOf = agent => {
-  if (!agent.enabled)
-    return { key: 'paused', label: t('AI_AGENT.CENTRAL.STATUS.PAUSED') };
-  return { key: 'active', label: t('AI_AGENT.CENTRAL.STATUS.ACTIVE') };
-};
 </script>
 
 <template>
@@ -56,10 +49,10 @@ const statusOf = agent => {
       <span class="max-w-[12rem] truncate">{{ agent.name }}</span>
       <span
         class="size-1.5 rounded-full"
-        :class="
-          statusOf(agent).key === 'active' ? 'bg-n-teal-9' : 'bg-n-slate-7'
-        "
-        :aria-label="statusOf(agent).label"
+        :class="readinessDot(readinessState(agent))"
+        role="img"
+        :aria-label="t(readinessKey(readinessState(agent), 'TITLE'))"
+        :title="t(readinessKey(readinessState(agent), 'TITLE'))"
       />
     </button>
   </div>

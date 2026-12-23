@@ -58,7 +58,7 @@
       "REPLY": "Provider response"
     },
     "OPERATION": {
-      "TITLE": "Operational status",
+      "TITLE": "Technical details",
       "VERSION": "Published version",
       "PROVIDER": "Provider status",
       "NO_PROVIDER": "No provider configured",
@@ -70,9 +70,8 @@
       "DRAFT": "Unpublished changes",
       "YES": "Yes",
       "NO": "No",
-      "INSIDE": "Within its schedule",
-      "OUTSIDE": "Outside its schedule",
-      "REFRESH": "Refresh status"
+      "REFRESH": "Refresh status",
+      "NONE": "None"
     },
     "SUGGESTION": {
       "TITLE": "Suggested reply",
@@ -136,7 +135,8 @@
         "inappropriate_block": "Inappropriate block",
         "naturalness": "Naturalness issue",
         "memory": "Memory issue"
-      }
+      },
+      "VERSION": "Version"
     },
     "GAPS": {
       "TITLE": "Knowledge gaps",
@@ -260,10 +260,6 @@
       "LOADING": "Loading…",
       "NEW_AGENT": "New agent",
       "CREATED": "Agent created",
-      "STATUS": {
-        "ACTIVE": "On",
-        "PAUSED": "Off"
-      },
       "MODES": {
         "auto": "Answers by itself",
         "suggest": "Suggests to the team",
@@ -283,12 +279,12 @@
       },
       "PUBLISH": {
         "DISCARD_HELP": "Delete the pending changes for this agent? The published version stays active.",
-        "IN_USE": "In use",
-        "IN_USE_HELP": "Published version {number} is answering customers.",
+        "IN_USE": "No pending changes",
+        "IN_USE_HELP": "Version {number} is the published one: it is used whenever the agent answers.",
         "LOADING": "Checking what customers see…",
         "PENDING": "Unpublished changes",
         "PENDING_HELP": "{count} change waiting to be published. Customers still see the published version. | {count} changes waiting to be published. Customers still see the published version.",
-        "PENDING_FIRST_HELP": "{count} change in the draft. The agent is not answering customers yet. | {count} changes in the draft. The agent is not answering customers yet.",
+        "PENDING_FIRST_HELP": "{count} change in the draft. Publish to be able to turn the agent on. | {count} changes in the draft. Publish to be able to turn the agent on.",
         "REVIEW": "Review changes",
         "PUBLISH": "Publish",
         "REVIEW_TITLE": "Review the changes",
@@ -301,31 +297,20 @@
         "NOTE_PLACEHOLDER": "E.g.: new price list"
       },
       "OVERVIEW": {
-        "PAUSE_ON": "Agents paused",
-        "PAUSE_OFF": "Agents running",
-        "PAUSE_ON_HELP": "No agent is answering. Turn the pause off to resume.",
-        "PAUSE_OFF_HELP": "Pause every agent at once in an emergency.",
+        "PAUSE_OFF_HELP": "Stops every agent of the company at once, queued answers included.",
         "PAUSED": "Agents paused",
         "RESUMED": "Agents resumed",
-        "STATE": "State",
-        "MODE": "Mode",
         "PROVIDER": "AI provider",
-        "PROVIDER_MODEL": "· {model}",
         "CHANNELS": "Channels",
-        "EMOJIS": "Emojis",
-        "CATALOG": "Catalog",
-        "ON": "On",
-        "OFF": "Off",
         "NONE": "Not set",
-        "TURN_ON": "Turn on",
         "TEST": "Test in the Laboratory",
-        "ATTENTION_TITLE": "Needs attention",
         "ATTENTION": {
-          "NO_PROVIDER": "No AI provider configured. The agent cannot answer.",
-          "NO_CHANNEL": "The agent has no channel. Add where it should answer.",
-          "NO_COMPANY": "Tell the agent about your company so it can answer.",
-          "PAUSED": "The agent is off and not answering."
-        }
+          "NO_COMPANY": "Tell the agent about your company so it can answer."
+        },
+        "CONTROLS": "Turn on and pause",
+        "AGENT_SWITCH": "{name} turned on",
+        "AGENT_SWITCH_HELP": "Turns only this agent on or off. It works at once, without publishing.",
+        "PAUSE_SWITCH": "Emergency pause"
       },
       "BEHAVIOR": {
         "IDENTITY": "Identity",
@@ -421,10 +406,7 @@
           "auto": "Answers by itself",
           "suggest": "Suggests to the team",
           "off": "Off"
-        },
-        "PAUSE_HELP": "Pause every agent at once in an emergency. Queued answers stop too.",
-        "PAUSE": "Pause agents",
-        "RESUME": "Resume agents"
+        }
       },
       "LAB": {
         "REPLAY_NOTICE": "Replay a recorded answer or use the sample response. Simulations use no provider credits.",
@@ -515,7 +497,6 @@
         "CHANNEL_RULES": "rules"
       }
     },
-
     "SAVED": "Changes saved",
     "ACTIVATED": "AI agent turned on",
     "DEACTIVATED": "AI agent turned off",
@@ -897,6 +878,95 @@
         "no_competitors": "Do not talk about competitors",
         "out_of_hours_notice": "Say when the team is out of hours",
         "no_medical_advice": "Give no health advice"
+      }
+    },
+    "READINESS": {
+      "ALSO": "Also to solve",
+      "UNKNOWN": {
+        "TITLE": "Status not loaded",
+        "HELP": "Refresh the page to see whether the agent is answering."
+      },
+      "ANSWERING": {
+        "TITLE": "Answering customers now",
+        "HELP": "The agent answers new messages by itself and hands over to the team when needed.",
+        "CHANNEL": "Answers by itself now"
+      },
+      "SUGGESTING": {
+        "TITLE": "Suggesting replies to the team",
+        "HELP": "The agent writes suggestions in the conversation. Nothing reaches the customer until a person sends it.",
+        "CHANNEL": "Suggests to the team now"
+      },
+      "WAITING_HOURS": {
+        "TITLE": "Waiting for the end of business hours",
+        "HELP": "The team is within business hours. The agent starts answering when they end.",
+        "CHANNEL": "Waiting: answers outside business hours"
+      },
+      "NO_HOURS": {
+        "TITLE": "Not answering: business hours are missing",
+        "HELP": "The channel is set to answer outside business hours, but the inbox has none. Set the hours or choose \"Always\".",
+        "ACTION": "See channels",
+        "CHANNEL": "Not answering: the inbox has no business hours"
+      },
+      "CHANNEL_OFF": {
+        "TITLE": "Off in the channels",
+        "HELP": "No channel is set to answer or to suggest.",
+        "ACTION": "See channels",
+        "CHANNEL": "Off in this channel"
+      },
+      "UNPUBLISHED": {
+        "TITLE": "Not published yet",
+        "HELP": "The agent is a draft. Review and publish it to be able to turn it on.",
+        "ACTION": "Review and publish"
+      },
+      "AGENT_OFF": {
+        "TITLE": "Agent turned off",
+        "HELP": "Customers get no answers from it. Conversations stay with the team.",
+        "ACTION": "Turn agent on"
+      },
+      "COMPANY_PAUSED": {
+        "TITLE": "Paused: no agent is answering",
+        "HELP": "The company emergency pause is on. Even published and turned on, the agent neither answers nor suggests.",
+        "ACTION": "Resume agents"
+      },
+      "NO_CHANNEL": {
+        "TITLE": "No channel to answer in",
+        "HELP": "Choose the inbox the agent should take care of.",
+        "ACTION": "Choose channel"
+      },
+      "NO_PROVIDER": {
+        "TITLE": "No AI provider",
+        "HELP": "Connect an AI provider so the agent can answer.",
+        "ACTION": "Connect provider"
+      },
+      "PROVIDER_REFUSED": {
+        "TITLE": "The provider refused the key",
+        "HELP": "The last answer failed because the access key was refused. Conversations are going to the team.",
+        "ACTION": "Change the key"
+      },
+      "LIMIT_ACCOUNT": {
+        "TITLE": "Daily limit reached",
+        "HELP": "The company used every answer of the last 24 hours. Conversations go to the team.",
+        "ACTION": "See usage"
+      },
+      "MONTHLY_CALLS": {
+        "TITLE": "Monthly answer limit reached",
+        "HELP": "Conversations go to the team until next month or until the limit is raised.",
+        "ACTION": "See usage"
+      },
+      "MONTHLY_TOKENS": {
+        "TITLE": "Monthly usage limit reached",
+        "HELP": "Conversations go to the team until next month or until the limit is raised.",
+        "ACTION": "See usage"
+      },
+      "MONTHLY_AMOUNT": {
+        "TITLE": "Monthly budget reached",
+        "HELP": "Conversations go to the team until next month or until the budget is raised.",
+        "ACTION": "See usage"
+      },
+      "MONTHLY_PRICE_UNKNOWN": {
+        "TITLE": "The model price is missing",
+        "HELP": "There is a budget in money, but the price of the model is unknown. Without it the agent does not answer.",
+        "ACTION": "Enter price"
       }
     }
   }

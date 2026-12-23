@@ -3,6 +3,7 @@ import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import ModuleSearchField from 'dashboard/components-next/page/ModuleSearchField.vue';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -277,16 +278,12 @@ defineExpose({ reload: load });
 
     <!-- Filters -->
     <div class="flex flex-wrap items-center gap-2">
-      <div class="relative flex-1 min-w-[12rem]">
-        <Input
-          v-model="search"
-          :placeholder="t('AI_AGENT.CENTRAL.KNOWLEDGE.SEARCH')"
-          size="sm"
-        />
-        <span
-          class="absolute i-lucide-search size-4 text-n-slate-10 pointer-events-none top-1/2 -translate-y-1/2 start-3"
-        />
-      </div>
+      <ModuleSearchField
+        v-model="search"
+        class="flex-1 min-w-[12rem]"
+        :label="t('AI_AGENT.CENTRAL.KNOWLEDGE.SEARCH')"
+        :placeholder="t('AI_AGENT.CENTRAL.KNOWLEDGE.SEARCH')"
+      />
       <Select
         v-model="filter"
         :options="filterOptions"

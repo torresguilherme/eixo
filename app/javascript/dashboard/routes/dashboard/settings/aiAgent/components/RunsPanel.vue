@@ -189,7 +189,7 @@ onMounted(() => load());
         </select>
       </label>
       <label class="grid gap-1 text-sm text-n-slate-12">
-        {{ t('AI_AGENT.CENTRAL.LAB.VERSION') }}
+        {{ t('AI_AGENT.RUNS.VERSION') }}
         <select v-model="filters.version_id" class="!mb-0">
           <option value="">{{ t('AI_AGENT.RUNS.ALL') }}</option>
           <option
@@ -262,7 +262,7 @@ onMounted(() => load());
             <dd>{{ detail.provider || '—' }}</dd>
             <dt>{{ t('AI_AGENT.CENTRAL.LAB.MODEL') }}</dt>
             <dd class="break-words">{{ detail.model || '—' }}</dd>
-            <dt>{{ t('AI_AGENT.CENTRAL.LAB.VERSION') }}</dt>
+            <dt>{{ t('AI_AGENT.RUNS.VERSION') }}</dt>
             <dd>{{ detail.version_number || '—' }}</dd>
             <dt>{{ t('AI_AGENT.TEST.DIAG.CALLS') }}</dt>
             <dd>{{ detail.calls_count }}</dd>
