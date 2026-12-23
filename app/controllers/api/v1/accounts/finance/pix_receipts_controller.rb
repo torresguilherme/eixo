@@ -18,7 +18,7 @@ class Api::V1::Accounts::Finance::PixReceiptsController < Api::V1::Accounts::Bas
   end
 
   def reconcile
-    authorize FinanceTransaction, :create?
+    authorize FinanceTransaction, :reconcile?
     charge = Current.account.pix_charges.paid.find(params[:id])
     transaction = Finance::RecordPixIncome.new(pix_charge: charge).perform
     return render json: { payload: { finance_transaction_id: transaction.id } } if transaction

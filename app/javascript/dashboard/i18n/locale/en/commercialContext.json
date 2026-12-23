@@ -67,6 +67,7 @@
       "TASK_COMPLETED": "Task completed",
       "FINANCE_RECORDED": "Financial entry recorded",
       "PIX_RECORDED": "Pix receipt recorded"
-    }
+    },
+    "PAYMENTS_PRIVATE": "Payments of this deal are only shown to whoever owns it."
   }
 }

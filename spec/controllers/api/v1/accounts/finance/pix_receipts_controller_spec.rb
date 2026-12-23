@@ -4,6 +4,11 @@ RSpec.describe 'Finance Pix receipts API', type: :request do
   let(:account) { create(:account) }
   let(:administrator) { create(:user, :administrator, account: account) }
   let(:agent) { create(:user, account: account) }
+  let(:finance_viewer) do
+    create(:user, account: account).tap do |user|
+      user.account_users.first.update!(finance_permissions: %w[finance_view finance_export])
+    end
+  end
   let(:path) { "/api/v1/accounts/#{account.id}/finance/pix_receipts" }
 
   before { account.enable_features!('pix', 'finance') }
@@ -16,7 +21,7 @@ RSpec.describe 'Finance Pix receipts API', type: :request do
     create(:finance_account, account: account)
     create(:pix_charge, account: account, status: :paid)
 
-    get path, headers: agent.create_new_auth_token
+    get path, headers: finance_viewer.create_new_auth_token
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body['payload']).to contain_exactly(

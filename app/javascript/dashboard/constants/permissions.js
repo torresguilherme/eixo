@@ -7,7 +7,19 @@ export const AVAILABLE_CUSTOM_ROLE_PERMISSIONS = [
   'knowledge_base_manage',
 ];
 
-export const ROLES = ['agent', 'administrator'];
+export const ADMINISTRATOR_ROLE = 'administrator';
+
+export const ROLES = ['agent', ADMINISTRATOR_ROLE];
+
+// What an administrator may allow each agent to do in Finance. Same names as
+// FinanceMember::FINANCE_PERMISSIONS on the server.
+export const FINANCE_PERMISSIONS = {
+  VIEW: 'finance_view',
+  MANAGE: 'finance_manage',
+  CONFIRM: 'finance_confirm',
+  CORRECT: 'finance_correct',
+  EXPORT: 'finance_export',
+};
 
 export const CONVERSATION_PERMISSIONS = [
   'conversation_manage',

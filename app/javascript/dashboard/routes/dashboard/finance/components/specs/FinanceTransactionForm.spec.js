@@ -38,6 +38,11 @@ const pasteMoney = async (input, text) => {
   await input.trigger('blur');
 };
 
+const access = vi.hoisted(() => ({ canConfirm: true }));
+vi.mock('dashboard/composables/useFinanceAccess', () => ({
+  useFinanceAccess: () => ({ canConfirmFinance: { value: access.canConfirm } }),
+}));
+
 describe('FinanceTransactionForm', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
@@ -58,6 +63,14 @@ describe('FinanceTransactionForm', () => {
     expect(payload.status).toBe('planned');
     expect(payload.amount).toBe('150.00');
     expect(payload.finance_account_id).toBe(1);
+  });
+
+  it('only offers "paid" to who may confirm payments', () => {
+    const paid = wrapper => wrapper.find('input[type="radio"][value="paid"]');
+    expect(paid(mountForm()).exists()).toBe(true);
+    access.canConfirm = false;
+    expect(paid(mountForm()).exists()).toBe(false);
+    access.canConfirm = true;
   });
 
   it('starts a new entry on the only account there is', async () => {

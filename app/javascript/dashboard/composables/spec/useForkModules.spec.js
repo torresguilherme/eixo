@@ -3,12 +3,15 @@ import { FORK_MODULE_FLAGS, useForkModules } from '../useForkModules';
 
 const policyState = vi.hoisted(() => ({
   hasPermissions: true,
+  permissions: ['agent'],
   enabledFlags: [],
 }));
 
 vi.mock('dashboard/composables/usePolicy', () => ({
   usePolicy: () => ({
-    checkPermissions: () => policyState.hasPermissions,
+    checkPermissions: required =>
+      policyState.hasPermissions &&
+      required.some(item => policyState.permissions.includes(item)),
     isFeatureFlagEnabled: flag => policyState.enabledFlags.includes(flag),
   }),
 }));
@@ -16,6 +19,7 @@ vi.mock('dashboard/composables/usePolicy', () => ({
 describe('useForkModules', () => {
   beforeEach(() => {
     policyState.hasPermissions = true;
+    policyState.permissions = ['agent'];
     policyState.enabledFlags = [];
   });
 
@@ -45,5 +49,15 @@ describe('useForkModules', () => {
     const { isForkModuleEnabled } = useForkModules();
 
     expect(isForkModuleEnabled(FEATURE_FLAGS.PIX)).toBe(false);
+  });
+
+  it('shows Finance to an agent only with the permission', () => {
+    policyState.enabledFlags = [FEATURE_FLAGS.FINANCE];
+    const { isForkModuleEnabled } = useForkModules();
+    expect(isForkModuleEnabled(FEATURE_FLAGS.FINANCE)).toBe(false);
+    policyState.permissions = ['agent', 'finance_view'];
+    expect(isForkModuleEnabled(FEATURE_FLAGS.FINANCE)).toBe(true);
+    policyState.permissions = ['administrator'];
+    expect(isForkModuleEnabled(FEATURE_FLAGS.FINANCE)).toBe(true);
   });
 });

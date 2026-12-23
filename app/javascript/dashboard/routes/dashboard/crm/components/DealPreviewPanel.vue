@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useMapGetter } from 'dashboard/composables/store';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useCrmDealsStore } from 'dashboard/stores/crm/deals';
@@ -37,8 +38,11 @@ const showProposals = computed(() =>
 const showPix = computed(() =>
   getFeature.value(accountId.value, FEATURE_FLAGS.PIX)
 );
-const showFinance = computed(() =>
-  getFeature.value(accountId.value, FEATURE_FLAGS.FINANCE)
+const { canViewFinance } = useFinanceAccess();
+const showFinance = computed(
+  () =>
+    canViewFinance.value &&
+    getFeature.value(accountId.value, FEATURE_FLAGS.FINANCE)
 );
 
 const open = (record, visibleDeals, query = {}) => {

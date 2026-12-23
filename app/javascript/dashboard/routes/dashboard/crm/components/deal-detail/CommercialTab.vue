@@ -30,6 +30,8 @@ const chargePage = ref(1);
 const proposalCount = ref(0);
 const chargeCount = ref(0);
 const loadFailed = ref(false);
+// A colleague's sale: who may not see its payments is told so, not "none".
+const paymentsVisible = ref(true);
 const pageSize = 25;
 
 const load = async () => {
@@ -58,6 +60,8 @@ const load = async () => {
     charges.value = camelcaseKeys(chargeResponse?.data.payload || []);
     proposalCount.value = proposalResponse?.data.meta.count || 0;
     chargeCount.value = chargeResponse?.data.meta.count || 0;
+    paymentsVisible.value =
+      chargeResponse?.data.meta.payments_visible !== false;
   } catch {
     loadFailed.value = true;
   }
@@ -149,7 +153,11 @@ watch(
     <section v-if="showPix" class="min-w-0 p-4 border rounded-lg border-n-weak">
       <h2 class="mb-2 text-base font-medium">{{ t('PIX.NAV.TITLE') }}</h2>
       <p v-if="!charges.length" class="mb-0 text-sm text-n-slate-11">
-        {{ t('CRM.DEAL_DETAIL.COMMERCIAL.NO_CHARGES') }}
+        {{
+          paymentsVisible
+            ? t('CRM.DEAL_DETAIL.COMMERCIAL.NO_CHARGES')
+            : t('COMMERCIAL_CONTEXT.PAYMENTS_PRIVATE')
+        }}
       </p>
       <ul v-else class="p-0 m-0 list-none divide-y divide-n-weak">
         <CommercialPaymentRow

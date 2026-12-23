@@ -8,6 +8,7 @@
 #  active_at                :datetime
 #  auto_offline             :boolean          default(TRUE), not null
 #  availability             :integer          default("online"), not null
+#  finance_permissions      :string           default([]), not null, is an Array
 #  role                     :integer          default("agent")
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
@@ -28,6 +29,7 @@
 
 class AccountUser < ApplicationRecord
   include AvailabilityStatusable
+  include FinanceMember
 
   belongs_to :account
   belongs_to :user
@@ -60,7 +62,7 @@ class AccountUser < ApplicationRecord
   end
 
   def permissions
-    administrator? ? ['administrator'] : ['agent']
+    administrator? ? ['administrator'] : ['agent', *finance_permissions]
   end
 
   def push_event_data

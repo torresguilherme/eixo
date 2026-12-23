@@ -40,6 +40,13 @@ class Proposal < ApplicationRecord
 
   scope :ordered, -> { order(created_at: :desc) }
 
+  # Proposals follow the visibility of their deal; without a deal they are the team's.
+  def self.visible_to(account_user)
+    return all if account_user.nil? || account_user.administrator?
+
+    where(deal_id: nil).or(where(deal_id: account_user.account.deals.visible_to(account_user).select(:id)))
+  end
+
   # Human readable identifier shown in the dashboard and on the public page.
   def ref
     number

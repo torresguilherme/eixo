@@ -231,8 +231,8 @@ const createCharge = async ({ payload }) => {
           v-if="
             modules.pix &&
             active.deal.status !== 'lost' &&
-            active.payment.currency === 'BRL' &&
-            active.payment.referenceSource !== 'proposal'
+            active.payment?.currency === 'BRL' &&
+            active.payment?.referenceSource !== 'proposal'
           "
           xs
           ghost

@@ -67,6 +67,7 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::Ba
   # `idempotency_key` and returns the entry already saved instead of a second one.
   def create
     entry = Current.account.finance_transactions.new(permitted_params.merge(created_by: Current.user, idempotency_key: idempotency_key))
+    authorize entry, :save_changes?
     save_once(entry.slice(:amount, :kind, :finance_account_id)) do
       entry.save!
       entry
@@ -74,7 +75,11 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::Ba
   end
 
   def update
-    @finance_transaction.update!(permitted_params.merge(params.require(:finance_transaction).permit(:lock_version, :change_reason)))
+    @finance_transaction.assign_attributes(
+      permitted_params.merge(params.require(:finance_transaction).permit(:lock_version, :change_reason))
+    )
+    authorize @finance_transaction, :save_changes?
+    @finance_transaction.save!
   end
 
   def destroy

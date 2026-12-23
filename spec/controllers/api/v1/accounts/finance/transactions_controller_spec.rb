@@ -4,6 +4,11 @@ RSpec.describe 'Finance transactions API', type: :request do
   let(:account) { create(:account) }
   let(:administrator) { create(:user, :administrator, account: account) }
   let(:agent) { create(:user, account: account) }
+  let(:finance_viewer) do
+    create(:user, account: account).tap do |user|
+      user.account_users.first.update!(finance_permissions: %w[finance_view finance_export])
+    end
+  end
   let(:finance_account) { create(:finance_account, account: account) }
 
   before { account.enable_features!('finance') }
@@ -12,7 +17,7 @@ RSpec.describe 'Finance transactions API', type: :request do
     let!(:transaction) { create(:finance_transaction, account: account, finance_account: finance_account, description: 'Venda A') }
 
     it 'returns the transactions of the account' do
-      get "/api/v1/accounts/#{account.id}/finance/transactions", headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/transactions", headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload'].pluck('id')).to eq([transaction.id])
@@ -22,14 +27,14 @@ RSpec.describe 'Finance transactions API', type: :request do
       create(:finance_transaction, account: account, finance_account: finance_account, kind: 'expense')
 
       get "/api/v1/accounts/#{account.id}/finance/transactions",
-          params: { kind: 'expense' }, headers: agent.create_new_auth_token
+          params: { kind: 'expense' }, headers: finance_viewer.create_new_auth_token
 
       expect(response.parsed_body['payload'].length).to eq(1)
     end
 
     it 'returns unprocessable entity for a malformed start date' do
       get "/api/v1/accounts/#{account.id}/finance/transactions",
-          params: { start_date: 'not-a-date' }, headers: agent.create_new_auth_token
+          params: { start_date: 'not-a-date' }, headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['error']).to eq(I18n.t('errors.date_range.invalid'))
@@ -37,7 +42,7 @@ RSpec.describe 'Finance transactions API', type: :request do
 
     it 'returns unprocessable entity for an unknown status' do
       get "/api/v1/accounts/#{account.id}/finance/transactions",
-          params: { status: 'nope' }, headers: agent.create_new_auth_token
+          params: { status: 'nope' }, headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['error']).to eq(I18n.t('errors.filter.invalid'))
@@ -46,7 +51,7 @@ RSpec.describe 'Finance transactions API', type: :request do
     it 'does not return transactions from another account' do
       other = create(:finance_transaction)
 
-      get "/api/v1/accounts/#{account.id}/finance/transactions", headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/transactions", headers: finance_viewer.create_new_auth_token
 
       expect(response.parsed_body['payload'].pluck('id')).not_to include(other.id)
     end
@@ -55,7 +60,7 @@ RSpec.describe 'Finance transactions API', type: :request do
       it 'returns unauthorized' do
         account.disable_features!('finance')
 
-        get "/api/v1/accounts/#{account.id}/finance/transactions", headers: agent.create_new_auth_token
+        get "/api/v1/accounts/#{account.id}/finance/transactions", headers: finance_viewer.create_new_auth_token
 
         expect(response).to have_http_status(:unauthorized)
       end
@@ -75,7 +80,7 @@ RSpec.describe 'Finance transactions API', type: :request do
       create(:finance_transaction, account: account, finance_account: finance_account,
                                    kind: 'income', status: 'paid', amount: 200)
 
-      get "/api/v1/accounts/#{account.id}/finance/transactions/summary", headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/transactions/summary", headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload']['income']['paid']).to eq(200.0)
@@ -87,7 +92,7 @@ RSpec.describe 'Finance transactions API', type: :request do
                                    kind: 'income', status: 'paid', amount: 42)
 
       get "/api/v1/accounts/#{account.id}/finance/transactions/summary",
-          params: { currency: 'USD' }, headers: agent.create_new_auth_token
+          params: { currency: 'USD' }, headers: finance_viewer.create_new_auth_token
 
       expect(response.parsed_body['payload']['currency']).to eq('USD')
       expect(response.parsed_body['payload']['income']['paid']).to eq(42.0)
@@ -95,7 +100,7 @@ RSpec.describe 'Finance transactions API', type: :request do
 
     it 'accepts a valid date range' do
       get "/api/v1/accounts/#{account.id}/finance/transactions/summary",
-          params: { start_date: '2026-01-01', end_date: '2026-01-31' }, headers: agent.create_new_auth_token
+          params: { start_date: '2026-01-01', end_date: '2026-01-31' }, headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload']['period']['start_date']).to be_present
@@ -103,7 +108,7 @@ RSpec.describe 'Finance transactions API', type: :request do
 
     it 'returns unprocessable entity for a malformed end date' do
       get "/api/v1/accounts/#{account.id}/finance/transactions/summary",
-          params: { end_date: 'not-a-date' }, headers: agent.create_new_auth_token
+          params: { end_date: 'not-a-date' }, headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
@@ -115,7 +120,7 @@ RSpec.describe 'Finance transactions API', type: :request do
     end
 
     it 'returns the matching entries as a CSV attachment' do
-      get "/api/v1/accounts/#{account.id}/finance/transactions/export", headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/transactions/export", headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:success)
       expect(response.content_type).to include('text/csv')
@@ -127,7 +132,7 @@ RSpec.describe 'Finance transactions API', type: :request do
       account.update!(locale: 'pt_BR')
       transaction.update!(description: 'Peças "A" & B', amount: 12.5)
 
-      get "/api/v1/accounts/#{account.id}/finance/transactions/export", headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/transactions/export", headers: finance_viewer.create_new_auth_token
 
       content = response.body.dup.force_encoding('UTF-8')
       expect(content).to start_with("\uFEFF")
@@ -140,7 +145,7 @@ RSpec.describe 'Finance transactions API', type: :request do
                                    kind: 'expense', description: 'Compra Export')
 
       get "/api/v1/accounts/#{account.id}/finance/transactions/export",
-          params: { kind: 'expense' }, headers: agent.create_new_auth_token
+          params: { kind: 'expense' }, headers: finance_viewer.create_new_auth_token
 
       expect(response.body).to include('Compra Export')
       expect(response.body).not_to include('Venda Export')
@@ -266,7 +271,7 @@ RSpec.describe 'Finance transactions API', type: :request do
       patch "#{base_path}/#{entry.id}", params: { finance_transaction: { amount: '120.00' } },
                                         headers: administrator.create_new_auth_token, as: :json
 
-      get "#{base_path}/#{entry.id}/history", headers: agent.create_new_auth_token
+      get "#{base_path}/#{entry.id}/history", headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:success)
       payload = response.parsed_body['payload']
@@ -369,7 +374,7 @@ RSpec.describe 'Finance transactions API', type: :request do
       end.to change(FinanceTransaction, :count).by(1)
       expect(response.parsed_body['payload']).to include('kind' => 'expense', 'amount' => 25.5, 'reversal_of_id' => paid.id)
 
-      get "#{base_path}/#{paid.id}", headers: agent.create_new_auth_token
+      get "#{base_path}/#{paid.id}", headers: finance_viewer.create_new_auth_token
       expect(response.parsed_body.dig('payload', 'refunds')).to contain_exactly(a_hash_including('amount' => 25.5, 'status' => 'paid'))
     end
 
@@ -388,17 +393,17 @@ RSpec.describe 'Finance transactions API', type: :request do
       ahead = create(:finance_transaction, account: account, finance_account: finance_account, due_date: 3.days.from_now)
       create(:finance_transaction, account: account, finance_account: finance_account, due_date: 3.days.ago, status: 'paid')
 
-      get base_path, params: { due: 'overdue' }, headers: agent.create_new_auth_token
+      get base_path, params: { due: 'overdue' }, headers: finance_viewer.create_new_auth_token
       expect(response.parsed_body['payload'].pluck('id', 'overdue')).to eq([[late.id, true]])
 
-      get base_path, params: { due: 'upcoming' }, headers: agent.create_new_auth_token
+      get base_path, params: { due: 'upcoming' }, headers: finance_viewer.create_new_auth_token
       expect(response.parsed_body['payload'].pluck('id')).to eq([ahead.id])
     end
 
     it 'tells the app whether an entry can be deleted' do
       paid = create(:finance_transaction, account: account, finance_account: finance_account, status: 'paid')
 
-      get "#{base_path}/#{paid.id}", headers: agent.create_new_auth_token
+      get "#{base_path}/#{paid.id}", headers: finance_viewer.create_new_auth_token
 
       expect(response.parsed_body['payload']['deletable']).to be(false)
     end

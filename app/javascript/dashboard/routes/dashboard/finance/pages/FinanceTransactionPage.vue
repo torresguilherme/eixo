@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import camelcaseKeys from 'camelcase-keys';
 import FinanceTransactionsAPI from 'dashboard/api/finance/transactions';
 import { useAlert } from 'dashboard/composables';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useFinanceTransactionsStore } from 'dashboard/stores/finance/transactions';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
@@ -28,7 +28,8 @@ const { accountId, accountScopedRoute, route } = useAccount();
 const { run, isPending } = useAbortableRequest();
 const transaction = ref(null);
 
-const { isAdmin } = useAdmin();
+const { canManageFinance, canConfirmFinance, canCorrectFinance } =
+  useFinanceAccess();
 const store = useFinanceTransactionsStore();
 const formRef = ref(null);
 const actionRef = ref(null);
@@ -85,6 +86,24 @@ const canReopen = computed(() => {
     !(refundedAmount > 0)
   );
 });
+
+const hasActions = computed(
+  () =>
+    canManageFinance.value || canConfirmFinance.value || canCorrectFinance.value
+);
+// Changing a confirmed entry is a correction; a planned one is a plain edit.
+const canEdit = computed(
+  () =>
+    isEditable(transaction.value) &&
+    (transaction.value.status === 'paid'
+      ? canCorrectFinance.value
+      : canManageFinance.value)
+);
+const canChangeStatus = computed(() =>
+  transaction.value.everConfirmed
+    ? canCorrectFinance.value
+    : canManageFinance.value
+);
 
 const load = async () => {
   transaction.value = null;
@@ -218,12 +237,12 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
           </ul>
         </div>
         <div
-          v-if="isAdmin"
+          v-if="hasActions"
           class="flex flex-wrap gap-2 mt-5"
           data-test="finance-entry-actions"
         >
           <Button
-            v-if="transaction.status === 'planned'"
+            v-if="canConfirmFinance && transaction.status === 'planned'"
             size="sm"
             color="blue"
             icon="i-lucide-check"
@@ -231,7 +250,7 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
             @click="actionRef?.open('settle', transaction)"
           />
           <Button
-            v-if="isEditable(transaction)"
+            v-if="canEdit"
             size="sm"
             color="slate"
             variant="outline"
@@ -240,7 +259,7 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
             @click="formRef?.open({ transaction })"
           />
           <Button
-            v-if="transaction.refundable"
+            v-if="canCorrectFinance && transaction.refundable"
             size="sm"
             color="slate"
             variant="outline"
@@ -249,7 +268,7 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
             @click="actionRef?.open('refund', transaction)"
           />
           <Button
-            v-if="canReopen"
+            v-if="canChangeStatus && canReopen"
             size="sm"
             color="slate"
             variant="ghost"
@@ -257,7 +276,7 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
             @click="actionRef?.open('reopen', transaction)"
           />
           <Button
-            v-if="transaction.cancelable"
+            v-if="canChangeStatus && transaction.cancelable"
             size="sm"
             color="ruby"
             variant="ghost"

@@ -122,6 +122,32 @@
           "INPUT": "Search for agents"
         }
       }
+    },
+    "FINANCE": {
+      "TITLE": "Finance access",
+      "DESCRIPTION": "With nothing selected, this person only sees the payments of their own deals.",
+      "OPTIONS": {
+        "VIEW": {
+          "LABEL": "View Finance",
+          "HINT": "Balances, payables and receivables, indicators and what the whole team received."
+        },
+        "MANAGE": {
+          "LABEL": "Create and edit planned entries",
+          "HINT": "Includes cancelling or deleting what was not confirmed yet."
+        },
+        "CONFIRM": {
+          "LABEL": "Confirm payments",
+          "HINT": "Mark as paid or received, and record a Pix that already arrived."
+        },
+        "CORRECT": {
+          "LABEL": "Correct and refund",
+          "HINT": "Change or cancel confirmed entries and register refunds."
+        },
+        "EXPORT": {
+          "LABEL": "Export",
+          "HINT": "Download the entries as CSV."
+        }
+      }
     }
   }
 }

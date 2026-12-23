@@ -1,4 +1,9 @@
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import {
+  ADMINISTRATOR_ROLE,
+  FINANCE_PERMISSIONS,
+  ROLES,
+} from 'dashboard/constants/permissions';
 import { usePolicy } from 'dashboard/composables/usePolicy';
 
 // EIXO fork navigation groups mapped to the feature flag that guards their
@@ -17,13 +22,16 @@ export const FORK_MODULE_FLAGS = {
 // The fork modules are part of the core and free on every installation type:
 // they are never paywalled, so only the account feature flag (chosen by the
 // installation owner) and the user role decide whether they are shown.
-const FORK_MODULE_PERMISSIONS = ['administrator', 'agent'];
+// Finance is the exception: agents only see it when an administrator allowed.
+const MODULE_PERMISSIONS = {
+  [FEATURE_FLAGS.FINANCE]: [ADMINISTRATOR_ROLE, FINANCE_PERMISSIONS.VIEW],
+};
 
 export function useForkModules() {
   const { checkPermissions, isFeatureFlagEnabled } = usePolicy();
 
   const isForkModuleEnabled = featureFlag =>
-    checkPermissions(FORK_MODULE_PERMISSIONS) &&
+    checkPermissions(MODULE_PERMISSIONS[featureFlag] || ROLES) &&
     isFeatureFlagEnabled(featureFlag);
 
   return { isForkModuleEnabled };

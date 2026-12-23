@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_210000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -56,6 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_200000) do
     t.bigint "agent_capacity_policy_id"
     t.boolean "accepts_conversations", default: true, null: false
     t.boolean "accepts_calls", default: true, null: false
+    t.string "finance_permissions", default: [], null: false, array: true
     t.index ["account_id", "user_id"], name: "uniq_user_id_per_account_id", unique: true
     t.index ["account_id"], name: "index_account_users_on_account_id"
     t.index ["agent_capacity_policy_id"], name: "index_account_users_on_agent_capacity_policy_id"

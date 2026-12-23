@@ -11,7 +11,7 @@ import { useI18n } from 'vue-i18n';
 import { useListLoad } from 'dashboard/composables/useListLoad';
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 import { useAlert } from 'dashboard/composables';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useMapGetter } from 'dashboard/composables/store';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
@@ -56,7 +56,12 @@ const { t } = useI18n();
 const { isPending: isLoading, loadError, load } = useListLoad();
 const showTransactionColumns =
   useBreakpoints(breakpointsTailwind).greaterOrEqual('md');
-const { isAdmin } = useAdmin();
+const {
+  canManageFinance,
+  canConfirmFinance,
+  canCorrectFinance,
+  canExportFinance,
+} = useFinanceAccess();
 const { accountId, accountScopedRoute } = useAccount();
 const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
 const showPix = computed(() =>
@@ -81,16 +86,26 @@ const filters = reactive({
   endDate: '',
 });
 
+const hasRowActions = computed(
+  () =>
+    canManageFinance.value || canConfirmFinance.value || canCorrectFinance.value
+);
+// Changing a confirmed entry is a correction; a planned one is a plain edit.
+const canEdit = transaction =>
+  isEditable(transaction) &&
+  (transaction.status === 'paid'
+    ? canCorrectFinance.value
+    : canManageFinance.value);
+
 // With a filter on, an empty list means "nothing matches", not "nothing yet".
 const hasFilters = computed(
   () =>
     view.value !== FINANCE_VIEWS[0].value ||
     Object.values(filters).some(Boolean)
 );
-// Only administrators record entries, so a member is told where entries come
-// from instead of being asked to create one.
+// Who cannot record entries is told where entries come from instead of being asked to create one.
 const emptySteps = computed(() =>
-  isAdmin.value
+  canManageFinance.value
     ? [
         t('FINANCE.TRANSACTIONS.EMPTY_STEP_1'),
         t('FINANCE.TRANSACTIONS.EMPTY_STEP_2'),
@@ -394,6 +409,7 @@ const clearFilters = () => {
         @update:model-value="handleCurrencyChange"
       />
       <Button
+        v-if="canExportFinance"
         size="sm"
         color="slate"
         variant="outline"
@@ -403,7 +419,7 @@ const clearFilters = () => {
         @click="handleExport"
       />
       <Button
-        v-if="isAdmin"
+        v-if="canManageFinance"
         size="sm"
         color="blue"
         icon="i-lucide-plus"
@@ -416,7 +432,7 @@ const clearFilters = () => {
       <PixReceipts
         v-if="showPix"
         :key="accountId"
-        :can-reconcile="isAdmin"
+        :can-reconcile="canConfirmFinance"
         @reconciled="refresh"
       />
       <div class="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-6">
@@ -520,7 +536,7 @@ const clearFilters = () => {
         :subtitle="
           hasFilters
             ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
-            : isAdmin
+            : canManageFinance
               ? t('FINANCE.TRANSACTIONS.EMPTY_SUBTITLE')
               : t('FINANCE.TRANSACTIONS.EMPTY_SUBTITLE_MEMBER')
         "
@@ -539,7 +555,7 @@ const clearFilters = () => {
           />
           <template v-else>
             <Button
-              v-if="isAdmin"
+              v-if="canManageFinance"
               color="blue"
               :label="t('FINANCE.TRANSACTIONS.NEW')"
               @click="handleCreate"
@@ -573,7 +589,7 @@ const clearFilters = () => {
             <th class="text-end">
               {{ t('FINANCE.TRANSACTIONS.COLUMNS.AMOUNT') }}
             </th>
-            <th v-if="isAdmin" class="text-end">
+            <th v-if="hasRowActions" class="text-end">
               {{ t('FINANCE.TRANSACTIONS.COLUMNS.ACTIONS') }}
             </th>
           </tr>
@@ -653,10 +669,10 @@ const clearFilters = () => {
             >
               {{ signedAmount(transaction) }}
             </td>
-            <td v-if="isAdmin">
+            <td v-if="hasRowActions">
               <RecordTableActions>
                 <Button
-                  v-if="transaction.status === 'planned'"
+                  v-if="canConfirmFinance && transaction.status === 'planned'"
                   variant="ghost"
                   color="slate"
                   size="xs"
@@ -666,7 +682,7 @@ const clearFilters = () => {
                   @click="handleSettle(transaction)"
                 />
                 <Button
-                  v-if="isEditable(transaction)"
+                  v-if="canEdit(transaction)"
                   variant="ghost"
                   color="slate"
                   size="xs"
@@ -676,7 +692,7 @@ const clearFilters = () => {
                 />
                 <!-- Whatever was ever confirmed is kept: it is cancelled or refunded on its page. -->
                 <ConfirmButton
-                  v-if="transaction.deletable"
+                  v-if="canManageFinance && transaction.deletable"
                   variant="ghost"
                   color="slate"
                   confirm-color="ruby"

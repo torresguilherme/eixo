@@ -4,6 +4,11 @@ RSpec.describe 'Finance categories API', type: :request do
   let(:account) { create(:account) }
   let(:administrator) { create(:user, :administrator, account: account) }
   let(:agent) { create(:user, account: account) }
+  let(:finance_viewer) do
+    create(:user, account: account).tap do |user|
+      user.account_users.first.update!(finance_permissions: %w[finance_view finance_export])
+    end
+  end
 
   before { account.enable_features!('finance') }
 
@@ -11,7 +16,7 @@ RSpec.describe 'Finance categories API', type: :request do
     let!(:finance_category) { create(:finance_category, account: account, name: 'Vendas') }
 
     it 'returns the categories of the account' do
-      get "/api/v1/accounts/#{account.id}/finance/categories", headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/categories", headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload'].pluck('id')).to eq([finance_category.id])

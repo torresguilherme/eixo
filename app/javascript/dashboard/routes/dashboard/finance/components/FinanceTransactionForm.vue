@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
@@ -74,6 +75,8 @@ const kindOptions = computed(() => [
   { value: 'expense', label: t('FINANCE.KINDS.EXPENSE') },
 ]);
 
+// Whoever cannot confirm payments records entries as planned.
+const { canConfirmFinance } = useFinanceAccess();
 const statusOptions = computed(() => {
   const side = form.kind.toUpperCase();
   return [
@@ -87,7 +90,10 @@ const statusOptions = computed(() => {
       label: t(situationLabelKey({ kind: form.kind, status: 'paid' })),
       hint: t(`FINANCE.TRANSACTIONS.FORM.STATUS_HINT.PAID_${side}`),
     },
-  ];
+  ].filter(
+    ({ value }) =>
+      value !== 'paid' || canConfirmFinance.value || form.status === 'paid'
+  );
 });
 
 // An account that was switched off only stays available to the entry already in it.

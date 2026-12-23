@@ -10,5 +10,7 @@ json.available_name resource.available_name
 json.custom_attributes resource.custom_attributes if resource.custom_attributes.present?
 json.name resource.name
 json.role resource.role
+# Only administrators see (and change) what each person may do in Finance.
+json.finance_permissions resource.current_account_user&.finance_permissions || [] if local_assigns[:include_finance_permissions]
 json.thumbnail resource.avatar_url
 json.custom_role_id resource.current_account_user&.custom_role_id if ChatwootApp.enterprise?

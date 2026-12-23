@@ -4,6 +4,7 @@ class FinanceTransaction < ApplicationRecord
   before_save :record_paid_at
   include FinanceTransactionDates
   include FinanceTransactionLifecycle
+  include FinanceTransactionPermissions
   include FinanceTransactionHistory
   include CanonicalMoney
 

@@ -36,6 +36,7 @@ RSpec.describe 'Pix charges from a proposal', type: :request do
     legacy = create(:pix_charge, account: account, proposal: proposal)
     direct = create(:pix_charge, account: account, deal: deal, status: :paid)
     create(:pix_charge, account: account)
+    account.account_users.find_by(user: agent).update!(finance_permissions: ['finance_view'])
 
     get path, params: { deal_id: deal.id }, headers: agent.create_new_auth_token
 

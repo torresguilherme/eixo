@@ -57,11 +57,22 @@ class Api::V1::Accounts::Conversations::CommercialRefsController < Api::V1::Acco
       next if record.nil?
 
       base = { message_id: link[:message_id], type: link[:type], id: record.id }
-      deal_id = deal_of(record)
-      next base.merge(available: false) if deal_id && visible_deal_ids.exclude?(deal_id)
+      next base.merge(available: false) unless available?(record)
 
       base.merge(available: true).merge(link[:type] == 'proposal' ? proposal_json(record) : charge_json(record))
     end
+  end
+
+  def available?(record)
+    deal_id = deal_of(record)
+    return false if deal_id && visible_deal_ids.exclude?(deal_id)
+
+    record.is_a?(Proposal) || visible_charge_ids.include?(record.id)
+  end
+
+  # The payment status of a colleague's sale stays private (Finance::Access).
+  def visible_charge_ids
+    @visible_charge_ids ||= scope.payments.pix_charges.where(id: records.values.grep(PixCharge).map(&:id)).pluck(:id)
   end
 
   def proposal_json(proposal)

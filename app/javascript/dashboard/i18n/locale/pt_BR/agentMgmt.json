@@ -122,6 +122,32 @@
           "INPUT": "Pesquisar por agentes"
         }
       }
+    },
+    "FINANCE": {
+      "TITLE": "Acesso ao Financeiro",
+      "DESCRIPTION": "Sem nenhuma opção marcada, a pessoa vê só os pagamentos das próprias negociações.",
+      "OPTIONS": {
+        "VIEW": {
+          "LABEL": "Ver o Financeiro",
+          "HINT": "Saldos, contas a pagar e a receber, indicadores e recebimentos de toda a equipe."
+        },
+        "MANAGE": {
+          "LABEL": "Criar e editar lançamentos previstos",
+          "HINT": "Inclui cancelar ou excluir o que ainda não foi confirmado."
+        },
+        "CONFIRM": {
+          "LABEL": "Confirmar pagamentos",
+          "HINT": "Marcar como pago ou recebido e lançar um Pix que já caiu."
+        },
+        "CORRECT": {
+          "LABEL": "Corrigir e estornar",
+          "HINT": "Alterar ou cancelar lançamentos confirmados e registrar estornos."
+        },
+        "EXPORT": {
+          "LABEL": "Exportar",
+          "HINT": "Baixar os lançamentos em CSV."
+        }
+      }
     }
   }
 }

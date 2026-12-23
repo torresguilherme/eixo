@@ -4,6 +4,11 @@ RSpec.describe 'Finance accounts API', type: :request do
   let(:account) { create(:account) }
   let(:administrator) { create(:user, :administrator, account: account) }
   let(:agent) { create(:user, account: account) }
+  let(:finance_viewer) do
+    create(:user, account: account).tap do |user|
+      user.account_users.first.update!(finance_permissions: %w[finance_view finance_export])
+    end
+  end
 
   before { account.enable_features!('finance') }
 
@@ -11,7 +16,7 @@ RSpec.describe 'Finance accounts API', type: :request do
     let!(:finance_account) { create(:finance_account, account: account, name: 'Banco A') }
 
     it 'returns the financial accounts of the account' do
-      get "/api/v1/accounts/#{account.id}/finance/accounts", headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/accounts", headers: finance_viewer.create_new_auth_token
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload'].pluck('id')).to eq([finance_account.id])
@@ -24,7 +29,7 @@ RSpec.describe 'Finance accounts API', type: :request do
       end
       create(:finance_transaction, account: account, finance_account: finance_account, kind: 'income', status: 'planned', amount: 999)
 
-      get "/api/v1/accounts/#{account.id}/finance/accounts", headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/accounts", headers: finance_viewer.create_new_auth_token
 
       expect(response.parsed_body['payload'].first['current_balance']).to eq(130.0)
     end
@@ -32,7 +37,7 @@ RSpec.describe 'Finance accounts API', type: :request do
     it 'does not return accounts from another account' do
       other = create(:finance_account)
 
-      get "/api/v1/accounts/#{account.id}/finance/accounts", headers: agent.create_new_auth_token
+      get "/api/v1/accounts/#{account.id}/finance/accounts", headers: finance_viewer.create_new_auth_token
 
       expect(response.parsed_body['payload'].pluck('id')).not_to include(other.id)
     end
@@ -40,7 +45,7 @@ RSpec.describe 'Finance accounts API', type: :request do
 
   describe 'GET /api/v1/accounts/{account.id}/finance/accounts for an account without any' do
     it 'creates the default BRL cash account once so a transaction always has an account' do
-      2.times { get "/api/v1/accounts/#{account.id}/finance/accounts", headers: agent.create_new_auth_token }
+      2.times { get "/api/v1/accounts/#{account.id}/finance/accounts", headers: finance_viewer.create_new_auth_token }
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload'].pluck('name')).to eq([I18n.t('finance.default_account_name')])

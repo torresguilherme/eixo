@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import camelcaseKeys from 'camelcase-keys';
 import ContactsAPI from 'dashboard/api/contacts';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import Button from 'dashboard/components-next/button/Button.vue';
 
@@ -14,6 +15,7 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 const { accountId, accountScopedRoute } = useAccount();
+const { canViewFinance } = useFinanceAccess();
 const { run, abort, isPending } = useAbortableRequest();
 const entries = ref([]);
 const nextCursor = ref(null);
@@ -60,9 +62,11 @@ const eventRoute = ({ data, dealId, kind }) => {
       proposalId: data.proposalId,
     });
   if (data.transactionId)
-    return accountScopedRoute('finance_transaction_index', {
-      transactionId: data.transactionId,
-    });
+    return canViewFinance.value
+      ? accountScopedRoute('finance_transaction_index', {
+          transactionId: data.transactionId,
+        })
+      : null;
   if (data.chargeId)
     return accountScopedRoute('pix_detail_index', { chargeId: data.chargeId });
   if (data.conversationId)

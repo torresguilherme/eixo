@@ -3,7 +3,8 @@
 # Every relation is built from the account (tenant isolation) and passes the
 # member's deal visibility: with "each agent sees their own deals" on, a
 # proposal, Pix charge, task or finance entry tied to a deal the agent cannot
-# see is left out, even when it names this contact. Records with no deal stay
+# see is left out, even when it names this contact. Payments follow the stricter
+# rule of Finance::Access (their own sales, unless Finance was opened to them). Records with no deal stay
 # visible, as they do on their own module pages. Modules that are switched off
 # return nothing.
 class CrmPipeline::Contacts::Scope
@@ -19,6 +20,10 @@ class CrmPipeline::Contacts::Scope
 
   def crm?
     module?('crm_pipeline')
+  end
+
+  def payments
+    @payments ||= Finance::Access.new(account: account, account_user: account_user)
   end
 
   def visible_deals
@@ -53,7 +58,7 @@ class CrmPipeline::Contacts::Scope
   def pix_charges
     return account.pix_charges.none unless module?('pix')
 
-    charges = account.pix_charges
+    charges = payments.pix_charges
     candidates = charges.where(contact_id: contact.id).or(charges.where(deal_id: deal_ids))
                         .or(charges.where(proposal_id: proposals.select(:id)))
     visible_charge_deals(candidates)
@@ -62,7 +67,7 @@ class CrmPipeline::Contacts::Scope
   def finance_transactions
     return account.finance_transactions.none unless module?('finance')
 
-    entries = account.finance_transactions
+    entries = payments.transactions
     related = entries.where(contact_id: contact.id).or(entries.where(deal_id: deal_ids))
     direct = related.where(pix_charge_id: nil)
     restrict(direct.or(entries.where(pix_charge_id: pix_charges.select(:id))))

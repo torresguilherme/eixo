@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useMapGetter } from 'dashboard/composables/store';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import PixChargesAPI from 'dashboard/api/pix/charges';
@@ -41,8 +42,11 @@ const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
 const showPix = computed(() =>
   isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.PIX)
 );
-const showFinance = computed(() =>
-  isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.FINANCE)
+const { canManageFinance } = useFinanceAccess();
+const showFinance = computed(
+  () =>
+    canManageFinance.value &&
+    isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.FINANCE)
 );
 const { draftInDealConversation } = useDraftInDealConversation();
 
@@ -66,7 +70,10 @@ const isCheckingPix = ref(false);
 
 // A Pix is only meaningful once the client accepted the proposal.
 const canGeneratePix = computed(
-  () => showPix.value && proposal.value?.status === 'accepted'
+  () =>
+    showPix.value &&
+    proposal.value?.status === 'accepted' &&
+    proposal.value?.paymentsVisible !== false
 );
 
 // A member may only edit a draft and move it to "sent"; recording the customer

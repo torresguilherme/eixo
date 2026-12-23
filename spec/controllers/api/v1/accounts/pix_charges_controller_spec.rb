@@ -8,7 +8,7 @@ RSpec.describe 'Pix charges API', type: :request do
   before { account.enable_features!('pix') }
 
   describe 'GET /api/v1/accounts/{account.id}/pix_charges' do
-    let!(:charge) { create(:pix_charge, account: account, description: 'Cobrança A') }
+    let!(:charge) { create(:pix_charge, account: account, created_by: agent, description: 'Cobrança A') }
 
     it 'returns the charges of the account' do
       get "/api/v1/accounts/#{account.id}/pix_charges", headers: agent.create_new_auth_token
@@ -18,7 +18,7 @@ RSpec.describe 'Pix charges API', type: :request do
     end
 
     it 'filters by status' do
-      create(:pix_charge, account: account, status: 'paid')
+      create(:pix_charge, account: account, created_by: agent, status: 'paid')
 
       get "/api/v1/accounts/#{account.id}/pix_charges", params: { status: 'paid' },
                                                         headers: agent.create_new_auth_token
@@ -70,7 +70,7 @@ RSpec.describe 'Pix charges API', type: :request do
   end
 
   describe 'GET /api/v1/accounts/{account.id}/pix_charges/{id}' do
-    let(:charge) { create(:pix_charge, account: account) }
+    let(:charge) { create(:pix_charge, account: account, created_by: agent) }
 
     it 'returns the charge with its BR Code and hides the webhook from a member' do
       get "/api/v1/accounts/#{account.id}/pix_charges/#{charge.id}", headers: agent.create_new_auth_token
@@ -166,7 +166,7 @@ RSpec.describe 'Pix charges API', type: :request do
   end
 
   describe 'PUT /api/v1/accounts/{account.id}/pix_charges/{id}' do
-    let(:charge) { create(:pix_charge, account: account) }
+    let(:charge) { create(:pix_charge, account: account, created_by: agent) }
 
     it 'lets an administrator mark the charge as paid and stamps paid_at' do
       put "/api/v1/accounts/#{account.id}/pix_charges/#{charge.id}",

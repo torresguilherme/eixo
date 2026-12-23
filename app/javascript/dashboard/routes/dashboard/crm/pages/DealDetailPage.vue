@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useMapGetter } from 'dashboard/composables/store';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useAlert } from 'dashboard/composables';
@@ -43,8 +44,11 @@ const showProposals = computed(() =>
 const showPix = computed(() =>
   isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.PIX)
 );
-const showFinance = computed(() =>
-  isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.FINANCE)
+const { canViewFinance } = useFinanceAccess();
+const showFinance = computed(
+  () =>
+    canViewFinance.value &&
+    isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.FINANCE)
 );
 
 const dealId = computed(() => Number(route.params.dealId));

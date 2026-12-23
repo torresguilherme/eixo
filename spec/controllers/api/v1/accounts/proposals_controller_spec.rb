@@ -96,6 +96,7 @@ RSpec.describe 'Proposals API', type: :request do
     end
 
     it 'reports only what paid Pix charges brought in' do
+      proposal.update!(created_by: agent)
       create(:pix_charge, account: account, proposal: proposal, amount: 40, status: 'paid')
       create(:pix_charge, account: account, proposal: proposal, amount: 25, status: 'pending')
 
