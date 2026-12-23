@@ -9,9 +9,12 @@ beta.20. A beta.20 só será publicada com autorização.
 
 ## Estado
 
-- Produção: 0.8.0-beta.19, revisão `5bb0b02459`, desde 22/12/2026.
-  Detalhes em [BETA_19_PUBLICACAO_CONTROLADA.md](BETA_19_PUBLICACAO_CONTROLADA.md).
+- **Produção:** 0.8.0-beta.20, revisão `a59d865967`, desde
+  22/12/2026 às 23h43. Detalhes em
+  [BETA_20_PUBLICACAO_CONTROLADA.md](BETA_20_PUBLICACAO_CONTROLADA.md).
   O Agente de IA continua pausado.
+- **Fase 5:** encerrada. Relatório em
+  [FASE_5_RELATORIO_FINAL.md](FASE_5_RELATORIO_FINAL.md).
 - Branch `feat/maturidade-produto-f5`, worktree `tmp/fase5-worktree`,
   criada a partir do `main` publicado.
 - Fora do escopo: P2 do agente, Meta, ERP, automação de marketing,
@@ -740,8 +743,43 @@ bloqueia `pull_request_target` em repositórios públicos por padrão. As
 passa a usar `pull_request`, que dá um token só de leitura e basta para
 validar o título. A política da conta não foi alterada.
 
+### Merge, tag e publicação (23/12/2026)
+
+- **PR #58:** CI 16/16 verde em `1782a2cfeb`. Merge com commit de merge
+  em `9d1bf9db27`. O CI do `main` passou.
+- **Alerta novo do axios (GHSA-6746-99mh-37fc, alto):** o Dependabot o
+  abriu logo após o merge. O axios foi para 1.21.0 no PR #59 (17/17),
+  com merge em `a59d865967`, antes da tag. O CI do `main` passou de
+  novo.
+- **Correção de um registro anterior:** este documento dizia que a
+  atualização do jwt estava bloqueada por googleauth, signet e
+  twilio-ruby. Estava errado: existe um caminho compatível, descrito em
+  [EXCECOES_DE_SEGURANCA.md](EXCECOES_DE_SEGURANCA.md). Ele não foi
+  feito agora porque toca integrações que só se validam com chamadas
+  reais.
+- **Tag e imagens:** a tag `v0.8.0-beta.20` e o pré-release ficaram em
+  `a59d865967`. Imagens:
+  - índice `b0d709fd30…`;
+  - amd64 `a0f9fa80bb…`;
+  - arm64 `9aa718b98a…`.
+
+  A revisão e a versão nos rótulos conferem.
+- **VPS:**
+  - pré-voo saudável;
+  - backup `beta20-20261222-233930` restaurado e conferido;
+  - corte sem migrações;
+  - `BETA20_SMOKE_OK` com todos os módulos;
+  - contagens de registros iguais antes e depois;
+  - HTTPS, versão, revisão e login no Chromium conferidos.
+
+  Não houve rollback.
+- **Fica para depois:** o Funil (cerca de 2,3 s com 1.500 negociações)
+  como oportunidade futura, o jwt 3.3.1 até 21/01/2027 e as ferramentas
+  de lint (domutils).
+
 ## Próxima ação
 
-Push de `236ee045eb` e CI completo do PR #58; depois merge, CI do
-`main`, Dependabot, tag `v0.8.0-beta.20`, imagens e corte na VPS com
-`tmp/beta20-*.sh` e `tmp/beta20-smoke.rb`.
+A Fase 5 está encerrada. O próximo passo é decidir a validação
+comercial da 0.9.0 a partir de
+[PLANO_0_9_0_VALIDACAO_COMERCIAL.md](PLANO_0_9_0_VALIDACAO_COMERCIAL.md).
+Nada da 0.9.0 foi iniciado.
