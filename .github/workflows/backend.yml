@@ -153,7 +153,7 @@ jobs:
           fi
 
       - name: Upload Rails log
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: rails-log-${{ matrix.ci_node_index }}
