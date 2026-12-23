@@ -2,6 +2,7 @@
   "INBOX": {
     "LIST": {
       "TITLE": "My Inbox",
+      "OPTIONS": "Notification options",
       "DISPLAY_DROPDOWN": "Display",
       "LOADING": "Fetching notifications",
       "404": "There are no active notifications in this group.",

@@ -16,6 +16,13 @@ export default {
       component: SettingsWrapper,
       children: [
         {
+          path: '',
+          redirect: to => ({
+            name: 'profile_settings_index',
+            params: to.params,
+          }),
+        },
+        {
           path: 'settings',
           name: 'profile_settings_index',
           component: Index,
@@ -34,7 +41,7 @@ export default {
             // Check if MFA is enabled globally
             if (!parseBoolean(window.chatwootConfig?.isMfaEnabled)) {
               // Redirect to profile settings if MFA is disabled
-              next({ name: 'profile_settings_index' });
+              next({ name: 'profile_settings_index', params: to.params });
             } else {
               next();
             }

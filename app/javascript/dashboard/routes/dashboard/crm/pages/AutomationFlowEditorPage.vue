@@ -537,7 +537,7 @@ onBeforeUnmount(() => {
           id="flow-name"
           v-model="form.name"
           type="text"
-          class="w-full max-w-md px-2 py-1 -mx-2 text-base font-semibold bg-transparent border-0 rounded-md text-n-slate-12 hover:bg-n-alpha-1 focus:bg-n-alpha-black2 focus:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
+          class="reset-base w-full max-w-md !mb-0 px-2 py-1 -mx-2 text-base font-semibold bg-transparent border-0 rounded-md text-n-slate-12 hover:bg-n-alpha-1 focus:bg-n-alpha-black2 focus:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
           :placeholder="t('CRM.AUTOMATIONS.FORM.NAME_PLACEHOLDER')"
           :aria-invalid="!!nameError"
         />
@@ -667,7 +667,7 @@ onBeforeUnmount(() => {
                 v-for="template in availableTemplates"
                 :key="template.key"
                 type="button"
-                class="flex items-start gap-2 p-3 border rounded-lg text-start bg-n-surface-1 border-n-weak hover:border-n-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
+                class="flex items-start gap-2 p-3 border border-solid rounded-lg text-start bg-n-surface-1 border-n-weak hover:border-n-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-n-brand"
                 @click="applyTemplate(template)"
               >
                 <i

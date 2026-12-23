@@ -41,6 +41,9 @@ module Chatwoot
     config.active_support.message_serializer = :json
     config.rails_i18n.enabled_modules = [:pluralization]
 
+    # Routes of features outside this edition have no controller: they do not exist, they did not break.
+    config.action_dispatch.rescue_responses['ActionDispatch::MissingController'] = :not_found
+
     config.eager_load_paths << Rails.root.join('lib')
     config.eager_load_paths << Rails.root.join('enterprise/lib')
     config.eager_load_paths << Rails.root.join('enterprise/listeners')

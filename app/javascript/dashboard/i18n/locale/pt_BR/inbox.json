@@ -2,6 +2,7 @@
   "INBOX": {
     "LIST": {
       "TITLE": "Caixa de Entrada",
+      "OPTIONS": "Opções das notificações",
       "DISPLAY_DROPDOWN": "Exibir",
       "LOADING": "Carregando notificações",
       "404": "Não há conversas ativas neste grupo.",

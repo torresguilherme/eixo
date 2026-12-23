@@ -83,6 +83,10 @@ const PT_BR_PATTERNS = {
   'd MMM, h.mmaaa': "d 'de' MMM, HH:mm",
   'd MMM yyyy, h.mmaaa': "d 'de' MMM 'de' yyyy, HH:mm",
   'MMM d, yyyy HH:mm': "d 'de' MMM 'de' yyyy, HH:mm",
+  'dd-MMM': 'dd/MM',
+  'MMM-yyyy': 'MMM/yyyy',
+  'dd MMM yyyy, h:mm a': "d 'de' MMM 'de' yyyy, HH:mm",
+  "EEE, MMM d, yyyy 'at' p": "EEE, d 'de' MMM 'de' yyyy 'às' HH:mm",
 };
 
 export const formatInLocale = (date, pattern) => {

@@ -2,6 +2,7 @@ import {
   getConversationDashboardRoute,
   isAConversationRoute,
   defaultRedirectPage,
+  routeExistsInInstallation,
   routeIsAccessibleFor,
   validateLoggedInRoutes,
   isAInboxViewRoute,
@@ -12,6 +13,30 @@ describe('#routeIsAccessibleFor', () => {
     let route = { meta: { permissions: ['administrator'] } };
     expect(routeIsAccessibleFor(route, ['agent'])).toEqual(false);
     expect(routeIsAccessibleFor(route, ['administrator'])).toEqual(true);
+  });
+});
+
+describe('#routeExistsInInstallation', () => {
+  const premium = { meta: { installationTypes: ['cloud', 'enterprise'] } };
+
+  afterEach(() => {
+    delete window.chatwootConfig;
+    delete window.globalConfig;
+  });
+
+  it('hides the screens of other editions', () => {
+    window.chatwootConfig = { isEnterprise: 'false' };
+    expect(routeExistsInInstallation(premium)).toBe(false);
+    expect(routeExistsInInstallation({ meta: {} })).toBe(true);
+    expect(routeExistsInInstallation({})).toBe(true);
+  });
+
+  it('keeps them on the editions that have them', () => {
+    window.chatwootConfig = { isEnterprise: 'true' };
+    expect(routeExistsInInstallation(premium)).toBe(true);
+    window.chatwootConfig = { isEnterprise: 'false' };
+    window.globalConfig = { DEPLOYMENT_ENV: 'cloud' };
+    expect(routeExistsInInstallation(premium)).toBe(true);
   });
 });
 

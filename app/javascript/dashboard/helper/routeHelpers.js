@@ -3,6 +3,7 @@ import {
   getUserPermissions,
   getCurrentAccount,
 } from './permissionsHelper';
+import { INSTALLATION_TYPES } from 'dashboard/constants/installationTypes';
 import { requiresShopifyBilling } from 'v3/helpers/AuthHelper';
 
 import {
@@ -16,6 +17,20 @@ import {
 export const routeIsAccessibleFor = (route, userPermissions = []) => {
   const { meta: { permissions: routePermissions = [] } = {} } = route;
   return hasPermissions(routePermissions, userPermissions);
+};
+
+// Screens of another edition have no API behind them here, so an old link or
+// bookmark would only show errors.
+export const routeExistsInInstallation = route => {
+  const { meta: { installationTypes = [] } = {} } = route;
+  if (!installationTypes.length) return true;
+  return (
+    installationTypes.includes(INSTALLATION_TYPES.COMMUNITY) ||
+    (installationTypes.includes(INSTALLATION_TYPES.ENTERPRISE) &&
+      window.chatwootConfig?.isEnterprise === 'true') ||
+    (installationTypes.includes(INSTALLATION_TYPES.CLOUD) &&
+      window.globalConfig?.DEPLOYMENT_ENV === 'cloud')
+  );
 };
 
 export const defaultRedirectPage = (to, permissions) => {
@@ -49,7 +64,8 @@ const validateActiveAccountRoutes = (to, user) => {
 
   const userPermissions = getUserPermissions(user, to.params.accountId);
 
-  const isAccessible = routeIsAccessibleFor(to, userPermissions);
+  const isAccessible =
+    routeExistsInInstallation(to) && routeIsAccessibleFor(to, userPermissions);
   // If the route is not accessible for the user, return to dashboard screen
   return isAccessible ? null : defaultRedirectPage(to, userPermissions);
 };

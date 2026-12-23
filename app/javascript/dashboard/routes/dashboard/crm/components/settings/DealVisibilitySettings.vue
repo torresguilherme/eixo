@@ -55,7 +55,7 @@ const choose = async value => {
         role="radio"
         :aria-checked="visibility === option.value"
         :disabled="isSaving"
-        class="flex items-start gap-3 p-3 text-start transition-colors border rounded-lg"
+        class="flex items-start gap-3 p-3 text-start transition-colors border border-solid rounded-lg"
         :class="
           visibility === option.value
             ? 'border-n-brand bg-n-brand/5'

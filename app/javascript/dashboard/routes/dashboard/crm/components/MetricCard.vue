@@ -20,7 +20,7 @@ defineProps({
 <template>
   <div
     class="flex flex-col gap-1.5 border rounded-lg border-n-weak bg-n-solid-1"
-    :class="size === 'lg' ? 'p-5' : 'p-4'"
+    :class="size === 'lg' ? 'p-4 sm:p-5' : 'p-4'"
   >
     <span class="flex items-center gap-2 text-xs truncate text-n-slate-11">
       <span
@@ -38,8 +38,9 @@ defineProps({
     </span>
     <span
       class="font-semibold tracking-tight truncate tabular-nums"
+      :title="value"
       :class="[
-        size === 'lg' ? 'text-2xl' : 'text-xl',
+        size === 'lg' ? 'text-lg sm:text-2xl' : 'text-xl',
         {
           'text-n-slate-12': tone === 'default',
           'text-n-teal-11': tone === 'positive',

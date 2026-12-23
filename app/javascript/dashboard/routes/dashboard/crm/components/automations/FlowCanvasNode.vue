@@ -231,12 +231,12 @@ const onKeydown = event => {
       v-if="hasOutput"
       type="button"
       data-flow-handle
-      class="absolute flex items-center justify-center -translate-x-1/2 border rounded-full left-1/2 -bottom-2.5 size-5 bg-n-surface-2 border-n-slate-8 text-n-slate-11 shadow-sm cursor-crosshair hover:border-n-brand hover:text-n-brand"
+      class="absolute flex items-center justify-center p-0 -translate-x-1/2 border border-solid rounded-full left-1/2 -bottom-3 size-6 after:absolute after:-inset-2 after:content-[''] bg-n-surface-2 border-n-slate-8 text-n-slate-11 shadow-sm cursor-crosshair hover:border-n-brand hover:text-n-brand"
       :aria-label="t('CRM.AUTOMATIONS.CANVAS.CONNECT')"
       :title="t('CRM.AUTOMATIONS.CANVAS.CONNECT')"
       @pointerdown.stop="emit('connectStart', $event)"
     >
-      <Icon icon="i-lucide-arrow-down" class="size-3" />
+      <Icon icon="i-lucide-arrow-down" class="size-3.5" />
     </button>
   </div>
 </template>
