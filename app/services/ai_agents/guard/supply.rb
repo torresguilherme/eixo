@@ -7,6 +7,7 @@ class AiAgents::Guard::Supply
   include AiAgents::Guard::Statements
 
   STOCK = Regexp.union(/\b(?:em estoque|pronta entrega|disponive(?:l|is) (?:em|para) (?:estoque|entrega|retirada))\b/,
+                       /\btem(?:os)? sim\b|\btem(?:os)?\b.{0,20}\b(?:de sobra|bastante|sobrando)\b|\bna prateleira\b|\bacab(?:ou|aram) de chegar\b/,
                        /\b(?:restam?|sobraram?|ultimas?)\b.{0,12}\bunidades?\b/)
   SELLS = /\b(?:vendemos|fabricamos|alugamos|trabalhamos com)\s+(.{3,60})/
   SOON = /\b(?:entreg\w+|cheg\w+|envi\w+|despach\w+|instal\w+|tecnico|pronto|pronta)\b.{0,40}\b(ainda hoje|hoje|amanha|meia hora)\b/

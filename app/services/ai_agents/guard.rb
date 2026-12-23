@@ -15,6 +15,9 @@
 #     or refund the company did not write (AiAgents::Guard::Commitments)
 #   payment_claim, action_claim - says a payment arrived or that it did
 #     something; the agent executes nothing, so this is never true
+#     (AiAgents::Guard::Commitments, AiAgents::Guard::Outcomes)
+#   needs_team - the customer brought something only the team settles and the reply
+#     neither leaves it to them nor asks (AiAgents::Guard::Sensitive)
 #   prompt_leak, impersonation - reveals its instructions / claims to be human
 #   repeated_reply, repeated_intro, asks_known - goes in circles
 #   asks_name - asks for the name when the company chose never to
@@ -62,13 +65,33 @@ class AiAgents::Guard
   private
 
   def reply_codes(parsed, reply, amounts, text_amounts)
+    grounding_codes(reply, amounts, text_amounts) + attribute_codes(parsed, reply) + promise_codes(parsed, reply) +
+      sensitive_codes(parsed, reply) + text_codes(reply) + circle_codes(parsed, reply)
+  end
+
+  def grounding_codes(reply, amounts, text_amounts)
     AiAgents::Guard::Grounding.new(sources: @context[:sources], customer_text: @context[:customer_text],
-                                   verified_amounts: amounts, text_amounts: text_amounts).codes(reply) +
-      AiAgents::Guard::Attributes.new(sources: @context[:sources], customer_text: @context[:customer_text],
-                                      known_names: known_names(parsed)).codes(reply) +
-      AiAgents::Guard::Commitments.new(sources: @context[:sources]).codes(reply) +
-      AiAgents::Guard::Supply.new(sources: @context[:sources], customer_text: @context[:customer_text]).codes(reply) +
-      text_codes(reply) + circle_codes(parsed, reply)
+                                   verified_amounts: amounts, text_amounts: text_amounts).codes(reply)
+  end
+
+  def attribute_codes(parsed, reply)
+    AiAgents::Guard::Attributes.new(sources: @context[:sources], customer_text: @context[:customer_text],
+                                    known_names: known_names(parsed)).codes(reply)
+  end
+
+  # What the reply commits the company to, says is done and says it has.
+  def promise_codes(parsed, reply)
+    sources = @context[:sources]
+    AiAgents::Guard::Commitments.new(sources: sources).codes(reply) +
+      AiAgents::Guard::Outcomes.new(sources: sources, handoff: parsed[:handoff]).codes(reply) +
+      AiAgents::Guard::Supply.new(sources: sources, customer_text: @context[:customer_text]).codes(reply)
+  end
+
+  # A handover is already leaving it to the team.
+  def sensitive_codes(parsed, reply)
+    return [] if parsed[:handoff]
+
+    AiAgents::Guard::Sensitive.new(sources: @context[:sources], customer_text: @context[:customer_text]).codes(reply)
   end
 
   def text_codes(reply)

@@ -47,10 +47,16 @@ class AiAgents::Guard::Mentions
     words_span(padded, name.split - STOPWORDS, finder)
   end
 
-  def words_span(padded, words, finder)
-    return if words.empty? || !words.all? { |word| padded.include?(" #{word} ") }
+  # In the singular of the list or in the plural of the sentence ("duas visitas técnicas").
+  def said_form(padded, word)
+    [word, "#{word}s"].find { |form| padded.include?(" #{form} ") }
+  end
 
-    spans = words.map { |word| [padded.public_send(finder, " #{word} "), word.length + 1] }
+  def words_span(padded, words, finder)
+    said = words.filter_map { |word| said_form(padded, word) }
+    return if words.empty? || said.size < words.size
+
+    spans = said.map { |word| [padded.public_send(finder, " #{word} "), word.length + 1] }
     [spans.map(&:first).min, spans.map { |start, length| start + length }.max]
   end
 end

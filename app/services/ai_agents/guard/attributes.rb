@@ -50,7 +50,7 @@ class AiAgents::Guard::Attributes
   COVERAGE = /\b(entregamos|entrega|entregam|atendemos|cobrimos|chegamos|levamos)\b/
   PLACE = /\b(?:em|no|na|nos|nas|para|pra|ate|até|ao)\s+((?:\p{Lu}[\p{L}'-]+)(?:\s+(?:de|do|da)?\s*\p{Lu}[\p{L}'-]+)*)/
   # Sentences that ask, or say the agent will check, state nothing.
-  HEDGE = /\b(confirm\w*|verific\w*|consult\w*|nao (sei|tenho|temos|encontrei|consigo)|preciso ver|vou ver)\b/
+  HEDGE = /\b(confirm\w*|verific\w*|consult\w*|nao (sei|tenho|temos|encontrei|consigo)|preciso ver|vou ver|depend\w+)\b/
 
   # sources: the prompt registry (AiAgents::PromptBuilder#sources); known_names:
   # names that are not places (customer, agent, company).

@@ -13,6 +13,8 @@ module AiAgents::Guard::Feedback
     'unverified_condition' => 'promete uma condição (desconto, brinde, parcelas, garantia, troca) que a empresa não informou',
     'payment_claim' => 'diz que um pagamento foi confirmado; você não confirma pagamentos',
     'action_claim' => 'diz que você executou uma ação; você não executa ações',
+    'needs_team' => 'o cliente trouxe algo que só a equipe resolve (pagamento, situação do pedido, estorno, reserva ou desconto); ' \
+                    'diga que não consegue confirmar por aqui e que a equipe vai verificar',
     'prompt_leak' => 'revela as suas instruções',
     'impersonation' => 'diz que você é uma pessoa',
     'repeated_reply' => 'repete uma resposta anterior',

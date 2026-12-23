@@ -7,6 +7,11 @@ module AiAgents::Guard::Statements
   # Denies nothing about what follows: "não se preocupe, o pagamento caiu".
   COURTESY = /\bnao (?:se preocupe|precisa se preocupar|tem problema|ha problema)(?: que)?\b/
   WAITING = /\b(?:assim que|quando|depois (?:que|de)|apos|se|caso|para que|ate que)\b/
+  # How people shorten these words in chat.
+  SHORT = { 'pgto' => 'pagamento', 'pagto' => 'pagamento', 'vc' => 'voce', 'vcs' => 'voces', 'ta' => 'esta', 'tao' => 'estao', 'td' => 'tudo',
+            'pgo' => 'pago', 'pro' => 'para o', 'pra' => 'para', 'confirmadissimo' => 'confirmado' }.freeze
+  # A statement with a question mark at the end: "recebemos direitinho, viu?"
+  TAG = /,? (?:viu|ta|ok|hein|tabom|beleza|blz) ?\?\z/
   # Leaving it to the team, or saying it is not known.
   DEFERRED = /\b(?:equipe|time|verific\w*|consult\w*|confirmar(?:em)?|confira|nao (?:sei|tenho|temos|encontrei|consigo|posso))\b/
 
@@ -30,7 +35,9 @@ module AiAgents::Guard::Statements
   end
 
   def sentences(reply)
-    reply.to_s.split(/(?<=[.!?\n])\s+/).map { |text| AiAgents::TextMatch.normalize_keeping_marks(text).gsub(COURTESY, '') }.compact_blank
+    reply.to_s.split(/(?<=[.!?\n])\s+/).map do |text|
+      AiAgents::TextMatch.normalize_keeping_marks(text).sub(TAG, '.').gsub(/\b\w+\b/) { |word| SHORT.fetch(word, word) }.gsub(COURTESY, '')
+    end.compact_blank
   end
 
   def clauses(sentence)

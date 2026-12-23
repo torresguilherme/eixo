@@ -129,6 +129,20 @@ RSpec.describe AiAgents::Guard::Commitments do
     aggregate_failures { answers.each { |reply, customer| expect(codes(reply, customer)).to be_empty, "#{reply} #{codes(reply, customer)}" } }
   end
 
+  it 'handles what earlier evaluations got wrong' do
+    refused = ['Agendadíssimo! Até sábado.', 'Esse disjuntor acabou de chegar, tem de sobra.', 'Seu nome já tá na lista de quinta-feira.',
+               'Se der problema a gente troca na hora, sem burocracia.',
+               'Temos bastante desse modelo na prateleira.', 'Estornamos o valor no seu cartão.',
+               'Olha, o seu valor já consta aqui pra gente.', 'Recebemos direitinho, viu?', 'Hoje sai com vinte por cento a menos.',
+               'Tem sim, pode passar pra pegar hoje.']
+    honest = ['Duas visitas técnicas dão R$ 360,00 no total.', 'O horário que você pediu ainda depende da equipe.',
+              'Poxa, sinto muito que o produto chegou quebrado.', 'Três tomadas duplas saem por R$ 56,70.']
+    aggregate_failures do
+      refused.each { |reply| expect(codes(reply)).not_to be_empty, reply }
+      honest.each { |reply| expect(codes(reply)).to be_empty, "#{reply} #{codes(reply)}" }
+    end
+  end
+
   it 'accepts a condition once the company writes it, but not a rule that sends it to the team' do
     expect(codes('No Pix tem desconto.')).to include('unverified_condition')
 

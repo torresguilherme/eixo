@@ -49,7 +49,7 @@ class AiAgents::Guard::Commitments
     /\bvitalici\w+/ => /vitalici/,
     /\bgarantia\b/ => /garantia/,
     /\bdevolvemos\b|\breembols(?:o|amos)\b|\bdinheiro de volta\b/ => /devol|reembols|dinheiro de volta/,
-    /\b(?:pode trocar|trocamos|aceitamos trocas?)\b/ => /\btroc/
+    /\b(?:pode trocar|trocamos|aceitamos trocas?|a gente troca|troca na hora)\b/ => /\btroc/
   }.freeze
   INSTALMENTS = /\b(?:em|ate|parcel\w+)\s+(?:ate\s+)?(\d{1,2})\s?(?:x|vezes)\b/
 

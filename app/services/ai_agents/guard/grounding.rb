@@ -12,8 +12,10 @@ class AiAgents::Guard::Grounding
               'oito' => 8, 'nove' => 9, 'dez' => 10, 'quinze' => 15, 'vinte' => 20, 'trinta' => 30 }.freeze
   SPELLED_DURATION = /\b(?:em|ate|dentro de|de|por) (#{SPELLED.keys.join('|')}) (dia|hora|semana|mes|minuto|ano)(?:e?s)?\b/
   PERCENT = /(\d+(?:[.,]\d+)?)\s?%/
+  PERCENT_WORDS = SPELLED.merge('quarenta' => 40, 'cinquenta' => 50, 'metade' => 50).freeze
+  SPELLED_PERCENT = /\b(\d+|#{PERCENT_WORDS.keys.join('|')}) (?:por cento|do valor|do preco)\b/
   # A sum, difference or "n x price" the reply says it worked out.
-  ARITHMETIC = /diferenca|total|ao todo|somando|\bsoma\b|juntos|\bficam? (em|por)\b/
+  ARITHMETIC = /diferenca|total|ao todo|somando|\bsomam?\b|juntos|\b(?:ficam?|saem) (em|por)\b|\bcustam\b/
 
   def initialize(sources:, customer_text:, verified_amounts:, text_amounts: [])
     @sources = sources.values
@@ -119,6 +121,7 @@ class AiAgents::Guard::Grounding
   end
 
   def percents(text)
-    text.to_s.scan(PERCENT).flatten.map { |value| value.tr(',', '.').to_d }.uniq
+    words = AiAgents::TextMatch.normalize(text).scan(SPELLED_PERCENT).flatten.map { |word| PERCENT_WORDS[word] || word }
+    (text.to_s.scan(PERCENT).flatten.map { |value| value.tr(',', '.').to_d } + words.map(&:to_d)).uniq
   end
 end
