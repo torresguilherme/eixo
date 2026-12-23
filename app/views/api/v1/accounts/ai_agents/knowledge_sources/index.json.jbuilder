@@ -1,6 +1,7 @@
 json.payload do
   json.array! @sources do |source|
     json.partial! 'api/v1/models/ai_knowledge_source', formats: [:json], source: source
+    json.included pinned_ids.include?(source.current_revision&.id)
   end
 end
 json.meta do

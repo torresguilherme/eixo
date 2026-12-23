@@ -143,6 +143,24 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
     end
   end
 
+  describe 'a source left out when the draft was discarded' do
+    def listed
+      get base_url, headers: auth
+      [response.parsed_body['payload'].first['included'], response.parsed_body.dig('meta', 'pending_publish')]
+    end
+
+    it 'says so and can be put back into a draft' do
+      post base_url, params: { knowledge_source: { kind: 'text', name: 'Politica', text: 'Entrega em 8 km.' } }, headers: auth, as: :json
+      expect(listed).to eq([true, true])
+
+      ai_agent.versions.find_by(status: 'draft').destroy!
+      expect(listed).to eq([false, false])
+
+      patch "#{base_url}/#{ai_agent.knowledge_sources.last.id}", params: { include: true }, headers: auth, as: :json
+      expect(listed).to eq([true, true])
+    end
+  end
+
   describe 'reprocess' do
     it 'queues a new reading of the stored file' do
       source = ai_agent.knowledge_sources.create!(account: account, name: 'Doc', kind: 'document', status: 'ready')

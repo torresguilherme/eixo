@@ -432,7 +432,8 @@
           "FAILED": "Falhou",
           "EXPIRED": "Expirado",
           "DISABLED": "Desligado",
-          "DISCARDED": "Removido"
+          "DISCARDED": "Removido",
+          "LEFT_OUT": "Fora do agente"
         },
         "ACTIONS": {
           "LABEL": "Ações",
@@ -440,7 +441,8 @@
           "CONFLICTS": "Resolver conflitos",
           "REPROCESS": "Ler de novo",
           "REPLACE": "Substituir arquivo",
-          "DELETE": "Excluir"
+          "DELETE": "Excluir",
+          "INCLUDE": "Incluir no agente"
         },
         "PREVIEW": {
           "HELP": "O que o agente pode citar desta fonte.",

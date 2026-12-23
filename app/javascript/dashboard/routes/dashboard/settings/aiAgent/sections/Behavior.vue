@@ -74,15 +74,29 @@ const toDraft = () => ({
   },
 });
 
-const load = async () => {
+// What the server holds, to tell the person's unsaved edits apart from it.
+const saved = ref('');
+const snapshot = () => JSON.stringify(toDraft());
+
+// Other sections change the draft too (publish, discard, restore, documents). The form
+// follows what is saved, except for edits not saved yet: those stay, and take the new
+// revision only when nobody else changed the behavior meanwhile.
+const load = async ({ discardEdits = false } = {}) => {
   try {
     const result = await store.fetchDraft(props.agent.id);
     const config = result.draft?.config || props.agent;
-    revision.value = result.metaRevision;
+    const edits = form.value;
+    const keepEdits =
+      !discardEdits && Boolean(edits) && snapshot() !== saved.value;
     form.value = {
       ...config,
       settings: { ...newSettings(), ...withEmojiMode(config.settings || {}) },
     };
+    const current = snapshot();
+    if (keepEdits) form.value = edits;
+    if (keepEdits && current !== saved.value) return;
+    revision.value = result.metaRevision;
+    saved.value = current;
   } catch (error) {
     useAlert(error.message);
   }
@@ -91,6 +105,7 @@ const load = async () => {
 const saveDraft = async () => {
   if (!form.value || saving.value) return;
   saving.value = true;
+  const sent = snapshot();
   try {
     const result = await store.saveDraft(
       props.agent.id,
@@ -98,6 +113,7 @@ const saveDraft = async () => {
       revision.value
     );
     revision.value = result.metaRevision;
+    saved.value = sent;
     useAlert(t('AI_AGENT.CENTRAL.BEHAVIOR.SAVED_DRAFT'));
     emit('draftSaved');
   } catch (error) {
@@ -108,6 +124,7 @@ const saveDraft = async () => {
 };
 
 onMounted(load);
+defineExpose({ reload: load });
 </script>
 
 <template>

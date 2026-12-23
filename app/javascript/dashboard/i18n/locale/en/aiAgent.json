@@ -432,7 +432,8 @@
           "FAILED": "Failed",
           "EXPIRED": "Expired",
           "DISABLED": "Off",
-          "DISCARDED": "Removed"
+          "DISCARDED": "Removed",
+          "LEFT_OUT": "Left out"
         },
         "ACTIONS": {
           "LABEL": "Actions",
@@ -440,7 +441,8 @@
           "CONFLICTS": "Resolve conflicts",
           "REPROCESS": "Read again",
           "REPLACE": "Replace file",
-          "DELETE": "Delete"
+          "DELETE": "Delete",
+          "INCLUDE": "Include in the agent"
         },
         "PREVIEW": {
           "HELP": "What the agent may quote from this source.",

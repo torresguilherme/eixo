@@ -14,6 +14,8 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   before_action :refuse_file_type, only: [:create, :update]
   before_action :fetch_source, only: [:show, :update, :destroy, :reprocess, :content, :conflicts]
 
+  helper_method :pinned_ids
+
   def index
     @sources = kept_sources.order(id: :desc)
     @pending = sources_pending_publish?
@@ -47,11 +49,14 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
     render :show, status: :created
   end
 
-  # Rename, turn on/off, set a validity date. A new file replaces the content
+  # Rename, turn on/off, set a validity date. `include` puts back in the draft a source
+  # left out when a draft was discarded. A new file replaces the content
   # (a new revision) and goes into the draft, testable in the Laboratory.
   def update
     if params[:file].present?
       replace_file
+    elsif ActiveModel::Type::Boolean.new.cast(params[:include])
+      pin_revision
     else
       @source.update!(source_params.except(:kind))
     end
@@ -133,7 +138,7 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   end
 
   def pin_revision
-    revision = @source.revisions.order(number: :desc).first
+    revision = @source.revisions.ready.order(number: :desc).first
     AiAgents::Knowledge::Pin.new(@ai_agent).add(revision) if revision
   end
 
@@ -168,9 +173,20 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
     Current.account.ai_knowledge_sources.where(discarded_at: nil).count >= AiAgents::Knowledge::Limits::MAX_SOURCES_PER_ACCOUNT
   end
 
-  # Whether a revision of this agent is waiting for the draft to be published.
+  def published_ids
+    Array(@ai_agent.knowledge_revision_ids_for_search)
+  end
+
+  # What the agent will use: the draft when there is one, else the published version.
+  def pinned_ids
+    @pinned_ids ||= begin
+      draft = AiAgents::Versions.new(@ai_agent).draft
+      draft ? Array(draft.config.dig('knowledge', 'revision_ids')) : published_ids
+    end
+  end
+
+  # Whether publishing the draft would bring something from this list to the customers.
   def sources_pending_publish?
-    pinned = Array(@ai_agent.knowledge_revision_ids_for_search)
-    @sources.any? { |source| source.revisions.ready.where.not(id: pinned).exists? }
+    @sources.filter_map { |source| source.current_revision&.id }.intersect?(pinned_ids - published_ids)
   end
 end

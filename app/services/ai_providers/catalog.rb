@@ -14,7 +14,7 @@ module AiProviders::Catalog
                   default_model: 'gemini-2.5-flash', keys_url: 'https://aistudio.google.com/apikey' },
     'groq' => { name: 'Groq', api_base: 'https://api.groq.com/openai/v1', default_model: 'llama-3.3-70b-versatile',
                 keys_url: 'https://console.groq.com/keys' },
-    'deepseek' => { name: 'DeepSeek', api_base: 'https://api.deepseek.com/v1', default_model: 'deepseek-chat',
+    'deepseek' => { name: 'DeepSeek', api_base: 'https://api.deepseek.com/v1', default_model: 'deepseek-flash',
                     keys_url: 'https://platform.deepseek.com/api_keys' },
     'mistral' => { name: 'Mistral', api_base: 'https://api.mistral.ai/v1', default_model: 'mistral-small-latest',
                    keys_url: 'https://console.mistral.ai/api-keys' },

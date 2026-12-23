@@ -67,8 +67,10 @@ const statusOf = source => {
   if (source.discarded) return 'discarded';
   if (source.expiresAt && source.expiresAt * 1000 < Date.now())
     return 'expired';
-  if (source.status === 'ready')
-    return source.active ? 'available' : 'disabled';
+  if (source.status === 'ready') {
+    if (!source.active) return 'disabled';
+    return source.included === false ? 'left_out' : 'available';
+  }
   if (source.status === 'failed') return 'failed';
   if (source.status === 'processing') return 'processing';
   return 'waiting';
@@ -146,6 +148,12 @@ const toggleActive = source =>
     })
   );
 
+// A discarded draft leaves out what was added in it; this puts the source back in a draft.
+const include = source =>
+  change(() =>
+    store.updateKnowledgeSource(props.agent.id, source.id, { include: true })
+  );
+
 const reprocess = source =>
   change(() => store.reprocessKnowledgeSource(props.agent.id, source.id));
 
@@ -163,6 +171,15 @@ const remove = async () => {
 };
 
 const actionsFor = source => [
+  ...(statusOf(source) === 'left_out'
+    ? [
+        {
+          label: t('AI_AGENT.CENTRAL.KNOWLEDGE.ACTIONS.INCLUDE'),
+          action: 'include',
+          icon: 'i-lucide-plus',
+        },
+      ]
+    : []),
   {
     label: t('AI_AGENT.CENTRAL.KNOWLEDGE.ACTIONS.VIEW'),
     action: 'view',
@@ -205,6 +222,7 @@ const toggleMenu = (event, source) => {
 const onAction = ({ action }, source) => {
   openMenuId.value = null;
   if (action === 'view') previewPanel.value?.open(source);
+  if (action === 'include') include(source);
   if (action === 'reprocess') reprocess(source);
   if (action === 'replace') {
     const input = document.createElement('input');

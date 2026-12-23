@@ -52,6 +52,7 @@ const STATES = {
   failed: { label: 'FAILED', tone: 'ruby', icon: 'i-lucide-circle-alert' },
   expired: { label: 'EXPIRED', tone: 'amber', icon: 'i-lucide-calendar-x' },
   disabled: { label: 'DISABLED', tone: 'slate', icon: 'i-lucide-circle-off' },
+  left_out: { label: 'LEFT_OUT', tone: 'amber', icon: 'i-lucide-circle-minus' },
   discarded: { label: 'DISCARDED', tone: 'slate', icon: 'i-lucide-circle-off' },
 };
 
