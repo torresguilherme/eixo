@@ -4,14 +4,19 @@ import { useI18n } from 'vue-i18n';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import WootLabel from 'dashboard/components-next/label/Label.vue';
-import { formatCalendarDateTime } from 'dashboard/helper/calendar/constants';
+import Button from 'dashboard/components-next/button/Button.vue';
+import {
+  formatCalendarDateTime,
+  syncErrorKey,
+} from 'dashboard/helper/calendar/constants';
 
 const props = defineProps({
   connection: { type: Object, required: true },
   isDeleting: { type: Boolean, default: false },
+  canConnect: { type: Boolean, default: true },
 });
 
-const emit = defineEmits(['disconnect']);
+const emit = defineEmits(['disconnect', 'reconnect']);
 
 const { t } = useI18n();
 
@@ -33,7 +38,9 @@ const statusLabel = computed(() =>
 );
 
 const lastSyncedAt = computed(() =>
-  formatCalendarDateTime(props.connection.lastSyncedAt)
+  formatCalendarDateTime(
+    props.connection.lastSyncedAt && props.connection.lastSyncedAt * 1000
+  )
 );
 </script>
 
@@ -63,11 +70,19 @@ const lastSyncedAt = computed(() =>
         {{ t('CALENDAR.CONNECTIONS.LAST_SYNCED_AT', { date: lastSyncedAt }) }}
       </span>
       <span v-if="connection.lastSyncError" class="text-n-ruby-11">
-        {{ connection.lastSyncError }}
+        {{ t(syncErrorKey(connection.lastSyncError)) }}
       </span>
     </div>
 
-    <div class="flex justify-end">
+    <div class="flex flex-wrap justify-end gap-2">
+      <Button
+        v-if="connection.status === 'error'"
+        size="sm"
+        icon="i-lucide-link"
+        :disabled="!canConnect"
+        :label="t('CALENDAR.CONNECTIONS.RECONNECT')"
+        @click="emit('reconnect')"
+      />
       <ConfirmButton
         variant="ghost"
         color="slate"

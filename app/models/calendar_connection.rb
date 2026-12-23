@@ -18,6 +18,15 @@ class CalendarConnection < ApplicationRecord
   validates :user_id, uniqueness: { scope: [:account_id, :provider] }
   validate :user_must_belong_to_account
 
+  UPCOMING_LIMIT = 200
+
+  # After connecting (again), sends what was scheduled while there was no working connection.
+  def sync_upcoming_events
+    events = account.calendar_events.scheduled.where(assigned_to_id: user_id, starts_at: Time.current..)
+    events.where(google_event_id: nil).or(events.where.not(google_sync_error: nil))
+          .order(:starts_at).limit(UPCOMING_LIMIT).ids.each { |id| CalendarEventSyncJob.perform_later(id) }
+  end
+
   def token_expired?
     return true if token_expires_at.blank?
 

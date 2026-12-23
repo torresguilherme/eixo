@@ -1,9 +1,9 @@
 require 'cgi'
 
 # Pushes a single calendar event to the assigned agent's Google Calendar,
-# refreshing the OAuth token first when needed. Failures are recorded on the
-# event and connection instead of bubbling up, so a broken Google connection
-# never blocks saving local events.
+# refreshing the OAuth token first when needed. Failures are recorded instead of
+# bubbling up, so a broken Google connection never blocks saving local events. Only
+# a refused access marks the connection; see GoogleCalendar::Failure.
 #
 # The connection that owns the remote copy is stored on the event, so the
 # copy can be moved to the new agent's calendar on reassignment and removed
@@ -13,6 +13,8 @@ require 'cgi'
 # enqueues this sync from an after_commit callback, so saving the event through
 # callbacks here would schedule the sync again in an endless loop.
 class GoogleCalendar::EventSync
+  # Someone removed the copy straight in Google: 404 when purged, 410 when in the trash.
+  GONE = [404, 410].freeze
   EVENTS_URL = 'https://www.googleapis.com/calendar/v3/calendars'.freeze
 
   def initialize(event)
@@ -49,6 +51,11 @@ class GoogleCalendar::EventSync
     record_failure(e)
   end
 
+  # A passing problem at Google: the job tries again.
+  def retry_later?
+    @failure == GoogleCalendar::Failure::UNAVAILABLE
+  end
+
   private
 
   attr_reader :event
@@ -59,7 +66,9 @@ class GoogleCalendar::EventSync
   def target_connection
     return @target_connection if defined?(@target_connection)
 
-    @target_connection = event.account.calendar_connections.connected.find_by(user_id: event.assigned_to_id) if event.assigned_to_id.present?
+    # A connection in error is tried too: when Google accepts it again, it heals by itself.
+    connections = event.account.calendar_connections.where.not(status: :disconnected)
+    @target_connection = connections.find_by(user_id: event.assigned_to_id) if event.assigned_to_id.present?
   end
 
   # When the event moved to another agent, remove the copy left in the
@@ -79,28 +88,36 @@ class GoogleCalendar::EventSync
   end
 
   def patch_event
-    access_token_for(target_connection).patch(event_url(target_connection), body: payload.to_json, headers: json_headers)
+    request(target_connection, :patch, event_url(target_connection), body: payload.to_json)
   end
 
   def create_event
-    access_token_for(target_connection).post(collection_url(target_connection), body: payload.to_json, headers: json_headers)
+    request(target_connection, :post, collection_url(target_connection), body: payload.to_json)
   end
 
   def delete_remote(connection)
-    response = access_token_for(connection).delete(event_url(connection), headers: json_headers)
-    clear_sync_state if response.status.between?(200, 299) || response.status == 404
+    request(connection, :delete, event_url(connection))
+    clear_sync_state
     touch_connection(connection)
+  end
+
+  # OAuth2 raises on every 4xx and 5xx; a copy that is gone is an answer, not a failure.
+  def request(connection, verb, url, **)
+    @connection_in_use = connection
+    access_token_for(connection).public_send(verb, url, headers: json_headers, **)
+  rescue OAuth2::Error => e
+    raise if verb == :post || GONE.exclude?(e.response.try(:status))
+
+    e.response
   end
 
   def apply_response(response)
     # The remote event vanished (e.g. removed in Google Calendar); recreate it
     # under a fresh id instead of keeping the stale reference in memory.
-    if response.status == 404
+    if GONE.include?(response.status)
       event.google_event_id = nil
       response = create_event
     end
-
-    return record_failure(StandardError.new("Google Calendar responded with #{response.status}")) unless response.status.between?(200, 299)
 
     body = response.parsed
     event.update_columns( # rubocop:disable Rails/SkipsModelValidations
@@ -173,7 +190,7 @@ class GoogleCalendar::EventSync
 
   def touch_connection(connection)
     now = Time.current
-    connection&.update_columns(last_synced_at: now, last_sync_error: nil, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
+    connection.update_columns(status: :connected, last_synced_at: now, last_sync_error: nil, updated_at: now) # rubocop:disable Rails/SkipsModelValidations
   end
 
   def clear_sync_state
@@ -187,13 +204,13 @@ class GoogleCalendar::EventSync
   end
 
   def record_failure(error)
-    message = error.message.to_s.truncate(255)
-    event.update_columns(google_sync_error: message, updated_at: Time.current) if event.persisted? # rubocop:disable Rails/SkipsModelValidations
-    (target_connection || event.google_calendar_connection)&.update_columns( # rubocop:disable Rails/SkipsModelValidations
-      last_sync_error: message,
-      status: CalendarConnection.statuses[:error],
-      updated_at: Time.current
-    )
-    Rails.logger.error("GoogleCalendar::EventSync failed for event #{event.id}: #{error.message}")
+    @failure = GoogleCalendar::Failure.kind(error)
+    event.update_columns(google_sync_error: @failure, updated_at: Time.current) if event.persisted? # rubocop:disable Rails/SkipsModelValidations
+    refuse_connection if @failure == GoogleCalendar::Failure::REAUTHORIZE
+    Rails.logger.error("GoogleCalendar::EventSync failed for event #{event.id}: #{error.class.name} #{error.message}")
+  end
+
+  def refuse_connection
+    @connection_in_use&.update_columns(status: :error, last_sync_error: @failure, updated_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
   end
 end

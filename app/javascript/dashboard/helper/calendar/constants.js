@@ -91,3 +91,9 @@ export const formatCalendarDuration = minutes => {
   if (!remaining) return `${hours}h`;
   return `${hours}h ${remaining}min`;
 };
+
+const SYNC_ERRORS = ['reauthorize', 'unavailable', 'rejected'];
+
+// Failures are stored as codes; older rows hold the raw message from Google.
+export const syncErrorKey = code =>
+  `CALENDAR.SYNC_ERRORS.${(SYNC_ERRORS.includes(code) ? code : 'unknown').toUpperCase()}`;
