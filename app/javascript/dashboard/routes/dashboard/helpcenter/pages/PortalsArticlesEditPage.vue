@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useEventListener, until } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useAlert, useTrack } from 'dashboard/composables';
+import { useMissingRecord } from 'dashboard/composables/useMissingRecord';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { PORTALS_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
@@ -21,6 +22,7 @@ const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const { t } = useI18n();
+const { leaveMissingRecord } = useMissingRecord();
 
 const articleSlug = computed(() => route.params.articleSlug);
 const portalSlug = computed(() => route.params.portalSlug);
@@ -127,28 +129,32 @@ const isCategoryArticles = computed(() => {
   );
 });
 
-const goBackToArticles = () => {
+const articlesListRoute = () => {
   const { tab, categorySlug, locale } = route.params;
-  if (isCategoryArticles.value) {
-    router.push({
-      name: 'portals_categories_articles_index',
-      params: { categorySlug, locale },
-      query: route.query,
-    });
-  } else {
-    router.push({
-      name: 'portals_articles_index',
-      params: { tab, categorySlug, locale },
-      query: route.query,
-    });
-  }
+  return isCategoryArticles.value
+    ? {
+        name: 'portals_categories_articles_index',
+        params: { categorySlug, locale },
+        query: route.query,
+      }
+    : {
+        name: 'portals_articles_index',
+        params: { tab, categorySlug, locale },
+        query: route.query,
+      };
 };
 
-const fetchArticleDetails = () => {
-  store.dispatch('articles/show', {
-    id: articleSlug.value,
+const goBackToArticles = () => router.push(articlesListRoute());
+
+const fetchArticleDetails = async () => {
+  const id = articleSlug.value;
+  const articleId = await store.dispatch('articles/show', {
+    id,
     portalSlug: portalSlug.value,
   });
+  if (!articleId && id === articleSlug.value && !article.value?.id) {
+    leaveMissingRecord(articlesListRoute());
+  }
 };
 
 // Compare without touching the store, which can reseed the editor early.

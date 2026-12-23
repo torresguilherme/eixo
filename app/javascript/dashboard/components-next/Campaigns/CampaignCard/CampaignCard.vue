@@ -113,9 +113,7 @@ const inboxIcon = computed(() => {
   <CardLayout layout="row">
     <div class="flex flex-col items-start justify-between flex-1 min-w-0 gap-2">
       <div class="flex justify-between gap-3 w-fit">
-        <span
-          class="text-base font-medium capitalize text-n-slate-12 line-clamp-1"
-        >
+        <span class="text-base font-medium text-n-slate-12 line-clamp-1">
           {{ title }}
         </span>
         <span
@@ -162,6 +160,7 @@ const inboxIcon = computed(() => {
         size="sm"
         color="slate"
         icon="i-lucide-sliders-vertical"
+        :aria-label="t('COMMON.EDIT')"
         @click="emit('edit')"
       />
       <Button
@@ -169,6 +168,7 @@ const inboxIcon = computed(() => {
         color="ruby"
         size="sm"
         icon="i-lucide-trash"
+        :aria-label="t('COMMON.DELETE')"
         @click="emit('delete')"
       />
     </div>

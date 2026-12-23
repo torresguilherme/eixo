@@ -103,6 +103,7 @@ export default {
     <button
       v-if="showClose"
       class="label-close--button p-0"
+      :aria-label="`${$t('COMMON.REMOVE')}: ${title}`"
       :style="{ color: textColor }"
       @click="onClick"
     >

@@ -355,6 +355,17 @@
     "OR": "Ou",
     "CLICK_HERE": "clique aqui",
     "SHOW_PASSWORD": "Mostrar senha",
-    "HIDE_PASSWORD": "Ocultar senha"
+    "HIDE_PASSWORD": "Ocultar senha",
+    "RECORD_NOT_FOUND": "Não foi possível abrir este item. Ele pode não existir mais ou você pode não ter acesso a ele.",
+    "USE_AI": "Usar a IA",
+    "EXPAND_EDITOR": "Ampliar o editor",
+    "COPY": "Copiar",
+    "MORE_ACTIONS": "Mais ações",
+    "REMOVE": "Remover",
+    "CLOSE": "Fechar",
+    "EDIT": "Editar",
+    "DELETE": "Excluir",
+    "INSERT_EMOJI": "Inserir emoji",
+    "OPEN_PORTAL": "Abrir portal"
   }
 }

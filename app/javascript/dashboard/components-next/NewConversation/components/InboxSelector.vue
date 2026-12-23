@@ -74,6 +74,7 @@ const targetInboxLabel = computed(() => {
         color="slate"
         size="xs"
         class="flex-shrink-0"
+        :aria-label="t('COMMON.REMOVE')"
         @click="emit('updateInbox', null)"
       />
     </div>

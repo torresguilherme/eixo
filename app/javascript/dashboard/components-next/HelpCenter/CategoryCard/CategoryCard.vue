@@ -115,6 +115,7 @@ const handleAction = ({ action, value }) => {
             size="xs"
             variant="ghost"
             class="rounded-md group-hover:bg-n-alpha-2"
+            :aria-label="t('COMMON.MORE_ACTIONS')"
             @click="toggleDropdown()"
           />
           <DropdownMenu

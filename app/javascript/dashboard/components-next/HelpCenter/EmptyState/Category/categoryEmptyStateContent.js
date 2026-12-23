@@ -1,9 +1,9 @@
 export default [
   {
     id: 1,
-    name: 'Getting Started',
+    name: 'Primeiros passos',
     icon: '🚀',
-    description: 'Quick guides to help new users onboard.',
+    description: 'Guias rápidos para quem está começando.',
     slug: 'getting-started',
     meta: {
       articles_count: 5,
@@ -11,9 +11,9 @@ export default [
   },
   {
     id: 2,
-    name: 'Advanced Features',
+    name: 'Recursos avançados',
     icon: '💡',
-    description: 'Explore advanced features for power users.',
+    description: 'Para quem já conhece o básico e quer ir além.',
     slug: 'advanced-features',
     meta: {
       articles_count: 8,
@@ -21,9 +21,9 @@ export default [
   },
   {
     id: 3,
-    name: 'FAQs',
+    name: 'Perguntas frequentes',
     icon: '❓',
-    description: 'Commonly asked questions and helpful answers.',
+    description: 'As dúvidas mais comuns, com respostas diretas.',
     slug: 'faqs',
     meta: {
       articles_count: 3,
@@ -31,9 +31,9 @@ export default [
   },
   {
     id: 4,
-    name: 'Troubleshooting',
+    name: 'Solução de problemas',
     icon: '🛠️',
-    description: 'Resolve common issues with step-by-step guidance.',
+    description: 'Passo a passo para resolver o que não funcionou.',
     slug: 'troubleshooting',
     meta: {
       articles_count: 6,
@@ -41,9 +41,9 @@ export default [
   },
   {
     id: 5,
-    name: 'Community Guidelines',
+    name: 'Regras da comunidade',
     icon: '👥',
-    description: 'Rules and practices for community engagement.',
+    description: 'Como participar e conviver bem.',
     slug: 'community-guidelines',
     meta: {
       articles_count: 2,
@@ -51,9 +51,9 @@ export default [
   },
   {
     id: 6,
-    name: 'Account Management',
+    name: 'Minha conta',
     icon: '🔑',
-    description: 'Manage your account and settings efficiently.',
+    description: 'Como cuidar dos dados e preferências da conta.',
     slug: 'account-management',
     meta: {
       articles_count: 7,
@@ -61,9 +61,9 @@ export default [
   },
   {
     id: 7,
-    name: 'Security Tips',
+    name: 'Dicas de segurança',
     icon: '🔒',
-    description: 'Best practices for securing your account.',
+    description: 'Boas práticas para proteger seu acesso.',
     slug: 'security-tips',
     meta: {
       articles_count: 4,
@@ -71,9 +71,9 @@ export default [
   },
   {
     id: 8,
-    name: 'Integrations',
+    name: 'Integrações',
     icon: '🔗',
-    description: 'Connect to third-party services and tools easily.',
+    description: 'Como conectar outros serviços e ferramentas.',
     slug: 'integrations',
     meta: {
       articles_count: 9,
@@ -81,9 +81,9 @@ export default [
   },
   {
     id: 9,
-    name: 'Billing & Payments',
+    name: 'Pagamentos',
     icon: '💳',
-    description: 'Manage your billing and payment details seamlessly.',
+    description: 'Formas de pagamento, prazos e comprovantes.',
     slug: 'billing-payments',
     meta: {
       articles_count: 5,
@@ -91,9 +91,9 @@ export default [
   },
   {
     id: 10,
-    name: 'Customization',
+    name: 'Personalização',
     icon: '🎨',
-    description: 'Personalize and customize your user experience.',
+    description: 'Como deixar tudo com a sua cara.',
     slug: 'customization',
     meta: {
       articles_count: 7,
@@ -101,9 +101,9 @@ export default [
   },
   {
     id: 11,
-    name: 'Notifications',
+    name: 'Notificações',
     icon: '🔔',
-    description: 'Adjust your notification settings and preferences.',
+    description: 'Como escolher os avisos que você recebe.',
     slug: 'notifications',
     meta: {
       articles_count: 3,
@@ -111,9 +111,9 @@ export default [
   },
   {
     id: 12,
-    name: 'Privacy',
+    name: 'Privacidade',
     icon: '🛡️',
-    description: 'Understand how your data is collected and used.',
+    description: 'Como os seus dados são coletados e usados.',
     slug: 'privacy',
     meta: {
       articles_count: 2,
@@ -121,9 +121,9 @@ export default [
   },
   {
     id: 13,
-    name: 'Mobile App',
+    name: 'Aplicativo',
     icon: '📱',
-    description: 'Guides for using the mobile app effectively.',
+    description: 'Como usar o aplicativo no celular.',
     slug: 'mobile-app',
     meta: {
       articles_count: 6,
@@ -131,9 +131,9 @@ export default [
   },
   {
     id: 14,
-    name: 'Beta Features',
+    name: 'Novidades',
     icon: '🧪',
-    description: 'Learn about new experimental features in beta.',
+    description: 'O que está chegando e como experimentar.',
     slug: 'beta-features',
     meta: {
       articles_count: 4,

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAlert } from 'dashboard/composables';
+import { useMissingRecord } from 'dashboard/composables/useMissingRecord';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import CrmDealsAPI from 'dashboard/api/crm/deals';
 import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
@@ -51,6 +52,7 @@ const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
 );
 
+const { leaveMissingRecord } = useMissingRecord();
 const goToList = () =>
   router.push(
     dealDefaults.value
@@ -102,7 +104,11 @@ const loadProposal = async () => {
   try {
     await proposalsStore.getById(proposalId.value);
   } catch (error) {
-    useAlert(error.message || t('PROPOSALS.DETAIL.LOAD_ERROR'));
+    if (proposal.value) {
+      useAlert(error.message || t('PROPOSALS.DETAIL.LOAD_ERROR'));
+      return;
+    }
+    leaveMissingRecord({ name: 'proposals_index' });
   }
 };
 

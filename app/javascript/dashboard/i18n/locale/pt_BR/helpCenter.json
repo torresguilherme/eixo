@@ -434,7 +434,7 @@
         },
         "SLUG": {
           "LABEL": "Slug",
-          "PLACEHOLDER": "Categoria de slug para URLs",
+          "PLACEHOLDER": "primeiros-passos",
           "HELP_TEXT": "app.chatwoot.com/hc/my-portal/en-US/categories/my-slug",
           "ERROR": "Slug é obrigatório"
         },
@@ -465,7 +465,7 @@
         },
         "SLUG": {
           "LABEL": "Slug",
-          "PLACEHOLDER": "Categoria de slug para URLs",
+          "PLACEHOLDER": "primeiros-passos",
           "HELP_TEXT": "app.chatwoot.com/hc/my-portal/en-US/categories/my-slug",
           "ERROR": "Slug é obrigatório"
         },
@@ -710,9 +710,9 @@
           },
           "SLUG": {
             "LABEL": "Slug",
-            "PLACEHOLDER": "Categoria de slug para URLs",
+            "PLACEHOLDER": "primeiros-passos",
             "ERROR": "Slug é obrigatório",
-            "HELP_TEXT": "app.dominio.com/hc/{portalSlug}/{localeCode}/categories/{categorySlug}"
+            "HELP_TEXT": "/hc/{portalSlug}/{localeCode}/categories/{categorySlug}"
           },
           "DESCRIPTION": {
             "LABEL": "Descrição",

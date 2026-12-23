@@ -259,6 +259,7 @@ const handleDelete = () => {
             variant="ghost"
             color="slate"
             size="sm"
+            :aria-label="t('COMMON.MORE_ACTIONS')"
             @click="showActionsMenu = !showActionsMenu"
           />
           <DropdownMenu

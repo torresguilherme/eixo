@@ -1,12 +1,21 @@
 <script setup>
+import { onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import { useFunctionGetter } from 'dashboard/composables/store';
+import { useFunctionGetter, useStore } from 'dashboard/composables/store';
+import { useMissingRecord } from 'dashboard/composables/useMissingRecord';
 
 import WootReports from './components/WootReports.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
 const route = useRoute();
+const store = useStore();
 const team = useFunctionGetter('teams/getTeamById', route.params.id);
+const { leaveMissingRecord } = useMissingRecord();
+
+onMounted(async () => {
+  await store.dispatch('teams/get');
+  if (!team.value?.id) leaveMissingRecord({ name: 'team_reports_index' });
+});
 </script>
 
 <template>

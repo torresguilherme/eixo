@@ -2,6 +2,7 @@
 import { onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useFunctionGetter, useStore } from 'dashboard/composables/store';
+import { useMissingRecord } from 'dashboard/composables/useMissingRecord';
 
 import WootReports from './components/WootReports.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
@@ -10,7 +11,12 @@ const route = useRoute();
 const store = useStore();
 const agent = useFunctionGetter('agents/getAgentById', route.params.id);
 
-onMounted(() => store.dispatch('agents/get'));
+const { leaveMissingRecord } = useMissingRecord();
+
+onMounted(async () => {
+  await store.dispatch('agents/get');
+  if (!agent.value?.id) leaveMissingRecord({ name: 'agent_reports_index' });
+});
 </script>
 
 <template>

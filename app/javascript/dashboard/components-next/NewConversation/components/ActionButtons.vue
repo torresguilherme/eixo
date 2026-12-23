@@ -220,6 +220,7 @@ useEventListener(document, 'paste', onPaste);
           color="slate"
           size="sm"
           class="!w-10"
+          :aria-label="t('COMMON.INSERT_EMOJI')"
           @click="isEmojiPickerOpen = !isEmojiPickerOpen"
         />
         <EmojiIconPicker

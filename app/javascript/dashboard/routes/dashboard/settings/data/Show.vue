@@ -9,6 +9,7 @@ import {
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
+import { useMissingRecord } from 'dashboard/composables/useMissingRecord';
 
 import DataImportsAPI from 'dashboard/api/dataImports';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -23,6 +24,7 @@ import ImportErrorsSection from './components/ImportErrorsSection.vue';
 import ImportSkipLogsSection from './components/ImportSkipLogsSection.vue';
 
 const { t } = useI18n();
+const { leaveMissingRecord } = useMissingRecord();
 const route = useRoute();
 
 const dataImport = ref(null);
@@ -208,7 +210,12 @@ const handleVisibilityChange = () => {
 
 onActivated(async () => {
   isPageActive = true;
-  await fetchImport({ showLoader: true });
+  try {
+    await fetchImport({ showLoader: true });
+  } catch {
+    if (isPageActive) leaveMissingRecord({ name: 'settings_data_imports' });
+    return;
+  }
   if (!isPageActive) return;
 
   // Collapse empty sections by default; expand the ones with records.

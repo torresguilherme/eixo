@@ -351,6 +351,7 @@ const onDraftFailed = error => {
                 :disabled="!articleId"
                 no-animation
                 class="ltr:rounded-l-none rtl:rounded-r-none"
+                :aria-label="t('COMMON.MORE_ACTIONS')"
                 @click.stop="showArticleActionMenu = !showArticleActionMenu"
               />
               <DropdownMenu

@@ -2,6 +2,7 @@
 import { onMounted, computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useMissingRecord } from 'dashboard/composables/useMissingRecord';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useRoute, useRouter } from 'vue-router';
@@ -50,6 +51,7 @@ const showSpinner = computed(
 );
 
 const { t } = useI18n();
+const { leaveMissingRecord } = useMissingRecord();
 
 const CONTACT_TABS_OPTIONS = [
   { key: 'ATTRIBUTES', value: 'attributes' },
@@ -96,24 +98,28 @@ const goToContactsList = () => {
   }
 };
 
-const fetchActiveContact = async () => {
-  if (route.params.contactId) {
-    await store.dispatch('contacts/show', { id: route.params.contactId });
-    await store.dispatch(
-      'contacts/fetchContactableInbox',
-      route.params.contactId
-    );
-  }
-};
-
-const handleTabChange = tab => {
-  activeTab.value = tab.value;
-};
-
 const fetchContactNotes = () => {
   if (contactId.value) {
     store.dispatch('contactNotes/get', { contactId: contactId.value });
   }
+};
+
+const fetchActiveContact = async () => {
+  const id = contactId.value;
+  if (!id) return;
+
+  await store.dispatch('contacts/show', { id });
+  if (id !== contactId.value) return;
+  if (!selectedContact.value?.id) {
+    leaveMissingRecord({ name: 'contacts_dashboard_index' });
+    return;
+  }
+  fetchContactNotes();
+  await store.dispatch('contacts/fetchContactableInbox', id);
+};
+
+const handleTabChange = tab => {
+  activeTab.value = tab.value;
 };
 
 const fetchContactConversations = () => {
@@ -153,17 +159,12 @@ const toggleContactBlock = async isBlocked => {
   }
 };
 
-const fetchContact = () => {
-  fetchActiveContact();
-  fetchContactNotes();
-};
-
 onMounted(() => {
-  fetchContact();
+  fetchActiveContact();
   fetchAttributes();
 });
 
-watch(contactId, fetchContact);
+watch(contactId, fetchActiveContact);
 watch(
   [contactId, activeTab, hasCommercialContext],
   () => {
