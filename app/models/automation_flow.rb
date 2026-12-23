@@ -44,6 +44,8 @@ class AutomationFlow < ApplicationRecord
   validates :event_name, inclusion: { in: FLOW_EVENTS }
   validate :validate_deal_event
   validate :validate_active_hours
+  validate :validate_jump_targets, if: -> { @steps_assigned }
+  after_save { @steps_assigned = false }
 
   scope :active, -> { where(active: true) }
 
@@ -52,6 +54,7 @@ class AutomationFlow < ApplicationRecord
   # step's canvas coordinates (position_x/position_y) are kept as sent; the builder owns
   # the layout.
   def ordered_steps=(attributes)
+    @steps_assigned = true
     steps.destroy_all
     self.steps = Array(attributes).each_with_index.map do |step, index|
       step = step.respond_to?(:to_h) ? step.to_h.symbolize_keys : step
@@ -104,6 +107,17 @@ class AutomationFlow < ApplicationRecord
     errors.add(:active_hours, 'days must be an array of weekday numbers') unless valid_days?(hours['days'])
     errors.add(:active_hours, 'start must be a HH:MM time') if hours['start'].present? && !valid_time?(hours['start'])
     errors.add(:active_hours, 'end must be a HH:MM time') if hours['end'].present? && !valid_time?(hours['end'])
+  end
+
+  # A goto names the step it jumps to. Checked when the steps are written, so a broken jump is
+  # refused at save instead of stopping runs later with `label_not_found`. Flows saved before
+  # this check still toggle and run as they did.
+  def validate_jump_targets
+    labels = steps.filter_map(&:label)
+    missing = steps.select(&:goto?).map { |step| step.payload['label'].to_s }.reject { |target| labels.include?(target) }
+    return if missing.empty?
+
+    errors.add(:steps, "jump to a step that does not exist: #{missing.uniq.join(', ')}")
   end
 
   def valid_days?(days)

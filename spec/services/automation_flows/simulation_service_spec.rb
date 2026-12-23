@@ -89,7 +89,9 @@ RSpec.describe AutomationFlows::SimulationService do
     end
 
     it 'reports a dead end when the label names no step' do
-      flow = flow_with_steps([{ kind: 'goto', payload: { 'label' => 'missing' } }])
+      # Saving refuses a broken jump now; a flow saved before that check can still hold one.
+      flow = flow_with_steps([{ kind: 'end', payload: {} }])
+      flow.steps.first.update!(kind: 'goto', payload: { 'label' => 'missing' })
 
       expect(simulate(flow)[:status]).to eq('label_not_found')
     end

@@ -293,9 +293,9 @@ RSpec.describe AutomationFlows::RunService do
     end
 
     it 'skips the run when the goto label does not exist' do
-      flow = flow_with_steps([
-                               { kind: 'goto', payload: { 'label' => 'missing' } }
-                             ])
+      # Saving refuses a broken jump now; a flow saved before that check can still hold one.
+      flow = flow_with_steps([{ kind: 'end', payload: {} }])
+      flow.steps.first.update!(kind: 'goto', payload: { 'label' => 'missing' })
       run = create(:automation_flow_run, account: account, automation_flow: flow, deal: deal)
 
       described_class.new(run: run).perform
