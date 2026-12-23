@@ -211,6 +211,10 @@ en:
       resolved: Conversation is resolved and does not accept new messages
       unread_counts:
         feature_not_enabled: Conversation unread counts feature not enabled for this account
+    api:
+      not_found: 'Resource could not be found'
+      not_allowed: 'You are not authorized to do this action'
+      invalid_token: 'Invalid Access Token'
     data_import:
       already_running: 'Another data import is already in progress.'
       data_type:

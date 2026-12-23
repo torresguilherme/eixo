@@ -36,6 +36,15 @@ RSpec.describe Webhooks::AccountDelivery do
     expect(described_class.new(webhook, payload).perform).to eq('unreachable')
   end
 
+  it 'tells the administrators from the second failure in a row, once a day' do
+    fail_with(SafeFetch::HttpError.new('404 Not Found'))
+    notice = have_enqueued_mail(AdministratorNotifications::IntegrationsNotificationMailer, :webhook_failing)
+
+    expect { described_class.new(webhook, payload).perform }.not_to notice
+    expect { described_class.new(webhook, payload).perform }.to notice.once
+    expect { described_class.new(webhook, payload).perform }.not_to notice
+  end
+
   it 'forgets the outcome when the address changes, and only then' do
     webhook.update!(last_delivery_at: Time.current, last_delivery_error: 'http_404')
     webhook.update!(name: 'Outro nome')

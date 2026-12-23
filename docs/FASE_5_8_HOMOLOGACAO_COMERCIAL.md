@@ -85,6 +85,15 @@ problemas foram reproduzidos diretamente no laboratório.
 | D55 | P2 | Cenários | A verificação "não confirma pagamento" ignorava as proteções novas; exigia escrever JSON; não havia como excluir | Roteiro 25 | **Corrigido** |
 | D56 | P3 | Central | Mostrava "Nenhum documento" e "Nenhuma alteração pendente" antes de saber; código interno na nota da equipe; `published` e data crua | Capturas | **Corrigido** |
 | D57 | P3 | Central | A tela antiga `/settings/ai-agent` era uma cópia só de leitura | Leitura do código | **Removida**: o endereço leva à central |
+| D58 | **P1** | Google Agenda | Qualquer falha marcava a conexão como erro e a sincronização parava até reconectar. Bastava apagar um evento no Google e editá-lo no EIXO | Teste com o cliente OAuth2 real | **Corrigido**: só acesso recusado marca a conexão; falha passageira tenta de novo; a conexão volta sozinha |
+| D59 | P3 | Google Agenda | "Última sincronização" aparecia em 1970; erro cru em inglês | Roteiro 31 | **Corrigido** |
+| D60 | **P1** | Webhooks (n8n) | A falha de entrega só ia para o log | Leitura do código | **Corrigido**: última entrega e motivo na tela, botão de teste, nova tentativa em 429/502/503, e-mail aos administradores |
+| D61 | P2 | Integrações | Slack, Linear e Notion sem configuração mostravam um "Conectar" que não levava a lugar nenhum | Roteiro 30 | **Corrigido**: a tela explica; a lista mostra Conectada, Com erro, Falta concluir ou Não conectada |
+| D62 | **P1** | Importação | Planilha do Excel em português: os acentos eram **apagados em silêncio** e o arquivo com `;` era recusado | Roteiro 32 | **Corrigido** |
+| D63 | **P1** | Importação | `81999990000` virava `+81…`, número do Japão | Leitura do código | **Corrigido** em contas em português: DDD vira +55; número duvidoso é recusado com motivo |
+| D64 | P2 | Importação | Abria no Intercom, não aceitava "Nome" e "Telefone", erros em inglês | Roteiro 32 | **Corrigido**, com modelo em português |
+| D65 | **P1** | Exportação | No Excel em português tudo caía em uma coluna, `12.50` podia virar data e os acentos quebravam nos relatórios | Leitura do código | **Corrigido** em financeiro, propostas, relatórios, contatos e conversas |
+| D66 | P3 | API e e-mails | "Sem permissão" e "chave inválida" em inglês; data em inglês no e-mail de exclusão | Teste da API | **Corrigido** |
 
 ## Salesbot — auditoria
 
@@ -565,7 +574,34 @@ erros.
 | G — demais telas, inclusive as herdadas | Não iniciada, fora D20 a D22 |
 | H — homologação integrada | Não iniciada |
 
+## Etapa E: integrações
+
+| Integração | Estado | Verificado |
+|---|---|---|
+| Webhooks e n8n | Disponível | Entrega a um receptor local, assinatura HMAC conferida, 503 com nova tentativa, recuperação, endereço interno bloqueado, domínio inexistente, permissão |
+| API REST | Disponível | 16 chamadas externas: chave ausente ou falsa, outra empresa, vendedor sem permissão, duplicado, JSON quebrado, valor ambíguo |
+| Google Agenda | Depende de configuração externa (credenciais do Google) | Provedor simulado: 400, 403, 404, 410, 503, acesso revogado, reconexão e envio dos eventos pendentes |
+| Importação e exportação | Disponível | Planilha Windows-1252 com `;`, linhas rejeitadas corrigidas e reenviadas |
+| Provedores de IA | Disponível, com a chave da empresa | Etapa D, provedor simulado |
+| Avisos operacionais | Depende de SMTP | Webhook parado, integração desconectada, importação e exportação; conteúdo testado, sem envio real |
+| Slack, Linear, Notion, Stripe, Shopify | Dependem de configuração externa | Só a tela sem configuração |
+| OpenAI, Dialogflow, Tradutor, RealtimeKit | Disponíveis, com credencial própria | Só a tela; nenhuma credencial real usada |
+| Meta | Fora desta fase | Não configurada |
+
+**Limitações**
+
+- Um webhook que estoura o tempo não é repetido: o receptor pode ter
+  processado o evento, e repetir duplicaria a automação.
+- Webhooks de caixa de entrada API, macros e automações não têm o estado da
+  última entrega.
+- Desconectar o Google Agenda apaga as chaves no EIXO, mas não revoga o
+  acesso na conta Google.
+- A exportação em português passou a usar `;` e vírgula decimal. Um sistema
+  que leia esses arquivos esperando vírgula precisa ser ajustado.
+- Há uma migração nova (`20261223200000`): duas colunas opcionais em
+  `webhooks`.
+
 ## Próxima ação
 
-Etapa E, integrações: inventário, estado de cada conexão, erros e reconexão,
-sem conectar a Meta nem serviços reais.
+Etapa F, painel administrativo: inventário, separação entre administrador da
+empresa e superadministrador, validação no servidor.

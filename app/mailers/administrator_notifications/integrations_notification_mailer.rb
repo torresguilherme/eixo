@@ -15,4 +15,9 @@ class AdministratorNotifications::IntegrationsNotificationMailer < Administrator
     action_url = settings_url('integrations/openai')
     send_notification(subject, action_url: action_url)
   end
+
+  def webhook_failing(webhook)
+    subject = 'Um webhook da sua empresa parou de receber eventos'
+    send_notification(subject, action_url: settings_url('integrations/webhook'), meta: { 'webhook' => webhook.name.presence || webhook.url })
+  end
 end

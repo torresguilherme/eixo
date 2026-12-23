@@ -9,6 +9,8 @@ class Webhooks::AccountDelivery
   # A busy account delivers many events a second; a healthy webhook needs no write for each.
   HEALTHY_WRITE_INTERVAL = 1.minute
 
+  NOTICE_INTERVAL = 1.day
+
   class Unavailable < StandardError; end
 
   def initialize(webhook, payload, delivery_id: SecureRandom.uuid)
@@ -45,9 +47,18 @@ class Webhooks::AccountDelivery
   end
 
   def record(code)
+    notify_administrators if code && @webhook.last_delivery_error.present?
     # update_columns: this is bookkeeping, not a change someone made to the webhook.
     @webhook.update_columns(last_delivery_at: Time.current, last_delivery_error: code) if worth_writing?(code) # rubocop:disable Rails/SkipsModelValidations
     code
+  end
+
+  # From the second failure in a row, once a day: a single slip needs nobody's attention.
+  def notify_administrators
+    key = format(Redis::Alfred::WEBHOOK_FAILURE_NOTICE, webhook_id: @webhook.id)
+    return unless Redis::Alfred.set(key, 1, nx: true, ex: NOTICE_INTERVAL)
+
+    AdministratorNotifications::IntegrationsNotificationMailer.with(account: @webhook.account).webhook_failing(@webhook).deliver_later
   end
 
   def worth_writing?(code)
