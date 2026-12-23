@@ -70,15 +70,27 @@ Veja [FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md).
   idiomas, situação dos artigos e dois botões só com ícone com nome.
 - Relatórios: o resumo do mapa de calor para leitor de tela sai em
   português, e as datas das linhas não se sobrepõem mais.
+- A data prevista de fechamento na aba Detalhes da negociação não aparece
+  mais um dia antes no Brasil.
 - Testes: especificações sem transação limpavam só a conta e deixavam
   contatos para trás (a falha do Line no CI), e o PDF de exemplo da base
   de conhecimento era corrompido pela conversão de fim de linha.
 
 ### Segurança
 
-- vite 6.4.6, papaparse 5.7.1, rubyzip 3.9.0, action_text-trix 2.1.21 e
-  omniauth 2.4.3; overrides nas dependências dos testes Playwright. O jwt
-  continua em 2.x por exigência de googleauth, signet e twilio-ruby.
+- vite 6.4.6, papaparse 5.7.1, rubyzip 3.9.0, action_text-trix 2.1.21,
+  omniauth 2.4.3, pdf-reader 2.17.0 e rack-mini-profiler 5.0.2 (só em
+  desenvolvimento); overrides nas dependências dos testes Playwright.
+- Exceção temporária e documentada para o aviso GHSA-gp6v-qjfx-hrxc do
+  jwt 2.10.3 (severidade baixa), que não é explorável no EIXO: o único
+  caminho com tokens de terceiros já exige `nbf` numérico, agora coberto
+  por testes. Reavaliação até 21/01/2027; detalhes em
+  [EXCECOES_DE_SEGURANCA.md](docs/EXCECOES_DE_SEGURANCA.md).
+
+### CI
+
+- O Lint PR passa a rodar com `pull_request`; o `pull_request_target` é
+  bloqueado pelo GitHub em repositórios públicos.
 
 ## [0.8.0-beta.19] — 2026-12-22
 
