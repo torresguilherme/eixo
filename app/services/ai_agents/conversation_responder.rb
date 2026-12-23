@@ -100,7 +100,7 @@ class AiAgents::ConversationResponder
   end
 
   def agent_owns_conversation?
-    (@conversation.open? || @conversation.pending?) && !handed_off? && !team_replied?
+    (@conversation.open? || @conversation.pending?) && !handed_off? && !team_replied? && !AutomationFlowRun.asking?(@conversation)
   end
 
   def handed_off?
@@ -128,6 +128,7 @@ class AiAgents::ConversationResponder
     return 'newer_message' unless latest_customer_message?
     return 'team_replied' if team_replied?
     return 'handed_off' if handed_off?
+    return 'salesbot_asking' if AutomationFlowRun.asking?(@conversation)
 
     'conversation_closed' unless @conversation.open? || @conversation.pending?
   end

@@ -35,7 +35,7 @@ class AiAgents::ContextBuilder
   def build
     # Conversations from before the state existed: the agent already spoke.
     @state.mark_introduced(@now) if introduced?
-    prompt = AiAgents::PromptBuilder.new(@agent, documents: retrieved_documents)
+    prompt = AiAgents::PromptBuilder.new(@agent, documents: retrieved_documents, query: recent_customer_text)
     system = [prompt.perform, memory_section, state_section].compact.join("\n\n")
     system_tokens = estimate(system)
     Context.new(messages: [{ role: 'system', content: system }] + fitted_history(system_tokens) + format_reminder,
@@ -65,6 +65,11 @@ class AiAgents::ContextBuilder
 
   def customer_text
     customer_batch.pluck(:content).join("\n")
+  end
+
+  # The last few messages too: "e quanto custa?" is about the product named before.
+  def recent_customer_text
+    @history.select { |entry| entry[:role] == 'user' }.last(4).pluck(:content).join("\n")
   end
 
   def recent_replies

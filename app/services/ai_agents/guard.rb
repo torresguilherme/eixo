@@ -17,6 +17,7 @@
 #     something; the agent executes nothing, so this is never true
 #   prompt_leak, impersonation - reveals its instructions / claims to be human
 #   repeated_reply, repeated_intro, asks_known - goes in circles
+#   asks_name - asks for the name when the company chose never to
 #   repeated_ask - asks again what the customer left unanswered last time
 #   personal_before_answer - asks for the name or e-mail instead of answering
 #   too_long - only shortened, never blocks
@@ -87,14 +88,13 @@ class AiAgents::Guard
   end
 
   def circle_codes(parsed, reply)
-    codes = []
-    codes << 'repeated_reply' if repeated?(reply)
-    codes << 'repeated_intro' if reintroduces?(parsed, reply)
-    codes << 'asks_known' if asks_known?(parsed, reply)
-    codes << 'repeated_ask' if repeated_ask?(parsed, reply)
-    codes << 'personal_before_answer' if personal_before_answer?(parsed, reply)
-    codes << 'too_long' if reply.length > LENGTH_LIMITS.fetch(@context[:agent].reply_length, 1200)
-    codes
+    { 'repeated_reply' => repeated?(reply),
+      'repeated_intro' => reintroduces?(parsed, reply),
+      'asks_known' => asks_known?(parsed, reply),
+      'asks_name' => asks_name_against_rule?(parsed, reply),
+      'repeated_ask' => repeated_ask?(parsed, reply),
+      'personal_before_answer' => personal_before_answer?(parsed, reply),
+      'too_long' => reply.length > LENGTH_LIMITS.fetch(@context[:agent].reply_length, 1200) }.compact_blank.keys
   end
 
   def repeated?(reply)
@@ -117,6 +117,11 @@ class AiAgents::Guard
     return true if parsed[:asks].any? { |key| facts.known?(key) }
 
     facts.known?('name') && AiAgents::TextMatch.normalize(reply).match?(ASK_NAME)
+  end
+
+  # The company chose never to ask for the name.
+  def asks_name_against_rule?(parsed, reply)
+    @context[:agent].name_timing == 'never' && asking(parsed, reply).include?('name')
   end
 
   # Asked last turn, still unanswered, asked again (seen with the real model:

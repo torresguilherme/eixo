@@ -11,7 +11,6 @@
 class AiAgents::PromptBuilder
   Source = Struct.new(:id, :kind, :title, :text, :name, :price, :available, :origin, keyword_init: true)
 
-  CATALOG_LIMIT = 60
   DAY_NAMES = %w[Domingo Segunda Terça Quarta Quinta Sexta Sábado].freeze
   PROFILE_LABELS = {
     'address' => 'Endereço',
@@ -26,8 +25,10 @@ class AiAgents::PromptBuilder
     'natural' => 'Pode usar emojis com naturalidade, como numa conversa de WhatsApp.'
   }.freeze
 
-  def initialize(agent, documents: [])
+  # query: what the customer just wrote; the products it names come first.
+  def initialize(agent, documents: [], query: '')
     @agent = agent
+    @query = query
     @account = agent.account
     @inbox = agent.inbox
     @documents = documents
@@ -126,17 +127,7 @@ class AiAgents::PromptBuilder
   def catalog_sources
     return [] unless @agent.use_catalog?
 
-    @account.catalog_products.where(active: true).ordered.limit(CATALOG_LIMIT).map { |product| catalog_source(product) }
-  end
-
-  def catalog_source(product)
-    available = !(product.track_inventory? && product.available_stock <= 0)
-    text = "#{product.name}: #{money(product.price)}"
-    text += " (SKU #{product.sku})" if product.sku.present?
-    text += " (#{product.description.squish.truncate(160)})" if product.description.present?
-    text += (available ? ' - em estoque no momento' : ' - sem estoque no momento') if product.track_inventory?
-    Source.new(id: "C#{product.id}", kind: 'catalog', title: product.name, text: text, name: product.name,
-               price: product.price.to_d, available: available)
+    AiAgents::CatalogSources.new(@account, query: @query).perform
   end
 
   # The pieces of the knowledge base that answer the customer's current
@@ -222,10 +213,6 @@ class AiAgents::PromptBuilder
       - claims: cada informação da empresa que o reply afirma, como objetos {type, source, product, amount, value}; type entre #{AiAgents::ResponseParser::CLAIM_TYPES.join(', ')}; source é o código entre colchetes de onde veio; product é o nome do produto (ou ""); amount é o valor numérico (ou null); value é o trecho afirmado.
       No histórico, as suas respostas anteriores aparecem resumidas, só com a chave reply. A resposta de agora traz sempre todas as chaves acima. Os códigos entre colchetes são só para claims: nunca os escreva no reply.
     FORMAT
-  end
-
-  def money(value)
-    ActiveSupport::NumberHelper.number_to_currency(value, unit: 'R$ ', separator: ',', delimiter: '.', precision: 2)
   end
 
   def now

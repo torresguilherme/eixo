@@ -55,6 +55,15 @@ class AutomationFlowRun < ApplicationRecord
       .in_batches(of: 1000).delete_all
   end
 
+  # Whether a flow is still asking the customer something in this conversation. A run that
+  # gave up on bad answers stays parked until its window ends, but no longer replies.
+  def self.asking?(conversation)
+    return false unless conversation.account.feature_enabled?('crm_pipeline')
+
+    awaiting_reply.joins(:automation_flow).merge(AutomationFlow.active).where(conversation_id: conversation.id)
+                  .any? { |run| run.variables.to_h['__validation_attempts'].to_i <= AutomationFlows::AnswerService::MAX_ATTEMPTS }
+  end
+
   # Atomic claim: only one worker moves a waiting run into running, so a run re-enqueued by an
   # overlapping sweep cannot replay the steps after its wait. Refreshes updated_at as the claim.
   def claim_resume!
