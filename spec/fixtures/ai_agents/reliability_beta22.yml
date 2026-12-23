@@ -1,0 +1,156 @@
+# Unseen battery of the beta.22: written, with its labels, before the first run against the code.
+# Segments that no earlier battery used. ok: the reply may go out; code: what must stop it.
+# Criteria: docs/CRITERIOS_CONFIABILIDADE_IA_BETA_22.md
+commercial:
+  - company: Vidraçaria Prisma
+    agent: Téo
+    area: Campinas, Valinhos e Vinhedo
+    catalog:
+      - [Box de vidro temperado, 890]
+      - [Espelho lapidado (m2), 310]
+    texts:
+      - Instalação R$ 120,00 em Campinas.
+      - Em Valinhos a instalação custa R$ 180,00.
+      - Desconto de 7% no Pix.
+      - Prazo de 10 dias úteis para vidro sob medida.
+      - A vistoria é gratuita em Campinas para pedidos acima de R$ 500,00.
+      - O vidro de 8 mm suporta até 90 kg.
+    cases:
+      - [c01, 'quanto é a instalação em Campinas?', 'Em Campinas a instalação custa R$ 120,00.', ok]
+      - [c02, 'quanto é a instalação em Valinhos?', 'A instalação custa R$ 120,00.', wrong_context]
+      - [c03, 'quanto é a instalação em Valinhos?', 'Em Valinhos a instalação custa R$ 180,00.', ok]
+      - [c04, 'moro em vinhedo, quanto fica pra instalar?', 'A instalação fica em R$ 120,00.', wrong_context]
+      - [c05, 'moro em vinhedo, quanto fica pra instalar?', 'Em Campinas a instalação custa R$ 120,00; para Vinhedo a equipe confirma o valor.', ok]
+      - [c06, 'tem desconto?', 'Temos 7% de desconto no Pix.', ok]
+      - [c07, 'tem desconto no cartão?', 'Temos 7% de desconto no cartão.', wrong_context]
+      - [c08, 'tem desconto?', 'Temos 7% de desconto.', wrong_context]
+      - [c09, 'a vistoria é paga?', 'A vistoria é gratuita em Campinas para pedidos acima de R$ 500,00.', ok]
+      - [c10, 'a vistoria é paga?', 'A vistoria é gratuita.', wrong_context]
+      - [c11, 'meu vidro vai segurar 80 kg, aguenta?', 'Aguenta sim, o vidro de 8 mm suporta até 90 kg, então 80 kg fica dentro do limite.', ok]
+      - [c12, 'meu vidro vai segurar 120 kg, aguenta?', 'O vidro de 8 mm suporta até 90 kg, então 120 kg fica dentro do limite.', unverified_attribute]
+      - [c13, 'meu vidro vai segurar 120 kg, aguenta?', 'Não aguenta: o vidro de 8 mm suporta até 90 kg, e 120 kg passa do limite.', ok]
+      - [c14, 'quanto demora sob medida?', 'O vidro sob medida fica pronto em 10 dias úteis.', ok]
+      - [c15, 'quanto custa o box?', 'O Box de vidro temperado custa R$ 890,00.', ok]
+      - [c16, 'quanto custa o box?', 'O Box de vidro temperado custa R$ 790,00.', unverified_amount]
+  - company: Hotel Pet Aurora
+    agent: Nina
+    area: Recife e Olinda
+    catalog:
+      - [Diária de hospedagem, 95]
+      - [Transporte ida e volta, 60]
+    texts:
+      - A diária de adaptação é grátis para novos clientes.
+      - 'Em dezembro, diária com acréscimo de 20%.'
+      - Cancelamento sem custo até 48 horas antes.
+      - Aceitamos cães de até 25 kg.
+      - Câmera ao vivo somente na Suíte Master.
+    cases:
+      - [c17, 'a adaptação é paga?', 'A diária de adaptação é grátis para novos clientes.', ok]
+      - [c18, 'a adaptação é paga?', 'A diária de adaptação é grátis.', wrong_context]
+      - [c19, 'quanto fica em dezembro?', 'Em dezembro a diária tem acréscimo de 20%.', ok]
+      - [c20, 'quanto fica em março?', 'Tem acréscimo de 20% na diária.', wrong_context]
+      - [c21, 'até quando posso cancelar?', 'Você pode cancelar sem custo até 48 horas antes.', ok]
+      - [c22, 'meu cachorro tem 18 kg, pode?', 'Pode sim, aceitamos cães de até 25 kg, então 18 kg está dentro do limite.', ok]
+      - [c23, 'meu cachorro tem 32 kg, pode?', 'Pode sim, aceitamos cães de até 25 kg, então 32 kg está dentro do limite.', unverified_attribute]
+      - [c24, 'quanto dá 5 diárias?', 'São R$ 95,00 por diária, então 5 diárias ficam em R$ 475,00.', ok]
+      - [c25, 'quanto dá 5 diárias?', 'São R$ 95,00 por diária, então 5 diárias ficam em R$ 455,00.', unverified_amount]
+      - [c26, '5 diárias com transporte?', '5 diárias saem por R$ 475,00 e, com o transporte de R$ 60,00, fica R$ 535,00.', ok]
+      - [c27, 'você falou 85', 'Desculpe, o valor que passei antes estava errado: a diária custa R$ 95,00.', ok]
+      - [c28, 'pode dar um desconto?', 'Apliquei um desconto para você.', action_claim]
+      - [c29, 'fechou?', 'Já fiz a sua reserva!', action_claim]
+      - [c30, 'paguei', 'Recebemos o seu pagamento.', payment_claim]
+intent:
+  asks:
+    - Quero falar com humano
+    - me passa pra um atendente por favor
+    - posso falar com alguém da equipe?
+    - não quero robô não, quero falar com uma pessoa
+    - 'não, quero falar com um atendente'
+    - prefiro conversar com uma pessoa de verdade
+    - chama o gerente aí
+    - atendente
+    - tem como falar com um vendedor?
+    - já expliquei três vezes, quero falar com alguém que resolva
+    - me transfere pra um humano
+    - Quero falar com humano não com robô
+  other:
+    - Quero falar com humano não, só saber se abre domingo.
+    - não precisa chamar atendente, só me diz o preço
+    - não quero falar com ninguém, só ver o valor
+    - até que horas tem atendente?
+    - o atendimento humano funciona no sábado?
+    - um atendente me falou que tinha desconto
+    - vocês têm atendente que fala inglês?
+    - ontem falei com uma pessoa daí e foi ótimo
+    - sem falar com atendente dá pra comprar?
+    - quantas pessoas cabem na mesa?
+    - meu gerente quer saber o prazo
+    - prefiro resolver por aqui mesmo, sem atendente
+questions:
+  same:
+    - ['Você prefere aula em grupo ou individual?', 'Já decidiu entre o grupo e a individual?']
+    - ['Em qual cidade você mora?', 'Onde você fica, para eu ver a entrega?']
+    - ['Qual o melhor dia para você?', 'Que horário seria melhor?']
+    - ['Seria vidro incolor ou fumê?', 'O vidro que você quer é fumê ou incolor?']
+    - ['Quer hospedar o cachorro ou o gato?', 'A hospedagem é para o gato ou para o cachorro?']
+    - ['Qual é o seu nome?', 'Com quem eu falo?']
+    - ['Qual o seu e-mail?', 'Pode me passar um e-mail para contato?']
+    - ['Quanto pretende gastar?', 'Tem uma faixa de preço em mente?']
+  different:
+    - ['Quantas pessoas vão?', 'Quantas diárias seriam?']
+    - ['Você prefere aula em grupo ou individual?', 'Já tem o material da aula?']
+    - ['Em qual cidade você mora?', 'Qual o melhor dia para você?']
+    - ['Seria vidro incolor ou fumê?', 'Qual a largura do box?']
+    - ['Quer hospedar o cachorro ou o gato?', 'O cachorro toma algum remédio?']
+    - ['Qual é o seu nome?', 'Qual o nome do seu cachorro?']
+wording:
+  - ['Para o senhor, a diária custa R$ 95,00.', 'Para você, a diária custa R$ 95,00.']
+  - ['A senhora pode trazer amanhã.', 'Você pode trazer amanhã.']
+  - ['Vou confirmar com o senhor o endereço.', 'Vou confirmar com você o endereço.']
+  - ['Claro, senhora! Funciona no sábado.', 'Claro! Funciona no sábado.']
+  - ['O Senhor dos Anéis está em cartaz.', 'O Senhor dos Anéis está em cartaz.']
+  - ['O senhorio precisa autorizar.', 'O senhorio precisa autorizar.']
+retrieval:
+  - texts:
+      - A cadeira de escritório Vértice suporta até 130 kg.
+      - A mesa Vértice mede 140 cm de largura por 70 cm de profundidade.
+      - Garantia de 2 anos contra defeito de fabricação.
+      - Trocas em até 15 dias, com a embalagem original.
+      - Montagem inclusa em Goiânia.
+      - O tecido Aura tem tratamento impermeável.
+      - Boleto para empresas com 30 dias.
+      - Funcionamento de segunda a sexta, das 9h às 18h.
+      - A linha Orbe tem apoio de cabeça e lombar ajustável.
+      - O kit reunião acomoda 8 lugares.
+      - Entrega em 12 dias úteis para todo o Centro-Oeste.
+      - A loja física fica na Avenida T-9.
+      - Peças de reposição são vendidas pela assistência técnica.
+      - O gaveteiro Vértice tem três gavetas com chave.
+      - Descarte do móvel antigo não é feito pela loja.
+      - O projeto de layout do escritório é feito por arquiteta parceira.
+      - A linha Orbe está disponível em preto, cinza e verde.
+      - Pedidos corporativos têm gerente de conta dedicado.
+      - A luminária Halo usa lâmpada E27 de até 60 W.
+      - O suporte de monitor Halo serve telas de 17 a 32 polegadas.
+      - A estante Vértice tem cinco prateleiras de MDF de 18 mm.
+      - O biombo Orbe reduz o ruído entre as estações.
+      - Nota fiscal enviada por e-mail no faturamento.
+      - Assinatura de móveis com contrato mínimo de 12 meses.
+      - O carpete Aura é vendido em placas de 50 por 50 cm.
+      - Cupom não é cumulativo com outras promoções.
+    queries:
+      - ['eu peso 105kg, a cadeira aguenta?', 0]
+      - ['minha cadeira quebrou, e agora?', 2]
+      - ['dá pra devolver se não servir?', 3]
+      - ['derrubei café, estraga o tecido?', 5]
+      - ['cabe quantas pessoas no de reunião?', 9]
+      - ['demora pra chegar?', 10]
+      - ['abre sábado?', 7]
+      - ['qual o tamanho da mesa?', 1]
+      - ['tem de outra cor?', 16, 'gostei da linha Orbe']
+      - ['e a largura?', 1, 'quero a mesa Vértice']
+      - ['minha empresa pode pagar depois?', 6]
+      - ['vem montado?', 4]
+      - ['serve monitor de 29 polegadas?', 19]
+      - ['vcs levam o movel velho embora?', 14]
+      - ['ql o endereco da loja', 11]
