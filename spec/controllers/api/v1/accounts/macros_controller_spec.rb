@@ -317,6 +317,27 @@ RSpec.describe 'Api::V1::Accounts::MacrosController', type: :request do
     end
   end
 
+  describe 'a macro that belongs to another account' do
+    let(:foreign_macro) { create(:macro, account: create(:account)) }
+
+    it 'is not found, runs nothing and stays unchanged' do
+      path = "/api/v1/accounts/#{account.id}/macros/#{foreign_macro.id}"
+      headers = administrator.create_new_auth_token
+
+      expect do
+        post "#{path}/execute", params: { conversation_ids: [1] }, headers: headers, as: :json
+      end.not_to have_enqueued_job(MacrosExecutionJob)
+      expect(response).to have_http_status(:not_found)
+
+      put path, params: { name: 'Changed' }, headers: headers, as: :json
+      expect(response).to have_http_status(:not_found)
+
+      delete path, headers: headers, as: :json
+      expect(response).to have_http_status(:not_found)
+      expect(foreign_macro.reload.name).not_to eq('Changed')
+    end
+  end
+
   describe 'attachment authorization' do
     let(:blob) { get_blob_for('spec/assets/avatar.png', 'image/png') }
     let(:new_blob) { get_blob_for('spec/assets/avatar.png', 'image/png') }

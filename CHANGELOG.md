@@ -46,6 +46,10 @@ Homologação comercial profunda. Detalhes, evidências e limitações em
 - Endereços de recursos de outra edição não abrem mais telas com erro.
 - Quando o servidor recusa uma cobrança Pix, uma conciliação ou um envio, a
   tela mostra o motivo, e não só "não foi possível".
+- O primeiro Pix de uma empresa nova entra sozinho no Financeiro, sem que
+  alguém precise abrir a tela antes.
+- Executar, editar ou excluir uma macro inexistente responde "não
+  encontrado"; antes respondia "ok" ou erro 500.
 
 ### Migrações
 
