@@ -44,3 +44,18 @@ it('shows the actual FAQ text in the changes being reviewed', () => {
   expect(wrapper.text()).toContain('Within town.');
   expect(wrapper.text()).not.toContain('[object Object]');
 });
+
+it('shows that resuming after a closing goes from no to yes', () => {
+  const wrapper = shallowMount(PublishReview, {
+    props: {
+      noteHidden: true,
+      changes: [
+        { field: 'settings.resume_after_close', before: null, after: true },
+      ],
+    },
+  });
+
+  expect(wrapper.find('li').text()).toMatch(
+    /AI_AGENT\.OPERATION\.NO.*AI_AGENT\.OPERATION\.YES/s
+  );
+});

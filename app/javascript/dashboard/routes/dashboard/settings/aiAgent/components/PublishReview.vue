@@ -54,7 +54,12 @@ const choice = (code, field) => {
   return key && te(key) ? t(key) : String(code);
 };
 
+const RESUME_FIELD = 'settings.resume_after_close';
+
 const display = (value, field) => {
+  // Kept only when on, so an absent value is a "no".
+  if (field === RESUME_FIELD)
+    return t(`AI_AGENT.OPERATION.${value ? 'YES' : 'NO'}`);
   if (value === null || value === undefined || value === '') {
     return t('AI_AGENT.CENTRAL.FIELDS.EMPTY');
   }
@@ -91,7 +96,7 @@ const display = (value, field) => {
           "
         >
           <span
-            v-if="change.before !== null"
+            v-if="change.before !== null || change.field === RESUME_FIELD"
             class="max-w-full whitespace-pre-wrap break-words px-1.5 py-0.5 text-xs rounded bg-n-alpha-1 text-n-slate-11 line-through"
           >
             {{ display(change.before, change.field) }}

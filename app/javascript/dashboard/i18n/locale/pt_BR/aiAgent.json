@@ -163,7 +163,10 @@
         "PROVIDER_BAD_REQUEST": "O provedor recusou o pedido.",
         "PROVIDER_UNAVAILABLE": "O provedor estava indisponível.",
         "PROVIDER_INVALID_RESPONSE": "O provedor respondeu algo que não dá para usar.",
-        "USAGE_RESERVATION_EXPIRED": "A resposta foi interrompida antes de terminar."
+        "USAGE_RESERVATION_EXPIRED": "A resposta foi interrompida antes de terminar.",
+        "CONVERSATION_OFF": "A IA está desativada nesta conversa.",
+        "BEFORE_RETURN": "A mensagem é anterior à volta do agente.",
+        "COURTESY": "O cliente só agradeceu ou se despediu."
       },
       "CHECKS": {
         "INVALID_FORMAT": "formato inválido",
@@ -187,7 +190,8 @@
         "ASKS_NAME": "perguntou o nome",
         "REPEATED_ASK": "insistiu numa pergunta",
         "PERSONAL_BEFORE_ANSWER": "pediu dados antes de responder",
-        "TOO_LONG": "texto encurtado"
+        "TOO_LONG": "texto encurtado",
+        "NEEDS_TEAM": "resolveu sozinho algo que é da equipe"
       },
       "CHECKED": "Barrado na conferência: {list}"
     },
@@ -546,7 +550,8 @@
         "CHANNEL": "Canal: {field}",
         "CHANNEL_HANDOFF_MESSAGE": "mensagem de transferência",
         "CHANNEL_INSTRUCTIONS": "instruções",
-        "CHANNEL_RULES": "regras"
+        "CHANNEL_RULES": "regras",
+        "SETTINGS_RESUME_AFTER_CLOSE": "Retomar após o encerramento"
       }
     },
     "SAVED": "Alterações salvas",
@@ -597,9 +602,8 @@
       },
       "HANDOFF_LABEL": "Mensagem ao passar para a equipe (opcional)",
       "HANDOFF_PLACEHOLDER": "Obrigado pela mensagem! Uma pessoa da nossa equipe vai continuar o seu atendimento em instantes.",
-      "RULE_HANDOFF": "Quando não sabe a resposta ou o cliente pede uma pessoa, ele passa a conversa para a equipe com uma nota explicando o motivo.",
-      "RULE_TEAM": "Quando alguém da equipe responde ao cliente na conversa, o agente para de responder nela. Só a atribuição automática não o faz parar.",
-      "RULE_FACTS": "Ele não inventa preços, prazos ou políticas que não estejam escritos aqui."
+      "RESUME_LABEL": "Retomar atendimento após o encerramento",
+      "RESUME_HELP": "Permite que o agente volte a atender quando o cliente fizer uma nova solicitação depois que a equipe encerrar a conversa. Ele não responde a agradecimentos e despedidas, e fica em silêncio enquanto alguém da equipe estiver atendendo."
     },
     "ACTIVATE": {
       "TITLE": "Teste e ligue",
@@ -1023,6 +1027,21 @@
       "HELD": {
         "CHANNEL": "Parado enquanto o agente não responde"
       }
+    },
+    "ATTENDANCE": {
+      "AGENT": "{name} atendendo",
+      "AGENT_IDLE": "{name} parado agora",
+      "TEAM": "Equipe atendendo",
+      "OFF": "IA desativada aqui",
+      "TAKE_OVER": "Assumir atendimento",
+      "GIVE_BACK": "Devolver atendimento a {name}",
+      "TURN_OFF": "Manter IA desativada nesta conversa",
+      "AGENT_HELP": "O agente responde às mensagens do cliente. Ele para assim que alguém da equipe responde ou assume.",
+      "AGENT_IDLE_HELP": "Esta conversa é do agente, mas ele não está respondendo: está pausado, desligado ou fora do horário definido.",
+      "TEAM_HELP": "O agente não responde enquanto a conversa estiver com a equipe. Para ele voltar, devolva o atendimento.",
+      "TEAM_RESUMES_HELP": "O agente não responde enquanto a conversa estiver com a equipe. Ele volta se você devolver, ou se o cliente trouxer um novo pedido depois do encerramento.",
+      "OFF_HELP": "O agente não responde nesta conversa, nem depois do encerramento, até você devolver o atendimento a ele.",
+      "ERROR": "Não foi possível mudar quem atende. Tente de novo."
     }
   }
 }

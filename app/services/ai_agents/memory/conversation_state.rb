@@ -86,6 +86,13 @@ class AiAgents::Memory::ConversationState
     data['last_action'] = 'replied'
   end
 
+  # A new subject after a closing: what was pending or stuck then is over. The summary
+  # and the introduction stay, since the customer is the same.
+  def start_over
+    data['intents'] = ([intent].compact + previous_intents).uniq.first(INTENT_HISTORY)
+    data.except!('intent', 'asked', 'last_asks', 'no_progress')
+  end
+
   def record_handoff
     data['last_action'] = 'handed_off'
   end

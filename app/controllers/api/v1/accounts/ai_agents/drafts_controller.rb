@@ -27,7 +27,7 @@ class Api::V1::Accounts::AiAgents::DraftsController < Api::V1::Accounts::AiAgent
 
   def draft_params
     changes = params.require(:draft).permit(*AiAgents::Runtime::COLUMNS,
-                                            settings: [:tone, :reply_length, :emoji_mode, :name_timing, :business_type,
+                                            settings: [:tone, :reply_length, :emoji_mode, :name_timing, :business_type, :resume_after_close,
                                                        *AiAgent::PROFILE_FIELDS, { rules: [] }, { faq: %i[question answer] }]).to_h
     changes[:channels] = channel_overrides if params[:draft].key?(:channels)
     changes

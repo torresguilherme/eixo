@@ -31,6 +31,14 @@ class ConversationApi extends ApiClient {
     return axios.get(`${this.url}/${conversationID}/suggestions/${type}`);
   }
 
+  getAiAttendance(conversationId, { signal } = {}) {
+    return axios.get(`${this.url}/${conversationId}/ai_attendance`, { signal });
+  }
+
+  setAiAttendance(conversationId, state) {
+    return axios.put(`${this.url}/${conversationId}/ai_attendance`, { state });
+  }
+
   getAgentSuggestion(conversationId, { signal } = {}) {
     return axios.get(`${this.url}/${conversationId}/ai_reply_suggestions`, {
       signal,

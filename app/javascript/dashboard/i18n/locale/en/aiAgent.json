@@ -163,7 +163,10 @@
         "PROVIDER_BAD_REQUEST": "The provider refused the request.",
         "PROVIDER_UNAVAILABLE": "The provider was unavailable.",
         "PROVIDER_INVALID_RESPONSE": "The provider sent an answer that cannot be used.",
-        "USAGE_RESERVATION_EXPIRED": "The answer was interrupted before it finished."
+        "USAGE_RESERVATION_EXPIRED": "The answer was interrupted before it finished.",
+        "CONVERSATION_OFF": "AI is off in this conversation.",
+        "BEFORE_RETURN": "The message is older than the agent's return.",
+        "COURTESY": "The customer only thanked or said goodbye."
       },
       "CHECKS": {
         "INVALID_FORMAT": "invalid format",
@@ -187,7 +190,8 @@
         "ASKS_NAME": "asked for the name",
         "REPEATED_ASK": "insisted on a question",
         "PERSONAL_BEFORE_ANSWER": "asked for data before answering",
-        "TOO_LONG": "text shortened"
+        "TOO_LONG": "text shortened",
+        "NEEDS_TEAM": "settled something only the team can"
       },
       "CHECKED": "Stopped by the checks: {list}"
     },
@@ -546,7 +550,8 @@
         "CHANNEL": "Channel: {field}",
         "CHANNEL_HANDOFF_MESSAGE": "handoff message",
         "CHANNEL_INSTRUCTIONS": "instructions",
-        "CHANNEL_RULES": "rules"
+        "CHANNEL_RULES": "rules",
+        "SETTINGS_RESUME_AFTER_CLOSE": "Resume after closing"
       }
     },
     "SAVED": "Changes saved",
@@ -597,9 +602,8 @@
       },
       "HANDOFF_LABEL": "Message when passing to the team (optional)",
       "HANDOFF_PLACEHOLDER": "Thanks for your message! Someone from our team will continue helping you shortly.",
-      "RULE_HANDOFF": "When it doesn't know the answer or the customer asks for a person, it passes the conversation to the team with a note explaining why.",
-      "RULE_TEAM": "When someone from the team replies to the customer, the agent stops answering that conversation. Automatic assignment alone does not stop it.",
-      "RULE_FACTS": "It doesn't make up prices, lead times or policies that aren't written here."
+      "RESUME_LABEL": "Resume after closing",
+      "RESUME_HELP": "Lets the agent answer again when the customer brings a new request after the team closed the conversation. It does not answer thanks and goodbyes, and stays silent while someone from the team is answering."
     },
     "ACTIVATE": {
       "TITLE": "Test and turn on",
@@ -1023,6 +1027,21 @@
       "HELD": {
         "CHANNEL": "Stopped while the agent is not answering"
       }
+    },
+    "ATTENDANCE": {
+      "AGENT": "{name} answering",
+      "AGENT_IDLE": "{name} idle now",
+      "TEAM": "Team answering",
+      "OFF": "AI off here",
+      "TAKE_OVER": "Take over",
+      "GIVE_BACK": "Give back to {name}",
+      "TURN_OFF": "Keep AI off in this conversation",
+      "AGENT_HELP": "The agent answers the customer's messages. It stops as soon as someone from the team replies or takes over.",
+      "AGENT_IDLE_HELP": "This conversation is the agent's, but it is not answering: it is paused, off or outside its hours.",
+      "TEAM_HELP": "The agent does not answer while the team has the conversation. Give it back for the agent to return.",
+      "TEAM_RESUMES_HELP": "The agent does not answer while the team has the conversation. It returns if you give it back, or if the customer brings a new request after the closing.",
+      "OFF_HELP": "The agent does not answer in this conversation, not even after closing, until you give it back.",
+      "ERROR": "Could not change who answers. Try again."
     }
   }
 }

@@ -5,6 +5,7 @@
 # replace the existing rule engine.
 class AutomationFlows::TriggerService
   PROPOSAL_RESPONSE_WINDOW = 1.day
+  CUSTOMER_MESSAGE_EVENTS = %w[message_created first_message_of_day].freeze
 
   # stage_snapshot: the stage a deal entered with a stage change, for the stage filter.
   pattr_initialize [:account!, :event_name!, :conversation, :deal, :proposal, :stage_snapshot]
@@ -15,12 +16,22 @@ class AutomationFlows::TriggerService
       next unless flow.applies_to_inbox?(inbox_id)
       next unless matches?(flow)
       next if already_running?(flow)
+      next if person_attending?(flow)
 
       start(flow)
     end
   end
 
   private
+
+  # A flow that stops when a person replies does not start over them either: a customer
+  # message in a conversation the team is answering is for the team. Counted since the
+  # conversation was last opened, so a return after a closing starts flows again.
+  def person_attending?(flow)
+    return false unless flow.stop_on_agent_reply? && event_name.in?(CUSTOMER_MESSAGE_EVENTS) && run_conversation
+
+    run_conversation.messages.team_replies.exists?(created_at: (run_conversation.status_changed_at || run_conversation.created_at)..)
+  end
 
   # Like a sales bot, a flow does not start a second time for the same customer while an
   # earlier run of it is still walking or parked on a wait or question.

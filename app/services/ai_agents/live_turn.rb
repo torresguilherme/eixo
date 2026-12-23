@@ -2,12 +2,15 @@
 class AiAgents::LiveTurn
   attr_reader :context
 
-  def initialize(agent, conversation, memory: AiAgents::ConversationMemory.new(conversation))
+  # attendance: tells whether the customer is back after a closing (AiAgents::Attendance).
+  def initialize(agent, conversation, memory: AiAgents::ConversationMemory.new(conversation), attendance: nil)
     @agent = agent
     @memory = memory
-    history = AiAgents::ConversationHistory.new(conversation, cutoff: memory.history_after).entries
+    returned_from = attendance&.returned_from
+    memory.state.start_over if returned_from
+    history = AiAgents::ConversationHistory.new(conversation, cutoff: memory.history_after, previous: attendance&.previous).entries
     @context = AiAgents::ContextBuilder.new(agent: agent, history: history, facts: memory.facts,
-                                            state: memory.state, profile: memory.profile).build
+                                            state: memory.state, profile: memory.profile, returned_from: returned_from).build
   end
 
   def perform(config, message_id:, usage_run:)

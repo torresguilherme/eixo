@@ -11,18 +11,19 @@
 # text length (no tokenizer download or extra call).
 class AiAgents::ContextBuilder
   Context = Struct.new(:messages, :sources, :rule_lines, :customer_text, :recent_replies, :customer_repeated,
-                       :system_tokens, :memory_keys, keyword_init: true)
+                       :system_tokens, :memory_keys, :returning, keyword_init: true)
 
   CHARS_PER_TOKEN = 3.5
   MESSAGE_CHAR_LIMIT = 1500
-  GAP = 3.hours
   RECENT_REPLIES = 3
   FORMAT_REMINDER = 'Responda agora com o objeto JSON completo, com todas as chaves do formato (reply, handoff, ' \
-                    'handoff_reason, knowledge_gap, intent, summary, introduces_self, asks, facts, claims).'.freeze
+                    'handoff_reason, no_reply, knowledge_gap, intent, summary, introduces_self, asks, facts, claims).'.freeze
 
   # history: [{ role: 'user' | 'assistant', content:, at: Time or nil }], oldest first
   # profile: { name:, email:, phone_known: } from the channel / CRM
-  def initialize(agent:, history:, facts:, state:, profile: {}, limits: agent.limits, now: Time.current) # rubocop:disable Metrics/ParameterLists
+  def initialize(agent:, history:, facts:, state:, profile: {}, limits: agent.limits, now: Time.current, # rubocop:disable Metrics/ParameterLists
+                 returned_from: nil)
+    @returned_from = returned_from
     @agent = agent
     @history = history.map { |entry| entry.merge(content: entry[:content].to_s.truncate(MESSAGE_CHAR_LIMIT)) }
     @facts = facts
@@ -40,7 +41,8 @@ class AiAgents::ContextBuilder
     system_tokens = estimate(system)
     Context.new(messages: [{ role: 'system', content: system }] + fitted_history(system_tokens) + format_reminder,
                 sources: prompt.sources, rule_lines: prompt.rule_lines, customer_text: customer_text,
-                recent_replies: recent_replies, customer_repeated: customer_repeated?, system_tokens: system_tokens, memory_keys: visible_facts.keys)
+                recent_replies: recent_replies, customer_repeated: customer_repeated?, system_tokens: system_tokens, memory_keys: visible_facts.keys,
+                returning: @returned_from.present?)
   end
 
   # The customer's messages being answered: everything after the agent's last reply.
@@ -163,47 +165,11 @@ class AiAgents::ContextBuilder
   end
 
   def state_section
-    lines = [
-      ('- Você já se apresentou nesta conversa: não se apresente de novo nem cumprimente como se fosse o início.' if introduced?),
-      ("- Assunto atual: #{@state.intent.to_json}#{previous_intents}" if @state.intent.present?),
-      pending_line,
-      ("- Resumo da conversa até aqui: #{@state.summary.to_json}" if @state.summary.present?),
-      ("- O cliente voltou depois de #{gap_text} sem mensagens: retome o atendimento com naturalidade." if gap_text)
-    ].compact
-    return if lines.empty?
-
-    "## Estado do atendimento\n#{lines.join("\n")}"
-  end
-
-  def pending_line
-    pending = @state.pending_keys - known_keys
-    return if pending.empty?
-
-    labels = pending.map { |key| AiAgents::Memory::FactSet::LABELS[key] || key }
-    "- Você perguntou e ainda não teve resposta: #{labels.join(', ')}."
+    AiAgents::StateSection.new(state: @state, facts: @facts, stamps: @history.pluck(:at), introduced: introduced?, returned_from: @returned_from).text
   end
 
   def introduced?
     @state.introduced? || @history.any? { |entry| entry[:role] == 'assistant' }
-  end
-
-  def known_keys
-    AiAgents::Memory::FactSet::KEYS.select { |key| @facts.known?(key) }
-  end
-
-  def previous_intents
-    previous = @state.previous_intents.first(2)
-    previous.any? ? " (antes: #{previous.map(&:to_json).join(', ')})" : ''
-  end
-
-  def gap_text
-    stamps = @history.filter_map { |entry| entry[:at] }
-    return if stamps.size < 2
-
-    gap = stamps[-1] - stamps[-2]
-    return if gap < GAP
-
-    gap >= 2.days ? "#{(gap / 1.day).floor} dias" : "#{(gap / 1.hour).floor} horas"
   end
 
   def estimate(text)

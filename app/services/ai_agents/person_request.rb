@@ -17,7 +17,7 @@ module AiAgents::PersonRequest
   def apply(parsed, customer_text)
     return parsed if parsed[:handoff] || !asked?(customer_text)
 
-    parsed.merge(handoff: true, reply: '', handoff_reason: 'o cliente pediu para falar com uma pessoa')
+    parsed.merge(handoff: true, no_reply: false, reply: '', handoff_reason: 'o cliente pediu para falar com uma pessoa')
   end
 
   # Line by line: each message of the customer is a line. "Quero falar com

@@ -356,6 +356,7 @@ Rails.application.routes.draw do
           end
           resources :conversations, only: [:index, :create, :show, :update, :destroy] do
             resource :ai_memory, only: [:show, :update]
+            resource :ai_attendance, only: [:show, :update], module: :conversations, controller: :ai_attendance
             resources :ai_reply_suggestions, only: [:index, :create], module: :conversations do
               member do
                 post :approve

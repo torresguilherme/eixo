@@ -45,7 +45,7 @@ class AutomationFlowListener < BaseListener
   def message_created(event)
     message = extract_message_and_account(event)[0]
     return unless flow_account?(message)
-    return stop_runs_for_agent_reply(message) if agent_reply?(message)
+    return AutomationFlowRun.stop_for_person!(message.conversation) if agent_reply?(message)
     return unless message.incoming?
     return if message.activity? || message.private?
 
@@ -109,18 +109,11 @@ class AutomationFlowListener < BaseListener
     performer.instance_of?(AutomationFlow) || performer.instance_of?(AutomationRule)
   end
 
-  # A message an agent wrote to the customer, by hand. Bot and automation messages have no
-  # user sender, and private notes do not reach the customer.
+  # A message a person wrote to the customer, from EIXO or from the channel's own app. Bot
+  # and automation messages have no user sender, and private notes do not reach the customer.
   def agent_reply?(message)
-    message.outgoing? && !message.private? && message.sender_type == 'User'
-  end
-
-  # Once an agent takes over, the flows that stop on an agent reply let go of the
-  # conversation: their running or parked runs there are skipped.
-  def stop_runs_for_agent_reply(message)
-    AutomationFlowRun.where(conversation_id: message.conversation_id, status: %w[running waiting])
-                     .joins(:automation_flow).where(automation_flows: { stop_on_agent_reply: true })
-                     .find_each { |run| run.update!(status: :skipped, skip_reason: 'agent_replied') }
+    message.outgoing? && !message.private? &&
+      (message.sender_type == 'User' || message.content_attributes['external_echo'].present?)
   end
 
   # A flow message that the channel marked failed.

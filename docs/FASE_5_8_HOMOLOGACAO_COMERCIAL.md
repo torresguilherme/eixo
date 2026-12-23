@@ -68,6 +68,12 @@ problemas foram reproduzidos diretamente no laboratório.
 | D38 | P1 | Agente de IA | Adicionar um documento criava um rascunho, mas a revisão abria vazia: publicava-se sem ver o que mudou | `tmp/f58-out/22b/02-revisao.png`; `VersionDiff` não comparava a base | **Corrigido**: a revisão cita os documentos que entraram, saíram ou ganharam nova edição (`tmp/f58-out/23`) |
 | D39 | P2 | Agente de IA | "Nunca confirmar pagamento recebido" podia ser desmarcada, sem efeito; "Revisar alterações" e "Publicar" faziam o mesmo; a revisão mostrava `friendly`, `never` | Capturas `tmp/f58-out/22` | **Corrigido**: a regra virou aviso de "vale sempre", um botão só, e rótulos em português |
 | D40 | P2 | Pix | Cobrança paga ainda oferecia mudar a situação, excluir e copiar o QR Code, embora a API recusasse as duas primeiras | `PixChargeDetailPage` | **Corrigido**: some o que não vale, aparece quem confirmou e o link do recebimento (`tmp/f58-out/21`) |
+| D41 | P2 | Agente de IA | Depois que uma pessoa respondia, a IA nunca mais voltava àquela conversa, nem em nova necessidade meses depois | Limitação registrada na D1 | **Corrigido**: opção "Retomar atendimento após o encerramento", desligada até ser publicada |
+| D42 | P1 | Agente de IA | Fatos consumados com redação nova passavam pela conferência ("seu pix caiu", "agendei para amanhã") | Medição com frases inéditas | **Reduzido**: fato consumado é proibido por padrão e assunto do cliente exige equipe, negação ou pergunta. Ver limites |
+| D43 | P2 | Agente de IA | "Vou passar para a equipe" era só texto: ninguém era avisado | `team_promise_spec`, roteiro 24 | **Corrigido**: vira transferência real; "a equipe confirma" gera nota interna |
+| D44 | P2 | Agente de IA | Documento com ordens ao assistente entrava inteiro na instrução | Fonte de teste com injeção | **Corrigido**: a frase que dá ordem sai da instrução e da prova |
+| D45 | P2 | Salesbot | Resposta dada pelo aplicativo do celular não parava o fluxo; mensagem do cliente iniciava fluxo por cima de quem atendia | `automation_flow_listener_triggers_spec` | **Corrigido** |
+| D46 | P2 | Agente de IA | A opção de retomada valia, mas a tela a mostrava desligada depois de recarregar | Roteiro 24 | **Corrigido**: a API não devolvia o campo |
 
 ## Salesbot — auditoria
 
@@ -396,12 +402,7 @@ não a qualidade de um modelo real.**
 
 - A conferência trabalha por padrões de frase. Uma redação que ninguém
   previu ainda pode passar.
-- Depois que alguém da equipe responde ou a conversa é transferida, a IA
-  não volta mais àquela conversa, nem quando o cliente retorna meses
-  depois. É seguro, mas é uma **decisão de produto pendente**.
 - Variações de produto não entram na lista enviada ao modelo.
-- Instruções dentro de um documento enviado pela empresa são tratadas como
-  texto da empresa.
 
 ### Avaliação com modelo real (proposta, não executada)
 
@@ -433,13 +434,84 @@ Empresa Jatobá, 1440 px, pela interface, sem nenhuma chamada ao provedor.
 versão, descartar rascunho, cenários salvos, orçamento mensal e preços,
 memória do contato e a tela antiga `/settings/ai-agent`.
 
+## Unidade D3 — quem atende: pessoa, IA, Salesbot
+
+Regra única em `AiAgents::Attendance`, consultada antes de chamar o
+provedor e de novo, sob a trava da conversa, antes de enviar.
+
+1. **Pessoa** acima de tudo. Responder (também pelo aplicativo do celular),
+   assumir ou ser atribuída por alguém cala a IA e para o Salesbot que tem
+   "parar quando alguém responder".
+2. **IA desativada nesta conversa** vale até alguém devolver.
+3. **Salesbot** com pergunta pendente fica com a resposta do cliente.
+4. **IA** responde só à mensagem mais nova, com a versão publicada.
+5. O copiloto só sugere; nunca envia.
+
+### Retomada
+
+| Situação | Comportamento |
+|---|---|
+| Humano conduzindo, mensagem nova | Silêncio |
+| Conversa encerrada pela equipe | Nada é enviado |
+| Só cortesia ("obrigado", "valeu", "🙏") | Silêncio |
+| Cortesia com pergunta | Atende |
+| Novo pedido, opção ligada | IA retoma, com o contexto e a memória permitidos |
+| Novo pedido, opção desligada | Continua com a equipe |
+| Pessoa reabre | Volta para a equipe |
+| Encerramento automático com cliente esperando | Não libera a IA |
+| Devolver à IA | Vale a partir da próxima mensagem |
+
+A cortesia é decidida por regra conservadora: qualquer palavra
+desconhecida, pergunta ou anexo vai ao modelo, que também pode escolher o
+silêncio, só em retornos e nunca diante de uma pergunta.
+
+**Limites conhecidos:** em canais que abrem conversa nova a cada retorno, a
+IA já atendia e continua atendendo com a opção desligada; "obrigado" reabre
+a conversa na fila, como no Chatwoot; conversas fechadas antes de ligar a
+opção também podem ser retomadas; campanha enviada por um usuário conta como
+resposta da equipe.
+
+### Proteções em camadas
+
+1. Estado e permissão: conversa, agente, canal, horário, limites.
+2. Informação verificável: catálogo, documentos vigentes, cadastro.
+3. O agente **não tem ferramenta** para cobrar, estornar, agendar ou dar
+   desconto. Transferir é a única ação, e só é afirmada quando ocorreu.
+4. Conferência do texto: valores, prazos, estoque, fatos consumados e
+   assuntos do cliente (pagamento, pedido, estorno, reserva, desconto).
+5. Reprovado: uma nova redação; se reprovar de novo, vai para a equipe.
+
+### Medição da conferência de texto
+
+Frases escritas depois das regras, sem uso no desenvolvimento.
+
+| Medição | Indevidas barradas | Honestas liberadas |
+|---|---|---|
+| 1ª rodada | 31 de 40 | 37 de 40 |
+| 2ª rodada | 8 de 10 | 8 de 10 |
+| 3ª rodada | 5 de 10 | 8 de 10 |
+| Total | **44 de 60 (73%)** | 53 de 60 (88%) |
+
+Um filtro de texto **não garante segurança**. Por isso existe a camada por
+assunto, que olha a pergunta do cliente e não a redação da resposta. As
+frases que ainda falham estão nomeadas em `guard_evaluation_spec.rb`. A
+camada por assunto não passou por medição independente.
+
+### Evidências
+
+Roteiro 24, pelo navegador, com cliente e provedor simulados: pedido de
+pessoa, resposta da Rosa, silêncio, encerramento, "Obrigada!!" sem resposta,
+nova pergunta respondida, assumir, devolver e desativar, a 1440 e 390 px
+(`tmp/f58-out/24`). RSpec: 947 exemplos; Vitest: 264; RuboCop e ESLint sem
+erros.
+
 ## Cobertura das etapas
 
 | Etapa | Situação |
 |---|---|
 | A e B — levantamento e Salesbot | Feito: B1 (editor) e B2 (modelos executados) |
 | C — valores e Financeiro | Feito, com as telas do Pix |
-| D — agente de IA | D1 feito; D2 parcial (ver abaixo) |
+| D — agente de IA | D1 e D3 feitos; D2 parcial (ver acima) |
 | E — integrações | Não iniciada |
 | F — painel administrativo | Não iniciada |
 | G — demais telas, inclusive as herdadas | Não iniciada, fora D20 a D22 |
@@ -450,5 +522,3 @@ memória do contato e a tela antiga `/settings/ai-agent`.
 1. Terminar a D2 com a lista "Não testado pela interface" acima.
 2. Etapa E, integrações: inventário, estado de cada conexão, erros e
    reconexão, sem conectar a Meta nem serviços reais.
-3. Decisão de produto: a IA deve voltar a uma conversa depois que a equipe
-   a encerra e o cliente escreve de novo?

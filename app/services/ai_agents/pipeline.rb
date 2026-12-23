@@ -18,6 +18,11 @@ class AiAgents::Pipeline
       action == :handoff
     end
 
+    # The customer only closed the subject: there is nothing to answer.
+    def silent?
+      action == :silent
+    end
+
     def loop_limit_reached?(limits)
       state.no_progress >= limits.loop_limit
     end
@@ -64,7 +69,7 @@ class AiAgents::Pipeline
     loop do
       response = ask(messages)
       parsed, verdict = evaluate(response.content)
-      return finish(parsed, verdict) if verdict && (parsed[:handoff] || verdict.ok?)
+      return conclude(parsed, verdict) if acceptable?(parsed, verdict)
 
       codes = verdict&.codes || ['invalid_format']
       @codes |= codes
@@ -76,10 +81,24 @@ class AiAgents::Pipeline
     safe_handoff
   end
 
+  def acceptable?(parsed, verdict)
+    verdict && (parsed[:handoff] || parsed[:no_reply] || verdict.ok?)
+  end
+
   def evaluate(content)
     parsed = AiAgents::ResponseParser.parse(content)
-    parsed = AiAgents::PersonRequest.apply(parsed, @context.customer_text) if parsed
+    return unless parsed
+
+    parsed = AiAgents::TeamPromise.apply(AiAgents::PersonRequest.apply(parsed, @context.customer_text))
+    parsed = check_silence(parsed) if parsed[:no_reply]
     [parsed, parsed && guard.check(parsed)]
+  end
+
+  # The model may stay silent only right after a closing, and never to a question.
+  def check_silence(parsed)
+    return parsed if @context.returning && @context.customer_text.exclude?('?')
+
+    parsed.merge(no_reply: false) if parsed[:reply].present?
   end
 
   def guard
@@ -160,6 +179,10 @@ class AiAgents::Pipeline
                                 'no mesmo formato JSON, corrigindo isso e mantendo a parte que puder responder com segurança. ' \
                                 'Uma pergunta repetida pode ser omitida sem transferir. Se faltar informação, ' \
                                 'explique o que a equipe precisa confirmar.' }]
+  end
+
+  def conclude(parsed, verdict)
+    parsed[:no_reply] ? result(:silent, reply: nil, parsed: parsed) : finish(parsed, verdict)
   end
 
   def finish(parsed, verdict)

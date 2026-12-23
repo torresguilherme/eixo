@@ -157,5 +157,55 @@ RSpec.describe AutomationFlowListener do
 
       expect(run.reload).to be_waiting
     end
+
+    it 'stops the bot when the answer comes from the phone app of the channel' do
+      run = park_flow(stop_on_agent_reply: true)
+      echo = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing, sender: nil,
+                              content: 'Assumo daqui', content_attributes: { external_echo: true })
+
+      listener.message_created(event('message.created', message: echo))
+
+      expect(run.reload).to be_skipped
+    end
+
+    describe 'a new customer message' do
+      let(:message) do
+        create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming, sender: contact, content: 'Oi')
+      end
+
+      def message_flow(stop_on_agent_reply:)
+        create(:automation_flow, account: account, event_name: 'message_created', stop_on_agent_reply: stop_on_agent_reply,
+                                 steps_attributes: [ask_step])
+      end
+
+      it 'does not start the bot over a person who is attending' do
+        flow = message_flow(stop_on_agent_reply: true)
+        agent_message
+
+        listener.message_created(event('message.created', message: message))
+
+        expect(flow.runs).to be_empty
+      end
+
+      it 'starts it when nobody answered or the flow is set to continue' do
+        kept = message_flow(stop_on_agent_reply: false)
+        agent_message
+        listener.message_created(event('message.created', message: message))
+
+        expect(kept.runs.count).to eq(1)
+      end
+
+      it 'starts it again after the conversation was closed and reopened' do
+        flow = message_flow(stop_on_agent_reply: true)
+        agent_message
+        travel_to(1.hour.from_now) do
+          conversation.update!(status: :resolved)
+          conversation.update!(status: :open)
+          listener.message_created(event('message.created', message: message))
+        end
+
+        expect(flow.runs.count).to eq(1)
+      end
+    end
   end
 end

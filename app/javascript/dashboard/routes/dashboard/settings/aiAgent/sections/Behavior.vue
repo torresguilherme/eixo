@@ -62,6 +62,7 @@ const toDraft = () => ({
     reply_length: form.value.settings.replyLength,
     emoji_mode: form.value.settings.emojiMode,
     name_timing: form.value.settings.nameTiming,
+    resume_after_close: form.value.settings.resumeAfterClose === true,
     business_type: form.value.settings.businessType,
     address: form.value.settings.address,
     service_area: form.value.settings.serviceArea,
@@ -201,6 +202,22 @@ onMounted(load);
         :max-length="1000"
         min-height="4rem"
       />
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <span class="text-sm font-medium text-n-slate-12">
+            {{ t('AI_AGENT.BEHAVIOR.RESUME_LABEL') }}
+          </span>
+          <span id="resume-help" class="text-xs text-n-slate-11">
+            {{ t('AI_AGENT.BEHAVIOR.RESUME_HELP') }}
+          </span>
+        </div>
+        <Switch
+          v-model="form.settings.resumeAfterClose"
+          :aria-label="t('AI_AGENT.BEHAVIOR.RESUME_LABEL')"
+          aria-describedby="resume-help"
+          class="mt-0.5"
+        />
+      </div>
     </section>
 
     <!-- Instruções avançadas (recolhidas) -->

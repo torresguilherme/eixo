@@ -13,11 +13,12 @@ class AiAgents::ResponseParser
   SCHEMA = {
     type: 'object',
     additionalProperties: false,
-    required: %w[reply handoff handoff_reason knowledge_gap intent summary introduces_self asks facts claims],
+    required: %w[reply handoff handoff_reason no_reply knowledge_gap intent summary introduces_self asks facts claims],
     properties: {
       reply: { type: 'string' },
       handoff: { type: 'boolean' },
       handoff_reason: { type: 'string' },
+      no_reply: { type: 'boolean' },
       knowledge_gap: { type: %w[string null], enum: AiKnowledgeGap::REASONS + [nil] },
       intent: { type: 'string' },
       summary: { type: 'string' },
@@ -57,18 +58,22 @@ class AiAgents::ResponseParser
 
     handoff = boolean(data['handoff'])
     reply = data['reply']
-    return if handoff.nil? || !reply.is_a?(String)
-    return if reply.strip.empty? && !handoff
-    return if reply.length > REPLY_LIMIT
+    return if handoff.nil? || !usable?(reply, silent: handoff || boolean(data['no_reply']))
 
     build(data, reply.strip, handoff)
   end
 
   private
 
+  # Only a handover or a deliberate silence may come without a text.
+  def usable?(reply, silent:)
+    reply.is_a?(String) && reply.length <= REPLY_LIMIT && (silent || reply.present?)
+  end
+
   def build(data, reply, handoff)
     {
-      reply: reply, handoff: handoff, knowledge_gap: data['knowledge_gap'].presence_in(AiKnowledgeGap::REASONS),
+      reply: reply, handoff: handoff, no_reply: !handoff && boolean(data['no_reply']) == true,
+      knowledge_gap: data['knowledge_gap'].presence_in(AiKnowledgeGap::REASONS),
       handoff_reason: text(data['handoff_reason'], 300), intent: text(data['intent'], 80),
       summary: text(data['summary'], 400), introduces_self: boolean(data['introduces_self']) || false,
       asks: Array(data['asks']).map(&:to_s).select { |key| ASK_KEYS.include?(key) }.uniq,

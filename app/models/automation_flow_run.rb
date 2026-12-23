@@ -55,6 +55,13 @@ class AutomationFlowRun < ApplicationRecord
       .in_batches(of: 1000).delete_all
   end
 
+  # A person took the conversation: the flows that stop on an agent reply let go of it.
+  def self.stop_for_person!(conversation)
+    where(conversation_id: conversation.id, status: %w[running waiting])
+      .joins(:automation_flow).where(automation_flows: { stop_on_agent_reply: true })
+      .find_each { |run| run.update!(status: :skipped, skip_reason: 'agent_replied') }
+  end
+
   # Whether a flow is still asking the customer something in this conversation. A run that
   # gave up on bad answers stays parked until its window ends, but no longer replies.
   def self.asking?(conversation)
