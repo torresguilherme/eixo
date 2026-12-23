@@ -41,7 +41,7 @@ const ERROR_CODES = [
 const failureText = source => {
   const code = source.failureReason;
   return ERROR_CODES.includes(code)
-    ? t(`AI_AGENT.KNOWLEDGE.FAILURE.${code.toUpperCase()}`)
+    ? t(`AI_AGENT.KNOWLEDGE.FAILURE.${code}`)
     : '';
 };
 

@@ -70,6 +70,10 @@ class AiAgentsAPI extends ApiClient {
       : axios.post(url, { scenario });
   }
 
+  deleteScenario(agentId, id) {
+    return axios.delete(`${this.url}/${agentId}/scenarios/${id}`);
+  }
+
   runScenario(agentId, id, versions) {
     return axios.post(`${this.url}/${agentId}/scenarios/${id}/run`, {
       versions,

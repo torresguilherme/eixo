@@ -152,4 +152,12 @@ RSpec.describe AiAgents::Guard::Commitments do
     agent.update!(settings: agent.settings.merge('payment_methods' => 'Cartão ou Pix com 5% de desconto.'))
     expect(codes('No Pix tem 5% de desconto.')).to be_empty
   end
+
+  it 'lets "temos sim" answer for an available product of the catalog, and only for it' do
+    expect(codes('Temos sim! Qual modelo você procura?', 'Oi, tem tomada?')).to include('availability_mismatch')
+    account.catalog_products.where(name: 'Tomada dupla').find_each { |product| product.update!(track_inventory: false) }
+    expect(codes('Temos sim! Qual modelo você procura?', 'Oi, tem tomada?')).to be_empty
+    expect(codes('Temos sim! Qual modelo você procura?', 'Oi, tem tomada vermelha?')).to include('availability_mismatch')
+    expect(codes('Temos sim, a pronta entrega!', 'Oi, tem tomada?')).to include('availability_mismatch')
+  end
 end

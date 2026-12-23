@@ -201,7 +201,12 @@ class AiAgents::Pipeline
 
   def safe_handoff
     @state.record_handoff
-    result(:handoff, reply: nil, reason: "resposta não passou na validação (#{@codes.join(', ')})")
+    result(:handoff, reply: nil, reason: "a resposta do agente foi barrada na conferência: #{refusals}")
+  end
+
+  # For the team's note: what was wrong, without the instructions meant for the model.
+  def refusals
+    @codes.filter_map { |code| AiAgents::Guard::Feedback::REASONS[code]&.split(';')&.first }.join('; ').presence || 'formato inválido'
   end
 
   def result(action, reply:, reason: nil, parsed: nil, changed: [])

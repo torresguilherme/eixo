@@ -9,10 +9,13 @@
 # Turning a source off, renaming it, giving it a validity date and deleting it
 # take effect at once, for every version — retrieval filters at query time.
 class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Accounts::AiAgents::BaseController
+  FILE_TYPES = %w[.pdf .docx .xlsx .csv .txt .md].freeze
+
+  before_action :refuse_file_type, only: [:create, :update]
   before_action :fetch_source, only: [:show, :update, :destroy, :reprocess, :content, :conflicts]
 
   def index
-    @sources = @ai_agent.knowledge_sources.order(id: :desc)
+    @sources = kept_sources.order(id: :desc)
     @pending = sources_pending_publish?
   end
 
@@ -80,11 +83,23 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   private
 
   def fetch_source
-    @source = @ai_agent.knowledge_sources.find(params[:id])
+    @source = kept_sources.find(params[:id])
+  end
+
+  def kept_sources
+    @ai_agent.knowledge_sources.where(discarded_at: nil)
+  end
+
+  # Refused at once by its name; what is really inside is checked while reading.
+  def refuse_file_type
+    return if params[:file].blank? || File.extname(params[:file].original_filename).downcase.in?(FILE_TYPES)
+
+    render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unknown_type'))
   end
 
   def source_params
-    params.require(:knowledge_source).permit(:name, :kind, :active, :expires_at).to_h.symbolize_keys
+    # A file alone is enough: its own name becomes the name of the source.
+    params.fetch(:knowledge_source, {}).permit(:name, :kind, :active, :expires_at).to_h.symbolize_keys
   end
 
   def build_source

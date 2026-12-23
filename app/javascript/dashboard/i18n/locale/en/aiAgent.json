@@ -29,12 +29,12 @@
       "EMPTY": "No provider executions in this period.",
       "INCOMPLETE": "Some executions have incomplete token usage.",
       "LIMITS": "Monthly budget",
-      "LIMITS_HELP": "Limits use UTC and include in-flight reservations. Leave a field blank to remove its limit.",
+      "LIMITS_HELP": "When a limit is reached, the agent stops answering and hands conversations to the team. Leave a field empty for no limit. The month turns at midnight UTC.",
       "MAX_CALLS": "Monthly calls",
       "MAX_TOKENS": "Monthly tokens",
       "MAX_AMOUNT": "Estimated monthly amount",
       "CURRENCY": "Currency",
-      "RENEWS": "Renews {date} UTC",
+      "RENEWS": "The counter resets on {date}",
       "NEAR_LIMIT": "Usage and reservations have reached 80% of a monthly limit.",
       "LIMIT_HIT": "A monthly limit is blocking new provider calls.",
       "PRICE_REQUIRED": "Pricing or usage data is missing for this financial limit.",
@@ -46,7 +46,8 @@
       "CACHED_PRICE": "Cached input per million tokens",
       "SAVE_PRICE": "Save pricing",
       "SAVED": "Changes saved",
-      "ERROR": "Could not complete the usage request. Check the fields and try again."
+      "ERROR": "Could not complete the usage request. Check the fields and try again.",
+      "RATE_INVALID": "Ambiguous or invalid price. Write it like 0.28 or 1500, without a thousands separator and with up to six decimals."
     },
     "PAID_LAB": {
       "TITLE": "Test with configured provider",
@@ -275,7 +276,7 @@
       "CONTEXT": "Initial context for the reviewer",
       "EXPECTATION": "Expected outcome for human review",
       "MESSAGES": "Customer messages (one per line, up to eight)",
-      "RECORDINGS": "Recorded responses (one JSON object per line, in message order)",
+      "RECORDINGS": "Sample answers of the agent (one per line, in the order of the messages)",
       "CHECKS": "Automatic checks",
       "SAVE": "Save scenario",
       "CHOOSE_VERSION": "Choose a version",
@@ -308,6 +309,13 @@
         "use_valid_source": "Cites an accepted source",
         "handoff": "Hands off on the last turn",
         "respects_confirmed_memory": "Does not ask for a known fact"
+      },
+      "DELETE": "Delete scenario",
+      "DELETE_HELP": "The scenario and its run history will be deleted. This cannot be undone.",
+      "VERSION_STATUS": {
+        "published": "published",
+        "draft": "draft",
+        "archived": "previous"
       }
     },
     "CENTRAL": {
@@ -447,7 +455,9 @@
             "stock": "stock",
             "value": "value"
           }
-        }
+        },
+        "DELETE_TITLE": "Delete \"{name}\"?",
+        "DELETE_HELP": "The agent stops using this source at once, in every version, without publishing. This cannot be undone."
       },
       "CHANNELS": {
         "TITLE": "Channels",
@@ -473,7 +483,7 @@
         "SETUP": "Fictional memory and recording",
         "FICTIONAL_NAME": "Fictional name",
         "FICTIONAL_CITY": "Fictional city",
-        "RECORDING": "Recorded response (JSON, optional)",
+        "RECORDING": "Sample answer (optional)",
         "MODEL": "Model",
         "PROVIDER": "Provider",
         "RETRIES": "Retries",

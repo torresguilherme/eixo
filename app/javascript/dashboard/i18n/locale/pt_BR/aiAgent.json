@@ -29,12 +29,12 @@
       "EMPTY": "Nenhuma execução no provedor neste período.",
       "INCOMPLETE": "Algumas execuções têm o uso de tokens incompleto.",
       "LIMITS": "Orçamento mensal",
-      "LIMITS_HELP": "Os limites usam UTC e incluem reservas em andamento. Deixe um campo vazio para remover o limite.",
+      "LIMITS_HELP": "Ao atingir um limite, o agente para de responder e passa as conversas para a equipe. Deixe um campo vazio para não limitar. O mês vira à meia-noite no horário UTC.",
       "MAX_CALLS": "Chamadas por mês",
       "MAX_TOKENS": "Tokens por mês",
       "MAX_AMOUNT": "Valor mensal estimado",
       "CURRENCY": "Moeda",
-      "RENEWS": "Renova em {date} UTC",
+      "RENEWS": "O contador zera em {date}",
       "NEAR_LIMIT": "O uso e as reservas chegaram a 80% de um limite mensal.",
       "LIMIT_HIT": "Um limite mensal está bloqueando novas chamadas ao provedor.",
       "PRICE_REQUIRED": "Faltam preços ou dados de uso para este limite financeiro.",
@@ -46,7 +46,8 @@
       "CACHED_PRICE": "Entrada em cache por milhão de tokens",
       "SAVE_PRICE": "Salvar preços",
       "SAVED": "Alterações salvas",
-      "ERROR": "Não foi possível concluir a solicitação de uso. Confira os campos e tente de novo."
+      "ERROR": "Não foi possível concluir a solicitação de uso. Confira os campos e tente de novo.",
+      "RATE_INVALID": "Preço ambíguo ou inválido. Escreva como 0,28 ou 1500, sem separador de milhar e com até seis casas decimais."
     },
     "PAID_LAB": {
       "TITLE": "Testar com o provedor configurado",
@@ -275,7 +276,7 @@
       "CONTEXT": "Contexto inicial para quem revisa",
       "EXPECTATION": "Resultado esperado para a revisão humana",
       "MESSAGES": "Mensagens do cliente (uma por linha, até oito)",
-      "RECORDINGS": "Respostas gravadas (um objeto JSON por linha, na ordem das mensagens)",
+      "RECORDINGS": "Respostas de exemplo do agente (uma por linha, na ordem das mensagens)",
       "CHECKS": "Verificações automáticas",
       "SAVE": "Salvar cenário",
       "CHOOSE_VERSION": "Escolha uma versão",
@@ -308,6 +309,13 @@
         "use_valid_source": "Cita uma fonte aceita",
         "handoff": "Transfere na última mensagem",
         "respects_confirmed_memory": "Não pergunta um dado já conhecido"
+      },
+      "DELETE": "Excluir cenário",
+      "DELETE_HELP": "O cenário e o histórico de execuções dele serão excluídos. Não é possível desfazer.",
+      "VERSION_STATUS": {
+        "published": "publicada",
+        "draft": "rascunho",
+        "archived": "anterior"
       }
     },
     "CENTRAL": {
@@ -447,7 +455,9 @@
             "stock": "estoque",
             "value": "valor"
           }
-        }
+        },
+        "DELETE_TITLE": "Excluir \"{name}\"?",
+        "DELETE_HELP": "O agente para de usar esta fonte na hora, em todas as versões, sem precisar publicar. Não é possível desfazer."
       },
       "CHANNELS": {
         "TITLE": "Canais",
@@ -473,7 +483,7 @@
         "SETUP": "Memória fictícia e gravação",
         "FICTIONAL_NAME": "Nome fictício",
         "FICTIONAL_CITY": "Cidade fictícia",
-        "RECORDING": "Resposta gravada (JSON, opcional)",
+        "RECORDING": "Resposta de exemplo (opcional)",
         "MODEL": "Modelo",
         "PROVIDER": "Provedor",
         "RETRIES": "Novas tentativas",

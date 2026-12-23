@@ -221,7 +221,7 @@ RSpec.describe AiAgents::ConversationResponder do
 
       expect(provider.calls).to eq(2)
       expect(sent.last).to eq(agent.handoff_text)
-      expect(notes.last).to include('não passou na validação')
+      expect(notes.last).to include('barrada na conferência')
     end
 
     it '24. a conversation larger than the budget keeps the newest messages and the current one' do

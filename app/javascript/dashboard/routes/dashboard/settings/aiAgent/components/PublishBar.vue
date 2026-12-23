@@ -16,7 +16,7 @@ const store = useAiAgentsStore();
 
 const draft = ref(null);
 const publishedNumber = ref(null);
-const loading = ref(false);
+const loading = ref(true);
 const publishing = ref(false);
 const reviewDialog = ref(null);
 const discardDialog = ref(null);
@@ -101,6 +101,17 @@ const discard = async () => {
 onMounted(load);
 watch(() => props.agent?.id, load);
 defineExpose({ reload: load, review });
+
+// Nothing is said about the state before it is known.
+const checking = computed(
+  () => loading.value && !hasDraft.value && !publishedNumber.value
+);
+const title = computed(() => {
+  if (checking.value) return t('AI_AGENT.CENTRAL.PUBLISH.LOADING');
+  return hasDraft.value
+    ? t('AI_AGENT.CENTRAL.PUBLISH.PENDING')
+    : t('AI_AGENT.CENTRAL.PUBLISH.IN_USE');
+});
 </script>
 
 <template>
@@ -113,27 +124,21 @@ defineExpose({ reload: load, review });
           class="size-1.5 rounded-full"
           :class="hasDraft ? 'bg-n-amber-9' : 'bg-n-slate-8'"
         />
+        {{ title }}
+      </span>
+      <span v-if="!checking" class="text-xs text-n-slate-11">
         {{
           hasDraft
-            ? t('AI_AGENT.CENTRAL.PUBLISH.PENDING')
-            : t('AI_AGENT.CENTRAL.PUBLISH.IN_USE')
-        }}
-      </span>
-      <span class="text-xs text-n-slate-11">
-        {{
-          loading && !hasDraft && !publishedNumber
-            ? t('AI_AGENT.CENTRAL.PUBLISH.LOADING')
-            : hasDraft
-              ? publishedNumber
-                ? t('AI_AGENT.CENTRAL.PUBLISH.PENDING_HELP', {
-                    count: changes.length,
-                  })
-                : t('AI_AGENT.CENTRAL.PUBLISH.PENDING_FIRST_HELP', {
-                    count: changes.length,
-                  })
-              : t('AI_AGENT.CENTRAL.PUBLISH.IN_USE_HELP', {
-                  number: publishedNumber ?? '—',
+            ? publishedNumber
+              ? t('AI_AGENT.CENTRAL.PUBLISH.PENDING_HELP', {
+                  count: changes.length,
                 })
+              : t('AI_AGENT.CENTRAL.PUBLISH.PENDING_FIRST_HELP', {
+                  count: changes.length,
+                })
+            : t('AI_AGENT.CENTRAL.PUBLISH.IN_USE_HELP', {
+                number: publishedNumber ?? '—',
+              })
         }}
       </span>
     </div>

@@ -2,6 +2,7 @@ import {
   formatMinorUnits,
   fractionDigitsFor,
   parseMoneyText,
+  parseRate,
   toDecimalString,
   toMinorUnits,
 } from '../money';
@@ -83,5 +84,19 @@ describe('money', () => {
       ).toBe('$1,234.56');
       expect(fractionDigitsFor('JPY', 'ja-JP')).toBe(0);
     });
+  });
+
+  describe('parseRate', () => {
+    it.each([
+      ['0,28', '0.28'],
+      ['0.028', '0.028'],
+      ['1500', '1500'],
+      ['0,000125', '0.000125'],
+    ])('reads %s', (text, expected) => expect(parseRate(text)).toBe(expected));
+
+    it.each(['1.500', '1,500', '1.500,00', 'abc', '-1', ''])(
+      'refuses %s instead of guessing',
+      text => expect(parseRate(text)).toBeNull()
+    );
   });
 });

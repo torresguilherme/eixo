@@ -57,6 +57,27 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
         .to include(AiAgents::Knowledge::ProcessJob)
     end
 
+    it 'accepts a file alone, the way the screen sends it, and names the source after it' do
+      post base_url, params: { file: uploaded('manual.docx') }, headers: auth
+
+      expect(response).to have_http_status(:created)
+      source = ai_agent.knowledge_sources.last
+      expect(source).to have_attributes(kind: 'document', name: 'manual.docx')
+
+      patch "#{base_url}/#{source.id}", params: { file: uploaded('novo.docx') }, headers: auth
+      expect(response).to have_http_status(:success)
+      expect(source.reload).to have_attributes(name: 'manual.docx', status: 'pending')
+      expect(source.revisions.count).to eq(2)
+    end
+
+    it 'refuses a file type it cannot read, without creating a source' do
+      post base_url, params: { file: uploaded('programa.exe') }, headers: auth
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to include(I18n.t('ai_agents.knowledge.failure.unknown_type'))
+      expect(ai_agent.knowledge_sources).to be_empty
+    end
+
     it 'accepts typed text with a name' do
       post base_url, params: { knowledge_source: { kind: 'text', name: 'Politica', text: 'Entrega em 8 km.' } },
                      headers: auth, as: :json
@@ -114,6 +135,11 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
       expect(response).to have_http_status(:success)
       expect(source.reload.discarded_at).to be_present
       expect(source.active).to be(false)
+
+      get base_url, headers: auth
+      expect(response.parsed_body['payload']).to be_empty
+      post "#{base_url}/#{source.id}/reprocess", headers: auth
+      expect(response).to have_http_status(:not_found)
     end
   end
 

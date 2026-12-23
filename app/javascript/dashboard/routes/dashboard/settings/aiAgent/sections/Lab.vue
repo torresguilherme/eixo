@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { toRecording } from '../recordings';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
 import TestChat from '../components/TestChat.vue';
@@ -84,7 +85,7 @@ const runPreview = (messages, memory) =>
     simulation: {
       messages,
       memory: memory || initialMemory.value,
-      recordings: recording.value.trim() ? [recording.value] : [],
+      recordings: recording.value.trim() ? [toRecording(recording.value)] : [],
     },
   });
 

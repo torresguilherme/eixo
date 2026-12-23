@@ -43,20 +43,18 @@ describe('KnowledgeStatus', () => {
     );
   });
 
-  it('explains a known failure code in the title', () => {
+  it('explains a known failure code in plain sight', () => {
     const wrapper = mountStatus({
       status: 'failed',
       failureReason: 'scanned_pdf',
     });
 
-    expect(wrapper.attributes('title')).toBe(
-      'AI_AGENT.KNOWLEDGE.FAILURE.SCANNED_PDF'
-    );
+    expect(wrapper.text()).toContain('AI_AGENT.KNOWLEDGE.FAILURE.scanned_pdf');
   });
 
   it('does not invent an explanation for an unknown code', () => {
     const wrapper = mountStatus({ status: 'failed', failureReason: 'other' });
 
-    expect(wrapper.attributes('title')).toBeUndefined();
+    expect(wrapper.text()).not.toContain('AI_AGENT.KNOWLEDGE.FAILURE');
   });
 });

@@ -133,3 +133,12 @@ export const toMoneyParam = (
   const minor = toMinorUnits(value, fractionDigits);
   return minor === null ? fallback : toDecimalString(minor, fractionDigits);
 };
+
+// A rate with many decimals (price per million tokens), as the API stores it ("0.028").
+// Returns null when the text could mean two different amounts: "1.500" and "1.500,00" are
+// refused instead of guessed; "0,028" can only be a decimal.
+export const parseRate = text => {
+  const raw = String(text ?? '').trim();
+  if (!/^\d{1,9}(?:[.,]\d{1,6})?$/.test(raw)) return null;
+  return /^[1-9]\d{0,2}[.,]\d{3}$/.test(raw) ? null : raw.replace(',', '.');
+};

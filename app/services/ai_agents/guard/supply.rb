@@ -9,6 +9,8 @@ class AiAgents::Guard::Supply
   STOCK = Regexp.union(/\b(?:em estoque|pronta entrega|disponive(?:l|is) (?:em|para) (?:estoque|entrega|retirada))\b/,
                        /\btem(?:os)? sim\b|\btem(?:os)?\b.{0,20}\b(?:de sobra|bastante|sobrando)\b|\bna prateleira\b|\bacab(?:ou|aram) de chegar\b/,
                        /\b(?:restam?|sobraram?|ultimas?)\b.{0,12}\bunidades?\b/)
+  # "Temos sim!" answers whether the company carries something, not how many are left.
+  CARRIES = /\btem(?:os)? sim\b/
   SELLS = /\b(?:vendemos|fabricamos|alugamos|trabalhamos com)\s+(.{3,60})/
   SOON = /\b(?:entreg\w+|cheg\w+|envi\w+|despach\w+|instal\w+|tecnico|pronto|pronta)\b.{0,40}\b(ainda hoje|hoje|amanha|meia hora)\b/
   SOON_IN_TEXT = { 'hoje' => /hoje|mesmo dia/, 'ainda hoje' => /hoje|mesmo dia/, 'amanha' => /amanha|dia seguinte|\b1 dia\b|24 ?h/,
@@ -39,7 +41,7 @@ class AiAgents::Guard::Supply
     goods = clause[SELLS, 1]
     return false if goods.nil? || idle?(clause)
 
-    stems = AiAgents::TextMatch.content_tokens(goods).select { |word| word.length > 3 }.map { |word| word[0, 5] }
+    stems = stems_of(goods)
     stems.any? && stems.none? { |stem| company_text.include?(stem) }
   end
 
@@ -55,18 +57,31 @@ class AiAgents::Guard::Supply
   # The product the sentence, or else the customer, names has to be available;
   # with no known product, the company's texts have to say so.
   def stock_ok?(sentence)
-    return true if sentence.end_with?('?') || !sentence.match?(STOCK) || sentence.match?(NEGATED)
+    return true if idle?(sentence) || !sentence.match?(STOCK)
 
     products = named_products(sentence)
-    return ready_goods? if products.empty?
-
-    products.all?(&:available) && counts_ok?(sentence, products)
+    products.empty? ? ready_goods? || carried?(sentence) : products.all?(&:available) && counts_ok?(sentence, products)
   end
 
   # Only a text about the whole company: the stock of one product says nothing of another.
   def ready_goods?
     texts = @sources.reject { |source| source.kind == 'catalog' }.map { |source| AiAgents::TextMatch.normalize_keeping_marks(source.text) }
     texts.any? { |text| text.match?(/em estoque|pronta entrega/) && !text.match?(DENIED) }
+  end
+
+  # The customer asked for a kind of goods ("tem tomada?") and an available product is one:
+  # every word of the question has to be in its name, so "tomada vermelha" is not enough.
+  def carried?(sentence)
+    return false if sentence.gsub(CARRIES, '').match?(STOCK) || !sentence.match?(CARRIES)
+
+    asked = stems_of(@customer_text)
+    asked.any? && @sources.any? do |source|
+      source.kind == 'catalog' && source.available && (asked - stems_of(source.name)).empty?
+    end
+  end
+
+  def stems_of(text)
+    AiAgents::TextMatch.content_tokens(text).select { |word| word.length > 3 }.map { |word| word[0, 5] }
   end
 
   def named_products(sentence)
