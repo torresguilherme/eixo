@@ -14,7 +14,6 @@ import {
   buildFlowUpdateParams,
   layoutSteps,
   computeEdges,
-  orderByPosition,
   AUTO_LAYOUT_Y_GAP,
   AUTO_LAYOUT_START_Y,
   AUTO_LAYOUT_CENTER_X,
@@ -693,16 +692,6 @@ describe('crm automationFlowPayload', () => {
         { stepKey: 'a', kind: 'goto', label: '', payload: { label: 'ghost' } },
       ];
       expect(computeEdges(steps)).toEqual([]);
-    });
-  });
-
-  describe('orderByPosition', () => {
-    it('orders steps by their vertical position', () => {
-      const ordered = orderByPosition([
-        { stepKey: 'b', positionY: 200 },
-        { stepKey: 'a', positionY: 0 },
-      ]);
-      expect(ordered.map(step => step.stepKey)).toEqual(['a', 'b']);
     });
   });
 });

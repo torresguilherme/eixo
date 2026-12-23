@@ -799,7 +799,11 @@ const menuItems = computed(() => {
           label: t('CRM.NAV.AUTOMATIONS'),
           icon: 'i-lucide-workflow',
           to: accountScopedRoute('crm_automations_index'),
-          activeOn: ['crm_automations_index'],
+          activeOn: [
+            'crm_automations_index',
+            'crm_automations_new',
+            'crm_automations_edit',
+          ],
         },
         {
           name: 'CRM Settings',

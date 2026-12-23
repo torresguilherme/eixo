@@ -637,21 +637,29 @@
         "ALL_INBOXES": "Nenhum canal marcado significa todos os canais."
       },
       "CANVAS": {
-        "VIEW_LIST": "Lista",
-        "VIEW_GRAPH": "Grafo",
-        "DRAG_NODE": "Arraste para mover",
-        "CONNECT": "Conectar a outra etapa",
-        "NODE_INDEX": "Etapa {index}",
+        "CONNECT": "Arraste para escolher a próxima etapa",
         "ZOOM_IN": "Aproximar",
         "ZOOM_OUT": "Afastar",
         "ZOOM_RESET": "Ajustar à tela",
-        "ZOOM_LEVEL": "Zoom {percent}%",
-        "EMPTY": "Adicione uma etapa para desenhar o fluxo.",
+        "EMPTY": "Adicione a primeira etapa para começar o fluxo.",
         "ADD_STEP": "Adicionar etapa",
-        "ADD_NEXT": "Adicionar a próxima etapa",
         "TRIGGER": "Gatilho",
-        "INSERT_AFTER": "Inserir após a etapa {index}",
-        "HINT": "Arraste os cartões para reorganizar; use a alça para conectar uma etapa à outra."
+        "ADD_AFTER_SELECTED": "Entra depois da etapa selecionada",
+        "ADD_AT_END": "Entra no fim do fluxo",
+        "ARRANGE": "Organizar",
+        "REMOVE_LINK": "Remover ligação (insere um fim)",
+        "NODE_ARIA": "Etapa {index}: {kind}. {summary}",
+        "SUMMARY": {
+          "MINUTES": "Espera {count} minuto | Espera {count} minutos",
+          "HOURS": "Espera {count} hora | Espera {count} horas",
+          "DAYS": "Espera {count} dia | Espera {count} dias",
+          "GOTO": "Volta para “{name}”",
+          "SURVEY": "Envia a pesquisa de satisfação do canal",
+          "CONDITIONS": "{count} condição | {count} condições",
+          "INCOMPLETE": "Ainda não configurada",
+          "NAMED": "Nome: {name}",
+          "BRANCH_STEPS": "{count} etapa | {count} etapas"
+        }
       },
       "IF": {
         "LABEL": "Condição",
@@ -755,6 +763,47 @@
           "LOOP_WITHOUT_PAUSE": "interrompido: repetição sem pausa",
           "TOO_MANY_MESSAGES": "interrompido: limite de mensagens"
         }
+      },
+      "EDITOR": {
+        "BACK": "Voltar aos fluxos",
+        "SAVE": "Salvar",
+        "SAVE_AND_TEST": "Salvar e testar",
+        "SAVED": "Salvo",
+        "UNSAVED": "Alterações não salvas",
+        "UNDO": "Desfazer (Ctrl+Z)",
+        "REDO": "Refazer (Ctrl+Shift+Z)",
+        "NOT_FOUND": "Este fluxo não existe ou foi excluído.",
+        "PANEL": "Configurações do fluxo e etapa selecionada",
+        "STEP_TITLE": "Etapa",
+        "STEP_POSITION": "Executa em {index}º de {total}",
+        "CLOSE_PANEL": "Voltar às configurações do fluxo",
+        "DUPLICATE": "Duplicar",
+        "DELETE_STEP": "Excluir etapa",
+        "DELETE_STEP_CONFIRM": "Confirmar exclusão",
+        "SETTINGS_TITLE": "Configurações do fluxo",
+        "SETTINGS_HINT": "Selecione uma etapa no desenho para editá-la.",
+        "ISSUES_TITLE": "{count} ponto para revisar | {count} pontos para revisar",
+        "ACTIVE_LABEL": "Fluxo ativo",
+        "ACTIVE_HINT": "Inativo, o fluxo não inicia, e os que estão em andamento param na etapa seguinte.",
+        "STOP_ON_AGENT_REPLY_HINT": "Quando alguém da equipe responde na conversa, o fluxo para.",
+        "TEMPLATES_HINT": "O modelo preenche as etapas; revise-as antes de ativar o fluxo.",
+        "START_BLANK": "Começar do zero",
+        "FIX_BEFORE_SAVE": "Corrija os pontos destacados antes de salvar.",
+        "NARROW_NOTICE": "O desenho do fluxo precisa de uma tela com pelo menos 1024 px de largura. Aqui você edita as mesmas etapas em lista.",
+        "LEAVE_TITLE": "Sair sem salvar?",
+        "LEAVE_DESCRIPTION": "As alterações deste fluxo serão perdidas.",
+        "LEAVE_CONFIRM": "Descartar e sair",
+        "LEAVE_CANCEL": "Continuar editando",
+        "ISSUES": {
+          "NO_STEPS": "Adicione pelo menos uma etapa.",
+          "EMPTY_MESSAGE": "A mensagem está vazia.",
+          "EMPTY_ACTION": "Escolha a ação.",
+          "EMPTY_CONDITION": "Adicione pelo menos uma condição.",
+          "BROKEN_JUMP": "O salto aponta para uma etapa que não existe.",
+          "LOOP_WITHOUT_PAUSE": "O salto volta sem nenhuma espera ou pergunta no caminho e se repetiria na hora. Inclua uma espera ou uma pergunta.",
+          "UNREACHABLE": "Esta etapa nunca é alcançada: um fim ou um salto vem antes dela."
+        },
+        "NOT_SAVED_YET": "Ainda não salvo"
       }
     },
     "AUTO_DEAL": {

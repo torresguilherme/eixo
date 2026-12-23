@@ -1,11 +1,10 @@
 <script setup>
 import { flowEventLabel } from 'dashboard/helper/crm/flowEvents';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
-import { useStore } from 'dashboard/composables/store';
 import { useCrmAutomationFlowsStore } from 'dashboard/stores/crm/automationFlows';
-import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
+import { useRoute, useRouter } from 'vue-router';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
@@ -14,58 +13,39 @@ import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
-import FlowFormDialog from '../components/automations/FlowFormDialog.vue';
 
 const { t } = useI18n();
-const store = useStore();
+const route = useRoute();
+const router = useRouter();
 const flowsStore = useCrmAutomationFlowsStore();
-// The flow dialog offers the move-stage action, whose options come from the pipelines.
-const pipelinesStore = useCrmPipelinesStore();
-
-const dialogRef = ref(null);
 
 const flows = computed(() => flowsStore.getFlows);
 const uiFlags = computed(() => flowsStore.getUIFlags);
 const isLoading = computed(
   () => uiFlags.value.fetchingList && !flows.value.length
 );
-const isSubmitting = computed(
-  () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
-);
-
 const eventLabel = eventName => flowEventLabel(t, eventName);
 
 const initialize = async () => {
   try {
-    await Promise.all([
-      flowsStore.get(),
-      pipelinesStore.get().catch(() => {}),
-      // The channel binding selector lists the account inboxes.
-      store.dispatch('inboxes/get').catch(() => {}),
-    ]);
+    await flowsStore.get();
   } catch (error) {
     useAlert(error.message || t('CRM.AUTOMATIONS.LOAD_ERROR'));
   }
 };
 
-const openCreate = () => dialogRef.value?.open();
+// The editor has its own page, so the drawing gets the whole screen.
+const openCreate = () =>
+  router.push({
+    name: 'crm_automations_new',
+    params: { accountId: route.params.accountId },
+  });
 
-const openEdit = flow => dialogRef.value?.open(flow);
-
-const handleSubmit = async payload => {
-  try {
-    if (payload.id) {
-      await flowsStore.update(payload.id, payload);
-      useAlert(t('CRM.AUTOMATIONS.UPDATED'));
-    } else {
-      await flowsStore.create(payload);
-      useAlert(t('CRM.AUTOMATIONS.CREATED'));
-    }
-    dialogRef.value?.close();
-  } catch (error) {
-    useAlert(error.message || t('CRM.AUTOMATIONS.SAVE_ERROR'));
-  }
-};
+const openEdit = flow =>
+  router.push({
+    name: 'crm_automations_edit',
+    params: { accountId: route.params.accountId, flowId: flow.id },
+  });
 
 const handleToggle = async flow => {
   try {
@@ -181,11 +161,5 @@ onMounted(initialize);
         </div>
       </article>
     </div>
-
-    <FlowFormDialog
-      ref="dialogRef"
-      :is-submitting="isSubmitting"
-      @submit="handleSubmit"
-    />
   </ModulePageLayout>
 </template>

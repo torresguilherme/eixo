@@ -651,21 +651,29 @@
         "ALL_INBOXES": "No channel selected means every channel."
       },
       "CANVAS": {
-        "VIEW_LIST": "List",
-        "VIEW_GRAPH": "Graph",
-        "DRAG_NODE": "Drag to move",
-        "CONNECT": "Connect to another step",
-        "NODE_INDEX": "Step {index}",
+        "CONNECT": "Drag to choose the next step",
         "ZOOM_IN": "Zoom in",
         "ZOOM_OUT": "Zoom out",
         "ZOOM_RESET": "Fit to screen",
-        "ZOOM_LEVEL": "Zoom {percent}%",
-        "EMPTY": "Add a step to draw the flow.",
+        "EMPTY": "Add the first step to start the flow.",
         "ADD_STEP": "Add step",
-        "ADD_NEXT": "Add the next step",
         "TRIGGER": "Trigger",
-        "INSERT_AFTER": "Insert after step {index}",
-        "HINT": "Drag the cards to reorder; use the handle to connect one step to another."
+        "ADD_AFTER_SELECTED": "Adds after the selected step",
+        "ADD_AT_END": "Adds at the end of the flow",
+        "ARRANGE": "Arrange",
+        "REMOVE_LINK": "Remove link (adds an end)",
+        "NODE_ARIA": "Step {index}: {kind}. {summary}",
+        "SUMMARY": {
+          "MINUTES": "Waits {count} minute | Waits {count} minutes",
+          "HOURS": "Waits {count} hour | Waits {count} hours",
+          "DAYS": "Waits {count} day | Waits {count} days",
+          "GOTO": "Goes back to “{name}”",
+          "SURVEY": "Sends the inbox satisfaction survey",
+          "CONDITIONS": "{count} condition | {count} conditions",
+          "INCOMPLETE": "Not set up yet",
+          "NAMED": "Name: {name}",
+          "BRANCH_STEPS": "{count} step | {count} steps"
+        }
       },
       "IF": {
         "LABEL": "Condition",
@@ -769,6 +777,47 @@
           "LOOP_WITHOUT_PAUSE": "stopped: loop with no pause",
           "TOO_MANY_MESSAGES": "stopped: message limit reached"
         }
+      },
+      "EDITOR": {
+        "BACK": "Back to flows",
+        "SAVE": "Save",
+        "SAVE_AND_TEST": "Save and test",
+        "SAVED": "Saved",
+        "UNSAVED": "Unsaved changes",
+        "UNDO": "Undo (Ctrl+Z)",
+        "REDO": "Redo (Ctrl+Shift+Z)",
+        "NOT_FOUND": "This flow does not exist or was deleted.",
+        "PANEL": "Flow settings and selected step",
+        "STEP_TITLE": "Step",
+        "STEP_POSITION": "Runs {index} of {total}",
+        "CLOSE_PANEL": "Back to flow settings",
+        "DUPLICATE": "Duplicate",
+        "DELETE_STEP": "Delete step",
+        "DELETE_STEP_CONFIRM": "Confirm delete",
+        "SETTINGS_TITLE": "Flow settings",
+        "SETTINGS_HINT": "Select a step on the canvas to edit it.",
+        "ISSUES_TITLE": "{count} item to review | {count} items to review",
+        "ACTIVE_LABEL": "Flow active",
+        "ACTIVE_HINT": "While inactive, the flow does not start and running ones stop at the next step.",
+        "STOP_ON_AGENT_REPLY_HINT": "When someone on the team replies in the conversation, the flow stops.",
+        "TEMPLATES_HINT": "A template fills in the steps; review them before turning the flow on.",
+        "START_BLANK": "Start blank",
+        "FIX_BEFORE_SAVE": "Fix the highlighted items before saving.",
+        "NARROW_NOTICE": "The flow drawing needs a screen at least 1024 px wide. Here you edit the same steps as a list.",
+        "LEAVE_TITLE": "Leave without saving?",
+        "LEAVE_DESCRIPTION": "The changes to this flow will be lost.",
+        "LEAVE_CONFIRM": "Discard and leave",
+        "LEAVE_CANCEL": "Keep editing",
+        "ISSUES": {
+          "NO_STEPS": "Add at least one step.",
+          "EMPTY_MESSAGE": "The message is empty.",
+          "EMPTY_ACTION": "Choose the action.",
+          "EMPTY_CONDITION": "Add at least one condition.",
+          "BROKEN_JUMP": "The jump points to a step that does not exist.",
+          "LOOP_WITHOUT_PAUSE": "The jump goes back with no wait or question in between and would repeat at once. Add a wait or a question.",
+          "UNREACHABLE": "This step is never reached: an end or a jump comes before it."
+        },
+        "NOT_SAVED_YET": "Not saved yet"
       }
     },
     "AUTO_DEAL": {

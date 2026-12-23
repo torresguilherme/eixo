@@ -2,127 +2,127 @@ import { mount } from '@vue/test-utils';
 import FlowCanvas from '../FlowCanvas.vue';
 import { defaultAddStepOptions } from 'dashboard/helper/crm/automationFlowPayload';
 
-// The canvas edits the same step list the list editor does, through `v-model`. Adding a step
-// from the graph toolbar palette must push it to the model, so the parent's `form.steps`
-// grows exactly as it does from the list view.
+const message = (stepKey, extra = {}) => ({
+  stepKey,
+  kind: 'message',
+  label: '',
+  positionX: 80,
+  positionY: 140,
+  payload: { content: `Mensagem ${stepKey}`, content_type: 'text' },
+  ...extra,
+});
+
 const mountCanvas = (steps = [], props = {}) => {
   const wrapper = mount(FlowCanvas, {
+    attachTo: document.body,
     props: {
       modelValue: steps,
+      selected: null,
       actionTypes: [],
-      actionDropdownValues: () => [],
       addOptions: defaultAddStepOptions,
-      triggerLabel: 'Deal created',
+      triggerLabel: 'Negociação criada',
       'onUpdate:modelValue': value => wrapper.setProps({ modelValue: value }),
+      'onUpdate:selected': value => wrapper.setProps({ selected: value }),
       ...props,
-    },
-    global: {
-      stubs: {
-        // The real node renders its own editor; here we only need its inline "insert next"
-        // button to reach the canvas's insert-after handler.
-        FlowCanvasNode: {
-          props: ['modelValue', 'index'],
-          emits: ['insert-after'],
-          template:
-            '<div><button class="node-insert" @click="$emit(\'insert-after\')" /></div>',
-        },
-      },
     },
   });
   return wrapper;
 };
 
-// Clicks the toolbar "add step" toggle, then the palette option whose visible label matches.
-const addFromPalette = async (wrapper, label) => {
+const pointer = (type, x, y) =>
+  new PointerEvent(type, { clientX: x, clientY: y, button: 0, bubbles: true });
+
+const addFromPalette = async (wrapper, key) => {
   const toggle = wrapper
     .findAll('button')
     .find(button => button.text().includes('ADD_STEP'));
   await toggle.trigger('click');
-  await wrapper.vm.$nextTick();
   const option = wrapper
-    .findAll('button')
-    .find(button => button.text().toUpperCase().includes(label));
+    .findAll('[role="menuitem"]')
+    .find(button => button.text().includes(`ADD_${key.toUpperCase()}`));
   await option.trigger('click');
-  await wrapper.vm.$nextTick();
 };
 
 describe('FlowCanvas', () => {
-  it('adds a message step from the toolbar palette', async () => {
-    const wrapper = mountCanvas([]);
-    await addFromPalette(wrapper, 'ADD_MESSAGE');
+  it('adds a step from the palette, appends it and selects it', async () => {
+    const wrapper = mountCanvas([message('a')]);
+    await addFromPalette(wrapper, 'wait');
 
-    expect(wrapper.props('modelValue')).toHaveLength(1);
-    expect(wrapper.props('modelValue')[0].kind).toBe('message');
+    const steps = wrapper.props('modelValue');
+    expect(steps.map(step => step.kind)).toEqual(['message', 'wait']);
+    expect(wrapper.props('selected')).toBe(steps[1].stepKey);
+    expect(steps[1].positionY).toBeGreaterThan(steps[0].positionY);
+    wrapper.unmount();
   });
 
-  it('adds a survey step from the toolbar palette', async () => {
-    const wrapper = mountCanvas([]);
-    await addFromPalette(wrapper, 'ADD_SURVEY');
-
-    expect(wrapper.props('modelValue')).toHaveLength(1);
-    expect(wrapper.props('modelValue')[0].kind).toBe('survey');
-  });
-
-  it('appends to the existing steps rather than replacing them', async () => {
-    const wrapper = mountCanvas([
-      { stepKey: 'a', kind: 'message', label: '', payload: {} },
-    ]);
-    await addFromPalette(wrapper, 'ADD_WAIT');
+  it('adds after the selected step instead of at the end', async () => {
+    const wrapper = mountCanvas(
+      [message('a'), message('b', { positionY: 300 })],
+      {
+        selected: 'a',
+      }
+    );
+    await addFromPalette(wrapper, 'end');
 
     expect(wrapper.props('modelValue').map(step => step.kind)).toEqual([
       'message',
-      'wait',
+      'end',
+      'message',
     ]);
+    wrapper.unmount();
   });
 
-  it('centers a new step instead of leaving it in the corner', async () => {
-    const wrapper = mountCanvas([]);
-    await addFromPalette(wrapper, 'ADD_MESSAGE');
+  it('moves a block when it is dragged, without changing the order', async () => {
+    const steps = [message('a'), message('b', { positionY: 300 })];
+    const wrapper = mountCanvas(steps);
+    const node = wrapper.findAll('[data-flow-node]')[1];
 
-    const [step] = wrapper.props('modelValue');
-    expect(step.positionX).toBeGreaterThan(0);
-    expect(step.positionY).toBeGreaterThan(0);
+    node.element.dispatchEvent(pointer('pointerdown', 100, 300));
+    window.dispatchEvent(pointer('pointermove', 100, 50));
+    window.dispatchEvent(pointer('pointerup', 100, 50));
+    await wrapper.vm.$nextTick();
+
+    const result = wrapper.props('modelValue');
+    expect(result.map(step => step.stepKey)).toEqual(['a', 'b']);
+    expect(result[1].positionY).toBe(50);
+    expect(wrapper.props('selected')).toBe('b');
+    wrapper.unmount();
   });
 
-  it('inserts the next step right after the node whose "+" was used', async () => {
+  it('treats a click without movement as a selection, not a move', async () => {
+    const wrapper = mountCanvas([message('a')]);
+    const node = wrapper.find('[data-flow-node]');
+    node.element.dispatchEvent(pointer('pointerdown', 100, 150));
+    window.dispatchEvent(pointer('pointerup', 100, 150));
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.props('modelValue')[0].positionY).toBe(140);
+    expect(wrapper.props('selected')).toBe('a');
+    wrapper.unmount();
+  });
+
+  it('moves a focused block with the arrow keys', async () => {
+    const wrapper = mountCanvas([message('a')]);
+    await wrapper
+      .find('[data-flow-node]')
+      .trigger('keydown', { key: 'ArrowRight' });
+    expect(wrapper.props('modelValue')[0].positionX).toBe(90);
+    wrapper.unmount();
+  });
+
+  it('does not offer a connection handle on an end or a jump', () => {
     const wrapper = mountCanvas([
-      { stepKey: 'a', kind: 'message', label: '', payload: {} },
-      { stepKey: 'b', kind: 'message', label: '', payload: {} },
+      message('a'),
+      message('e', { kind: 'end', payload: {}, positionY: 300 }),
     ]);
-    // The first node's inline "+" should place the new step between a and b.
-    await wrapper.find('.node-insert').trigger('click');
-    await wrapper.vm.$nextTick();
-    const option = wrapper
-      .findAll('button')
-      .find(button => button.text().toUpperCase().includes('ADD_WAIT'));
-    await option.trigger('click');
-    await wrapper.vm.$nextTick();
-
-    expect(wrapper.props('modelValue').map(step => step.kind)).toEqual([
-      'message',
-      'wait',
-      'message',
-    ]);
+    const handles = wrapper.findAll('[data-flow-handle]');
+    expect(handles).toHaveLength(1);
+    wrapper.unmount();
   });
 
-  it('draws the trigger card with the event label', () => {
-    const wrapper = mountCanvas([]);
-
-    expect(wrapper.text()).toContain('Deal created');
-  });
-
-  it('lets the starting event be changed from the trigger card', async () => {
-    const wrapper = mountCanvas([], {
-      eventName: 'deal_created',
-      eventOptions: [
-        { value: 'deal_created', label: 'Deal created' },
-        { value: 'deal_won', label: 'Deal won' },
-      ],
-      'onUpdate:eventName': value => wrapper.setProps({ eventName: value }),
-    });
-
-    await wrapper.find('select').setValue('deal_won');
-
-    expect(wrapper.props('eventName')).toBe('deal_won');
+  it('draws the trigger with its event', () => {
+    const wrapper = mountCanvas([message('a')]);
+    expect(wrapper.text()).toContain('Negociação criada');
+    wrapper.unmount();
   });
 });

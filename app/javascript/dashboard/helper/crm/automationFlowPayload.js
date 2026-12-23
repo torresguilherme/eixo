@@ -520,13 +520,3 @@ export const computeEdges = steps => {
 
   return edges;
 };
-
-// Reorders the top-level steps so their array order matches their vertical position on the
-// canvas. The runtime walks the list in order, so the canvas's top-to-bottom reading order
-// must become the stored order. Steps at the same y keep their previous relative order.
-export const orderByPosition = steps =>
-  [...steps].sort((a, b) => {
-    const ay = a.positionY ?? 0;
-    const by = b.positionY ?? 0;
-    return ay - by;
-  });
