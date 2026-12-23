@@ -18,6 +18,10 @@ class FinanceTransactionsAPI extends ApiClient {
     return axios.get(`${this.url}/${id}/history`);
   }
 
+  refund(id, refund) {
+    return axios.post(`${this.url}/${id}/refund`, { refund });
+  }
+
   summary(params = {}) {
     return axios.get(`${this.url}/summary`, { params });
   }

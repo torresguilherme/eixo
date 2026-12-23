@@ -16,6 +16,8 @@ import Button from 'dashboard/components-next/button/Button.vue';
 // The list is read-only: it is the trace that lets a receipt be checked later.
 const props = defineProps({
   transactionId: { type: [Number, String], required: true },
+  // Changes when the entry changes, so the list shows the new line at once.
+  version: { type: Number, default: 0 },
   currency: { type: String, default: '' },
 });
 
@@ -99,13 +101,22 @@ const entries = computed(() =>
   [...changes.value].reverse().map(change => ({
     ...change,
     title: t(`FINANCE.HISTORY.ACTIONS.${change.action.toUpperCase()}`),
-    who: change.user?.name || t('FINANCE.HISTORY.SYSTEM'),
+    // Without a user the system did it; a user no longer there is not the system.
+    who:
+      change.user?.name ||
+      t(
+        change.userId
+          ? 'FINANCE.HISTORY.REMOVED_USER'
+          : 'FINANCE.HISTORY.SYSTEM'
+      ),
     when: formatDealDateTime(change.createdAt),
     lines: describe(change),
   }))
 );
 
-watch(() => props.transactionId, load, { immediate: true });
+watch([() => props.transactionId, () => props.version], load, {
+  immediate: true,
+});
 </script>
 
 <template>
@@ -163,6 +174,12 @@ watch(() => props.transactionId, load, { immediate: true });
             </dd>
           </template>
         </dl>
+        <p v-if="entry.reason" class="mt-1 mb-0 text-sm text-n-slate-12">
+          <span class="text-n-slate-11">
+            {{ t('FINANCE.HISTORY.REASON') }}:
+          </span>
+          {{ entry.reason }}
+        </p>
       </li>
     </ol>
   </section>

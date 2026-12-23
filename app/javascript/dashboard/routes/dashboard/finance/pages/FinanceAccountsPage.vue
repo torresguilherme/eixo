@@ -58,6 +58,8 @@ const handleSubmit = async ({ payload, id }) => {
       useAlert(t('FINANCE.ACCOUNTS.CREATE_SUCCESS'));
     }
     formRef.value?.close();
+    // Only the list carries the current balances.
+    fetchAccounts();
   } catch (error) {
     useAlert(error.message || t('FINANCE.ACCOUNTS.SAVE_ERROR'));
   }
@@ -125,8 +127,11 @@ onMounted(fetchAccounts);
               <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
                 {{ t('FINANCE.ACCOUNTS.COLUMNS.CURRENCY') }}
               </th>
-              <th class="px-4 py-3 font-medium text-end">
+              <th class="hidden px-4 py-3 font-medium text-end md:table-cell">
                 {{ t('FINANCE.ACCOUNTS.COLUMNS.OPENING_BALANCE') }}
+              </th>
+              <th class="px-4 py-3 font-medium text-end">
+                {{ t('FINANCE.ACCOUNTS.COLUMNS.CURRENT_BALANCE') }}
               </th>
               <th class="hidden px-4 py-3 font-medium text-start lg:table-cell">
                 {{ t('FINANCE.ACCOUNTS.COLUMNS.STATUS') }}
@@ -160,11 +165,27 @@ onMounted(fetchAccounts);
                 </span>
               </td>
               <td
-                class="px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-12"
+                class="hidden px-4 py-3 border-t border-n-weak text-end whitespace-nowrap tabular-nums text-n-slate-11 md:table-cell"
               >
                 {{
                   formatFinanceCurrency(
                     financeAccount.openingBalance,
+                    financeAccount.currency
+                  )
+                }}
+              </td>
+              <td
+                class="px-4 py-3 font-medium border-t border-n-weak text-end whitespace-nowrap tabular-nums"
+                :class="
+                  financeAccount.currentBalance < 0
+                    ? 'text-n-ruby-11'
+                    : 'text-n-slate-12'
+                "
+              >
+                {{
+                  formatFinanceCurrency(
+                    financeAccount.currentBalance ??
+                      financeAccount.openingBalance,
                     financeAccount.currency
                   )
                 }}

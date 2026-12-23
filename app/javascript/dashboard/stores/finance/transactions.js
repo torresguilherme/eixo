@@ -10,13 +10,22 @@ const normalizeMeta = meta => ({
   currentPage: Number(meta?.current_page) || 1,
 });
 
+const EMPTY_SIDE = {
+  planned: 0,
+  paid: 0,
+  total: 0,
+  plannedCount: 0,
+  overdue: 0,
+  overdueCount: 0,
+};
+
 const EMPTY_SUMMARY = {
   period: { startDate: null, endDate: null },
   currency: '',
   mixedCurrency: false,
   availableCurrencies: [],
-  income: { planned: 0, paid: 0, total: 0 },
-  expense: { planned: 0, paid: 0, total: 0 },
+  income: EMPTY_SIDE,
+  expense: EMPTY_SIDE,
   balance: { income: 0, expense: 0, total: 0, realized: 0, projected: 0 },
   byAccount: [],
 };
@@ -116,8 +125,16 @@ export const useFinanceTransactionsStore = defineStore('financeTransactions', {
       }
     },
 
-    async updateStatus(id, status) {
-      return this.update(id, { finance_transaction: { status } });
+    async refund(id, refund) {
+      this.setUIFlag({ updatingItem: true });
+      try {
+        const { data } = await FinanceTransactionsAPI.refund(id, refund);
+        return camelize(data.payload);
+      } catch (error) {
+        return throwErrorMessage(error);
+      } finally {
+        this.setUIFlag({ updatingItem: false });
+      }
     },
 
     async exportCsv(params = {}) {
