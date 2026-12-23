@@ -11,10 +11,10 @@ versão tem cinco.
 | Versão | O que faz | Dados antigos |
 |---|---|---|
 | `20261223034443` | Contadores do Salesbot | Começam em 0 |
-| `20261223120000` | Histórico do Financeiro (tabela nova) | — |
+| `20261223120417` | Histórico do Financeiro (tabela nova) | — |
 | `20261223152310` | Integridade do Financeiro e do Pix | Colunas vazias |
-| `20261223200000` | Última entrega dos webhooks | Colunas vazias |
-| `20261223210000` | Permissões financeiras dos agentes | Lista vazia: **sem acesso** |
+| `20261223200936` | Última entrega dos webhooks | Colunas vazias |
+| `20261223211208` | Permissões financeiras dos agentes | Lista vazia: **sem acesso** |
 
 Só acrescentam. Cada uma roda numa transação: ou entra inteira ou não entra.
 

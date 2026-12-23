@@ -299,7 +299,7 @@ texto com custo em dólar: será visto na Etapa D.
 - No servidor, `CanonicalMoney` recusa valores fora do formato e
   `FinanceTransactionHistory` grava cada mudança nos campos de dinheiro
   em `finance_transaction_changes` (migração local
-  `20261223120000`). O histórico aparece na página do lançamento.
+  `20261223120417`). O histórico aparece na página do lançamento.
 - Lançamento pago não se exclui: o botão some da lista e a API responde
   422 com a explicação.
 
@@ -621,7 +621,7 @@ erros.
   acesso na conta Google.
 - A exportação em português passou a usar `;` e vírgula decimal. Um sistema
   que leia esses arquivos esperando vírgula precisa ser ajustado.
-- Há uma migração nova (`20261223200000`): duas colunas opcionais em
+- Há uma migração nova (`20261223200936`): duas colunas opcionais em
   `webhooks`.
 
 ## Etapa F: painel administrativo
