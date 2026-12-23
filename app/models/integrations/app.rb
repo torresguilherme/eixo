@@ -101,6 +101,17 @@ class Integrations::App
     end
   end
 
+  # connected, error (it stopped working), incomplete (one step is missing) or disconnected
+  def connection_state(account)
+    return 'disconnected' unless enabled?(account)
+
+    case id
+    when 'webhook' then account.webhooks.where.not(last_delivery_error: nil).exists? ? 'error' : 'connected'
+    when 'dashboard_apps' then 'connected'
+    else hooks_state(account.hooks.where(app_id: id))
+    end
+  end
+
   def hooks
     Current.account.hooks.where(app_id: id)
   end
@@ -130,6 +141,12 @@ class Integrations::App
   end
 
   private
+
+  def hooks_state(hooks)
+    return 'connected' if hooks.enabled.exists?
+
+    id == 'slack' && hooks.exists?(reference_id: nil) ? 'incomplete' : 'error'
+  end
 
   def stripe_enabled?(account)
     account.feature_enabled?('stripe_integration') && Integrations::Stripe::Oauth.configured?

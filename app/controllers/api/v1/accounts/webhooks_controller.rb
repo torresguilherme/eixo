@@ -1,6 +1,6 @@
 class Api::V1::Accounts::WebhooksController < Api::V1::Accounts::BaseController
   before_action :check_authorization
-  before_action :fetch_webhook, only: [:update, :destroy]
+  before_action :fetch_webhook, only: [:update, :destroy, :test]
 
   def index
     @webhooks = Current.account.webhooks
@@ -18,6 +18,13 @@ class Api::V1::Accounts::WebhooksController < Api::V1::Accounts::BaseController
   def destroy
     @webhook.destroy!
     head :ok
+  end
+
+  # Calls the address right now with a harmless event, so whoever sets it up sees the answer.
+  def test
+    payload = { event: 'webhook_test', account: Current.account.webhook_data, sent_at: Time.current.iso8601 }
+    Webhooks::AccountDelivery.new(@webhook, payload).perform
+    render :update
   end
 
   private

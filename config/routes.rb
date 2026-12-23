@@ -634,7 +634,9 @@ Rails.application.routes.draw do
             post 'manual/:inbox_id/setup_webhook', to: 'manual_setup#setup_webhook'
           end
 
-          resources :webhooks, only: [:index, :create, :update, :destroy]
+          resources :webhooks, only: [:index, :create, :update, :destroy] do
+            post :test, on: :member
+          end
           namespace :integrations do
             resource :stripe, controller: 'stripe', only: [:show, :destroy] do
               post :auth

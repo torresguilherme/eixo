@@ -130,7 +130,9 @@ describe('#actions', () => {
     });
     it('sends correct actions if API is error', async () => {
       axios.delete.mockRejectedValue(errorMessage);
-      await expect(actions.deleteHook({ commit }, {})).rejects.toThrow(Error);
+      await expect(actions.deleteHook({ commit }, {})).rejects.toEqual(
+        errorMessage
+      );
       expect(commit.mock.calls).toEqual([
         [types.SET_INTEGRATIONS_UI_FLAG, { isDeletingHook: true }],
         [types.SET_INTEGRATIONS_UI_FLAG, { isDeletingHook: false }],

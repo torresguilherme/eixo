@@ -11,10 +11,8 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 
 const props = defineProps({
-  integrationId: {
-    type: [String, Number],
-    required: true,
-  },
+  // Absent when this installation does not offer the integration.
+  integrationId: { type: [String, Number], default: '' },
   integrationName: { type: String, default: '' },
   integrationDescription: { type: String, default: '' },
   integrationEnabled: { type: Boolean, default: false },
@@ -66,7 +64,15 @@ const confirmDeletion = async () => {
 </script>
 
 <template>
+  <p
+    v-if="!integrationId"
+    role="status"
+    class="p-6 m-0 text-sm outline outline-1 outline-n-container bg-n-card rounded-xl text-n-slate-11"
+  >
+    {{ t('INTEGRATION_SETTINGS.UNAVAILABLE') }}
+  </p>
   <div
+    v-else
     class="flex flex-col items-start justify-between lg:flex-row lg:items-center p-6 outline outline-n-container outline-1 bg-n-card rounded-xl gap-6"
   >
     <div

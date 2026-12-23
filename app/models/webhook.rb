@@ -2,16 +2,18 @@
 #
 # Table name: webhooks
 #
-#  id            :bigint           not null, primary key
-#  name          :string
-#  secret        :string
-#  subscriptions :jsonb
-#  url           :text
-#  webhook_type  :integer          default("account_type")
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  account_id    :integer
-#  inbox_id      :integer
+#  id                  :bigint           not null, primary key
+#  last_delivery_at    :datetime
+#  last_delivery_error :string
+#  name                :string
+#  secret              :string
+#  subscriptions       :jsonb
+#  url                 :text
+#  webhook_type        :integer          default("account_type")
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  account_id          :integer
+#  inbox_id            :integer
 #
 # Indexes
 #
@@ -28,6 +30,7 @@ class Webhook < ApplicationRecord
   validate :inbox_must_belong_to_account
   validates :url, uniqueness: { scope: [:account_id] }, format: URI::DEFAULT_PARSER.make_regexp(%w[http https])
   validate :validate_webhook_subscriptions
+  before_update :forget_last_delivery, if: :url_changed?
   enum :webhook_type, { account_type: 0, inbox_type: 1 }
 
   ALLOWED_WEBHOOK_EVENTS = %w[conversation_status_changed conversation_updated conversation_created contact_created contact_updated
@@ -41,6 +44,12 @@ class Webhook < ApplicationRecord
   end
 
   private
+
+  # The outcome belonged to the previous address.
+  def forget_last_delivery
+    self.last_delivery_at = nil
+    self.last_delivery_error = nil
+  end
 
   def inbox_must_belong_to_account
     return if inbox_id.blank? && inbox.blank?

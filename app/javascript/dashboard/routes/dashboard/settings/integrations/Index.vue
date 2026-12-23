@@ -93,7 +93,7 @@ usePageCommands(() =>
             :logo="item.logo"
             :name="item.name"
             :description="item.description"
-            :enabled="item.enabled"
+            :state="item.connection_state"
           />
         </div>
       </div>

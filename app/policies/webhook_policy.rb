@@ -11,6 +11,10 @@ class WebhookPolicy < ApplicationPolicy
     @account_user.administrator?
   end
 
+  def test?
+    @account_user.administrator?
+  end
+
   def create?
     @account_user.administrator?
   end

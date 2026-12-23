@@ -144,6 +144,9 @@ export default {
           />
         </div>
       </div>
+      <p v-else role="status" class="m-0 text-sm text-n-slate-11">
+        {{ $t('INTEGRATION_SETTINGS.UNAVAILABLE') }}
+      </p>
     </template>
     <woot-modal v-model:show="showAddHookModal" :on-close="hideAddHookModal">
       <NewHook :integration-id="integrationId" @close="hideAddHookModal" />

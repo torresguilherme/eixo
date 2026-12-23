@@ -223,7 +223,7 @@
         "TITLE": "Edit webhook",
         "API": {
           "SUCCESS_MESSAGE": "Webhook configuration updated successfully",
-          "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+          "ERROR_MESSAGE": "Could not connect to the server, Please try again later"
         }
       },
       "ADD": {
@@ -231,20 +231,36 @@
         "TITLE": "Add new webhook",
         "API": {
           "SUCCESS_MESSAGE": "Webhook configuration added successfully",
-          "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+          "ERROR_MESSAGE": "Could not connect to the server, Please try again later"
         }
       },
       "DELETE": {
         "BUTTON_TEXT": "Delete",
         "API": {
           "SUCCESS_MESSAGE": "Webhook deleted successfully",
-          "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+          "ERROR_MESSAGE": "Could not connect to the server, Please try again later"
         },
         "CONFIRM": {
           "TITLE": "Confirm Deletion",
           "MESSAGE": "Are you sure to delete the webhook? ({webhookURL})",
           "YES": "Yes, Delete ",
           "NO": "No, Keep it"
+        }
+      },
+      "DELIVERY": {
+        "NEVER": "No event received yet.",
+        "DELIVERED": "Last delivered {time}.",
+        "FAILED": "Failed {time}.",
+        "TEST": "Send test",
+        "TEST_OK": "The address received the test.",
+        "TEST_ERROR": "The test could not be sent. Try again.",
+        "ERRORS": {
+          "TIMEOUT": "The address took too long to answer.",
+          "UNREACHABLE": "The address could not be reached. Check that it is online.",
+          "ADDRESS_NOT_ALLOWED": "This address cannot be used. Use a public internet address.",
+          "HTTP_404": "The address does not exist (error 404). In n8n, check that the workflow is active.",
+          "REFUSED": "The address refused the call (error {status}).",
+          "HTTP": "The address answered with error {status}."
         }
       }
     },
@@ -565,7 +581,8 @@
         "CONFIRM": "Yes, delete",
         "CANCEL": "Cancel"
       }
-    }
+    },
+    "UNAVAILABLE": "This integration is not available right now. It may depend on a setting made by whoever runs this installation."
   },
   "CAPTAIN": {
     "HEADER_KNOW_MORE": "Know more",

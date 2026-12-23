@@ -26,6 +26,28 @@ RSpec.describe 'Webhooks API', type: :request do
     end
   end
 
+  describe 'POST /api/v1/accounts/<account_id>/webhooks/<id>/test' do
+    let(:test_url) { "/api/v1/accounts/#{account.id}/webhooks/#{webhook.id}/test" }
+
+    it 'calls the address and answers with the outcome' do
+      allow(SafeFetch).to receive(:fetch).and_raise(SafeFetch::HttpError.new('404 Not Found'))
+      post test_url, headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body.dig('payload', 'webhook')).to include('last_delivery_error' => 'http_404', 'last_delivery_at' => be_present)
+    end
+
+    it 'is not available to agents nor for webhooks of another account' do
+      expect(SafeFetch).not_to receive(:fetch)
+      post test_url, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      foreign = create(:webhook, account: create(:account), url: 'https://other.example.com')
+      post "/api/v1/accounts/#{account.id}/webhooks/#{foreign.id}/test", headers: administrator.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe 'GET /api/v1/accounts/<account_id>/webhooks' do
     context 'when it is an authenticated agent' do
       it 'returns unauthorized' do
