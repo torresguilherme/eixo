@@ -108,7 +108,7 @@
         "DEAL": "Deal",
         "NOTES": "Notes",
         "REQUIRED_ACCOUNT": "Select the financial account",
-        "INVALID_AMOUNT": "The amount must be zero or greater"
+        "INVALID_AMOUNT": "Enter an amount greater than zero"
       },
       "EMPTY_STEP_1": "Record income and expenses, with due date and category.",
       "EMPTY_STEP_2": "Paid Pix charges are posted here as income.",
@@ -169,6 +169,32 @@
         "COLOR": "Color",
         "ACTIVE": "Active",
         "REQUIRED_NAME": "The category name is required"
+      }
+    },
+    "HISTORY": {
+      "TITLE": "History",
+      "DESCRIPTION": "Who created, changed or deleted this entry and the values before and after.",
+      "LOADING": "Loading the history…",
+      "LOAD_ERROR": "Could not load the history.",
+      "EMPTY": "No changes recorded. Entries made before this version start their history at the next change.",
+      "EMPTY_VALUE": "empty",
+      "LINK_CHANGED": "changed",
+      "SYSTEM": "System",
+      "ACTIONS": {
+        "CREATED": "Created",
+        "UPDATED": "Changed",
+        "DESTROYED": "Deleted"
+      },
+      "FIELDS": {
+        "amount": "Amount",
+        "status": "Status",
+        "kind": "Type",
+        "paidAt": "Paid on",
+        "dueDate": "Due date",
+        "financeAccountId": "Financial account",
+        "dealId": "Deal",
+        "contactId": "Contact",
+        "description": "Description"
       }
     }
   }

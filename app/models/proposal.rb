@@ -1,5 +1,9 @@
 class Proposal < ApplicationRecord
   include CommercialUpdateBroadcast
+  include CanonicalMoney
+
+  canonical_money :discount_value
+
   STATUSES = { draft: 0, sent: 1, accepted: 2, rejected: 3, expired: 4 }.freeze
   DISCOUNT_TYPES = { percentage: 0, fixed: 1 }.freeze
   CURRENCY_UNITS = { 'BRL' => 'R$', 'USD' => 'US$', 'EUR' => '€' }.freeze

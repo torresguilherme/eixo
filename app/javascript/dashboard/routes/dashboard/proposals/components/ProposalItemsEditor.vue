@@ -1,4 +1,5 @@
 <script setup>
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
@@ -168,16 +169,14 @@ onMounted(fetchProducts);
           min="0"
           :label="t('PROPOSALS.FORM.ITEMS.QUANTITY')"
         />
-        <Input
+        <MoneyInput
           v-model="item.unitPrice"
-          type="number"
-          min="0"
+          :currency="currency"
           :label="t('PROPOSALS.FORM.ITEMS.UNIT_PRICE')"
         />
-        <Input
+        <MoneyInput
           v-model="item.discount"
-          type="number"
-          min="0"
+          :currency="currency"
           :label="t('PROPOSALS.FORM.ITEMS.DISCOUNT')"
         />
         <div class="flex flex-col justify-end gap-1">

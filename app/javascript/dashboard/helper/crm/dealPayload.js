@@ -1,3 +1,5 @@
+import { toMoneyParam } from 'dashboard/helper/money';
+
 const toNullableNumber = value => {
   if (value === '' || value === null || value === undefined) return null;
   const parsed = Number(value);
@@ -6,7 +8,8 @@ const toNullableNumber = value => {
 
 const baseDealFields = form => ({
   name: form.name,
-  value: toNullableNumber(form.value) ?? 0,
+  // Exact decimal string; a float could round 1500.50 on the way.
+  value: toMoneyParam(form.value),
   currency: form.currency || null,
   probability: toNullableNumber(form.probability),
   expected_close_date: form.expectedCloseDate || null,

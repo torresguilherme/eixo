@@ -1,5 +1,9 @@
 class FinanceTransaction < ApplicationRecord
   include CommercialUpdateBroadcast
+  include FinanceTransactionHistory
+  include CanonicalMoney
+
+  canonical_money :amount
 
   KINDS = { income: 0, expense: 1 }.freeze
   STATUSES = { planned: 0, paid: 1 }.freeze
@@ -16,6 +20,8 @@ class FinanceTransaction < ApplicationRecord
   enum :status, STATUSES, validate: true
 
   validates :amount, numericality: { greater_than_or_equal_to: 0 }
+  # A new entry, or a new amount, needs real money; older zero entries still save.
+  validates :amount, numericality: { greater_than: 0 }, if: -> { new_record? || will_save_change_to_amount? }
   validates :description, length: { maximum: 255 }, allow_blank: true
   validate :finance_account_must_belong_to_account
   validate :associations_must_belong_to_account
@@ -30,6 +36,17 @@ class FinanceTransaction < ApplicationRecord
 
   def signed_amount
     income? ? amount : -amount
+  end
+
+  # A confirmed receipt or payment is not deleted by hand: the money already moved. A Pix
+  # receipt follows its charge; any other paid entry is first set back to planned, a
+  # deliberate change that stays in the history.
+  def deletable?
+    planned? && pix_charge_id.blank?
+  end
+
+  def changes_log
+    FinanceTransactionChange.where(account_id: account_id, finance_transaction_id: id).chronological
   end
 
   private

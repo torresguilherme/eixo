@@ -22,7 +22,7 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::Ba
   filter_values :kind, FinanceTransaction::KINDS.keys
 
   before_action -> { check_authorization(FinanceTransaction) }
-  before_action :fetch_finance_transaction, only: [:show, :update, :destroy]
+  before_action :fetch_finance_transaction, only: [:show, :update, :destroy, :history]
 
   def index
     return render_invalid_filter_value if invalid_filter_value?
@@ -66,8 +66,16 @@ class Api::V1::Accounts::Finance::TransactionsController < Api::V1::Accounts::Ba
   end
 
   def destroy
+    unless @finance_transaction.deletable?
+      return render json: { error: I18n.t('finance.transactions.paid_not_deletable') }, status: :unprocessable_entity
+    end
+
     @finance_transaction.destroy!
     head :ok
+  end
+
+  def history
+    @changes = @finance_transaction.changes_log.includes(:user)
   end
 
   private

@@ -5,6 +5,8 @@ import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
+import { toMoneyParam } from 'dashboard/helper/money';
 import Select from 'dashboard/components-next/select/Select.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import ContactAPI from 'dashboard/api/contacts';
@@ -84,10 +86,19 @@ const categoryOptions = computed(() => [
     .map(category => ({ value: category.id, label: category.name })),
 ]);
 
+// An empty amount used to be saved as R$ 0,00; a launch needs a real value.
 const amountError = computed(() =>
-  form.amount === '' || Number(form.amount) >= 0
+  form.amount !== '' && Number(form.amount) > 0
     ? ''
     : t('FINANCE.TRANSACTIONS.FORM.INVALID_AMOUNT')
+);
+
+// The amount is typed in the currency of the chosen account.
+const amountCurrency = computed(
+  () =>
+    accountsStore.getAccounts.find(
+      account => account.id === form.financeAccountId
+    )?.currency || 'BRL'
 );
 
 const accountError = computed(() =>
@@ -194,7 +205,8 @@ onMounted(() => {
 const buildPayload = () => ({
   kind: form.kind,
   status: form.status,
-  amount: form.amount === '' ? 0 : Number(form.amount),
+  // The decimal string as typed ("1500.50"); no float on the way to the API.
+  amount: toMoneyParam(form.amount),
   description: form.description || null,
   notes: form.notes || null,
   due_date: form.dueDate || null,
@@ -205,6 +217,8 @@ const buildPayload = () => ({
 });
 
 const handleSubmit = () => {
+  // Enter or a second click while saving would create the entry twice.
+  if (props.isSubmitting) return;
   attempt();
   if (accountError.value || amountError.value) return;
   emit('submit', { payload: buildPayload(), id: props.transaction?.id });
@@ -239,11 +253,9 @@ const handleSubmit = () => {
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Input
+      <MoneyInput
         v-model="form.amount"
-        type="number"
-        step="0.01"
-        min="0"
+        :currency="amountCurrency"
         :label="t('FINANCE.TRANSACTIONS.FORM.AMOUNT')"
         :message="reveal('amount', amountError)"
         :message-type="reveal('amount', amountError) ? 'error' : 'info'"

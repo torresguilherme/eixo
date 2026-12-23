@@ -863,8 +863,12 @@ en:
     system_name: 'Automation System'
     create_deal:
       default_name: 'Conversation #%{display_id}'
+  money:
+    invalid_format: 'must be a number with a dot for decimals, like 1500.50'
   finance:
     default_account_name: 'Cash'
+    transactions:
+      paid_not_deletable: 'A paid entry cannot be deleted. Set it back to planned first; the change stays in its history. A Pix receipt follows its charge.'
     pix_receipts:
       account_required: 'Set up an active financial account before reconciling this payment.'
   pix:

@@ -15,6 +15,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
 import FinanceStatusBadge from '../components/FinanceStatusBadge.vue';
 import FinanceKindBadge from '../components/FinanceKindBadge.vue';
+import FinanceTransactionHistory from '../components/FinanceTransactionHistory.vue';
 
 const { t } = useI18n();
 const { accountId, accountScopedRoute, route } = useAccount();
@@ -76,7 +77,7 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
         <dl class="grid grid-cols-2 gap-4 mt-4 mb-0 sm:grid-cols-3">
           <div v-if="transaction.financeAccount?.name">
             <dt class="text-xs text-n-slate-11">
-              {{ t('FINANCE.NAV.ACCOUNTS') }}
+              {{ t('FINANCE.TRANSACTIONS.FORM.ACCOUNT') }}
             </dt>
             <dd class="mb-0 text-sm break-words text-n-slate-12">
               {{ transaction.financeAccount.name }}
@@ -113,6 +114,10 @@ watch([accountId, () => route.params.transactionId], load, { immediate: true });
           {{ transaction.deal.name }}
           <span class="i-lucide-arrow-up-right size-4" />
         </router-link>
+        <FinanceTransactionHistory
+          :transaction-id="transaction.id"
+          :currency="transaction.financeAccount?.currency"
+        />
       </article>
     </div>
     <div v-else class="flex flex-wrap items-center justify-center gap-3 p-6">

@@ -1,4 +1,6 @@
 <script setup>
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
+import { toMoneyParam } from 'dashboard/helper/money';
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
@@ -189,8 +191,8 @@ const buildItemsAttributes = () =>
       name: item.name,
       description: item.description || null,
       quantity: toNumber(item.quantity, 1),
-      unit_price: toNumber(item.unitPrice, 0),
-      discount: toNumber(item.discount, 0),
+      unit_price: toMoneyParam(item.unitPrice),
+      discount: toMoneyParam(item.discount),
       position: index,
       catalog_product_id: item.catalogProductId || null,
       ...(item.removed ? { _destroy: true } : {}),
@@ -204,7 +206,10 @@ const buildPayload = () => ({
   notes: form.notes || null,
   terms: form.terms || null,
   discount_type: form.discountType,
-  discount_value: toNumber(form.discountValue, 0),
+  discount_value:
+    form.discountType === 'fixed'
+      ? toMoneyParam(form.discountValue)
+      : toNumber(form.discountValue, 0),
   contact_id: form.contactId || null,
   deal_id: form.dealId || null,
   proposal_template_id: form.proposalTemplateId || null,
@@ -312,10 +317,19 @@ const handleSubmit = () => {
           class="w-full"
         />
       </label>
+      <!-- A percentage stays a plain number; a fixed discount is money. -->
+      <MoneyInput
+        v-if="form.discountType === 'fixed'"
+        v-model="form.discountValue"
+        :currency="form.currency"
+        :label="t('PROPOSALS.FORM.DISCOUNT_VALUE')"
+      />
       <Input
+        v-else
         v-model="form.discountValue"
         type="number"
         min="0"
+        max="100"
         :label="t('PROPOSALS.FORM.DISCOUNT_VALUE')"
       />
     </div>

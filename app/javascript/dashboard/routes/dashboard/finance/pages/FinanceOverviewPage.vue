@@ -255,8 +255,12 @@ const handleSubmit = async ({ payload, id }) => {
   }
 };
 
-// The most common edit, settling a planned entry, in one click.
+// The most common edit, settling a planned entry, in one click. A second click while the
+// first is on its way is ignored.
+const markingPaid = new Set();
 const handleMarkPaid = async transaction => {
+  if (markingPaid.has(transaction.id)) return;
+  markingPaid.add(transaction.id);
   try {
     await transactionsStore.updateStatus(transaction.id, 'paid');
     if (transaction.kind !== 'income' || !suggestClosingDeal(transaction.deal))
@@ -264,6 +268,8 @@ const handleMarkPaid = async transaction => {
     refresh();
   } catch (error) {
     useAlert(error.message || t('FINANCE.TRANSACTIONS.SAVE_ERROR'));
+  } finally {
+    markingPaid.delete(transaction.id);
   }
 };
 
@@ -625,7 +631,11 @@ const clearFilters = () => {
                   :aria-label="t('FINANCE.COMMON.EDIT')"
                   @click="handleEdit(transaction)"
                 />
+                <!-- A paid entry is kept: the money already moved (see the history). -->
                 <ConfirmButton
+                  v-if="
+                    transaction.deletable ?? transaction.status === 'planned'
+                  "
                   variant="ghost"
                   color="slate"
                   confirm-color="ruby"

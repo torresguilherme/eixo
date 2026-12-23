@@ -1,4 +1,5 @@
 <script setup>
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
@@ -9,6 +10,7 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import {
+  DEFAULT_CATALOG_CURRENCY,
   PRODUCT_TYPES,
   PRODUCT_TYPE_OPTIONS,
 } from 'dashboard/helper/catalog/constants';
@@ -177,16 +179,14 @@ const handleSubmit = () => {
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Input
+      <MoneyInput
         v-model="form.price"
-        type="number"
-        min="0"
+        :currency="DEFAULT_CATALOG_CURRENCY"
         :label="t('CATALOG.FORM.PRICE')"
       />
-      <Input
+      <MoneyInput
         v-model="form.cost"
-        type="number"
-        min="0"
+        :currency="DEFAULT_CATALOG_CURRENCY"
         :label="t('CATALOG.FORM.COST')"
       />
     </div>

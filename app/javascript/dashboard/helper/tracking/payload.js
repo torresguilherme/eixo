@@ -1,12 +1,10 @@
+import { toMoneyParam } from 'dashboard/helper/money';
 import { DEFAULT_TRACKING_CURRENCY } from 'dashboard/helper/tracking/constants';
 
 // `budget`, `spend` and `investment` are non-null decimal columns that default to
 // 0, so blank inputs must be sent as 0 and not as null (which the model rejects).
-const toCurrencyAmount = value => {
-  if (value === '' || value === null || value === undefined) return 0;
-  const parsed = Number(value);
-  return Number.isNaN(parsed) ? 0 : parsed;
-};
+// Sent as the exact decimal string ("1500.50") so no float rounds it.
+const toCurrencyAmount = value => toMoneyParam(value);
 
 export const buildCampaignPayload = form => ({
   tracking_campaign: {

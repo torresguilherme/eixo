@@ -1,4 +1,8 @@
 class TrackingLink < ApplicationRecord
+  include CanonicalMoney
+
+  canonical_money :investment
+
   RESERVED_SLUGS = %w[site].freeze
   MAX_SLUG_ATTEMPTS = 3
 

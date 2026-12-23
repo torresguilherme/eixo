@@ -21,6 +21,10 @@
 # A monthly sales target: won value and/or number of won deals, for one
 # salesperson or, with no user, for the whole team.
 class CrmGoal < ApplicationRecord
+  include CanonicalMoney
+
+  canonical_money :target_value
+
   belongs_to :account
   belongs_to :user, optional: true
 

@@ -10,8 +10,8 @@ describe('tracking payload', () => {
         currency: '',
       });
 
-      expect(payload.budget).toBe(0);
-      expect(payload.spend).toBe(0);
+      expect(payload.budget).toBe('0');
+      expect(payload.spend).toBe('0');
       expect(payload.currency).toBe('BRL');
     });
 
@@ -34,8 +34,8 @@ describe('tracking payload', () => {
         provider: 'meta_ads',
         objective: 'whatsapp',
         status: 'active',
-        budget: 1000,
-        spend: 250.5,
+        budget: '1000.00',
+        spend: '250.50',
         currency: 'BRL',
         start_date: '2026-01-01',
         end_date: null,
@@ -55,7 +55,7 @@ describe('tracking payload', () => {
         whatsappNumber: '5561991870277',
       });
 
-      expect(payload.investment).toBe(0);
+      expect(payload.investment).toBe('0');
       expect(payload.whatsapp_number).toBe('5561991870277');
     });
 
@@ -79,7 +79,7 @@ describe('tracking payload', () => {
         term: null,
         message: 'Olá',
         whatsapp_number: null,
-        investment: 250.5,
+        investment: '250.50',
         active: false,
         tracking_campaign_id: 2,
       });

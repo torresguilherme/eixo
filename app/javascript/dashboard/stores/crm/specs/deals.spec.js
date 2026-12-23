@@ -287,7 +287,7 @@ describe('crm deals store', () => {
       expect(CrmDealsAPI.create).toHaveBeenCalledWith({
         deal: {
           name: 'New',
-          value: 100,
+          value: '100.00',
           currency: null,
           probability: null,
           expected_close_date: null,
@@ -315,7 +315,7 @@ describe('crm deals store', () => {
       expect(CrmDealsAPI.update).toHaveBeenCalledWith(9, {
         deal: {
           name: 'Edited',
-          value: 50,
+          value: '50.00',
           currency: null,
           probability: null,
           expected_close_date: null,

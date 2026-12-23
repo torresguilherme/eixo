@@ -1,4 +1,6 @@
 <script setup>
+import { DEFAULT_TRACKING_CURRENCY } from 'dashboard/helper/tracking/constants';
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -91,10 +93,9 @@ const handleSubmit = () => {
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Input v-model="form.term" :label="t('TRACKING.LINKS.FORM.TERM')" />
-      <Input
+      <MoneyInput
         v-model="form.investment"
-        type="number"
-        min="0"
+        :currency="DEFAULT_TRACKING_CURRENCY"
         :label="t('TRACKING.LINKS.FORM.INVESTMENT')"
       />
     </div>

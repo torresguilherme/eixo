@@ -1,4 +1,5 @@
 <script setup>
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
@@ -186,10 +187,9 @@ const handleSubmit = () => {
     />
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Input
+      <MoneyInput
         v-model="form.value"
-        type="number"
-        min="0"
+        :currency="form.currency"
         :label="t('CRM.FORM.VALUE')"
       />
       <label class="flex flex-col gap-1">

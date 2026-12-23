@@ -92,6 +92,14 @@ const mountPanel = () =>
     },
   });
 
+// The money field reads a pasted amount as written, like a person pasting "1500".
+const pasteMoney = async (input, text) => {
+  const event = new Event('paste', { bubbles: true, cancelable: true });
+  event.clipboardData = { getData: () => text };
+  input.element.dispatchEvent(event);
+  await input.trigger('blur');
+};
+
 describe('ConversationDeals', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -150,14 +158,14 @@ describe('ConversationDeals', () => {
       .trigger('click');
     await flushPromises();
     expect(wrapper.get('input[type="text"]').element.value).toBe('Maria');
-    await wrapper.get('input[type="number"]').setValue('2500');
+    await pasteMoney(wrapper.get('input[data-money-input]'), '2500');
     await wrapper.get('form').trigger('submit');
     await flushPromises();
 
     expect(dealApi.create).toHaveBeenCalledWith({
       deal: expect.objectContaining({
         name: 'Maria',
-        value: 2500,
+        value: '2500.00',
         assignee_id: 4,
         pipeline_id: 1,
         pipeline_stage_id: 11,

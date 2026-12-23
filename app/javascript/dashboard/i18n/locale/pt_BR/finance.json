@@ -89,7 +89,7 @@
         "DEAL": "Negociação",
         "NOTES": "Observações",
         "REQUIRED_ACCOUNT": "Selecione a conta financeira",
-        "INVALID_AMOUNT": "O valor deve ser maior ou igual a zero"
+        "INVALID_AMOUNT": "Informe um valor maior que zero"
       },
       "EMPTY_STEP_1": "Lance receitas e despesas, com vencimento e categoria.",
       "EMPTY_STEP_2": "Cobranças Pix pagas são lançadas aqui como receita.",
@@ -170,6 +170,32 @@
       "RECONCILE": "Registrar recebimento",
       "RECONCILED": "Pagamento Pix registrado no Financeiro.",
       "RECONCILE_ERROR": "Não foi possível registrar este pagamento Pix."
+    },
+    "HISTORY": {
+      "TITLE": "Histórico",
+      "DESCRIPTION": "Quem criou, alterou ou excluiu este lançamento e os valores antes e depois.",
+      "LOADING": "Carregando o histórico…",
+      "LOAD_ERROR": "Não foi possível carregar o histórico.",
+      "EMPTY": "Sem alterações registradas. Lançamentos anteriores a esta versão começam o histórico na próxima alteração.",
+      "EMPTY_VALUE": "vazio",
+      "LINK_CHANGED": "alterado",
+      "SYSTEM": "Sistema",
+      "ACTIONS": {
+        "CREATED": "Criado",
+        "UPDATED": "Alterado",
+        "DESTROYED": "Excluído"
+      },
+      "FIELDS": {
+        "amount": "Valor",
+        "status": "Situação",
+        "kind": "Tipo",
+        "paidAt": "Pago em",
+        "dueDate": "Vencimento",
+        "financeAccountId": "Conta financeira",
+        "dealId": "Negociação",
+        "contactId": "Contato",
+        "description": "Descrição"
+      }
     }
   }
 }

@@ -42,6 +42,9 @@
 class Deal < ApplicationRecord
   include CommercialUpdateBroadcast
   include Events::Types
+  include CanonicalMoney
+
+  canonical_money :value
 
   STATUSES = { open: 0, won: 1, lost: 2 }.freeze
   LIST_ORDERS = {

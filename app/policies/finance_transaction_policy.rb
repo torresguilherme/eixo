@@ -11,6 +11,10 @@ class FinanceTransactionPolicy < ApplicationPolicy
     member?
   end
 
+  def history?
+    member?
+  end
+
   def export?
     member?
   end

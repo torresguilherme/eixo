@@ -1,5 +1,9 @@
 class PixCharge < ApplicationRecord
   include CommercialUpdateBroadcast
+  include CanonicalMoney
+
+  canonical_money :amount
+
   STATUSES = { pending: 0, paid: 1, expired: 2, canceled: 3 }.freeze
   TXID_FORMAT = /\A[A-Za-z0-9]{1,25}\z/
 

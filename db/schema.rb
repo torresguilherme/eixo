@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_034443) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -2070,6 +2070,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_034443) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "name"], name: "index_finance_categories_on_account_id_and_name", unique: true
     t.index ["account_id"], name: "index_finance_categories_on_account_id"
+  end
+
+  create_table "finance_transaction_changes", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "finance_transaction_id", null: false
+    t.bigint "user_id"
+    t.string "action", null: false
+    t.jsonb "changed_fields", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id", "finance_transaction_id", "created_at"], name: "index_finance_transaction_changes_on_entry"
   end
 
   create_table "finance_transactions", force: :cascade do |t|

@@ -1,4 +1,6 @@
 <script setup>
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
+import { toMoneyParam } from 'dashboard/helper/money';
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
@@ -250,16 +252,10 @@ watch(
   }
 );
 
-const toNumber = (value, fallback = 0) => {
-  if (value === '' || value === null || value === undefined) return fallback;
-  const parsed = Number(value);
-  return Number.isNaN(parsed) ? fallback : parsed;
-};
-
 const buildPayload = () => {
   const payload = {
     description: form.description || null,
-    amount: toNumber(form.amount, 0),
+    amount: toMoneyParam(form.amount),
     txid: form.txid || null,
     // `datetime-local` yields a local wall-clock string; convert it to an ISO
     // instant so the server stores the moment the user picked, not UTC.
@@ -316,10 +312,8 @@ const handleSubmit = () => {
     />
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Input
+      <MoneyInput
         v-model="form.amount"
-        type="number"
-        min="0"
         :label="t('PIX.FORM.AMOUNT')"
         :message="reveal('amount', amountError)"
         :message-type="reveal('amount', amountError) ? 'error' : 'info'"

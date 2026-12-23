@@ -26,6 +26,14 @@ const inputByLabel = (wrapper, label) => {
 // Selects render in template order: kind, status, account, category.
 const accountSelect = wrapper => wrapper.findAll('select')[2];
 
+// The money field reads a pasted amount as written, like a person pasting "1500".
+const pasteMoney = async (input, text) => {
+  const event = new Event('paste', { bubbles: true, cancelable: true });
+  event.clipboardData = { getData: () => text };
+  input.element.dispatchEvent(event);
+  await input.trigger('blur');
+};
+
 describe('FinanceTransactionForm', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
@@ -38,21 +46,21 @@ describe('FinanceTransactionForm', () => {
   it('submits an income transaction with the selected account', async () => {
     const wrapper = mountForm();
 
-    await inputByLabel(wrapper, 'Amount').setValue('150');
+    await pasteMoney(inputByLabel(wrapper, 'Amount'), '150');
     await accountSelect(wrapper).setValue('1');
     await wrapper.find('form').trigger('submit');
 
     const [{ payload }] = wrapper.emitted('submit')[0];
     expect(payload.kind).toBe('income');
     expect(payload.status).toBe('planned');
-    expect(payload.amount).toBe(150);
+    expect(payload.amount).toBe('150.00');
     expect(payload.finance_account_id).toBe(1);
   });
 
   it('starts a new entry on the only account there is', async () => {
     const wrapper = mountForm();
 
-    await inputByLabel(wrapper, 'Amount').setValue('150');
+    await pasteMoney(inputByLabel(wrapper, 'Amount'), '150');
     await wrapper.find('form').trigger('submit');
 
     const [{ payload }] = wrapper.emitted('submit')[0];
@@ -66,16 +74,26 @@ describe('FinanceTransactionForm', () => {
     ];
     const wrapper = mountForm();
 
-    await inputByLabel(wrapper, 'Amount').setValue('150');
+    await pasteMoney(inputByLabel(wrapper, 'Amount'), '150');
     await wrapper.find('form').trigger('submit');
 
     expect(wrapper.emitted('submit')).toBeUndefined();
   });
 
-  it('does not submit a negative amount', async () => {
+  it('starts a new entry on the only finance account', async () => {
     const wrapper = mountForm();
 
-    await inputByLabel(wrapper, 'Amount').setValue('-5');
+    await pasteMoney(inputByLabel(wrapper, 'Amount'), '150');
+    await wrapper.find('form').trigger('submit');
+
+    const [{ payload }] = wrapper.emitted('submit')[0];
+    expect(payload.finance_account_id).toBe(1);
+  });
+
+  it('does not submit a zero or empty amount', async () => {
+    const wrapper = mountForm();
+
+    await pasteMoney(inputByLabel(wrapper, 'Amount'), '0');
     await accountSelect(wrapper).setValue('1');
     await wrapper.find('form').trigger('submit');
 
@@ -100,7 +118,7 @@ describe('FinanceTransactionForm', () => {
     expect(id).toBe(7);
     expect(payload.kind).toBe('expense');
     expect(payload.status).toBe('paid');
-    expect(payload.amount).toBe(90);
+    expect(payload.amount).toBe('90.00');
     expect(payload.due_date).toBe('2026-02-10');
   });
 });

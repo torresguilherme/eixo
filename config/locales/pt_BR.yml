@@ -836,8 +836,12 @@ pt_BR:
     system_name: 'Sistema de Automação'
     create_deal:
       default_name: 'Conversa #%{display_id}'
+  money:
+    invalid_format: 'deve ser um número com ponto nas casas decimais, como 1500.50'
   finance:
     default_account_name: 'Caixa'
+    transactions:
+      paid_not_deletable: 'Um lançamento pago não pode ser excluído. Volte-o para previsto antes; a alteração fica no histórico. Um recebimento Pix segue a cobrança.'
     pix_receipts:
       account_required: 'Cadastre uma conta financeira ativa antes de registrar este pagamento.'
   crm:

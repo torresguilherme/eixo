@@ -24,7 +24,7 @@ describe('crm dealPayload', () => {
       expect(params).toEqual({
         deal: {
           name: 'Acme renewal',
-          value: 1500.5,
+          value: '1500.50',
           currency: null,
           probability: null,
           expected_close_date: null,
@@ -45,7 +45,7 @@ describe('crm dealPayload', () => {
         pipelineStageId: 2,
       });
 
-      expect(params.deal.value).toBe(0);
+      expect(params.deal.value).toBe('0');
       expect(params.deal).not.toHaveProperty('assignee_id');
       expect(params.deal).not.toHaveProperty('contact_id');
     });
@@ -71,7 +71,7 @@ describe('crm dealPayload', () => {
 
       expect(params.deal).toEqual({
         name: 'Edited',
-        value: 50,
+        value: '50.00',
         currency: null,
         probability: null,
         expected_close_date: null,

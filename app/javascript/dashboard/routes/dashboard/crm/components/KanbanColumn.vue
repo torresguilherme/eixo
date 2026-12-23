@@ -1,4 +1,6 @@
 <script setup>
+import { DEFAULT_DEAL_CURRENCY } from 'dashboard/helper/crm/constants';
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -115,15 +117,12 @@ const totalsText = computed(() =>
           :aria-label="t('CRM.PIPELINE.QUICK_ADD.NAME')"
           class="h-8 px-2 mb-0 text-sm border-0 rounded-md bg-n-alpha-1 text-n-slate-12"
         />
-        <input
+        <MoneyInput
           v-model="quickValue"
-          type="number"
-          min="0"
-          step="0.01"
-          inputmode="decimal"
+          size="sm"
+          :currency="DEFAULT_DEAL_CURRENCY"
           :placeholder="t('CRM.PIPELINE.QUICK_ADD.VALUE')"
           :aria-label="t('CRM.PIPELINE.QUICK_ADD.VALUE')"
-          class="h-8 px-2 mb-0 text-sm border-0 rounded-md bg-n-alpha-1 text-n-slate-12"
         />
         <div class="flex items-center gap-1">
           <Button

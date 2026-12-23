@@ -12,6 +12,8 @@ json.description finance_transaction.description
 json.notes finance_transaction.notes
 json.due_date finance_transaction.due_date&.iso8601
 json.paid_at finance_transaction.paid_at&.to_i
+json.pix_charge_id finance_transaction.pix_charge_id
+json.deletable finance_transaction.deletable?
 json.created_at finance_transaction.created_at.to_i
 json.updated_at finance_transaction.updated_at.to_i
 

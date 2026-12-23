@@ -322,6 +322,9 @@ Rails.application.routes.draw do
             resources :accounts, only: [:index, :create, :show, :update, :destroy]
             resources :categories, only: [:index, :create, :show, :update, :destroy]
             resources :transactions, only: [:index, :create, :show, :update, :destroy] do
+              member do
+                get :history
+              end
               collection do
                 get :summary
                 get :export

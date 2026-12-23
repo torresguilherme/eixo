@@ -75,4 +75,62 @@ RSpec.describe FinanceTransaction, type: :model do
       expect(transaction.errors[:contact]).to be_present
     end
   end
+
+  describe 'money rules' do
+    let(:account) { create(:account) }
+    let(:finance_account) { create(:finance_account, account: account) }
+    let(:user) { create(:user, account: account) }
+
+    def create_entry(**attributes)
+      create(:finance_transaction, account: account, finance_account: finance_account, **attributes)
+    end
+
+    it 'needs an amount above zero for a new entry' do
+      entry = build(:finance_transaction, account: account, finance_account: finance_account, amount: 0)
+
+      expect(entry).not_to be_valid
+    end
+
+    it 'still saves an older zero entry when another field changes' do
+      entry = create_entry
+      entry.update_column(:amount, 0) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(entry.reload.update(description: 'Ajuste')).to be(true)
+    end
+
+    describe 'history' do
+      before { Current.user = user }
+      after { Current.reset }
+
+      it 'records the creation, each change of a money field and the deletion, with who did it' do
+        entry = create_entry(amount: '1500.50', status: 'planned')
+        entry.update!(amount: '1200.00', status: 'paid')
+        entry.update!(notes: 'not tracked')
+        entry.update!(status: 'planned')
+        entry_id = entry.id
+        entry.destroy!
+
+        changes = FinanceTransactionChange.where(finance_transaction_id: entry_id).chronological
+        expect(changes.map(&:action)).to eq(%w[created updated updated destroyed])
+        expect(changes.first.changed_fields['amount']).to eq([nil, '1500.50'])
+        expect(changes.second.changed_fields['amount']).to eq(%w[1500.50 1200.00])
+        expect(changes.second.changed_fields['status']).to eq(%w[planned paid])
+        expect(changes.last.changed_fields['amount']).to eq(['1200.00', nil])
+        expect(changes.map(&:user_id).uniq).to eq([user.id])
+      end
+
+      it 'leaves no history behind when the whole account is deleted' do
+        create_entry
+
+        expect { account.destroy! }.to change(FinanceTransactionChange, :count).to(0)
+      end
+    end
+
+    describe '#deletable?' do
+      it 'allows deleting a planned entry only' do
+        expect(create_entry(status: 'planned')).to be_deletable
+        expect(create_entry(status: 'paid')).not_to be_deletable
+      end
+    end
+  end
 end

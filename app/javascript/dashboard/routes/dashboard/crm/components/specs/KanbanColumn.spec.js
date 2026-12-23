@@ -17,6 +17,14 @@ const mountColumn = (props = {}) =>
     slots: { default: '<div class="deal-slot">deal</div>' },
   });
 
+// The money field reads a pasted amount as written, like a person pasting "1500".
+const pasteMoney = async (input, text) => {
+  const event = new Event('paste', { bubbles: true, cancelable: true });
+  event.clipboardData = { getData: () => text };
+  input.element.dispatchEvent(event);
+  await input.trigger('blur');
+};
+
 describe('KanbanColumn', () => {
   it('renders the stage header, deal count and column total', () => {
     const wrapper = mountColumn();
@@ -48,11 +56,11 @@ describe('KanbanColumn', () => {
     expect(inputs).toHaveLength(2);
 
     await inputs[0].setValue('Implante Maria');
-    await inputs[1].setValue('1500');
+    await pasteMoney(inputs[1], '1.500,00');
     await wrapper.find('form').trigger('submit');
 
     expect(wrapper.emitted('quickAdd')).toEqual([
-      [{ stage, name: 'Implante Maria', value: 1500 }],
+      [{ stage, name: 'Implante Maria', value: '1500.00' }],
     ]);
     // The form stays open and clean for the next deal.
     expect(wrapper.find('form input').element.value).toBe('');

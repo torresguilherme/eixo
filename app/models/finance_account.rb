@@ -1,4 +1,8 @@
 class FinanceAccount < ApplicationRecord
+  include CanonicalMoney
+
+  canonical_money :opening_balance
+
   KINDS = { bank: 0, cash: 1, other: 2 }.freeze
 
   belongs_to :account

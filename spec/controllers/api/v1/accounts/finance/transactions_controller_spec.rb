@@ -203,4 +203,72 @@ RSpec.describe 'Finance transactions API', type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
   end
+
+  describe 'money rules' do
+    let(:base_path) { "/api/v1/accounts/#{account.id}/finance/transactions" }
+
+    it 'stores the exact amount the app sends' do
+      post base_path, params: { finance_transaction: { kind: 'income', amount: '1500.50', finance_account_id: finance_account.id } },
+                      headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(FinanceTransaction.last.amount).to eq(BigDecimal('1500.50'))
+    end
+
+    it 'refuses 1.500,00 instead of saving R$ 1,50' do
+      expect do
+        post base_path, params: { finance_transaction: { kind: 'income', amount: '1.500,00', finance_account_id: finance_account.id } },
+                        headers: administrator.create_new_auth_token, as: :json
+      end.not_to change(FinanceTransaction, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it 'refuses to delete a paid entry and keeps it' do
+      paid = create(:finance_transaction, account: account, finance_account: finance_account, status: 'paid')
+
+      expect do
+        delete "#{base_path}/#{paid.id}", headers: administrator.create_new_auth_token
+      end.not_to change(FinanceTransaction, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('finance.transactions.paid_not_deletable'))
+    end
+
+    it 'deletes a planned entry and keeps the trace of who deleted it' do
+      planned = create(:finance_transaction, account: account, finance_account: finance_account, amount: '80.00')
+
+      delete "#{base_path}/#{planned.id}", headers: administrator.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      trace = FinanceTransactionChange.where(finance_transaction_id: planned.id).chronological.last
+      expect(trace.action).to eq('destroyed')
+      expect(trace.user_id).to eq(administrator.id)
+      expect(trace.changed_fields['amount']).to eq(['80.00', nil])
+    end
+
+    it 'lists the history of an entry to members, with who changed it' do
+      post base_path, params: { finance_transaction: { kind: 'income', amount: '100.00', finance_account_id: finance_account.id } },
+                      headers: administrator.create_new_auth_token, as: :json
+      entry = FinanceTransaction.last
+      patch "#{base_path}/#{entry.id}", params: { finance_transaction: { amount: '120.00' } },
+                                        headers: administrator.create_new_auth_token, as: :json
+
+      get "#{base_path}/#{entry.id}/history", headers: agent.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      payload = response.parsed_body['payload']
+      expect(payload.pluck('action')).to eq(%w[created updated])
+      expect(payload.last['changed_fields']['amount']).to eq(%w[100.00 120.00])
+      expect(payload.last['user']['name']).to eq(administrator.name)
+    end
+
+    it 'tells the app whether an entry can be deleted' do
+      paid = create(:finance_transaction, account: account, finance_account: finance_account, status: 'paid')
+
+      get "#{base_path}/#{paid.id}", headers: agent.create_new_auth_token
+
+      expect(response.parsed_body['payload']['deletable']).to be(false)
+    end
+  end
 end
