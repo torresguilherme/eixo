@@ -756,7 +756,8 @@
           "JUMPED": "Jumps to this step",
           "LABEL_NOT_FOUND": "Broken jump: step not found",
           "BRANCH:THEN": "Follows the Then branch",
-          "BRANCH:ELSE": "Follows the Otherwise branch"
+          "BRANCH:ELSE": "Follows the Otherwise branch",
+          "LOOP_WITHOUT_PAUSE": "Stops: loops back with no wait or question"
         },
         "STATUSES": {
           "COMPLETED": "completed",
@@ -764,7 +765,9 @@
           "AWAITING_ANSWER": "waiting for an answer",
           "ENDED": "ended",
           "LABEL_NOT_FOUND": "stopped: broken jump",
-          "TOO_MANY_STEPS": "stopped: too many steps"
+          "TOO_MANY_STEPS": "stopped: too many steps",
+          "LOOP_WITHOUT_PAUSE": "stopped: loop with no pause",
+          "TOO_MANY_MESSAGES": "stopped: message limit reached"
         }
       }
     },

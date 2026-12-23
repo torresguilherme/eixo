@@ -93,6 +93,27 @@ RSpec.describe AutomationFlows::SimulationService do
 
       expect(simulate(flow)[:status]).to eq('label_not_found')
     end
+
+    it 'reports a loop back with no wait or question, like the runtime' do
+      flow = flow_with_steps([
+                               { kind: 'message', payload: { 'content' => 'Hi', 'content_type' => 'text', 'label' => 'again' } },
+                               { kind: 'goto', payload: { 'label' => 'again' } }
+                             ])
+
+      result = simulate(flow)
+
+      expect(result[:status]).to eq('loop_without_pause')
+      expect(result[:trace].pluck(:outcome)).to eq(%w[simulated loop_without_pause])
+    end
+
+    it 'allows a loop back that passes through a wait' do
+      flow = flow_with_steps([
+                               { kind: 'wait', payload: { 'minutes' => 10, 'label' => 'again' } },
+                               { kind: 'goto', payload: { 'label' => 'again' } }
+                             ])
+
+      expect(simulate(flow)[:status]).to eq('waiting')
+    end
   end
 
   describe 'an if step' do

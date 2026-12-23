@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_034443) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -605,6 +605,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
     t.jsonb "variables", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "steps_executed", default: 0, null: false
+    t.integer "messages_sent", default: 0, null: false
     t.index ["account_id"], name: "index_automation_flow_runs_on_account_id"
     t.index ["automation_flow_id"], name: "index_automation_flow_runs_on_automation_flow_id"
     t.index ["awaiting_message_id"], name: "index_automation_flow_runs_on_awaiting_message_id"

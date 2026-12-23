@@ -12,12 +12,8 @@
 class AutomationFlows::RunService
   pattr_initialize [:run!]
 
-  # A bound on how many steps a single run may execute, so a malformed flow cannot loop
-  # forever. Well above any realistic flow length.
-  MAX_STEPS = 500
-
   def perform
-    executed = 0
+    @limits = AutomationFlows::RunLimits.new(run)
     loop do
       step = current_steps.at(run.next_position)
       if step.nil?
@@ -29,9 +25,10 @@ class AutomationFlows::RunService
         next
       end
 
-      executed += 1
-      reason = stop_reason(executed)
+      reason = stop_reason
       return skip(reason) if reason
+
+      @limits.count_step(run.next_position, top_level: !inside_branch?)
       # A step that parks the run ends this pass; the resume job picks it up later.
       return unless run_step(step)
     end
@@ -62,7 +59,9 @@ class AutomationFlows::RunService
 
     return jump(step) if step.goto?
 
-    step.if? ? enter_branch(step) : act(step)
+    return act(step) unless step.if?
+
+    enter_branch(step)
     true
   end
 
@@ -70,9 +69,12 @@ class AutomationFlows::RunService
   # cannot go out (no conversation, or an error) ends the run with a reason instead of
   # advancing as if it had. Returns whether the run may continue in this pass.
   def send_survey
+    return stop_with('too_many_messages') unless @limits.message_allowed?
+
     sent = AutomationFlows::SurveySender.new(run: run).perform
     return skip_survey unless sent
 
+    @limits.count_message
     advance
     true
   rescue StandardError => e
@@ -88,35 +90,49 @@ class AutomationFlows::RunService
   # Jumps to the top-level step named by the goto's label, so the next iteration reads it.
   # A label with no matching step is a malformed flow: the run is skipped rather than
   # silently advancing, so the gap is visible in the run's history.
+  # A jump back to a step this pass already ran is a loop with no pause, so the run stops.
   def jump(step)
     target = top_level_steps.index { |candidate| candidate.label == step.payload['label'] }
     if target.nil?
       skip('label_not_found')
       return false
     end
+    return stop_with('loop_without_pause') if @limits.loop_back?(target)
 
     run.update!(next_position: target)
     true
   end
 
   # Reasons the run must stop before handling a step. Nil means it can continue.
-  def stop_reason(executed)
+  def stop_reason
     return 'agent_replied' if run.reload.skipped?
     return 'flow_inactive' unless run.automation_flow.active?
     return 'subject_gone' if run.subject.nil?
-    return 'too_many_steps' if executed > MAX_STEPS
+    return 'too_many_steps' if @limits.steps_exhausted?
 
     nil
   end
 
+  # Runs a message or an action and advances. Returns false when the run stopped, so the
+  # walk ends with the reason recorded here rather than a later one overwriting it.
   def act(step)
     if step.message?
+      return stop_with('too_many_messages') unless @limits.message_allowed?
+
       message = execute_message(step)
-      return skip('delivery_failed') if message&.failed?
+      return stop_with('delivery_failed') if message&.failed?
+
+      @limits.count_message if message
     else
-      execute_action(step)
+      AutomationFlows::ActionExecutor.new(run: run, step: step).perform
     end
     advance
+    true
+  end
+
+  def stop_with(reason)
+    skip(reason)
+    false
   end
 
   # The list of raw step records the run is currently walking: the top-level steps, or the
@@ -181,52 +197,6 @@ class AutomationFlows::RunService
     refresh_frames!
   end
 
-  # Hands an action step to the rule action service that owns it. A flow started by a deal
-  # event acts on the deal (owner, stage, task, webhook); any other flow acts on the
-  # conversation, and still reaches its deal for the deal-only actions (move_deal_stage).
-  # An action neither subject can take is skipped.
-  def execute_action(step)
-    action = step.payload.with_indifferent_access
-    rule = AutomationFlows::StepRule.new(run.automation_flow, action)
-    service = action_service_for(rule, action[:action_name])
-    return if service.nil?
-
-    # The rule services mark their own changes as made by the rule; the flow claims them
-    # instead, so the events they cause do not start flows or rules again.
-    Current.executed_by = run.automation_flow
-    service.perform
-  ensure
-    Current.reset
-  end
-
-  def action_service_for(rule, action_name)
-    return deal_service(rule) if deal_action?(action_name) && deal_flow?
-    return conversation_service(rule) if conversation_action?(action_name) && run.conversation
-    return deal_service(rule) if deal_action?(action_name) && run.deal
-
-    nil
-  end
-
-  def deal_flow?
-    run.deal.present? && AutomationFlow::DEAL_EVENTS.include?(run.automation_flow.event_name)
-  end
-
-  def deal_action?(action_name)
-    AutomationRule::DEAL_ACTIONS.include?(action_name)
-  end
-
-  def conversation_action?(action_name)
-    AutomationRule.new.actions_attributes.include?(action_name)
-  end
-
-  def deal_service(rule)
-    AutomationRules::DealActionService.new(rule, run.deal)
-  end
-
-  def conversation_service(rule)
-    AutomationRules::ActionService.new(rule, run.account, run.conversation)
-  end
-
   # Sends a bot message step and returns the created message, so an `ask` step can park the
   # run on its id and wait for the answer to update it.
   def execute_message(step)
@@ -247,10 +217,13 @@ class AutomationFlows::RunService
   # run resumes with the step after the ask, exactly like a wait. A question the channel
   # could not deliver ends the run instead of parking on it.
   def send_and_await(step)
+    return skip('too_many_messages') unless @limits.message_allowed?
+
     question = execute_message(step)
     return complete if question.nil?
     return skip('delivery_failed') if question.failed?
 
+    @limits.count_message
     run.update!(
       status: :waiting,
       awaiting_message_id: question.id,

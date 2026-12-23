@@ -742,7 +742,8 @@
           "JUMPED": "Salta para esta etapa",
           "LABEL_NOT_FOUND": "Salto inválido: etapa não encontrada",
           "BRANCH:THEN": "Segue pelo ramo Então",
-          "BRANCH:ELSE": "Segue pelo ramo Caso contrário"
+          "BRANCH:ELSE": "Segue pelo ramo Caso contrário",
+          "LOOP_WITHOUT_PAUSE": "Interrompe: volta sem nenhuma espera ou pergunta"
         },
         "STATUSES": {
           "COMPLETED": "concluído",
@@ -750,7 +751,9 @@
           "AWAITING_ANSWER": "aguardando resposta",
           "ENDED": "encerrado",
           "LABEL_NOT_FOUND": "interrompido: salto inválido",
-          "TOO_MANY_STEPS": "interrompido: passos demais"
+          "TOO_MANY_STEPS": "interrompido: passos demais",
+          "LOOP_WITHOUT_PAUSE": "interrompido: repetição sem pausa",
+          "TOO_MANY_MESSAGES": "interrompido: limite de mensagens"
         }
       }
     },
