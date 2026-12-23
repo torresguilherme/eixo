@@ -55,34 +55,38 @@ class Finance::Summary
     { planned: planned, paid: paid, total: planned + paid }
   end
 
+  # Realized counts only money that moved (paid entries); projected adds what is still
+  # planned. `total` stays the projected figure for older API clients.
   def balance
-    income = scoped.income.sum(:amount).to_f
-    expense = scoped.expense.sum(:amount).to_f
+    income = totals_for(:income)
+    expense = totals_for(:expense)
+    projected = income[:total] - expense[:total]
 
-    { income: income, expense: expense, total: income - expense }
+    { income: income[:total], expense: expense[:total], total: projected,
+      realized: income[:paid] - expense[:paid], projected: projected }
   end
 
+  # An account's balance is the money in it: opening balance plus paid income minus paid
+  # expense. Planned entries only move the projected balance.
   def by_account
-    income_by_account = scoped.income.group(:finance_account_id).sum(:amount)
-    expense_by_account = scoped.expense.group(:finance_account_id).sum(:amount)
+    sums = scoped.group(:finance_account_id, :kind, :status).sum(:amount)
 
     accounts_for_currency.ordered.map do |finance_account|
-      account_balance(finance_account, income_by_account[finance_account.id].to_f, expense_by_account[finance_account.id].to_f)
+      amount = ->(kind, status) { sums[[finance_account.id, kind, status]].to_f }
+      account_balance(finance_account, paid: [amount.call('income', 'paid'), amount.call('expense', 'paid')],
+                                       planned: [amount.call('income', 'planned'), amount.call('expense', 'planned')])
     end
   end
 
-  def account_balance(finance_account, income, expense)
+  def account_balance(finance_account, paid:, planned:)
     opening_balance = finance_account.opening_balance.to_f
+    realized = opening_balance + paid[0] - paid[1]
 
     {
-      id: finance_account.id,
-      name: finance_account.name,
-      kind: finance_account.kind,
-      currency: finance_account.currency,
-      opening_balance: opening_balance,
-      income: income,
-      expense: expense,
-      balance: opening_balance + income - expense
+      id: finance_account.id, name: finance_account.name, kind: finance_account.kind,
+      currency: finance_account.currency, opening_balance: opening_balance,
+      income: paid[0], expense: paid[1], planned_income: planned[0], planned_expense: planned[1],
+      balance: realized, projected_balance: realized + planned[0] - planned[1]
     }
   end
 

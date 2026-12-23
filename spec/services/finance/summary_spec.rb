@@ -21,13 +21,23 @@ RSpec.describe Finance::Summary do
     expect(summary[:balance][:total]).to eq(120.0)
   end
 
+  it 'keeps the realized balance apart from what is still planned' do
+    balance = described_class.new(account).as_json[:balance]
+
+    expect(balance[:realized]).to eq(70.0)
+    expect(balance[:projected]).to eq(120.0)
+  end
+
   it 'breaks the balance down by financial account' do
     summary = described_class.new(account).as_json
     entry = summary[:by_account].find { |item| item[:id] == finance_account.id }
 
-    expect(entry[:income]).to eq(150.0)
+    # Only the 100 received and the 30 paid moved money; the 50 still planned does not.
+    expect(entry[:income]).to eq(100.0)
     expect(entry[:expense]).to eq(30.0)
-    expect(entry[:balance]).to eq(1120.0)
+    expect(entry[:planned_income]).to eq(50.0)
+    expect(entry[:balance]).to eq(1070.0)
+    expect(entry[:projected_balance]).to eq(1120.0)
   end
 
   it 'filters the totals by period' do

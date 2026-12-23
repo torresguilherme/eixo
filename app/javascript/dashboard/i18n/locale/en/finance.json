@@ -54,12 +54,12 @@
       "SUBTITLE": "Track your income, expenses and balance by period.",
       "INCOME": "Income",
       "EXPENSE": "Expense",
-      "BALANCE": "Balance",
+      "BALANCE": "Realized balance",
       "CURRENCY": "Currency",
       "PAID": "Paid",
       "PLANNED": "Planned",
       "PAID_PLANNED_BREAKDOWN": "Paid: {paid} · Planned: {planned}",
-      "BALANCE_BREAKDOWN": "Income: {income} · Expense: {expense}"
+      "BALANCE_BREAKDOWN": "Including planned: {projected}"
     },
     "TRANSACTIONS": {
       "PAID_DEAL_HINT": "Received. If the sale closed, mark “{name}” as won.",

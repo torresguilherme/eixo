@@ -17,7 +17,7 @@ const EMPTY_SUMMARY = {
   availableCurrencies: [],
   income: { planned: 0, paid: 0, total: 0 },
   expense: { planned: 0, paid: 0, total: 0 },
-  balance: { income: 0, expense: 0, total: 0 },
+  balance: { income: 0, expense: 0, total: 0, realized: 0, projected: 0 },
   byAccount: [],
 };
 

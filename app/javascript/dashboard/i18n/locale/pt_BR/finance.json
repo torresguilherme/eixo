@@ -35,12 +35,12 @@
       "SUBTITLE": "Acompanhe receitas, despesas e saldo por período.",
       "INCOME": "Receitas",
       "EXPENSE": "Despesas",
-      "BALANCE": "Saldo",
+      "BALANCE": "Saldo realizado",
       "CURRENCY": "Moeda",
       "PAID": "Pago",
       "PLANNED": "Previsto",
       "PAID_PLANNED_BREAKDOWN": "Pago: {paid} · Previsto: {planned}",
-      "BALANCE_BREAKDOWN": "Receitas: {income} · Despesas: {expense}"
+      "BALANCE_BREAKDOWN": "Com o previsto: {projected}"
     },
     "TRANSACTIONS": {
       "PAID_DEAL_HINT": "Recebido. Se o negócio fechou, marque “{name}” como ganha.",

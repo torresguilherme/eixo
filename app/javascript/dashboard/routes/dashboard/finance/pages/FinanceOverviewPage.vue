@@ -157,11 +157,15 @@ const expenseBreakdown = computed(() =>
   })
 );
 
+// The headline is the money that moved (paid in minus paid out); what is still planned
+// shows below as the projection, so a forecast never reads as cash.
+const realizedBalance = computed(
+  () => summary.value.balance.realized ?? summary.value.balance.total
+);
 const balanceBreakdown = computed(() =>
   t('FINANCE.OVERVIEW.BALANCE_BREAKDOWN', {
-    income: formatFinanceCurrency(summary.value.balance.income, currency.value),
-    expense: formatFinanceCurrency(
-      summary.value.balance.expense,
+    projected: formatFinanceCurrency(
+      summary.value.balance.projected ?? summary.value.balance.total,
       currency.value
     ),
   })
@@ -419,11 +423,9 @@ const clearFilters = () => {
           <dd
             data-finance-overview-total
             class="min-w-0 max-w-full m-0 text-base font-semibold tabular-nums [overflow-wrap:anywhere] xl:text-xl"
-            :class="
-              summary.balance.total < 0 ? 'text-n-ruby-11' : 'text-n-slate-12'
-            "
+            :class="realizedBalance < 0 ? 'text-n-ruby-11' : 'text-n-slate-12'"
           >
-            {{ formatFinanceCurrency(summary.balance.total, currency) }}
+            {{ formatFinanceCurrency(realizedBalance, currency) }}
           </dd>
           <dd
             class="w-full m-0 text-xs leading-5 text-n-slate-11 [overflow-wrap:anywhere]"
