@@ -695,13 +695,53 @@ alterados (`backend.yml`), então elas não bloqueiam a esteira.
 - "Lint PR" termina em `startup_failure` em todos os PRs do repositório,
   inclusive nos do Dependabot: problema de infraestrutura preexistente.
 
+### Exceção do JWT, fusos horários e Lint PR (23/12/2026)
+
+**CI em `9b55ef4915`:** aprovaram RSpec (8/8), Vitest, ESLint,
+RuboCop, edição comunitária, E2E e build Docker amd64 e arm64. Só o
+`audit` falhou, pelo `jwt`.
+
+**JWT (GHSA-gp6v-qjfx-hrxc).** Autorização do responsável condicionada
+à análise.
+- A falha foi reproduzida na 2.10.3: `nbf="never"` é aceito pelo
+  `JWT.decode`.
+- Todos os pontos de JWT do EIXO e das dependências foram mapeados.
+- O único caminho com tokens de terceiros (`JwtStrategy`) recusa o mesmo
+  token, porque exige `nbf` numérico antes da comparação de tempo.
+- Testes novos cobrem `nbf` numérico, futuro, texto, vazio, texto
+  numérico, nulo, booleano, lista, objeto, `exp` inválido e `nbf`
+  ausente (67/0).
+- A atualização compatível existe, mas exige a `jwt` 3 e a troca de
+  seis gems de integração.
+- Exceção só desse aviso, com reavaliação até 21/01/2027
+  (`ae12af32b7`). Registro completo em
+  [EXCECOES_DE_SEGURANCA.md](EXCECOES_DE_SEGURANCA.md).
+- `bundle-audit` local, com a base atual: nenhuma vulnerabilidade.
+
+**Fusos horários (`a3d91144c2`).** As duas falhas do `DealCard.spec.js`
+em São Paulo vinham da fixture.
+- O `updatedAt` é um instante, e a fixture usava a meia-noite UTC de
+  01/01/2024, que no Brasil é 31/12/2023. O componente estava certo em
+  mostrar a data local. A fixture agora usa o meio-dia UTC.
+- A investigação achou um defeito real: a aba Detalhes da negociação
+  lia a data comercial `expectedCloseDate` ("2026-12-31") como
+  meia-noite UTC e mostrava o dia anterior no Brasil. Datas sem horário
+  agora são lidas como o dia local; instantes seguem como instantes.
+- Testes do CRM: 213/213 em UTC, America/Sao_Paulo,
+  Pacific/Kiritimati (UTC+14) e Pacific/Pago_Pago (UTC−11).
+- Com o código antigo, os seis testes novos falham em São Paulo.
+- O Chromium em America/Sao_Paulo mostra "31 de dez. de 2026".
+- Trocar `process.env.TZ` dentro do Vitest não muda o fuso dos workers,
+  por isso a validação é feita rodando a suíte com `TZ`.
+
+**Lint PR (`236ee045eb`).** A página da execução diz que o GitHub
+bloqueia `pull_request_target` em repositórios públicos por padrão. As
+90 execuções, desde 08/12, terminaram em `startup_failure`. O workflow
+passa a usar `pull_request`, que dá um token só de leitura e basta para
+validar o título. A política da conta não foi alterada.
+
 ## Próxima ação
 
-Branch `feat/maturidade-produto-f5` (worktree `tmp/fase5-worktree`)
-enviada; PR #58 com CI completo em `f8361064a1`. Produção continua na
-beta.19 (`5bb0b02459`), saudável no preflight das 20h02. Roteiros da
-publicação prontos em `tmp/beta20-vps-backup.sh`, `tmp/beta20-deploy.sh`
-(sem migrações; nunca roda `db:migrate`) e `tmp/beta20-smoke.rb`
-(aprovado no laboratório). Próximo passo: classificar o CI; decisão do
-responsável sobre a exceção do `jwt` no `bundle-audit`; depois merge,
-tag, imagem e corte.
+Push de `236ee045eb` e CI completo do PR #58; depois merge, CI do
+`main`, Dependabot, tag `v0.8.0-beta.20`, imagens e corte na VPS com
+`tmp/beta20-*.sh` e `tmp/beta20-smoke.rb`.
