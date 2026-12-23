@@ -94,6 +94,34 @@ const reachableIndexes = steps => {
   return reached;
 };
 
+// The stage filter of a flow started by a stage change: a single `pipeline_stage_id`
+// condition, the same shape the deal rules use. Returns the stage id, or null.
+export const stageFilterOf = conditions => {
+  const condition = (conditions || []).find(
+    item => item.attribute_key === 'pipeline_stage_id'
+  );
+  return condition ? (Array(condition.values).flat()[0] ?? null) : null;
+};
+
+// Replaces the stage filter in `conditions` (or removes it with a null id), keeping any
+// other condition as it is.
+export const stageConditions = (stageId, conditions = []) => {
+  const others = (conditions || []).filter(
+    item => item.attribute_key !== 'pipeline_stage_id'
+  );
+  if (stageId === null || stageId === undefined || stageId === '')
+    return others;
+  return [
+    {
+      attribute_key: 'pipeline_stage_id',
+      filter_operator: 'equal_to',
+      values: [Number(stageId)],
+      query_operator: 'and',
+    },
+    ...others,
+  ];
+};
+
 const isEmptyText = value => !String(value || '').trim();
 
 // Whether walking this step can end the runtime's pass: a wait or a question always does,
@@ -108,7 +136,7 @@ const mayPause = step =>
 
 // Problems a flow has before it is saved. `error` blocks saving, because the runtime would
 // stop or misbehave; `warning` is shown but allowed.
-export const flowIssues = steps => {
+export const flowIssues = (steps, { eventName, conditions = [] } = {}) => {
   const issues = [];
   const add = (level, code, step = null) =>
     issues.push({ level, code, stepKey: step?.stepKey || null });
@@ -143,6 +171,10 @@ export const flowIssues = steps => {
       }
     }
   });
+
+  if (eventName === 'deal_stage_changed' && !stageFilterOf(conditions)) {
+    add('warning', 'ANY_STAGE_CHANGE');
+  }
 
   const reached = reachableIndexes(steps);
   steps.forEach((step, index) => {

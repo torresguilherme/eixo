@@ -6,7 +6,8 @@
 class AutomationFlows::TriggerService
   PROPOSAL_RESPONSE_WINDOW = 1.day
 
-  pattr_initialize [:account!, :event_name!, :conversation, :deal, :proposal]
+  # stage_snapshot: the stage a deal entered with a stage change, for the stage filter.
+  pattr_initialize [:account!, :event_name!, :conversation, :deal, :proposal, :stage_snapshot]
 
   def perform
     account.automation_flows.active.where(event_name: event_name).find_each do |flow|
@@ -80,7 +81,7 @@ class AutomationFlows::TriggerService
   # the subject picks the matching evaluator. The flow stands in as the condition source.
   def matches?(flow)
     return true if flow.conditions.blank?
-    return AutomationRules::DealConditionsService.new(flow, deal).perform if deal.present?
+    return AutomationRules::DealConditionsService.new(flow, deal, snapshot: stage_snapshot).perform if deal.present?
 
     AutomationRules::ConditionsFilterService.new(flow, conversation).perform
   end

@@ -699,7 +699,9 @@
           "FOLLOWUP": "Obrigado! Vou passar seu interesse para a equipe comercial.",
           "LOW": "Até R$ 1.000",
           "MID": "R$ 1.000 a 5.000",
-          "HIGH": "Acima de R$ 5.000"
+          "HIGH": "Acima de R$ 5.000",
+          "LABEL_HOT": "quente",
+          "LABEL_NURTURE": "nutrir"
         },
         "AFTER_SALE": {
           "TITLE": "Pós-venda",
@@ -801,9 +803,14 @@
           "EMPTY_CONDITION": "Adicione pelo menos uma condição.",
           "BROKEN_JUMP": "O salto aponta para uma etapa que não existe.",
           "LOOP_WITHOUT_PAUSE": "O salto volta sem nenhuma espera ou pergunta no caminho e se repetiria na hora. Inclua uma espera ou uma pergunta.",
-          "UNREACHABLE": "Esta etapa nunca é alcançada: um fim ou um salto vem antes dela."
+          "UNREACHABLE": "Esta etapa nunca é alcançada: um fim ou um salto vem antes dela.",
+          "ANY_STAGE_CHANGE": "O fluxo inicia em qualquer mudança de etapa. Escolha a etapa nas configurações do fluxo.",
+          "SAME_EVENT": "Outro fluxo ativo também inicia neste evento: {names}. As mensagens chegam juntas ao contato, e uma resposta só vale para uma das perguntas."
         },
-        "NOT_SAVED_YET": "Ainda não salvo"
+        "NOT_SAVED_YET": "Ainda não salvo",
+        "ANY_STAGE": "Qualquer etapa",
+        "STAGE_FILTER": "Só quando a negociação chegar em",
+        "STAGE_FILTER_HINT": "Sem uma etapa, qualquer mudança de etapa inicia o fluxo."
       }
     },
     "AUTO_DEAL": {

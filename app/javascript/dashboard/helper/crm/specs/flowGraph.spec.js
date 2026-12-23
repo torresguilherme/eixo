@@ -4,6 +4,8 @@ import {
   duplicateStep,
   fitTransform,
   flowIssues,
+  stageConditions,
+  stageFilterOf,
 } from '../flowGraph';
 
 const step = (stepKey, kind = 'message', extra = {}) => ({
@@ -141,6 +143,41 @@ describe('flowGraph', () => {
       );
       expect(result.scale).toBeLessThan(1);
       expect(result.scale).toBeGreaterThanOrEqual(0.4);
+    });
+  });
+
+  describe('stage filter', () => {
+    it('sets, replaces and clears the stage condition, keeping the others', () => {
+      const other = {
+        attribute_key: 'value',
+        filter_operator: 'is_greater_than',
+        values: [10],
+      };
+      const withStage = stageConditions('7', [other]);
+      expect(stageFilterOf(withStage)).toBe(7);
+      expect(withStage).toContainEqual(other);
+
+      const replaced = stageConditions(9, withStage);
+      expect(stageFilterOf(replaced)).toBe(9);
+      expect(replaced).toHaveLength(2);
+
+      expect(stageConditions(null, replaced)).toEqual([other]);
+    });
+
+    it('warns when a stage-change flow has no stage filter', () => {
+      const steps = [step('a')];
+      const warn = options =>
+        flowIssues(steps, options).map(issue => issue.code);
+      expect(warn({ eventName: 'deal_stage_changed' })).toContain(
+        'ANY_STAGE_CHANGE'
+      );
+      expect(
+        warn({
+          eventName: 'deal_stage_changed',
+          conditions: stageConditions(3),
+        })
+      ).not.toContain('ANY_STAGE_CHANGE');
+      expect(warn({ eventName: 'deal_won' })).not.toContain('ANY_STAGE_CHANGE');
     });
   });
 });

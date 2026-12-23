@@ -73,13 +73,22 @@ class AutomationFlowListener < BaseListener
     deal = event.data[:deal]
     return unless flow_account?(deal)
 
-    trigger(deal.account, event_name, deal: deal)
+    trigger(deal.account, event_name, deal: deal, stage_snapshot: deal_snapshot(event.data[:deal_stage_change]))
   end
 
-  def trigger(account, event_name, conversation: nil, deal: nil)
+  # The stage the deal entered with this event. Flows start from a background job, so the
+  # deal may already sit in a later stage; a stage filter must see the one it entered.
+  def deal_snapshot(stage_change)
+    return if stage_change&.to_stage_id.blank?
+
+    { 'pipeline_stage_id' => stage_change.to_stage_id }
+  end
+
+  def trigger(account, event_name, conversation: nil, deal: nil, stage_snapshot: nil)
     return unless account.automation_flows.active.exists?(event_name: event_name)
 
-    AutomationFlows::TriggerService.new(account: account, event_name: event_name, conversation: conversation, deal: deal).perform
+    AutomationFlows::TriggerService.new(account: account, event_name: event_name, conversation: conversation, deal: deal,
+                                        stage_snapshot: stage_snapshot).perform
   end
 
   # An incoming text reply can answer a parked `ask` step. Returns true when it did.

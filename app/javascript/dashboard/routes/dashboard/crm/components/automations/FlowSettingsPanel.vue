@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { stageConditions, stageFilterOf } from 'dashboard/helper/crm/flowGraph';
 import { useI18n } from 'vue-i18n';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -9,8 +10,10 @@ import FlowInboxSelector from './FlowInboxSelector.vue';
 
 // The flow-wide settings of the Salesbot editor, shown in the side panel when no block is
 // selected: what starts it, when and where it runs, and the problems to fix before saving.
-defineProps({
+const props = defineProps({
   eventOptions: { type: Array, required: true },
+  // Funnel stages as `{ id, name }`, for the stage-change filter.
+  stages: { type: Array, default: () => [] },
   // Translated pre-save problems, `{ level, code, stepKey, text }`.
   issues: { type: Array, default: () => [] },
   // Rendered inline in the narrow layout, without the panel chrome.
@@ -27,6 +30,27 @@ const active = computed({
     form.value.active = value;
   },
 });
+// "Só quando a negociação chegar em": the stage filter of a stage-change flow.
+const stageOptions = computed(() => [
+  { value: '', label: t('CRM.AUTOMATIONS.EDITOR.ANY_STAGE') },
+  ...props.stages.map(stage => ({
+    value: String(stage.id),
+    label: stage.name,
+  })),
+]);
+const stageFilter = computed({
+  get: () => {
+    const id = stageFilterOf(form.value.conditions);
+    return id === null ? '' : String(id);
+  },
+  set: value => {
+    form.value.conditions = stageConditions(
+      value || null,
+      form.value.conditions
+    );
+  },
+});
+
 const stopOnAgentReply = computed({
   get: () => form.value.stopOnAgentReply,
   set: value => {
@@ -92,6 +116,19 @@ const stopOnAgentReply = computed({
         <Select v-model="form.eventName" :options="eventOptions" />
         <p class="mb-0 text-xs text-n-slate-11">
           {{ t('CRM.AUTOMATIONS.FORM.EVENT_HINT') }}
+        </p>
+      </div>
+
+      <div
+        v-if="form.eventName === 'deal_stage_changed'"
+        class="flex flex-col gap-1"
+      >
+        <label class="text-sm font-medium text-n-slate-12">
+          {{ t('CRM.AUTOMATIONS.EDITOR.STAGE_FILTER') }}
+        </label>
+        <Select v-model="stageFilter" :options="stageOptions" />
+        <p class="mb-0 text-xs text-n-slate-11">
+          {{ t('CRM.AUTOMATIONS.EDITOR.STAGE_FILTER_HINT') }}
         </p>
       </div>
 

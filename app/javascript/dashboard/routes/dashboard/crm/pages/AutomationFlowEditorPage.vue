@@ -26,7 +26,12 @@ import {
   nextStepKey,
   normalizeActiveHours,
 } from 'dashboard/helper/crm/automationFlowPayload';
-import { duplicateStep, flowIssues } from 'dashboard/helper/crm/flowGraph';
+import {
+  duplicateStep,
+  flowIssues,
+  stageConditions,
+  stageFilterOf,
+} from 'dashboard/helper/crm/flowGraph';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
@@ -79,6 +84,9 @@ const form = reactive({
   stopOnAgentReply: true,
   activeHours: normalizeActiveHours(),
   inboxIds: [],
+  // Trigger conditions. The editor manages only the stage filter; any other condition
+  // (set through the API) is kept as it is.
+  conditions: [],
   steps: [],
 });
 
@@ -155,12 +163,39 @@ const showTemplates = computed(
 );
 
 // ── Pre-save checks ─────────────────────────────────────────────────────────────────────
-const issues = computed(() =>
-  flowIssues(form.steps).map(issue => ({
+// Other active flows that start on the same event: their messages reach the contact at the
+// same time as this flow's, and a reply answers only one of the questions.
+const sameEventFlows = computed(() =>
+  form.active
+    ? flowsStore.getFlows.filter(
+        flow =>
+          flow.active &&
+          flow.id !== flowId.value &&
+          flow.eventName === form.eventName
+      )
+    : []
+);
+
+const issues = computed(() => {
+  const list = flowIssues(form.steps, {
+    eventName: form.eventName,
+    conditions: form.conditions,
+  }).map(issue => ({
     ...issue,
     text: t(`CRM.AUTOMATIONS.EDITOR.ISSUES.${issue.code}`),
-  }))
-);
+  }));
+  if (sameEventFlows.value.length) {
+    list.push({
+      level: 'warning',
+      code: 'SAME_EVENT',
+      stepKey: null,
+      text: t('CRM.AUTOMATIONS.EDITOR.ISSUES.SAME_EVENT', {
+        names: sameEventFlows.value.map(flow => flow.name).join(', '),
+      }),
+    });
+  }
+  return list;
+});
 const errorCount = computed(
   () => issues.value.filter(issue => issue.level === 'error').length
 );
@@ -300,6 +335,7 @@ const fillForm = flow => {
   form.stopOnAgentReply = flow?.stopOnAgentReply !== false;
   form.activeHours = normalizeActiveHours(flow?.activeHours);
   form.inboxIds = [...(flow?.inboxIds || [])];
+  form.conditions = JSON.parse(JSON.stringify(flow?.conditions || []));
   form.steps = (flow?.steps || []).map(step => ({
     stepKey: step.stepKey || nextStepKey(),
     kind: step.kind,
@@ -324,7 +360,11 @@ const load = async () => {
   pipelinesStore.get().catch(() => {});
   store.dispatch('inboxes/get').catch(() => {});
   try {
-    if (flowId.value && !flowsStore.getFlowById(flowId.value)) {
+    // The list also feeds the same-event warning, so a new flow loads it too.
+    if (
+      !flowsStore.getFlows.length ||
+      (flowId.value && !flowsStore.getFlowById(flowId.value))
+    ) {
       await flowsStore.get();
     }
     const flow = flowId.value ? flowsStore.getFlowById(flowId.value) : null;
@@ -338,13 +378,31 @@ const load = async () => {
   }
 };
 
+// A template tied to a funnel stage starts filtered on the account's matching stage, when
+// there is one; otherwise the settings panel warns that any stage change starts it. The
+// funnels load in the background, so the stage is picked once they are in.
+let pendingTemplateStage = null;
+const pickTemplateStage = async template => {
+  if (!template.stagePattern) return;
+  await pipelinesStore.ensureLoaded().catch(() => {});
+  if (form.eventName !== template.eventName || stageFilterOf(form.conditions))
+    return;
+  const stage = stages.value.find(option =>
+    template.stagePattern.test(option.name)
+  );
+  if (stage) form.conditions = stageConditions(stage.id, form.conditions);
+};
+
 const applyTemplate = template => {
   form.name = t(template.nameKey);
   form.eventName = template.eventName;
   form.steps = template.build(t);
+  form.conditions = [];
   form.active = false;
   form.stopOnAgentReply = template.eventName !== 'proposal_unanswered';
   templatesDismissed.value = true;
+  // Saving waits for this, so a quick Salvar cannot store the flow without its stage.
+  pendingTemplateStage = pickTemplateStage(template);
 };
 
 // ── Save ────────────────────────────────────────────────────────────────────────────────
@@ -357,11 +415,15 @@ const payload = () => ({
   stopOnAgentReply: form.stopOnAgentReply,
   activeHours: form.activeHours,
   inboxIds: form.inboxIds,
+  conditions: form.conditions,
   steps: form.steps,
 });
 
 const save = async () => {
   if (isSaving.value) return null;
+  isSaving.value = true;
+  await pendingTemplateStage;
+  isSaving.value = false;
   showErrors.value = true;
   if (!form.name.trim() || errorCount.value) {
     // The problems are listed in the settings panel, so show it.
@@ -659,6 +721,7 @@ onBeforeUnmount(() => {
           v-else
           v-model="form"
           :event-options="eventOptions"
+          :stages="stages"
           :issues="issues"
           class="h-full"
           @select-step="selectedKey = $event"
@@ -676,6 +739,7 @@ onBeforeUnmount(() => {
       <FlowSettingsPanel
         v-model="form"
         :event-options="eventOptions"
+        :stages="stages"
         :issues="issues"
         flat
       />

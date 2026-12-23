@@ -82,6 +82,30 @@ RSpec.describe AutomationFlowListener do
       expect(conversation.messages.outgoing.pluck(:content)).to include('Proposta enviada!')
     end
 
+    it 'filters on the stage the deal entered, even if it moved again before the job ran' do
+      stage_filter = [{ 'attribute_key' => 'pipeline_stage_id', 'filter_operator' => 'equal_to',
+                        'values' => [next_stage.id], 'query_operator' => 'and' }]
+      create(:automation_flow, account: account, event_name: 'deal_stage_changed', conditions: stage_filter,
+                               steps_attributes: [message_step('Proposta enviada!')])
+      change = create(:deal_stage_change, deal: deal, account: account, from_stage_id: stage.id, to_stage_id: next_stage.id)
+      deal.update!(pipeline_stage: stage)
+
+      listener.deal_stage_changed(event('deal.stage_changed', deal: deal, deal_stage_change: change))
+
+      expect(conversation.messages.outgoing.pluck(:content)).to include('Proposta enviada!')
+    end
+
+    it 'does not start a stage-filtered flow for another stage' do
+      stage_filter = [{ 'attribute_key' => 'pipeline_stage_id', 'filter_operator' => 'equal_to',
+                        'values' => [next_stage.id], 'query_operator' => 'and' }]
+      create(:automation_flow, account: account, event_name: 'deal_stage_changed', conditions: stage_filter,
+                               steps_attributes: [message_step('Proposta enviada!')])
+
+      listener.deal_stage_changed(event('deal.stage_changed', deal: deal))
+
+      expect(conversation.messages.outgoing.pluck(:content)).not_to include('Proposta enviada!')
+    end
+
     it 'moves the deal from a conversation flow' do
       deal
       create(:automation_flow, account: account, event_name: 'conversation_opened',

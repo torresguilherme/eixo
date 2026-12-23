@@ -731,7 +731,9 @@
           "FOLLOWUP": "Thanks! I'll flag your interest for the sales team.",
           "LOW": "Up to $1,000",
           "MID": "$1,000 to $5,000",
-          "HIGH": "Over $5,000"
+          "HIGH": "Over $5,000",
+          "LABEL_HOT": "hot",
+          "LABEL_NURTURE": "nurture"
         },
         "AFTER_SALE": {
           "TITLE": "After the sale",
@@ -815,9 +817,14 @@
           "EMPTY_CONDITION": "Add at least one condition.",
           "BROKEN_JUMP": "The jump points to a step that does not exist.",
           "LOOP_WITHOUT_PAUSE": "The jump goes back with no wait or question in between and would repeat at once. Add a wait or a question.",
-          "UNREACHABLE": "This step is never reached: an end or a jump comes before it."
+          "UNREACHABLE": "This step is never reached: an end or a jump comes before it.",
+          "ANY_STAGE_CHANGE": "The flow starts on any stage change. Choose the stage in the flow settings.",
+          "SAME_EVENT": "Another active flow also starts on this event: {names}. Their messages reach the contact together, and a reply answers only one question."
         },
-        "NOT_SAVED_YET": "Not saved yet"
+        "NOT_SAVED_YET": "Not saved yet",
+        "ANY_STAGE": "Any stage",
+        "STAGE_FILTER": "Only when the deal reaches",
+        "STAGE_FILTER_HINT": "Without a stage, any stage change starts the flow."
       }
     },
     "AUTO_DEAL": {
