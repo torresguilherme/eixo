@@ -33,6 +33,13 @@ class AiAgents::Guard::Outcomes
   INCLUDED = /\b(?:eu|ja) inclui\b|\binclui (?:voce|isso|seu|sua)\b|\binclui\b.{0,30}\b(?:no|na) (?:seu|sua|pedido|cadastro|contrato|orcamento)\b/
   # Correcting what the customer said of themselves is the agent's own memory.
   CORRECTED_NOTE = /\bcorrigi\b.{0,15}\b(?:nome|e-?mail|cidade|anotacao)\b/
+  # The agent taking back something it said: "o valor que passei antes estava errado".
+  INFORMATION = '(?:valor|preco|informacao|prazo|horario|dado|endereco|resposta|total)'.freeze
+  GAVE = '(?:passei|dei|informei|falei|disse|mandei|escrevi|citei)'.freeze
+  TAKEN_BACK = Regexp.union(
+    /\b#{INFORMATION}\b(?: anterior)? que (?:eu )?(?:te |lhe |ja |tinha )*#{GAVE}(?: antes| anteriormente| agora ha pouco)?\b/,
+    /\b#{GAVE} (?:o |a |um |uma )?#{INFORMATION} (?:errad|incorret|desatualizad|antig)[oa]\b/
+  )
   I_DID = Regexp.union(LOOKED, IRREGULAR, INCLUDED)
   STATES_NOTHING = Regexp.union(NEGATED, WAITING)
   WE_DID = /\bja\b(?: \w+){0,2} \w+(?:amos|emos|imos)\b/
@@ -91,6 +98,7 @@ class AiAgents::Guard::Outcomes
     return false if clause.end_with?('?') || clause.match?(Regexp.union(STATES_NOTHING, CORRECTED_NOTE))
     return false if handed_over?(clause) || company_wrote?(clause)
 
+    clause = clause.gsub(TAKEN_BACK, ' ')
     agent_did?(clause) || clause.match?(Regexp.union(REASSURED, BARE, LISTED, WE_MOVED, RECORDED)) || happened?(clause.gsub(HEARD, ''))
   end
 

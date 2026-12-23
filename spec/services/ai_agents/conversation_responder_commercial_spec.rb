@@ -122,4 +122,61 @@ RSpec.describe AiAgents::ConversationResponder do
       expect(sent.last(2)).to eq(['Olá! Em que posso ajudar?', 'Claro, me conte o que precisa.'])
     end
   end
+
+  describe 'something the customer asked to forget' do
+    before do
+      provider.reply(reply: 'Anotado!', facts: [{ key: 'email', value: 'rute@casa.example', kind: 'stated' }])
+              .reply(reply: 'Certo, não uso mais esse dado.', facts: [{ key: 'email', value: '', kind: 'removed' }])
+      customer_says('Meu e-mail é rute@casa.example')
+      customer_says('Apaga meu e-mail, por favor')
+    end
+
+    it 'stays in the conversation and never goes back to the model' do
+      provider.reply(reply: 'O quadro está na lista.')
+      customer_says('Qual era o meu e-mail?')
+
+      expect(provider.last_messages.to_json).not_to include('rute@casa.example')
+      expect(conversation.messages.incoming.pluck(:content)).to include('Meu e-mail é rute@casa.example')
+      expect(AiContactMemory.find_by(contact: contact).facts.to_json).not_to include('rute@casa')
+    end
+
+    it 'is used again only when the customer says it again' do
+      provider.reply(reply: 'Anotado de novo!', facts: [{ key: 'email', value: 'rute@casa.example', kind: 'stated' }])
+      customer_says('Pode usar rute@casa.example')
+
+      expect(AiContactMemory.find_by(contact: contact).facts.dig('email', 'value')).to eq('rute@casa.example')
+    end
+  end
+
+  it 'drops an answer in progress when another conversation of the customer forgets something' do
+    provider.during_next do
+      memory = AiContactMemory.for(contact, account: account)
+      facts = AiAgents::Memory::FactSet.new(memory.facts)
+      facts.apply([{ 'key' => 'city', 'value' => 'Olinda', 'kind' => 'removed' }], evidence: 'esquece que falei Olinda')
+      memory.update!(facts: facts.contact_facts)
+    end
+    provider.reply(reply: 'Entregamos em Olinda!').reply(reply: 'Como posso ajudar?')
+    customer_says('Vocês entregam?')
+
+    expect(sent.join).not_to include('Olinda')
+  end
+
+  it 'leaves out a question the customer ignored, in other words, without a second call' do
+    provider.reply(reply: 'Temos sim. Você prefere o quadro embutido ou de sobrepor?')
+            .reply(reply: 'Aceitamos Pix e cartão, sim. Já decidiu entre sobrepor e embutido?')
+    customer_says('Tem quadro?')
+    customer_says('vocês aceitam pix e cartão nessa compra?')
+
+    expect(sent.last).to eq('Aceitamos Pix e cartão, sim.')
+    expect(AiAgentRun.last.calls_count).to eq(1)
+  end
+
+  it 'says once that the team was called, and nothing more after that' do
+    provider.reply(reply: 'Entendi, sinto muito pelo transtorno.', handoff: true, handoff_reason: 'garantia')
+    customer_says('meu quadro veio com defeito')
+    conversation.reload
+    customer_says('oi?')
+
+    expect(sent).to eq(['Entendi, sinto muito pelo transtorno. Já passei a sua mensagem para a equipe, que continua o atendimento por aqui.'])
+  end
 end

@@ -39,6 +39,7 @@ class AiAgents::ContextBuilder
   end
 
   def build
+    cover_forgotten
     # Conversations from before the state existed: the agent already spoke.
     @state.mark_introduced(@now) if introduced?
     prompt = AiAgents::PromptBuilder.new(@agent, documents: retrieved_documents, query: recent_customer_text)
@@ -58,6 +59,18 @@ class AiAgents::ContextBuilder
 
   private
 
+  # What the customer asked to forget does not come back from old messages. The messages
+  # being answered stay as written: the customer may be saying it again.
+  def cover_forgotten
+    forgotten = @facts.forgotten
+    return unless forgotten.any?
+
+    current = customer_batch
+    @history = @history.map do |entry|
+      current.any? { |message| message.equal?(entry) } ? entry : entry.merge(content: forgotten.cover(entry[:content], at: entry[:at]))
+    end
+  end
+
   # The knowledge-base pieces that answer what the customer just asked, so the
   # agent quotes the company's own documents. Capped and ranked by the retriever;
   # nothing is retrieved when the customer is silent. Only the revisions the
@@ -65,7 +78,7 @@ class AiAgents::ContextBuilder
   def retrieved_documents
     return [] if customer_text.blank?
 
-    retriever = AiAgents::Knowledge::Retriever.new(@agent.account, query: customer_text,
+    retriever = AiAgents::Knowledge::Retriever.new(@agent.account, query: customer_text, earlier: recent_customer_text, fill: true,
                                                                    revision_ids: @agent.knowledge_revision_ids_for_search)
     retriever.call
   end

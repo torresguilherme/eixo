@@ -50,7 +50,21 @@ class AiAgents::Guard::Grounding
 
     product = nearest_product(found[:before], found[:after])
     ok = product ? AiAgents::Guard::Money.same?(product.price, found[:amount]) : declared?(@verified_amounts, found[:amount])
-    ok || pronoun?(found) || computed?(found)
+    ok || [:pronoun?, :computed?, :taken_back?].any? { |check| send(check, found) }
+  end
+
+  DENIED_BEFORE = /\b(?:nao|antes|em vez de|era|errei|errado)(?: \w+){0,4}\z/
+  DENIED_AFTER = /\A(?: ?\w+){0,5} ?(?:estava|esta) (?:errad|desatualizad|incorret)/
+
+  # "O preço é R$ 1.990,00, e não R$ 1.890,00 como eu disse": the amount the agent itself gave
+  # before, denied or called wrong right there. Only next to one that checks out.
+  def taken_back?(found)
+    return false unless declared?(AiAgents::Guard::Money.scan(@last_reply).pluck(:amount), found[:amount])
+
+    before = AiAgents::TextMatch.normalize(found[:before].split(SENTENCE_END).last)
+    after = AiAgents::TextMatch.normalize(right_after(found[:after]))
+    (before.match?(DENIED_BEFORE) || after.match?(DENIED_AFTER)) &&
+      AiAgents::Guard::Money.scan(@reply).any? { |other| other[:amount] != found[:amount] && declared?(@verified_amounts, other[:amount]) }
   end
 
   def computed?(found)

@@ -19,8 +19,13 @@ class AiAgents::Guard::ClaimVerifier
   REFUSAL = /\bnao\s(?:consigo|posso|tenho\scomo|da\spara|e\spossivel)\s
              (?:confirmar|verificar|ver|fazer|reservar|agendar|registrar|emitir|garantir|prometer)\b/x
 
-  def initialize(sources)
+  # Says who has it and so who does not: "integração somente no Plano Pro".
+  ONLY = /\b(?:somente|apenas|so|exclusiv\w+)\b/
+
+  # read_back: what the customer said, when the reply only passes their request to the team.
+  def initialize(sources, read_back: nil)
     @sources = sources
+    @read_back = read_back
   end
 
   # [codes, verified amounts, verified amounts written in a company text
@@ -90,7 +95,34 @@ class AiAgents::Guard::ClaimVerifier
   end
 
   def statement_ok?(claim, source)
-    supports?(claim, source) || texts.any? { |other| other != source && supports?(claim, other) }
+    supports?(claim, source) || texts.any? { |other| other != source && supports?(claim, other) } || left_out?(claim) || reads_back?(claim)
+  end
+
+  # "O Essencial não inclui essa integração", from "integração somente no Plano Pro".
+  def left_out?(claim)
+    value = AiAgents::TextMatch.normalize(claim[:value])
+    return false unless value.match?(/\bnao\b/) && value.scan(/\d+/).empty?
+
+    product = AiAgents::TextMatch.stems(claim[:product])
+    topic = AiAgents::TextMatch.stems(value) - product - DENYING
+    topic.any? && product.any? && texts.any? { |source| exclusive_to_another?(source, topic, product) }
+  end
+
+  DENYING = %w[nao inclu tem vem acomp possu ofere conta esta].freeze
+
+  def exclusive_to_another?(source, topic, product)
+    source.text.to_s.split(/[.;\n]/).any? do |line|
+      subject, owner = AiAgents::TextMatch.normalize(line).split(ONLY, 2)
+      owner.present? && (topic - AiAgents::TextMatch.stems(subject)).empty? && (product - AiAgents::TextMatch.stems(owner)).any?
+    end
+  end
+
+  # "Seu pedido da mesa com as 6 cadeiras": only what the customer said and names of the list.
+  def reads_back?(claim)
+    return false if @read_back.nil? || claim[:type] != 'other'
+
+    known = AiAgents::TextMatch.stems([@read_back, *@sources.values.select { |source| source.kind == 'catalog' }.map(&:name)].join(' '))
+    (AiAgents::TextMatch.stems(claim[:value]) - known - %w[conju pedid inter compr]).empty?
   end
 
   # The schedule only by structure: shared words ("sábado", "fechado") on

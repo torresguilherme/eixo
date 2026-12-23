@@ -11,6 +11,8 @@
 # refused structured format moves the provider one format down for good
 # (AiProviders::Capabilities). Anything else raises AiProviders::Completion::Error.
 class AiAgents::Pipeline
+  include AiAgents::ReplyRepair
+
   Stopped = Class.new(StandardError)
   Result = Struct.new(:action, :reply, :handoff_reason, :codes, :parsed, :facts, :state, :changed_keys, :usage, :accepted_source_ids,
                       keyword_init: true) do
@@ -73,30 +75,20 @@ class AiAgents::Pipeline
       return conclude(parsed, verdict) if acceptable?(parsed, verdict)
 
       @codes |= codes = verdict ? verdict.codes : ['invalid_format']
+      mended = mend(parsed, codes)
+      return mended if mended
       break unless regenerate?
 
       @usage[:regenerations] += 1
       messages += AiAgents::Guard::Feedback.retry_messages(response.content, codes)
     end
-    without_question(parsed) || safe_handoff
+    without_question(parsed) || with_condition(parsed) || safe_handoff
   end
 
   # A handover whose text was refused gets another try too: the customer deserves a real
   # sentence instead of the ready-made one.
   def acceptable?(parsed, verdict)
     verdict && (parsed[:no_reply] || verdict.ok? || (parsed[:handoff] && !regenerate?))
-  end
-
-  # Only the question was wrong, twice: the answer goes without it.
-  def without_question(parsed)
-    return if parsed.nil?
-
-    reply = AiAgents::Guard::Questions.strip(parsed[:reply])
-    return if reply.blank? || reply == parsed[:reply]
-
-    trimmed = parsed.merge(reply: reply, asks: [])
-    verdict = guard.check(trimmed)
-    conclude(trimmed, verdict) if verdict.ok?
   end
 
   def evaluate(content)
@@ -200,15 +192,22 @@ class AiAgents::Pipeline
   def finish(parsed, verdict)
     @accepted_source_ids = parsed[:claims].pluck(:source).uniq & @context.sources.keys if verdict.ok? && verdict.reply.present?
     changed = @facts.apply(parsed[:facts], evidence: @context.customer_text, message_id: @message_id, now: @now)
+    verdict.reply = worded(parsed, verdict.reply)
     @codes |= verdict.codes
-    @state.record_turn(parsed: parsed, changed: changed, codes: @codes, customer_repeated: @context.customer_repeated, now: @now)
-    if parsed[:handoff]
-      @state.record_handoff
-      reply = verdict.ok? ? verdict.reply.presence : nil
-      return result(:handoff, reply: reply, reason: parsed[:handoff_reason].presence || 'pedido do modelo', parsed: parsed,
-                              changed: changed)
-    end
-    result(:reply, reply: verdict.reply, parsed: parsed, changed: changed)
+    parsed = parsed.merge(reply: verdict.reply)
+    record(parsed, changed)
+    parsed[:handoff] ? hand_over(parsed, verdict, changed) : result(:reply, reply: verdict.reply, parsed: parsed, changed: changed)
+  end
+
+  def hand_over(parsed, verdict, changed)
+    @state.record_handoff
+    result(:handoff, reply: (verdict.reply.presence if verdict.ok?), reason: parsed[:handoff_reason].presence || 'pedido do modelo',
+                     parsed: parsed, changed: changed)
+  end
+
+  def record(parsed, changed)
+    @state.record_turn(parsed: parsed, changed: changed, codes: circling_codes, customer_repeated: @context.customer_repeated,
+                       customer_text: @context.customer_text, now: @now)
   end
 
   def safe_handoff

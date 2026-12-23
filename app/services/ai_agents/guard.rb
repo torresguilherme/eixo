@@ -11,6 +11,9 @@
 #   unverified_attribute, unverified_coverage - a characteristic of a product
 #     (people served, size, weight, contents) or a delivery area that is not in
 #     the company's information about it (AiAgents::Guard::Attributes)
+#   wrong_context - a price, deadline or free offer of the company, said for a place,
+#     payment method, minimum, audience or period it was not written for
+#     (AiAgents::Guard::Applicability)
 #   unverified_condition - a discount, gift, free service, instalments, warranty
 #     or refund the company did not write (AiAgents::Guard::Commitments)
 #   payment_claim, action_claim - says a payment arrived or that it did
@@ -53,13 +56,27 @@ class AiAgents::Guard
 
   def check(parsed)
     reply = parsed[:reply].to_s
-    claim_codes, amounts, text_amounts = AiAgents::Guard::ClaimVerifier.new(@context[:sources]).verify(parsed[:claims])
+    claim_codes, amounts, text_amounts = claim_verifier(parsed).verify(parsed[:claims])
     codes = reply_codes(parsed, reply, amounts, text_amounts) unless parsed[:handoff] && reply.blank?
     codes = codes.to_a + listed_codes(claim_codes, codes.to_a, reply)
     Verdict.new(codes: codes.uniq, reply: shorten(reply.gsub(SOURCE_TAG, '')))
   end
 
+  # The reply with the condition a value was missing, or nil when that is not what is wrong.
+  def completed(reply)
+    applicability.complete(reply)
+  end
+
+  # Nothing says the customer is in another case: the condition can simply be added.
+  def only_incomplete?(reply)
+    !applicability.elsewhere?(reply)
+  end
+
   private
+
+  def claim_verifier(parsed)
+    AiAgents::Guard::ClaimVerifier.new(@context[:sources], read_back: (@context[:said] if parsed[:handoff]))
+  end
 
   # A total the model filed as a price ("8 aulas, R$ 760,00") is no price of the list, but
   # Grounding has just redone the math of every amount in the reply.
@@ -70,7 +87,7 @@ class AiAgents::Guard
   end
 
   def reply_codes(parsed, reply, amounts, text_amounts)
-    grounding_codes(reply, amounts, text_amounts) + attribute_codes(parsed, reply) + promise_codes(parsed, reply) +
+    grounding_codes(reply, amounts, text_amounts) + applicability.codes(reply) + attribute_codes(parsed, reply) + promise_codes(parsed, reply) +
       sensitive_codes(parsed, reply) + text_codes(reply) + circle_codes(parsed, reply)
   end
 
@@ -78,6 +95,12 @@ class AiAgents::Guard
     AiAgents::Guard::Grounding.new(sources: @context[:sources], customer_text: @context[:customer_text],
                                    verified_amounts: amounts, text_amounts: text_amounts,
                                    talk: { said: @context[:said], last_reply: Array(@context[:recent_replies]).last }).codes(reply)
+  end
+
+  # A true value said outside the case it was written for.
+  def applicability
+    AiAgents::Guard::Applicability.new(sources: @context[:sources], customer_text: @context[:customer_text], said: @context[:said],
+                                       city: @context[:facts].value('city'), names: [@context[:agent].name, @context[:agent].account&.name])
   end
 
   def attribute_codes(parsed, reply)

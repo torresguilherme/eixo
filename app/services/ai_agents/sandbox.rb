@@ -9,7 +9,7 @@ class AiAgents::Sandbox
   class LimitError < StandardError; end
 
   HISTORY_LIMIT = 30
-  STATE_KEYS = %w[intent intents summary asked last_asks introduced_at no_progress last_action].freeze
+  STATE_KEYS = %w[intent intents summary asked last_asks questions introduced_at no_progress last_action].freeze
 
   def initialize(agent:, messages:, memory: {}, version: nil)
     @agent = agent

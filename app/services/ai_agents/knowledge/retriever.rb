@@ -1,5 +1,10 @@
 # Finds the pieces of knowledge that answer the customer's question.
 #
+# A company whose whole knowledge fits in SMALL_BASE characters gets all of it, best match
+# first: with little text, leaving a piece out is the bigger risk. Beyond that, four
+# searches are merged by position (reciprocal rank): the words of the question, the words
+# documents use for the same thing, the subject of the messages before and the trigrams.
+#
 # PostgreSQL only: full-text with the portuguese dictionary (radicals, so
 # "bolos" finds "bolo"; the search text is stored without accents) plus trigram
 # similarity for product codes, names with typos and abbreviations. At most
@@ -19,6 +24,11 @@ class AiAgents::Knowledge::Retriever
   MAX_RESULTS = 8
   # Trigram candidates considered after the full-text results.
   TRIGRAM_CANDIDATES = 16
+  SMALL_BASE = 3000
+  SMALL_BASE_PIECES = 24
+  # How much each search weighs in the merge, and how fast a lower position loses value.
+  WEIGHTS = { direct: 1.0, related: 0.7, context: 0.6, trigram: 0.5 }.freeze
+  RANK_OFFSET = 10
 
   Hit = Struct.new(:piece, :source, :revision, keyword_init: true) do
     def origin
@@ -29,9 +39,13 @@ class AiAgents::Knowledge::Retriever
 
   # revision_ids: the revisions the version in use pinned (nil = the latest
   # ready revision of each source, for a context without a published version).
-  def initialize(account, query:, revision_ids: nil, limit: MAX_RESULTS)
+  # earlier: what the customer wrote before, for questions that leave the subject out.
+  # fill: send a small knowledge base whole, and not only what matched.
+  def initialize(account, query:, revision_ids: nil, limit: MAX_RESULTS, earlier: '', fill: false) # rubocop:disable Metrics/ParameterLists
     @account = account
     @query = query.to_s
+    @fill = fill
+    @terms = AiAgents::Knowledge::SearchTerms.new(@query, earlier: earlier)
     @revision_ids = revision_ids
     @limit = limit
   end
@@ -39,20 +53,42 @@ class AiAgents::Knowledge::Retriever
   def call
     return [] if normalized_query.blank?
 
-    hits = full_text
-    hits += trigram(excluded: hits.map { |hit| hit.piece.id }) if hits.size < @limit
-    hits.first(@limit)
+    ranked = merged.first(@limit)
+    ranked += rest_of_small_base(ranked) if @fill
+    ranked.map { |chunk| hit(chunk) }
   end
 
   private
 
-  def full_text
-    usable.full_text(normalized_query).limit(@limit).map { |chunk| hit(chunk) }
+  def merged
+    scores = Hash.new(0.0)
+    chunks = {}
+    searches.each do |name, found|
+      found.each_with_index do |chunk, position|
+        chunks[chunk.id] = chunk
+        scores[chunk.id] += WEIGHTS.fetch(name) / (RANK_OFFSET + position)
+      end
+    end
+    chunks.values.sort_by { |chunk| [-scores[chunk.id], chunk.id] }
   end
 
-  # Names with typos and short product codes, which full text misses.
-  def trigram(excluded:)
-    usable.where.not(id: excluded).similar(normalized_query).limit(TRIGRAM_CANDIDATES).map { |chunk| hit(chunk) }
+  def searches
+    { direct: full_text(@terms.direct), related: full_text(@terms.related), context: full_text(@terms.context),
+      trigram: usable.similar(normalized_query).limit(TRIGRAM_CANDIDATES).to_a }
+  end
+
+  def full_text(words)
+    words.empty? ? [] : usable.full_text(words.join(' ')).limit(@limit * 2).to_a
+  end
+
+  def rest_of_small_base(ranked)
+    return [] if usable.limit(SMALL_BASE_PIECES + 1).count > SMALL_BASE_PIECES || usable.sum(size_of_text) > SMALL_BASE
+
+    usable.where.not(id: ranked.map(&:id)).order(:id).to_a
+  end
+
+  def size_of_text
+    Arel::Nodes::NamedFunction.new('length', [AiKnowledgeChunk.arel_table[:search_text]])
   end
 
   # Sources the agent may use right now: active, not discarded, not expired,

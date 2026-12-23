@@ -17,6 +17,7 @@ class AiAgents::StateSection
       ('- Você já se apresentou nesta conversa: não se apresente de novo nem cumprimente como se fosse o início.' if @introduced),
       ("- Assunto atual: #{@state.intent.to_json}#{previous_intents}" if @state.intent.present?),
       pending_line,
+      questions_line,
       return_line,
       ("- Resumo da conversa até aqui: #{@state.summary.to_json}" if @state.summary.present?),
       ("- O cliente voltou depois de #{gap_text} sem mensagens: retome o atendimento com naturalidade." if gap_text)
@@ -43,6 +44,12 @@ class AiAgents::StateSection
 
     labels = pending.map { |key| AiAgents::Memory::FactSet::LABELS[key] || key }
     "- Você perguntou e ainda não teve resposta: #{labels.join(', ')}."
+  end
+
+  def questions_line
+    return if @state.open_questions.empty?
+
+    '- Você já fez perguntas que o cliente preferiu não responder: siga com o que ele disse, sem perguntar o mesmo com outras palavras.'
   end
 
   def known_keys

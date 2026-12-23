@@ -5,6 +5,10 @@
 # tell a repetition. "What do you need" and "what do you prefer" cover any subject ("à
 # noite" does not answer "turma ou particular?"): for these the wording has to repeat.
 #
+# The wording of a question changes and the subject does not (QuestionSubject): one the
+# customer left unanswered in the last turns is not asked again, unless they now want to
+# close something that depends on it, and then only once.
+#
 # Codes: asks_known, repeated_ask, personal_before_answer.
 class AiAgents::Guard::Questions
   CODES = %w[asks_known repeated_ask personal_before_answer].freeze
@@ -16,6 +20,14 @@ class AiAgents::Guard::Questions
   CUSTOMER_ASKS = /\?|\b(quanto|quantos|quantas|qual|quais|como|onde|quando|tem|tens|voces|vcs|ces|pode|podem|aceita|aceitam|
                     entrega|entregam|faz|fazem|vende|vendem|queria|quero|gostaria|preciso|orcamento)\b/x
   SAME_QUESTION = 0.8
+  # Wants to go ahead: what is missing for it may be asked a second time.
+  GOING_AHEAD = Regexp.union(
+    /\b(?:quero|vou|pode|vamos|bora|gostaria de|como faco para)\b.{0,20}\b(?:comprar|levar|fechar|reservar|pedir|encomendar)\b/,
+    /\b(?:quero|vou|pode|vamos|bora|gostaria de|como faco para)\b.{0,20}\b(?:marcar|agendar|contratar|matricul\w+)\b/,
+    /\b(?:fechado|pode ser|vou querer)\b/
+  )
+  # Did not understand what was asked.
+  LOST = /\b(?:como assim|nao entendi|qual a diferenca|o que e isso|explica)\b/
 
   # The reply without what it asks: the last resort when only a question is wrong.
   def self.strip(reply)
@@ -23,7 +35,11 @@ class AiAgents::Guard::Questions
   end
 
   def self.split(reply)
-    reply.to_s.split(/(?<=[.!?\n])(?=\s)/)
+    reply.to_s.split(/(?<=[.!?\n])(?=\s)|(?<=\p{Extended_Pictographic})(?=\s+\p{Lu})/)
+  end
+
+  def self.subjects(reply)
+    split(reply).select { |sentence| sentence.strip.end_with?('?') }.map { |sentence| AiAgents::Guard::QuestionSubject.of(sentence) }
   end
 
   def initialize(facts:, state:, customer_text:, recent_replies:)
@@ -35,8 +51,9 @@ class AiAgents::Guard::Questions
 
   def codes(parsed, reply)
     keys = asking(parsed, reply)
+    insisted = insists?(reply)
     { 'asks_known' => (keys & IDENTITY_KEYS).any? { |key| @facts.known?(key) },
-      'repeated_ask' => (keys & IDENTITY_KEYS).intersect?(@state.last_asks) || same_question?(reply),
+      'repeated_ask' => (keys & IDENTITY_KEYS).intersect?(@state.last_asks) || same_question?(reply) || insisted,
       'personal_before_answer' => personal_first?(parsed, reply, keys) }.compact_blank.keys
   end
 
@@ -55,6 +72,17 @@ class AiAgents::Guard::Questions
     return false if AiAgents::TeamPromise.leaves_to_team?(reply)
 
     AiAgents::TextMatch.normalize_keeping_marks(@customer_text).match?(CUSTOMER_ASKS)
+  end
+
+  def insists?(reply)
+    plain = AiAgents::TextMatch.normalize(@customer_text)
+    return false if plain.match?(LOST)
+
+    self.class.subjects(reply).any? do |subject|
+      # An offer to go ahead is not a request for information: it may be made twice.
+      allowed = subject['piece'].in?(%w[go_on anything_else]) || plain.match?(GOING_AHEAD) ? 2 : 1
+      @state.open_questions.count { |asked| AiAgents::Guard::QuestionSubject.same?(asked, subject) } >= allowed
+    end
   end
 
   def same_question?(reply)

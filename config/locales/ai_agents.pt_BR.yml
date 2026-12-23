@@ -1,6 +1,7 @@
 pt_BR:
   ai_agents:
     default_handoff_message: 'Vou deixar uma pessoa da equipe continuar com você por aqui, para te passar tudo certinho.'
+    handoff_confirmation: 'Já passei a sua mensagem para a equipe, que continua o atendimento por aqui.'
     handoff_note: '%{name} (agente de IA) passou esta conversa para a equipe. Motivo: %{reason}'
     attachment: '[O cliente enviou um anexo: %{type}]'
     pending_note: '%{name} (agente de IA) disse ao cliente que a equipe vai confirmar: %{question}. O agente segue atendendo; falta alguém da equipe responder isso.'

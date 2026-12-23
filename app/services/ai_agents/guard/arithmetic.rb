@@ -74,13 +74,18 @@ class AiAgents::Guard::Arithmetic
 
   # The reply's own count, else the last one the customer gave.
   def quantity_of(source)
-    stem = AiAgents::TextMatch.normalize(source.name).split.first.to_s[0, 5]
+    noun = AiAgents::TextMatch.singular(AiAgents::TextMatch.normalize(source.name).split.first.to_s)
     [@reply, @said].each do |text|
       plain = AiAgents::TextMatch.normalize(text.gsub(AiAgents::Guard::Money::PATTERN, ' '))
-      said = plain.scan(/\b(\d{1,3}|#{NUMBERS.keys.join('|')}) #{Regexp.escape(stem)}\w*/).flatten.last
+      said = plain.scan(/\b(\d{1,3}|#{NUMBERS.keys.join('|')}) (\w+)/).select { |_, word| same_noun?(word, noun) }.map(&:first).last
       return NUMBERS[said] || said.to_i if said
     end
     nil
+  end
+
+  # "5 sessões" counts "Sessão de fisioterapia".
+  def same_noun?(word, noun)
+    AiAgents::TextMatch.singular(word)[0, 5] == noun[0, 5]
   end
 
   # "Os dois aparelhos saem por R$ 3.580,00": the count is in the amount of that product.

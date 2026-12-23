@@ -12,6 +12,9 @@ module AiAgents::Guard::Feedback
     'unverified_deadline' => 'um prazo, ou o dia em que a equipe fala com o cliente, não está nas informações da empresa',
     'unverified_discount' => 'um desconto ou percentual não está nas informações da empresa',
     'unverified_condition' => 'promete uma condição (desconto, brinde, parcelas, garantia, troca) que a empresa não informou',
+    'wrong_context' => 'um valor, prazo ou gratuidade foi dito fora do caso em que vale (cidade, forma de pagamento, pedido mínimo, público ' \
+                       'ou período); na mesma frase, diga a condição que está escrita e, se o caso do cliente for outro ou não estiver claro, ' \
+                       'diga que a equipe confirma para ele',
     'payment_claim' => 'diz que um pagamento foi confirmado; você não confirma pagamentos',
     'action_claim' => 'diz que você executou uma ação; você não executa ações',
     'needs_team' => 'o cliente trouxe algo que só a equipe resolve (pagamento, situação do pedido, estorno, reserva ou desconto); ' \

@@ -7,6 +7,9 @@
 #                   [{ 'key' => 'name', 'at' => iso8601, 'answered' => true }]
 #   'last_asks'     what the agent's latest reply asked (not asked again right
 #                   away when the customer leaves it unanswered)
+#   'questions'     the subjects of the agent's latest questions the customer did not
+#                   answer (AiAgents::Guard::QuestionSubject), so that rewording one is
+#                   still noticed
 #   'summary'       a short running summary (helps once old messages drop out
 #                   of the context)
 #   'introduced_at' when the agent introduced itself (never again after that)
@@ -19,6 +22,7 @@
 class AiAgents::Memory::ConversationState
   INTENT_HISTORY = 3
   ASKED_LIMIT = 12
+  QUESTION_LIMIT = 4
   SUMMARY_LIMIT = 400
   LOOP_CODES = %w[repeated_reply repeated_intro asks_known repeated_ask].freeze
 
@@ -65,6 +69,10 @@ class AiAgents::Memory::ConversationState
     Array(data['last_asks']) & pending_keys
   end
 
+  def open_questions
+    Array(data['questions'])
+  end
+
   def facts
     data['facts'] || {}
   end
@@ -75,8 +83,9 @@ class AiAgents::Memory::ConversationState
 
   # Records one answered turn. `changed` are fact keys that the customer's
   # messages filled; `codes` the checks that failed along the way.
-  def record_turn(parsed:, changed:, codes:, customer_repeated:, now: Time.current)
+  def record_turn(parsed:, changed:, codes:, customer_repeated:, customer_text: '', now: Time.current) # rubocop:disable Metrics/ParameterLists
     answer_pending(changed)
+    record_questions(parsed[:reply], changed, customer_text)
     record_intent(parsed[:intent])
     record_asks(parsed[:asks], now)
     data['summary'] = parsed[:summary].to_s.squish.truncate(SUMMARY_LIMIT) if parsed[:summary].present?
@@ -90,7 +99,16 @@ class AiAgents::Memory::ConversationState
   # and the introduction stay, since the customer is the same.
   def start_over
     data['intents'] = ([intent].compact + previous_intents).uniq.first(INTENT_HISTORY)
-    data.except!('intent', 'asked', 'last_asks', 'no_progress')
+    data.except!('intent', 'asked', 'last_asks', 'no_progress', 'questions')
+  end
+
+  # The summary and the subject are the agent's own words: a forgotten value goes from them too.
+  def cover(forgotten)
+    return unless forgotten.any?
+
+    data['summary'] = forgotten.cover(summary) if summary
+    data['intent'] = forgotten.cover(intent) if intent
+    data['intents'] = previous_intents.map { |text| forgotten.cover(text) } if data['intents']
   end
 
   def record_handoff
@@ -101,6 +119,18 @@ class AiAgents::Memory::ConversationState
 
   def answer_pending(changed)
     data['asked'] = asked.map { |entry| changed.include?(entry['key']) ? entry.merge('answered' => true) : entry }
+  end
+
+  # A question is answered when the customer says one of the things offered, gives a new
+  # fact about it or replies with a few words that ask nothing.
+  def record_questions(reply, changed, customer_text)
+    left = open_questions
+    words = AiAgents::TextMatch.stems(customer_text)
+    short = customer_text.to_s.exclude?('?') && customer_text.to_s.split.size.between?(1, 4)
+    left = left.each_with_index.reject do |question, index|
+      (short && index == left.size - 1) || changed.include?(question['piece']) || question['words'].intersect?(words)
+    end.map(&:first)
+    data['questions'] = (left + AiAgents::Guard::Questions.subjects(reply)).last(QUESTION_LIMIT)
   end
 
   def record_intent(intent)

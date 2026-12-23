@@ -15,7 +15,8 @@
 #   in what the customer wrote (checked here, not taken from the model);
 # - the customer's statement replaces anything, which is how corrections work;
 # - an inference never replaces a confirmed or unconfirmed fact;
-# - "removed" hides the fact until the customer states it again.
+# - "removed" hides the fact until the customer states it again, and what was removed is
+#   covered in the messages the model reads (AiAgents::Memory::Forgotten).
 class AiAgents::Memory::FactSet
   CONTACT_KEYS = %w[name email city company preference].freeze
   CONVERSATION_KEYS = %w[need budget deadline].freeze
@@ -71,6 +72,10 @@ class AiAgents::Memory::FactSet
     false
   end
 
+  def forgotten
+    AiAgents::Memory::Forgotten.new(facts.values.flat_map { |fact| Array(fact['forgotten']) })
+  end
+
   def contact_facts
     facts.slice(*CONTACT_KEYS)
   end
@@ -85,7 +90,7 @@ class AiAgents::Memory::FactSet
     key = update['key'].to_s
     return unless KEYS.include?(key)
     return if facts.dig(key, 'status').in?(%w[erased invalid])
-    return remove(key, now) if update['kind'] == 'removed'
+    return remove(key, update['value'], evidence, now) if update['kind'] == 'removed'
 
     value = clean(update['value'])
     return if value.blank? || unsafe_value?(value)
@@ -112,18 +117,31 @@ class AiAgents::Memory::FactSet
     store(key, { 'value' => value, 'source' => 'model', 'status' => 'inferred' }, now)
   end
 
-  def remove(key, now)
-    return unless facts[key] && facts[key]['status'] != 'removed'
+  def remove(key, value, evidence, now)
+    return if facts.dig(key, 'status') == 'removed'
 
     # Asked to forget: the earlier values go too.
-    facts[key] = { 'source' => 'customer', 'status' => 'removed', 'updated_at' => now.utc.iso8601 }
+    current = facts[key].to_h
+    values = [current, *Array(current['previous'])].pluck('value')
+    values << value if AiAgents::TextMatch.contains?(evidence, value)
+    return if current.empty? && values.compact_blank.empty?
+
+    facts[key] = { 'source' => 'customer', 'status' => 'removed', 'updated_at' => now.utc.iso8601,
+                   'forgotten' => forget(values, current['forgotten'], now) }.compact_blank
     key
+  end
+
+  def forget(values, earlier, now)
+    entries = values.compact_blank.filter_map { |value| AiAgents::Memory::Forgotten.entry(value, now) }
+    (entries + Array(earlier)).uniq { |entry| entry['digest'] }.first(AiAgents::Memory::Forgotten::LIMIT)
   end
 
   def store(key, fact, now)
     previous = facts[key]
-    history = previous ? [previous.except('previous')] + Array(previous['previous']) : []
-    facts[key] = fact.merge('learned_at' => previous.to_h['learned_at'] || previous.to_h['updated_at'] || now.utc.iso8601,
+    history = previous ? [previous.except('previous', 'forgotten')] + Array(previous['previous']) : []
+    history = history.reject { |entry| entry['value'].blank? }
+    facts[key] = fact.merge('forgotten' => previous.to_h['forgotten'],
+                            'learned_at' => previous.to_h['learned_at'] || previous.to_h['updated_at'] || now.utc.iso8601,
                             'updated_at' => now.utc.iso8601, 'previous' => history.first(PREVIOUS_LIMIT)).compact
     key
   end

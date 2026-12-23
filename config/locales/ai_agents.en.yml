@@ -1,6 +1,7 @@
 en:
   ai_agents:
     default_handoff_message: 'Someone from our team will take it from here, so you get the right information.'
+    handoff_confirmation: 'I have passed your message to our team, who will continue from here.'
     handoff_note: '%{name} (AI agent) handed this conversation to the team. Reason: %{reason}'
     attachment: '[The customer sent an attachment: %{type}]'
     pending_note: '%{name} (AI agent) told the customer the team will confirm: %{question}. The agent keeps answering; someone from the team still has to reply to this.'
