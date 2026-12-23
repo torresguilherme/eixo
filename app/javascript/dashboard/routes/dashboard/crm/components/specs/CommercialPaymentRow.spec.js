@@ -9,8 +9,8 @@ vi.mock('dashboard/composables/useAccount', () => ({
     accountScopedRoute: (name, params) => ({ name, params }),
   }),
 }));
-vi.mock('dashboard/composables/useAdmin', () => ({
-  useAdmin: () => ({ isAdmin: true }),
+vi.mock('dashboard/composables/useFinanceAccess', () => ({
+  useFinanceAccess: () => ({ canConfirmFinance: true }),
 }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('dashboard/api/finance/pixReceipts', () => ({

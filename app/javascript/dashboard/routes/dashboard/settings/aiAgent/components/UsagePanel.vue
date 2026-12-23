@@ -1,17 +1,21 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import Button from 'dashboard/components-next/button/Button.vue';
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
+import { parseRate } from 'dashboard/helper/money';
+import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 
 const props = defineProps({
   agentId: { type: Number, required: true },
   inboxes: { type: Array, required: true },
 });
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const store = useAiAgentsStore();
 const { run, isPending } = useAbortableRequest();
 const filters = ref({
@@ -42,9 +46,12 @@ const current = computed(() => data.value?.[scope.value]);
 const budgetFields = {
   calls: 'MAX_CALLS',
   tokens: 'MAX_TOKENS',
-  amount: 'MAX_AMOUNT',
-  currency: 'CURRENCY',
 };
+const RATES = ['input_price', 'output_price', 'cached_input_price'];
+const CURRENCIES = ['BRL', 'USD', 'EUR'];
+const currencies = computed(() => [
+  ...new Set([...CURRENCIES, budget.value.currency].filter(Boolean)),
+]);
 const priceFields = {
   provider: 'AI_AGENT.USAGE.PROVIDER',
   model: 'AI_AGENT.USAGE.MODEL',
@@ -82,10 +89,16 @@ const nearLimit = computed(() => {
     [usage.amounts?.[limits.currency], limits.amount],
   ].some(([used, limit]) => limit && Number(used) / Number(limit) >= 0.8);
 });
-const number = value => new Intl.NumberFormat(locale.value).format(value || 0);
+const number = value =>
+  new Intl.NumberFormat(interfaceLocale()).format(value || 0);
+// A calendar day of the server ("2027-01-01"), read without moving it to another time zone.
+const day = value =>
+  new Date(`${value}T00:00:00Z`).toLocaleDateString(interfaceLocale(), {
+    timeZone: 'UTC',
+  });
 const cost = row =>
   row.estimated_currency && Number(row.priced_runs) === Number(row.runs)
-    ? new Intl.NumberFormat(locale.value, {
+    ? new Intl.NumberFormat(interfaceLocale(), {
         style: 'currency',
         currency: row.estimated_currency,
         maximumFractionDigits: 8,
@@ -115,7 +128,8 @@ watch(
   }
 );
 watch(current, value => {
-  budget.value = { ...value?.limits };
+  const limits = value?.limits;
+  budget.value = { ...limits, currency: limits?.currency || 'USD' };
 });
 const save = async task => {
   saving.value = true;
@@ -125,8 +139,10 @@ const save = async task => {
     await task();
     await load();
     saved.value = t('AI_AGENT.USAGE.SAVED');
-  } catch {
-    error.value = t('AI_AGENT.USAGE.ERROR');
+  } catch (e) {
+    error.value = e.response
+      ? String(parseAPIErrorResponse(e))
+      : t('AI_AGENT.USAGE.ERROR');
   } finally {
     saving.value = false;
   }
@@ -143,13 +159,24 @@ const saveBudget = () =>
       }
     )
   );
-const savePrice = () =>
-  save(() =>
+const savePrice = () => {
+  const filled = RATES.filter(key => price.value[key]);
+  const rates = Object.fromEntries(
+    filled.map(key => [key, parseRate(price.value[key])])
+  );
+  saved.value = '';
+  if (Object.values(rates).includes(null)) {
+    error.value = t('AI_AGENT.USAGE.RATE_INVALID');
+    return undefined;
+  }
+  return save(() =>
     AiAgentsAPI.saveUsagePrice({
       ...price.value,
-      cached_input_price: price.value.cached_input_price || null,
+      cached_input_price: null,
+      ...rates,
     })
   );
+};
 onMounted(load);
 </script>
 
@@ -341,15 +368,30 @@ onMounted(load);
           </select>
         </label>
         <span v-if="current" class="self-end text-n-slate-11">{{
-          t('AI_AGENT.USAGE.RENEWS', { date: current.renews_on })
+          t('AI_AGENT.USAGE.RENEWS', { date: day(current.renews_on) })
         }}</span>
         <label v-for="(label, key) in budgetFields" :key="key">
           {{ t(`AI_AGENT.USAGE.${label}`) }}
           <input
             v-model="budget[key]"
-            :type="['calls', 'tokens'].includes(key) ? 'number' : 'text'"
+            type="number"
+            min="1"
+            step="1"
             class="!mb-0"
           />
+        </label>
+        <MoneyInput
+          v-model="budget.amount"
+          :currency="budget.currency || 'USD'"
+          :label="t('AI_AGENT.USAGE.MAX_AMOUNT')"
+        />
+        <label>
+          {{ t('AI_AGENT.USAGE.CURRENCY') }}
+          <select v-model="budget.currency" class="!mb-0">
+            <option v-for="code in currencies" :key="code" :value="code">
+              {{ code }}
+            </option>
+          </select>
         </label>
         <p
           v-if="current?.limit_reason || nearLimit"
@@ -382,7 +424,17 @@ onMounted(load);
       <form class="mt-2 grid gap-2 sm:grid-cols-2" @submit.prevent="savePrice">
         <label v-for="(label, key) in priceFields" :key="key">
           {{ t(label) }}
+          <select
+            v-if="key === 'currency'"
+            v-model="price.currency"
+            class="!mb-0"
+          >
+            <option v-for="code in CURRENCIES" :key="code" :value="code">
+              {{ code }}
+            </option>
+          </select>
           <input
+            v-else
             v-model.trim="price[key]"
             :type="key === 'effective_on' ? 'date' : 'text'"
             :required="key !== 'cached_input_price'"
@@ -403,7 +455,7 @@ onMounted(load);
       >
         <li v-for="entry in data.prices" :key="entry.id">
           {{ entry.provider }} / {{ entry.model }} · {{ entry.currency }} ·
-          {{ entry.effective_on }}
+          {{ day(entry.effective_on) }}
         </li>
       </ul>
     </details>

@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { AddAgentModal, AgentPage, Login } from '@components/ui';
+import { copy, HOME_URL } from '@utils/copy';
+import { TEST_EMAIL, TEST_PASSWORD } from '@utils/credentials';
 
-const TEST_EMAIL = process.env.TEST_USER_EMAIL || 'admin@chatwoot.com';
-const TEST_PASSWORD = process.env.TEST_USER_PASSWORD || 'Password123@#';
 
 test.describe('Agent Onboarding - UI', () => {
   let loginComponent: Login;
@@ -17,24 +17,24 @@ test.describe('Agent Onboarding - UI', () => {
     await loginComponent.navigate();
     await loginComponent.login(TEST_EMAIL, TEST_PASSWORD);
 
-    await expect(page).toHaveURL(/\/app\/accounts\/\d+\/dashboard/);
+    await expect(page).toHaveURL(HOME_URL);
     const accountId = Number(page.url().match(/\/app\/accounts\/(\d+)\//)![1]);
     await agentPage.navigate(accountId);
   });
 
-  test('should validate all UI elements on agents page', async () => {
+  test('should validate all UI elements on agents page', async ({ page }) => {
     await expect(agentPage.getPageHeading()).toBeVisible();
     await expect(agentPage.getDescriptionText()).toBeVisible();
 
-    const learnLink = agentPage.getLearnLink();
-    await expect(learnLink).toBeVisible();
-    await expect(learnLink).toHaveAttribute('href', 'https://chwt.app/hc/agents');
+    // EIXO has no article about roles yet, and must not send people to Chatwoot's.
+    await expect(agentPage.getLearnLink()).toHaveCount(0);
+    await expect(page.locator('a[href*="chwt.app"]')).toHaveCount(0);
 
     await expect(agentPage.getAddAgentButton()).toBeVisible();
     await agentPage.openAddAgentModal();
 
     await expect(addAgentModal.getModalTitle()).toBeVisible();
-    await expect(addAgentModal.getModalTitle()).toHaveText('Add agent to your team');
+    await expect(addAgentModal.getModalTitle()).toHaveText(copy('agentMgmt', 'AGENT_MGMT.ADD.TITLE'));
 
     await expect(addAgentModal.getAgentNameInput()).toBeVisible();
     await expect(addAgentModal.getEmailInput()).toBeVisible();

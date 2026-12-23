@@ -30,7 +30,8 @@ vi.mock('vue-i18n', () => ({
   }),
 }));
 
-vi.mock('shared/helpers/timeHelper', () => ({
+vi.mock('shared/helpers/timeHelper', async importOriginal => ({
+  ...(await importOriginal()),
   shortTimeAgo: timestamp => {
     const timestamps = {
       1621103500: '2m',

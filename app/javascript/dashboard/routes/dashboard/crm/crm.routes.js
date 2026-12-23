@@ -9,6 +9,7 @@ import CrmSettingsPage from './pages/SettingsPage.vue';
 import CrmTasksPage from './pages/TasksPage.vue';
 import CrmReportsPage from './pages/ReportsPage.vue';
 import CrmAutomationsPage from './pages/AutomationsPage.vue';
+import CrmAutomationFlowEditorPage from './pages/AutomationFlowEditorPage.vue';
 
 const meta = {
   permissions: ['administrator', 'agent'],
@@ -67,6 +68,18 @@ export const routes = [
     path: frontendURL('accounts/:accountId/crm/automations'),
     name: 'crm_automations_index',
     component: CrmAutomationsPage,
+    meta: adminMeta,
+  },
+  {
+    path: frontendURL('accounts/:accountId/crm/automations/new'),
+    name: 'crm_automations_new',
+    component: CrmAutomationFlowEditorPage,
+    meta: adminMeta,
+  },
+  {
+    path: frontendURL('accounts/:accountId/crm/automations/:flowId(\\d+)'),
+    name: 'crm_automations_edit',
+    component: CrmAutomationFlowEditorPage,
     meta: adminMeta,
   },
   {

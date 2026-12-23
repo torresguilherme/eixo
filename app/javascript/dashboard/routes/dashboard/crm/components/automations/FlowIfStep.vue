@@ -21,6 +21,9 @@ import {
 // An if step: a list of deal conditions plus two branches (`then` and `else`). Branches hold
 // actions and waits only, so they reuse the same steps editor without the if option.
 const props = defineProps({
+  // Inside the editor's side panel: no card of its own and no move/remove buttons, which
+  // the panel provides.
+  embedded: { type: Boolean, default: false },
   actionTypes: { type: Array, required: true },
   actionDropdownValues: { type: Function, required: true },
   getConditionDropdownValues: { type: Function, required: true },
@@ -125,8 +128,13 @@ const branchAddOptions = [
 </script>
 
 <template>
-  <div class="flex gap-3 p-3 bg-n-surface-1 border rounded-lg border-n-weak">
-    <div class="flex flex-col items-center pt-1">
+  <div
+    class="flex gap-3"
+    :class="
+      embedded ? '' : 'p-3 bg-n-surface-1 border rounded-lg border-n-weak'
+    "
+  >
+    <div v-if="!embedded" class="flex flex-col items-center pt-1">
       <span
         class="flex items-center justify-center rounded-full size-7 bg-n-violet-3 text-n-violet-11"
       >
@@ -139,7 +147,7 @@ const branchAddOptions = [
         <span class="text-xs font-medium text-n-slate-11">
           {{ $t('CRM.AUTOMATIONS.IF.LABEL') }}
         </span>
-        <div class="flex items-center gap-1">
+        <div v-if="!embedded" class="flex items-center gap-1">
           <Button
             icon="i-lucide-chevron-up"
             slate

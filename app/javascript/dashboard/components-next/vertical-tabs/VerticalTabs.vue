@@ -1,4 +1,5 @@
 <script setup>
+import { nextTick, ref, watch } from 'vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 
 defineProps({
@@ -14,12 +15,30 @@ defineProps({
 });
 
 const activeTab = defineModel({ type: String, required: true });
+
+// On a phone the row scrolls sideways: keeps the open tab in sight. Moves only the row,
+// never the page.
+const row = ref(null);
+watch(
+  activeTab,
+  async () => {
+    await nextTick();
+    const tab = row.value?.querySelector('[aria-current="page"]');
+    if (!tab) return;
+    row.value.scrollLeft =
+      tab.offsetLeft -
+      row.value.offsetLeft -
+      (row.value.clientWidth - tab.clientWidth) / 2;
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
   <div class="flex flex-col w-full gap-4 md:flex-row md:items-start md:gap-8">
     <!-- Horizontal scrollable tab row on small screens; vertical rail from md up. -->
     <nav
+      ref="row"
       class="flex flex-row w-full gap-1 pb-2 overflow-x-auto no-scrollbar border-b shrink-0 border-n-weak md:sticky md:top-0 md:flex-col md:w-48 md:gap-0.5 md:border-b-0 md:overflow-visible"
     >
       <button

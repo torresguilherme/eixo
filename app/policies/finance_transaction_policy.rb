@@ -1,35 +1,38 @@
 class FinanceTransactionPolicy < ApplicationPolicy
   def index?
-    member?
+    @account_user.finance_permission?(:finance_view)
   end
 
-  def show?
-    member?
-  end
-
-  def summary?
-    member?
-  end
+  alias show? index?
+  alias summary? index?
+  alias history? index?
 
   def export?
-    member?
+    @account_user.finance_permission?(:finance_export)
   end
 
   def create?
-    @account_user.administrator?
+    @account_user.finance_permission?(:finance_manage)
   end
 
+  # Whether this member edits entries at all; `save_changes?` decides about the edit itself.
   def update?
-    @account_user.administrator?
+    %i[finance_manage finance_confirm finance_correct].any? { |name| @account_user.finance_permission?(name) }
   end
 
-  def destroy?
-    @account_user.administrator?
+  alias destroy? create?
+
+  def refund?
+    @account_user.finance_permission?(:finance_correct)
   end
 
-  private
+  # Records in Finance a Pix that the customer already paid.
+  def reconcile?
+    @account_user.finance_permission?(:finance_confirm)
+  end
 
-  def member?
-    @account_user.administrator? || @account_user.agent?
+  # Asked with the new values assigned and not saved yet.
+  def save_changes?
+    record.permissions_to_save.all? { |name| @account_user.finance_permission?(name) }
   end
 end

@@ -1,14 +1,16 @@
 class Api::V1::Accounts::AiAgents::OperationController < Api::V1::Accounts::AiAgents::BaseController
   def show
     runs = AiAgentRun.where(account_id: Current.account.id, ai_agent: @ai_agent)
-    config = AiProviders::Config.for(Current.account)
+    readiness = AiAgents::Readiness.new(Current.account)
+    config = readiness.config
     version = versions.published
     render json: {
       published_version: version&.number, draft: versions.draft.present?, provider_configured: config.present?,
       provider_tested: provider_tested?(runs, config), unavailable_sources: unavailable_sources(version),
       recent_failures: recent_failures(runs),
       pending_suggestions: pending_suggestions(runs),
-      budget_reason: budget_reason(config),
+      budget_reason: readiness.budget_reason(@ai_agent),
+      readiness: readiness.for(@ai_agent),
       channels: @ai_agent.channels.includes(:inbox).map { |channel| channel_status(channel) }
     }
   end
@@ -35,15 +37,6 @@ class Api::V1::Accounts::AiAgents::OperationController < Api::V1::Accounts::AiAg
   def pending_suggestions(runs)
     AiReplySuggestion.where(account_id: Current.account.id, status: 'ready', created_at: AiReplySuggestion::LIFETIME.ago..,
                             ai_agent_run_id: runs.where(suggestion: true).select(:id)).count
-  end
-
-  def budget_reason(config)
-    periods = AiUsagePeriod.where(account_id: Current.account.id, month: AiUsagePeriod.month_at).where(agent_scope: [0, @ai_agent.id])
-                           .index_by(&:agent_scope)
-    price = AiUsagePrice.current(Current.account.id, config) if config
-    quoted = { 'currency' => price&.currency, 'unpriced' => price ? 0 : 1 }
-    AiAgents::MonthlyBudget.limit_reason(periods[0], AiAccountSetting.for(Current.account).monthly_budget, quoted) ||
-      AiAgents::MonthlyBudget.limit_reason(periods[@ai_agent.id], @ai_agent.monthly_budget, quoted)
   end
 
   def channel_status(channel)

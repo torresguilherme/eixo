@@ -82,6 +82,30 @@ RSpec.describe AutomationFlowListener do
       expect(conversation.messages.outgoing.pluck(:content)).to include('Proposta enviada!')
     end
 
+    it 'filters on the stage the deal entered, even if it moved again before the job ran' do
+      stage_filter = [{ 'attribute_key' => 'pipeline_stage_id', 'filter_operator' => 'equal_to',
+                        'values' => [next_stage.id], 'query_operator' => 'and' }]
+      create(:automation_flow, account: account, event_name: 'deal_stage_changed', conditions: stage_filter,
+                               steps_attributes: [message_step('Proposta enviada!')])
+      change = create(:deal_stage_change, deal: deal, account: account, from_stage_id: stage.id, to_stage_id: next_stage.id)
+      deal.update!(pipeline_stage: stage)
+
+      listener.deal_stage_changed(event('deal.stage_changed', deal: deal, deal_stage_change: change))
+
+      expect(conversation.messages.outgoing.pluck(:content)).to include('Proposta enviada!')
+    end
+
+    it 'does not start a stage-filtered flow for another stage' do
+      stage_filter = [{ 'attribute_key' => 'pipeline_stage_id', 'filter_operator' => 'equal_to',
+                        'values' => [next_stage.id], 'query_operator' => 'and' }]
+      create(:automation_flow, account: account, event_name: 'deal_stage_changed', conditions: stage_filter,
+                               steps_attributes: [message_step('Proposta enviada!')])
+
+      listener.deal_stage_changed(event('deal.stage_changed', deal: deal))
+
+      expect(conversation.messages.outgoing.pluck(:content)).not_to include('Proposta enviada!')
+    end
+
     it 'moves the deal from a conversation flow' do
       deal
       create(:automation_flow, account: account, event_name: 'conversation_opened',
@@ -132,6 +156,56 @@ RSpec.describe AutomationFlowListener do
       listener.message_created(event('message.created', message: agent_message(private: true)))
 
       expect(run.reload).to be_waiting
+    end
+
+    it 'stops the bot when the answer comes from the phone app of the channel' do
+      run = park_flow(stop_on_agent_reply: true)
+      echo = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing, sender: nil,
+                              content: 'Assumo daqui', content_attributes: { external_echo: true })
+
+      listener.message_created(event('message.created', message: echo))
+
+      expect(run.reload).to be_skipped
+    end
+
+    describe 'a new customer message' do
+      let(:message) do
+        create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming, sender: contact, content: 'Oi')
+      end
+
+      def message_flow(stop_on_agent_reply:)
+        create(:automation_flow, account: account, event_name: 'message_created', stop_on_agent_reply: stop_on_agent_reply,
+                                 steps_attributes: [ask_step])
+      end
+
+      it 'does not start the bot over a person who is attending' do
+        flow = message_flow(stop_on_agent_reply: true)
+        agent_message
+
+        listener.message_created(event('message.created', message: message))
+
+        expect(flow.runs).to be_empty
+      end
+
+      it 'starts it when nobody answered or the flow is set to continue' do
+        kept = message_flow(stop_on_agent_reply: false)
+        agent_message
+        listener.message_created(event('message.created', message: message))
+
+        expect(kept.runs.count).to eq(1)
+      end
+
+      it 'starts it again after the conversation was closed and reopened' do
+        flow = message_flow(stop_on_agent_reply: true)
+        agent_message
+        travel_to(1.hour.from_now) do
+          conversation.update!(status: :resolved)
+          conversation.update!(status: :open)
+          listener.message_created(event('message.created', message: message))
+        end
+
+        expect(flow.runs.count).to eq(1)
+      end
     end
   end
 end

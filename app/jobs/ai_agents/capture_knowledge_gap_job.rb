@@ -2,7 +2,7 @@ class AiAgents::CaptureKnowledgeGapJob < ApplicationJob
   queue_as :low
 
   def perform(run_id)
-    run = AiAgentRun.find_by(id: run_id, status: 'handed_off', sandbox: false)
+    run = AiAgentRun.find_by(id: run_id, status: %w[handed_off sent], sandbox: false)
     return unless run
 
     run.with_lock do

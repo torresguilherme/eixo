@@ -1,6 +1,6 @@
 # Plano da 0.9.0 — validação comercial
 
-Este é um plano, não uma implementação. Ele parte da beta.20 publicada e
+Este é um plano, não uma implementação (Plano A). Ele parte da beta.21 e
 organiza a primeira validação do EIXO com empresas reais. Nada daqui
 começa sem aprovação do responsável. O P2 do Agente de IA continua fora
 do escopo.
@@ -14,6 +14,19 @@ usar o produto sozinhas.
 
 A Fase 5 foi avaliada só por heurística, com empresas fictícias. A 0.9.0
 existe para substituir essas notas por evidência de uso.
+
+## O que mudou com a beta.21
+
+- **Financeiro:** no onboarding, o administrador define quem vê, cria, confirma e
+  corrige lançamentos. Sem isso, os agentes não têm acesso.
+- **Valores:** mostrar logo no começo que o campo preenche pelos centavos. Contar
+  quantas pessoas erram na primeira semana.
+- **Webhooks e n8n:** a tela mostra a última entrega e o motivo da falha; usar no
+  suporte e no monitoramento.
+- **Agente de IA:** só modo sugestão, numa empresa por vez e com decisão explícita.
+  O automático segue o [Plano B](PLANO_CONFIABILIDADE_IA.md).
+- **Indicadores novos:** lançamentos corrigidos depois de confirmados, estornos e,
+  onde houver IA, sugestões enviadas sem edição.
 
 ## 1. Perfil das primeiras empresas
 

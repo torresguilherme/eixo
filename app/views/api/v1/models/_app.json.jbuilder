@@ -4,6 +4,7 @@ json.description resource.description
 json.short_description resource.short_description.presence
 cleanup_only = resource.id == 'stripe' && !resource.active?(@current_account)
 json.enabled !cleanup_only && resource.enabled?(@current_account)
+json.connection_state cleanup_only ? 'disconnected' : resource.connection_state(@current_account)
 json.cleanup_only cleanup_only if resource.id == 'stripe'
 
 if Current.account_user&.administrator?

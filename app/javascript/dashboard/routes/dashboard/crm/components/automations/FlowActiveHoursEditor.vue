@@ -39,7 +39,7 @@ const toggleDay = day => {
 
 <template>
   <div class="flex flex-col gap-2">
-    <div class="flex items-center justify-between">
+    <div class="flex items-center justify-between gap-3">
       <div class="flex flex-col">
         <span class="text-sm font-medium text-n-slate-12">
           {{ $t('CRM.AUTOMATIONS.ACTIVE_HOURS.TITLE') }}
@@ -58,6 +58,7 @@ const toggleDay = day => {
         :color="enabled ? 'teal' : 'slate'"
         faded
         sm
+        class="shrink-0"
         @click="update({ enabled: !enabled })"
       />
     </div>

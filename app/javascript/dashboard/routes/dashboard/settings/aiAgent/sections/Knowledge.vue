@@ -1,13 +1,17 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import ModuleSearchField from 'dashboard/components-next/page/ModuleSearchField.vue';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
+import DropdownFloating from 'dashboard/components-next/dropdown-menu/base/DropdownFloating.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import KnowledgeStatus from '../components/KnowledgeStatus.vue';
 import KnowledgePreviewPanel from '../components/KnowledgePreviewPanel.vue';
@@ -22,7 +26,7 @@ const store = useAiAgentsStore();
 const ACCEPT = '.pdf,.docx,.xlsx,.csv,.txt,.md';
 const sources = ref([]);
 const pending = ref(false);
-const loading = ref(false);
+const loading = ref(true);
 const uploading = ref(false);
 const filter = ref('all');
 const search = ref('');
@@ -35,20 +39,38 @@ const newText = ref({ name: '', text: '' });
 const load = async () => {
   if (!props.agent?.id) return;
   loading.value = true;
-  const result = await store.fetchKnowledgeSources(props.agent.id);
-  if (result && !(result instanceof Error)) {
+  try {
+    const result = await store.fetchKnowledgeSources(props.agent.id);
     sources.value = result.sources;
     pending.value = Boolean(result.meta?.pendingPublish);
+  } catch (error) {
+    useAlert(error.message);
+  } finally {
+    loading.value = false;
   }
-  loading.value = false;
+};
+
+// Runs a change and shows what is saved now, or says why it did not work.
+const change = async task => {
+  try {
+    await task();
+  } catch (error) {
+    useAlert(error.message);
+    return false;
+  }
+  await load();
+  emit('changed');
+  return true;
 };
 
 const statusOf = source => {
   if (source.discarded) return 'discarded';
   if (source.expiresAt && source.expiresAt * 1000 < Date.now())
     return 'expired';
-  if (source.status === 'ready')
-    return source.active ? 'available' : 'disabled';
+  if (source.status === 'ready') {
+    if (!source.active) return 'disabled';
+    return source.included === false ? 'left_out' : 'available';
+  }
   if (source.status === 'failed') return 'failed';
   if (source.status === 'processing') return 'processing';
   return 'waiting';
@@ -87,13 +109,15 @@ const upload = async files => {
   const list = Array.from(files || []).filter(Boolean);
   if (!list.length) return;
   uploading.value = true;
-  const results = await Promise.all(
+  const results = await Promise.allSettled(
     list.map(file => store.createKnowledgeSource(props.agent.id, { file }))
   );
   results
-    .filter(result => result instanceof Error)
-    .forEach(result => useAlert(result.message));
+    .filter(result => result.status === 'rejected')
+    .forEach(result => useAlert(result.reason.message));
   uploading.value = false;
+  // The same file can be chosen again after a failure.
+  if (fileInput.value) fileInput.value.value = '';
   await load();
   emit('changed');
 };
@@ -105,42 +129,57 @@ const onDrop = event => {
 
 const addText = async () => {
   if (!newText.value.name.trim() || !newText.value.text.trim()) return;
-  const result = await store.createKnowledgeSource(props.agent.id, {
-    name: newText.value.name.trim(),
-    text: newText.value.text,
-    kind: 'text',
-  });
-  if (result instanceof Error) {
-    useAlert(result.message);
-    return;
-  }
+  const saved = await change(() =>
+    store.createKnowledgeSource(props.agent.id, {
+      name: newText.value.name.trim(),
+      text: newText.value.text,
+      kind: 'text',
+    })
+  );
+  if (!saved) return;
   newText.value = { name: '', text: '' };
   textOpen.value = false;
-  await load();
-  emit('changed');
 };
 
-const toggleActive = async source => {
-  await store.updateKnowledgeSource(props.agent.id, source.id, {
-    active: !source.active,
-  });
-  await load();
-  emit('changed');
-};
+const toggleActive = source =>
+  change(() =>
+    store.updateKnowledgeSource(props.agent.id, source.id, {
+      active: !source.active,
+    })
+  );
 
-const reprocess = async source => {
-  await store.reprocessKnowledgeSource(props.agent.id, source.id);
-  await load();
-  emit('changed');
-};
+// A discarded draft leaves out what was added in it; this puts the source back in a draft.
+const include = source =>
+  change(() =>
+    store.updateKnowledgeSource(props.agent.id, source.id, { include: true })
+  );
 
-const remove = async source => {
-  await store.destroyKnowledgeSource(props.agent.id, source.id);
-  await load();
-  emit('changed');
+const reprocess = source =>
+  change(() => store.reprocessKnowledgeSource(props.agent.id, source.id));
+
+const deleteDialog = ref(null);
+const deleting = ref(null);
+const askDelete = source => {
+  deleting.value = source;
+  deleteDialog.value?.open();
+};
+const remove = async () => {
+  await change(() =>
+    store.destroyKnowledgeSource(props.agent.id, deleting.value.id)
+  );
+  deleteDialog.value?.close();
 };
 
 const actionsFor = source => [
+  ...(statusOf(source) === 'left_out'
+    ? [
+        {
+          label: t('AI_AGENT.CENTRAL.KNOWLEDGE.ACTIONS.INCLUDE'),
+          action: 'include',
+          icon: 'i-lucide-plus',
+        },
+      ]
+    : []),
   {
     label: t('AI_AGENT.CENTRAL.KNOWLEDGE.ACTIONS.VIEW'),
     action: 'view',
@@ -174,10 +213,16 @@ const actionsFor = source => [
 ];
 
 const openMenuId = ref(null);
+const menuTrigger = ref(null);
+const toggleMenu = (event, source) => {
+  menuTrigger.value = event.currentTarget;
+  openMenuId.value = openMenuId.value === source.id ? null : source.id;
+};
 
 const onAction = ({ action }, source) => {
   openMenuId.value = null;
   if (action === 'view') previewPanel.value?.open(source);
+  if (action === 'include') include(source);
   if (action === 'reprocess') reprocess(source);
   if (action === 'replace') {
     const input = document.createElement('input');
@@ -186,17 +231,17 @@ const onAction = ({ action }, source) => {
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
-      await store.updateKnowledgeSource(props.agent.id, source.id, { file });
-      await load();
-      emit('changed');
+      await change(() =>
+        store.updateKnowledgeSource(props.agent.id, source.id, { file })
+      );
     };
     input.click();
   }
-  if (action === 'delete') remove(source);
+  if (action === 'delete') askDelete(source);
 };
 
 const formatDate = value =>
-  value ? new Date(value * 1000).toLocaleDateString() : '—';
+  value ? new Date(value * 1000).toLocaleDateString(interfaceLocale()) : '—';
 
 onMounted(load);
 watch(() => props.agent.id, load);
@@ -276,16 +321,12 @@ defineExpose({ reload: load });
 
     <!-- Filters -->
     <div class="flex flex-wrap items-center gap-2">
-      <div class="relative flex-1 min-w-[12rem]">
-        <Input
-          v-model="search"
-          :placeholder="t('AI_AGENT.CENTRAL.KNOWLEDGE.SEARCH')"
-          size="sm"
-        />
-        <span
-          class="absolute i-lucide-search size-4 text-n-slate-10 pointer-events-none top-1/2 -translate-y-1/2 start-3"
-        />
-      </div>
+      <ModuleSearchField
+        v-model="search"
+        class="flex-1 min-w-[12rem]"
+        :label="t('AI_AGENT.CENTRAL.KNOWLEDGE.SEARCH')"
+        :placeholder="t('AI_AGENT.CENTRAL.KNOWLEDGE.SEARCH')"
+      />
       <Select
         v-model="filter"
         :options="filterOptions"
@@ -390,26 +431,30 @@ defineExpose({ reload: load });
                   xs
                   icon="i-lucide-more-vertical"
                   :aria-label="t('AI_AGENT.CENTRAL.KNOWLEDGE.ACTIONS.LABEL')"
-                  @click="
-                    openMenuId = openMenuId === source.id ? null : source.id
-                  "
+                  @click="event => toggleMenu(event, source)"
                 />
-                <DropdownMenu
+                <DropdownFloating
                   v-if="openMenuId === source.id"
-                  v-on-clickaway="() => (openMenuId = null)"
-                  class="mt-1 ltr:right-0 rtl:left-0 top-full"
-                  :menu-items="actionsFor(source)"
-                  @action="item => onAction(item, source)"
-                />
+                  :trigger="() => menuTrigger"
+                  @escape="openMenuId = null"
+                >
+                  <DropdownMenu
+                    v-on-clickaway="() => (openMenuId = null)"
+                    :menu-items="actionsFor(source)"
+                    @action="item => onAction(item, source)"
+                  />
+                </DropdownFloating>
               </div>
             </td>
           </tr>
           <tr v-if="!filtered.length">
             <td colspan="7" class="px-3 py-10 text-center text-n-slate-11">
               {{
-                sources.length
-                  ? t('AI_AGENT.CENTRAL.KNOWLEDGE.EMPTY_FILTER')
-                  : t('AI_AGENT.CENTRAL.KNOWLEDGE.EMPTY')
+                loading
+                  ? t('AI_AGENT.CENTRAL.LOADING')
+                  : sources.length
+                    ? t('AI_AGENT.CENTRAL.KNOWLEDGE.EMPTY_FILTER')
+                    : t('AI_AGENT.CENTRAL.KNOWLEDGE.EMPTY')
               }}
             </td>
           </tr>
@@ -434,6 +479,18 @@ defineExpose({ reload: load });
       ref="previewPanel"
       :agent-id="agent.id"
       @changed="load"
+    />
+    <Dialog
+      ref="deleteDialog"
+      type="alert"
+      :title="
+        t('AI_AGENT.CENTRAL.KNOWLEDGE.DELETE_TITLE', {
+          name: deleting?.name || '',
+        })
+      "
+      :description="t('AI_AGENT.CENTRAL.KNOWLEDGE.DELETE_HELP')"
+      :confirm-button-label="t('AI_AGENT.CENTRAL.KNOWLEDGE.ACTIONS.DELETE')"
+      @confirm="remove"
     />
   </div>
 </template>

@@ -144,6 +144,8 @@ export const flowTemplates = [
     subtitleKey: 'CRM.AUTOMATIONS.TEMPLATES.PROPOSAL.SUBTITLE',
     nameKey: 'CRM.AUTOMATIONS.TEMPLATES.PROPOSAL.NAME',
     eventName: 'deal_stage_changed',
+    // Starts only when a deal reaches the proposal stage, picked by name on apply.
+    stagePattern: /propost/i,
     build: t => [
       buildWaitStep(1440),
       messageFrom(t, 'CRM.AUTOMATIONS.TEMPLATES.PROPOSAL.MESSAGE'),
@@ -168,8 +170,16 @@ export const flowTemplates = [
       ifAnswer(
         'orcamento',
         'alto',
-        [actionFor('add_label', ['hot'])],
-        [actionFor('add_label', ['nurture'])]
+        [
+          actionFor('add_label', [
+            t('CRM.AUTOMATIONS.TEMPLATES.QUALIFY.LABEL_HOT'),
+          ]),
+        ],
+        [
+          actionFor('add_label', [
+            t('CRM.AUTOMATIONS.TEMPLATES.QUALIFY.LABEL_NURTURE'),
+          ]),
+        ]
       ),
       buildEndStep(),
     ],

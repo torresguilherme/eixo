@@ -45,7 +45,7 @@ class AutomationFlowListener < BaseListener
   def message_created(event)
     message = extract_message_and_account(event)[0]
     return unless flow_account?(message)
-    return stop_runs_for_agent_reply(message) if agent_reply?(message)
+    return AutomationFlowRun.stop_for_person!(message.conversation) if agent_reply?(message)
     return unless message.incoming?
     return if message.activity? || message.private?
 
@@ -73,13 +73,22 @@ class AutomationFlowListener < BaseListener
     deal = event.data[:deal]
     return unless flow_account?(deal)
 
-    trigger(deal.account, event_name, deal: deal)
+    trigger(deal.account, event_name, deal: deal, stage_snapshot: deal_snapshot(event.data[:deal_stage_change]))
   end
 
-  def trigger(account, event_name, conversation: nil, deal: nil)
+  # The stage the deal entered with this event. Flows start from a background job, so the
+  # deal may already sit in a later stage; a stage filter must see the one it entered.
+  def deal_snapshot(stage_change)
+    return if stage_change&.to_stage_id.blank?
+
+    { 'pipeline_stage_id' => stage_change.to_stage_id }
+  end
+
+  def trigger(account, event_name, conversation: nil, deal: nil, stage_snapshot: nil)
     return unless account.automation_flows.active.exists?(event_name: event_name)
 
-    AutomationFlows::TriggerService.new(account: account, event_name: event_name, conversation: conversation, deal: deal).perform
+    AutomationFlows::TriggerService.new(account: account, event_name: event_name, conversation: conversation, deal: deal,
+                                        stage_snapshot: stage_snapshot).perform
   end
 
   # An incoming text reply can answer a parked `ask` step. Returns true when it did.
@@ -92,7 +101,7 @@ class AutomationFlowListener < BaseListener
   end
 
   def flow_account?(record)
-    record.present? && record.account&.feature_enabled?('crm_pipeline')
+    record.present? && record.account&.active? && record.account.feature_enabled?('crm_pipeline')
   end
 
   def performed_by_automation?(event)
@@ -100,18 +109,11 @@ class AutomationFlowListener < BaseListener
     performer.instance_of?(AutomationFlow) || performer.instance_of?(AutomationRule)
   end
 
-  # A message an agent wrote to the customer, by hand. Bot and automation messages have no
-  # user sender, and private notes do not reach the customer.
+  # A message a person wrote to the customer, from EIXO or from the channel's own app. Bot
+  # and automation messages have no user sender, and private notes do not reach the customer.
   def agent_reply?(message)
-    message.outgoing? && !message.private? && message.sender_type == 'User'
-  end
-
-  # Once an agent takes over, the flows that stop on an agent reply let go of the
-  # conversation: their running or parked runs there are skipped.
-  def stop_runs_for_agent_reply(message)
-    AutomationFlowRun.where(conversation_id: message.conversation_id, status: %w[running waiting])
-                     .joins(:automation_flow).where(automation_flows: { stop_on_agent_reply: true })
-                     .find_each { |run| run.update!(status: :skipped, skip_reason: 'agent_replied') }
+    message.outgoing? && !message.private? &&
+      (message.sender_type == 'User' || message.content_attributes['external_echo'].present?)
   end
 
   # A flow message that the channel marked failed.

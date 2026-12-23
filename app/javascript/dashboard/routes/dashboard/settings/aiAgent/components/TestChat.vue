@@ -1,6 +1,7 @@
 <script setup>
 import { ref, shallowRef, nextTick, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRunLabels } from '../useRunLabels';
 import Button from 'dashboard/components-next/button/Button.vue';
 
 const props = defineProps({
@@ -13,6 +14,7 @@ const props = defineProps({
 
 const emit = defineEmits(['restart']);
 const { t } = useI18n();
+const { reasonText } = useRunLabels();
 const messages = ref([]);
 const draft = ref('');
 const thinking = ref(false);
@@ -206,7 +208,11 @@ watch(() => props.resetKey, restart);
           class="self-start flex items-center gap-1 px-2 text-xs text-n-amber-11"
         >
           <span class="i-lucide-user-round-check size-3.5" />
-          {{ t('AI_AGENT.TEST.HANDOFF', { reason: message.reason || '-' }) }}
+          {{
+            t('AI_AGENT.TEST.HANDOFF', {
+              reason: message.reason ? reasonText(message.reason) : '-',
+            })
+          }}
         </p>
         <div v-if="message.diagnostics" class="self-start px-1">
           <button

@@ -8,10 +8,10 @@ class DataImports::Csv::UploadValidator
   end
 
   def perform
-    raise ArgumentError, 'Choose a CSV file.' unless @file.is_a?(ActionDispatch::Http::UploadedFile)
-    raise ArgumentError, 'Choose a file with the .csv extension.' unless File.extname(@file.original_filename).casecmp?('.csv')
-    raise ArgumentError, 'The CSV file must not be empty.' unless @file.size.positive?
-    raise ArgumentError, 'The CSV file must be 50 MiB or smaller.' if @file.size > MAX_FILE_SIZE
+    raise ArgumentError, I18n.t('errors.data_import.csv.choose_file') unless @file.is_a?(ActionDispatch::Http::UploadedFile)
+    raise ArgumentError, I18n.t('errors.data_import.csv.extension') unless File.extname(@file.original_filename).casecmp?('.csv')
+    raise ArgumentError, I18n.t('errors.data_import.csv.empty_file') unless @file.size.positive?
+    raise ArgumentError, I18n.t('errors.data_import.csv.file_too_large') if @file.size > MAX_FILE_SIZE
 
     {}
   end

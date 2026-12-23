@@ -1,9 +1,14 @@
 pt_BR:
   ai_agents:
-    default_handoff_message: 'Obrigado pela mensagem! Uma pessoa da nossa equipe vai continuar o seu atendimento em instantes.'
+    default_handoff_message: 'Vou deixar uma pessoa da equipe continuar com você por aqui, para te passar tudo certinho.'
     handoff_note: '%{name} (agente de IA) passou esta conversa para a equipe. Motivo: %{reason}'
     attachment: '[O cliente enviou um anexo: %{type}]'
+    pending_note: '%{name} (agente de IA) disse ao cliente que a equipe vai confirmar: %{question}. O agente segue atendendo; falta alguém da equipe responder isso.'
     delayed_note: '%{name} (agente de IA) não respondeu esta mensagem porque ela ficou tempo demais na fila. Uma pessoa precisa responder.'
+    attendance:
+      team: '%{user} assumiu o atendimento. %{agent} (agente de IA) parou de responder aqui.'
+      agent: '%{user} devolveu o atendimento a %{agent} (agente de IA), que responde a partir da próxima mensagem do cliente.'
+      'off': '%{user} desativou %{agent} (agente de IA) nesta conversa.'
     reasons:
       no_progress: 'a conversa não estava avançando (respostas ou perguntas repetidas)'
       limit_conversation: 'limite diário de respostas da IA nesta conversa atingido'

@@ -1,10 +1,12 @@
 <script setup>
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import {
+  DEFAULT_CATALOG_CURRENCY,
   MOVEMENT_TYPES,
   MOVEMENT_TYPE_OPTIONS,
 } from 'dashboard/helper/catalog/constants';
@@ -104,10 +106,9 @@ const handleSubmit = () => {
         :message="quantityError"
         :message-type="quantityError ? 'error' : 'info'"
       />
-      <Input
+      <MoneyInput
         v-model="form.unitCost"
-        type="number"
-        min="0"
+        :currency="DEFAULT_CATALOG_CURRENCY"
         :label="t('CATALOG.STOCK.FORM.UNIT_COST')"
       />
     </div>

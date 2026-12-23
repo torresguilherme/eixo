@@ -72,4 +72,31 @@ RSpec.describe DataImports::Csv::Reader do
       end
     end
   end
+
+  def rows_of(contents, **)
+    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new(contents), filename: 'contacts.csv')
+    described_class.new(blob, **).each.to_a.map(&:first)
+  end
+
+  describe 'spreadsheets saved by Excel in Brazil' do
+    let(:spreadsheet) { "Nome;Telefone;E-mail;Observação\nJoão Conceição;(81) 99999-0001;joao@exemplo.com.br;Gosta de pão, café\n" }
+    let(:row) do
+      { 'name' => 'João Conceição', 'phone_number' => '(81) 99999-0001', 'email' => 'joao@exemplo.com.br', 'Observação' => 'Gosta de pão, café' }
+    end
+
+    it 'reads the accents, the semicolons and the Portuguese column names' do
+      expect(rows_of(spreadsheet.encode('Windows-1252').b)).to eq([row])
+      expect(rows_of("\uFEFF#{spreadsheet}")).to eq([row])
+    end
+
+    it 'does not split a character that falls between two chunks' do
+      stub_const('DataImports::Csv::Reader::CHUNK_SIZE', 5)
+      expect(rows_of(spreadsheet)).to eq([row])
+    end
+
+    it 'keeps a column that is a custom attribute or would repeat a field' do
+      expect(rows_of("nome,cidade\nAna,Recife\n", reserved: ['cidade'])).to eq([{ 'name' => 'Ana', 'cidade' => 'Recife' }])
+      expect(rows_of("telefone,celular\n1,2\n")).to eq([{ 'phone_number' => '1', 'celular' => '2' }])
+    end
+  end
 end

@@ -77,15 +77,17 @@ RSpec.describe AiAgents::ExecutionEvidence do
   it 'serializes an automatic reply and deactivation arriving after validation' do
     responder = AiAgents::ConversationResponder.new(message)
     competing = nil
-    allow(responder).to receive(:create_message).and_wrap_original do |insert, **attributes|
+    writer = AiAgents::ConversationWriter.new(conversation, agent)
+    allow(responder).to receive(:writer).and_return(writer)
+    allow(writer).to receive(:reply).and_wrap_original do |insert, text|
       competing = revoke_on_another_connection(active: false)
-      insert.call(**attributes)
+      insert.call(text)
     end
 
     responder.perform
 
     expect(competing).to eq(:locked)
-    expect(conversation.messages.outgoing.count).to eq(1)
+    expect(conversation.messages.outgoing.where(private: false).count).to eq(1)
     expect(revoke_on_another_connection(active: false)).to eq(:revoked)
   end
 
@@ -108,8 +110,10 @@ RSpec.describe AiAgents::ExecutionEvidence do
     deadline = 1.minute.from_now.change(usec: 0)
     source.update!(expires_at: deadline)
     responder = AiAgents::ConversationResponder.new(message)
-    allow(responder).to receive(:create_message).and_wrap_original do |insert, **attributes|
-      insert.call(**attributes).tap { travel_to(deadline) }
+    writer = AiAgents::ConversationWriter.new(conversation, agent)
+    allow(responder).to receive(:writer).and_return(writer)
+    allow(writer).to receive(:reply).and_wrap_original do |insert, text|
+      insert.call(text).tap { travel_to(deadline) }
     end
 
     responder.perform

@@ -272,8 +272,9 @@
       "STOP": "Deixar de atuar como usuário"
     },
     "ACCOUNT_SUSPENDED": {
-      "TITLE": "Conta Suspensa",
-      "MESSAGE": "Sua conta foi suspensa devido a uma atividade que pode violar nossas políticas. Se você acredita que isso foi um engano, entre em contato com nossa equipe de suporte.",
+      "TITLE": "Conta suspensa",
+      "MESSAGE": "O acesso desta empresa está suspenso. Seus dados continuam guardados. Fale com quem administra o EIXO para reativar.",
+      "OPEN_OTHER": "Abrir {name}",
       "MANAGE_BILLING": "Gerenciar faturamento"
     },
     "NO_ACCOUNTS": {
@@ -487,7 +488,7 @@
       "ROW_ERRORS": "Erros nas linhas",
       "SOURCE": "Arquivo CSV",
       "FILE": "Arquivo CSV de contatos",
-      "HELP": "Use os nomes de coluna do modelo e as etiquetas existentes. Até 250.000 linhas e 1 MiB por campo.",
+      "HELP": "Aceita planilhas salvas como CSV no Excel ou no Google Planilhas. Use colunas como nome, telefone, email, empresa, cidade e etiquetas (as etiquetas precisam existir). Telefone sem código do país é lido como brasileiro, com DDD. Até 250.000 linhas.",
       "SILENT_UPDATES": "Os contatos correspondentes serão atualizados. A importação não aciona automações de contatos nem webhooks.",
       "INVALID_FILE": "Selecione um arquivo CSV com dados e tamanho de até 50 MiB.",
       "SAMPLE": "Baixar modelo CSV",
@@ -1024,7 +1025,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Conta criada com sucesso",
       "EXIST_MESSAGE": "Esta conta já existe",
-      "ERROR_MESSAGE": "Não foi possível conectar ao servidor Woot, por favor tente novamente mais tarde"
+      "ERROR_MESSAGE": "Não foi possível conectar ao servidor, por favor tente novamente mais tarde"
     },
     "FORM": {
       "NAME": {

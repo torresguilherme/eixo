@@ -11,7 +11,7 @@ class AiAgents::VersionDiff
   end
 
   def changes
-    (columns + settings + channels).reject { |change| change[:before] == change[:after] }
+    (columns + settings + channels + knowledge).reject { |change| change[:before] == change[:after] }
   end
 
   private
@@ -34,6 +34,23 @@ class AiAgents::VersionDiff
       new = after[inbox_id].to_h
       (old.keys | new.keys).sort.map { |key| change("channels.#{inbox_id}.#{key}", old[key], new[key]) }
     end
+  end
+
+  # The documents each version answers from, by name. Versions from before the
+  # knowledge base pinned nothing and have nothing to compare.
+  def knowledge
+    return [] unless @after.key?('knowledge')
+
+    [change('knowledge', sources_of(@before), sources_of(@after))]
+  end
+
+  # "Tabela de preços (2)" is the second edition of that document.
+  def sources_of(config)
+    ids = Array(config.dig('knowledge', 'revision_ids'))
+    AiKnowledgeRevision.where(id: ids).includes(:ai_knowledge_source).map do |revision|
+      name = revision.ai_knowledge_source.name
+      revision.number > 1 ? "#{name} (#{revision.number})" : name
+    end.sort
   end
 
   def change(field, before, after)

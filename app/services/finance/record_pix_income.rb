@@ -3,9 +3,13 @@
 # keeps the operation idempotent: a charge that already has a transaction is
 # left alone.
 #
-# A charge with no financial account to receive it (the Finance module not set
-# up yet) is skipped rather than failing the payment confirmation.
+# The first payment of a new company opens its default cash account, so the money
+# shows up without anyone visiting Finance first. With Finance turned off, or
+# only accounts in another currency, the charge is left to be reconciled rather
+# than failing the payment confirmation.
 class Finance::RecordPixIncome
+  include AccountTimeZoneHelper
+
   pattr_initialize [:pix_charge!]
 
   def perform
@@ -19,9 +23,17 @@ class Finance::RecordPixIncome
   private
 
   def create_income
+    open_first_account
     return if receiving_account.blank?
 
     pix_charge.create_finance_transaction!(transaction_attributes)
+  end
+
+  def open_first_account
+    account = pix_charge.account
+    return unless account.feature_enabled?('finance')
+
+    I18n.with_locale(account.locale.presence || I18n.default_locale) { FinanceAccount.seed_default(account) }
   end
 
   def transaction_attributes
@@ -44,8 +56,7 @@ class Finance::RecordPixIncome
   end
 
   def accounting_date
-    zone = ActiveSupport::TimeZone[pix_charge.account.reporting_timezone.to_s] || Time.zone
-    paid_at.in_time_zone(zone).to_date
+    account_time(pix_charge.account, paid_at).to_date
   end
 
   def description

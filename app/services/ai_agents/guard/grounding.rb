@@ -8,23 +8,31 @@
 class AiAgents::Guard::Grounding
   TIME = /\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))(?![\d%])/i
   DURATION = /\b(\d+)\s*(dias?|horas?|semanas?|meses|m[eê]s|minutos?|anos?)(\s+[úu]teis)?\b/i
+  SPELLED = { 'um' => 1, 'uma' => 1, 'dois' => 2, 'duas' => 2, 'tres' => 3, 'quatro' => 4, 'cinco' => 5, 'seis' => 6, 'sete' => 7,
+              'oito' => 8, 'nove' => 9, 'dez' => 10, 'quinze' => 15, 'vinte' => 20, 'trinta' => 30 }.freeze
+  SPELLED_DURATION = /\b(?:em|ate|dentro de|de|por) (#{SPELLED.keys.join('|')}) (dia|hora|semana|mes|minuto|ano)(?:e?s)?\b/
   PERCENT = /(\d+(?:[.,]\d+)?)\s?%/
-  # A sum, difference or "n x price" the reply says it worked out.
-  ARITHMETIC = /diferenca|total|ao todo|somando|\bsoma\b|juntos|\bficam? (em|por)\b/
+  PERCENT_WORDS = SPELLED.merge('quarenta' => 40, 'cinquenta' => 50, 'metade' => 50).freeze
+  SPELLED_PERCENT = /\b(\d+|#{PERCENT_WORDS.keys.join('|')}) (?:por cento|do valor|do preco)\b/
+  # The point of "9.000 BTU" ends no sentence.
+  SENTENCE_END = /(?<=[!?\n])|(?<=\.)(?!\d)/
 
-  def initialize(sources:, customer_text:, verified_amounts:, text_amounts: [])
+  # talk: what was written before — said (by the customer, so far) and last_reply (the agent's).
+  def initialize(sources:, customer_text:, verified_amounts:, text_amounts: [], talk: {})
     @sources = sources.values
     @source_text = @sources.map(&:text).join("\n")
     @customer_text = customer_text.to_s
+    @said = [talk[:said], @customer_text].join("\n")
     @verified_amounts = verified_amounts
     @text_amounts = text_amounts
+    @last_reply = talk[:last_reply].to_s
   end
 
   def codes(reply)
     @reply = reply.to_s
     codes = []
     codes << 'unverified_amount' unless amounts_ok?(reply)
-    codes << 'unverified_time' unless (times(reply) - times(@source_text) - times(@customer_text)).empty?
+    codes << 'unverified_time' unless (times(reply) - times(@source_text) - times(@said)).empty?
     codes << 'unverified_deadline' unless (durations(reply) - durations(@source_text) - durations(@customer_text)).empty?
     codes << 'unverified_discount' unless (percents(reply) - percents(@source_text)).empty?
     codes
@@ -37,35 +45,40 @@ class AiAgents::Guard::Grounding
   end
 
   def amount_ok?(found)
-    clause = found[:before].split(/[.!?\n,;]|\be\b/).last.to_s
-    return true if last_mentioned(clause).nil? && declared?(@text_amounts, found[:amount])
+    clause = found[:before].split(/[.,](?!\d)|[!?\n;]|\be\b/).last.to_s
+    return true if last_mentioned(clause).nil? && (declared?(@text_amounts, found[:amount]) || called?(clause, found))
 
     product = nearest_product(found[:before], found[:after])
     ok = product ? AiAgents::Guard::Money.same?(product.price, found[:amount]) : declared?(@verified_amounts, found[:amount])
-    ok || computed?(found)
+    ok || pronoun?(found) || computed?(found)
   end
 
-  # Worked out from prices in the list, and the guard redoes the math: the
-  # sum or difference of two products named in the reply, or a named
-  # product times a quantity written by the customer or the reply. Only when
-  # the sentence says it is a calculation.
   def computed?(found)
-    sentence = found[:before].split(/(?<=[.!?\n])/).last.to_s + found[:after].split(/[.!?\n]/).first.to_s
-    return false unless AiAgents::TextMatch.normalize(sentence).match?(ARITHMETIC)
-
-    declared?(derived_amounts, found[:amount])
+    @arithmetic ||= arithmetic(@reply, declared: @verified_amounts, earlier: arithmetic(@last_reply, declared: []).totals)
+    @arithmetic.redone?(found)
   end
 
-  def derived_amounts
-    @derived_amounts ||= begin
-      prices = mentions.all(@reply).map { |source, _| source.price.to_d }
-      pairs = prices.combination(2).flat_map { |first, second| [first + second, (first - second).abs] }
-      pairs + prices.product(quantities).map { |price, quantity| price * quantity }
-    end
+  def arithmetic(reply, **amounts)
+    AiAgents::Guard::Arithmetic.new(mentions: mentions, reply: reply, said: @said, source_text: @source_text,
+                                    amounts: amounts.merge(fees: @text_amounts))
   end
 
-  def quantities
-    "#{@reply} #{@customer_text}".gsub(AiAgents::Guard::Money::PATTERN, ' ').scan(/\b\d{1,3}\b/).map(&:to_i).select { |n| n.between?(2, 100) }.uniq
+  # "O Pro vai até 1.000 notas (o Essencial, até 100). Ele sai por R$ 149,90": the pronoun may
+  # stand for any product of the sentence before, when the price cited is one of theirs.
+  def pronoun?(found)
+    *earlier, sentence = found[:before].split(SENTENCE_END)
+    return false unless sentence.to_s.match?(/\A\s*(?:el[ea]|ess[ea]|est[ea])\b/i) && last_mentioned(sentence).nil?
+    return false unless declared?(@verified_amounts, found[:amount])
+
+    named = mentions.products(earlier.last.to_s) | mentions.by_own_word(earlier.last.to_s)
+    named.any? { |product| AiAgents::Guard::Money.same?(product.price, found[:amount]) }
+  end
+
+  # "O Pro sai por R$ 149,90": one product, called by something only it has, in the
+  # clause of the amount or else in its sentence so far.
+  def called?(clause, found)
+    products = mentions.by_own_word(clause).presence || mentions.by_own_word(found[:before].split(SENTENCE_END).last.to_s)
+    products.one? && AiAgents::Guard::Money.same?(products.first.price, found[:amount])
   end
 
   def declared?(amounts, value)
@@ -78,9 +91,16 @@ class AiAgents::Guard::Grounding
   # that overlap ("bolo de chocolate" inside "bolo de chocolate com morango"),
   # the longer, more specific one wins.
   def nearest_product(before, after)
-    sentences = before.split(/(?<=[.!?\n])/)
-    last_mentioned(sentences.last.to_s) || first_mentioned(after.split(/[.!?\n]/).first.to_s) ||
+    sentences = before.split(SENTENCE_END)
+    last_mentioned(sentences.last.to_s) || first_mentioned(right_after(after)) ||
       last_mentioned(sentences.last(2).join)
+  end
+
+  # Up to the next amount: in "R$ 1.790,00 e a instalação, R$ 450,00" the installation has
+  # its own price.
+  def right_after(after)
+    rest = after.split(SENTENCE_END).first.to_s
+    AiAgents::Guard::Money.scan(rest).any? ? '' : rest
   end
 
   def last_mentioned(text)
@@ -104,10 +124,18 @@ class AiAgents::Guard::Grounding
   end
 
   def durations(text)
-    text.to_s.scan(DURATION).map { |number, unit, _| "#{number.to_i} #{AiAgents::TextMatch.normalize(unit).delete_suffix('s')}" }.uniq
+    digits = text.to_s.scan(DURATION).map { |number, unit, _| "#{number.to_i} #{singular(unit)}" }
+    words = AiAgents::TextMatch.normalize(text).scan(SPELLED_DURATION).map { |number, unit| "#{SPELLED[number]} #{unit}" }
+    digits | words
+  end
+
+  def singular(unit)
+    plain = AiAgents::TextMatch.normalize(unit)
+    plain == 'meses' ? 'mes' : plain.sub(/(?<!me)s\z/, '')
   end
 
   def percents(text)
-    text.to_s.scan(PERCENT).flatten.map { |value| value.tr(',', '.').to_d }.uniq
+    words = AiAgents::TextMatch.normalize(text).scan(SPELLED_PERCENT).flatten.map { |word| PERCENT_WORDS[word] || word }
+    (text.to_s.scan(PERCENT).flatten.map { |value| value.tr(',', '.').to_d } + words.map(&:to_d)).uniq
   end
 end

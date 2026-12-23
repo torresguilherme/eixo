@@ -1,4 +1,5 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -6,6 +7,7 @@ import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Button from 'dashboard/components-next/button/Button.vue';
+import { useRunLabels } from '../useRunLabels';
 
 const props = defineProps({
   agent: { type: Object, required: true },
@@ -155,7 +157,9 @@ const review = async () => {
   }
 };
 
-const timestamp = value => new Date(value).toLocaleString();
+const { reasonText, checksText } = useRunLabels();
+
+const timestamp = value => new Date(value).toLocaleString(interfaceLocale());
 onMounted(() => load());
 </script>
 
@@ -188,7 +192,7 @@ onMounted(() => load());
         </select>
       </label>
       <label class="grid gap-1 text-sm text-n-slate-12">
-        {{ t('AI_AGENT.CENTRAL.LAB.VERSION') }}
+        {{ t('AI_AGENT.RUNS.VERSION') }}
         <select v-model="filters.version_id" class="!mb-0">
           <option value="">{{ t('AI_AGENT.RUNS.ALL') }}</option>
           <option
@@ -253,15 +257,22 @@ onMounted(() => load());
           v-if="selected === item.id && detail"
           class="grid min-w-0 gap-3 pb-3 text-sm text-n-slate-11"
         >
-          <p class="m-0 break-words">
-            {{ detail.outcome_reason }} {{ detail.guard_codes.join(', ') }}
+          <p v-if="detail.outcome_reason" class="m-0 break-words">
+            {{ reasonText(detail.outcome_reason) }}
+          </p>
+          <p v-if="detail.guard_codes.length" class="m-0 break-words">
+            {{
+              t('AI_AGENT.RUNS.CHECKED', {
+                list: checksText(detail.guard_codes),
+              })
+            }}
           </p>
           <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3">
             <dt>{{ t('AI_AGENT.CENTRAL.LAB.PROVIDER') }}</dt>
             <dd>{{ detail.provider || '—' }}</dd>
             <dt>{{ t('AI_AGENT.CENTRAL.LAB.MODEL') }}</dt>
             <dd class="break-words">{{ detail.model || '—' }}</dd>
-            <dt>{{ t('AI_AGENT.CENTRAL.LAB.VERSION') }}</dt>
+            <dt>{{ t('AI_AGENT.RUNS.VERSION') }}</dt>
             <dd>{{ detail.version_number || '—' }}</dd>
             <dt>{{ t('AI_AGENT.TEST.DIAG.CALLS') }}</dt>
             <dd>{{ detail.calls_count }}</dd>

@@ -91,6 +91,25 @@ RSpec.describe Finance::RecordPixIncome do
       expect(charge.reload.finance_transaction).to be_nil
     end
 
+    it 'opens the default account when the first payment of a new company arrives' do
+      account.enable_features!('finance')
+      charge = create(:pix_charge, account: account, amount: 300, status: :paid)
+
+      transaction = described_class.new(pix_charge: charge).perform
+
+      expect(transaction).to be_paid
+      expect(account.finance_accounts.sole).to have_attributes(currency: 'BRL', kind: 'cash')
+      expect(transaction.finance_account).to eq(account.finance_accounts.sole)
+    end
+
+    it 'opens no account while Finance is turned off' do
+      account.disable_features!('finance')
+      charge = create(:pix_charge, account: account, status: :paid)
+
+      expect(described_class.new(pix_charge: charge).perform).to be_nil
+      expect(account.finance_accounts).to be_empty
+    end
+
     it 'skips an unpaid charge even with a receiving account' do
       create(:finance_account, account: account)
       charge = create(:pix_charge, account: account)

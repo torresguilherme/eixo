@@ -130,4 +130,7 @@ module Redis::RedisKeys
   ## Captain MCP servers
   # MCP server an OAuth sign-in started for, keyed by the OAuth state, so the callback finds the server
   CAPTAIN_MCP_OAUTH_STATE = 'CAPTAIN::MCP::OAUTH_STATE::%<state>s'.freeze
+
+  # Administrators were already told that this webhook is failing
+  WEBHOOK_FAILURE_NOTICE = 'WEBHOOK::FAILURE_NOTICE::%<webhook_id>d'.freeze
 end

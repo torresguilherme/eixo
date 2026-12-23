@@ -1,6 +1,7 @@
 class Api::V1::Accounts::Finance::PixReceiptsController < Api::V1::Accounts::BaseController
   include FinanceFeatureGate
   include PixFeatureGate
+  include AccountTimeZoneHelper
 
   RESULTS_PER_PAGE = 25
 
@@ -17,7 +18,7 @@ class Api::V1::Accounts::Finance::PixReceiptsController < Api::V1::Accounts::Bas
   end
 
   def reconcile
-    authorize FinanceTransaction, :create?
+    authorize FinanceTransaction, :reconcile?
     charge = Current.account.pix_charges.paid.find(params[:id])
     transaction = Finance::RecordPixIncome.new(pix_charge: charge).perform
     return render json: { payload: { finance_transaction_id: transaction.id } } if transaction
@@ -29,11 +30,10 @@ class Api::V1::Accounts::Finance::PixReceiptsController < Api::V1::Accounts::Bas
     authorize FinanceTransaction, :summary?
     account = Current.account
     charges = account.pix_charges
-    zone = ActiveSupport::TimeZone[account.reporting_timezone.to_s] || Time.zone
     render json: {
       payload: {
         payable_amount: charges.payable.sum(:amount).to_f,
-        received_this_month: charges.paid.where(paid_at: zone.now.all_month).sum(:amount).to_f
+        received_this_month: charges.paid.where(paid_at: account_time(account).all_month).sum(:amount).to_f
       }
     }
   end

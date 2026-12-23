@@ -1,4 +1,5 @@
 <script setup>
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
@@ -14,7 +15,10 @@ import { emitter } from 'shared/helpers/mitt';
 import { pixChargeShareParams } from 'dashboard/helper/sharing/linkMessages';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import { usePixChargesStore } from 'dashboard/stores/pix/charges';
-import { CRM_STAGE_TYPES } from 'dashboard/helper/crm/constants';
+import {
+  CRM_STAGE_TYPES,
+  DEFAULT_DEAL_CURRENCY,
+} from 'dashboard/helper/crm/constants';
 import {
   buildDealCreateParams,
   buildMoveParams,
@@ -227,8 +231,8 @@ const createCharge = async ({ payload }) => {
           v-if="
             modules.pix &&
             active.deal.status !== 'lost' &&
-            active.payment.currency === 'BRL' &&
-            active.payment.referenceSource !== 'proposal'
+            active.payment?.currency === 'BRL' &&
+            active.payment?.referenceSource !== 'proposal'
           "
           xs
           ghost
@@ -264,13 +268,10 @@ const createCharge = async ({ payload }) => {
         </label>
         <label class="flex flex-col gap-1 text-xs text-n-slate-11">
           {{ t('CONVERSATION_DEALS.VALUE') }}
-          <input
+          <MoneyInput
             v-model="draftValue"
-            type="number"
-            min="0"
-            step="0.01"
-            inputmode="decimal"
-            class="mb-0 min-w-0 rounded-md border border-n-weak bg-n-alpha-1 text-sm text-n-slate-12"
+            size="sm"
+            :currency="DEFAULT_DEAL_CURRENCY"
           />
         </label>
         <div class="flex flex-wrap gap-2">

@@ -1,5 +1,6 @@
 class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::BaseController
   include ProposalsFeatureGate
+  include PaymentAccess
   include FilterValues
   include CsvExport
 
@@ -37,7 +38,10 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::BaseController
     generate_csv("proposals-#{Date.current.iso8601}", 'api/v1/accounts/proposals/export')
   end
 
-  def show; end
+  def show
+    # How much already arrived is payment data: only for whoever may see this sale's payments.
+    @payments_visible = payment_access.proposal?(@proposal)
+  end
 
   def create
     @proposal = Current.account.proposals.create!(permitted_params.merge(created_by: Current.user))
@@ -96,7 +100,7 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::BaseController
   end
 
   def base_proposals
-    Current.account.proposals.ordered.includes(:contact, :deal, :created_by)
+    visible_proposals.ordered.includes(:contact, :deal, :created_by)
   end
 
   # Free-text search across the proposal title, its number and the contact name.
@@ -112,7 +116,11 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::BaseController
   end
 
   def fetch_proposal
-    @proposal = Current.account.proposals.find(params[:id])
+    @proposal = visible_proposals.find(params[:id])
+  end
+
+  def visible_proposals
+    Current.account.proposals.visible_to(Current.account_user)
   end
 
   # Members may edit a proposal only while it is a draft; once it is sent or

@@ -176,6 +176,7 @@ onUnmounted(() => {
         size="sm"
         variant="ghost"
         color="slate"
+        :aria-label="$t('CONVERSATION.HEADER.MORE_ACTIONS')"
         icon="i-lucide-more-vertical"
         class="rounded-md group-hover:bg-n-alpha-2"
         @click="toggleDropdown()"

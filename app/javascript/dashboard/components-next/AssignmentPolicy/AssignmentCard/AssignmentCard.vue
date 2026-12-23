@@ -26,6 +26,7 @@ const handleClick = () => {
           slate
           ghost
           icon="i-lucide-chevron-right"
+          :aria-label="title"
           @click.stop="handleClick"
         />
       </div>

@@ -12,8 +12,9 @@ pt_BR:
       paid_at: 'Pago em'
       contact: 'Contato'
     kinds:
-      income: 'Entrada'
-      expense: 'Saída'
+      income: 'Receita'
+      expense: 'Despesa'
     statuses:
       planned: 'Previsto'
       paid: 'Pago'
+      canceled: 'Cancelado'

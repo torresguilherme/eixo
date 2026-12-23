@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import Papa from 'papaparse';
+import { csvDialect } from './csvDialect';
 import Banner from 'dashboard/components-next/banner/Banner.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
@@ -16,7 +17,7 @@ const hasError = ref(false);
 
 watch(
   () => props.file,
-  (file, _, onCleanup) => {
+  async (file, _, onCleanup) => {
     let cancelled = false;
     onCleanup(() => {
       cancelled = true;
@@ -26,9 +27,19 @@ watch(
     hasError.value = false;
     isLoading.value = true;
 
+    let dialect;
+    try {
+      dialect = await csvDialect(file);
+    } catch {
+      hasError.value = !cancelled;
+      isLoading.value = cancelled;
+      return;
+    }
+    if (cancelled) return;
+
     // Decode without byte chunks to preserve UTF-8 characters at chunk boundaries.
     Papa.parse(file, {
-      delimiter: ',',
+      ...dialect,
       skipEmptyLines: true,
       preview: PREVIEW_ROWS + 1,
       worker: true,

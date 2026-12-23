@@ -8,6 +8,9 @@ import { useAlert } from 'dashboard/composables';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Auth from '../../../../api/auth';
 import wootConstants from 'dashboard/constants/globals';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { useAccount } from 'dashboard/composables/useAccount';
+import FinancePermissions from './FinancePermissions.vue';
 
 const props = defineProps({
   id: {
@@ -38,6 +41,10 @@ const props = defineProps({
     type: Number,
     default: null,
   },
+  financePermissions: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const emit = defineEmits(['close']);
@@ -50,6 +57,7 @@ const { t } = useI18n();
 const agentName = ref(props.name);
 const agentAvailability = ref(props.availability);
 const selectedRoleId = ref(props.customRoleId || props.type);
+const agentFinancePermissions = ref([...props.financePermissions]);
 const agentCredentials = ref({ email: props.email });
 
 const rules = {
@@ -69,6 +77,14 @@ const pageTitle = computed(
 );
 
 const uiFlags = useMapGetter('agents/getUIFlags');
+const { accountId } = useAccount();
+const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
+// Administrators already have all of Finance; there is nothing to choose.
+const showFinancePermissions = computed(
+  () =>
+    selectedRoleId.value === 'agent' &&
+    isFeatureEnabled.value(accountId.value, FEATURE_FLAGS.FINANCE)
+);
 const getCustomRoles = useMapGetter('customRole/getCustomRoles');
 
 const roles = computed(() => {
@@ -133,6 +149,10 @@ const editAgent = async () => {
     } else {
       payload.role = selectedRole.value.name;
       payload.custom_role_id = null;
+    }
+
+    if (showFinancePermissions.value) {
+      payload.finance_permissions = agentFinancePermissions.value;
     }
 
     await store.dispatch('agents/update', payload);
@@ -203,6 +223,11 @@ const resetPassword = async () => {
           </span>
         </label>
       </div>
+
+      <FinancePermissions
+        v-if="showFinancePermissions"
+        v-model="agentFinancePermissions"
+      />
 
       <div class="flex flex-row justify-start w-full gap-2 px-0 py-2">
         <div class="w-[50%] ltr:text-left rtl:text-right">

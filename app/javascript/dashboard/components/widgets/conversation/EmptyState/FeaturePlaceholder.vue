@@ -61,12 +61,12 @@ export default {
     >
       <div class="flex items-center gap-2">
         <Hotkey
-          custom-class="w-8 h-6 text-lg font-medium text-n-slate-12 outline outline-n-container outline-1 bg-n-alpha-3"
+          custom-class="min-w-8 h-6 px-1.5 text-xs font-medium text-n-slate-12 outline outline-n-container outline-1 bg-n-alpha-3"
         >
           {{ commandKey }}
         </Hotkey>
         <Hotkey
-          custom-class="w-8 h-6 text-xs font-medium text-n-slate-12 outline outline-n-container outline-1 bg-n-alpha-3"
+          custom-class="min-w-8 h-6 px-1.5 text-xs font-medium text-n-slate-12 outline outline-n-container outline-1 bg-n-alpha-3"
         >
           {{ keyShortcut.key }}
         </Hotkey>

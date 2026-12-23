@@ -17,6 +17,8 @@ class SendReplyJob < ApplicationJob
 
   def perform(message_id)
     message = Message.find(message_id)
+    return refuse_suspended(message) if message.account.suspended?
+
     channel_name = message.conversation.inbox.channel.class.to_s
 
     Captain::Conversation::AgentMessageTranslationService.new(message: message).perform if message.content_attributes['translation_pending']
@@ -30,6 +32,13 @@ class SendReplyJob < ApplicationJob
   end
 
   private
+
+  # Last gate before the customer: covers greetings, bots and anything queued before the suspension.
+  def refuse_suspended(message)
+    return if message.private? || message.incoming? || message.activity?
+
+    Messages::StatusUpdateService.new(message, 'failed', I18n.t('errors.account.suspended')).perform
+  end
 
   def send_on_facebook_page(message)
     if message.conversation.additional_attributes['type'] == 'instagram_direct_message'

@@ -113,6 +113,7 @@ export default {
               type="button"
               variant="ghost"
               color="slate"
+              :aria-label="$t('TEAMS_SETTINGS.FORM.ICON')"
               class="text-lg !size-[2.5rem] !p-0 ltr:!rounded-r-none rtl:!rounded-l-none"
             >
               <EmojiIcon

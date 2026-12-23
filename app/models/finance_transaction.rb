@@ -1,8 +1,17 @@
 class FinanceTransaction < ApplicationRecord
   include CommercialUpdateBroadcast
+  # Before the lifecycle callbacks, which read the payment date.
+  before_save :record_paid_at
+  include FinanceTransactionDates
+  include FinanceTransactionLifecycle
+  include FinanceTransactionPermissions
+  include FinanceTransactionHistory
+  include CanonicalMoney
+
+  canonical_money :amount
 
   KINDS = { income: 0, expense: 1 }.freeze
-  STATUSES = { planned: 0, paid: 1 }.freeze
+  STATUSES = { planned: 0, paid: 1, canceled: 2 }.freeze
 
   belongs_to :account
   belongs_to :finance_account
@@ -16,31 +25,20 @@ class FinanceTransaction < ApplicationRecord
   enum :status, STATUSES, validate: true
 
   validates :amount, numericality: { greater_than_or_equal_to: 0 }
+  # A new entry, or a new amount, needs real money; older zero entries still save.
+  validates :amount, numericality: { greater_than: 0 }, if: -> { new_record? || will_save_change_to_amount? }
   validates :description, length: { maximum: 255 }, allow_blank: true
   validate :finance_account_must_belong_to_account
   validate :associations_must_belong_to_account
   validate :category_kind_matches_transaction
-  validate :pix_receipt_preserves_payment, on: :update
-
-  before_save :record_paid_at
 
   scope :ordered, -> { order(due_date: :desc, id: :desc) }
-  scope :due_from, ->(date) { where(arel_table[:due_date].gteq(date)) }
-  scope :due_until, ->(date) { where(arel_table[:due_date].lteq(date)) }
 
   def signed_amount
     income? ? amount : -amount
   end
 
   private
-
-  def pix_receipt_preserves_payment
-    return if pix_charge_id_in_database.blank?
-
-    payment_changed = %w[amount kind status paid_at contact_id deal_id pix_charge_id].any? { |field| will_save_change_to_attribute?(field) }
-    currency_changed = will_save_change_to_finance_account_id? && [nil, '', 'BRL'].exclude?(finance_account&.currency)
-    errors.add(:base, I18n.t('pix.receipt_already_recorded')) if payment_changed || currency_changed
-  end
 
   def record_paid_at
     self.paid_at = paid? ? (paid_at || Time.current) : nil

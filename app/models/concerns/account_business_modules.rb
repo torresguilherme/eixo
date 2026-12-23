@@ -40,6 +40,7 @@ module AccountBusinessModules
     has_many :finance_accounts, dependent: :destroy_async
     has_many :finance_categories, dependent: :destroy_async
     has_many :finance_transactions, dependent: :destroy_async
+    has_many :finance_transaction_changes, dependent: :delete_all
 
     has_many :calendar_events, dependent: :destroy_async
     has_many :calendar_connections, dependent: :destroy_async

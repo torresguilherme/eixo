@@ -1,4 +1,8 @@
 class CatalogProductVariant < ApplicationRecord
+  include CanonicalMoney
+
+  canonical_money :price, :cost
+
   belongs_to :account
   belongs_to :catalog_product
 

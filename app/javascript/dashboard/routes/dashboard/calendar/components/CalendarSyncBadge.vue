@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import WootLabel from 'dashboard/components-next/label/Label.vue';
+import { syncErrorKey } from 'dashboard/helper/calendar/constants';
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -24,7 +25,9 @@ const label = computed(() => {
     : t('CALENDAR.EVENTS.SYNC.NOT_SYNCED');
 });
 
-const description = computed(() => props.event.googleSyncError || '');
+const description = computed(() =>
+  hasError.value ? t(syncErrorKey(props.event.googleSyncError)) : ''
+);
 </script>
 
 <template>

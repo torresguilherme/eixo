@@ -4,18 +4,24 @@ RSpec.describe 'Finance Pix receipts API', type: :request do
   let(:account) { create(:account) }
   let(:administrator) { create(:user, :administrator, account: account) }
   let(:agent) { create(:user, account: account) }
+  let(:finance_viewer) do
+    create(:user, account: account).tap do |user|
+      user.account_users.first.update!(finance_permissions: %w[finance_view finance_export])
+    end
+  end
   let(:path) { "/api/v1/accounts/#{account.id}/finance/pix_receipts" }
 
   before { account.enable_features!('pix', 'finance') }
 
   it 'shows the agent only paid, unposted charges from the account' do
+    create(:finance_account, account: account, currency: 'USD')
     unposted = create(:pix_charge, account: account, status: :paid)
     create(:pix_charge, account: account)
     create(:pix_charge, status: :paid)
     create(:finance_account, account: account)
     create(:pix_charge, account: account, status: :paid)
 
-    get path, headers: agent.create_new_auth_token
+    get path, headers: finance_viewer.create_new_auth_token
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body['payload']).to contain_exactly(
@@ -24,6 +30,7 @@ RSpec.describe 'Finance Pix receipts API', type: :request do
   end
 
   it 'recovers a payment after an account is configured and reuses the same entry on retries' do
+    create(:finance_account, account: account, currency: 'USD')
     charge = create(:pix_charge, account: account, status: :paid)
     endpoint = "#{path}/#{charge.id}/reconcile"
     headers = administrator.create_new_auth_token

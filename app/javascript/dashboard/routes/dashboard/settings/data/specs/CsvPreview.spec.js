@@ -23,4 +23,14 @@ describe('CsvPreview', () => {
     expect(wrapper.text()).toContain('Replacement');
     wrapper.unmount();
   });
+
+  it('separates the columns of a spreadsheet saved by Excel in Brazil', async () => {
+    const wrapper = mount(CsvPreview, {
+      props: { file: csv('nome;cidade\nJoão;São Paulo') },
+      global: { mocks: { $t: key => key } },
+    });
+    await vi.waitFor(() => expect(wrapper.findAll('tbody td')).toHaveLength(2));
+    expect(wrapper.find('tbody').text()).toContain('São Paulo');
+    wrapper.unmount();
+  });
 });

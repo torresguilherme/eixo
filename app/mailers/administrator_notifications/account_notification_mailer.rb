@@ -69,10 +69,10 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
   private
 
   def format_deletion_date(deletion_date_str)
-    return 'Unknown' if deletion_date_str.blank?
+    return 'data não informada' if deletion_date_str.blank?
 
-    Time.zone.parse(deletion_date_str).strftime('%B %d, %Y')
+    Time.zone.parse(deletion_date_str).strftime('%d/%m/%Y')
   rescue StandardError
-    'Unknown'
+    'data não informada'
   end
 end

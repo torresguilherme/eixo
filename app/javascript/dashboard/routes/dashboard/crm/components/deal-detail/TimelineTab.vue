@@ -1,8 +1,10 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import camelcaseKeys from 'camelcase-keys';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import CrmDealsAPI from 'dashboard/api/crm/deals';
 import {
   TIMELINE_FILTERS,
@@ -19,6 +21,10 @@ const props = defineProps({
 
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
+const { canViewFinance } = useFinanceAccess();
+// An entry can be listed for who may not open Finance: then it is only text.
+const canOpen = link =>
+  link && (link.name !== 'finance_transaction_index' || canViewFinance.value);
 
 const events = ref([]);
 const isLoading = ref(false);
@@ -50,14 +56,14 @@ const counts = computed(() =>
 );
 
 const dayLabel = at =>
-  new Date(at * 1000).toLocaleDateString(undefined, {
+  new Date(at * 1000).toLocaleDateString(interfaceLocale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
 
 const timeLabel = at =>
-  new Date(at * 1000).toLocaleTimeString(undefined, {
+  new Date(at * 1000).toLocaleTimeString(interfaceLocale(), {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -80,7 +86,7 @@ const groups = computed(() => {
       key: `${event.kind}-${event.at}-${index}`,
       at: event.at,
       view,
-      to: view.link
+      to: canOpen(view.link)
         ? accountScopedRoute(view.link.name, view.link.params)
         : null,
     });

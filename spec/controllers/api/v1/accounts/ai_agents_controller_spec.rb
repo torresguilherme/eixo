@@ -71,6 +71,16 @@ RSpec.describe 'AI agents API', type: :request do
     expect(ai_agent.reload).to have_attributes(emoji_mode: 'moderate', name_timing: 'when_useful')
   end
 
+  it 'returns whether the agent resumes after a closing, off until it is turned on' do
+    ai_agent = create(:ai_agent, account: account, inbox: inbox)
+    get base_url, headers: administrator.create_new_auth_token
+    expect(response.parsed_body['payload'].first['settings']['resume_after_close']).to be(false)
+
+    ai_agent.update!(settings: ai_agent.settings.merge('resume_after_close' => true))
+    get base_url, headers: administrator.create_new_auth_token
+    expect(response.parsed_body['payload'].first['settings']['resume_after_close']).to be(true)
+  end
+
   it 'updates an agent without moving it to another inbox' do
     ai_agent = create(:ai_agent, account: account, inbox: inbox)
     other_inbox = create(:inbox, account: account)

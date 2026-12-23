@@ -7,9 +7,9 @@ import {
   Login,
   SettingsInboxPage,
 } from '@components/ui';
+import { HOME_URL } from '@utils/copy';
+import { TEST_EMAIL, TEST_PASSWORD } from '@utils/credentials';
 
-const TEST_EMAIL = process.env.TEST_USER_EMAIL || 'admin@chatwoot.com';
-const TEST_PASSWORD = process.env.TEST_USER_PASSWORD || 'Password123@#';
 
 test.describe('Inbox Creation - UI Flow', () => {
   const testInbox = {
@@ -52,7 +52,7 @@ test.describe('Inbox Creation - UI Flow', () => {
     const loginComponent = new Login(page);
     await loginComponent.navigate();
     await loginComponent.login(TEST_EMAIL, TEST_PASSWORD);
-    await page.waitForURL(/\/app\/accounts\/\d+\/dashboard/);
+    await page.waitForURL(HOME_URL);
 
     accountId = Number(page.url().match(/\/app\/accounts\/(\d+)\//)![1]);
     const settingsInboxPage = new SettingsInboxPage(page);

@@ -1,5 +1,9 @@
 class Proposal < ApplicationRecord
   include CommercialUpdateBroadcast
+  include CanonicalMoney
+
+  canonical_money :discount_value
+
   STATUSES = { draft: 0, sent: 1, accepted: 2, rejected: 3, expired: 4 }.freeze
   DISCOUNT_TYPES = { percentage: 0, fixed: 1 }.freeze
   CURRENCY_UNITS = { 'BRL' => 'R$', 'USD' => 'US$', 'EUR' => '€' }.freeze
@@ -35,6 +39,13 @@ class Proposal < ApplicationRecord
   after_commit :advance_deal_to_closing, on: [:create, :update], if: :just_accepted?
 
   scope :ordered, -> { order(created_at: :desc) }
+
+  # Proposals follow the visibility of their deal; without a deal they are the team's.
+  def self.visible_to(account_user)
+    return all if account_user.nil? || account_user.administrator?
+
+    where(deal_id: nil).or(where(deal_id: account_user.account.deals.visible_to(account_user).select(:id)))
+  end
 
   # Human readable identifier shown in the dashboard and on the public page.
   def ref

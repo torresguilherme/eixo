@@ -2,6 +2,7 @@
 import { provide, ref, watch, onBeforeUnmount } from 'vue';
 import { useElementSize, useWindowSize } from '@vueuse/core';
 import { mapGetters } from 'vuex';
+import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import {
   CONTACT_CONVERSATION_NAVIGATION,
@@ -176,13 +177,17 @@ export default {
         previously_used_conversation_display_type: newViewType,
       });
     },
-    fetchConversationIfUnavailable() {
+    async fetchConversationIfUnavailable() {
       if (!this.conversationId) {
         return;
       }
       const chat = this.findConversation();
       if (!chat) {
-        this.$store.dispatch('getConversation', this.conversationId);
+        const requestedId = this.conversationId;
+        await this.$store.dispatch('getConversation', requestedId);
+        if (requestedId === this.conversationId && !this.findConversation()) {
+          useAlert(this.$t('COMMON.RECORD_NOT_FOUND'));
+        }
       }
     },
     findConversation() {

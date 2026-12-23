@@ -21,9 +21,9 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  enabled: {
-    type: Boolean,
-    default: false,
+  state: {
+    type: String,
+    default: 'disconnected',
   },
 });
 
@@ -33,15 +33,18 @@ const accountId = getters.getCurrentAccountId;
 const { t } = useI18n();
 const { replaceInstallationName } = useBranding();
 
+const STATE_COLORS = {
+  connected: 'teal',
+  error: 'ruby',
+  incomplete: 'amber',
+  disconnected: 'slate',
+};
+
 const integrationStatus = computed(() =>
-  props.enabled
-    ? t('INTEGRATION_APPS.STATUS.ENABLED')
-    : t('INTEGRATION_APPS.STATUS.DISABLED')
+  t(`INTEGRATION_APPS.STATUS.${props.state.toUpperCase()}`)
 );
 
-const integrationStatusColor = computed(() =>
-  props.enabled ? 'teal' : 'slate'
-);
+const integrationStatusColor = computed(() => STATE_COLORS[props.state]);
 
 const isSvgLogo = computed(() => props.id === 'stripe');
 const logoExtension = computed(() => (isSvgLogo.value ? 'svg' : 'png'));

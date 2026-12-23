@@ -98,6 +98,7 @@ const cancelEdit = () => {
         slate
         class="-ms-1"
         icon="i-lucide-clipboard"
+        :aria-label="`${$t('COMMON.COPY')}: ${title}`"
         @click="onCopy"
       />
       <NextButton
@@ -107,6 +108,7 @@ const cancelEdit = () => {
         slate
         class="-ms-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100"
         icon="i-lucide-pencil"
+        :aria-label="`${$t('COMMON.EDIT')}: ${title}`"
         @click="startEditing"
       />
     </template>

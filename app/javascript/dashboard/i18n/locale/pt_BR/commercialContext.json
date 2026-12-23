@@ -67,6 +67,7 @@
       "TASK_COMPLETED": "Tarefa concluída",
       "FINANCE_RECORDED": "Lançamento financeiro registrado",
       "PIX_RECORDED": "Recebimento Pix registrado"
-    }
+    },
+    "PAYMENTS_PRIVATE": "Os pagamentos desta negociação só aparecem para quem cuida dela."
   }
 }

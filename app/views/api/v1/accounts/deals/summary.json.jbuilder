@@ -11,6 +11,7 @@ json.payload do
   json.won_value @summary[:won_value]
   json.lost_value @summary[:lost_value]
   json.weighted_value @summary[:weighted_value]
+  json.unweighted_count @summary[:unweighted_count]
   json.average_value @summary[:average_value]
 
   json.stage_breakdown @summary[:stage_breakdown] do |row|

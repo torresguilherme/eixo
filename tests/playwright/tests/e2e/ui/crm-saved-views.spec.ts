@@ -365,9 +365,17 @@ test('edits selected deals with individual results and opens the updated record'
   test.skip(!process.env.F43_DEAL_ID, 'Requires the deal fixture');
   await page.goto(`${account()}/crm/deals`);
   const name = 'F4.3 Campos auditados';
+  // The reloaded list clears the selection, so wait for the search to land.
+  const searched = page.waitForResponse(item => {
+    const { pathname, searchParams } = new URL(item.url());
+    return (
+      pathname.endsWith('/deals') && [...searchParams.values()].includes(name)
+    );
+  });
   await page
     .getByPlaceholder(/Buscar pelo nome|Search by deal name/i)
     .fill(name);
+  await searched;
   const row = page
     .getByRole('row')
     .filter({ has: page.getByRole('link', { name, exact: true }) });

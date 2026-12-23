@@ -33,7 +33,7 @@ defineProps({
         </div>
         <div class="space-y-4">
           <CategoryCard
-            v-for="category in categoryContent.reverse()"
+            v-for="category in [...categoryContent].reverse()"
             :id="category.id"
             :key="category.id"
             :title="category.name"

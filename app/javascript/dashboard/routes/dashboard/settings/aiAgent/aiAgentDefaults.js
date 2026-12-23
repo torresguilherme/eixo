@@ -59,6 +59,7 @@ export const newSettings = () => ({
   replyLength: 'short',
   emojiMode: 'moderate',
   nameTiming: 'when_useful',
+  resumeAfterClose: false,
   rules: [...DEFAULT_RULES],
   faq: [],
 });

@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
@@ -7,12 +7,34 @@ import Button from 'dashboard/components-next/button/Button.vue';
 
 const props = defineProps({
   agent: { type: Object, required: true },
-  paused: { type: Boolean, required: true },
+  provider: { type: Object, required: true },
 });
 const { t } = useI18n();
 const status = ref(null);
 const error = ref(false);
 const { run, isPending } = useAbortableRequest();
+
+const rows = computed(() => {
+  if (!status.value) return [];
+  const label = key => t(`AI_AGENT.OPERATION.${key}`);
+  const { provider } = props;
+  let test = 'NO_PROVIDER';
+  if (status.value.provider_configured) test = 'CONFIGURED';
+  if (status.value.provider_tested) test = 'TESTED';
+  return [
+    [label('VERSION'), status.value.published_version ?? label('NONE')],
+    [label('DRAFT'), label(status.value.draft ? 'YES' : 'NO')],
+    [
+      t('AI_AGENT.CENTRAL.OVERVIEW.PROVIDER'),
+      [provider.provider, provider.model].filter(Boolean).join(' · ') ||
+        t('AI_AGENT.CENTRAL.OVERVIEW.NONE'),
+    ],
+    [label('PROVIDER'), label(test)],
+    [label('FAILURES'), status.value.recent_failures],
+    [label('SOURCES'), status.value.unavailable_sources],
+    [label('PENDING'), status.value.pending_suggestions],
+  ].map(([name, value]) => ({ name, value }));
+});
 
 const load = async () => {
   error.value = false;
@@ -26,93 +48,44 @@ const load = async () => {
   }
 };
 
-watch([() => props.agent, () => props.paused], load);
+watch(() => props.agent, load);
 onMounted(load);
 </script>
 
 <template>
-  <section class="border-y border-n-weak py-3">
-    <header class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="m-0 text-sm font-medium">
-        {{ t('AI_AGENT.OPERATION.TITLE') }}
-      </h2>
-      <Button
-        sm
-        ghost
-        slate
-        :label="t('AI_AGENT.OPERATION.REFRESH')"
-        :is-loading="isPending"
-        @click="load"
-      />
-    </header>
-    <p v-if="error" role="alert" class="m-0 text-sm text-n-ruby-11">
+  <details class="py-3 border-y border-n-weak">
+    <summary class="text-sm font-medium cursor-pointer text-n-slate-12">
+      {{ t('AI_AGENT.OPERATION.TITLE') }}
+    </summary>
+    <p v-if="error" role="alert" class="mt-3 mb-0 text-sm text-n-ruby-11">
       {{ t('AI_AGENT.USAGE.ERROR') }}
     </p>
-    <p v-if="isPending" role="status" class="m-0 text-sm text-n-slate-11">
+    <p
+      v-else-if="isPending && !status"
+      role="status"
+      class="mt-3 mb-0 text-sm text-n-slate-11"
+    >
       {{ t('AI_AGENT.CENTRAL.LOADING') }}
     </p>
-    <template v-if="status">
-      <dl class="m-0 mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
-        <dt class="text-n-slate-11">{{ t('AI_AGENT.OPERATION.VERSION') }}</dt>
-        <dd>
-          {{ status.published_version ?? t('AI_AGENT.USAGE.UNAVAILABLE') }}
+    <dl
+      v-if="rows.length"
+      class="grid mt-3 mb-0 text-sm gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]"
+    >
+      <template v-for="row in rows" :key="row.name">
+        <dt class="text-n-slate-11">{{ row.name }}</dt>
+        <dd class="m-0 break-words tabular-nums text-n-slate-12">
+          {{ row.value }}
         </dd>
-        <dt class="text-n-slate-11">{{ t('AI_AGENT.OPERATION.PROVIDER') }}</dt>
-        <dd v-if="status.provider_tested">
-          {{ t('AI_AGENT.OPERATION.TESTED') }}
-        </dd>
-        <dd v-else-if="status.provider_configured">
-          {{ t('AI_AGENT.OPERATION.CONFIGURED') }}
-        </dd>
-        <dd v-else>{{ t('AI_AGENT.OPERATION.NO_PROVIDER') }}</dd>
-        <dt class="text-n-slate-11">{{ t('AI_AGENT.OPERATION.FAILURES') }}</dt>
-        <dd>{{ status.recent_failures }}</dd>
-        <dt class="text-n-slate-11">{{ t('AI_AGENT.OPERATION.SOURCES') }}</dt>
-        <dd>{{ status.unavailable_sources }}</dd>
-        <dt class="text-n-slate-11">{{ t('AI_AGENT.OPERATION.PENDING') }}</dt>
-        <dd>{{ status.pending_suggestions }}</dd>
-        <dt class="text-n-slate-11">{{ t('AI_AGENT.OPERATION.DRAFT') }}</dt>
-        <dd>
-          {{
-            t(status.draft ? 'AI_AGENT.OPERATION.YES' : 'AI_AGENT.OPERATION.NO')
-          }}
-        </dd>
-      </dl>
-      <p
-        v-if="status.budget_reason"
-        role="status"
-        class="m-0 mt-2 text-sm text-n-amber-11"
-      >
-        {{
-          t(
-            status.budget_reason === 'monthly_price_unknown'
-              ? 'AI_AGENT.USAGE.PRICE_REQUIRED'
-              : 'AI_AGENT.USAGE.LIMIT_HIT'
-          )
-        }}
-      </p>
-      <ul
-        v-if="status.channels.length"
-        class="m-0 mt-3 list-none divide-y divide-n-weak border-t border-n-weak"
-      >
-        <li
-          v-for="channel in status.channels"
-          :key="channel.id"
-          class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 text-sm"
-        >
-          <span class="break-words">{{ channel.inbox }}</span>
-          <span>{{
-            t(`AI_AGENT.CENTRAL.CHANNELS.MODES.${channel.mode}`)
-          }}</span>
-          <span class="text-n-slate-11">{{
-            t(
-              channel.scheduled
-                ? 'AI_AGENT.OPERATION.INSIDE'
-                : 'AI_AGENT.OPERATION.OUTSIDE'
-            )
-          }}</span>
-        </li>
-      </ul>
-    </template>
-  </section>
+      </template>
+    </dl>
+    <Button
+      sm
+      ghost
+      slate
+      class="mt-2 -ms-3"
+      :label="t('AI_AGENT.OPERATION.REFRESH')"
+      :is-loading="isPending"
+      @click="load"
+    />
+  </details>
 </template>

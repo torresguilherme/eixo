@@ -493,7 +493,7 @@ RSpec.describe 'Super Admin Users API', type: :request do
         post "/super_admin/users/#{user.id}/check_email_suppression"
 
         expect(response).to redirect_to("/super_admin/users/#{user.id}?suppression=bounce")
-        expect(flash[:alert]).to eq('Emails to bounced@example.com have been blocked since 1 Sep 2026 (5 days ago) because the address bounced. ' \
+        expect(flash[:alert]).to eq('Emails to bounced@example.com have been blocked since 2026-09-01 because the address bounced. ' \
                                     'Unblock it, then ask the user to try again.')
       end
 
@@ -505,7 +505,7 @@ RSpec.describe 'Super Admin Users API', type: :request do
         post "/super_admin/users/#{user.id}/check_email_suppression"
 
         expect(response).to redirect_to("/super_admin/users/#{user.id}?suppression=complaint")
-        expect(flash[:error]).to eq('Emails to bounced@example.com have been blocked since 1 Sep 2026 (5 days ago) because of a spam complaint. ' \
+        expect(flash[:error]).to eq('Emails to bounced@example.com have been blocked since 2026-09-01 because of a spam complaint. ' \
                                     'Escalate to engineering.')
       end
 

@@ -105,6 +105,7 @@
     },
     "SETTINGS": "Settings",
     "FORM": {
+      "ICON": "Choose the team icon",
       "UPDATE": "Update team",
       "CREATE": "Create team",
       "NAME": {

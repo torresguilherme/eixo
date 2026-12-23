@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { copy } from '@utils/copy';
 
 type DashboardApi = {
   delete: (url: string) => Promise<unknown>;
@@ -17,7 +18,7 @@ export class SettingsInboxPage {
   }
 
   getAddInboxButton() {
-    return this.page.getByRole('link', { name: 'Add Inbox' });
+    return this.page.getByRole('link', { name: copy('settings', 'SETTINGS.INBOXES.NEW_INBOX') });
   }
 
   async clickAddInboxButton() {
@@ -25,7 +26,7 @@ export class SettingsInboxPage {
   }
 
   getPageHeading() {
-    return this.page.getByRole('heading', { name: /inboxes/i });
+    return this.page.getByRole('heading', { name: copy('inboxMgmt', 'INBOX_MGMT.HEADER') });
   }
 
   async deleteInbox(accountId: number, inboxId: number) {

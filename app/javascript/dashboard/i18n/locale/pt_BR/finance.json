@@ -23,7 +23,8 @@
     },
     "STATUSES": {
       "PLANNED": "Previsto",
-      "PAID": "Pago"
+      "PAID": "Pago",
+      "CANCELED": "Cancelado"
     },
     "ACCOUNT_KINDS": {
       "BANK": "Banco",
@@ -32,25 +33,24 @@
     },
     "OVERVIEW": {
       "TITLE": "Visão financeira",
-      "SUBTITLE": "Acompanhe receitas, despesas e saldo por período.",
-      "INCOME": "Receitas",
-      "EXPENSE": "Despesas",
-      "BALANCE": "Saldo",
+      "SUBTITLE": "O que entrou, o que saiu e o que ainda falta receber e pagar.",
+      "BALANCE": "Saldo realizado",
       "CURRENCY": "Moeda",
-      "PAID": "Pago",
-      "PLANNED": "Previsto",
-      "PAID_PLANNED_BREAKDOWN": "Pago: {paid} · Previsto: {planned}",
-      "BALANCE_BREAKDOWN": "Receitas: {income} · Despesas: {expense}"
+      "BALANCE_HINT": "Recebido {received} − pago {paid}",
+      "RECEIVABLE": "A receber",
+      "PAYABLE": "A pagar",
+      "PROJECTED": "Saldo previsto",
+      "PROJECTED_HINT": "Realizado + a receber − a pagar",
+      "OPEN_COUNT": "Nenhum em aberto | 1 em aberto | {count} em aberto",
+      "OVERDUE_AMOUNT": "{amount} vencidos",
+      "PERIOD": "Período",
+      "PERIOD_HINT": "O que já foi pago conta pela data do pagamento; o que está em aberto, pelo vencimento. O saldo não inclui o saldo inicial das contas."
     },
     "TRANSACTIONS": {
       "PAID_DEAL_HINT": "Recebido. Se o negócio fechou, marque “{name}” como ganha.",
       "OPEN_DEAL": "Ver negociação",
-      "MARK_PAID": "Marcar como pago",
-      "MARK_PAID_SUCCESS": "Lançamento marcado como pago",
       "NEW": "Novo lançamento",
       "SEARCH_PLACEHOLDER": "Buscar lançamentos",
-      "KIND_ALL": "Todos os tipos",
-      "STATUS_ALL": "Todas as situações",
       "ACCOUNT_ALL": "Todas as contas",
       "FROM": "De",
       "TO": "Até",
@@ -69,31 +69,61 @@
         "DESCRIPTION": "Descrição",
         "ACCOUNT": "Conta",
         "CATEGORY": "Categoria",
-        "KIND": "Tipo",
         "STATUS": "Situação",
         "AMOUNT": "Valor",
-        "DUE_DATE": "Vencimento",
+        "DUE_DATE": "Data",
         "ACTIONS": "Ações"
       },
       "FORM": {
         "CREATE_TITLE": "Novo lançamento",
         "EDIT_TITLE": "Editar lançamento",
-        "KIND": "Tipo",
+        "KIND": "Tipo de lançamento",
         "STATUS": "Situação",
         "AMOUNT": "Valor",
         "DUE_DATE": "Vencimento",
-        "ACCOUNT": "Conta",
+        "ACCOUNT": "Conta financeira",
         "CATEGORY": "Categoria",
         "DESCRIPTION": "Descrição",
-        "CONTACT": "Contato",
         "DEAL": "Negociação",
         "NOTES": "Observações",
         "REQUIRED_ACCOUNT": "Selecione a conta financeira",
-        "INVALID_AMOUNT": "O valor deve ser maior ou igual a zero"
+        "INVALID_AMOUNT": "Informe um valor maior que zero",
+        "DESCRIPTION_PLACEHOLDER_INCOME": "Ex.: instalação elétrica, mensalidade",
+        "DESCRIPTION_PLACEHOLDER_EXPENSE": "Ex.: aluguel, fornecedor de material",
+        "STATUS_HINT": {
+          "PLANNED_INCOME": "O dinheiro ainda não entrou",
+          "PAID_INCOME": "O dinheiro já entrou",
+          "PLANNED_EXPENSE": "O dinheiro ainda não saiu",
+          "PAID_EXPENSE": "O dinheiro já saiu"
+        },
+        "PAID_ON_INCOME": "Recebido em",
+        "PAID_ON_EXPENSE": "Pago em",
+        "REQUIRED_PAID_ON": "Informe a data",
+        "FUTURE_PAID_ON": "A data não pode ser futura",
+        "SINGLE_ACCOUNT_INCOME": "Entra na conta {account}.",
+        "SINGLE_ACCOUNT_EXPENSE": "Sai da conta {account}.",
+        "NO_CATEGORY": "Sem categoria",
+        "MORE_DETAILS": "Mais detalhes",
+        "MORE_DETAILS_HINT_INCOME": "Cliente, negociação e observações",
+        "MORE_DETAILS_HINT_EXPENSE": "Fornecedor, negociação e observações",
+        "CONTACT_INCOME": "Cliente",
+        "CONTACT_EXPENSE": "Fornecedor",
+        "SEARCH_CONTACT": "Buscar contato",
+        "SEARCH_DEAL": "Buscar negociação",
+        "NOTES_PLACEHOLDER": "Número do recibo, nota fiscal, combinados",
+        "REASON": "Motivo da alteração",
+        "REASON_PLACEHOLDER": "Ex.: valor digitado errado",
+        "REASON_HINT": "Este lançamento já foi confirmado. O motivo fica no histórico.",
+        "REQUIRED_REASON": "Informe o motivo",
+        "PIX_LOCKED": "Recebimento de uma cobrança Pix: valor, data e situação seguem a cobrança. Você pode organizar descrição, categoria, vencimento e observações.",
+        "SAVE_NEW": "Salvar lançamento",
+        "SAVE_CHANGES": "Salvar alterações",
+        "CHOOSE_ACCOUNT": "Escolha a conta"
       },
       "EMPTY_STEP_1": "Lance receitas e despesas, com vencimento e categoria.",
       "EMPTY_STEP_2": "Cobranças Pix pagas são lançadas aqui como receita.",
-      "EMPTY_STEP_3": "Veja o saldo do período e exporte para o contador."
+      "EMPTY_STEP_3": "Veja o saldo do período e exporte para o contador.",
+      "REFUND_BADGE": "Estorno"
     },
     "ACCOUNTS": {
       "TITLE": "Contas financeiras",
@@ -112,7 +142,8 @@
         "CURRENCY": "Moeda",
         "OPENING_BALANCE": "Saldo inicial",
         "STATUS": "Situação",
-        "ACTIONS": "Ações"
+        "ACTIONS": "Ações",
+        "CURRENT_BALANCE": "Saldo atual"
       },
       "FORM": {
         "CREATE_TITLE": "Nova conta",
@@ -157,8 +188,21 @@
       "OPEN": "Ver lançamento",
       "BACK": "Voltar ao Financeiro",
       "DUE_DATE": "Vencimento",
-      "PAID_AT": "Pago em",
-      "LOAD_ERROR": "Não foi possível carregar este lançamento."
+      "LOAD_ERROR": "Não foi possível carregar este lançamento.",
+      "PAID_AT_INCOME": "Recebido em",
+      "PAID_AT_EXPENSE": "Pago em",
+      "CONFIRMATION": "Confirmação",
+      "CONFIRMED_MANUAL": "Manual",
+      "CONFIRMED_PROVIDER": "Pelo provedor do Pix, conciliado com a cobrança",
+      "CONFIRMED_PIX_MANUAL": "Cobrança Pix marcada como paga por uma pessoa",
+      "CONFIRMED_PIX": "Cobrança Pix conciliada",
+      "REFUNDED": "Já estornado",
+      "OPEN_ORIGINAL": "Ver lançamento original",
+      "CATEGORY": "Categoria",
+      "NOTES": "Observações",
+      "REFUND": "Registrar estorno",
+      "CANCEL": "Cancelar lançamento",
+      "REFUNDS": "Estornos deste lançamento"
     },
     "PIX_RECEIPTS": {
       "TITLE": "Pix recebidos aguardando conciliação",
@@ -170,6 +214,124 @@
       "RECONCILE": "Registrar recebimento",
       "RECONCILED": "Pagamento Pix registrado no Financeiro.",
       "RECONCILE_ERROR": "Não foi possível registrar este pagamento Pix."
+    },
+    "HISTORY": {
+      "TITLE": "Histórico",
+      "DESCRIPTION": "Quem criou, alterou ou excluiu este lançamento e os valores antes e depois.",
+      "LOADING": "Carregando o histórico…",
+      "LOAD_ERROR": "Não foi possível carregar o histórico.",
+      "EMPTY": "Sem alterações registradas. Lançamentos anteriores a esta versão começam o histórico na próxima alteração.",
+      "EMPTY_VALUE": "vazio",
+      "LINK_CHANGED": "alterado",
+      "SYSTEM": "Sistema",
+      "ACTIONS": {
+        "CREATED": "Criado",
+        "UPDATED": "Alterado",
+        "DESTROYED": "Excluído"
+      },
+      "FIELDS": {
+        "amount": "Valor",
+        "status": "Situação",
+        "kind": "Tipo",
+        "paidAt": "Pago em",
+        "dueDate": "Vencimento",
+        "financeAccountId": "Conta financeira",
+        "dealId": "Negociação",
+        "contactId": "Contato",
+        "description": "Descrição",
+        "reversalOfId": "Estorno do lançamento"
+      },
+      "REASON": "Motivo",
+      "REMOVED_USER": "Usuário removido"
+    },
+    "SITUATIONS": {
+      "PLANNED_INCOME": "A receber",
+      "PLANNED_EXPENSE": "A pagar",
+      "PAID_INCOME": "Recebido",
+      "PAID_EXPENSE": "Pago",
+      "OVERDUE": "Vencido"
+    },
+    "VIEWS": {
+      "ALL": "Todos",
+      "RECEIVABLE": "A receber",
+      "PAYABLE": "A pagar",
+      "OVERDUE": "Vencidos",
+      "RECEIVED": "Recebidos",
+      "PAID": "Pagos",
+      "CANCELED": "Cancelados"
+    },
+    "PERIODS": {
+      "ALL": "Todo o período",
+      "THIS_MONTH": "Este mês",
+      "LAST_MONTH": "Mês passado",
+      "NEXT_30_DAYS": "Próximos 30 dias",
+      "THIS_YEAR": "Este ano",
+      "CUSTOM": "Escolher datas"
+    },
+    "ACTIONS": {
+      "BACK": "Voltar",
+      "REFUND_AMOUNT": "Valor devolvido",
+      "ABOVE_BALANCE": "O máximo é {amount}",
+      "SETTLE": {
+        "INCOME": {
+          "TITLE": "Confirmar recebimento",
+          "DESCRIPTION": "{amount} de “{name}” entra no saldo realizado.",
+          "DATE": "Recebido em",
+          "CONFIRM": "Confirmar recebimento",
+          "SUCCESS": "Recebimento confirmado"
+        },
+        "EXPENSE": {
+          "TITLE": "Confirmar pagamento",
+          "DESCRIPTION": "{amount} de “{name}” sai do saldo realizado.",
+          "DATE": "Pago em",
+          "CONFIRM": "Confirmar pagamento",
+          "SUCCESS": "Pagamento confirmado"
+        }
+      },
+      "REFUND": {
+        "INCOME": {
+          "TITLE": "Registrar estorno",
+          "DESCRIPTION": "Use quando o dinheiro voltou para o cliente. O recebimento continua registrado e a devolução entra como saída. Nenhum valor é enviado pelo EIXO.",
+          "DATE": "Devolvido em",
+          "CONFIRM": "Registrar estorno",
+          "SUCCESS": "Estorno registrado"
+        },
+        "EXPENSE": {
+          "TITLE": "Registrar estorno",
+          "DESCRIPTION": "Use quando o fornecedor devolveu o dinheiro. O pagamento continua registrado e a devolução entra como entrada.",
+          "DATE": "Devolvido em",
+          "CONFIRM": "Registrar estorno",
+          "SUCCESS": "Estorno registrado"
+        }
+      },
+      "CANCEL": {
+        "INCOME": {
+          "TITLE": "Cancelar lançamento",
+          "DESCRIPTION": "“{name}” sai de todos os totais e continua no histórico. Se o dinheiro entrou e foi devolvido, registre um estorno.",
+          "CONFIRM": "Cancelar lançamento",
+          "SUCCESS": "Lançamento cancelado"
+        },
+        "EXPENSE": {
+          "TITLE": "Cancelar lançamento",
+          "DESCRIPTION": "“{name}” sai de todos os totais e continua no histórico. Se o dinheiro saiu e voltou, registre um estorno.",
+          "CONFIRM": "Cancelar lançamento",
+          "SUCCESS": "Lançamento cancelado"
+        }
+      },
+      "REOPEN": {
+        "INCOME": {
+          "TITLE": "Voltar para a receber",
+          "DESCRIPTION": "“{name}” deixa de contar como recebido e volta para o que falta receber.",
+          "CONFIRM": "Voltar para a receber",
+          "SUCCESS": "Lançamento de volta para a receber"
+        },
+        "EXPENSE": {
+          "TITLE": "Voltar para a pagar",
+          "DESCRIPTION": "“{name}” deixa de contar como pago e volta para o que falta pagar.",
+          "CONFIRM": "Voltar para a pagar",
+          "SUCCESS": "Lançamento de volta para a pagar"
+        }
+      }
     }
   }
 }

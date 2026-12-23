@@ -115,7 +115,9 @@ class AiAgents::Memory::FactSet
   def remove(key, now)
     return unless facts[key] && facts[key]['status'] != 'removed'
 
-    store(key, { 'value' => nil, 'source' => 'customer', 'status' => 'removed' }, now)
+    # Asked to forget: the earlier values go too.
+    facts[key] = { 'source' => 'customer', 'status' => 'removed', 'updated_at' => now.utc.iso8601 }
+    key
   end
 
   def store(key, fact, now)

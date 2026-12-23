@@ -58,6 +58,7 @@ const removeAttachment = id => {
           icon="i-lucide-trash"
           color="slate"
           class="absolute top-1 ltr:right-1 rtl:left-1 !w-5 !h-5 transition-opacity duration-150 ease-in-out opacity-0 group-hover/image:opacity-100"
+          :aria-label="$t('COMMON.REMOVE')"
           @click="removeAttachment(attachment.resource.id)"
         />
       </div>
@@ -80,6 +81,7 @@ const removeAttachment = id => {
           color="slate"
           size="xs"
           class="shrink-0 !h-5 !w-5"
+          :aria-label="$t('COMMON.REMOVE')"
           @click="removeAttachment(attachment.resource.id)"
         />
       </div>

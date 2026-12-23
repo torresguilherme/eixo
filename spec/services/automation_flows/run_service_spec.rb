@@ -265,7 +265,7 @@ RSpec.describe AutomationFlows::RunService do
       expect(deal.crm_tasks.pluck(:title)).to eq(['Landed'])
     end
 
-    it 'jumps backward to form a loop bounded by MAX_STEPS' do
+    it 'stops a backward jump that loops without a wait or a question' do
       flow = flow_with_steps([
                                labeled_action('loop', 'Tick'),
                                { kind: 'goto', payload: { 'label' => 'loop' } }
@@ -275,15 +275,27 @@ RSpec.describe AutomationFlows::RunService do
       described_class.new(run: run).perform
 
       expect(run.reload).to be_skipped
+      expect(run.skip_reason).to eq('loop_without_pause')
+      # The action ran once; the loop did not repeat it.
+      expect(deal.crm_tasks.pluck(:title)).to eq(['Tick'])
+    end
+
+    it 'stops a run that reaches the step limit across passes' do
+      flow = flow_with_steps([labeled_action('only', 'Tick')])
+      run = create(:automation_flow_run, account: account, automation_flow: flow, deal: deal,
+                                         steps_executed: AutomationFlows::RunLimits::MAX_STEPS)
+
+      described_class.new(run: run).perform
+
+      expect(run.reload).to be_skipped
       expect(run.skip_reason).to eq('too_many_steps')
-      # The loop ran until the ceiling: about MAX_STEPS action executions.
-      expect(deal.crm_tasks.count).to be > 0
+      expect(deal.crm_tasks.count).to eq(0)
     end
 
     it 'skips the run when the goto label does not exist' do
-      flow = flow_with_steps([
-                               { kind: 'goto', payload: { 'label' => 'missing' } }
-                             ])
+      # Saving refuses a broken jump now; a flow saved before that check can still hold one.
+      flow = flow_with_steps([{ kind: 'end', payload: {} }])
+      flow.steps.first.update!(kind: 'goto', payload: { 'label' => 'missing' })
       run = create(:automation_flow_run, account: account, automation_flow: flow, deal: deal)
 
       described_class.new(run: run).perform

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useAlert } from 'dashboard/composables';
 import PixReceiptsAPI from 'dashboard/api/finance/pixReceipts';
 import {
@@ -20,7 +20,7 @@ const props = defineProps({
 const emit = defineEmits(['reconciled']);
 const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
-const { isAdmin } = useAdmin();
+const { canConfirmFinance } = useFinanceAccess();
 const saving = ref(false);
 
 const status = computed(() =>
@@ -52,7 +52,9 @@ const reconcile = async () => {
     useAlert(t('FINANCE.PIX_RECEIPTS.RECONCILED'));
   } catch (error) {
     useAlert(
-      error.response?.data?.error || t('FINANCE.PIX_RECEIPTS.RECONCILE_ERROR')
+      error.response?.data?.error ||
+        error.response?.data?.message ||
+        t('FINANCE.PIX_RECEIPTS.RECONCILE_ERROR')
     );
   } finally {
     saving.value = false;
@@ -121,7 +123,7 @@ const reconcile = async () => {
         <span class="i-lucide-arrow-up-right size-3.5" />
       </router-link>
       <Button
-        v-else-if="isAdmin"
+        v-else-if="canConfirmFinance"
         size="sm"
         variant="faded"
         icon="i-lucide-receipt"

@@ -1,4 +1,8 @@
 class ProposalItem < ApplicationRecord
+  include CanonicalMoney
+
+  canonical_money :unit_price, :discount
+
   belongs_to :account
   belongs_to :proposal, inverse_of: :proposal_items
   belongs_to :catalog_product, optional: true

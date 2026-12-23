@@ -1,71 +1,51 @@
 <script setup>
 import { flowEventLabel } from 'dashboard/helper/crm/flowEvents';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
-import { useStore } from 'dashboard/composables/store';
 import { useCrmAutomationFlowsStore } from 'dashboard/stores/crm/automationFlows';
-import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
+import { useRoute, useRouter } from 'vue-router';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import EmptyStateLayout from 'dashboard/components-next/EmptyStateLayout.vue';
-import Label from 'dashboard/components-next/label/Label.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
 
 import ModulePageLayout from 'dashboard/components-next/page/ModulePageLayout.vue';
-import FlowFormDialog from '../components/automations/FlowFormDialog.vue';
 
 const { t } = useI18n();
-const store = useStore();
+const route = useRoute();
+const router = useRouter();
 const flowsStore = useCrmAutomationFlowsStore();
-// The flow dialog offers the move-stage action, whose options come from the pipelines.
-const pipelinesStore = useCrmPipelinesStore();
-
-const dialogRef = ref(null);
 
 const flows = computed(() => flowsStore.getFlows);
 const uiFlags = computed(() => flowsStore.getUIFlags);
 const isLoading = computed(
   () => uiFlags.value.fetchingList && !flows.value.length
 );
-const isSubmitting = computed(
-  () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
-);
-
 const eventLabel = eventName => flowEventLabel(t, eventName);
 
 const initialize = async () => {
   try {
-    await Promise.all([
-      flowsStore.get(),
-      pipelinesStore.get().catch(() => {}),
-      // The channel binding selector lists the account inboxes.
-      store.dispatch('inboxes/get').catch(() => {}),
-    ]);
+    await flowsStore.get();
   } catch (error) {
     useAlert(error.message || t('CRM.AUTOMATIONS.LOAD_ERROR'));
   }
 };
 
-const openCreate = () => dialogRef.value?.open();
+// The editor has its own page, so the drawing gets the whole screen.
+const openCreate = () =>
+  router.push({
+    name: 'crm_automations_new',
+    params: { accountId: route.params.accountId },
+  });
 
-const openEdit = flow => dialogRef.value?.open(flow);
-
-const handleSubmit = async payload => {
-  try {
-    if (payload.id) {
-      await flowsStore.update(payload.id, payload);
-      useAlert(t('CRM.AUTOMATIONS.UPDATED'));
-    } else {
-      await flowsStore.create(payload);
-      useAlert(t('CRM.AUTOMATIONS.CREATED'));
-    }
-    dialogRef.value?.close();
-  } catch (error) {
-    useAlert(error.message || t('CRM.AUTOMATIONS.SAVE_ERROR'));
-  }
-};
+const openEdit = flow =>
+  router.push({
+    name: 'crm_automations_edit',
+    params: { accountId: route.params.accountId, flowId: flow.id },
+  });
 
 const handleToggle = async flow => {
   try {
@@ -121,45 +101,49 @@ onMounted(initialize);
       </template>
     </EmptyStateLayout>
 
-    <div v-else class="flex flex-col gap-3 p-6">
+    <div v-else class="flex flex-col gap-3 p-4 sm:p-6">
       <article
         v-for="flow in flows"
         :key="flow.id"
         class="flex items-start gap-4 p-4 border rounded-lg border-n-weak"
       >
         <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2">
-            <h2 class="mb-0 text-base font-medium truncate text-n-slate-12">
-              {{ flow.name }}
-            </h2>
-            <Label
-              :label="eventLabel(flow.eventName)"
-              :color="flow.active ? 'teal' : 'slate'"
-              compact
-            />
-          </div>
+          <h2 class="mb-0 text-base font-medium break-words text-n-slate-12">
+            {{ flow.name }}
+          </h2>
           <p v-if="flow.description" class="mt-1 mb-0 text-sm text-n-slate-11">
             {{ flow.description }}
           </p>
-          <p class="mt-1 mb-0 text-xs text-n-slate-10">
-            {{ t('CRM.AUTOMATIONS.STEP_COUNT', { count: flow.steps.length }) }}
-          </p>
+          <div
+            class="flex flex-wrap items-center gap-x-2 mt-1 text-xs text-n-slate-11"
+          >
+            <span>{{ eventLabel(flow.eventName) }}</span>
+            <span class="w-px h-3 bg-n-strong" />
+            <span>
+              {{
+                t('CRM.AUTOMATIONS.STEP_COUNT', { count: flow.steps.length })
+              }}
+            </span>
+          </div>
         </div>
 
         <div class="flex items-center gap-1">
-          <Button
-            :icon="
-              flow.active ? 'i-lucide-toggle-right' : 'i-lucide-toggle-left'
-            "
-            :color="flow.active ? 'teal' : 'slate'"
-            variant="ghost"
-            size="xs"
+          <span class="text-xs text-n-slate-11">
+            {{
+              flow.active
+                ? t('CRM.AUTOMATIONS.FORM.ACTIVE')
+                : t('CRM.AUTOMATIONS.FORM.INACTIVE')
+            }}
+          </span>
+          <Switch
+            class="mx-1"
+            :model-value="flow.active"
             :aria-label="
               flow.active
                 ? t('CRM.AUTOMATIONS.DEACTIVATE')
                 : t('CRM.AUTOMATIONS.ACTIVATE')
             "
-            @click="handleToggle(flow)"
+            @update:model-value="handleToggle(flow)"
           />
           <Button
             icon="i-lucide-pencil"
@@ -181,11 +165,5 @@ onMounted(initialize);
         </div>
       </article>
     </div>
-
-    <FlowFormDialog
-      ref="dialogRef"
-      :is-submitting="isSubmitting"
-      @submit="handleSubmit"
-    />
   </ModulePageLayout>
 </template>

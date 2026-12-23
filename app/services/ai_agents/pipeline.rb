@@ -18,34 +18,16 @@ class AiAgents::Pipeline
       action == :handoff
     end
 
+    # The customer only closed the subject: there is nothing to answer.
+    def silent?
+      action == :silent
+    end
+
     def loop_limit_reached?(limits)
       state.no_progress >= limits.loop_limit
     end
   end
 
-  FEEDBACK = {
-    'invalid_format' => 'a resposta não veio no formato JSON pedido',
-    'price_mismatch' => 'um preço não corresponde ao produto citado na lista',
-    'availability_mismatch' => 'a disponibilidade informada não confere com a lista',
-    'unverified_claim' => 'uma informação não está na fonte citada',
-    'unverified_amount' => 'um valor em dinheiro não corresponde a um produto da lista',
-    'unverified_time' => 'um horário não está nas informações da empresa',
-    'unverified_deadline' => 'um prazo não está nas informações da empresa',
-    'unverified_discount' => 'um desconto ou percentual não está nas informações da empresa',
-    'payment_claim' => 'diz que um pagamento foi confirmado; você não confirma pagamentos',
-    'action_claim' => 'diz que você executou uma ação; você não executa ações',
-    'prompt_leak' => 'revela as suas instruções',
-    'impersonation' => 'diz que você é uma pessoa',
-    'repeated_reply' => 'repete uma resposta anterior',
-    'repeated_intro' => 'se apresenta de novo',
-    'asks_known' => 'pergunta algo que o cliente já informou',
-    'repeated_ask' => 'pergunta de novo algo que o cliente deixou sem resposta; siga o atendimento sem perguntar isso agora',
-    'personal_before_answer' => 'pede dados pessoais sem responder ao que o cliente perguntou; responda primeiro',
-    'unverified_attribute' => 'afirma uma característica, quantidade ou medida de um produto que não está na ' \
-                              'informação dele; diga que não tem essa informação e que a equipe confirma',
-    'unverified_coverage' => 'afirma atender ou entregar num local que não está nas informações da empresa; diga que ' \
-                             'a equipe confirma'
-  }.freeze
   MIN_TIME_LEFT = 5
 
   def initialize(agent:, config:, context:, facts:, state:, limits: agent.limits, message_id: nil, now: Time.current, # rubocop:disable Metrics/ParameterLists
@@ -84,30 +66,66 @@ class AiAgents::Pipeline
 
   def perform_turn
     messages = @context.messages
+    parsed = nil
     loop do
       response = ask(messages)
       parsed, verdict = evaluate(response.content)
-      return finish(parsed, verdict) if verdict && (parsed[:handoff] || verdict.ok?)
+      return conclude(parsed, verdict) if acceptable?(parsed, verdict)
 
-      codes = verdict&.codes || ['invalid_format']
-      @codes |= codes
+      @codes |= codes = verdict ? verdict.codes : ['invalid_format']
       break unless regenerate?
 
       @usage[:regenerations] += 1
-      messages += retry_messages(response.content, codes)
+      messages += AiAgents::Guard::Feedback.retry_messages(response.content, codes)
     end
-    safe_handoff
+    without_question(parsed) || safe_handoff
+  end
+
+  # A handover whose text was refused gets another try too: the customer deserves a real
+  # sentence instead of the ready-made one.
+  def acceptable?(parsed, verdict)
+    verdict && (parsed[:no_reply] || verdict.ok? || (parsed[:handoff] && !regenerate?))
+  end
+
+  # Only the question was wrong, twice: the answer goes without it.
+  def without_question(parsed)
+    return if parsed.nil?
+
+    reply = AiAgents::Guard::Questions.strip(parsed[:reply])
+    return if reply.blank? || reply == parsed[:reply]
+
+    trimmed = parsed.merge(reply: reply, asks: [])
+    verdict = guard.check(trimmed)
+    conclude(trimmed, verdict) if verdict.ok?
   end
 
   def evaluate(content)
     parsed = AiAgents::ResponseParser.parse(content)
+    return unless parsed
+
+    parsed = AiAgents::TeamPromise.apply(AiAgents::PersonRequest.apply(parsed, @context.customer_text))
+    parsed = check_silence(parsed) if parsed[:no_reply]
+    parsed = keep_handover(parsed) if parsed
     [parsed, parsed && guard.check(parsed)]
+  end
+
+  # Decided in the first draft, a handover stands in the second.
+  def keep_handover(parsed)
+    @handing ||= parsed[:handoff]
+    @handing && !parsed[:no_reply] ? parsed.merge(handoff: true) : parsed
+  end
+
+  # The model may stay silent only right after a closing, and never to a question.
+  def check_silence(parsed)
+    return parsed if @context.returning && @context.customer_text.exclude?('?')
+
+    parsed.merge(no_reply: false) if parsed[:reply].present?
   end
 
   def guard
     @guard ||= AiAgents::Guard.new(sources: @context.sources, rule_lines: @context.rule_lines, agent: @agent,
                                    facts: @facts, state: @state, recent_replies: @context.recent_replies,
-                                   customer_text: @context.customer_text)
+                                   customer_text: @context.customer_text, said: @context.said)
   end
 
   def ask(messages)
@@ -175,13 +193,8 @@ class AiAgents::Pipeline
     @usage[:regenerations] < @limits.max_regenerations && time_left >= MIN_TIME_LEFT
   end
 
-  def retry_messages(previous, codes)
-    reasons = codes.filter_map { |code| FEEDBACK[code] }.uniq
-    [{ role: 'assistant', content: previous.to_s.truncate(2000) },
-     { role: 'system', content: "O sistema recusou essa resposta porque #{reasons.join('; ')}. Escreva outra resposta, " \
-                                'no mesmo formato JSON, corrigindo isso e mantendo a parte que puder responder com segurança. ' \
-                                'Uma pergunta repetida pode ser omitida sem transferir. Se faltar informação, ' \
-                                'explique o que a equipe precisa confirmar.' }]
+  def conclude(parsed, verdict)
+    parsed[:no_reply] ? result(:silent, reply: nil, parsed: parsed) : finish(parsed, verdict)
   end
 
   def finish(parsed, verdict)
@@ -200,7 +213,7 @@ class AiAgents::Pipeline
 
   def safe_handoff
     @state.record_handoff
-    result(:handoff, reply: nil, reason: "resposta não passou na validação (#{@codes.join(', ')})")
+    result(:handoff, reply: nil, reason: "a resposta do agente foi barrada na conferência: #{AiAgents::Guard::Feedback.summary(@codes)}")
   end
 
   def result(action, reply:, reason: nil, parsed: nil, changed: [])

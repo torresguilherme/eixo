@@ -47,7 +47,7 @@ defineProps({
     </div>
     <div
       v-if="!isLoading"
-      class="card-body max-w-full w-full ml-auto mr-auto justify-between flex"
+      class="card-body max-w-full w-full ml-auto mr-auto justify-between flex flex-wrap sm:flex-nowrap gap-x-2"
     >
       <slot />
     </div>

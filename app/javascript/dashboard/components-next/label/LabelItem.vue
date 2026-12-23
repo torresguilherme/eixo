@@ -50,6 +50,7 @@ const handleMouseEnter = () => {
         xs
         faded
         icon="i-lucide-x"
+        :aria-label="$t('COMMON.REMOVE')"
         @click="handleRemoveLabel"
       />
     </div>

@@ -9,6 +9,16 @@
 class AiAgents::Guard::ClaimVerifier
   UNAVAILABLE = /sem estoque|indisponivel|esgotad|nao temos|acabou|em falta/
 
+  # The team will look into it: the model filed a promise as if it were done.
+  LEFT_TO_TEAM = Regexp.union(/\b(?:equipe|time)\b.{0,20}\b(?:vai|vao|pode|podera|confirma|verifica|confere)\b/,
+                              /\bpara a equipe (?:confirmar|verificar|conferir|cuidar)\b/,
+                              /\b(?:pass|repass|encaminh)(?:ar|ando)\b.{0,40}\b(?:equipe|time|eles)\b/)
+  # What a company says of itself ("a gente faz revisão") adds nothing to prove: the goods do.
+  SELF_WORDS = %w[faz fazem fazemos trabalha trabalhamos oferece oferecemos atendo atendemos servico servicos assistente virtual esta fica].freeze
+
+  REFUSAL = /\bnao\s(?:consigo|posso|tenho\scomo|da\spara|e\spossivel)\s
+             (?:confirmar|verificar|ver|fazer|reservar|agendar|registrar|emitir|garantir|prometer)\b/x
+
   def initialize(sources)
     @sources = sources
   end
@@ -35,7 +45,7 @@ class AiAgents::Guard::ClaimVerifier
   NEVER_TRUE = { 'payment_confirmed' => 'payment_claim', 'action_done' => 'action_claim' }.freeze
 
   def check(claim)
-    return if refusal?(claim[:value])
+    return if states_nothing?(claim)
     return NEVER_TRUE[claim[:type]] if NEVER_TRUE.key?(claim[:type])
 
     source = source_for(claim)
@@ -45,15 +55,29 @@ class AiAgents::Guard::ClaimVerifier
     check_against(claim, source)
   end
 
+  def states_nothing?(claim)
+    refusal?(claim[:value]) || left_to_team?(claim)
+  end
+
   # "Não consigo confirmar pagamentos": a refusal the model filed as a claim
   # states nothing about the company. The reply text itself is still checked
   # (Guard::PAYMENT, Guard::Grounding).
   def refusal?(value)
-    AiAgents::TextMatch.normalize(value).match?(/\bnao (consigo|posso|tenho como|da para|e possivel) (confirmar|verificar|ver)\b/)
+    AiAgents::TextMatch.normalize(value).match?(REFUSAL)
   end
 
+  # The reply itself is still read for money that arrived and things done
+  # (Guard::Commitments, Guard::Outcomes).
+  def left_to_team?(claim)
+    return false unless NEVER_TRUE.key?(claim[:type])
+
+    value = AiAgents::Guard::Statements.expand(claim[:value])
+    value.match?(LEFT_TO_TEAM) && !value.match?(AiAgents::Guard::Commitments::PAYMENT) && !value.match?(AiAgents::Guard::Commitments::ACTION)
+  end
+
+  # The code as cited, with or without the brackets it has in the instructions.
   def source_for(claim)
-    id = claim[:source].to_s.strip
+    id = claim[:source].to_s.delete('[]').strip
     @sources[id.upcase] || @sources[id]
   end
 
@@ -83,15 +107,26 @@ class AiAgents::Guard::ClaimVerifier
   end
 
   def price_ok?(claim, source)
-    return amount_written_in?(claim[:amount], source) unless source.kind == 'catalog'
-    return false unless claim[:amount].nil? || AiAgents::Guard::Money.same?(claim[:amount], source.price)
+    return amount_written_in?(claim[:amount], source) || amount_in_row?(claim, source) unless source.kind == 'catalog'
 
+    (claim[:amount].nil? || AiAgents::Guard::Money.same?(claim[:amount], source.price)) && same_product?(claim, source)
+  end
+
+  def same_product?(claim, source)
     claim[:product].blank? || AiAgents::TextMatch.contains?(source.name, claim[:product]) ||
       AiAgents::TextMatch.contains?(claim[:product], source.name) || AiAgents::TextMatch.similarity(source.name, claim[:product]) >= 0.5
   end
 
   def amount_written_in?(amount, source)
     amount.present? && AiAgents::Guard::Money.scan(source.text).any? { |found| AiAgents::Guard::Money.same?(found[:amount], amount) }
+  end
+
+  # A spreadsheet row ("Produto: Alinhamento | Preço: 120,00") writes the price without
+  # the currency: its header says it is one, and the row has to be about that product.
+  def amount_in_row?(claim, source)
+    return false if claim[:amount].blank? || claim[:product].blank? || !AiAgents::TextMatch.contains?(source.text, claim[:product])
+
+    AiAgents::Guard::Money.labelled(source.text).any? { |amount| AiAgents::Guard::Money.same?(amount, claim[:amount]) }
   end
 
   def availability_ok?(claim, source)
@@ -103,6 +138,8 @@ class AiAgents::Guard::ClaimVerifier
 
   def written_in?(claim, source)
     value = claim[:value].to_s
+    # "2 garçons adicionais": how many the customer wants is not in the list.
+    value = value.sub(/\A\s*\d+\s+/, '') if source.kind == 'catalog'
     return true if value.blank?
     # Numbers (days, percentages, hours) must all be in the source.
     return false unless (value.scan(/\d+/) - source.text.to_s.scan(/\d+/)).empty?
@@ -110,15 +147,17 @@ class AiAgents::Guard::ClaimVerifier
 
     # With its numbers already found in the source, a statement may carry a
     # bit more wording ("entregamos em até 8 km da loja").
-    shared_words(value, source.text) >= (value.match?(/\d/) ? 0.5 : 0.7)
+    shared_words(value, "#{source.title} #{source.text}") >= (value.match?(/\d/) ? 0.5 : 0.7)
   end
 
   # Share of the statement's content words (3+ letters) that are in the source.
   def shared_words(value, text)
     words = AiAgents::TextMatch.content_tokens(value).reject { |word| word.length < 3 }
+    words = (words - SELF_WORDS).presence || words
     return 1.0 if words.empty?
 
-    source_words = AiAgents::TextMatch.tokens(text).to_set
-    words.count { |word| source_words.include?(word) }.to_f / words.size
+    # By their first letters: "revisa" and "revisão", "garçons" and "garçom".
+    source_words = AiAgents::TextMatch.tokens(text).to_set { |word| word[0, 5] }
+    words.count { |word| source_words.include?(word[0, 5]) }.to_f / words.size
   end
 end

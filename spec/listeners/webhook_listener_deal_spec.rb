@@ -18,7 +18,7 @@ describe WebhookListener do
 
     expect(WebhookJob).to have_received(:perform_later).with(
       webhook.url, hash_including(event: 'deal_created', id: deal.id, pipeline_stage: { id: to_stage.id, name: 'Agendado' }),
-      :account_webhook, secret: webhook.secret, delivery_id: instance_of(String)
+      :account_webhook, secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
     )
   end
 

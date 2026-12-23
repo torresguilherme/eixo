@@ -1,3 +1,4 @@
+import { INSTALLATION_TYPES } from 'dashboard/constants/installationTypes';
 import { FEATURE_FLAGS } from '../../../../featureFlags';
 import { frontendURL } from '../../../../helper/URLHelper';
 import SettingsWrapper from '../SettingsWrapper.vue';
@@ -63,6 +64,10 @@ export default {
           component: AgentCapacityIndex,
           meta: {
             featureFlag: FEATURE_FLAGS.ADVANCED_ASSIGNMENT,
+            installationTypes: [
+              INSTALLATION_TYPES.CLOUD,
+              INSTALLATION_TYPES.ENTERPRISE,
+            ],
             permissions: ['administrator'],
           },
         },
@@ -72,6 +77,10 @@ export default {
           component: AgentCapacityCreate,
           meta: {
             featureFlag: FEATURE_FLAGS.ADVANCED_ASSIGNMENT,
+            installationTypes: [
+              INSTALLATION_TYPES.CLOUD,
+              INSTALLATION_TYPES.ENTERPRISE,
+            ],
             permissions: ['administrator'],
           },
         },
@@ -81,6 +90,10 @@ export default {
           component: AgentCapacityEdit,
           meta: {
             featureFlag: FEATURE_FLAGS.ADVANCED_ASSIGNMENT,
+            installationTypes: [
+              INSTALLATION_TYPES.CLOUD,
+              INSTALLATION_TYPES.ENTERPRISE,
+            ],
             permissions: ['administrator'],
           },
         },

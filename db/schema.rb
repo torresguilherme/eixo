@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_211208) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -56,6 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
     t.bigint "agent_capacity_policy_id"
     t.boolean "accepts_conversations", default: true, null: false
     t.boolean "accepts_calls", default: true, null: false
+    t.string "finance_permissions", default: [], null: false, array: true
     t.index ["account_id", "user_id"], name: "uniq_user_id_per_account_id", unique: true
     t.index ["account_id"], name: "index_account_users_on_account_id"
     t.index ["agent_capacity_policy_id"], name: "index_account_users_on_agent_capacity_policy_id"
@@ -605,6 +606,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
     t.jsonb "variables", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "steps_executed", default: 0, null: false
+    t.integer "messages_sent", default: 0, null: false
     t.index ["account_id"], name: "index_automation_flow_runs_on_account_id"
     t.index ["automation_flow_id"], name: "index_automation_flow_runs_on_automation_flow_id"
     t.index ["awaiting_message_id"], name: "index_automation_flow_runs_on_awaiting_message_id"
@@ -2070,6 +2073,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
     t.index ["account_id"], name: "index_finance_categories_on_account_id"
   end
 
+  create_table "finance_transaction_changes", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "finance_transaction_id", null: false
+    t.bigint "user_id"
+    t.string "action", null: false
+    t.jsonb "changed_fields", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.string "reason"
+    t.index ["account_id", "finance_transaction_id", "created_at"], name: "index_finance_transaction_changes_on_entry"
+  end
+
   create_table "finance_transactions", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "finance_account_id", null: false
@@ -2087,7 +2101,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
     t.datetime "paid_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "confirmed_at"
+    t.string "idempotency_key"
+    t.bigint "reversal_of_id"
+    t.integer "lock_version", default: 0, null: false
     t.index ["account_id", "due_date"], name: "index_finance_transactions_on_account_id_and_due_date"
+    t.index ["account_id", "idempotency_key"], name: "index_finance_transactions_on_account_id_and_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
     t.index ["account_id", "status"], name: "index_finance_transactions_on_account_id_and_status"
     t.index ["account_id"], name: "index_finance_transactions_on_account_id"
     t.index ["contact_id"], name: "index_finance_transactions_on_contact_id"
@@ -2096,6 +2115,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
     t.index ["finance_account_id"], name: "index_finance_transactions_on_finance_account_id"
     t.index ["finance_category_id"], name: "index_finance_transactions_on_finance_category_id"
     t.index ["pix_charge_id"], name: "index_finance_transactions_on_pix_charge_id", unique: true
+    t.index ["reversal_of_id"], name: "index_finance_transactions_on_reversal_of_id"
   end
 
   create_table "folders", force: :cascade do |t|
@@ -2380,6 +2400,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "webhook_token"
+    t.string "confirmation_source"
+    t.string "end_to_end_id"
     t.index ["account_id", "status"], name: "index_pix_charges_on_account_id_and_status"
     t.index ["account_id", "txid"], name: "index_pix_charges_on_account_id_and_txid", unique: true
     t.index ["account_id"], name: "index_pix_charges_on_account_id"
@@ -2847,6 +2869,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_022034) do
     t.jsonb "subscriptions", default: ["conversation_status_changed", "conversation_updated", "conversation_created", "contact_created", "contact_updated", "message_created", "message_updated", "webwidget_triggered"]
     t.string "name"
     t.string "secret"
+    t.datetime "last_delivery_at"
+    t.string "last_delivery_error"
     t.index ["account_id", "url"], name: "index_webhooks_on_account_id_and_url", unique: true
   end
 

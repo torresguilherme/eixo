@@ -3,6 +3,9 @@ module ContactBusinessModules
   extend ActiveSupport::Concern
 
   included do
+    # Declared before the associations so it runs before they drop the link.
+    before_destroy -> { FinanceTransaction.unlink!(self, :contact_id) }
+
     has_many :deals, dependent: :destroy_async
 
     has_many :tracking_clicks, dependent: :nullify

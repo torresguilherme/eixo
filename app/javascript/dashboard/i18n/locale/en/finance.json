@@ -26,8 +26,21 @@
       "OPEN": "View financial entry",
       "BACK": "Back to Finance",
       "DUE_DATE": "Due date",
-      "PAID_AT": "Paid at",
-      "LOAD_ERROR": "Could not load this financial entry."
+      "LOAD_ERROR": "Could not load this financial entry.",
+      "PAID_AT_INCOME": "Received on",
+      "PAID_AT_EXPENSE": "Paid on",
+      "CONFIRMATION": "Confirmation",
+      "CONFIRMED_MANUAL": "Manual",
+      "CONFIRMED_PROVIDER": "By the Pix provider, reconciled with the charge",
+      "CONFIRMED_PIX_MANUAL": "Pix charge marked as paid by a person",
+      "CONFIRMED_PIX": "Reconciled Pix charge",
+      "REFUNDED": "Already refunded",
+      "OPEN_ORIGINAL": "See original entry",
+      "CATEGORY": "Category",
+      "NOTES": "Notes",
+      "REFUND": "Register refund",
+      "CANCEL": "Cancel entry",
+      "REFUNDS": "Refunds of this entry"
     },
     "PIX_RECEIPTS": {
       "TITLE": "Pix payments awaiting reconciliation",
@@ -42,7 +55,8 @@
     },
     "STATUSES": {
       "PLANNED": "Planned",
-      "PAID": "Paid"
+      "PAID": "Paid",
+      "CANCELED": "Cancelled"
     },
     "ACCOUNT_KINDS": {
       "BANK": "Bank",
@@ -51,25 +65,24 @@
     },
     "OVERVIEW": {
       "TITLE": "Financial overview",
-      "SUBTITLE": "Track your income, expenses and balance by period.",
-      "INCOME": "Income",
-      "EXPENSE": "Expense",
-      "BALANCE": "Balance",
+      "SUBTITLE": "What came in, what went out and what is still to receive and pay.",
+      "BALANCE": "Realized balance",
       "CURRENCY": "Currency",
-      "PAID": "Paid",
-      "PLANNED": "Planned",
-      "PAID_PLANNED_BREAKDOWN": "Paid: {paid} · Planned: {planned}",
-      "BALANCE_BREAKDOWN": "Income: {income} · Expense: {expense}"
+      "BALANCE_HINT": "Received {received} − paid {paid}",
+      "RECEIVABLE": "To receive",
+      "PAYABLE": "To pay",
+      "PROJECTED": "Projected balance",
+      "PROJECTED_HINT": "Realized + to receive − to pay",
+      "OPEN_COUNT": "None open | 1 open | {count} open",
+      "OVERDUE_AMOUNT": "{amount} overdue",
+      "PERIOD": "Period",
+      "PERIOD_HINT": "What was paid counts on the payment date; what is open, on the due date. The balance leaves out the opening balance of the accounts."
     },
     "TRANSACTIONS": {
       "PAID_DEAL_HINT": "Received. If the sale closed, mark “{name}” as won.",
       "OPEN_DEAL": "View deal",
-      "MARK_PAID": "Mark as paid",
-      "MARK_PAID_SUCCESS": "Entry marked as paid",
       "NEW": "New entry",
       "SEARCH_PLACEHOLDER": "Search entries",
-      "KIND_ALL": "All types",
-      "STATUS_ALL": "All statuses",
       "ACCOUNT_ALL": "All accounts",
       "FROM": "From",
       "TO": "To",
@@ -88,31 +101,61 @@
         "DESCRIPTION": "Description",
         "ACCOUNT": "Account",
         "CATEGORY": "Category",
-        "KIND": "Type",
         "STATUS": "Status",
         "AMOUNT": "Amount",
-        "DUE_DATE": "Due date",
+        "DUE_DATE": "Date",
         "ACTIONS": "Actions"
       },
       "FORM": {
         "CREATE_TITLE": "New entry",
         "EDIT_TITLE": "Edit entry",
-        "KIND": "Type",
+        "KIND": "Entry type",
         "STATUS": "Status",
         "AMOUNT": "Amount",
         "DUE_DATE": "Due date",
-        "ACCOUNT": "Account",
+        "ACCOUNT": "Financial account",
         "CATEGORY": "Category",
         "DESCRIPTION": "Description",
-        "CONTACT": "Contact",
         "DEAL": "Deal",
         "NOTES": "Notes",
         "REQUIRED_ACCOUNT": "Select the financial account",
-        "INVALID_AMOUNT": "The amount must be zero or greater"
+        "INVALID_AMOUNT": "Enter an amount greater than zero",
+        "DESCRIPTION_PLACEHOLDER_INCOME": "E.g. wiring service, monthly fee",
+        "DESCRIPTION_PLACEHOLDER_EXPENSE": "E.g. rent, material supplier",
+        "STATUS_HINT": {
+          "PLANNED_INCOME": "The money has not arrived",
+          "PAID_INCOME": "The money has arrived",
+          "PLANNED_EXPENSE": "The money has not gone out",
+          "PAID_EXPENSE": "The money has gone out"
+        },
+        "PAID_ON_INCOME": "Received on",
+        "PAID_ON_EXPENSE": "Paid on",
+        "REQUIRED_PAID_ON": "Enter the date",
+        "FUTURE_PAID_ON": "The date cannot be in the future",
+        "SINGLE_ACCOUNT_INCOME": "Goes into {account}.",
+        "SINGLE_ACCOUNT_EXPENSE": "Comes out of {account}.",
+        "NO_CATEGORY": "No category",
+        "MORE_DETAILS": "More details",
+        "MORE_DETAILS_HINT_INCOME": "Customer, deal and notes",
+        "MORE_DETAILS_HINT_EXPENSE": "Supplier, deal and notes",
+        "CONTACT_INCOME": "Customer",
+        "CONTACT_EXPENSE": "Supplier",
+        "SEARCH_CONTACT": "Search contacts",
+        "SEARCH_DEAL": "Search deals",
+        "NOTES_PLACEHOLDER": "Receipt or invoice number, agreements",
+        "REASON": "Reason for the change",
+        "REASON_PLACEHOLDER": "E.g. wrong amount typed",
+        "REASON_HINT": "This entry was already confirmed. The reason stays in its history.",
+        "REQUIRED_REASON": "Enter the reason",
+        "PIX_LOCKED": "Receipt of a Pix charge: amount, date and status follow the charge. You can organize the description, category, due date and notes.",
+        "SAVE_NEW": "Save entry",
+        "SAVE_CHANGES": "Save changes",
+        "CHOOSE_ACCOUNT": "Choose the account"
       },
       "EMPTY_STEP_1": "Record income and expenses, with due date and category.",
       "EMPTY_STEP_2": "Paid Pix charges are posted here as income.",
-      "EMPTY_STEP_3": "See the period balance and export it for your accountant."
+      "EMPTY_STEP_3": "See the period balance and export it for your accountant.",
+      "REFUND_BADGE": "Refund"
     },
     "ACCOUNTS": {
       "TITLE": "Financial accounts",
@@ -131,7 +174,8 @@
         "CURRENCY": "Currency",
         "OPENING_BALANCE": "Opening balance",
         "STATUS": "Status",
-        "ACTIONS": "Actions"
+        "ACTIONS": "Actions",
+        "CURRENT_BALANCE": "Current balance"
       },
       "FORM": {
         "CREATE_TITLE": "New account",
@@ -169,6 +213,124 @@
         "COLOR": "Color",
         "ACTIVE": "Active",
         "REQUIRED_NAME": "The category name is required"
+      }
+    },
+    "HISTORY": {
+      "TITLE": "History",
+      "DESCRIPTION": "Who created, changed or deleted this entry and the values before and after.",
+      "LOADING": "Loading the history…",
+      "LOAD_ERROR": "Could not load the history.",
+      "EMPTY": "No changes recorded. Entries made before this version start their history at the next change.",
+      "EMPTY_VALUE": "empty",
+      "LINK_CHANGED": "changed",
+      "SYSTEM": "System",
+      "ACTIONS": {
+        "CREATED": "Created",
+        "UPDATED": "Changed",
+        "DESTROYED": "Deleted"
+      },
+      "FIELDS": {
+        "amount": "Amount",
+        "status": "Status",
+        "kind": "Type",
+        "paidAt": "Paid on",
+        "dueDate": "Due date",
+        "financeAccountId": "Financial account",
+        "dealId": "Deal",
+        "contactId": "Contact",
+        "description": "Description",
+        "reversalOfId": "Refund of entry"
+      },
+      "REASON": "Reason",
+      "REMOVED_USER": "Removed user"
+    },
+    "SITUATIONS": {
+      "PLANNED_INCOME": "To receive",
+      "PLANNED_EXPENSE": "To pay",
+      "PAID_INCOME": "Received",
+      "PAID_EXPENSE": "Paid",
+      "OVERDUE": "Overdue"
+    },
+    "VIEWS": {
+      "ALL": "All",
+      "RECEIVABLE": "To receive",
+      "PAYABLE": "To pay",
+      "OVERDUE": "Overdue",
+      "RECEIVED": "Received",
+      "PAID": "Paid",
+      "CANCELED": "Cancelled"
+    },
+    "PERIODS": {
+      "ALL": "All time",
+      "THIS_MONTH": "This month",
+      "LAST_MONTH": "Last month",
+      "NEXT_30_DAYS": "Next 30 days",
+      "THIS_YEAR": "This year",
+      "CUSTOM": "Choose dates"
+    },
+    "ACTIONS": {
+      "BACK": "Back",
+      "REFUND_AMOUNT": "Amount returned",
+      "ABOVE_BALANCE": "The maximum is {amount}",
+      "SETTLE": {
+        "INCOME": {
+          "TITLE": "Confirm receipt",
+          "DESCRIPTION": "{amount} from “{name}” joins the realized balance.",
+          "DATE": "Received on",
+          "CONFIRM": "Confirm receipt",
+          "SUCCESS": "Receipt confirmed"
+        },
+        "EXPENSE": {
+          "TITLE": "Confirm payment",
+          "DESCRIPTION": "{amount} for “{name}” leaves the realized balance.",
+          "DATE": "Paid on",
+          "CONFIRM": "Confirm payment",
+          "SUCCESS": "Payment confirmed"
+        }
+      },
+      "REFUND": {
+        "INCOME": {
+          "TITLE": "Register refund",
+          "DESCRIPTION": "Use it when the money went back to the customer. The receipt stays registered and the return counts as money out. EIXO does not send any money.",
+          "DATE": "Returned on",
+          "CONFIRM": "Register refund",
+          "SUCCESS": "Refund registered"
+        },
+        "EXPENSE": {
+          "TITLE": "Register refund",
+          "DESCRIPTION": "Use it when the supplier returned the money. The payment stays registered and the return counts as money in.",
+          "DATE": "Returned on",
+          "CONFIRM": "Register refund",
+          "SUCCESS": "Refund registered"
+        }
+      },
+      "CANCEL": {
+        "INCOME": {
+          "TITLE": "Cancel entry",
+          "DESCRIPTION": "“{name}” leaves every total and stays in the history. If the money arrived and went back, register a refund.",
+          "CONFIRM": "Cancel entry",
+          "SUCCESS": "Entry cancelled"
+        },
+        "EXPENSE": {
+          "TITLE": "Cancel entry",
+          "DESCRIPTION": "“{name}” leaves every total and stays in the history. If the money went out and came back, register a refund.",
+          "CONFIRM": "Cancel entry",
+          "SUCCESS": "Entry cancelled"
+        }
+      },
+      "REOPEN": {
+        "INCOME": {
+          "TITLE": "Back to receive",
+          "DESCRIPTION": "“{name}” no longer counts as received and goes back to what is still to receive.",
+          "CONFIRM": "Set back to receive",
+          "SUCCESS": "Entry set back to receive"
+        },
+        "EXPENSE": {
+          "TITLE": "Back to pay",
+          "DESCRIPTION": "“{name}” no longer counts as paid and goes back to what is still to pay.",
+          "CONFIRM": "Set back to pay",
+          "SUCCESS": "Entry set back to pay"
+        }
       }
     }
   }

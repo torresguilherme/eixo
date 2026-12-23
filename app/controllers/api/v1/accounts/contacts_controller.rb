@@ -39,7 +39,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
 
     source_params = { source_provider: 'csv', import_file: params[:import_file] }
     data_import = DataImports::CreationService.new(account: Current.account, initiated_by: Current.user, source_params: source_params).perform
-    return render json: { error: 'Another data import is already in progress.' }, status: :unprocessable_entity unless data_import
+    return render json: { error: I18n.t('errors.data_import.already_running') }, status: :unprocessable_entity unless data_import
 
     head :ok
   rescue ArgumentError => e

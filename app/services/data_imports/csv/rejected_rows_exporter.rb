@@ -6,18 +6,24 @@ class DataImports::Csv::RejectedRowsExporter
   def perform
     return if @data_import.items.failed.none?
 
-    headers = @data_import.source_metadata.fetch('headers').excluding('errors')
     Tempfile.create(['rejected-contacts', '.csv']) do |file|
-      file.write(DataImports::Csv::RejectedRowsFormat.generate_headers(headers + ['errors']))
-      @data_import.items.failed.find_each do |item|
-        values = headers.map { |header| item.metadata.fetch('fields')[header] } + [item.last_error_message]
-        file.write(DataImports::Csv::RejectedRowsFormat.generate_line(values))
-      end
+      file.write("\uFEFF") # so that Excel reads the accents
+      write_rows(file)
       upload_file(file)
     end
   end
 
   private
+
+  def write_rows(file)
+    separator = SpreadsheetFormat.separator(@data_import.account.locale)
+    headers = @data_import.source_metadata.fetch('headers').excluding('errors')
+    file.write(DataImports::Csv::RejectedRowsFormat.generate_headers(headers + ['errors'], separator: separator))
+    @data_import.items.failed.find_each do |item|
+      values = headers.map { |header| item.metadata.fetch('fields')[header] } + [item.last_error_message]
+      file.write(DataImports::Csv::RejectedRowsFormat.generate_line(values, separator: separator))
+    end
+  end
 
   def upload_file(file)
     file.rewind

@@ -105,6 +105,7 @@
     },
     "SETTINGS": "Configurações",
     "FORM": {
+      "ICON": "Escolher o ícone da equipe",
       "UPDATE": "Salvar equipe",
       "CREATE": "Criar equipe",
       "NAME": {

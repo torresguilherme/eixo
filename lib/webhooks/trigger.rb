@@ -31,6 +31,11 @@ class Webhooks::Trigger
     handle_failure(e)
   end
 
+  # Same request, but the failure reaches the caller.
+  def deliver!
+    perform_request
+  end
+
   def handle_failure(error)
     handle_error(error)
     Rails.logger.warn "Exception: Invalid webhook URL #{@url} : #{error.message}"

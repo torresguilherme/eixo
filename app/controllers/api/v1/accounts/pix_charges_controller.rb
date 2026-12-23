@@ -1,5 +1,6 @@
 class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseController
   include PixFeatureGate
+  include PaymentAccess
   include FilterValues
 
   RESULTS_PER_PAGE = 25
@@ -14,12 +15,15 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
     return render_invalid_filter_value if invalid_filter_value?
 
     @current_page = params[:page] || 1
-    @include_finance = params[:deal_id].present? && Current.account.feature_enabled?('finance')
+    @include_finance = params[:deal_id].present? && finance_viewer?
     @pix_charges = filtered_charges
     @pix_charges_count = @pix_charges.total_count
+    @payments_visible = payment_access.deals.exists?(id: params[:deal_id]) if params[:deal_id].present?
   end
 
-  def show; end
+  def show
+    @include_finance = finance_viewer?
+  end
 
   def create
     attributes = permitted_params
@@ -60,8 +64,9 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
   end
 
   def destroy
-    @pix_charge.destroy!
-    head :ok
+    return head :ok if @pix_charge.destroy
+
+    render json: { error: @pix_charge.errors.full_messages.to_sentence }, status: :unprocessable_entity
   end
 
   # Members can read the account receiver (so they know where the money goes),
@@ -101,13 +106,11 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
   end
 
   def visible_proposal(id)
-    proposal = Current.account.proposals.find(id)
-    visible_deal(proposal.deal_id) if proposal.deal_id?
-    proposal
+    payment_access.proposals.find(id)
   end
 
   def visible_deal(id)
-    Current.account.deals.visible_to(Current.account_user).find(id)
+    payment_access.deals.find(id)
   end
 
   def create_linked_proposal_charge(attributes)
@@ -153,7 +156,8 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
   def proposal_balance(proposal)
     return unless proposal.total.positive?
 
-    [proposal.total - proposal.pix_charges.paid.sum(:amount), 0].max
+    charges = proposal.pix_charges
+    [proposal.total - charges.paid.sum(:amount) + charges.refunded_amount, 0].max
   end
 
   def paid_charge_if_settled(proposal)
@@ -169,7 +173,7 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
   end
 
   def base_charges
-    charges = Current.account.pix_charges.ordered.includes(:contact, :deal, :proposal, :created_by)
+    charges = payment_access.pix_charges.ordered.includes(:contact, :deal, :proposal, :created_by)
     @include_finance ? charges.includes(:finance_transaction) : charges
   end
 
@@ -191,7 +195,7 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
   end
 
   def fetch_charge
-    @pix_charge = Current.account.pix_charges.find(params[:id])
+    @pix_charge = payment_access.pix_charges.find(params[:id])
   end
 
   def permitted_params

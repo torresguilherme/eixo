@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useCrmPipelinesStore } from 'dashboard/stores/crm/pipelines';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -26,6 +27,7 @@ import HomeAiAgentCard from './components/HomeAiAgentCard.vue';
 const { t, locale } = useI18n();
 const { accountId, currentAccount } = useAccount();
 const { isAdmin } = useAdmin();
+const { canViewFinance } = useFinanceAccess();
 const currentUser = useMapGetter('getCurrentUser');
 const currentRole = useMapGetter('getCurrentRole');
 const inboxes = useMapGetter('inboxes/getInboxes');
@@ -48,7 +50,7 @@ const pipeline = computed(() =>
 const pipelineId = computed(() => pipeline.value?.id || null);
 const canSeePixSummary = computed(
   () =>
-    isAdmin.value &&
+    canViewFinance.value &&
     isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.PIX) &&
     isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.FINANCE)
 );

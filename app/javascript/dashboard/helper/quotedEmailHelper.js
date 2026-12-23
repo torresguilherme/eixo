@@ -1,4 +1,5 @@
-import { format, isValid as isValidDate, parseISO } from 'date-fns';
+import { isValid as isValidDate, parseISO } from 'date-fns';
+import { formatInLocale } from 'shared/helpers/timeHelper';
 import DOMPurify from 'dompurify';
 
 const NON_CONTENT_TAGS = new Set(['STYLE', 'SCRIPT', 'HEAD', 'TITLE']);
@@ -185,11 +186,11 @@ export const getEmailDate = lastEmail => {
  */
 export const formatQuotedEmailDate = date => {
   try {
-    return format(date, "EEE, MMM d, yyyy 'at' p");
+    return formatInLocale(date, "EEE, MMM d, yyyy 'at' p");
   } catch (error) {
     const fallbackDate = new Date(date);
     if (!Number.isNaN(fallbackDate.getTime())) {
-      return format(fallbackDate, "EEE, MMM d, yyyy 'at' p");
+      return formatInLocale(fallbackDate, "EEE, MMM d, yyyy 'at' p");
     }
   }
 

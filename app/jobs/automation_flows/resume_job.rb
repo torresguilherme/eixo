@@ -6,6 +6,9 @@ class AutomationFlows::ResumeJob < ApplicationJob
   queue_as :default
 
   def perform(run)
+    # A suspended account only pauses: the sweep picks the run up again after reactivation.
+    return unless run.account.active?
+
     # Capture the scheduled time before the claim clears it, so the expiry check still sees it.
     scheduled_at = run.resume_at
     was_awaiting = run.awaiting_reply?

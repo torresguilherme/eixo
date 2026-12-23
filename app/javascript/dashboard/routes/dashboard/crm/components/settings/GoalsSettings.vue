@@ -1,4 +1,7 @@
 <script setup>
+import { toMoneyParam } from 'dashboard/helper/money';
+import { DEFAULT_DEAL_CURRENCY } from 'dashboard/helper/crm/constants';
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
@@ -77,7 +80,7 @@ const updateGoal = goal => {
   }
   save({
     id: goal.id,
-    targetValue: Number(draft.targetValue) || 0,
+    targetValue: toMoneyParam(draft.targetValue),
     targetWonCount: Number(draft.targetWonCount) || 0,
   });
 };
@@ -86,7 +89,7 @@ const addGoal = async () => {
   const saved = await save({
     userId: newGoal.who === TEAM ? null : newGoal.who,
     periodStart: `${month.value}-01`,
-    targetValue: Number(newGoal.targetValue) || 0,
+    targetValue: toMoneyParam(newGoal.targetValue),
     targetWonCount: Number(newGoal.targetWonCount) || 0,
   });
   if (!saved) return;
@@ -142,10 +145,9 @@ onMounted(async () => {
         <span class="text-sm truncate text-n-slate-12">
           {{ whoLabel(goal) }}
         </span>
-        <Input
+        <MoneyInput
           v-model="draftOf(goal).targetValue"
-          type="number"
-          min="0"
+          :currency="DEFAULT_DEAL_CURRENCY"
           :aria-label="t('CRM.SETTINGS.GOALS.TARGET_VALUE')"
           @blur="updateGoal(goal)"
           @enter="updateGoal(goal)"
@@ -186,10 +188,9 @@ onMounted(async () => {
           class="w-full"
         />
       </label>
-      <Input
+      <MoneyInput
         v-model="newGoal.targetValue"
-        type="number"
-        min="0"
+        :currency="DEFAULT_DEAL_CURRENCY"
         :label="t('CRM.SETTINGS.GOALS.TARGET_VALUE')"
       />
       <Input

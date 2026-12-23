@@ -7,7 +7,9 @@
 class CrmPipeline::Deals::TimelineService
   LIMIT_PER_SOURCE = 50
 
-  pattr_initialize [:deal!]
+  # `account_user` is who will read it: payments and conversations follow what that member may
+  # open. Without one (nothing calls it so today) the whole story comes back.
+  pattr_initialize [:deal!, { account_user: nil }]
 
   def perform
     events = [created_event] + stage_events + task_events + conversation_events + automation_events
@@ -54,8 +56,18 @@ class CrmPipeline::Deals::TimelineService
     end
   end
 
+  def conversations
+    return deal.conversations if account_user.nil?
+
+    Conversations::PermissionFilterService.new(deal.conversations, account_user.user, account).perform
+  end
+
+  def payments
+    @payments ||= Finance::Access.new(account: account, account_user: account_user)
+  end
+
   def conversation_events
-    deal.conversations.includes(:inbox).order(last_activity_at: :desc).limit(LIMIT_PER_SOURCE).flat_map do |conversation|
+    conversations.includes(:inbox).order(last_activity_at: :desc).limit(LIMIT_PER_SOURCE).flat_map do |conversation|
       base = { id: conversation.display_id, channel_type: conversation.inbox&.channel_type, inbox: conversation.inbox&.name }
       last = conversation.messages.where(message_type: %i[incoming outgoing]).where(private: false).reorder(created_at: :desc).first
       [event('conversation_linked', 'conversations', conversation.created_at, base),
@@ -81,8 +93,8 @@ class CrmPipeline::Deals::TimelineService
   def pix_charges
     return [] unless module?('pix')
 
-    @pix_charges ||= account.pix_charges.where(deal_id: deal.id)
-                            .or(account.pix_charges.where(deal_id: nil, proposal_id: proposals.map(&:id)))
+    charges = payments.pix_charges
+    @pix_charges ||= charges.where(deal_id: deal.id).or(charges.where(deal_id: nil, proposal_id: proposals.map(&:id)))
                             .order(created_at: :desc).limit(LIMIT_PER_SOURCE).to_a
   end
 
@@ -95,7 +107,8 @@ class CrmPipeline::Deals::TimelineService
   end
 
   def finance_events
-    account.finance_transactions.where(pix_charge_id: pix_charges.map(&:id)).or(account.finance_transactions.where(deal_id: deal.id))
+    entries = payments.transactions
+    entries.where(pix_charge_id: pix_charges.map(&:id)).or(entries.where(deal_id: deal.id))
            .order(created_at: :desc).limit(LIMIT_PER_SOURCE).map do |entry|
       event('finance_recorded', 'finance', entry.created_at,
             id: entry.id, amount: entry.amount.to_f, kind: entry.kind, description: entry.description)

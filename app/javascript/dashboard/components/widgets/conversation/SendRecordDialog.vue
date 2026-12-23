@@ -158,7 +158,11 @@ const handleSend = async () => {
     useAlert(source.value.success);
     panelRef.value?.close();
   } catch (error) {
-    useAlert(error?.response?.data?.error || source.value.sendError);
+    useAlert(
+      error?.response?.data?.error ||
+        error?.response?.data?.message ||
+        source.value.sendError
+    );
   } finally {
     isSending.value = false;
   }

@@ -157,6 +157,7 @@ en:
     account:
       not_authorized: You are not authorized to access this account
       email_limit_exceeded: The daily email limit for this account has been reached
+      suspended: 'Account is suspended'
       reporting_timezone:
         invalid: is not a valid timezone
       support_email:
@@ -211,10 +212,32 @@ en:
       resolved: Conversation is resolved and does not accept new messages
       unread_counts:
         feature_not_enabled: Conversation unread counts feature not enabled for this account
+    api:
+      not_found: 'Resource could not be found'
+      not_allowed: 'You are not authorized to do this action'
+      invalid_token: 'Invalid Access Token'
     data_import:
+      already_running: 'Another data import is already in progress.'
       data_type:
         invalid: Invalid data type
       csv:
+        phone_unclear: 'The phone number is not clear. Include the area code, or the country code after a "+".'
+        columns: 'CSV column names must be present and unique.'
+        identity_column: 'Include a name, email, identifier, or phone_number column.'
+        no_rows: 'The CSV must contain at least one contact row.'
+        too_many_rows: 'The CSV exceeds the 250,000 row limit.'
+        too_many_values: 'Record %{row_number} has more values than column names.'
+        field_too_large: 'Record %{row_number} contains a field larger than 1 MiB.'
+        unsupported_format: 'Unsupported rejected contacts CSV format.'
+        choose_file: 'Choose a CSV file.'
+        extension: 'Choose a file with the .csv extension.'
+        empty_file: 'The CSV file must not be empty.'
+        file_too_large: 'The CSV file must be 50 MiB or smaller.'
+        identifiers_conflict: 'The identifiers match different contacts.'
+        unknown_labels: 'Unknown labels: %{labels}'
+        already_exists: 'A contact with these identifiers already exists.'
+        malformed: 'The file is damaged near line %{row_number}. Open it in a spreadsheet, save it again as CSV and try once more.'
+        run_failed: 'The import could not finish. Resume the import to try again.'
         blank_format_marker: 'Record %{row_number} has a blank %{column} value. Keep %{version} in this column for every row. Import new contacts in a separate CSV without this column.'
     contact_identity:
       signing_key:
@@ -863,8 +886,27 @@ en:
     system_name: 'Automation System'
     create_deal:
       default_name: 'Conversation #%{display_id}'
+  money:
+    invalid_format: 'must be a number with a dot for decimals, like 1500.50'
   finance:
     default_account_name: 'Cash'
+    transactions:
+      confirmed_not_deletable: 'An entry that was confirmed cannot be deleted. Cancel it instead; it stays in the history. A Pix receipt follows its charge.'
+      transition_not_allowed: 'cannot change to this from the current one'
+      canceled_is_frozen: 'A cancelled entry cannot be edited. Set it back to planned first.'
+      refund_only_cancels: 'A refund cannot be edited. Cancel it and register it again.'
+      refunded_is_locked: 'This entry has a refund. Cancel the refund before changing the payment.'
+      reason_required: 'is required to change an entry that was confirmed'
+      paid_in_the_future: 'cannot be in the future'
+      not_refundable: 'Only a confirmed entry that was not fully refunded can be refunded.'
+      refund_above_balance: 'is larger than what is left of the original amount'
+      refund_description: 'Refund: %{description}'
+      outdated: 'This entry was changed while you had it open. Reload it and try again.'
+      already_saved: 'This entry was already saved with other details. Reload the list before trying again.'
+      record_deleted: 'Linked record deleted: %{name}'
+      record_merged: 'Contact merged: %{name}'
+    accounts:
+      currency_locked: 'cannot change while the account has entries. Create another account for the new currency.'
     pix_receipts:
       account_required: 'Set up an active financial account before reconciling this payment.'
   pix:
@@ -873,6 +915,7 @@ en:
     deal_balance: 'must be within the available balance of a deal in BRL'
     proposal_deal_mismatch: 'This proposal belongs to a different deal.'
     receipt_already_recorded: 'A recorded Pix receipt locks the amount, status and linked records.'
+    paid_not_deletable: 'A paid charge cannot be deleted. If the money went back, register a refund in Finance.'
   crm:
     follow_money:
       proposal_accepted: 'Automatic: proposal accepted'
@@ -986,6 +1029,9 @@ en:
       add_user: 'Add a user to this account'
       seed_data: 'Generate seed data'
       reset_cache: 'Reset frontend cache'
+      reset_cache_done: 'Cache cleared'
+      seed_data_started: 'Generating the sample data. It takes a few minutes.'
+      deletion_started: 'The account is being deleted.'
       reset_cache_description: 'This will clear the IndexedDB cache keys from redis. The next load will fetch the data from backend.'
       reset_cache_button: 'Reset Frontend Cache'
       seed_data_description: 'Click the button to generate seed data into this account for demos.'
@@ -1204,6 +1250,9 @@ en:
       super_admin: 'Super admins'
       confirmed: 'Confirmed'
       unconfirmed: 'Unconfirmed'
+      user: 'Users'
+      agent_bot: 'Bots'
+      platform_app: 'Platform apps'
     instance_status:
       description: 'Versions and connection status of the services this installation runs on.'
       details: 'Details'

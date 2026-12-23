@@ -2,12 +2,12 @@ class DataImports::Csv::RejectedRowsFormat
   VERSION_COLUMN = '__chatwoot_csv_format'.freeze
   VERSION = 'rejected-contacts-v1'.freeze
 
-  def self.generate_line(values)
-    CSVSafe.generate_line(escape(values) + [VERSION])
+  def self.generate_line(values, separator: ',')
+    CSVSafe.generate_line(escape(values) + [VERSION], col_sep: separator)
   end
 
-  def self.generate_headers(headers)
-    CSVSafe.generate_line(escape(headers) + [VERSION_COLUMN])
+  def self.generate_headers(headers, separator: ',')
+    CSVSafe.generate_line(escape(headers) + [VERSION_COLUMN], col_sep: separator)
   end
 
   def self.decode_headers(headers)
@@ -23,7 +23,7 @@ class DataImports::Csv::RejectedRowsFormat
       raise CustomExceptions::DataImport::InvalidCsvError,
             I18n.t('errors.data_import.csv.blank_format_marker', row_number: row_number, column: VERSION_COLUMN, version: VERSION)
     end
-    raise CustomExceptions::DataImport::InvalidCsvError, 'Unsupported rejected contacts CSV format.' unless fields[VERSION_COLUMN] == VERSION
+    raise CustomExceptions::DataImport::InvalidCsvError, I18n.t('errors.data_import.csv.unsupported_format') unless fields[VERSION_COLUMN] == VERSION
 
     fields.except(VERSION_COLUMN).transform_keys { |key| key.delete_prefix("'") }.transform_values { |value| value&.delete_prefix("'") }
   end

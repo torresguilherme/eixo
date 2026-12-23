@@ -127,6 +127,12 @@ class Message < ApplicationRecord
   # and a caller that pages backward by id from one of them would never load those with a higher id.
   scope :latest_first, -> { reorder(created_at: :desc, id: :desc) }
   scope :today, -> { where("date_trunc('day', created_at) = ?", Date.current) }
+  # What a person of the team told the customer, from EIXO or from the channel's own app.
+  scope :team_replies, lambda {
+    outgoing.where(private: false).merge(
+      where(sender_type: 'User').or(where("(messages.content_attributes #>> '{}')::jsonb ->> 'external_echo' = 'true'"))
+    )
+  }
   scope :not_forwarded, -> { where("(messages.content_attributes #>> '{}')::jsonb -> 'forwarded_message_id' IS NULL") }
   scope :voice_calls, -> { where(content_type: :voice_call) }
   scope :without_missed_call_messages, lambda {

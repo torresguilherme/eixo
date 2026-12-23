@@ -2,6 +2,7 @@
 import { computed, toRefs } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useCommercialContext } from 'dashboard/composables/crm/useCommercialContext';
 import { formatDealValue } from 'dashboard/helper/crm/dealFormatters';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -16,6 +17,7 @@ const props = defineProps({
 });
 const { t, locale } = useI18n();
 const { accountScopedRoute } = useAccount();
+const { canViewFinance } = useFinanceAccess();
 const { accountId, contactId, conversationId } = toRefs(props);
 const {
   context,
@@ -76,9 +78,11 @@ const records = computed(() => {
         title: entry.description,
         status: t(`FINANCE.STATUSES.${entry.status.toUpperCase()}`),
         value: formatMoney(entry.amount, entry.currency),
-        to: accountScopedRoute('finance_transaction_index', {
-          transactionId: entry.id,
-        }),
+        to: canViewFinance.value
+          ? accountScopedRoute('finance_transaction_index', {
+              transactionId: entry.id,
+            })
+          : null,
       })),
     },
   ].filter(group => group.items.length);
@@ -180,6 +184,12 @@ const paymentRows = computed(() => {
             </dd>
           </div>
         </dl>
+        <p
+          v-if="active.paymentsVisible === false"
+          class="mb-0 text-xs text-n-slate-11"
+        >
+          {{ t('COMMERCIAL_CONTEXT.PAYMENTS_PRIVATE') }}
+        </p>
         <slot
           name="dealActions"
           :active="active"
@@ -200,16 +210,18 @@ const paymentRows = computed(() => {
           </h3>
           <ul class="m-0 list-none p-0 text-sm">
             <li v-for="item in group.items" :key="item.id">
-              <RouterLink
-                :to="item.to"
-                class="flex flex-wrap items-baseline justify-between gap-x-2 py-1.5 text-n-brand hover:underline"
+              <component
+                :is="item.to ? 'RouterLink' : 'div'"
+                :to="item.to || undefined"
+                class="flex flex-wrap items-baseline justify-between gap-x-2 py-1.5"
+                :class="item.to ? 'text-n-brand hover:underline' : ''"
               >
                 <span class="min-w-0 break-words">{{ item.title }}</span>
                 <span class="text-xs text-n-slate-11">{{ item.status }}</span>
                 <span class="text-xs tabular-nums text-n-slate-12">{{
                   item.value
                 }}</span>
-              </RouterLink>
+              </component>
               <slot
                 v-if="item.charge"
                 name="chargeAction"

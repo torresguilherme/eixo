@@ -116,6 +116,12 @@ class AiAgent < ApplicationRecord
     settings['name_timing'].presence || 'when_useful'
   end
 
+  # Whether the agent answers again when the customer returns after the team closed the
+  # conversation (AiAgents::Attendance). Off unless the company turns it on.
+  def resume_after_close?
+    settings['resume_after_close'] == true
+  end
+
   def limits
     AiAgents::Limits.new(self)
   end

@@ -1,4 +1,8 @@
 class TrackingCampaign < ApplicationRecord
+  include CanonicalMoney
+
+  canonical_money :budget, :spend
+
   PROVIDERS = %w[google_ads meta_ads tiktok_ads microsoft_ads ga4 other_paid manual organic].freeze
   OBJECTIVES = %w[leads sales whatsapp branding].freeze
   STATUSES = %w[active paused ended].freeze

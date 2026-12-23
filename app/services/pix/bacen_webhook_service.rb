@@ -24,10 +24,10 @@ class Pix::BacenWebhookService
 
   def confirm(entry)
     charge = charge_for(entry[:txid])
-    return false if charge.nil?
+    return log_unmatched(entry) if charge.nil?
     return log_skip(charge, entry, 'amount_below_charge') unless covers?(charge, entry[:valor])
 
-    charge.confirm_payment!
+    charge.confirm_payment!(end_to_end_id: entry[:endToEndId].presence)
     true
   end
 
@@ -41,6 +41,14 @@ class Pix::BacenWebhookService
     BigDecimal(valor.to_s) >= charge.amount
   rescue ArgumentError, TypeError
     false
+  end
+
+  # A second Pix for a charge already paid is real money with nothing to confirm: it is
+  # logged for a person to check. The provider repeating the same notification is not.
+  def log_unmatched(entry)
+    paid = account.pix_charges.paid.where.not(end_to_end_id: [nil, entry[:endToEndId]])
+                  .find_by('LOWER(txid) = ?', entry[:txid].to_s.downcase)
+    paid && entry[:endToEndId].present? ? log_skip(paid, entry, 'already_paid_by_another_pix') : false
   end
 
   def log_skip(charge, entry, reason)

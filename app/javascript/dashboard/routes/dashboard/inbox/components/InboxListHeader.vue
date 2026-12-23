@@ -107,6 +107,7 @@ export default {
     <div class="relative flex items-center gap-1">
       <NextButton
         icon="i-lucide-sliders-vertical"
+        :aria-label="$t('INBOX.LIST.OPTIONS')"
         slate
         sm
         :variant="showInboxOptionMenu ? 'faded' : 'ghost'"

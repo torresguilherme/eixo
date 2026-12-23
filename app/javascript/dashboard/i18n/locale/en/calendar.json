@@ -107,7 +107,14 @@
         "CONNECTED": "Connected",
         "DISCONNECTED": "Disconnected",
         "ERROR": "Error"
-      }
+      },
+      "RECONNECT": "Connect again"
+    },
+    "SYNC_ERRORS": {
+      "REAUTHORIZE": "Google refused access. Connect the calendar again.",
+      "UNAVAILABLE": "Google did not answer. We will try again.",
+      "REJECTED": "Google did not accept this event. Check its date and time.",
+      "UNKNOWN": "The last sync failed."
     }
   }
 }

@@ -17,7 +17,7 @@ vi.mock('dashboard/composables', () => ({
 }));
 
 vi.mock('vue-i18n', () => ({
-  useI18n: () => ({ t: key => key }),
+  useI18n: () => ({ t: key => key, locale: { value: 'en' } }),
 }));
 
 const DialogStub = {

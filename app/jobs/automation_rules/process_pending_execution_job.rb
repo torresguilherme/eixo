@@ -4,8 +4,8 @@ class AutomationRules::ProcessPendingExecutionJob < ApplicationJob
   discard_on ActiveJob::DeserializationError
 
   def perform(pending_execution)
-    # Account flag off pauses (not skips): leave the row pending so re-enabling resumes it.
-    return unless pending_execution.account.feature_enabled?('delayed_automations')
+    # Account suspended or flag off pauses (not skips): leave the row pending so re-enabling resumes it.
+    return unless pending_execution.account.active? && pending_execution.account.feature_enabled?('delayed_automations')
     # Atomic claim: a duplicate enqueue (overlapping sweep or stale reclaim) loses here and returns.
     return unless pending_execution.claim!
 

@@ -25,11 +25,16 @@ class Pix::CommercialCharge
   private
 
   def validate_proposal_capacity!
-    charges = proposal.pix_charges.where.not(id: charge.id)
-    balance = proposal.total - charges.paid.or(charges.payable).sum(:amount)
+    balance = proposal.total - reserved_by_other_charges
     return if proposal.currency == 'BRL' && (!proposal.total.positive? || !charge.amount || charge.amount <= balance)
 
     raise_balance_error!('pix.proposal_balance')
+  end
+
+  # Paid and still payable, less what was returned to the customer.
+  def reserved_by_other_charges
+    others = proposal.pix_charges.where.not(id: charge.id)
+    others.paid.or(others.payable).sum(:amount) - others.refunded_amount
   end
 
   def validate_deal_capacity!

@@ -1,9 +1,8 @@
 # Answers a customer's message with the AI agent of the inbox's channel. Steps:
 #
 # 1. Quick checks: the company has not paused its agents, the agent is on and
-#    the channel answers automatically right now, the conversation is still the
-#    agent's (open, not handed over, no person from the team replied) and the
-#    message is the customer's latest (several quick messages get one answer).
+#    the channel answers automatically right now, the conversation is the agent's
+#    (open, and AiAgents::Attendance says no person has it) and the message is the customer's latest (several quick messages get one answer).
 # 2. Claim: an AiAgentRun keyed by (conversation, message). A repeated job, a
 #    Sidekiq retry or a duplicated webhook finds it and stops; a run abandoned
 #    by a dead worker is taken over after AiAgentRun::STALE_AFTER.
@@ -42,6 +41,8 @@ class AiAgents::ConversationResponder
 
     return skip('memory_updated', nil) if memory.context_expired?(@message)
 
+    return skip('courtesy', nil) if attendance.courtesy_only?
+
     limit = @agent.limits.exceeded(account_id: @conversation.account_id, conversation_id: @conversation.id)
     return commit_handoff(nil, reason_text(limit), limit) if limit
 
@@ -77,6 +78,7 @@ class AiAgents::ConversationResponder
   end
 
   def deliver(result)
+    return skip('courtesy', result) if result.silent?
     return commit_handoff(nil, reason_text('no_progress'), 'no_progress', result) if result.loop_limit_reached?(@agent.limits)
     return commit_handoff(result.reply, result.handoff_reason, 'model_handoff', result) if result.handoff?
 
@@ -84,7 +86,7 @@ class AiAgents::ConversationResponder
   end
 
   def run_pipeline(config)
-    turn = AiAgents::LiveTurn.new(@agent, @conversation, memory: memory)
+    turn = AiAgents::LiveTurn.new(@agent, @conversation, memory: memory, attendance: attendance)
     @evidence = AiAgents::ExecutionEvidence.new(@agent, turn.context)
     turn.perform(config, message_id: @message.id, usage_run: @run)
   end
@@ -100,15 +102,11 @@ class AiAgents::ConversationResponder
   end
 
   def agent_owns_conversation?
-    (@conversation.open? || @conversation.pending?) && !handed_off? && !team_replied?
+    (@conversation.open? || @conversation.pending?) && attendance.blocker(@message).nil? && !AutomationFlowRun.asking?(@conversation)
   end
 
-  def handed_off?
-    ActiveModel::Type::Boolean.new.cast((@conversation.additional_attributes || {})[AiAgent::HANDOFF_ATTRIBUTE])
-  end
-
-  def team_replied?
-    @conversation.messages.outgoing.exists?(private: false, sender_type: 'User')
+  def attendance
+    @attendance ||= AiAgents::Attendance.new(@conversation, resume: @agent.resume_after_close?)
   end
 
   def latest_customer_message?
@@ -126,8 +124,10 @@ class AiAgents::ConversationResponder
 
   def conversation_moved_on
     return 'newer_message' unless latest_customer_message?
-    return 'team_replied' if team_replied?
-    return 'handed_off' if handed_off?
+
+    blocker = attendance.blocker(@message)
+    return blocker if blocker
+    return 'salesbot_asking' if AutomationFlowRun.asking?(@conversation)
 
     'conversation_closed' unless @conversation.open? || @conversation.pending?
   end
@@ -140,26 +140,34 @@ class AiAgents::ConversationResponder
 
   def commit_reply(result)
     commit_with_current_memory(result) do |current|
-      reply = create_message(content: filtered(result.reply))
+      reply = writer.reply(result.reply)
+      writer.pending_note(result, @message) if AiAgents::TeamPromise.pending?(result.reply)
       memory.save(result, current: current, agent_id: @agent.id)
       @run.finish!('sent', **run_numbers(result), reply_message_id: reply.id)
     end
     log_run
+    capture_gap('sent')
   end
 
   def commit_handoff(text, reason, code, result = nil)
     commit_with_current_memory(result) do |current|
-      reply = create_message(content: filtered(text.presence || @agent.handoff_text(conversation_language: @conversation.language)))
-      create_message(content: handoff_note(reason, result), private: true)
-      if result
-        result.state.record_handoff
-        memory.save(result, current: current, agent_id: @agent.id)
-      end
+      reply = writer.reply(text.presence || @agent.handoff_text(conversation_language: @conversation.language))
+      writer.handoff_note(reason, result || memory, profile: memory.profile)
+      save_handoff(result, current) if result
       mark_handed_off
       @run.finish!('handed_off', reason: code, reply_message_id: reply.id, **run_numbers(result))
     end
     log_run
-    AiAgents::CaptureKnowledgeGapJob.perform_later(@run.id) if @run.status == 'handed_off' && @run.evidence['gap_reason'].present?
+    capture_gap('handed_off')
+  end
+
+  def capture_gap(status)
+    AiAgents::CaptureKnowledgeGapJob.perform_later(@run.id) if @run.status == status && @run.evidence['gap_reason'].present?
+  end
+
+  def save_handoff(result, current)
+    result.state.record_handoff
+    memory.save(result, current: current, agent_id: @agent.id)
   end
 
   def commit_with_current_memory(result)
@@ -185,18 +193,13 @@ class AiAgents::ConversationResponder
     skip('knowledge_changed', result)
   end
 
-  def handoff_note(reason, result)
-    AiAgents::HandoffNote.new(agent: @agent, reason: reason, facts: result ? result.facts : memory.facts,
-                              state: result ? result.state : memory.state, profile: memory.profile).text
-  end
-
   def skip(reason, result)
     @run.finish!('skipped', reason: reason, **run_numbers(result))
   end
 
   def mark_handed_off
-    attributes = (@conversation.additional_attributes || {}).merge(AiAgent::HANDOFF_ATTRIBUTE => true)
-    @conversation.update!(additional_attributes: attributes, status: :open)
+    attendance.take_over
+    @conversation.update!(status: :open)
   end
 
   def run_numbers(result)
@@ -208,22 +211,15 @@ class AiAgents::ConversationResponder
       provider: usage[:provider], model: usage[:model], guard_codes: result.codes, evidence: @evidence.for_result(result) }
   end
 
-  def create_message(content:, private: false)
-    @conversation.messages.create!(
-      account: @conversation.account, inbox: @conversation.inbox, message_type: :outgoing,
-      private: private, content: content, content_attributes: { ai_agent_id: @agent.id }
-    )
-  end
-
-  def filtered(text)
-    AiAgents::EmojiFilter.apply(text, @agent.emoji_mode)
-  end
-
   # Only the first job to record the delay writes the note.
   def note_delay
     run = AiAgentRun.claim(message: @message, agent: @agent, job_id: @job_id,
                            status: 'skipped', outcome_reason: 'delayed', finished_at: Time.current)
-    create_message(content: I18n.t('ai_agents.delayed_note', name: @agent.name, locale: locale), private: true) if run
+    writer.delayed_note if run
+  end
+
+  def writer
+    AiAgents::ConversationWriter.new(@conversation, @agent)
   end
 
   def memory

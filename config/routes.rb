@@ -322,6 +322,10 @@ Rails.application.routes.draw do
             resources :accounts, only: [:index, :create, :show, :update, :destroy]
             resources :categories, only: [:index, :create, :show, :update, :destroy]
             resources :transactions, only: [:index, :create, :show, :update, :destroy] do
+              member do
+                get :history
+                post :refund
+              end
               collection do
                 get :summary
                 get :export
@@ -352,6 +356,7 @@ Rails.application.routes.draw do
           end
           resources :conversations, only: [:index, :create, :show, :update, :destroy] do
             resource :ai_memory, only: [:show, :update]
+            resource :ai_attendance, only: [:show, :update], module: :conversations, controller: :ai_attendance
             resources :ai_reply_suggestions, only: [:index, :create], module: :conversations do
               member do
                 post :approve
@@ -629,7 +634,9 @@ Rails.application.routes.draw do
             post 'manual/:inbox_id/setup_webhook', to: 'manual_setup#setup_webhook'
           end
 
-          resources :webhooks, only: [:index, :create, :update, :destroy]
+          resources :webhooks, only: [:index, :create, :update, :destroy] do
+            post :test, on: :member
+          end
           namespace :integrations do
             resource :stripe, controller: 'stripe', only: [:show, :destroy] do
               post :auth

@@ -1,4 +1,8 @@
 class CatalogStockMovement < ApplicationRecord
+  include CanonicalMoney
+
+  canonical_money :unit_cost
+
   MOVEMENT_TYPES = { entry: 0, exit: 1, adjustment: 2 }.freeze
 
   belongs_to :account

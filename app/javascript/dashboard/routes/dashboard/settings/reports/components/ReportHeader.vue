@@ -22,7 +22,9 @@ defineProps({
     <div v-if="hasBackButton">
       <BackButton compact />
     </div>
-    <div class="flex justify-between w-full gap-5">
+    <div
+      class="flex flex-col sm:flex-row justify-between w-full gap-3 sm:gap-5"
+    >
       <div class="flex flex-col gap-2">
         <div class="flex flex-col gap-3 items-start">
           <span

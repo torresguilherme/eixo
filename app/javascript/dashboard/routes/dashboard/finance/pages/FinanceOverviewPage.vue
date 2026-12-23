@@ -11,7 +11,7 @@ import { useI18n } from 'vue-i18n';
 import { useListLoad } from 'dashboard/composables/useListLoad';
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 import { useAlert } from 'dashboard/composables';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useFinanceAccess } from 'dashboard/composables/useFinanceAccess';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useMapGetter } from 'dashboard/composables/store';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
@@ -20,16 +20,20 @@ import { useFinanceAccountsStore } from 'dashboard/stores/finance/accounts';
 import { useFinanceTransactionsStore } from 'dashboard/stores/finance/transactions';
 import {
   DEFAULT_FINANCE_CURRENCY,
-  FINANCE_STATUS_OPTIONS,
-  FINANCE_TRANSACTION_KINDS,
+  FINANCE_PERIODS,
+  FINANCE_VIEWS,
   formatFinanceCurrency,
   formatFinanceDate,
+  isEditable,
+  periodRange,
 } from 'dashboard/helper/finance/constants';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
+import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
+import WootLabel from 'dashboard/components-next/label/Label.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import RecordTable from 'dashboard/components-next/table/RecordTable.vue';
 import RecordTableActions from 'dashboard/components-next/table/RecordTableActions.vue';
@@ -41,7 +45,7 @@ import ListLoadError from 'dashboard/components-next/page/ListLoadError.vue';
 import ModuleToolbar from 'dashboard/components-next/page/ModuleToolbar.vue';
 import ModuleSearchField from 'dashboard/components-next/page/ModuleSearchField.vue';
 import FinanceStatusBadge from '../components/FinanceStatusBadge.vue';
-import FinanceKindBadge from '../components/FinanceKindBadge.vue';
+import FinanceActionDialog from '../components/FinanceActionDialog.vue';
 import FinanceTransactionFormDialog from '../components/FinanceTransactionFormDialog.vue';
 import PixReceipts from '../components/PixReceipts.vue';
 
@@ -52,7 +56,12 @@ const { t } = useI18n();
 const { isPending: isLoading, loadError, load } = useListLoad();
 const showTransactionColumns =
   useBreakpoints(breakpointsTailwind).greaterOrEqual('md');
-const { isAdmin } = useAdmin();
+const {
+  canManageFinance,
+  canConfirmFinance,
+  canCorrectFinance,
+  canExportFinance,
+} = useFinanceAccess();
 const { accountId, accountScopedRoute } = useAccount();
 const isFeatureEnabled = useMapGetter('accounts/isFeatureEnabledonAccount');
 const showPix = computed(() =>
@@ -63,25 +72,40 @@ const accountsStore = useFinanceAccountsStore();
 const transactionsStore = useFinanceTransactionsStore();
 
 const formRef = ref(null);
+const actionRef = ref(null);
 let searchTimer = null;
 const page = ref(1);
 const selectedCurrency = ref('');
 
+const view = ref(FINANCE_VIEWS[0].value);
+const period = ref(FINANCE_PERIODS[0]);
 const filters = reactive({
   search: '',
-  kind: '',
-  status: '',
   financeAccountId: '',
   startDate: '',
   endDate: '',
 });
 
+const hasRowActions = computed(
+  () =>
+    canManageFinance.value || canConfirmFinance.value || canCorrectFinance.value
+);
+// Changing a confirmed entry is a correction; a planned one is a plain edit.
+const canEdit = transaction =>
+  isEditable(transaction) &&
+  (transaction.status === 'paid'
+    ? canCorrectFinance.value
+    : canManageFinance.value);
+
 // With a filter on, an empty list means "nothing matches", not "nothing yet".
-const hasFilters = computed(() => Object.values(filters).some(Boolean));
-// Only administrators record entries, so a member is told where entries come
-// from instead of being asked to create one.
+const hasFilters = computed(
+  () =>
+    view.value !== FINANCE_VIEWS[0].value ||
+    Object.values(filters).some(Boolean)
+);
+// Who cannot record entries is told where entries come from instead of being asked to create one.
 const emptySteps = computed(() =>
-  isAdmin.value
+  canManageFinance.value
     ? [
         t('FINANCE.TRANSACTIONS.EMPTY_STEP_1'),
         t('FINANCE.TRANSACTIONS.EMPTY_STEP_2'),
@@ -100,21 +124,31 @@ const isSubmitting = computed(
 );
 const isExporting = computed(() => uiFlags.value.exporting);
 
-const kindOptions = computed(() => [
-  { value: '', label: t('FINANCE.TRANSACTIONS.KIND_ALL') },
-  ...FINANCE_TRANSACTION_KINDS.map(option => ({
-    value: option.value,
-    label: t(option.labelKey),
-  })),
-]);
+const viewCounts = computed(() => {
+  const { income, expense } = summary.value;
+  return {
+    receivable: income.plannedCount,
+    payable: expense.plannedCount,
+    overdue: income.overdueCount + expense.overdueCount,
+  };
+});
+const viewTabs = computed(() =>
+  FINANCE_VIEWS.map(({ value }) => ({
+    value,
+    label: t(`FINANCE.VIEWS.${value.toUpperCase()}`),
+    count: viewCounts.value[value],
+  }))
+);
+const activeViewIndex = computed(() =>
+  FINANCE_VIEWS.findIndex(({ value }) => value === view.value)
+);
 
-const statusOptions = computed(() => [
-  { value: '', label: t('FINANCE.TRANSACTIONS.STATUS_ALL') },
-  ...FINANCE_STATUS_OPTIONS.map(option => ({
-    value: option.value,
-    label: t(option.labelKey),
-  })),
-]);
+const periodOptions = computed(() =>
+  FINANCE_PERIODS.map(value => ({
+    value,
+    label: t(`FINANCE.PERIODS.${value.toUpperCase()}`),
+  }))
+);
 
 const accountOptions = computed(() => [
   { value: '', label: t('FINANCE.TRANSACTIONS.ACCOUNT_ALL') },
@@ -137,43 +171,53 @@ const currency = computed(
     summary.value.currency || selectedCurrency.value || DEFAULT_FINANCE_CURRENCY
 );
 
-const incomeBreakdown = computed(() =>
-  t('FINANCE.OVERVIEW.PAID_PLANNED_BREAKDOWN', {
-    paid: formatFinanceCurrency(summary.value.income.paid, currency.value),
-    planned: formatFinanceCurrency(
-      summary.value.income.planned,
-      currency.value
-    ),
-  })
-);
+const money = value => formatFinanceCurrency(value, currency.value);
 
-const expenseBreakdown = computed(() =>
-  t('FINANCE.OVERVIEW.PAID_PLANNED_BREAKDOWN', {
-    paid: formatFinanceCurrency(summary.value.expense.paid, currency.value),
-    planned: formatFinanceCurrency(
-      summary.value.expense.planned,
-      currency.value
-    ),
-  })
-);
+// Cash first: what moved, what is still open on each side, and where that leads. A forecast
+// never reads as cash.
+const openTotal = (key, side) => ({
+  key,
+  label: t(`FINANCE.OVERVIEW.${key}`),
+  value: money(side.planned),
+  hint: t('FINANCE.OVERVIEW.OPEN_COUNT', side.plannedCount),
+  alert: side.overdueCount
+    ? t('FINANCE.OVERVIEW.OVERDUE_AMOUNT', { amount: money(side.overdue) })
+    : '',
+});
+const totals = computed(() => {
+  const { income, expense, balance } = summary.value;
+  return [
+    {
+      key: 'BALANCE',
+      label: t('FINANCE.OVERVIEW.BALANCE'),
+      value: money(balance.realized),
+      hint: t('FINANCE.OVERVIEW.BALANCE_HINT', {
+        received: money(income.paid),
+        paid: money(expense.paid),
+      }),
+      isNegative: balance.realized < 0,
+    },
+    openTotal('RECEIVABLE', income),
+    openTotal('PAYABLE', expense),
+    {
+      key: 'PROJECTED',
+      label: t('FINANCE.OVERVIEW.PROJECTED'),
+      value: money(balance.projected),
+      hint: t('FINANCE.OVERVIEW.PROJECTED_HINT'),
+      isNegative: balance.projected < 0,
+    },
+  ];
+});
 
-const balanceBreakdown = computed(() =>
-  t('FINANCE.OVERVIEW.BALANCE_BREAKDOWN', {
-    income: formatFinanceCurrency(summary.value.balance.income, currency.value),
-    expense: formatFinanceCurrency(
-      summary.value.balance.expense,
-      currency.value
-    ),
-  })
-);
-
-const filterParams = () => ({
-  q: filters.search.trim() || undefined,
-  kind: filters.kind || undefined,
-  status: filters.status || undefined,
+const scopeParams = () => ({
   finance_account_id: filters.financeAccountId || undefined,
   start_date: filters.startDate || undefined,
   end_date: filters.endDate || undefined,
+});
+const filterParams = () => ({
+  ...scopeParams(),
+  ...FINANCE_VIEWS[activeViewIndex.value].filters,
+  q: filters.search.trim() || undefined,
 });
 
 const fetchTransactions = () =>
@@ -184,14 +228,12 @@ const fetchTransactions = () =>
 const fetchSummary = async () => {
   try {
     await transactionsStore.fetchSummary({
-      start_date: filters.startDate || undefined,
-      end_date: filters.endDate || undefined,
-      currency: selectedCurrency.value || undefined,
+      ...scopeParams(),
+      // One account has one currency; the server finds it.
+      currency: filters.financeAccountId
+        ? undefined
+        : selectedCurrency.value || undefined,
     });
-    const loaded = transactionsStore.getSummary;
-    if (!selectedCurrency.value && loaded.currency) {
-      selectedCurrency.value = loaded.currency;
-    }
   } catch (error) {
     useAlert(error.message || t('FINANCE.COMMON.GENERIC_ERROR'));
   }
@@ -218,10 +260,35 @@ const handleFilterChange = () => {
   refresh();
 };
 
+const handleViewChange = tab => {
+  view.value = tab.value;
+  page.value = 1;
+  fetchTransactions();
+};
+
+// A named period fills both dates; "choose dates" keeps the ones on screen to be edited.
+const handlePeriodChange = value => {
+  if (value === 'custom') return;
+  Object.assign(filters, periodRange(value));
+};
+
 const handlePageChange = newPage => {
   page.value = newPage;
   fetchTransactions();
 };
+
+// The day the money moved, or the day it is due while open.
+const entryDate = transaction => transaction.paidOn || transaction.dueDate;
+
+// The sign says the direction without relying on the color.
+const signedAmount = ({ kind, amount, financeAccount }) =>
+  `${kind === 'expense' ? '− ' : ''}${formatFinanceCurrency(amount, financeAccount?.currency)}`;
+const amountClass = ({ kind, status }) => {
+  if (status === 'canceled') return 'text-n-slate-10 line-through';
+  return kind === 'expense' ? 'text-n-ruby-11' : 'text-n-teal-11';
+};
+const settleLabel = ({ kind }) =>
+  t(`FINANCE.ACTIONS.SETTLE.${kind.toUpperCase()}.TITLE`);
 
 const handleCreate = () => formRef.value?.open();
 const handleEdit = transaction => formRef.value?.open({ transaction });
@@ -252,19 +319,20 @@ const handleSubmit = async ({ payload, id }) => {
     refresh();
   } catch (error) {
     useAlert(error.message || t('FINANCE.TRANSACTIONS.SAVE_ERROR'));
+    // Someone changed it first: show the current values behind the form.
+    if (error.cause?.response?.status === 409) refresh();
   }
 };
 
-// The most common edit, settling a planned entry, in one click.
-const handleMarkPaid = async transaction => {
-  try {
-    await transactionsStore.updateStatus(transaction.id, 'paid');
-    if (transaction.kind !== 'income' || !suggestClosingDeal(transaction.deal))
-      useAlert(t('FINANCE.TRANSACTIONS.MARK_PAID_SUCCESS'));
-    refresh();
-  } catch (error) {
-    useAlert(error.message || t('FINANCE.TRANSACTIONS.SAVE_ERROR'));
-  }
+const handleSettle = transaction =>
+  actionRef.value?.open('settle', transaction);
+
+const handleActionDone = ({ transaction }) => {
+  if (transaction.kind !== 'income' || !suggestClosingDeal(transaction.deal))
+    useAlert(
+      t(`FINANCE.ACTIONS.SETTLE.${transaction.kind.toUpperCase()}.SUCCESS`)
+    );
+  refresh();
 };
 
 const handleDelete = async transaction => {
@@ -311,17 +379,18 @@ onMounted(() => {
   }
 });
 
+// The dates have their own watcher, which would load everything a second time.
 const clearFilters = () => {
+  const hadDates = Boolean(filters.startDate || filters.endDate);
+  view.value = FINANCE_VIEWS[0].value;
+  period.value = FINANCE_PERIODS[0];
   Object.assign(filters, {
     search: '',
-    kind: '',
-    status: '',
     financeAccountId: '',
     startDate: '',
     endDate: '',
   });
-  fetchTransactions();
-  fetchSummary();
+  if (!hadDates) handleFilterChange();
 };
 </script>
 
@@ -340,6 +409,7 @@ const clearFilters = () => {
         @update:model-value="handleCurrencyChange"
       />
       <Button
+        v-if="canExportFinance"
         size="sm"
         color="slate"
         variant="outline"
@@ -349,7 +419,7 @@ const clearFilters = () => {
         @click="handleExport"
       />
       <Button
-        v-if="isAdmin"
+        v-if="canManageFinance"
         size="sm"
         color="blue"
         icon="i-lucide-plus"
@@ -362,109 +432,88 @@ const clearFilters = () => {
       <PixReceipts
         v-if="showPix"
         :key="accountId"
-        :can-reconcile="isAdmin"
+        :can-reconcile="canConfirmFinance"
         @reconciled="refresh"
       />
-      <dl
-        class="grid mx-4 mt-4 border rounded-lg sm:mx-6 border-n-weak divide-y divide-n-weak lg:grid-cols-3 lg:divide-y-0 lg:divide-x lg:rtl:divide-x-reverse"
-      >
-        <div
-          class="flex flex-wrap items-baseline justify-between min-w-0 gap-x-3 gap-y-1 px-3 py-2.5 lg:flex-col lg:items-stretch sm:px-4"
-        >
-          <dt class="text-xs font-medium text-n-slate-11">
-            {{ t('FINANCE.OVERVIEW.INCOME') }}
-          </dt>
-          <dd
-            data-finance-overview-total
-            class="min-w-0 max-w-full m-0 text-base font-semibold tabular-nums [overflow-wrap:anywhere] xl:text-xl text-n-teal-11"
-          >
-            {{ formatFinanceCurrency(summary.income.total, currency) }}
-          </dd>
-          <dd
-            class="w-full m-0 text-xs leading-5 text-n-slate-11 [overflow-wrap:anywhere]"
-          >
-            {{ incomeBreakdown }}
-          </dd>
-        </div>
-        <div
-          class="flex flex-wrap items-baseline justify-between min-w-0 gap-x-3 gap-y-1 px-3 py-2.5 lg:flex-col lg:items-stretch sm:px-4"
-        >
-          <dt class="text-xs font-medium text-n-slate-11">
-            {{ t('FINANCE.OVERVIEW.EXPENSE') }}
-          </dt>
-          <dd
-            data-finance-overview-total
-            class="min-w-0 max-w-full m-0 text-base font-semibold tabular-nums [overflow-wrap:anywhere] xl:text-xl text-n-ruby-11"
-          >
-            {{ formatFinanceCurrency(summary.expense.total, currency) }}
-          </dd>
-          <dd
-            class="w-full m-0 text-xs leading-5 text-n-slate-11 [overflow-wrap:anywhere]"
-          >
-            {{ expenseBreakdown }}
-          </dd>
-        </div>
-        <div
-          class="flex flex-wrap items-baseline justify-between min-w-0 gap-x-3 gap-y-1 px-3 py-2.5 lg:flex-col lg:items-stretch sm:px-4"
-        >
-          <dt class="text-xs font-medium text-n-slate-11">
-            {{ t('FINANCE.OVERVIEW.BALANCE') }}
-          </dt>
-          <dd
-            data-finance-overview-total
-            class="min-w-0 max-w-full m-0 text-base font-semibold tabular-nums [overflow-wrap:anywhere] xl:text-xl"
-            :class="
-              summary.balance.total < 0 ? 'text-n-ruby-11' : 'text-n-slate-12'
-            "
-          >
-            {{ formatFinanceCurrency(summary.balance.total, currency) }}
-          </dd>
-          <dd
-            class="w-full m-0 text-xs leading-5 text-n-slate-11 [overflow-wrap:anywhere]"
-          >
-            {{ balanceBreakdown }}
-          </dd>
-        </div>
-      </dl>
-
-      <ModuleToolbar>
-        <ModuleSearchField
-          v-model="filters.search"
-          :label="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
-          :placeholder="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
-          class="w-full sm:w-64"
-        />
+      <div class="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-6">
         <Select
-          v-model="filters.kind"
+          v-model="period"
           size="sm"
-          :options="kindOptions"
-          :aria-label="t('FINANCE.TRANSACTIONS.FORM.KIND')"
-          @update:model-value="handleFilterChange"
+          :options="periodOptions"
+          :aria-label="t('FINANCE.OVERVIEW.PERIOD')"
+          @update:model-value="handlePeriodChange"
         />
+        <template v-if="period === 'custom'">
+          <label class="flex items-center gap-2 text-sm text-n-slate-11">
+            {{ t('FINANCE.TRANSACTIONS.FROM') }}
+            <Input v-model="filters.startDate" type="date" size="sm" />
+          </label>
+          <label class="flex items-center gap-2 text-sm text-n-slate-11">
+            {{ t('FINANCE.TRANSACTIONS.TO') }}
+            <Input v-model="filters.endDate" type="date" size="sm" />
+          </label>
+        </template>
         <Select
-          v-model="filters.status"
-          size="sm"
-          :options="statusOptions"
-          :aria-label="t('FINANCE.TRANSACTIONS.FORM.STATUS')"
-          @update:model-value="handleFilterChange"
-        />
-        <Select
+          v-if="accountsStore.getAccounts.length > 1"
           v-model="filters.financeAccountId"
           size="sm"
           :options="accountOptions"
           :aria-label="t('FINANCE.TRANSACTIONS.FORM.ACCOUNT')"
           @update:model-value="handleFilterChange"
         />
-        <div class="flex flex-wrap items-center gap-2 text-sm text-n-slate-11">
-          <label class="flex items-center gap-2">
-            {{ t('FINANCE.TRANSACTIONS.FROM') }}
-            <Input v-model="filters.startDate" type="date" size="sm" />
-          </label>
-          <label class="flex items-center gap-2">
-            {{ t('FINANCE.TRANSACTIONS.TO') }}
-            <Input v-model="filters.endDate" type="date" size="sm" />
-          </label>
+        <p
+          v-if="filters.startDate || filters.endDate"
+          class="w-full mb-0 text-xs text-n-slate-11"
+        >
+          {{ t('FINANCE.OVERVIEW.PERIOD_HINT') }}
+        </p>
+      </div>
+
+      <dl
+        class="grid grid-cols-1 gap-px mx-4 my-4 shrink-0 overflow-hidden border rounded-lg sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr] sm:mx-6 border-n-weak bg-n-weak"
+      >
+        <div
+          v-for="total in totals"
+          :key="total.key"
+          class="flex flex-col min-w-0 gap-1 px-4 py-3 bg-n-surface-1"
+        >
+          <dt class="text-sm text-n-slate-11">{{ total.label }}</dt>
+          <dd
+            data-finance-overview-total
+            class="m-0 font-semibold tabular-nums [overflow-wrap:anywhere]"
+            :class="[
+              total.key === 'BALANCE' ? 'text-2xl' : 'text-lg',
+              total.isNegative ? 'text-n-ruby-11' : 'text-n-slate-12',
+            ]"
+          >
+            {{ total.value }}
+          </dd>
+          <dd class="m-0 text-xs leading-5 text-n-slate-11">
+            {{ total.hint }}
+            <span
+              v-if="total.alert"
+              class="font-medium whitespace-nowrap text-n-ruby-11"
+            >
+              · {{ total.alert }}
+            </span>
+          </dd>
         </div>
+      </dl>
+
+      <ModuleToolbar>
+        <div class="max-w-full overflow-x-auto no-scrollbar">
+          <TabBar
+            :tabs="viewTabs"
+            :initial-active-tab="activeViewIndex"
+            @tab-changed="handleViewChange"
+          />
+        </div>
+        <ModuleSearchField
+          v-model="filters.search"
+          :label="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
+          :placeholder="t('FINANCE.TRANSACTIONS.SEARCH_PLACEHOLDER')"
+          class="w-full sm:w-64 sm:ms-auto"
+        />
       </ModuleToolbar>
 
       <div v-if="isLoading" class="flex items-center justify-center flex-1">
@@ -487,7 +536,7 @@ const clearFilters = () => {
         :subtitle="
           hasFilters
             ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
-            : isAdmin
+            : canManageFinance
               ? t('FINANCE.TRANSACTIONS.EMPTY_SUBTITLE')
               : t('FINANCE.TRANSACTIONS.EMPTY_SUBTITLE_MEMBER')
         "
@@ -506,7 +555,7 @@ const clearFilters = () => {
           />
           <template v-else>
             <Button
-              v-if="isAdmin"
+              v-if="canManageFinance"
               color="blue"
               :label="t('FINANCE.TRANSACTIONS.NEW')"
               @click="handleCreate"
@@ -535,15 +584,12 @@ const clearFilters = () => {
               {{ t('FINANCE.TRANSACTIONS.COLUMNS.CATEGORY') }}
             </th>
             <th v-if="showTransactionColumns" class="text-start">
-              {{ t('FINANCE.TRANSACTIONS.COLUMNS.KIND') }}
-            </th>
-            <th v-if="showTransactionColumns" class="text-start">
               {{ t('FINANCE.TRANSACTIONS.COLUMNS.STATUS') }}
             </th>
             <th class="text-end">
               {{ t('FINANCE.TRANSACTIONS.COLUMNS.AMOUNT') }}
             </th>
-            <th v-if="isAdmin" class="text-end">
+            <th v-if="hasRowActions" class="text-end">
               {{ t('FINANCE.TRANSACTIONS.COLUMNS.ACTIONS') }}
             </th>
           </tr>
@@ -551,27 +597,46 @@ const clearFilters = () => {
         <tbody>
           <tr v-for="transaction in transactions" :key="transaction.id">
             <td class="min-w-32">
-              <span class="block font-medium text-n-slate-12">
+              <router-link
+                :to="
+                  accountScopedRoute('finance_transaction_index', {
+                    transactionId: transaction.id,
+                  })
+                "
+                class="block font-medium break-words text-n-slate-12 hover:underline"
+              >
                 {{ transaction.description || `#${transaction.id}` }}
+              </router-link>
+              <span
+                v-if="transaction.contact?.name"
+                class="block text-xs text-n-slate-11"
+              >
+                {{ transaction.contact.name }}
               </span>
               <span
-                v-if="transaction.dueDate"
                 class="block text-xs tabular-nums text-n-slate-11 md:hidden"
               >
-                {{ t('FINANCE.TRANSACTIONS.COLUMNS.DUE_DATE') }}
-                {{ formatFinanceDate(transaction.dueDate) }}
+                {{ formatFinanceDate(entryDate(transaction)) }}
               </span>
               <div
                 v-if="!showTransactionColumns"
                 class="flex flex-wrap gap-1 mt-1"
               >
-                <FinanceKindBadge :kind="transaction.kind" />
-                <FinanceStatusBadge :status="transaction.status" />
+                <FinanceStatusBadge
+                  :status="transaction.status"
+                  :kind="transaction.kind"
+                  :overdue="transaction.overdue"
+                />
+                <WootLabel
+                  v-if="transaction.reversalOfId"
+                  compact
+                  :label="t('FINANCE.TRANSACTIONS.REFUND_BADGE')"
+                />
               </div>
             </td>
             <td class="hidden md:table-cell whitespace-nowrap tabular-nums">
               <span class="text-n-slate-11">
-                {{ formatFinanceDate(transaction.dueDate) }}
+                {{ formatFinanceDate(entryDate(transaction)) }}
               </span>
             </td>
             <td class="hidden lg:table-cell">
@@ -585,39 +650,39 @@ const clearFilters = () => {
               </span>
             </td>
             <td v-if="showTransactionColumns">
-              <FinanceKindBadge :kind="transaction.kind" />
-            </td>
-            <td v-if="showTransactionColumns">
-              <FinanceStatusBadge :status="transaction.status" />
+              <div class="flex flex-wrap gap-1">
+                <FinanceStatusBadge
+                  :status="transaction.status"
+                  :kind="transaction.kind"
+                  :overdue="transaction.overdue"
+                />
+                <WootLabel
+                  v-if="transaction.reversalOfId"
+                  compact
+                  :label="t('FINANCE.TRANSACTIONS.REFUND_BADGE')"
+                />
+              </div>
             </td>
             <td
               class="text-end whitespace-nowrap tabular-nums"
-              :class="
-                transaction.kind === 'expense'
-                  ? 'text-n-ruby-11'
-                  : 'text-n-teal-11'
-              "
+              :class="amountClass(transaction)"
             >
-              {{
-                formatFinanceCurrency(
-                  transaction.amount,
-                  transaction.financeAccount?.currency
-                )
-              }}
+              {{ signedAmount(transaction) }}
             </td>
-            <td v-if="isAdmin">
+            <td v-if="hasRowActions">
               <RecordTableActions>
                 <Button
-                  v-if="transaction.status === 'planned'"
+                  v-if="canConfirmFinance && transaction.status === 'planned'"
                   variant="ghost"
                   color="slate"
                   size="xs"
                   icon="i-lucide-check"
-                  :aria-label="t('FINANCE.TRANSACTIONS.MARK_PAID')"
-                  :title="t('FINANCE.TRANSACTIONS.MARK_PAID')"
-                  @click="handleMarkPaid(transaction)"
+                  :aria-label="settleLabel(transaction)"
+                  :title="settleLabel(transaction)"
+                  @click="handleSettle(transaction)"
                 />
                 <Button
+                  v-if="canEdit(transaction)"
                   variant="ghost"
                   color="slate"
                   size="xs"
@@ -625,7 +690,9 @@ const clearFilters = () => {
                   :aria-label="t('FINANCE.COMMON.EDIT')"
                   @click="handleEdit(transaction)"
                 />
+                <!-- Whatever was ever confirmed is kept: it is cancelled or refunded on its page. -->
                 <ConfirmButton
+                  v-if="canManageFinance && transaction.deletable"
                   variant="ghost"
                   color="slate"
                   confirm-color="ruby"
@@ -655,5 +722,6 @@ const clearFilters = () => {
       :is-submitting="isSubmitting"
       @submit="handleSubmit"
     />
+    <FinanceActionDialog ref="actionRef" @done="handleActionDone" />
   </ModulePageLayout>
 </template>

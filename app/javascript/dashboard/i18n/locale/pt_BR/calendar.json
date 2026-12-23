@@ -107,7 +107,14 @@
         "CONNECTED": "Conectado",
         "DISCONNECTED": "Desconectado",
         "ERROR": "Erro"
-      }
+      },
+      "RECONNECT": "Conectar de novo"
+    },
+    "SYNC_ERRORS": {
+      "REAUTHORIZE": "O Google recusou o acesso. Conecte a agenda de novo.",
+      "UNAVAILABLE": "O Google não respondeu. Vamos tentar de novo.",
+      "REJECTED": "O Google não aceitou este evento. Confira a data e o horário.",
+      "UNKNOWN": "A última sincronização falhou."
     }
   }
 }

@@ -30,17 +30,17 @@ RSpec.describe AdministratorNotifications::AccountNotificationMailer do
     it 'formats a valid date string' do
       date_str = '2024-12-31T12:00:00Z'
       formatted = described_class.new.send(:format_deletion_date, date_str)
-      expect(formatted).to eq('December 31, 2024')
+      expect(formatted).to eq('31/12/2024')
     end
 
     it 'handles blank dates' do
       formatted = described_class.new.send(:format_deletion_date, nil)
-      expect(formatted).to eq('Unknown')
+      expect(formatted).to eq('data não informada')
     end
 
     it 'handles invalid dates' do
       formatted = described_class.new.send(:format_deletion_date, 'invalid-date')
-      expect(formatted).to eq('Unknown')
+      expect(formatted).to eq('data não informada')
     end
   end
 end

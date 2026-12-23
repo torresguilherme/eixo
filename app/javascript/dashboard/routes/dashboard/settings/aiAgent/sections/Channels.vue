@@ -9,6 +9,7 @@ import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.v
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import ProviderStep from '../components/ProviderStep.vue';
 import UsagePanel from '../components/UsagePanel.vue';
+import { channelState, readinessDot, readinessKey } from '../agentReadiness';
 
 const props = defineProps({
   agent: { type: Object, required: true },
@@ -26,12 +27,17 @@ const channels = computed(() =>
   }))
 );
 
-// Inboxes that do not yet have an agent attached to this agent.
-const availableInboxes = computed(() =>
-  props.inboxes.filter(
-    inbox => !channels.value.some(channel => channel.inboxId === inbox.id)
-  )
-);
+// One agent per inbox: those another agent takes care of are not offered.
+const availableInboxes = computed(() => {
+  const taken = new Set(
+    store.getAgents.flatMap(agent =>
+      (agent.channels || []).map(channel => channel.inboxId)
+    )
+  );
+  return props.inboxes.filter(inbox => !taken.has(inbox.id));
+});
+
+const stateOf = channel => channelState(props.agent, channel.id);
 
 const modeOptions = [
   { value: 'auto', label: t('AI_AGENT.CENTRAL.CHANNELS.MODES.auto') },
@@ -47,33 +53,34 @@ const scheduleOptions = [
   },
 ];
 
-const setMode = async (channel, mode) => {
-  const result = await store.updateChannel(props.agent.id, channel.id, {
-    mode,
-  });
-  if (result instanceof Error) useAlert(result.message);
+const change = async request => {
+  try {
+    await request();
+  } catch (error) {
+    useAlert(error.message);
+  }
 };
 
-const setSchedule = async (channel, schedule) => {
-  const result = await store.updateChannel(props.agent.id, channel.id, {
-    schedule,
-  });
-  if (result instanceof Error) useAlert(result.message);
-};
+const setMode = (channel, mode) =>
+  change(() => store.updateChannel(props.agent.id, channel.id, { mode }));
 
-const attach = async inboxId => {
-  const result = await store.createChannel(props.agent.id, {
-    inbox_id: inboxId,
-    mode: 'auto',
-    schedule: 'always',
-  });
-  if (result instanceof Error) useAlert(result.message);
-};
+const setSchedule = (channel, schedule) =>
+  change(() => store.updateChannel(props.agent.id, channel.id, { schedule }));
 
-const detach = async channel => {
+// Channels act at once, without publishing: a new one starts by suggesting, so nothing
+// reaches customers until someone chooses to let the agent answer by itself.
+const attach = inboxId =>
+  change(() =>
+    store.createChannel(props.agent.id, {
+      inbox_id: inboxId,
+      mode: 'suggest',
+      schedule: 'always',
+    })
+  );
+
+const detach = channel => {
   openMenuId.value = null;
-  const result = await store.destroyChannel(props.agent.id, channel.id);
-  if (result instanceof Error) useAlert(result.message);
+  return change(() => store.destroyChannel(props.agent.id, channel.id));
 };
 
 const channelIcon = channel =>
@@ -171,6 +178,17 @@ watch(
             />
           </label>
         </div>
+        <p
+          v-if="stateOf(channel)"
+          class="flex items-baseline gap-2 mb-0 text-sm text-n-slate-11"
+        >
+          <span
+            class="self-center rounded-full size-1.5 shrink-0"
+            :class="readinessDot(stateOf(channel))"
+            aria-hidden="true"
+          />
+          {{ t(readinessKey(stateOf(channel), 'CHANNEL')) }}
+        </p>
       </div>
 
       <div v-if="!channels.length" class="text-sm text-n-slate-11">
@@ -199,44 +217,6 @@ watch(
       </div>
     </section>
 
-    <!-- Immediate pause control -->
-    <section
-      class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg outline outline-1 -outline-offset-1"
-      :class="
-        store.settings.paused
-          ? 'outline-n-ruby-6 bg-n-ruby-2'
-          : 'outline-n-weak bg-n-solid-1'
-      "
-    >
-      <span class="flex flex-col gap-0.5">
-        <span class="text-sm font-medium text-n-slate-12">
-          {{
-            store.settings.paused
-              ? t('AI_AGENT.CENTRAL.OVERVIEW.PAUSE_ON')
-              : t('AI_AGENT.CENTRAL.OVERVIEW.PAUSE_OFF')
-          }}
-        </span>
-        <span class="text-xs text-n-slate-11">
-          {{ t('AI_AGENT.CENTRAL.CHANNELS.PAUSE_HELP') }}
-        </span>
-      </span>
-      <Button
-        v-if="!store.settings.paused"
-        ruby
-        size="sm"
-        icon="i-lucide-pause"
-        :label="t('AI_AGENT.CENTRAL.CHANNELS.PAUSE')"
-        @click="store.setPaused(true)"
-      />
-      <Button
-        v-else
-        teal
-        size="sm"
-        icon="i-lucide-play"
-        :label="t('AI_AGENT.CENTRAL.CHANNELS.RESUME')"
-        @click="store.setPaused(false)"
-      />
-    </section>
     <UsagePanel :agent-id="agent.id" :inboxes="inboxes" />
   </div>
 </template>

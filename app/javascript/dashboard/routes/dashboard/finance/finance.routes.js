@@ -1,4 +1,8 @@
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import {
+  ADMINISTRATOR_ROLE,
+  FINANCE_PERMISSIONS,
+} from 'dashboard/constants/permissions';
 import { frontendURL } from '../../../helper/URLHelper';
 
 import FinanceOverviewPage from './pages/FinanceOverviewPage.vue';
@@ -7,7 +11,7 @@ import FinanceCategoriesPage from './pages/FinanceCategoriesPage.vue';
 import FinanceTransactionPage from './pages/FinanceTransactionPage.vue';
 
 const meta = {
-  permissions: ['administrator', 'agent'],
+  permissions: [ADMINISTRATOR_ROLE, FINANCE_PERMISSIONS.VIEW],
   featureFlag: FEATURE_FLAGS.FINANCE,
 };
 

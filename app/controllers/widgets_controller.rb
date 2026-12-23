@@ -60,7 +60,7 @@ class WidgetsController < ActionController::Base
   end
 
   def ensure_account_is_active
-    render json: { error: 'Account is suspended' }, status: :unauthorized unless @web_widget.inbox.account.active?
+    render json: { error: I18n.t('errors.account.suspended') }, status: :unauthorized unless @web_widget.inbox.account.active?
   end
 
   def skip_crawler_requests

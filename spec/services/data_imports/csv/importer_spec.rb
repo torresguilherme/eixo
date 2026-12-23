@@ -216,7 +216,7 @@ RSpec.describe DataImports::Csv::Importer do
     it 'fails preparation without changing any contacts' do
       expect { DataImports::Csv::PreparationJob.perform_now(data_import, run_id) }.not_to change(Contact, :count)
       expect(data_import.reload).to be_failed
-      expect(data_import.import_errors.last.message).to include('Unclosed quoted field')
+      expect(data_import.import_errors.last.message).to include('damaged near line 3')
     end
   end
 

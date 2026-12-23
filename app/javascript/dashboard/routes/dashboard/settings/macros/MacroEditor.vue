@@ -6,6 +6,7 @@ import { useStore, useStoreGetters } from 'dashboard/composables/store';
 import MacroForm from './MacroForm.vue';
 import { MACRO_ACTION_TYPES } from './constants';
 import { useAlert } from 'dashboard/composables';
+import { useMissingRecord } from 'dashboard/composables/useMissingRecord';
 import actionQueryGenerator from 'dashboard/helper/actionQueryGenerator.js';
 import { getActionIcon } from 'dashboard/helper/automationHelper';
 import { useMacros } from 'dashboard/composables/useMacros';
@@ -18,6 +19,7 @@ const route = useRoute();
 const router = useRouter();
 
 const { t } = useI18n();
+const { leaveMissingRecord } = useMissingRecord();
 
 const { getMacroDropdownValues } = useMacros();
 const { isAdmin } = useAdmin();
@@ -78,6 +80,10 @@ const manifestMacro = async () => {
     store.dispatch('macros/getSingleMacro', macroId.value),
   ]);
   const singleMacro = store.getters['macros/getMacro'](macroId.value);
+  if (!singleMacro) {
+    leaveMissingRecord({ name: 'macros_wrapper' });
+    return;
+  }
   macro.value = formatMacro(singleMacro);
 };
 

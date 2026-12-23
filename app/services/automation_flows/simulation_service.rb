@@ -9,7 +9,7 @@
 # `MAX_STEPS` mirrors the runtime bound, so a flow with a loop is reported as `too_many_steps`
 # here exactly as it would be there instead of spinning the request.
 class AutomationFlows::SimulationService
-  MAX_STEPS = AutomationFlows::RunService::MAX_STEPS
+  MAX_STEPS = AutomationFlows::RunLimits::MAX_STEPS
 
   def initialize(automation_flow:, deal: nil)
     @automation_flow = automation_flow
@@ -17,6 +17,7 @@ class AutomationFlows::SimulationService
     @trace = []
     @branch_frames = []
     @position = 0
+    @visited_positions = []
   end
 
   attr_reader :trace
@@ -38,6 +39,7 @@ class AutomationFlows::SimulationService
       executed += 1
       return result('too_many_steps') if executed > MAX_STEPS
 
+      @visited_positions << @position if @branch_frames.empty?
       outcome, stopped = run_step(step)
       record(step, outcome)
       return result(outcome) if stopped
@@ -82,6 +84,9 @@ class AutomationFlows::SimulationService
   def goto_outcome(step)
     target = top_level_steps.index { |candidate| candidate.label == step.payload['label'] }
     return ['label_not_found', true] if target.nil?
+    # Same rule as the runtime: going back to a step already walked with no wait or question
+    # in between is a loop that would repeat at once.
+    return ['loop_without_pause', true] if @visited_positions.include?(target)
 
     @position = target
     ['jumped', false]

@@ -123,7 +123,9 @@ onMounted(async () => {
           :key="connection.id"
           :connection="connection"
           :is-deleting="isDeleting"
+          :can-connect="isConfigured"
           @disconnect="handleDisconnect"
+          @reconnect="handleConnect"
         />
       </div>
     </div>

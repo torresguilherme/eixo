@@ -20,7 +20,8 @@
       "ACTIONS": "Actions",
       "VERIFIED": "Verified",
       "VERIFICATION_PENDING": "Verification Pending",
-      "AVAILABLE_CUSTOM_ROLE": "Available custom role permissions"
+      "AVAILABLE_CUSTOM_ROLE": "Available custom role permissions",
+      "FINANCE_ACCESS": "Has access to Finance"
     },
     "ADD": {
       "TITLE": "Add agent to your team",
@@ -45,14 +46,14 @@
       "API": {
         "SUCCESS_MESSAGE": "Agent added successfully",
         "EXIST_MESSAGE": "Agent email already in use, Please try another email address",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "Could not connect to the server, Please try again later"
       }
     },
     "DELETE": {
       "BUTTON_TEXT": "Delete",
       "API": {
         "SUCCESS_MESSAGE": "Agent deleted successfully",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "Could not connect to the server, Please try again later"
       },
       "CONFIRM": {
         "TITLE": "Confirm Deletion",
@@ -88,13 +89,13 @@
       "CANCEL_BUTTON_TEXT": "Cancel",
       "API": {
         "SUCCESS_MESSAGE": "Agent updated successfully",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "Could not connect to the server, Please try again later"
       },
       "PASSWORD_RESET": {
         "ADMIN_RESET_BUTTON": "Reset Password",
         "ADMIN_SUCCESS_MESSAGE": "An email with reset password instructions has been sent to the agent",
         "SUCCESS_MESSAGE": "Agent password reset successfully",
-        "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+        "ERROR_MESSAGE": "Could not connect to the server, Please try again later"
       }
     },
     "SEARCH_PLACEHOLDER": "Search agents...",
@@ -120,6 +121,32 @@
           "AGENT": "Search agents",
           "TEAM": "Search teams",
           "INPUT": "Search for agents"
+        }
+      }
+    },
+    "FINANCE": {
+      "TITLE": "Finance access",
+      "DESCRIPTION": "With nothing selected, this person only sees the payments of their own deals.",
+      "OPTIONS": {
+        "VIEW": {
+          "LABEL": "View Finance",
+          "HINT": "Balances, payables and receivables, indicators and what the whole team received."
+        },
+        "MANAGE": {
+          "LABEL": "Create and edit planned entries",
+          "HINT": "Includes cancelling or deleting what was not confirmed yet."
+        },
+        "CONFIRM": {
+          "LABEL": "Confirm payments",
+          "HINT": "Mark as paid or received, and record a Pix that already arrived."
+        },
+        "CORRECT": {
+          "LABEL": "Correct and refund",
+          "HINT": "Change or cancel confirmed entries and register refunds."
+        },
+        "EXPORT": {
+          "LABEL": "Export",
+          "HINT": "Download the entries as CSV."
         }
       }
     }

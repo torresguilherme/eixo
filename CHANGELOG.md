@@ -6,6 +6,102 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.21] — 2026-12-23
+
+Mais segurança para o dinheiro da empresa, Salesbot em página própria e uma
+revisão completa das telas. Evidências e limites em
+[FASE_5_8_HOMOLOGACAO_COMERCIAL.md](docs/FASE_5_8_HOMOLOGACAO_COMERCIAL.md).
+
+**Antes de usar:**
+
+- O campo de valor agora preenche pelos centavos, como uma maquininha: para
+  R$ 1.500,00, digite `150000`. Colar `1500` ou `1.500,00` continua certo.
+- Agentes só veem o Financeiro depois que um administrador liberar.
+- O agente de IA continua desligado. Ele foi avaliado com um modelo real: serve
+  para sugerir respostas, mas ainda não para responder sozinho
+  ([relatório](docs/AVALIACAO_REAL_IA_BETA_21.md)).
+
+### Adicionado
+
+- Salesbot: editor de fluxo em página própria. O que está desenhado é o que
+  executa.
+- Agente de IA: estado real na tela, retomada da conversa depois que uma
+  pessoa atende, e recusa de promessas sem fonte sobre preço, prazo, estoque
+  ou pagamento.
+- Webhooks mostram a última entrega e o motivo da falha, aceitam um envio de
+  teste e avisam os administradores quando param.
+- Financeiro: histórico de alterações, estorno e motivo obrigatório para
+  mudar um lançamento confirmado.
+- Permissões do Financeiro por agente: ver, criar e editar, confirmar,
+  corrigir e exportar. O administrador concede em Configurações → Agentes.
+- O campo de valor orienta quem ainda não conhece o preenchimento pelos
+  centavos ([VALORES_EM_DINHEIRO.md](docs/VALORES_EM_DINHEIRO.md)).
+- Importação aceita planilhas do Excel em português, com `;`, acentos e
+  cabeçalhos como "Nome" e "Telefone".
+- O console do superadministrador registra no log quem mudou o quê.
+
+### Alterado
+
+- **Agentes ficam sem acesso ao Financeiro** até um administrador conceder.
+  Cobranças Pix aparecem só para quem é dono da negociação ou as criou.
+- Propostas e documentos respeitam a opção de cada vendedor ver só as próprias
+  negociações. A linha do tempo não mostra conversas de caixas em que a pessoa
+  não está.
+- Exportações em português usam `;` e vírgula decimal, para abrir direto no
+  Excel. Quem lê esses arquivos por programa precisa ajustar o separador.
+- Valores ambíguos, como `1.500`, são recusados pela API com explicação.
+- Modelo padrão da DeepSeek passa a `deepseek-flash`. Quem salvou
+  `deepseek-chat` precisa escolher outro: o provedor o desativou.
+- A tela antiga do agente em Configurações leva à Central.
+
+### Corrigido
+
+- Empresa suspensa não envia mais nada aos clientes: automações, Salesbot,
+  campanhas, lembretes e IA param.
+- Salesbot não repete mensagens sem parar quando um salto volta ao início.
+- Uma falha passageira do Google Agenda não derruba mais a conexão.
+- Telefone sem código do país em contas brasileiras recebe +55, e não o
+  código de outro país.
+- Endereços de recursos de outra edição não abrem mais telas com erro.
+- Quando o servidor recusa uma cobrança Pix, uma conciliação ou um envio, a
+  tela mostra o motivo, e não só "não foi possível".
+- O primeiro Pix de uma empresa nova entra sozinho no Financeiro, sem que
+  alguém precise abrir a tela antes.
+- Agente de IA, depois da avaliação com modelo real: responde contas simples
+  (total, sinal, parcela) em vez de transferir, não repete a mesma pergunta em
+  seguida e não afirma sem fonte o que um produto inclui, restrições alimentares
+  ou pagamento na entrega.
+- Quando o cliente pede para apagar um dado, o valor antigo sai também do
+  histórico da memória do agente.
+- Executar, editar ou excluir uma macro inexistente responde "não
+  encontrado"; antes respondia "ok" ou erro 500.
+- Senha errada mostrava "Translation missing"; formulários recusados citavam o
+  campo em inglês.
+- Nomes aparecem como foram digitados: "Rosa da Silva" não vira mais
+  "Rosa Da Silva".
+- Link para um contato, proposta, artigo, macro ou caixa que não existe mais
+  avisa e leva à lista, em vez de abrir um formulário vazio.
+- Botões só com ícone das conversas, campanhas e Central de Ajuda têm nome para
+  leitores de tela.
+- A lista do Salesbot diz se cada fluxo está ativo, e a de agentes mostra quem
+  tem acesso ao Financeiro.
+- O console do superadministrador não mostra mais imagem quebrada para quem não
+  tem foto.
+
+### Segurança
+
+- `semver` 7.8.6, `postcss-selector-parser` 6.1.6, `axios` 1.22.0, `parse5`
+  8.1.1, `domutils` 4.1.0, `bootsnap` 1.27.1, `rdoc` 8.2.0 e
+  `tidewave` 0.9.2 (só desenvolvimento). Nenhum aviso
+  aberto em `pnpm audit`; em `bundle-audit`, só a exceção registrada do JWT.
+
+### Migrações
+
+Cinco, todas de acréscimo: contadores do Salesbot, histórico e colunas de
+integridade do Financeiro, última entrega dos webhooks e permissões financeiras.
+Procedimento em
+[BETA_21_PUBLICACAO_CONTROLADA.md](docs/BETA_21_PUBLICACAO_CONTROLADA.md).
+
 ## [0.8.0-beta.20] — 2026-12-22
 
 Maturidade do produto: primeiro acesso, clareza, permissões,

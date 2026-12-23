@@ -179,6 +179,8 @@ export default {
           }"
           sm
           icon="i-ph-sparkle-fill"
+          :aria-label="$t('COMMON.USE_AI')"
+          :title="$t('COMMON.USE_AI')"
           @click="toggleCopilotMenu"
         />
         <CopilotMenuBar
@@ -199,6 +201,8 @@ export default {
         class="text-n-slate-11"
         sm
         icon="i-lucide-maximize-2"
+        :aria-label="$t('COMMON.EXPAND_EDITOR')"
+        :title="$t('COMMON.EXPAND_EDITOR')"
         @click="$emit('toggleEditorSize')"
       />
     </div>

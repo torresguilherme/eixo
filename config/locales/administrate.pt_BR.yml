@@ -26,6 +26,12 @@ pt_BR:
       update:
         success: '%{resource} atualizado com sucesso.'
     fields:
+      active_storage:
+        add: 'Adicionar'
+        attachment: 'Anexo'
+        no_attachment: 'Sem anexo'
+        remove: 'Remover'
+        replace: 'Substituir'
       has_many:
         more: 'Exibindo %{count} de %{total_count}'
         none: 'Nenhum'

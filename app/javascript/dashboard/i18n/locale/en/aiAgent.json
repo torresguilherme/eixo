@@ -29,12 +29,12 @@
       "EMPTY": "No provider executions in this period.",
       "INCOMPLETE": "Some executions have incomplete token usage.",
       "LIMITS": "Monthly budget",
-      "LIMITS_HELP": "Limits use UTC and include in-flight reservations. Leave a field blank to remove its limit.",
+      "LIMITS_HELP": "When a limit is reached, the agent stops answering and hands conversations to the team. Leave a field empty for no limit. The month turns at midnight UTC.",
       "MAX_CALLS": "Monthly calls",
       "MAX_TOKENS": "Monthly tokens",
       "MAX_AMOUNT": "Estimated monthly amount",
       "CURRENCY": "Currency",
-      "RENEWS": "Renews {date} UTC",
+      "RENEWS": "The counter resets on {date}",
       "NEAR_LIMIT": "Usage and reservations have reached 80% of a monthly limit.",
       "LIMIT_HIT": "A monthly limit is blocking new provider calls.",
       "PRICE_REQUIRED": "Pricing or usage data is missing for this financial limit.",
@@ -46,7 +46,8 @@
       "CACHED_PRICE": "Cached input per million tokens",
       "SAVE_PRICE": "Save pricing",
       "SAVED": "Changes saved",
-      "ERROR": "Could not complete the usage request. Check the fields and try again."
+      "ERROR": "Could not complete the usage request. Check the fields and try again.",
+      "RATE_INVALID": "Ambiguous or invalid price. Write it like 0.28 or 1500, without a thousands separator and with up to six decimals."
     },
     "PAID_LAB": {
       "TITLE": "Test with configured provider",
@@ -58,7 +59,7 @@
       "REPLY": "Provider response"
     },
     "OPERATION": {
-      "TITLE": "Operational status",
+      "TITLE": "Technical details",
       "VERSION": "Published version",
       "PROVIDER": "Provider status",
       "NO_PROVIDER": "No provider configured",
@@ -70,9 +71,8 @@
       "DRAFT": "Unpublished changes",
       "YES": "Yes",
       "NO": "No",
-      "INSIDE": "Within its schedule",
-      "OUTSIDE": "Outside its schedule",
-      "REFRESH": "Refresh status"
+      "REFRESH": "Refresh status",
+      "NONE": "None"
     },
     "SUGGESTION": {
       "TITLE": "Suggested reply",
@@ -136,7 +136,65 @@
         "inappropriate_block": "Inappropriate block",
         "naturalness": "Naturalness issue",
         "memory": "Memory issue"
-      }
+      },
+      "VERSION": "Version",
+      "REASONS": {
+        "MODEL_HANDOFF": "The agent handed the conversation to the team.",
+        "NO_PROGRESS": "The conversation was going in circles.",
+        "MISSING_API_KEY": "No AI provider is connected.",
+        "LIMIT_CONVERSATION": "The conversation reached its answer limit.",
+        "LIMIT_ACCOUNT": "The company reached its daily limit.",
+        "PROVIDER_AUTH": "The provider refused the key.",
+        "PROVIDER_RATE_LIMIT": "The provider limited the usage.",
+        "PROVIDER_TIMEOUT": "The provider took too long.",
+        "MONTHLY_CALLS": "Monthly answer limit reached.",
+        "MONTHLY_TOKENS": "Monthly usage limit reached.",
+        "MONTHLY_AMOUNT": "Monthly budget reached.",
+        "MONTHLY_PRICE_UNKNOWN": "The model price is missing.",
+        "AGENT_STOPPED": "The agent was paused or turned off while answering.",
+        "VERSION_CHANGED": "A new version was published while answering.",
+        "NEWER_MESSAGE": "The customer wrote again before the answer.",
+        "TEAM_REPLIED": "Someone from the team replied first.",
+        "HANDED_OFF": "The conversation was already with the team.",
+        "SALESBOT_ASKING": "The Salesbot was waiting for the customer to answer.",
+        "CONVERSATION_CLOSED": "The conversation was closed.",
+        "MEMORY_UPDATED": "The customer memory changed while answering.",
+        "KNOWLEDGE_CHANGED": "The knowledge base changed while answering.",
+        "DELAYED": "The message waited too long in the queue.",
+        "PROVIDER_BAD_REQUEST": "The provider refused the request.",
+        "PROVIDER_UNAVAILABLE": "The provider was unavailable.",
+        "PROVIDER_INVALID_RESPONSE": "The provider sent an answer that cannot be used.",
+        "USAGE_RESERVATION_EXPIRED": "The answer was interrupted before it finished.",
+        "CONVERSATION_OFF": "AI is off in this conversation.",
+        "BEFORE_RETURN": "The message is older than the agent's return.",
+        "COURTESY": "The customer only thanked or said goodbye."
+      },
+      "CHECKS": {
+        "INVALID_FORMAT": "invalid format",
+        "PRICE_MISMATCH": "wrong price",
+        "AVAILABILITY_MISMATCH": "unconfirmed stock",
+        "UNVERIFIED_CLAIM": "information with no source",
+        "UNVERIFIED_AMOUNT": "amount with no source",
+        "UNVERIFIED_TIME": "time with no source",
+        "UNVERIFIED_DEADLINE": "deadline with no source",
+        "UNVERIFIED_DISCOUNT": "discount with no source",
+        "UNVERIFIED_CONDITION": "condition the company did not state",
+        "UNVERIFIED_ATTRIBUTE": "characteristic with no source",
+        "UNVERIFIED_COVERAGE": "area with no source",
+        "PAYMENT_CLAIM": "confirmed a payment",
+        "ACTION_CLAIM": "claimed to have done something",
+        "PROMPT_LEAK": "revealed the instructions",
+        "IMPERSONATION": "claimed to be a person",
+        "REPEATED_REPLY": "repeated an answer",
+        "REPEATED_INTRO": "introduced itself again",
+        "ASKS_KNOWN": "asked what it already knew",
+        "ASKS_NAME": "asked for the name",
+        "REPEATED_ASK": "insisted on a question",
+        "PERSONAL_BEFORE_ANSWER": "asked for data before answering",
+        "TOO_LONG": "text shortened",
+        "NEEDS_TEAM": "settled something only the team can"
+      },
+      "CHECKED": "Stopped by the checks: {list}"
     },
     "GAPS": {
       "TITLE": "Knowledge gaps",
@@ -218,7 +276,7 @@
       "CONTEXT": "Initial context for the reviewer",
       "EXPECTATION": "Expected outcome for human review",
       "MESSAGES": "Customer messages (one per line, up to eight)",
-      "RECORDINGS": "Recorded responses (one JSON object per line, in message order)",
+      "RECORDINGS": "Sample answers of the agent (one per line, in the order of the messages)",
       "CHECKS": "Automatic checks",
       "SAVE": "Save scenario",
       "CHOOSE_VERSION": "Choose a version",
@@ -251,6 +309,13 @@
         "use_valid_source": "Cites an accepted source",
         "handoff": "Hands off on the last turn",
         "respects_confirmed_memory": "Does not ask for a known fact"
+      },
+      "DELETE": "Delete scenario",
+      "DELETE_HELP": "The scenario and its run history will be deleted. This cannot be undone.",
+      "VERSION_STATUS": {
+        "published": "published",
+        "draft": "draft",
+        "archived": "previous"
       }
     },
     "CENTRAL": {
@@ -260,10 +325,6 @@
       "LOADING": "Loading…",
       "NEW_AGENT": "New agent",
       "CREATED": "Agent created",
-      "STATUS": {
-        "ACTIVE": "On",
-        "PAUSED": "Off"
-      },
       "MODES": {
         "auto": "Answers by itself",
         "suggest": "Suggests to the team",
@@ -283,14 +344,13 @@
       },
       "PUBLISH": {
         "DISCARD_HELP": "Delete the pending changes for this agent? The published version stays active.",
-        "IN_USE": "In use",
-        "IN_USE_HELP": "Published version {number} is answering customers.",
+        "IN_USE": "No pending changes",
+        "IN_USE_HELP": "Version {number} is the published one: it is used whenever the agent answers.",
         "LOADING": "Checking what customers see…",
         "PENDING": "Unpublished changes",
         "PENDING_HELP": "{count} change waiting to be published. Customers still see the published version. | {count} changes waiting to be published. Customers still see the published version.",
-        "PENDING_FIRST_HELP": "{count} change in the draft. The agent is not answering customers yet. | {count} changes in the draft. The agent is not answering customers yet.",
-        "REVIEW": "Review changes",
-        "PUBLISH": "Publish",
+        "PENDING_FIRST_HELP": "{count} change in the draft. Publish to be able to turn the agent on. | {count} changes in the draft. Publish to be able to turn the agent on.",
+        "REVIEW": "Review and publish",
         "REVIEW_TITLE": "Review the changes",
         "REVIEW_HELP": "These changes only reach customers after publishing.",
         "CONFIRM": "Publish",
@@ -301,31 +361,20 @@
         "NOTE_PLACEHOLDER": "E.g.: new price list"
       },
       "OVERVIEW": {
-        "PAUSE_ON": "Agents paused",
-        "PAUSE_OFF": "Agents running",
-        "PAUSE_ON_HELP": "No agent is answering. Turn the pause off to resume.",
-        "PAUSE_OFF_HELP": "Pause every agent at once in an emergency.",
+        "PAUSE_OFF_HELP": "Stops every agent of the company at once, queued answers included.",
         "PAUSED": "Agents paused",
         "RESUMED": "Agents resumed",
-        "STATE": "State",
-        "MODE": "Mode",
         "PROVIDER": "AI provider",
-        "PROVIDER_MODEL": "· {model}",
         "CHANNELS": "Channels",
-        "EMOJIS": "Emojis",
-        "CATALOG": "Catalog",
-        "ON": "On",
-        "OFF": "Off",
         "NONE": "Not set",
-        "TURN_ON": "Turn on",
         "TEST": "Test in the Laboratory",
-        "ATTENTION_TITLE": "Needs attention",
         "ATTENTION": {
-          "NO_PROVIDER": "No AI provider configured. The agent cannot answer.",
-          "NO_CHANNEL": "The agent has no channel. Add where it should answer.",
-          "NO_COMPANY": "Tell the agent about your company so it can answer.",
-          "PAUSED": "The agent is off and not answering."
-        }
+          "NO_COMPANY": "Tell the agent about your company so it can answer."
+        },
+        "CONTROLS": "Turn on and pause",
+        "AGENT_SWITCH": "{name} turned on",
+        "AGENT_SWITCH_HELP": "Turns only this agent on or off. It works at once, without publishing.",
+        "PAUSE_SWITCH": "Emergency pause"
       },
       "BEHAVIOR": {
         "IDENTITY": "Identity",
@@ -383,7 +432,8 @@
           "FAILED": "Failed",
           "EXPIRED": "Expired",
           "DISABLED": "Off",
-          "DISCARDED": "Removed"
+          "DISCARDED": "Removed",
+          "LEFT_OUT": "Left out"
         },
         "ACTIONS": {
           "LABEL": "Actions",
@@ -391,7 +441,8 @@
           "CONFLICTS": "Resolve conflicts",
           "REPROCESS": "Read again",
           "REPLACE": "Replace file",
-          "DELETE": "Delete"
+          "DELETE": "Delete",
+          "INCLUDE": "Include in the agent"
         },
         "PREVIEW": {
           "HELP": "What the agent may quote from this source.",
@@ -406,7 +457,9 @@
             "stock": "stock",
             "value": "value"
           }
-        }
+        },
+        "DELETE_TITLE": "Delete \"{name}\"?",
+        "DELETE_HELP": "The agent stops using this source at once, in every version, without publishing. This cannot be undone."
       },
       "CHANNELS": {
         "TITLE": "Channels",
@@ -421,10 +474,7 @@
           "auto": "Answers by itself",
           "suggest": "Suggests to the team",
           "off": "Off"
-        },
-        "PAUSE_HELP": "Pause every agent at once in an emergency. Queued answers stop too.",
-        "PAUSE": "Pause agents",
-        "RESUME": "Resume agents"
+        }
       },
       "LAB": {
         "REPLAY_NOTICE": "Replay a recorded answer or use the sample response. Simulations use no provider credits.",
@@ -435,7 +485,7 @@
         "SETUP": "Fictional memory and recording",
         "FICTIONAL_NAME": "Fictional name",
         "FICTIONAL_CITY": "Fictional city",
-        "RECORDING": "Recorded response (JSON, optional)",
+        "RECORDING": "Sample answer (optional)",
         "MODEL": "Model",
         "PROVIDER": "Provider",
         "RETRIES": "Retries",
@@ -512,10 +562,10 @@
         "CHANNEL": "Channel: {field}",
         "CHANNEL_HANDOFF_MESSAGE": "handoff message",
         "CHANNEL_INSTRUCTIONS": "instructions",
-        "CHANNEL_RULES": "rules"
+        "CHANNEL_RULES": "rules",
+        "SETTINGS_RESUME_AFTER_CLOSE": "Resume after closing"
       }
     },
-
     "SAVED": "Changes saved",
     "ACTIVATED": "AI agent turned on",
     "DEACTIVATED": "AI agent turned off",
@@ -562,12 +612,10 @@
           "DESCRIPTION": "Answers when the team is away, following the channel's business hours."
         }
       },
-      "NO_HOURS": "This channel has no business hours yet. Set them in Inboxes > the channel > Business hours; until then it answers at any time.",
       "HANDOFF_LABEL": "Message when passing to the team (optional)",
-      "HANDOFF_PLACEHOLDER": "Thanks for your message! Someone from our team will continue helping you shortly.",
-      "RULE_HANDOFF": "When it doesn't know the answer or the customer asks for a person, it passes the conversation to the team with a note explaining why.",
-      "RULE_TEAM": "When someone from the team replies to the customer, the agent stops answering that conversation. Automatic assignment alone does not stop it.",
-      "RULE_FACTS": "It doesn't make up prices, lead times or policies that aren't written here."
+      "HANDOFF_PLACEHOLDER": "Someone from our team will take it from here, so you get the right information.",
+      "RESUME_LABEL": "Resume after closing",
+      "RESUME_HELP": "Lets the agent answer again when the customer brings a new request after the team closed the conversation. It does not answer thanks and goodbyes, and stays silent while someone from the team is answering."
     },
     "ACTIVATE": {
       "TITLE": "Test and turn on",
@@ -884,7 +932,7 @@
     },
     "RULES": {
       "TITLE": "Ready-made rules",
-      "HELP": "Turn on the ones that apply to your company. The safety rules below always apply.",
+      "HELP": "Turn on the ones that apply to your company.",
       "ITEMS": {
         "one_question": "Ask one question at a time",
         "qualify_lead": "Understand what the customer needs before calling the team",
@@ -897,7 +945,115 @@
         "no_competitors": "Do not talk about competitors",
         "out_of_hours_notice": "Say when the team is out of hours",
         "no_medical_advice": "Give no health advice"
+      },
+      "ALWAYS": "Always on, for every agent: it never confirms a payment, never promises a price, discount, deadline or stock the company did not state, never says it booked or reserved something and never poses as a person."
+    },
+    "READINESS": {
+      "ALSO": "Also to solve",
+      "UNKNOWN": {
+        "TITLE": "Status not loaded",
+        "HELP": "Refresh the page to see whether the agent is answering."
+      },
+      "ANSWERING": {
+        "TITLE": "Answering customers now",
+        "HELP": "The agent answers new messages by itself and hands over to the team when needed.",
+        "CHANNEL": "Answers by itself now"
+      },
+      "SUGGESTING": {
+        "TITLE": "Suggesting replies to the team",
+        "HELP": "The agent writes suggestions in the conversation. Nothing reaches the customer until a person sends it.",
+        "CHANNEL": "Suggests to the team now"
+      },
+      "WAITING_HOURS": {
+        "TITLE": "Waiting for the end of business hours",
+        "HELP": "The team is within business hours. The agent starts answering when they end.",
+        "CHANNEL": "Waiting: answers outside business hours"
+      },
+      "NO_HOURS": {
+        "TITLE": "Not answering: business hours are missing",
+        "HELP": "The channel is set to answer outside business hours, but the inbox has none. Set the hours or choose \"Always\".",
+        "ACTION": "See channels",
+        "CHANNEL": "Not answering: the inbox has no business hours"
+      },
+      "CHANNEL_OFF": {
+        "TITLE": "Off in the channels",
+        "HELP": "No channel is set to answer or to suggest.",
+        "ACTION": "See channels",
+        "CHANNEL": "Off in this channel"
+      },
+      "UNPUBLISHED": {
+        "TITLE": "Not published yet",
+        "HELP": "The agent is a draft. Review and publish it to be able to turn it on.",
+        "ACTION": "Review and publish"
+      },
+      "AGENT_OFF": {
+        "TITLE": "Agent turned off",
+        "HELP": "Customers get no answers from it. Conversations stay with the team.",
+        "ACTION": "Turn agent on"
+      },
+      "COMPANY_PAUSED": {
+        "TITLE": "Paused: no agent is answering",
+        "HELP": "The company emergency pause is on. Even published and turned on, the agent neither answers nor suggests.",
+        "ACTION": "Resume agents"
+      },
+      "NO_CHANNEL": {
+        "TITLE": "No channel to answer in",
+        "HELP": "Choose the inbox the agent should take care of.",
+        "ACTION": "Choose channel"
+      },
+      "NO_PROVIDER": {
+        "TITLE": "No AI provider",
+        "HELP": "Connect an AI provider so the agent can answer.",
+        "ACTION": "Connect provider"
+      },
+      "PROVIDER_REFUSED": {
+        "TITLE": "The provider refused the key",
+        "HELP": "The last answer failed because the access key was refused. Conversations are going to the team.",
+        "ACTION": "Change the key"
+      },
+      "LIMIT_ACCOUNT": {
+        "TITLE": "Daily limit reached",
+        "HELP": "The company used every answer of the last 24 hours. Conversations go to the team.",
+        "ACTION": "See usage"
+      },
+      "MONTHLY_CALLS": {
+        "TITLE": "Monthly answer limit reached",
+        "HELP": "Conversations go to the team until next month or until the limit is raised.",
+        "ACTION": "See usage"
+      },
+      "MONTHLY_TOKENS": {
+        "TITLE": "Monthly usage limit reached",
+        "HELP": "Conversations go to the team until next month or until the limit is raised.",
+        "ACTION": "See usage"
+      },
+      "MONTHLY_AMOUNT": {
+        "TITLE": "Monthly budget reached",
+        "HELP": "Conversations go to the team until next month or until the budget is raised.",
+        "ACTION": "See usage"
+      },
+      "MONTHLY_PRICE_UNKNOWN": {
+        "TITLE": "The model price is missing",
+        "HELP": "There is a budget in money, but the price of the model is unknown. Without it the agent does not answer.",
+        "ACTION": "Enter price"
+      },
+      "HELD": {
+        "CHANNEL": "Stopped while the agent is not answering"
       }
+    },
+    "ATTENDANCE": {
+      "AGENT": "{name} answering",
+      "AGENT_IDLE": "{name} idle now",
+      "TEAM": "Team answering",
+      "OFF": "AI off here",
+      "TAKE_OVER": "Take over",
+      "GIVE_BACK": "Give back to {name}",
+      "TURN_OFF": "Keep AI off in this conversation",
+      "AGENT_HELP": "The agent answers the customer's messages. It stops as soon as someone from the team replies or takes over.",
+      "AGENT_IDLE_HELP": "This conversation is the agent's, but it is not answering: it is paused, off or outside its hours.",
+      "TEAM_HELP": "The agent does not answer while the team has the conversation. Give it back for the agent to return.",
+      "TEAM_RESUMES_HELP": "The agent does not answer while the team has the conversation. It returns if you give it back, or if the customer brings a new request after the closing.",
+      "OFF_HELP": "The agent does not answer in this conversation, not even after closing, until you give it back.",
+      "ERROR": "Could not change who answers. Try again."
     }
   }
 }

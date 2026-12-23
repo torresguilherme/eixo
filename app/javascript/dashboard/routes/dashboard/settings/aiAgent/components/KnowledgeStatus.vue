@@ -30,7 +30,7 @@ const ERROR_CODES = [
 // The stored failure code, explained. Empty when there is nothing to explain.
 const failureText = computed(() =>
   ERROR_CODES.includes(props.failureReason)
-    ? t(`AI_AGENT.KNOWLEDGE.FAILURE.${props.failureReason.toUpperCase()}`)
+    ? t(`AI_AGENT.KNOWLEDGE.FAILURE.${props.failureReason}`)
     : ''
 );
 
@@ -52,6 +52,7 @@ const STATES = {
   failed: { label: 'FAILED', tone: 'ruby', icon: 'i-lucide-circle-alert' },
   expired: { label: 'EXPIRED', tone: 'amber', icon: 'i-lucide-calendar-x' },
   disabled: { label: 'DISABLED', tone: 'slate', icon: 'i-lucide-circle-off' },
+  left_out: { label: 'LEFT_OUT', tone: 'amber', icon: 'i-lucide-circle-minus' },
   discarded: { label: 'DISCARDED', tone: 'slate', icon: 'i-lucide-circle-off' },
 };
 
@@ -69,12 +70,16 @@ const classes = computed(() => TONES[state.value.tone]);
 </script>
 
 <template>
-  <span
-    class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-md whitespace-nowrap"
-    :class="classes"
-    :title="failureText || undefined"
-  >
-    <Icon :icon="state.icon" class="size-3.5 shrink-0" />
-    {{ t(`AI_AGENT.CENTRAL.KNOWLEDGE.STATES.${state.label}`) }}
+  <span class="inline-flex flex-col items-start gap-1">
+    <span
+      class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-md whitespace-nowrap"
+      :class="classes"
+    >
+      <Icon :icon="state.icon" class="size-3.5 shrink-0" />
+      {{ t(`AI_AGENT.CENTRAL.KNOWLEDGE.STATES.${state.label}`) }}
+    </span>
+    <span v-if="failureText" class="max-w-56 text-xs text-n-slate-11">
+      {{ failureText }}
+    </span>
   </span>
 </template>

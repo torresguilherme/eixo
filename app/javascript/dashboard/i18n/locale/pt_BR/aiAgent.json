@@ -29,12 +29,12 @@
       "EMPTY": "Nenhuma execução no provedor neste período.",
       "INCOMPLETE": "Algumas execuções têm o uso de tokens incompleto.",
       "LIMITS": "Orçamento mensal",
-      "LIMITS_HELP": "Os limites usam UTC e incluem reservas em andamento. Deixe um campo vazio para remover o limite.",
+      "LIMITS_HELP": "Ao atingir um limite, o agente para de responder e passa as conversas para a equipe. Deixe um campo vazio para não limitar. O mês vira à meia-noite no horário UTC.",
       "MAX_CALLS": "Chamadas por mês",
       "MAX_TOKENS": "Tokens por mês",
       "MAX_AMOUNT": "Valor mensal estimado",
       "CURRENCY": "Moeda",
-      "RENEWS": "Renova em {date} UTC",
+      "RENEWS": "O contador zera em {date}",
       "NEAR_LIMIT": "O uso e as reservas chegaram a 80% de um limite mensal.",
       "LIMIT_HIT": "Um limite mensal está bloqueando novas chamadas ao provedor.",
       "PRICE_REQUIRED": "Faltam preços ou dados de uso para este limite financeiro.",
@@ -46,7 +46,8 @@
       "CACHED_PRICE": "Entrada em cache por milhão de tokens",
       "SAVE_PRICE": "Salvar preços",
       "SAVED": "Alterações salvas",
-      "ERROR": "Não foi possível concluir a solicitação de uso. Confira os campos e tente de novo."
+      "ERROR": "Não foi possível concluir a solicitação de uso. Confira os campos e tente de novo.",
+      "RATE_INVALID": "Preço ambíguo ou inválido. Escreva como 0,28 ou 1500, sem separador de milhar e com até seis casas decimais."
     },
     "PAID_LAB": {
       "TITLE": "Testar com o provedor configurado",
@@ -58,7 +59,7 @@
       "REPLY": "Resposta do provedor"
     },
     "OPERATION": {
-      "TITLE": "Situação da operação",
+      "TITLE": "Detalhes técnicos",
       "VERSION": "Versão publicada",
       "PROVIDER": "Situação do provedor",
       "NO_PROVIDER": "Nenhum provedor configurado",
@@ -70,9 +71,8 @@
       "DRAFT": "Alterações não publicadas",
       "YES": "Sim",
       "NO": "Não",
-      "INSIDE": "Dentro do horário",
-      "OUTSIDE": "Fora do horário",
-      "REFRESH": "Atualizar situação"
+      "REFRESH": "Atualizar situação",
+      "NONE": "Nenhuma"
     },
     "SUGGESTION": {
       "TITLE": "Resposta sugerida",
@@ -136,7 +136,65 @@
         "inappropriate_block": "Bloqueio inadequado",
         "naturalness": "Problema de naturalidade",
         "memory": "Problema de memória"
-      }
+      },
+      "VERSION": "Versão",
+      "REASONS": {
+        "MODEL_HANDOFF": "O agente passou a conversa para a equipe.",
+        "NO_PROGRESS": "A conversa não avançava.",
+        "MISSING_API_KEY": "Não há provedor de IA conectado.",
+        "LIMIT_CONVERSATION": "A conversa atingiu o limite de respostas.",
+        "LIMIT_ACCOUNT": "A empresa atingiu o limite diário.",
+        "PROVIDER_AUTH": "O provedor recusou a chave.",
+        "PROVIDER_RATE_LIMIT": "O provedor limitou o uso.",
+        "PROVIDER_TIMEOUT": "O provedor demorou demais.",
+        "MONTHLY_CALLS": "Limite mensal de respostas atingido.",
+        "MONTHLY_TOKENS": "Limite mensal de uso atingido.",
+        "MONTHLY_AMOUNT": "Orçamento do mês atingido.",
+        "MONTHLY_PRICE_UNKNOWN": "Falta o preço do modelo.",
+        "AGENT_STOPPED": "O agente foi pausado ou desligado durante a resposta.",
+        "VERSION_CHANGED": "Uma nova versão foi publicada durante a resposta.",
+        "NEWER_MESSAGE": "O cliente escreveu de novo antes da resposta.",
+        "TEAM_REPLIED": "Uma pessoa da equipe respondeu antes.",
+        "HANDED_OFF": "A conversa já estava com a equipe.",
+        "SALESBOT_ASKING": "O Salesbot estava esperando a resposta do cliente.",
+        "CONVERSATION_CLOSED": "A conversa foi encerrada.",
+        "MEMORY_UPDATED": "A memória do cliente mudou durante a resposta.",
+        "KNOWLEDGE_CHANGED": "A base de conhecimento mudou durante a resposta.",
+        "DELAYED": "A mensagem esperou demais na fila.",
+        "PROVIDER_BAD_REQUEST": "O provedor recusou o pedido.",
+        "PROVIDER_UNAVAILABLE": "O provedor estava indisponível.",
+        "PROVIDER_INVALID_RESPONSE": "O provedor respondeu algo que não dá para usar.",
+        "USAGE_RESERVATION_EXPIRED": "A resposta foi interrompida antes de terminar.",
+        "CONVERSATION_OFF": "A IA está desativada nesta conversa.",
+        "BEFORE_RETURN": "A mensagem é anterior à volta do agente.",
+        "COURTESY": "O cliente só agradeceu ou se despediu."
+      },
+      "CHECKS": {
+        "INVALID_FORMAT": "formato inválido",
+        "PRICE_MISMATCH": "preço errado",
+        "AVAILABILITY_MISMATCH": "estoque sem confirmação",
+        "UNVERIFIED_CLAIM": "informação sem fonte",
+        "UNVERIFIED_AMOUNT": "valor sem fonte",
+        "UNVERIFIED_TIME": "horário sem fonte",
+        "UNVERIFIED_DEADLINE": "prazo sem fonte",
+        "UNVERIFIED_DISCOUNT": "desconto sem fonte",
+        "UNVERIFIED_CONDITION": "condição que a empresa não informou",
+        "UNVERIFIED_ATTRIBUTE": "característica sem fonte",
+        "UNVERIFIED_COVERAGE": "região sem fonte",
+        "PAYMENT_CLAIM": "confirmou um pagamento",
+        "ACTION_CLAIM": "disse que fez algo que não faz",
+        "PROMPT_LEAK": "revelou as instruções",
+        "IMPERSONATION": "se passou por uma pessoa",
+        "REPEATED_REPLY": "repetiu uma resposta",
+        "REPEATED_INTRO": "se apresentou de novo",
+        "ASKS_KNOWN": "perguntou o que já sabia",
+        "ASKS_NAME": "perguntou o nome",
+        "REPEATED_ASK": "insistiu numa pergunta",
+        "PERSONAL_BEFORE_ANSWER": "pediu dados antes de responder",
+        "TOO_LONG": "texto encurtado",
+        "NEEDS_TEAM": "resolveu sozinho algo que é da equipe"
+      },
+      "CHECKED": "Barrado na conferência: {list}"
     },
     "GAPS": {
       "TITLE": "Lacunas de conhecimento",
@@ -218,7 +276,7 @@
       "CONTEXT": "Contexto inicial para quem revisa",
       "EXPECTATION": "Resultado esperado para a revisão humana",
       "MESSAGES": "Mensagens do cliente (uma por linha, até oito)",
-      "RECORDINGS": "Respostas gravadas (um objeto JSON por linha, na ordem das mensagens)",
+      "RECORDINGS": "Respostas de exemplo do agente (uma por linha, na ordem das mensagens)",
       "CHECKS": "Verificações automáticas",
       "SAVE": "Salvar cenário",
       "CHOOSE_VERSION": "Escolha uma versão",
@@ -251,6 +309,13 @@
         "use_valid_source": "Cita uma fonte aceita",
         "handoff": "Transfere na última mensagem",
         "respects_confirmed_memory": "Não pergunta um dado já conhecido"
+      },
+      "DELETE": "Excluir cenário",
+      "DELETE_HELP": "O cenário e o histórico de execuções dele serão excluídos. Não é possível desfazer.",
+      "VERSION_STATUS": {
+        "published": "publicada",
+        "draft": "rascunho",
+        "archived": "anterior"
       }
     },
     "CENTRAL": {
@@ -260,10 +325,6 @@
       "LOADING": "Carregando…",
       "NEW_AGENT": "Novo agente",
       "CREATED": "Agente criado",
-      "STATUS": {
-        "ACTIVE": "Ligado",
-        "PAUSED": "Desligado"
-      },
       "MODES": {
         "auto": "Responde sozinho",
         "suggest": "Sugere para a equipe",
@@ -283,14 +344,13 @@
       },
       "PUBLISH": {
         "DISCARD_HELP": "Excluir as alterações pendentes deste agente? A versão publicada continua ativa.",
-        "IN_USE": "Em uso",
-        "IN_USE_HELP": "A versão publicada {number} está respondendo aos clientes.",
+        "IN_USE": "Nenhuma alteração pendente",
+        "IN_USE_HELP": "A versão {number} é a publicada: é ela que vale sempre que o agente responde.",
         "LOADING": "Verificando o que os clientes veem…",
         "PENDING": "Alterações não publicadas",
         "PENDING_HELP": "{count} alteração aguardando publicação. Os clientes ainda veem a versão publicada. | {count} alterações aguardando publicação. Os clientes ainda veem a versão publicada.",
-        "PENDING_FIRST_HELP": "{count} alteração no rascunho. O agente ainda não responde aos clientes. | {count} alterações no rascunho. O agente ainda não responde aos clientes.",
-        "REVIEW": "Revisar alterações",
-        "PUBLISH": "Publicar",
+        "PENDING_FIRST_HELP": "{count} alteração no rascunho. Publique para poder ligar o agente. | {count} alterações no rascunho. Publique para poder ligar o agente.",
+        "REVIEW": "Revisar e publicar",
         "REVIEW_TITLE": "Revise as alterações",
         "REVIEW_HELP": "Estas alterações só chegam aos clientes depois de publicadas.",
         "CONFIRM": "Publicar",
@@ -301,31 +361,20 @@
         "NOTE_PLACEHOLDER": "Ex.: nova tabela de preços"
       },
       "OVERVIEW": {
-        "PAUSE_ON": "Agentes pausados",
-        "PAUSE_OFF": "Agentes ativos",
-        "PAUSE_ON_HELP": "Nenhum agente está respondendo. Desligue a pausa para retomar.",
-        "PAUSE_OFF_HELP": "Pause todos os agentes de uma vez numa emergência.",
+        "PAUSE_OFF_HELP": "Para todos os agentes da empresa de uma vez, inclusive respostas na fila.",
         "PAUSED": "Agentes pausados",
         "RESUMED": "Agentes retomados",
-        "STATE": "Estado",
-        "MODE": "Modo",
         "PROVIDER": "Provedor de IA",
-        "PROVIDER_MODEL": "· {model}",
         "CHANNELS": "Canais",
-        "EMOJIS": "Emojis",
-        "CATALOG": "Catálogo",
-        "ON": "Ligado",
-        "OFF": "Desligado",
         "NONE": "Não definido",
-        "TURN_ON": "Ligar",
         "TEST": "Testar no Laboratório",
-        "ATTENTION_TITLE": "Precisa de atenção",
         "ATTENTION": {
-          "NO_PROVIDER": "Nenhum provedor de IA configurado. O agente não consegue responder.",
-          "NO_CHANNEL": "O agente não tem canal. Adicione onde ele deve responder.",
-          "NO_COMPANY": "Conte ao agente sobre a sua empresa para ele conseguir responder.",
-          "PAUSED": "O agente está desligado e não está respondendo."
-        }
+          "NO_COMPANY": "Conte ao agente sobre a sua empresa para ele conseguir responder."
+        },
+        "CONTROLS": "Ligar e pausar",
+        "AGENT_SWITCH": "{name} ligado",
+        "AGENT_SWITCH_HELP": "Liga ou desliga só este agente. Vale na hora, sem publicar.",
+        "PAUSE_SWITCH": "Pausa de emergência"
       },
       "BEHAVIOR": {
         "IDENTITY": "Identidade",
@@ -383,7 +432,8 @@
           "FAILED": "Falhou",
           "EXPIRED": "Expirado",
           "DISABLED": "Desligado",
-          "DISCARDED": "Removido"
+          "DISCARDED": "Removido",
+          "LEFT_OUT": "Fora do agente"
         },
         "ACTIONS": {
           "LABEL": "Ações",
@@ -391,7 +441,8 @@
           "CONFLICTS": "Resolver conflitos",
           "REPROCESS": "Ler de novo",
           "REPLACE": "Substituir arquivo",
-          "DELETE": "Excluir"
+          "DELETE": "Excluir",
+          "INCLUDE": "Incluir no agente"
         },
         "PREVIEW": {
           "HELP": "O que o agente pode citar desta fonte.",
@@ -406,7 +457,9 @@
             "stock": "estoque",
             "value": "valor"
           }
-        }
+        },
+        "DELETE_TITLE": "Excluir \"{name}\"?",
+        "DELETE_HELP": "O agente para de usar esta fonte na hora, em todas as versões, sem precisar publicar. Não é possível desfazer."
       },
       "CHANNELS": {
         "TITLE": "Canais",
@@ -421,12 +474,7 @@
           "auto": "Responde sozinho",
           "suggest": "Sugere para a equipe",
           "off": "Desligado"
-        },
-        "PAUSE_HELP": "Pause todos os agentes de uma vez numa emergência. Respostas na fila também param.",
-        "PAUSE": "Pausar agentes",
-        "RESUME": "Retomar agentes",
-        "SUGGEST_NOTICE": "\"Sugere para a equipe\" ainda não funciona por completo: é concluído em uma próxima etapa. Até lá, use \"Responde sozinho\" ou \"Desligado\".",
-        "SUGGEST_ROW": "Ainda não funciona por completo (próxima etapa)."
+        }
       },
       "LAB": {
         "REPLAY_NOTICE": "Reproduza uma resposta gravada ou use a resposta de exemplo. Simulações não usam créditos do provedor.",
@@ -437,7 +485,7 @@
         "SETUP": "Memória fictícia e gravação",
         "FICTIONAL_NAME": "Nome fictício",
         "FICTIONAL_CITY": "Cidade fictícia",
-        "RECORDING": "Resposta gravada (JSON, opcional)",
+        "RECORDING": "Resposta de exemplo (opcional)",
         "MODEL": "Modelo",
         "PROVIDER": "Provedor",
         "RETRIES": "Novas tentativas",
@@ -514,7 +562,8 @@
         "CHANNEL": "Canal: {field}",
         "CHANNEL_HANDOFF_MESSAGE": "mensagem de transferência",
         "CHANNEL_INSTRUCTIONS": "instruções",
-        "CHANNEL_RULES": "regras"
+        "CHANNEL_RULES": "regras",
+        "SETTINGS_RESUME_AFTER_CLOSE": "Retomar após o encerramento"
       }
     },
     "SAVED": "Alterações salvas",
@@ -563,12 +612,10 @@
           "DESCRIPTION": "Responde quando a equipe não está, conforme o horário de atendimento do canal."
         }
       },
-      "NO_HOURS": "Este canal ainda não tem horário de atendimento. Configure em Caixas de entrada > o canal > Horário de atendimento; até lá ele responde a qualquer hora.",
       "HANDOFF_LABEL": "Mensagem ao passar para a equipe (opcional)",
-      "HANDOFF_PLACEHOLDER": "Obrigado pela mensagem! Uma pessoa da nossa equipe vai continuar o seu atendimento em instantes.",
-      "RULE_HANDOFF": "Quando não sabe a resposta ou o cliente pede uma pessoa, ele passa a conversa para a equipe com uma nota explicando o motivo.",
-      "RULE_TEAM": "Quando alguém da equipe responde ao cliente na conversa, o agente para de responder nela. Só a atribuição automática não o faz parar.",
-      "RULE_FACTS": "Ele não inventa preços, prazos ou políticas que não estejam escritos aqui."
+      "HANDOFF_PLACEHOLDER": "Vou deixar uma pessoa da equipe continuar com você por aqui, para te passar tudo certinho.",
+      "RESUME_LABEL": "Retomar atendimento após o encerramento",
+      "RESUME_HELP": "Permite que o agente volte a atender quando o cliente fizer uma nova solicitação depois que a equipe encerrar a conversa. Ele não responde a agradecimentos e despedidas, e fica em silêncio enquanto alguém da equipe estiver atendendo."
     },
     "ACTIVATE": {
       "TITLE": "Teste e ligue",
@@ -885,7 +932,7 @@
     },
     "RULES": {
       "TITLE": "Regras prontas",
-      "HELP": "Ligue as que valem para a sua empresa. As regras de segurança abaixo valem sempre.",
+      "HELP": "Ligue as que valem para a sua empresa.",
       "ITEMS": {
         "one_question": "Fazer uma pergunta por vez",
         "qualify_lead": "Entender o que o cliente precisa antes de chamar a equipe",
@@ -898,7 +945,115 @@
         "no_competitors": "Não falar de concorrentes",
         "out_of_hours_notice": "Avisar quando a equipe estiver fora do horário",
         "no_medical_advice": "Não dar orientação de saúde"
+      },
+      "ALWAYS": "Valem sempre, em todo agente: não confirma pagamento, não promete preço, desconto, prazo ou estoque que a empresa não informou, não diz que agendou ou reservou e não se passa por uma pessoa."
+    },
+    "READINESS": {
+      "ALSO": "Também falta resolver",
+      "UNKNOWN": {
+        "TITLE": "Situação não carregada",
+        "HELP": "Atualize a página para ver se o agente está respondendo."
+      },
+      "ANSWERING": {
+        "TITLE": "Respondendo clientes agora",
+        "HELP": "O agente responde sozinho às novas mensagens e passa para a equipe quando precisa.",
+        "CHANNEL": "Responde sozinho agora"
+      },
+      "SUGGESTING": {
+        "TITLE": "Sugerindo respostas para a equipe",
+        "HELP": "O agente escreve sugestões na conversa. Nada chega ao cliente sem uma pessoa enviar.",
+        "CHANNEL": "Sugere para a equipe agora"
+      },
+      "WAITING_HOURS": {
+        "TITLE": "Esperando o fim do expediente",
+        "HELP": "A equipe está no horário de atendimento. O agente começa a responder quando ele terminar.",
+        "CHANNEL": "Em espera: responde fora do expediente"
+      },
+      "NO_HOURS": {
+        "TITLE": "Não responde: falta o horário de atendimento",
+        "HELP": "O canal está marcado para responder fora do expediente, mas a caixa de entrada não tem horário definido. Defina o horário ou escolha \"Sempre\".",
+        "ACTION": "Ver canais",
+        "CHANNEL": "Não responde: a caixa não tem horário de atendimento"
+      },
+      "CHANNEL_OFF": {
+        "TITLE": "Desligado nos canais",
+        "HELP": "Nenhum canal está em modo de resposta ou de sugestão.",
+        "ACTION": "Ver canais",
+        "CHANNEL": "Desligado neste canal"
+      },
+      "UNPUBLISHED": {
+        "TITLE": "Ainda não publicado",
+        "HELP": "O agente é um rascunho. Revise e publique para poder ligá-lo.",
+        "ACTION": "Revisar e publicar"
+      },
+      "AGENT_OFF": {
+        "TITLE": "Agente desligado",
+        "HELP": "Os clientes não recebem respostas dele. As conversas ficam com a equipe.",
+        "ACTION": "Ligar agente"
+      },
+      "COMPANY_PAUSED": {
+        "TITLE": "Pausado: nenhum agente responde",
+        "HELP": "A pausa de emergência da empresa está ligada. Mesmo publicado e ligado, o agente não responde nem sugere.",
+        "ACTION": "Retomar agentes"
+      },
+      "NO_CHANNEL": {
+        "TITLE": "Sem canal para responder",
+        "HELP": "Escolha em qual caixa de entrada o agente deve atender.",
+        "ACTION": "Escolher canal"
+      },
+      "NO_PROVIDER": {
+        "TITLE": "Sem provedor de IA",
+        "HELP": "Conecte um provedor de IA para o agente conseguir responder.",
+        "ACTION": "Conectar provedor"
+      },
+      "PROVIDER_REFUSED": {
+        "TITLE": "O provedor recusou a chave",
+        "HELP": "A última resposta falhou porque a chave de acesso foi recusada. As conversas estão indo para a equipe.",
+        "ACTION": "Trocar a chave"
+      },
+      "LIMIT_ACCOUNT": {
+        "TITLE": "Limite diário atingido",
+        "HELP": "A empresa usou todas as respostas das últimas 24 horas. As conversas vão para a equipe.",
+        "ACTION": "Ver consumo"
+      },
+      "MONTHLY_CALLS": {
+        "TITLE": "Limite mensal de respostas atingido",
+        "HELP": "As conversas vão para a equipe até o próximo mês ou até o limite aumentar.",
+        "ACTION": "Ver consumo"
+      },
+      "MONTHLY_TOKENS": {
+        "TITLE": "Limite mensal de uso atingido",
+        "HELP": "As conversas vão para a equipe até o próximo mês ou até o limite aumentar.",
+        "ACTION": "Ver consumo"
+      },
+      "MONTHLY_AMOUNT": {
+        "TITLE": "Orçamento do mês atingido",
+        "HELP": "As conversas vão para a equipe até o próximo mês ou até o orçamento aumentar.",
+        "ACTION": "Ver consumo"
+      },
+      "MONTHLY_PRICE_UNKNOWN": {
+        "TITLE": "Falta o preço do modelo",
+        "HELP": "Há um orçamento em dinheiro, mas o preço do modelo não foi informado. Sem ele, o agente não responde.",
+        "ACTION": "Informar preço"
+      },
+      "HELD": {
+        "CHANNEL": "Parado enquanto o agente não responde"
       }
+    },
+    "ATTENDANCE": {
+      "AGENT": "{name} atendendo",
+      "AGENT_IDLE": "{name} parado agora",
+      "TEAM": "Equipe atendendo",
+      "OFF": "IA desativada aqui",
+      "TAKE_OVER": "Assumir atendimento",
+      "GIVE_BACK": "Devolver atendimento a {name}",
+      "TURN_OFF": "Manter IA desativada nesta conversa",
+      "AGENT_HELP": "O agente responde às mensagens do cliente. Ele para assim que alguém da equipe responde ou assume.",
+      "AGENT_IDLE_HELP": "Esta conversa é do agente, mas ele não está respondendo: está pausado, desligado ou fora do horário definido.",
+      "TEAM_HELP": "O agente não responde enquanto a conversa estiver com a equipe. Para ele voltar, devolva o atendimento.",
+      "TEAM_RESUMES_HELP": "O agente não responde enquanto a conversa estiver com a equipe. Ele volta se você devolver, ou se o cliente trouxer um novo pedido depois do encerramento.",
+      "OFF_HELP": "O agente não responde nesta conversa, nem depois do encerramento, até você devolver o atendimento a ele.",
+      "ERROR": "Não foi possível mudar quem atende. Tente de novo."
     }
   }
 }

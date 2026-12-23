@@ -1,4 +1,5 @@
 <script setup>
+import { formatPercent } from 'dashboard/helper/interfaceLocale';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
@@ -50,6 +51,7 @@ const EMPTY_SUMMARY = {
   wonValue: 0,
   lostValue: 0,
   weightedValue: 0,
+  unweightedCount: 0,
   averageValue: 0,
   stageBreakdown: [],
   assigneeBreakdown: [],
@@ -307,7 +309,11 @@ onMounted(initialize);
           icon="i-lucide-target"
           :label="t('CRM.OVERVIEW.KPI.WEIGHTED_VALUE')"
           :value="formatDealValue(summary.weightedValue, currency)"
-          :helper="t('CRM.OVERVIEW.KPI.WEIGHTED_HELPER')"
+          :helper="
+            summary.unweightedCount
+              ? t('CRM.OVERVIEW.KPI.UNWEIGHTED_HELPER', summary.unweightedCount)
+              : t('CRM.OVERVIEW.KPI.WEIGHTED_HELPER')
+          "
         />
         <MetricCard
           size="lg"
@@ -327,7 +333,7 @@ onMounted(initialize);
           size="lg"
           icon="i-lucide-percent"
           :label="t('CRM.OVERVIEW.KPI.WIN_RATE')"
-          :value="`${Number(summary.winRate).toFixed(1)}%`"
+          :value="formatPercent(summary.winRate)"
           :helper="
             t('CRM.OVERVIEW.KPI.WIN_RATE_HELPER', {
               won: summary.wonCount,

@@ -54,7 +54,9 @@ class CrmTask < ApplicationRecord
   scope :completed, -> { where.not(completed_at: nil) }
   scope :overdue, ->(now = Time.current) { open.where(due_at: ...now) }
   scope :ordered, -> { order(:due_at, :id) }
-  scope :pending_reminders, ->(now = Time.current) { open.where(reminded_at: nil).where(due_at: ..now).where.not(assignee_id: nil) }
+  scope :pending_reminders, lambda { |now = Time.current|
+    joins(:account).merge(Account.active).open.where(reminded_at: nil).where(due_at: ..now).where.not(assignee_id: nil)
+  }
 
   def completed?
     completed_at.present?

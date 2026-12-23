@@ -1,5 +1,10 @@
 class ContactMergeAction
   include Events::Types
+
+  BUSINESS_RECORDS = %i[
+    deals proposals proposal_documents pix_charges calendar_events consultations crm_tasks tracking_clicks tracking_touchpoints
+  ].freeze
+
   pattr_initialize [:account!, :base_contact!, :mergee_contact!]
 
   def perform
@@ -14,6 +19,7 @@ class ContactMergeAction
       merge_contact_inboxes
       merge_contact_notes
       merge_calls
+      merge_business_records
       AiAgents::ContactMemoryMerge.new(@base_contact, @mergee_contact).perform
       merge_and_remove_mergee_contact
     end
@@ -50,6 +56,15 @@ class ContactMergeAction
 
   def merge_calls
     # overridden in enterprise/app/actions/enterprise/contact_merge_action.rb
+  end
+
+  # Deals, proposals, charges, receipts, appointments and tasks of the merged contact stay with
+  # the one that remains; otherwise removing the merged contact would delete its deals.
+  def merge_business_records
+    FinanceTransaction.relink_all!(:contact_id, from: @mergee_contact, to: @base_contact)
+    BUSINESS_RECORDS.each do |name|
+      @mergee_contact.public_send(name).update_all(contact_id: @base_contact.id) # rubocop:disable Rails/SkipsModelValidations
+    end
   end
 
   def merge_and_remove_mergee_contact

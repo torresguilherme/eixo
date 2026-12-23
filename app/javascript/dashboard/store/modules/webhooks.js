@@ -54,11 +54,16 @@ export const actions = {
     try {
       const response = await webHookAPI.update(id, updateObj);
       commit(types.default.UPDATE_WEBHOOK, response.data.payload.webhook);
-    } catch (error) {
-      throw new Error(error);
     } finally {
       commit(types.default.SET_WEBHOOK_UI_FLAG, { updatingItem: false });
     }
+  },
+
+  async test({ commit }, id) {
+    const response = await webHookAPI.test(id);
+    const { webhook } = response.data.payload;
+    commit(types.default.UPDATE_WEBHOOK, webhook);
+    return webhook;
   },
 
   async delete({ commit }, id) {

@@ -248,4 +248,26 @@ RSpec.describe 'Integration Apps API', type: :request do
       end
     end
   end
+
+  describe 'connection state' do
+    let(:admin) { create(:user, account: account, role: :administrator) }
+
+    def state_of(id)
+      get api_v1_account_integrations_app_url(account_id: account.id, id: id), headers: admin.create_new_auth_token, as: :json
+      response.parsed_body['connection_state']
+    end
+
+    it 'follows the webhooks from not connected to failing' do
+      expect(state_of('webhook')).to eq('disconnected')
+      webhook = create(:webhook, account: account)
+      expect(state_of('webhook')).to eq('connected')
+      webhook.update!(last_delivery_error: 'http_404')
+      expect(state_of('webhook')).to eq('error')
+    end
+
+    it 'answers not found for an unknown integration' do
+      state_of('nao_existe')
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

@@ -138,6 +138,7 @@ onMounted(() => {
         variant="ghost"
         color="slate"
         class="hover:text-n-slate-11"
+        :aria-label="t('COMMON.CLOSE')"
         @click="emit('close')"
       />
     </div>

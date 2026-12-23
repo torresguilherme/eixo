@@ -354,6 +354,18 @@
     "OR": "Or",
     "CLICK_HERE": "click here",
     "SHOW_PASSWORD": "Show password",
-    "HIDE_PASSWORD": "Hide password"
+    "HIDE_PASSWORD": "Hide password",
+    "RECORD_NOT_FOUND": "We could not open this item. It may no longer exist, or you may not have access to it.",
+    "MONEY_HINT": "Type {typed} for {amount}",
+    "USE_AI": "Use AI",
+    "EXPAND_EDITOR": "Expand the editor",
+    "COPY": "Copy",
+    "MORE_ACTIONS": "More actions",
+    "REMOVE": "Remove",
+    "CLOSE": "Close",
+    "EDIT": "Edit",
+    "DELETE": "Delete",
+    "INSERT_EMOJI": "Insert emoji",
+    "OPEN_PORTAL": "Open portal"
   }
 }

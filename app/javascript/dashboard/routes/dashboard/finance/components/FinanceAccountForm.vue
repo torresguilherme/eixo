@@ -1,4 +1,6 @@
 <script setup>
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
+import { toMoneyParam } from 'dashboard/helper/money';
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -56,8 +58,7 @@ const handleSubmit = () => {
       name: form.name,
       kind: form.kind,
       currency: form.currency || null,
-      opening_balance:
-        form.openingBalance === '' ? 0 : Number(form.openingBalance),
+      opening_balance: toMoneyParam(form.openingBalance),
       active: form.active,
     },
     id: props.financeAccount?.id,
@@ -94,10 +95,10 @@ const handleSubmit = () => {
       />
     </div>
 
-    <Input
+    <MoneyInput
       v-model="form.openingBalance"
-      type="number"
-      step="0.01"
+      :currency="form.currency || DEFAULT_FINANCE_CURRENCY"
+      allow-negative
       :label="t('FINANCE.ACCOUNTS.FORM.OPENING_BALANCE')"
     />
 

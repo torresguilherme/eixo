@@ -118,4 +118,74 @@ RSpec.describe AutomationFlows::RunService do
       expect(run.skip_reason).to eq('survey_failed')
     end
   end
+
+  describe 'run-wide limits' do
+    let(:looping_flow) do
+      flow_with_steps([
+                        { kind: 'message', payload: { 'content' => 'Still there?', 'content_type' => 'text', 'label' => 'again' } },
+                        { kind: 'wait', payload: { 'minutes' => 10 } },
+                        { kind: 'goto', payload: { 'label' => 'again' } }
+                      ])
+    end
+
+    # Each wait ends a pass; the resume job sets the run back to running and walks it again.
+    def resume(run)
+      run.update!(status: :running, resume_at: nil)
+      described_class.new(run: run.reload).perform
+    end
+
+    it 'counts messages across passes and stops a loop through a wait at the message limit' do
+      run = run_for(looping_flow)
+      described_class.new(run: run).perform
+      (AutomationFlows::RunLimits::MAX_MESSAGES + 2).times { resume(run) unless run.reload.skipped? }
+
+      expect(run.reload).to be_skipped
+      expect(run.skip_reason).to eq('too_many_messages')
+      expect(conversation.messages.where(content: 'Still there?').count).to eq(AutomationFlows::RunLimits::MAX_MESSAGES)
+      expect(run.messages_sent).to eq(AutomationFlows::RunLimits::MAX_MESSAGES)
+    end
+
+    it 'keeps counting steps after the run is resumed' do
+      run = run_for(looping_flow)
+      described_class.new(run: run).perform
+      expect(run.reload.steps_executed).to eq(2)
+
+      resume(run)
+
+      # The resumed pass runs the goto, the message again and the wait.
+      expect(run.reload.steps_executed).to eq(5)
+    end
+
+    it 'stops a message loop with no pause after the first message' do
+      flow = flow_with_steps([
+                               { kind: 'message', payload: { 'content' => 'Hi', 'content_type' => 'text', 'label' => 'again' } },
+                               { kind: 'goto', payload: { 'label' => 'again' } }
+                             ])
+      run = run_for(flow)
+
+      described_class.new(run: run).perform
+
+      expect(run.reload.skip_reason).to eq('loop_without_pause')
+      expect(conversation.messages.where(content: 'Hi').count).to eq(1)
+    end
+
+    it 'keeps the delivery failure as the reason when a message step cannot be sent' do
+      flow = flow_with_steps([
+                               { kind: 'message', payload: { 'content' => 'Hi', 'content_type' => 'text' } },
+                               { kind: 'message', payload: { 'content' => 'Second', 'content_type' => 'text' } }
+                             ])
+      run = run_for(flow)
+      failed_message = conversation.messages.create!(
+        account: account, inbox: inbox, message_type: :outgoing, content: 'Hi', status: :failed
+      )
+      allow(AutomationFlows::MessageSender).to receive(:new).and_return(
+        instance_double(AutomationFlows::MessageSender, perform: failed_message)
+      )
+
+      described_class.new(run: run).perform
+
+      expect(run.reload.skip_reason).to eq('delivery_failed')
+      expect(run.next_position).to eq(0)
+    end
+  end
 end

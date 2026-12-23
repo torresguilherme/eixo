@@ -1,6 +1,7 @@
 json.meta do
   json.count @pix_charges_count
   json.current_page @current_page
+  json.payments_visible @payments_visible unless @payments_visible.nil?
 end
 
 json.payload do

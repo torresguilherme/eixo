@@ -1,4 +1,5 @@
 <script setup>
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -136,16 +137,14 @@ const handleSubmit = () => {
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <Input
+      <MoneyInput
         v-model="form.budget"
-        type="number"
-        min="0"
+        :currency="form.currency"
         :label="t('TRACKING.CAMPAIGNS.FORM.BUDGET')"
       />
-      <Input
+      <MoneyInput
         v-model="form.spend"
-        type="number"
-        min="0"
+        :currency="form.currency"
         :label="t('TRACKING.CAMPAIGNS.FORM.SPEND')"
       />
       <Input

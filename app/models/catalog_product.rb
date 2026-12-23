@@ -1,4 +1,8 @@
 class CatalogProduct < ApplicationRecord
+  include CanonicalMoney
+
+  canonical_money :price, :cost
+
   PRODUCT_TYPES = { product: 0, service: 1, digital: 2, input: 3, kit: 4 }.freeze
 
   belongs_to :account

@@ -133,6 +133,7 @@ pt_BR:
     account:
       not_authorized: Você não está autorizado a acessar esta conta
       email_limit_exceeded: O limite diário de envio de e-mails desta conta foi atingido
+      suspended: 'Esta conta está suspensa'
       reporting_timezone:
         invalid: não é um fuso horário válido
       support_email:
@@ -187,10 +188,32 @@ pt_BR:
       resolved: A conversa está resolvida e não aceita novas mensagens
       unread_counts:
         feature_not_enabled: O recurso de contagem de conversas não lidas não está habilitado para esta conta
+    api:
+      not_found: 'O item não foi encontrado'
+      not_allowed: 'Você não tem permissão para fazer isso'
+      invalid_token: 'Chave de acesso inválida'
     data_import:
+      already_running: 'Já existe uma importação em andamento.'
       data_type:
         invalid: Tipo de dado inválido
       csv:
+        phone_unclear: 'O telefone não está claro. Informe o DDD, ou o código do país depois de um "+".'
+        columns: 'Todas as colunas precisam de um nome, e os nomes não podem se repetir.'
+        identity_column: 'Inclua uma coluna de nome, telefone, e-mail ou identificador.'
+        no_rows: 'O arquivo precisa ter pelo menos uma linha de contato.'
+        too_many_rows: 'O arquivo passa do limite de 250.000 linhas.'
+        too_many_values: 'O registro %{row_number} tem mais valores do que colunas.'
+        field_too_large: 'O registro %{row_number} tem um campo maior que 1 MiB.'
+        unsupported_format: 'O formato do arquivo de linhas rejeitadas não é aceito.'
+        choose_file: 'Escolha um arquivo CSV.'
+        extension: 'Escolha um arquivo com a extensão .csv.'
+        empty_file: 'O arquivo CSV está vazio.'
+        file_too_large: 'O arquivo CSV pode ter no máximo 50 MiB.'
+        identifiers_conflict: 'Os dados desta linha pertencem a contatos diferentes.'
+        unknown_labels: 'Etiquetas que não existem: %{labels}'
+        already_exists: 'Já existe um contato com estes dados.'
+        malformed: 'O arquivo está danificado perto da linha %{row_number}. Abra em uma planilha, salve de novo como CSV e tente outra vez.'
+        run_failed: 'A importação não terminou. Retome a importação para tentar de novo.'
         blank_format_marker: 'O registro %{row_number} tem um valor em branco em %{column}. Mantenha %{version} nessa coluna em todas as linhas. Importe novos contatos em um CSV separado, sem essa coluna.'
     contact_identity:
       signing_key:
@@ -836,8 +859,27 @@ pt_BR:
     system_name: 'Sistema de Automação'
     create_deal:
       default_name: 'Conversa #%{display_id}'
+  money:
+    invalid_format: 'deve ser um número com ponto nas casas decimais, como 1500.50'
   finance:
     default_account_name: 'Caixa'
+    transactions:
+      confirmed_not_deletable: 'Um lançamento que já foi confirmado não pode ser excluído. Cancele-o; ele continua no histórico. Um recebimento Pix segue a cobrança.'
+      transition_not_allowed: 'não pode mudar para essa opção a partir da atual'
+      canceled_is_frozen: 'Um lançamento cancelado não pode ser editado. Volte-o para previsto antes.'
+      refund_only_cancels: 'Um estorno não pode ser editado. Cancele-o e registre de novo.'
+      refunded_is_locked: 'Este lançamento tem um estorno. Cancele o estorno antes de mudar o pagamento.'
+      reason_required: 'é obrigatório para mudar um lançamento já confirmado'
+      paid_in_the_future: 'não pode ser futura'
+      not_refundable: 'Só é possível estornar um lançamento confirmado que ainda não foi estornado por inteiro.'
+      refund_above_balance: 'é maior que o restante do valor original'
+      refund_description: 'Estorno: %{description}'
+      outdated: 'Este lançamento foi alterado enquanto estava aberto. Recarregue e tente de novo.'
+      already_saved: 'Este lançamento já foi salvo com outros dados. Recarregue a lista antes de tentar de novo.'
+      record_deleted: 'Registro vinculado excluído: %{name}'
+      record_merged: 'Contato mesclado: %{name}'
+    accounts:
+      currency_locked: 'não pode mudar enquanto a conta tiver lançamentos. Crie outra conta para a nova moeda.'
     pix_receipts:
       account_required: 'Cadastre uma conta financeira ativa antes de registrar este pagamento.'
   crm:
@@ -952,6 +994,9 @@ pt_BR:
       add_user: 'Adicionar um usuário a esta conta'
       seed_data: 'Gerar dados iniciais'
       reset_cache: 'Limpar cache do frontend'
+      reset_cache_done: 'Cache limpo'
+      seed_data_started: 'Gerando os dados de exemplo. Leva alguns minutos.'
+      deletion_started: 'A conta está sendo excluída.'
       reset_cache_description: 'Isso limpará do Redis as chaves de cache do IndexedDB. No próximo carregamento, os dados serão buscados no backend.'
       reset_cache_button: 'Limpar Cache do Frontend'
       seed_data_description: 'Clique no botão para gerar dados de exemplo nesta conta para demonstrações.'
@@ -1306,6 +1351,9 @@ pt_BR:
       super_admin: 'Super administradores'
       confirmed: 'Confirmados'
       unconfirmed: 'Não confirmados'
+      user: 'Usuários'
+      agent_bot: 'Robôs'
+      platform_app: 'Aplicativos de plataforma'
     instance_status:
       description: 'Versões e status da conexão dos serviços nos quais esta instalação é executada.'
       details: 'Detalhes'

@@ -1,9 +1,12 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import { fromRecording, toRecording } from '../recordings';
 
 const props = defineProps({
   agentId: { type: Number, required: true },
@@ -97,7 +100,7 @@ const loadSelection = async () => {
     ...scenario,
     turns: scenario.script.turns.map(turn => turn.message).join('\n'),
     recordings: scenario.script.turns
-      .map(turn => turn.recordings?.[0] || '')
+      .map(turn => fromRecording(turn.recordings?.[0] || ''))
       .join('\n'),
     memory: scenario.script.memory?.facts?.name?.value || '',
     criteria: scenario.script.criteria || [],
@@ -127,7 +130,7 @@ const save = () =>
         .filter(message => message.trim())
         .map((message, index) => ({
           message,
-          recordings: lines[index]?.trim() ? [lines[index]] : [],
+          recordings: lines[index]?.trim() ? [toRecording(lines[index])] : [],
         })),
     };
     const { data } = await AiAgentsAPI.saveScenario(
@@ -145,6 +148,17 @@ const save = () =>
     await load();
     await loadSelection();
   });
+
+const deleteDialog = ref(null);
+const remove = async () => {
+  await request(async () => {
+    await AiAgentsAPI.deleteScenario(props.agentId, selected.value);
+    selected.value = '';
+    await load();
+    await loadSelection();
+  });
+  deleteDialog.value?.close();
+};
 
 const run = () =>
   request(async () => {
@@ -293,14 +307,24 @@ const loadOnOpen = event => {
             {{ t(`AI_AGENT.SCENARIOS.CRITERIA.${key}`) }}
           </label>
         </fieldset>
-        <Button
-          class="justify-self-start"
-          type="submit"
-          sm
-          outline
-          slate
-          :label="t('AI_AGENT.SCENARIOS.SAVE')"
-        />
+        <div class="flex flex-wrap gap-2">
+          <Button
+            type="submit"
+            sm
+            outline
+            slate
+            :label="t('AI_AGENT.SCENARIOS.SAVE')"
+          />
+          <Button
+            v-if="selected"
+            type="button"
+            sm
+            ghost
+            ruby
+            :label="t('AI_AGENT.SCENARIOS.DELETE')"
+            @click="deleteDialog.open()"
+          />
+        </div>
       </form>
       <div
         v-if="selected"
@@ -349,7 +373,7 @@ const loadOnOpen = event => {
           <select class="!mb-0" @change="viewExecution">
             <option value="">{{ t('AI_AGENT.SCENARIOS.CHOOSE_RUN') }}</option>
             <option v-for="item in executions" :key="item.id" :value="item.id">
-              {{ new Date(item.created_at).toLocaleString() }}
+              {{ new Date(item.created_at).toLocaleString(interfaceLocale()) }}
             </option>
           </select>
         </label>
@@ -369,7 +393,9 @@ const loadOnOpen = event => {
           {{
             t('AI_AGENT.SCENARIOS.RESULT_VERSION', {
               number: result.version_number,
-              status: result.version_status,
+              status: t(
+                `AI_AGENT.SCENARIOS.VERSION_STATUS.${result.version_status}`
+              ),
             })
           }}
         </h3>
@@ -430,5 +456,14 @@ const loadOnOpen = event => {
         </ul>
       </article>
     </div>
+    <Dialog
+      ref="deleteDialog"
+      type="alert"
+      :title="t('AI_AGENT.SCENARIOS.DELETE')"
+      :description="t('AI_AGENT.SCENARIOS.DELETE_HELP')"
+      :confirm-button-label="t('AI_AGENT.SCENARIOS.DELETE')"
+      :is-loading="busy"
+      @confirm="remove"
+    />
   </details>
 </template>

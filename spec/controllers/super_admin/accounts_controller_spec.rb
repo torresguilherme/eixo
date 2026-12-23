@@ -251,6 +251,17 @@ RSpec.describe 'Super Admin accounts API', type: :request do
     end
   end
 
+  it 'records who changed what, without the submitted values' do
+    sign_in(super_admin, scope: :super_admin)
+    allow(Rails.logger).to receive(:info).and_call_original
+
+    patch "/super_admin/accounts/#{account.id}", params: { account: { name: 'Nome confidencial' } }
+
+    entry = "[SUPER_ADMIN_ACTION] action=accounts#update super_admin_id=#{super_admin.id} target_id=#{account.id}"
+    expect(Rails.logger).to have_received(:info).with(a_string_starting_with(entry))
+    expect(Rails.logger).not_to have_received(:info).with(a_string_matching(/SUPER_ADMIN_ACTION.*confidencial/))
+  end
+
   describe 'POST /super_admin/accounts/{account_id}/reset_cache' do
     before do
       create(:label, account: account)
@@ -277,7 +288,7 @@ RSpec.describe 'Super Admin accounts API', type: :request do
         now_timestamp = Time.now.utc.to_i
         post "/super_admin/accounts/#{account.id}/reset_cache"
         expect(response).to have_http_status(:redirect)
-        expect(flash[:notice]).to eq('Cache keys cleared')
+        expect(flash[:notice]).to eq(I18n.t('super_admin.accounts.reset_cache_done'))
 
         range = now_timestamp..(now_timestamp + 10)
         expect(account.reload.cache_keys.values.all? { |v| range.cover?(v.to_i) }).to be(true)

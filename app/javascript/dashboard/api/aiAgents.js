@@ -70,6 +70,10 @@ class AiAgentsAPI extends ApiClient {
       : axios.post(url, { scenario });
   }
 
+  deleteScenario(agentId, id) {
+    return axios.delete(`${this.url}/${agentId}/scenarios/${id}`);
+  }
+
   runScenario(agentId, id, versions) {
     return axios.post(`${this.url}/${agentId}/scenarios/${id}/run`, {
       versions,
@@ -155,8 +159,9 @@ class AiAgentsAPI extends ApiClient {
     return axios.post(`${this.url}/${agentId}/knowledge_sources`, formData);
   }
 
-  updateKnowledgeSource(agentId, sourceId, { file, ...attributes }) {
+  updateKnowledgeSource(agentId, sourceId, { file, include, ...attributes }) {
     const formData = new FormData();
+    if (include) formData.append('include', true);
     Object.entries(attributes).forEach(([key, value]) => {
       if (value !== undefined && value !== null)
         formData.append(`knowledge_source[${key}]`, value);

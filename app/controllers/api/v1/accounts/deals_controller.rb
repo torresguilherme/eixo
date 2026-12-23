@@ -39,12 +39,12 @@ class Api::V1::Accounts::DealsController < Api::V1::Accounts::BaseController
 
   # Everything that happened around the deal in one list (see TimelineService).
   def timeline
-    render json: { payload: CrmPipeline::Deals::TimelineService.new(deal: @deal).perform }
+    render json: { payload: CrmPipeline::Deals::TimelineService.new(deal: @deal, account_user: Current.account_user).perform }
   end
 
   # A short AI summary and next step, with the company's OpenAI key.
   def ai_summary
-    render json: { payload: CrmPipeline::Deals::AiSummaryService.new(deal: @deal).perform }
+    render json: { payload: CrmPipeline::Deals::AiSummaryService.new(deal: @deal, account_user: Current.account_user).perform }
   rescue CrmPipeline::Deals::AiSummaryService::MissingApiKeyError
     render json: { error: 'missing_api_key' }, status: :unprocessable_entity
   rescue CrmPipeline::Deals::AiSummaryService::SummaryError => e

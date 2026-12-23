@@ -18,6 +18,9 @@ const props = defineProps({
   availableLabels: { type: Array, default: () => [] },
   // Whether this step may carry a name. Branch steps are not nameable.
   nameable: { type: Boolean, default: true },
+  // Inside the editor's side panel: no card of its own and no move/remove buttons, which
+  // the panel provides.
+  embedded: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['remove', 'moveUp', 'moveDown']);
@@ -104,6 +107,7 @@ const stepIcon = computed(() => {
     :action-types="actionTypes"
     :action-dropdown-values="actionDropdownValues"
     :get-condition-dropdown-values="getConditionDropdownValues"
+    :embedded="embedded"
     @remove="emit('remove')"
     @move-up="emit('moveUp')"
     @move-down="emit('moveDown')"
@@ -111,10 +115,13 @@ const stepIcon = computed(() => {
 
   <div
     v-else
-    class="flex gap-3 p-3 bg-n-surface-1 border rounded-lg border-n-weak"
-    :class="isWait ? 'border-dashed' : ''"
+    class="flex gap-3"
+    :class="[
+      embedded ? '' : 'p-3 bg-n-surface-1 border rounded-lg border-n-weak',
+      isWait && !embedded ? 'border-dashed' : '',
+    ]"
   >
-    <div class="flex flex-col items-center pt-1">
+    <div v-if="!embedded" class="flex flex-col items-center pt-1">
       <span
         class="flex items-center justify-center rounded-full size-7"
         :class="
@@ -130,7 +137,7 @@ const stepIcon = computed(() => {
         <span class="text-xs font-medium text-n-slate-11">
           {{ stepLabel }}
         </span>
-        <div class="flex items-center gap-1">
+        <div v-if="!embedded" class="flex items-center gap-1">
           <Button
             icon="i-lucide-chevron-up"
             slate

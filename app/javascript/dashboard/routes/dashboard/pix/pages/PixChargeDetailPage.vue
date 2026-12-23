@@ -77,6 +77,28 @@ const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
 );
 
+const isPaid = computed(() => charge.value?.status === 'paid');
+// Its receipt is in the Finance: refunds and corrections happen there, and the server
+// refuses to change the charge.
+const isSettled = computed(
+  () =>
+    isPaid.value &&
+    Boolean(
+      charge.value.financeTransactionId ||
+        charge.value.confirmationSource === 'provider'
+    )
+);
+const canBePaid = computed(
+  () => charge.value?.status === 'pending' && !charge.value.overdue
+);
+const confirmation = computed(() => {
+  if (!isPaid.value) return '';
+  const key = { provider: 'CONFIRMED_PROVIDER', manual: 'CONFIRMED_MANUAL' }[
+    charge.value.confirmationSource
+  ];
+  return key ? t(`PIX.DETAIL.${key}`) : '';
+});
+
 const statusOptions = computed(() =>
   PIX_STATUS_OPTIONS.map(option => ({
     value: option.value,
@@ -131,6 +153,7 @@ const applyStatus = async status => {
   try {
     await chargesStore.updateStatus(charge.value.id, status);
     useAlert(t('PIX.DETAIL.STATUS_UPDATE_SUCCESS'));
+    loadCharge();
   } catch (error) {
     useAlert(error.message || t('PIX.DETAIL.STATUS_UPDATE_ERROR'));
   }
@@ -231,7 +254,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
     <template #actions>
       <template v-if="charge">
         <Select
-          v-if="isAdmin"
+          v-if="isAdmin && !isSettled"
           :key="statusSelectKey"
           size="sm"
           :model-value="charge.status"
@@ -276,7 +299,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
           @click="openPublicLink"
         />
         <ConfirmButton
-          v-if="isAdmin"
+          v-if="isAdmin && !isPaid"
           variant="outline"
           color="slate"
           confirm-color="ruby"
@@ -337,7 +360,28 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
           </span>
         </div>
 
-        <div class="flex flex-col gap-4 py-3 sm:flex-row sm:items-start">
+        <p
+          v-if="isPaid"
+          class="flex flex-wrap items-baseline mb-0 text-sm gap-x-2 gap-y-1 text-n-slate-11"
+        >
+          <span v-if="confirmation">{{ confirmation }}</span>
+          <RouterLink
+            v-if="charge.financeTransactionId"
+            :to="
+              accountScopedRoute('finance_transaction_index', {
+                transactionId: charge.financeTransactionId,
+              })
+            "
+            class="rounded-sm text-n-brand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+          >
+            {{ t('PIX.DETAIL.SEE_RECEIPT') }}
+          </RouterLink>
+        </p>
+
+        <div
+          v-if="canBePaid"
+          class="flex flex-col gap-4 py-3 sm:flex-row sm:items-start"
+        >
           <div class="flex flex-col items-center gap-2">
             <img
               v-if="qrDataUrl"

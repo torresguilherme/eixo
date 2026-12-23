@@ -42,6 +42,7 @@ class GoogleCalendar::CallbacksController < ApplicationController
       status: :connected,
       last_sync_error: nil
     )
+    connection.sync_upcoming_events
   end
 
   # The `email` scope returns an id_token alongside the access token; it is

@@ -47,12 +47,28 @@ class AutomationFlowRun < ApplicationRecord
   enum :status, { running: 'running', waiting: 'waiting', completed: 'completed', skipped: 'skipped' }
 
   scope :due, -> { waiting.where(resume_at: ..Time.current) }
-  scope :for_enabled_accounts, -> { joins(:account).merge(Account.feature_crm_pipeline) }
+  scope :for_enabled_accounts, -> { joins(:account).merge(Account.active.feature_crm_pipeline) }
   scope :awaiting_reply, -> { waiting.where.not(awaiting_message_id: nil) }
 
   def self.purge_terminal!
     where(status: [statuses[:completed], statuses[:skipped]], updated_at: ...RETENTION_WINDOW.ago)
       .in_batches(of: 1000).delete_all
+  end
+
+  # A person took the conversation: the flows that stop on an agent reply let go of it.
+  def self.stop_for_person!(conversation)
+    where(conversation_id: conversation.id, status: %w[running waiting])
+      .joins(:automation_flow).where(automation_flows: { stop_on_agent_reply: true })
+      .find_each { |run| run.update!(status: :skipped, skip_reason: 'agent_replied') }
+  end
+
+  # Whether a flow is still asking the customer something in this conversation. A run that
+  # gave up on bad answers stays parked until its window ends, but no longer replies.
+  def self.asking?(conversation)
+    return false unless conversation.account.feature_enabled?('crm_pipeline')
+
+    awaiting_reply.joins(:automation_flow).merge(AutomationFlow.active).where(conversation_id: conversation.id)
+                  .any? { |run| run.variables.to_h['__validation_attempts'].to_i <= AutomationFlows::AnswerService::MAX_ATTEMPTS }
   end
 
   # Atomic claim: only one worker moves a waiting run into running, so a run re-enqueued by an

@@ -1,3 +1,4 @@
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 // What a pipeline card highlights about a deal, from the `boardInsights` the
 // deals index sends (time in stage, next open task) and the deal itself.
 
@@ -82,5 +83,8 @@ export const shortCardDate = value => {
     date = new Date(year, (month || 1) - 1, day || 1);
   }
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString(interfaceLocale(), {
+    day: 'numeric',
+    month: 'short',
+  });
 };

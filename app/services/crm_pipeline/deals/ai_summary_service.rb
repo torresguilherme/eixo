@@ -27,7 +27,8 @@ class CrmPipeline::Deals::AiSummaryService
     Use só o que está nos dados. Não invente valores, datas nem nomes.
   TEXT
 
-  pattr_initialize [:deal!]
+  # The summary is written for one member, from what that member may open.
+  pattr_initialize [:deal!, :account_user!]
 
   def perform
     raise MissingApiKeyError if config.nil?
@@ -56,13 +57,14 @@ class CrmPipeline::Deals::AiSummaryService
   end
 
   def timeline_text
-    CrmPipeline::Deals::TimelineService.new(deal: deal).perform.first(EVENTS_LIMIT).map do |event|
+    CrmPipeline::Deals::TimelineService.new(deal: deal, account_user: account_user).perform.first(EVENTS_LIMIT).map do |event|
       "- #{Time.zone.at(event[:at]).strftime('%d/%m/%Y %H:%M')} #{event[:kind]} #{event[:data].compact.to_json}"
     end.join("\n").presence || '—'
   end
 
   def messages_text
-    Message.where(conversation_id: deal.conversations.select(:id), private: false, message_type: %i[incoming outgoing])
+    conversations = Conversations::PermissionFilterService.new(deal.conversations, account_user.user, deal.account).perform
+    Message.where(conversation_id: conversations.select(:id), private: false, message_type: %i[incoming outgoing])
            .reorder(created_at: :desc).limit(MESSAGES_LIMIT).to_a.reverse.map do |message|
       "#{message.incoming? ? 'Cliente' : 'Equipe'}: #{message.content.to_s.squish.truncate(400)}"
     end.join("\n").presence || '—'

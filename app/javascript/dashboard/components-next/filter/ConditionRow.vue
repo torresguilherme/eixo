@@ -301,6 +301,7 @@ defineExpose({ validate, resetValidation });
           slate
           icon="i-lucide-trash"
           class="flex-shrink-0"
+          :aria-label="t('COMMON.REMOVE')"
           @click.stop="emit('remove')"
         />
       </div>

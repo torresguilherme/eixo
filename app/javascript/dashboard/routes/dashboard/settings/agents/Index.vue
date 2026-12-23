@@ -222,7 +222,7 @@ usePageCommands(() => [
           :key="agent.email"
           class="flex justify-between flex-row items-start gap-4 py-4"
         >
-          <div class="flex items-center gap-4">
+          <div class="flex items-center min-w-0 gap-4">
             <Avatar
               :src="agent.thumbnail"
               :name="agent.name"
@@ -230,12 +230,12 @@ usePageCommands(() => [
               :size="40"
               hide-offline-status
             />
-            <div class="flex flex-col gap-1.5 items-start">
-              <span class="block text-heading-3 text-n-slate-12 capitalize">
+            <div class="flex flex-col min-w-0 gap-1.5 items-start">
+              <span class="block text-heading-3 text-n-slate-12">
                 {{ agent.name }}
               </span>
-              <div class="flex items-center gap-2">
-                <span class="text-body-main text-n-slate-11">
+              <div class="flex flex-wrap items-center gap-x-2 max-w-full">
+                <span class="text-body-main text-n-slate-11 truncate">
                   {{ agent.email }}
                 </span>
                 <div class="w-px h-3 bg-n-strong rounded-lg" />
@@ -285,10 +285,16 @@ usePageCommands(() => [
                 >
                   {{ $t('AGENT_MGMT.LIST.VERIFICATION_PENDING') }}
                 </span>
+                <template v-if="agent.finance_permissions?.length">
+                  <div class="w-px h-3 bg-n-strong rounded-lg" />
+                  <span class="text-body-main text-n-slate-11">
+                    {{ $t('AGENT_MGMT.LIST.FINANCE_ACCESS') }}
+                  </span>
+                </template>
               </div>
             </div>
           </div>
-          <div class="flex justify-end gap-3">
+          <div class="flex justify-end shrink-0 gap-3">
             <Button
               v-if="showEditAction(agent)"
               v-tooltip.top="$t('AGENT_MGMT.EDIT.BUTTON_TEXT')"
@@ -328,6 +334,7 @@ usePageCommands(() => [
         :email="currentAgent.email"
         :availability="currentAgent.availability_status"
         :custom-role-id="currentAgent.custom_role_id"
+        :finance-permissions="currentAgent.finance_permissions"
         @close="hideEditPopup"
       />
     </woot-modal>

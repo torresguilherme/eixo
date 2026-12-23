@@ -1,4 +1,4 @@
-<%= CSVSafe.generate_line [
+<%= csv_line [
       I18n.t('finance.csv.due_date'),
       I18n.t('finance.csv.description'),
       I18n.t('finance.csv.kind'),
@@ -11,16 +11,16 @@
       I18n.t('finance.csv.contact')
     ] -%>
 <% @finance_transactions.each do |transaction| %>
-<%= CSVSafe.generate_line [
+<%= csv_line [
       transaction.due_date,
       transaction.description,
       I18n.t("finance.kinds.#{transaction.kind}"),
       I18n.t("finance.statuses.#{transaction.status}"),
       transaction.finance_account&.name,
       transaction.finance_category&.name,
-      format('%.2f', transaction.amount),
+      SpreadsheetFormat.decimal(transaction.amount),
       transaction.finance_account&.currency,
-      transaction.paid_at&.to_date,
+      transaction.paid_on,
       transaction.contact&.name
     ] -%>
 <% end %>

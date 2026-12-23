@@ -223,7 +223,7 @@
         "TITLE": "Editar webhook",
         "API": {
           "SUCCESS_MESSAGE": "Configuração de Webhook atualizada com sucesso",
-          "ERROR_MESSAGE": "Não foi possível conectar ao servidor Woot, por favor tente novamente mais tarde"
+          "ERROR_MESSAGE": "Não foi possível conectar ao servidor, por favor tente novamente mais tarde"
         }
       },
       "ADD": {
@@ -231,20 +231,36 @@
         "TITLE": "Adicionar novo webhook",
         "API": {
           "SUCCESS_MESSAGE": "Configuração de Webhook adicionada com sucesso",
-          "ERROR_MESSAGE": "Não foi possível conectar ao servidor Woot, por favor tente novamente mais tarde"
+          "ERROR_MESSAGE": "Não foi possível conectar ao servidor, por favor tente novamente mais tarde"
         }
       },
       "DELETE": {
         "BUTTON_TEXT": "Excluir",
         "API": {
           "SUCCESS_MESSAGE": "Webhook excluído com sucesso",
-          "ERROR_MESSAGE": "Não foi possível conectar ao servidor Woot, por favor tente novamente mais tarde"
+          "ERROR_MESSAGE": "Não foi possível conectar ao servidor, por favor tente novamente mais tarde"
         },
         "CONFIRM": {
           "TITLE": "Confirmar exclusão",
           "MESSAGE": "Tem certeza que deseja excluir o webhook? ({webhookURL})",
           "YES": "Sim, excluir ",
           "NO": "Não, mantenha"
+        }
+      },
+      "DELIVERY": {
+        "NEVER": "Ainda não recebeu nenhum evento.",
+        "DELIVERED": "Última entrega {time}.",
+        "FAILED": "Falhou {time}.",
+        "TEST": "Enviar teste",
+        "TEST_OK": "O endereço recebeu o teste.",
+        "TEST_ERROR": "Não foi possível enviar o teste. Tente de novo.",
+        "ERRORS": {
+          "TIMEOUT": "O endereço demorou demais para responder.",
+          "UNREACHABLE": "Não foi possível chegar ao endereço. Confira se ele está no ar.",
+          "ADDRESS_NOT_ALLOWED": "Este endereço não pode ser usado. Use um endereço público da internet.",
+          "HTTP_404": "O endereço não existe (erro 404). No n8n, confira se o fluxo está ativo.",
+          "REFUSED": "O endereço recusou a chamada (erro {status}).",
+          "HTTP": "O endereço respondeu com o erro {status}."
         }
       }
     },
@@ -410,7 +426,7 @@
       },
       "CREATE": {
         "HEADER": "Adicionar um novo aplicativo",
-        "FORM_SUBMIT": "Enviar",
+        "FORM_SUBMIT": "Salvar",
         "FORM_CANCEL": "Cancelar",
         "API_SUCCESS": "Aplicativo configurado com sucesso",
         "API_ERROR": "Não conseguimos criar um aplicativo. Por favor, tente novamente mais tarde"
@@ -565,7 +581,8 @@
         "CONFIRM": "Sim, excluir",
         "CANCEL": "Cancelar"
       }
-    }
+    },
+    "UNAVAILABLE": "Esta integração não está disponível agora. Ela pode depender de uma configuração feita por quem administra a instalação."
   },
   "CAPTAIN": {
     "HEADER_KNOW_MORE": "Saiba mais",

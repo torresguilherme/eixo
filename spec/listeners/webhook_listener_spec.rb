@@ -30,7 +30,7 @@ describe WebhookListener do
         webhook = create(:webhook, inbox: inbox, account: account)
         expect(WebhookJob).to receive(:perform_later).with(
           webhook.url, message.webhook_data.merge(event: 'message_created'), :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.message_created(message_created_event)
       end
@@ -81,7 +81,7 @@ describe WebhookListener do
 
         expect(WebhookJob).to receive(:perform_later).with(
           webhook.url, message.webhook_data.merge(event: 'message_created'), :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
 
         listener.message_created(message_created_event)
@@ -143,7 +143,7 @@ describe WebhookListener do
             conversation: hash_including(messages: [hash_including(id: newer_message.id, status: 'sent')])
           ),
           :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
 
         listener.message_updated(message_updated_event)
@@ -166,7 +166,7 @@ describe WebhookListener do
         webhook = create(:webhook, inbox: inbox, account: account)
         expect(WebhookJob).to receive(:perform_later).with(
           webhook.url, conversation.webhook_data.merge(event: 'conversation_created'), :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.conversation_created(conversation_created_event)
       end
@@ -248,7 +248,7 @@ describe WebhookListener do
             ]
           ),
           :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
 
         listener.conversation_updated(conversation_updated_event)
@@ -271,7 +271,7 @@ describe WebhookListener do
         webhook = create(:webhook, account: account)
         expect(WebhookJob).to receive(:perform_later).with(
           webhook.url, contact.webhook_data.merge(event: 'contact_created'), :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.contact_created(contact_event)
       end
@@ -310,7 +310,7 @@ describe WebhookListener do
             changed_attributes: [{ 'name' => { :current_value => 'Jane Doe', :previous_value => 'Jane' } }]
           ),
           :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.contact_updated(contact_updated_event)
       end
@@ -334,7 +334,7 @@ describe WebhookListener do
         webhook = create(:webhook, account: account, subscriptions: ['inbox_created'])
         expect(WebhookJob).to receive(:perform_later).with(
           webhook.url, inbox_data.merge(event: 'inbox_created'), :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.inbox_created(inbox_created_event)
       end
@@ -385,7 +385,7 @@ describe WebhookListener do
           webhook.url,
           inbox_data.merge(event: 'inbox_updated', changed_attributes: changed_attributes_data),
           :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
 
         listener.inbox_updated(inbox_updated_event)
@@ -410,7 +410,7 @@ describe WebhookListener do
         webhook = create(:webhook, account: account, subscriptions: ['article_created'])
         expect(WebhookJob).to receive(:perform_later).with(
           webhook.url, article.webhook_data.merge(event: 'article_created'), :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.article_created(article_created_event)
       end
@@ -450,7 +450,7 @@ describe WebhookListener do
           webhook.url,
           article.webhook_data.merge(event: 'article_updated', changed_attributes: changed_attributes_data),
           :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.article_updated(article_updated_event)
       end
@@ -474,7 +474,7 @@ describe WebhookListener do
         webhook = create(:webhook, account: account, subscriptions: ['article_deleted'])
         expect(WebhookJob).to receive(:perform_later).with(
           webhook.url, article.webhook_data.merge(event: 'article_deleted'), :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.article_deleted(article_deleted_event)
       end
@@ -505,7 +505,7 @@ describe WebhookListener do
 
         expect(WebhookJob).to receive(:perform_later).with(
           webhook.url, payload, :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.conversation_typing_on(typing_event)
       end
@@ -558,7 +558,7 @@ describe WebhookListener do
 
         expect(WebhookJob).to receive(:perform_later).with(
           webhook.url, payload, :account_webhook,
-          secret: webhook.secret, delivery_id: instance_of(String)
+          secret: webhook.secret, delivery_id: instance_of(String), webhook_id: webhook.id
         ).once
         listener.conversation_typing_off(typing_event)
       end

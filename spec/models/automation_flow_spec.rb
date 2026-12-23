@@ -94,6 +94,37 @@ RSpec.describe AutomationFlow do
       expect(flow.steps.reload.pluck(Arel.sql("payload->>'action_name'"))).to eq(['create_task'])
       expect(flow.steps.count).to eq(1)
     end
+
+    it 'refuses a jump to a step that does not exist' do
+      flow = create(:automation_flow, account: account, event_name: 'conversation_created')
+      flow.ordered_steps = [
+        { kind: 'message', payload: { 'content' => 'Oi', 'content_type' => 'text', 'label' => 'inicio' } },
+        { kind: 'wait', payload: { 'minutes' => 10 } },
+        { kind: 'goto', payload: { 'label' => 'fim' } }
+      ]
+
+      expect(flow).not_to be_valid
+      expect(flow.errors[:steps].join).to include('fim')
+    end
+
+    it 'accepts a jump to a named step' do
+      flow = create(:automation_flow, account: account, event_name: 'conversation_created')
+      flow.ordered_steps = [
+        { kind: 'message', payload: { 'content' => 'Oi', 'content_type' => 'text', 'label' => 'inicio' } },
+        { kind: 'wait', payload: { 'minutes' => 10 } },
+        { kind: 'goto', payload: { 'label' => 'inicio' } }
+      ]
+
+      expect(flow).to be_valid
+    end
+
+    it 'still saves other changes to a flow written before the jump check' do
+      flow = create(:automation_flow, account: account, event_name: 'conversation_created',
+                                      steps_attributes: [{ kind: 'end', payload: {} }])
+      flow.steps.first.update!(kind: 'goto', payload: { 'label' => 'sumiu' })
+
+      expect(flow.reload.update(active: false)).to be(true)
+    end
   end
 
   describe '#applies_to_inbox?' do

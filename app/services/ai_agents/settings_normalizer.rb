@@ -9,8 +9,7 @@ class AiAgents::SettingsNormalizer
   end
 
   def perform
-    clean = @raw.slice(*TEXT_KEYS).transform_values { |value| value.to_s.strip }.compact_blank
-    clean['use_emojis'] = ActiveModel::Type::Boolean.new.cast(@raw['use_emojis']) if @raw.key?('use_emojis')
+    clean = @raw.slice(*TEXT_KEYS).transform_values { |value| value.to_s.strip }.compact_blank.merge(switches)
     clean['rules'] = Array(@raw['rules']).map(&:to_s).uniq - AiAgents::Rules::LEGACY_RULES if @raw.key?('rules')
     clean['faq'] = faq if @raw.key?('faq')
     clean['limits'] = limits if @raw['limits'].present?
@@ -18,6 +17,13 @@ class AiAgents::SettingsNormalizer
   end
 
   private
+
+  # "Resume after closing" is kept only when on: off is how every agent starts.
+  def switches
+    cast = ActiveModel::Type::Boolean.new
+    { 'use_emojis' => (cast.cast(@raw['use_emojis']) if @raw.key?('use_emojis')),
+      'resume_after_close' => cast.cast(@raw['resume_after_close']).presence }.compact
+  end
 
   # Whole numbers for the known limits only; AiAgents::Limits clamps them.
   def limits

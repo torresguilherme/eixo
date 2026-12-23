@@ -102,14 +102,23 @@ const publishBar = ref(null);
 
 const lab = ref(null);
 const activity = ref(null);
+const behavior = ref(null);
+const knowledge = ref(null);
 const onDraftSaved = () => {
   publishBar.value?.reload();
   lab.value?.refreshVersions();
 };
-const onPublicationChanged = () => {
+const onDraftChanged = () => {
+  onDraftSaved();
+  behavior.value?.reload();
+};
+const onPublicationChanged = ({ discardEdits = false } = {}) => {
   lab.value?.refreshVersions();
   activity.value?.reload();
+  knowledge.value?.reload();
+  behavior.value?.reload({ discardEdits });
 };
+const onDiscarded = () => onPublicationChanged({ discardEdits: true });
 
 const onCreated = created => {
   switchAgent(created.id);
@@ -194,8 +203,8 @@ onMounted(async () => {
         ref="publishBar"
         :key="selectedAgent.id"
         :agent="selectedAgent"
-        @published="onPublicationChanged"
-        @discarded="onPublicationChanged"
+        @published="() => onPublicationChanged()"
+        @discarded="onDiscarded"
       />
 
       <VerticalTabs
@@ -211,16 +220,22 @@ onMounted(async () => {
             :agent="selectedAgent"
             :inboxes="inboxes"
             @go-to="switchTab"
+            @review="publishBar?.review()"
           />
         </template>
         <template #behavior>
-          <Behavior :agent="selectedAgent" @draft-saved="onDraftSaved" />
+          <Behavior
+            ref="behavior"
+            :agent="selectedAgent"
+            @draft-saved="onDraftSaved"
+          />
         </template>
         <template #knowledge>
           <Knowledge
             v-if="visitedTabs.has('knowledge')"
+            ref="knowledge"
             :agent="selectedAgent"
-            @changed="onDraftSaved"
+            @changed="onDraftChanged"
           />
         </template>
         <template #channels>
@@ -238,7 +253,7 @@ onMounted(async () => {
             v-if="visitedTabs.has('activity')"
             ref="activity"
             :agent="selectedAgent"
-            @changed="onDraftSaved"
+            @changed="onDraftChanged"
           />
         </template>
       </VerticalTabs>

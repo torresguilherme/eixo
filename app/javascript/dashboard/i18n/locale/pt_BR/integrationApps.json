@@ -7,11 +7,13 @@
     "SEARCH_PLACEHOLDER": "Pesquisar...",
     "NO_RESULTS": "Nenhum resultado encontrado correspondente à sua busca",
     "STATUS": {
-      "ENABLED": "Ativado",
-      "DISABLED": "Desativado"
+      "CONNECTED": "Conectada",
+      "ERROR": "Com erro",
+      "INCOMPLETE": "Falta concluir",
+      "DISCONNECTED": "Não conectada"
     },
     "CONFIGURE": "Configurar",
-    "ADD_BUTTON": "Adicionar um novo hook",
+    "ADD_BUTTON": "Adicionar conexão",
     "DELETE": {
       "TITLE": {
         "INBOX": "Confirmar exclusão",
@@ -28,7 +30,7 @@
       "CANCEL_BUTTON_TEXT": "Cancelar",
       "API": {
         "SUCCESS_MESSAGE": "Webhook excluído com sucesso",
-        "ERROR_MESSAGE": "Não foi possível conectar ao servidor Woot, por favor tente novamente mais tarde"
+        "ERROR_MESSAGE": "Não foi possível conectar ao servidor, por favor tente novamente mais tarde"
       }
     },
     "LIST": {
@@ -51,7 +53,7 @@
       },
       "API": {
         "SUCCESS_MESSAGE": "Integração adicionada com sucesso",
-        "ERROR_MESSAGE": "Não foi possível conectar ao servidor Woot, por favor tente novamente mais tarde"
+        "ERROR_MESSAGE": "Não foi possível conectar ao servidor, por favor tente novamente mais tarde"
       }
     },
     "CONNECT": {

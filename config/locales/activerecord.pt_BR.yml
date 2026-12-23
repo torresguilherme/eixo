@@ -26,6 +26,23 @@ pt_BR:
         one: Membro da conta
         other: Membros da conta
     attributes:
+      finance_transaction:
+        amount: Valor
+        description: Descrição
+        kind: Tipo
+        status: Situação
+        due_date: Vencimento
+        paid_at: Data do pagamento
+        paid_on: Data do pagamento
+        finance_account: Conta financeira
+        finance_category: Categoria
+        contact: Contato
+        deal: Negociação
+        change_reason: Motivo
+      finance_account:
+        name: Nome
+        currency: Moeda
+        opening_balance: Saldo inicial
       pix_charge:
         amount: Valor
         description: Descrição
@@ -88,6 +105,39 @@ pt_BR:
         restrict_dependent_destroy:
           has_one: Não é possível excluir o registro pois existe um %{record} dependente
           has_many: Não é possível excluir o registro pois existem %{record} dependentes
+  # Used by every model that does not name the field itself, so a refused form never
+  # says "Phone number não é válido".
+  attributes:
+    name: Nome
+    title: Título
+    description: Descrição
+    email: E-mail
+    phone_number: Telefone
+    identifier: Identificador
+    message: Mensagem
+    content: Conteúdo
+    slug: Endereço
+    domain: Domínio
+    inbox: Caixa de entrada
+    account: Conta
+    contact: Contato
+    assignee: Responsável
+    team: Equipe
+    status: Situação
+    value: Valor
+    amount: Valor
+    currency: Moeda
+    pipeline: Funil
+    pipeline_stage: Etapa
+    expected_close_date: Previsão de fechamento
+    target_value: Valor da meta
+    budget: Orçamento
+    spend: Gasto
+    investment: Investimento
+    due_at: Prazo
+    url: Endereço
+    password: Senha
+    password_confirmation: Confirmação da senha
   errors:
     format: "%{attribute} %{message}"
     messages:

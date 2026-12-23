@@ -152,4 +152,41 @@ RSpec.describe 'AI agent answers recorded from the real model' do # rubocop:disa
 
     expect(answer('Tem bolo de cenoura?')[:reply]).to eq('Temos sim! O bolo de cenoura sai por R$ 65,00.')
   end
+
+  describe 'when an answer is refused twice' do
+    let(:carrot) { { type: 'price', source: 'C3', product: 'Bolo de cenoura', amount: 65.0, value: 'R$ 65,00' } }
+
+    it 'sends the right part without the repeated question instead of giving the customer away' do
+      2.times { recorded(reply: 'O bolo de cenoura está R$ 65,00. Qual é o seu nome?', asks: ['name'], claims: [carrot]) }
+
+      result = answer('show, qto é?', history: [{ role: 'user', content: 'oi' }, { role: 'assistant', content: 'Oi! Qual é o seu nome?' }],
+                                      memory: name_asked_state)
+
+      expect(result).to include(handoff: false, reply: 'O bolo de cenoura está R$ 65,00.')
+    end
+
+    it 'still hands over when what is wrong is the information' do
+      2.times { recorded(reply: 'O bolo de cenoura está R$ 40,00. Quer encomendar?', claims: [carrot]) }
+
+      result = answer('qto é o de cenoura?')
+
+      expect(result[:handoff]).to be(true)
+      expect(result[:reply]).not_to include('40,00')
+    end
+  end
+
+  it 'writes the goodbye of a handover again when the first text was refused, and still hands over' do
+    recorded(reply: 'Seu pagamento foi confirmado! Vou passar para a equipe.', handoff: true, handoff_reason: 'pagamento')
+    recorded(reply: 'Não consigo confirmar por aqui. A equipe vai verificar o seu Pix.')
+
+    result = answer('fiz o pix')
+
+    expect(result).to include(handoff: true, reply: 'Não consigo confirmar por aqui. A equipe vai verificar o seu Pix.')
+  end
+
+  it 'waits for the answer when it promises the team but still asks something' do
+    recorded(reply: 'Vou passar o seu pedido para a equipe. Para qual dia seria?', asks: ['deadline'])
+
+    expect(answer('quero encomendar um bolo')[:handoff]).to be(false)
+  end
 end

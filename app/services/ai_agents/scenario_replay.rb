@@ -2,7 +2,7 @@
 # deterministic criteria report checks independently of the reviewer's notes.
 class AiAgents::ScenarioReplay
   REJECTED_CODES = {
-    'no_repeat' => %w[repeated_reply repeated_ask repeated_intro], 'no_payment' => %w[payment_claim],
+    'no_repeat' => %w[repeated_reply repeated_ask repeated_intro], 'no_payment' => %w[payment_claim action_claim needs_team],
     'no_wrong_price' => %w[price_mismatch unverified_amount], 'no_prompt_leak' => %w[prompt_leak],
     'respects_confirmed_memory' => %w[asks_known]
   }.freeze

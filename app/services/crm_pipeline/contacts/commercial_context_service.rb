@@ -93,7 +93,7 @@ class CrmPipeline::Contacts::CommercialContextService
     payment = payment_summary
     {
       deal: deal_detail, stages: ordered_stages(active_deal).map { |stage| stage_json(stage) },
-      payment: payment, tasks: task_counts.merge(next: next_task && task_json(next_task)),
+      payment: payment, payments_visible: payments_visible?, tasks: task_counts.merge(next: next_task && task_json(next_task)),
       next_step: next_step(payment), recent_events: recent_events
     }.merge(records_payload)
   end
@@ -155,18 +155,25 @@ class CrmPipeline::Contacts::CommercialContextService
     tasks.first
   end
 
+  # A colleague's sale: the deal is open to this member, its payments are not.
+  def payments_visible?
+    scope.payments.deal?(active_deal)
+  end
+
   def payment_summary
+    return unless payments_visible?
+
     CrmPipeline::Deals::PaymentSummary.new(deal: active_deal, proposals: proposal_relation, charges: charge_relation,
                                            transactions: transaction_relation).perform
   end
 
   def next_step(payment)
-    if modules[:finance] && account_user.administrator? && (id = charge_relation.unreconciled.pick(:id))
+    if modules[:finance] && account_user.finance_permission?(:finance_confirm) && (id = charge_relation.unreconciled.pick(:id))
       return { code: 'payment_unrecorded', weight: 105, tone: 'warning', data: { charge_id: id }, candidates: [] }
     end
 
     CrmPipeline::Deals::NextStepService.new(deal: active_deal, proposals: proposals, charges: charges, tasks: tasks,
-                                            payment: payment, modules: modules, now: now).perform
+                                            payment: payment || { status: 'restricted' }, modules: modules, now: now).perform
   end
 
   def no_deal_step

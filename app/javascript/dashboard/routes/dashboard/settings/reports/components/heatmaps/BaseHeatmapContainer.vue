@@ -23,7 +23,7 @@ import { formatInLocale } from 'shared/helpers/timeHelper';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { useI18n } from 'vue-i18n';
-import { downloadCsvFile } from 'dashboard/helper/downloadHelper';
+import { csvSeparator, downloadCsvFile } from 'dashboard/helper/downloadHelper';
 
 const props = defineProps({
   metric: {
@@ -49,7 +49,7 @@ const props = defineProps({
 });
 
 const store = useStore();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const inboxes = useMapGetter('inboxes/getInboxes');
 const { isAdmin } = useAdmin();
@@ -185,7 +185,7 @@ const downloadHeatmapData = () => {
   }
 
   // Create CSV headers
-  const headers = ['Date', 'Hour', props.title];
+  const headers = [t('HEATMAP_CSV.DATE'), t('HEATMAP_CSV.HOUR'), props.title];
   const rows = [headers];
 
   // Convert heatmap data to rows
@@ -197,7 +197,9 @@ const downloadHeatmapData = () => {
   });
 
   // Convert to CSV string
-  const csvContent = rows.map(row => row.join(',')).join('\n');
+  const csvContent = rows
+    .map(row => row.join(csvSeparator(locale.value)))
+    .join('\n');
 
   // Generate filename
   const inboxName = selectedInbox.value

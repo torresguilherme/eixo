@@ -1,11 +1,9 @@
 class FinanceAccountPolicy < ApplicationPolicy
   def index?
-    member?
+    @account_user.finance_permission?(:finance_view)
   end
 
-  def show?
-    member?
-  end
+  alias show? index?
 
   def create?
     @account_user.administrator?
@@ -17,11 +15,5 @@ class FinanceAccountPolicy < ApplicationPolicy
 
   def destroy?
     @account_user.administrator?
-  end
-
-  private
-
-  def member?
-    @account_user.administrator? || @account_user.agent?
   end
 end

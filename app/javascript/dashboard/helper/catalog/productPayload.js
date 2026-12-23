@@ -1,3 +1,4 @@
+import { toMoneyParam } from 'dashboard/helper/money';
 import { PRODUCT_TYPES } from 'dashboard/helper/catalog/constants';
 
 const toNullableNumber = value => {
@@ -25,8 +26,8 @@ const baseProductFields = form => ({
   description: toNullableString(form.description),
   product_type: form.productType || PRODUCT_TYPES.PRODUCT,
   unit: toNullableString(form.unit),
-  price: toNullableNumber(form.price) ?? 0,
-  cost: toNullableNumber(form.cost) ?? 0,
+  price: toMoneyParam(form.price),
+  cost: toMoneyParam(form.cost),
   track_inventory: Boolean(form.trackInventory),
   stock_quantity: toNullableNumber(form.stockQuantity) ?? 0,
   minimum_stock: toNullableNumber(form.minimumStock) ?? 0,
@@ -48,8 +49,8 @@ export const buildVariantParams = form => ({
   catalog_product_variant: {
     name: form.name,
     sku: toNullableString(form.sku),
-    price: toNullableNumber(form.price) ?? 0,
-    cost: toNullableNumber(form.cost) ?? 0,
+    price: toMoneyParam(form.price),
+    cost: toMoneyParam(form.cost),
     stock_quantity: toNullableNumber(form.stockQuantity) ?? 0,
     position: toNullableNumber(form.position) ?? 0,
     active: form.active === undefined ? true : Boolean(form.active),
@@ -61,7 +62,7 @@ export const buildStockMovementParams = form => ({
     catalog_product_variant_id: toNullableId(form.catalogProductVariantId),
     movement_type: form.movementType,
     quantity: toNullableNumber(form.quantity) ?? 0,
-    unit_cost: toNullableNumber(form.unitCost) ?? 0,
+    unit_cost: toMoneyParam(form.unitCost),
     reason: toNullableString(form.reason),
     reference: toNullableString(form.reference),
   },

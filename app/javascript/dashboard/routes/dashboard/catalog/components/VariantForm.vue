@@ -1,4 +1,6 @@
 <script setup>
+import { DEFAULT_CATALOG_CURRENCY } from 'dashboard/helper/catalog/constants';
+import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
@@ -74,16 +76,14 @@ const handleSubmit = () => {
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <Input
+      <MoneyInput
         v-model="form.price"
-        type="number"
-        min="0"
+        :currency="DEFAULT_CATALOG_CURRENCY"
         :label="t('CATALOG.VARIANTS.FORM.PRICE')"
       />
-      <Input
+      <MoneyInput
         v-model="form.cost"
-        type="number"
-        min="0"
+        :currency="DEFAULT_CATALOG_CURRENCY"
         :label="t('CATALOG.VARIANTS.FORM.COST')"
       />
       <Input

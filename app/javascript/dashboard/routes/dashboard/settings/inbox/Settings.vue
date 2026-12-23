@@ -489,9 +489,20 @@ export default {
   },
   mounted() {
     this.fetchSharedData();
+    this.leaveIfInboxIsMissing();
     this.openWhatsAppManualMigrationIfRequested();
   },
   methods: {
+    async leaveIfInboxIsMissing() {
+      const requestedId = this.currentInboxId;
+      if (this.inbox.id) return;
+
+      await this.$store.dispatch('inboxes/get');
+      if (this.inbox.id || requestedId !== this.currentInboxId) return;
+
+      useAlert(this.$t('COMMON.RECORD_NOT_FOUND'));
+      this.$router.replace({ name: 'settings_inbox_list' });
+    },
     openWhatsAppManualMigrationDialog() {
       this.$refs.whatsappManualMigrationDialog?.open();
     },
