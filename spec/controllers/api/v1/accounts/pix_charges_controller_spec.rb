@@ -85,6 +85,17 @@ RSpec.describe 'Pix charges API', type: :request do
 
       expect(response.parsed_body['payload']['webhook_path']).to eq("/webhooks/pix/#{charge.webhook_token}")
     end
+
+    it 'points a paid charge to its receipt and says who confirmed it' do
+      account.enable_features!('finance')
+      create(:finance_account, account: account)
+      charge.confirm_payment!
+
+      get "/api/v1/accounts/#{account.id}/pix_charges/#{charge.id}", headers: administrator.create_new_auth_token, as: :json
+
+      expect(response.parsed_body['payload']).to include('confirmation_source' => 'provider',
+                                                         'finance_transaction_id' => charge.reload.finance_transaction.id)
+    end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/pix_charges' do

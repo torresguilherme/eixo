@@ -344,7 +344,7 @@ const clearFilters = () => {
                   @click="handleEdit(charge)"
                 />
                 <ConfirmButton
-                  v-if="isAdmin"
+                  v-if="isAdmin && charge.status !== 'paid'"
                   variant="ghost"
                   color="slate"
                   confirm-color="ruby"

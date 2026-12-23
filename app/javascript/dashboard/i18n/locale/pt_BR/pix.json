@@ -93,7 +93,10 @@
         "TITLE": "Marcar esta cobrança como paga?",
         "DESCRIPTION": "Faça isso só depois de conferir que {amount} entrou na sua conta. O valor é lançado como receita no Financeiro e, se quitar a negociação, ela é marcada como ganha.",
         "CONFIRM": "Marcar como paga"
-      }
+      },
+      "CONFIRMED_PROVIDER": "Confirmado automaticamente pelo provedor Pix.",
+      "CONFIRMED_MANUAL": "Marcado como pago por uma pessoa da equipe.",
+      "SEE_RECEIPT": "Ver o recebimento no Financeiro"
     },
     "FORM": {
       "SAVE_AS_RECEIVER": "Salvar como recebedor padrão da conta",

@@ -338,8 +338,7 @@
         "PENDING": "Alterações não publicadas",
         "PENDING_HELP": "{count} alteração aguardando publicação. Os clientes ainda veem a versão publicada. | {count} alterações aguardando publicação. Os clientes ainda veem a versão publicada.",
         "PENDING_FIRST_HELP": "{count} alteração no rascunho. Publique para poder ligar o agente. | {count} alterações no rascunho. Publique para poder ligar o agente.",
-        "REVIEW": "Revisar alterações",
-        "PUBLISH": "Publicar",
+        "REVIEW": "Revisar e publicar",
         "REVIEW_TITLE": "Revise as alterações",
         "REVIEW_HELP": "Estas alterações só chegam aos clientes depois de publicadas.",
         "CONFIRM": "Publicar",
@@ -596,7 +595,6 @@
           "DESCRIPTION": "Responde quando a equipe não está, conforme o horário de atendimento do canal."
         }
       },
-      "NO_HOURS": "Este canal ainda não tem horário de atendimento. Configure em Caixas de entrada > o canal > Horário de atendimento; até lá ele responde a qualquer hora.",
       "HANDOFF_LABEL": "Mensagem ao passar para a equipe (opcional)",
       "HANDOFF_PLACEHOLDER": "Obrigado pela mensagem! Uma pessoa da nossa equipe vai continuar o seu atendimento em instantes.",
       "RULE_HANDOFF": "Quando não sabe a resposta ou o cliente pede uma pessoa, ele passa a conversa para a equipe com uma nota explicando o motivo.",
@@ -918,7 +916,7 @@
     },
     "RULES": {
       "TITLE": "Regras prontas",
-      "HELP": "Ligue as que valem para a sua empresa. As regras de segurança abaixo valem sempre.",
+      "HELP": "Ligue as que valem para a sua empresa.",
       "ITEMS": {
         "one_question": "Fazer uma pergunta por vez",
         "qualify_lead": "Entender o que o cliente precisa antes de chamar a equipe",
@@ -931,7 +929,8 @@
         "no_competitors": "Não falar de concorrentes",
         "out_of_hours_notice": "Avisar quando a equipe estiver fora do horário",
         "no_medical_advice": "Não dar orientação de saúde"
-      }
+      },
+      "ALWAYS": "Valem sempre, em todo agente: não confirma pagamento, não promete preço, desconto, prazo ou estoque que a empresa não informou, não diz que agendou ou reservou e não se passa por uma pessoa."
     },
     "READINESS": {
       "ALSO": "Também falta resolver",

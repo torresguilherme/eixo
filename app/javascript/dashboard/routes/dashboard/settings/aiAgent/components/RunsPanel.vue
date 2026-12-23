@@ -7,13 +7,14 @@ import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Button from 'dashboard/components-next/button/Button.vue';
+import { useRunLabels } from '../useRunLabels';
 
 const props = defineProps({
   agent: { type: Object, required: true },
   versions: { type: Array, required: true },
 });
 
-const { t, te } = useI18n();
+const { t } = useI18n();
 const { accountScopedRoute } = useAccount();
 const store = useAiAgentsStore();
 const statuses = [
@@ -156,14 +157,7 @@ const review = async () => {
   }
 };
 
-// A code this screen does not know yet is shown as it came.
-const known = (group, code) => {
-  const key = `AI_AGENT.RUNS.${group}.${code?.toUpperCase()}`;
-  return te(key) ? t(key) : code;
-};
-const reasonText = code => known('REASONS', code);
-const checksText = run =>
-  run.guard_codes.map(code => known('CHECKS', code)).join(', ');
+const { reasonText, checksText } = useRunLabels();
 
 const timestamp = value => new Date(value).toLocaleString(interfaceLocale());
 onMounted(() => load());
@@ -267,7 +261,11 @@ onMounted(() => load());
             {{ reasonText(detail.outcome_reason) }}
           </p>
           <p v-if="detail.guard_codes.length" class="m-0 break-words">
-            {{ t('AI_AGENT.RUNS.CHECKED', { list: checksText(detail) }) }}
+            {{
+              t('AI_AGENT.RUNS.CHECKED', {
+                list: checksText(detail.guard_codes),
+              })
+            }}
           </p>
           <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-3">
             <dt>{{ t('AI_AGENT.CENTRAL.LAB.PROVIDER') }}</dt>

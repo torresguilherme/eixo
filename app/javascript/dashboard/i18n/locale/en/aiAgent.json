@@ -338,8 +338,7 @@
         "PENDING": "Unpublished changes",
         "PENDING_HELP": "{count} change waiting to be published. Customers still see the published version. | {count} changes waiting to be published. Customers still see the published version.",
         "PENDING_FIRST_HELP": "{count} change in the draft. Publish to be able to turn the agent on. | {count} changes in the draft. Publish to be able to turn the agent on.",
-        "REVIEW": "Review changes",
-        "PUBLISH": "Publish",
+        "REVIEW": "Review and publish",
         "REVIEW_TITLE": "Review the changes",
         "REVIEW_HELP": "These changes only reach customers after publishing.",
         "CONFIRM": "Publish",
@@ -596,7 +595,6 @@
           "DESCRIPTION": "Answers when the team is away, following the channel's business hours."
         }
       },
-      "NO_HOURS": "This channel has no business hours yet. Set them in Inboxes > the channel > Business hours; until then it answers at any time.",
       "HANDOFF_LABEL": "Message when passing to the team (optional)",
       "HANDOFF_PLACEHOLDER": "Thanks for your message! Someone from our team will continue helping you shortly.",
       "RULE_HANDOFF": "When it doesn't know the answer or the customer asks for a person, it passes the conversation to the team with a note explaining why.",
@@ -918,7 +916,7 @@
     },
     "RULES": {
       "TITLE": "Ready-made rules",
-      "HELP": "Turn on the ones that apply to your company. The safety rules below always apply.",
+      "HELP": "Turn on the ones that apply to your company.",
       "ITEMS": {
         "one_question": "Ask one question at a time",
         "qualify_lead": "Understand what the customer needs before calling the team",
@@ -931,7 +929,8 @@
         "no_competitors": "Do not talk about competitors",
         "out_of_hours_notice": "Say when the team is out of hours",
         "no_medical_advice": "Give no health advice"
-      }
+      },
+      "ALWAYS": "Always on, for every agent: it never confirms a payment, never promises a price, discount, deadline or stock the company did not state, never says it booked or reserved something and never poses as a person."
     },
     "READINESS": {
       "ALSO": "Also to solve",

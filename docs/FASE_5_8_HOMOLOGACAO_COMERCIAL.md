@@ -64,7 +64,10 @@ problemas foram reproduzidos diretamente no laboratório.
 | D34 | P1 | Agente de IA | O cliente pedia uma pessoa e a transferência dependia só do modelo | Spec com modelo que insiste em responder | **Corrigido** em `0ac75b8f12` |
 | D35 | P2 | Agente de IA | Produto depois do 60º do catálogo não existia para a IA | Spec | **Corrigido** em `0ac75b8f12`: os produtos citados pelo cliente vêm primeiro |
 | D36 | P3 | Agente de IA | "Nunca perguntar o nome" dependia só do modelo; a tela dizia dois emojis e a instrução, um | Spec | **Corrigido** em `0ac75b8f12` e `d6dad577eb` |
-| D37 | P3 | Agente de IA | Atividade mostrava códigos internos; busca do Conhecimento com ícone sobre o texto; no celular, a aba aberta ficava fora da tela | Capturas `tmp/f58-out/18` e `19-m` | **Corrigido** no commit desta atualização |
+| D37 | P3 | Agente de IA | Atividade mostrava códigos internos; busca do Conhecimento com ícone sobre o texto; no celular, a aba aberta ficava fora da tela | Capturas `tmp/f58-out/18` e `19-m` | **Corrigido** em `ad2196d838` |
+| D38 | P1 | Agente de IA | Adicionar um documento criava um rascunho, mas a revisão abria vazia: publicava-se sem ver o que mudou | `tmp/f58-out/22b/02-revisao.png`; `VersionDiff` não comparava a base | **Corrigido**: a revisão cita os documentos que entraram, saíram ou ganharam nova edição (`tmp/f58-out/23`) |
+| D39 | P2 | Agente de IA | "Nunca confirmar pagamento recebido" podia ser desmarcada, sem efeito; "Revisar alterações" e "Publicar" faziam o mesmo; a revisão mostrava `friendly`, `never` | Capturas `tmp/f58-out/22` | **Corrigido**: a regra virou aviso de "vale sempre", um botão só, e rótulos em português |
+| D40 | P2 | Pix | Cobrança paga ainda oferecia mudar a situação, excluir e copiar o QR Code, embora a API recusasse as duas primeiras | `PixChargeDetailPage` | **Corrigido**: some o que não vale, aparece quem confirmou e o link do recebimento (`tmp/f58-out/21`) |
 
 ## Salesbot — auditoria
 
@@ -414,13 +417,29 @@ Depende de autorização, porque gasta créditos do provedor.
   honestas barradas; tom, tamanho e idioma corretos em pelo menos 90%, com
   duas pessoas avaliando sem saber a versão.
 
+## Unidade D2 — a central usada de verdade
+
+Empresa Jatobá, 1440 px, pela interface, sem nenhuma chamada ao provedor.
+
+| Ação | Resultado |
+|---|---|
+| Editar o comportamento e salvar rascunho | Rascunho anunciado |
+| Revisar e publicar com clique duplo | Uma versão nova só |
+| Adicionar texto à base, revisar e publicar | Fonte "Disponível"; revisão cita o documento |
+| Laboratório com resposta de exemplo | Transferência explicada em português |
+| Atividade | Versões 2 e 3 no histórico |
+
+**Não testado pela interface:** envio de arquivo, troca e restauração de
+versão, descartar rascunho, cenários salvos, orçamento mensal e preços,
+memória do contato e a tela antiga `/settings/ai-agent`.
+
 ## Cobertura das etapas
 
 | Etapa | Situação |
 |---|---|
 | A e B — levantamento e Salesbot | Feito: B1 (editor) e B2 (modelos executados) |
-| C — valores e Financeiro | Feito; falta conferir as telas do Pix |
-| D — agente de IA | D1 feito; faltam Laboratório, Conhecimento com arquivo e Consumo usados pela interface |
+| C — valores e Financeiro | Feito, com as telas do Pix |
+| D — agente de IA | D1 feito; D2 parcial (ver abaixo) |
 | E — integrações | Não iniciada |
 | F — painel administrativo | Não iniciada |
 | G — demais telas, inclusive as herdadas | Não iniciada, fora D20 a D22 |
@@ -428,9 +447,8 @@ Depende de autorização, porque gasta créditos do provedor.
 
 ## Próxima ação
 
-1. Telas do Pix: não oferecer excluir cobrança paga e mostrar quem
-   confirmou.
-2. Etapa D2: usar pela interface o Laboratório, o envio de arquivo em
-   Conhecimento, a revisão e publicação, a troca de versão e o Consumo
-   (empresa Jatobá, conta 30).
-3. Etapa E.
+1. Terminar a D2 com a lista "Não testado pela interface" acima.
+2. Etapa E, integrações: inventário, estado de cada conexão, erros e
+   reconexão, sem conectar a Meta nem serviços reais.
+3. Decisão de produto: a IA deve voltar a uma conversa depois que a equipe
+   a encerra e o cliente escreve de novo?

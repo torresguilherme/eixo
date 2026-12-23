@@ -93,7 +93,10 @@
         "TITLE": "Mark this charge as paid?",
         "DESCRIPTION": "Only do this after checking that {amount} reached your bank account. The amount is posted to Financeiro as income and, if it settles the deal, the deal is marked as won.",
         "CONFIRM": "Mark as paid"
-      }
+      },
+      "CONFIRMED_PROVIDER": "Confirmed automatically by the Pix provider.",
+      "CONFIRMED_MANUAL": "Marked as paid by someone on the team.",
+      "SEE_RECEIPT": "See the receipt in Finance"
     },
     "FORM": {
       "SAVE_AS_RECEIVER": "Save as the account’s default receiver",

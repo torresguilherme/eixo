@@ -9,7 +9,7 @@ defineProps({
   noteHidden: { type: Boolean, default: false },
 });
 const note = defineModel('note', { type: String, default: '' });
-const { t } = useI18n();
+const { t, te } = useI18n();
 
 const columnLabels = {
   name: () => t('AI_AGENT.CENTRAL.FIELDS.name'),
@@ -19,6 +19,7 @@ const columnLabels = {
   handoff_message: () => t('AI_AGENT.CENTRAL.FIELDS.handoff_message'),
   schedule: () => t('AI_AGENT.CENTRAL.FIELDS.schedule'),
   use_catalog: () => t('AI_AGENT.CENTRAL.FIELDS.use_catalog'),
+  knowledge: () => t('AI_AGENT.CENTRAL.TABS.KNOWLEDGE'),
 };
 
 // settings.tone -> AI_AGENT.CENTRAL.FIELDS.SETTINGS_TONE, channels.<inbox>.handoff_message -> ...
@@ -40,6 +41,19 @@ const fieldLabel = field => {
 
 const FAQ_FIELD = 'settings.faq';
 
+// Saved choices are codes ("friendly"); the owner reads the label of the screen.
+const CHOICES = {
+  tone: code => `AI_AGENT.STYLE.TONES.${code}.LABEL`,
+  reply_length: code => `AI_AGENT.STYLE.LENGTHS.${code}`,
+  emoji_mode: code => `AI_AGENT.STYLE.EMOJI_MODES.${code}`,
+  name_timing: code => `AI_AGENT.STYLE.NAME_TIMINGS.${code}`,
+  rules: code => `AI_AGENT.RULES.ITEMS.${code}`,
+};
+const choice = (code, field) => {
+  const key = CHOICES[field.split('.').pop()]?.(code);
+  return key && te(key) ? t(key) : String(code);
+};
+
 const display = (value, field) => {
   if (value === null || value === undefined || value === '') {
     return t('AI_AGENT.CENTRAL.FIELDS.EMPTY');
@@ -47,10 +61,12 @@ const display = (value, field) => {
   if (Array.isArray(value)) {
     if (field === FAQ_FIELD)
       return value.map(item => `${item.question}\n${item.answer}`).join('\n\n');
-    return value.join(', ');
+    return value.map(item => choice(item, field)).join('\n');
   }
   if (typeof value === 'object') return JSON.stringify(value);
-  return String(value);
+  if (typeof value === 'boolean')
+    return t(`AI_AGENT.OPERATION.${value ? 'YES' : 'NO'}`);
+  return choice(value, field);
 };
 </script>
 

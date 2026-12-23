@@ -150,14 +150,7 @@ defineExpose({ reload: load, review });
       <Button
         v-if="hasDraft"
         sm
-        outline
         :label="t('AI_AGENT.CENTRAL.PUBLISH.REVIEW')"
-        @click="review"
-      />
-      <Button
-        v-if="hasDraft"
-        sm
-        :label="t('AI_AGENT.CENTRAL.PUBLISH.PUBLISH')"
         :is-loading="publishing"
         @click="review"
       />
