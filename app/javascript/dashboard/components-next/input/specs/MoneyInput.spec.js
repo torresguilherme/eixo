@@ -107,4 +107,37 @@ describe('MoneyInput', () => {
     expect(wrapper.props('modelValue')).toBe('999999999999.99');
     wrapper.unmount();
   });
+
+  describe('hint about filling from the cents', () => {
+    const hint = wrapper => wrapper.find('p[id$="-hint"]');
+
+    it('shows only while the field has focus and the amount is small', async () => {
+      const wrapper = mountInput();
+      expect(hint(wrapper).exists()).toBe(false);
+
+      await wrapper.find('input').trigger('focus');
+      expect(hint(wrapper).exists()).toBe(true);
+      expect(wrapper.find('input').attributes('aria-describedby')).toBe(
+        hint(wrapper).attributes('id')
+      );
+
+      await wrapper.setProps({ modelValue: '1500.00' });
+      expect(hint(wrapper).exists()).toBe(false);
+
+      await wrapper.setProps({ modelValue: '15.00' });
+      expect(hint(wrapper).exists()).toBe(true);
+      await wrapper.find('input').trigger('blur');
+      expect(hint(wrapper).exists()).toBe(false);
+    });
+
+    it('gives way to an error and to currencies without cents', async () => {
+      const failing = mountInput({ message: 'Informe o valor' });
+      await failing.find('input').trigger('focus');
+      expect(hint(failing).exists()).toBe(false);
+
+      const yen = mountInput({ currency: 'JPY' });
+      await yen.find('input').trigger('focus');
+      expect(hint(yen).exists()).toBe(false);
+    });
+  });
 });

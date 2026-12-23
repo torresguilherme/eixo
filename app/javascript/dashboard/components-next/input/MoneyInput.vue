@@ -1,5 +1,6 @@
 <script setup>
 import { computed, getCurrentInstance, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useLocale } from 'shared/composables/useLocale';
 import {
   formatMinorUnits,
@@ -76,6 +77,35 @@ const zeroPlaceholder = computed(() =>
     fractionDigits: digits.value,
   })
 );
+
+// People used to typing "1500" for R$ 1.500,00 get R$ 15,00 here. While the amount is still
+// that small, the focused field shows how the filling works.
+const HINT_BELOW_UNITS = 100;
+const { t } = useI18n();
+const isFocused = ref(false);
+const hintId = computed(() => `${inputId.value}-hint`);
+const showHint = computed(
+  () =>
+    isFocused.value &&
+    !props.message &&
+    props.size === 'md' &&
+    digits.value > 0 &&
+    Math.abs(minor.value ?? 0) < HINT_BELOW_UNITS * 10 ** digits.value
+);
+const hint = computed(() =>
+  t('COMMON.MONEY_HINT', {
+    typed: String(1500 * 10 ** digits.value),
+    amount: formatMinorUnits(1500 * 10 ** digits.value, {
+      locale: activeLocale.value,
+      currency: props.currency,
+      fractionDigits: digits.value,
+    }),
+  })
+);
+const describedBy = computed(() => {
+  if (props.message) return messageId.value;
+  return showHint.value ? hintId.value : undefined;
+});
 
 const keepCaretAtEnd = () => {
   const el = inputRef.value;
@@ -171,8 +201,14 @@ const onPaste = event => {
 };
 
 const onFocus = event => {
+  isFocused.value = true;
   keepCaretAtEnd();
   emit('focus', event);
+};
+
+const onBlur = event => {
+  isFocused.value = false;
+  emit('blur', event);
 };
 
 watch(display, value => {
@@ -203,32 +239,41 @@ defineExpose({ focus: () => inputRef.value?.focus() });
     >
       {{ label }}
     </label>
-    <input
-      :id="inputId"
-      ref="inputRef"
-      v-bind="$attrs"
-      type="text"
-      inputmode="numeric"
-      autocomplete="off"
-      :value="display"
-      :placeholder="placeholder || zeroPlaceholder"
-      :disabled="disabled"
-      :aria-invalid="messageType === 'error' ? 'true' : undefined"
-      :aria-describedby="message ? messageId : undefined"
-      data-money-input
-      class="block w-full reset-base text-sm !mb-0 outline outline-1 border-none border-0 outline-offset-[-1px] rounded-lg bg-n-alpha-black2 text-end tabular-nums placeholder:text-n-slate-10 disabled:cursor-not-allowed disabled:opacity-50 text-n-slate-12 transition-[outline-color,background-color] duration-150 ease-out"
-      :class="[
-        outlineClass,
-        size === 'sm' ? 'h-8 !px-3 !py-2' : 'h-10 !px-3 !py-2.5',
-      ]"
-      @beforeinput="onBeforeInput"
-      @input="onInput"
-      @paste="onPaste"
-      @focus="onFocus"
-      @click="keepCaretAtEnd"
-      @blur="emit('blur', $event)"
-      @keyup.enter="emit('enter', $event)"
-    />
+    <div class="relative">
+      <input
+        :id="inputId"
+        ref="inputRef"
+        v-bind="$attrs"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        :value="display"
+        :placeholder="placeholder || zeroPlaceholder"
+        :disabled="disabled"
+        :aria-invalid="messageType === 'error' ? 'true' : undefined"
+        :aria-describedby="describedBy"
+        data-money-input
+        class="block w-full reset-base text-sm !mb-0 outline outline-1 border-none border-0 outline-offset-[-1px] rounded-lg bg-n-alpha-black2 text-end tabular-nums placeholder:text-n-slate-10 disabled:cursor-not-allowed disabled:opacity-50 text-n-slate-12 transition-[outline-color,background-color] duration-150 ease-out"
+        :class="[
+          outlineClass,
+          size === 'sm' ? 'h-8 !px-3 !py-2' : 'h-10 !px-3 !py-2.5',
+        ]"
+        @beforeinput="onBeforeInput"
+        @input="onInput"
+        @paste="onPaste"
+        @focus="onFocus"
+        @click="keepCaretAtEnd"
+        @blur="onBlur"
+        @keyup.enter="emit('enter', $event)"
+      />
+      <p
+        v-if="showHint"
+        :id="hintId"
+        class="absolute mb-1.5 max-w-[75%] truncate bottom-full end-0 text-label-small text-n-slate-11 pointer-events-none"
+      >
+        {{ hint }}
+      </p>
+    </div>
     <p
       v-if="message"
       :id="messageId"
