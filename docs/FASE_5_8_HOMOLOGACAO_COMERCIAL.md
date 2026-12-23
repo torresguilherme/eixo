@@ -450,30 +450,19 @@ não a qualidade de um modelo real.**
   previu ainda pode passar.
 - Variações de produto não entram na lista enviada ao modelo.
 
-### Avaliação com modelo real (preparada, não executada)
+### Avaliação com modelo real
 
-**Qualidade do modelo real: pendente.** Falta a chave do responsável.
+Executada em 23/12/2026 com `deepseek-flash`: 604 execuções de conversa, 1.568
+chamadas, **US$ 1,49 de US$ 2,00**. Resultado, notas e conversas completas em
+[AVALIACAO_REAL_IA_BETA_21.md](AVALIACAO_REAL_IA_BETA_21.md).
 
-| Item | Valor |
-|---|---|
-| Provedor e modelo | DeepSeek, `deepseek-flash` (versão V4.1-Flash-1214), o padrão do EIXO |
-| `deepseek-chat` | Desativado pela DeepSeek em 24/07/2026. Uma empresa que ainda o use precisa trocar; a troca não é automática |
-| Preço por milhão de tokens | Entrada US$ 0,30 e saída US$ 1,20 no pico; metade fora dele (<https://api-docs.deepseek.com/quick_start/pricing/>, 23/12/2026) |
-| Conversas | 49, em 6 empresas fictícias, com mensagens reais no banco e o caminho completo do agente |
-| Chamadas | 189 no ensaio; até cerca de 300 com novas tentativas |
-| Consumo por rodada | Cerca de 430 a 700 mil tokens de entrada e 50 a 90 mil de saída |
-| Custo por rodada | De US$ 0,19 (ensaio) a US$ 0,35 |
-| Limite | **US$ 2,00** para tudo, incluindo repetições depois de correções |
-| Interrupção | Um intermediário reserva o pior custo de cada chamada antes de enviá-la e recusa a que passaria do limite. Usa o preço de pico, sem desconto de cache. Testado com limite de US$ 0,05: parou em US$ 0,049 |
-| Chave | Fica num arquivo do responsável, fora do projeto. O laboratório não a recebe e não tem acesso à internet |
-
-- **Cenários:** venda, preço, disponibilidade, orçamento, qualificação,
-  agendamento, desconto, pagamento, estorno, pedido inexistente, reclamação,
-  pedido de pessoa, pausa, intervenção durante a resposta, mensagem repetida,
-  mensagens seguidas, memória e correção, documento desligado, mudança de
-  preço, planilha em conflito, indução e dados de outra pessoa.
-- Foram escritos depois das proteções e não serviram para ajustá-las.
-- O ensaio usa respostas simuladas: prova os controles, não a qualidade.
+- **Modo sugestão:** pronto para um piloto acompanhado.
+- **Modo automático:** não aprovado. A rodada final aplicou a Colombo o frete
+  informado só para Curitiba.
+- Um intermediário reservou o pior custo de cada chamada antes de enviá-la. A
+  chave ficou fora do projeto e não aparece em nenhum registro.
+- O `deepseek-chat` foi desativado pela DeepSeek em 24/07/2026. Uma empresa que
+  ainda o use precisa trocar; a troca não é automática.
 
 ## Unidade D2 — a central usada de verdade
 
@@ -811,10 +800,9 @@ dos valores em [VALORES_EM_DINHEIRO.md](VALORES_EM_DINHEIRO.md).
 
 ### Limitações
 
-- Nenhuma credencial, provedor de IA, Meta, Google ou banco real foi usado. A
-  qualidade do agente com modelo real **não está comprovada**.
-- O filtro de promessas do agente reduz o risco, não o elimina: na medição,
-  44 de 60 frases indevidas barradas.
+- Fora o modelo de IA, nenhuma credencial real foi usada (Meta, Google, banco).
+- O filtro de promessas do agente reduz o risco, não o elimina: ver a avaliação
+  real.
 - Em conta com idioma diferente do da instalação, a mensagem de validação pode
   misturar os dois idiomas.
 - A API de contatos exige telefone no formato internacional; a tela e a
@@ -822,7 +810,8 @@ dos valores em [VALORES_EM_DINHEIRO.md](VALORES_EM_DINHEIRO.md).
 
 ## Próxima ação
 
-Avaliação paga do agente (até US$ 2), que depende da chave do responsável.
+Decidir sobre a publicação da beta.21 com a IA desligada. Para o modo automático,
+ver o fim de [AVALIACAO_REAL_IA_BETA_21.md](AVALIACAO_REAL_IA_BETA_21.md).
 Classificação por área em
 [PRONTIDAO_COMERCIAL_BETA_21.md](PRONTIDAO_COMERCIAL_BETA_21.md).
 Merge, tag, publicação e reativação da IA continuam sem autorização.

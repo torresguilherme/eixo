@@ -7,8 +7,8 @@ publicação ou acesso à VPS. A IA continua desligada em produção.
 ## Resposta curta
 
 CRM, Financeiro e Salesbot podem ir para um piloto acompanhado. **O agente de
-IA não pode responder sozinho a clientes**: falta medir o comportamento com um
-modelo real. Canais, Pix automático e integrações de terceiros precisam de um
+IA serve para sugerir respostas, com uma pessoa revisando, mas não pode responder
+sozinho a clientes**: na avaliação real ainda enviou um frete errado. Canais, Pix automático e integrações de terceiros precisam de um
 teste com contas reais.
 
 ## Classificação
@@ -20,8 +20,8 @@ teste com contas reais.
 | Financeiro | **Pronto para piloto** | Permissões no servidor, histórico, estorno e migração testados. Agentes perdem o acesso até alguém conceder: avisar antes |
 | Pix | **Pronto com ressalvas** | Cobrança e baixa manual prontas. A baixa automática **depende de validação externa** com um banco |
 | Salesbot | **Pronto com ressalvas** | O desenho é o que executa. Não há rascunho: salvar um fluxo ativo vale na hora |
-| IA, modo sugestão | **Dependente de validação externa** | Uma pessoa revisa cada texto, mas a qualidade com modelo real não foi medida |
-| IA, modo automático | **Não pronto** | Falta a avaliação real. O filtro de texto barrou 44 de 60 frases indevidas |
+| IA, modo sugestão | **Pronto para piloto** | [Avaliação real](AVALIACAO_REAL_IA_BETA_21.md): textos naturais e corretos em quase todos os casos, e uma pessoa revisa cada um |
+| IA, modo automático | **Não pronto** | Na rodada final, 1 de 147 respostas levou informação comercial errada, e perguntas inéditas seguem revelando erros |
 | Integrações | **Pronto com ressalvas** | Webhooks, n8n, API e planilhas prontos. As demais dependem de credenciais reais |
 | Administração | **Pronto com ressalvas** | Contas, suspensão e permissões prontas. Ações do superadministrador só no log, sem tela |
 
@@ -37,15 +37,15 @@ teste com contas reais.
 | 6 | Salesbot | Editor, execução, 60 blocos, pausa e intervenção humana conferidos |
 | 7 | Integrações | [Situação por integração](FASE_5_8_HOMOLOGACAO_COMERCIAL.md#situação-por-integração) |
 | 8 | Painel administrativo | [O que foi exercitado](FASE_5_8_HOMOLOGACAO_COMERCIAL.md#painel-o-que-foi-exercitado) |
-| 9 | Avaliação real da IA | **Não executada**: não há chave válida. Preparada e ensaiada com respostas simuladas |
-| 10 | Custo real | US$ 0,00 |
-| 11 | Falhas críticas abertas | Nenhuma conhecida fora da IA, que não foi medida |
+| 9 | Avaliação real da IA | Executada: 604 execuções de conversa com `deepseek-flash`. [Relatório](AVALIACAO_REAL_IA_BETA_21.md) |
+| 10 | Custo real | US$ 1,49 de US$ 2,00 |
+| 11 | Falhas críticas abertas | Uma, na IA: frete de uma região aplicado a outra. Bloqueia só o modo automático |
 | 12 | Correções | D82 a D92 em [FASE_5_8](FASE_5_8_HOMOLOGACAO_COMERCIAL.md) |
 | 13 | Vulnerabilidades | Nenhuma sem tratamento. Uma exceção, a do JWT, com revisão até 21/01/2027 |
 | 14 | Migrações | Cinco, só de acréscimo; retomam depois de uma falha no meio |
 | 15 | Volta à beta.20 | Trocar a imagem, mantendo o banco. Desfazer as migrações é recusado quando há histórico financeiro |
 | 16 | Limitações | Ver abaixo |
-| 17 | Pendências externas | Chave da DeepSeek, número de WhatsApp, conta Instagram, banco para o Pix, Google e SMTP |
+| 17 | Pendências externas | Número de WhatsApp, conta Instagram, banco para o Pix, Google e SMTP |
 | 18 | Recomendação | Ver o fim |
 
 ## CI
@@ -74,10 +74,10 @@ falta de `bash`) **passam na CI**: eram mesmo do ambiente.
 
 ## Recomendação
 
-1. Fazer a avaliação da IA com a chave do responsável, até US$ 2.
-2. Com a CI verde, decidir sobre o merge e a publicação da beta.21 com a IA
+1. Com a CI verde, decidir sobre o merge e a publicação da beta.21 com a IA
    desligada.
-3. Antes de publicar, avisar as empresas sobre a mudança nas permissões do
+2. Antes de publicar, avisar as empresas sobre a mudança nas permissões do
    Financeiro.
-4. Validar WhatsApp, Instagram e Pix com uma empresa piloto.
-5. Decidir sobre a IA só depois do resultado, começando pelo modo sugestão.
+3. Validar WhatsApp, Instagram e Pix com uma empresa piloto.
+4. Ligar a IA só no modo sugestão, numa empresa piloto. O automático espera uma
+   nova avaliação sem erro comercial.

@@ -57,6 +57,12 @@ Homologação comercial profunda. Detalhes, evidências e limitações em
   tela mostra o motivo, e não só "não foi possível".
 - O primeiro Pix de uma empresa nova entra sozinho no Financeiro, sem que
   alguém precise abrir a tela antes.
+- Agente de IA, depois da avaliação com modelo real: responde contas simples
+  (total, sinal, parcela) em vez de transferir, não repete a mesma pergunta em
+  seguida e não afirma sem fonte o que um produto inclui, restrições alimentares
+  ou pagamento na entrega.
+- Quando o cliente pede para apagar um dado, o valor antigo sai também do
+  histórico da memória do agente.
 - Executar, editar ou excluir uma macro inexistente responde "não
   encontrado"; antes respondia "ok" ou erro 500.
 
