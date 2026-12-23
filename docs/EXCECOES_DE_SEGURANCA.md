@@ -160,7 +160,7 @@ Nenhuma exceção nova.
 |---|---|---|---|---|
 | `semver` | GHSA-rfgr-cjwv-66j6 | Média (6,2) | Não: só lê a versão da própria instalação | 7.8.6 e 6.3.2 |
 | `postcss-selector-parser` | GHSA-67xj-gfww-g738 | Média (5,9) | Não: só na montagem, com o CSS do repositório | 6.1.6 |
-| `axios` | GHSA-26pv-57r2-4g6r | Média | Não: o painel não usa `baseURL` só com barra | 1.22.0 |
+| `axios` | GHSA-26pv-57r2-4g6r | Média | Pouco provável: o painel usa `baseURL` `/`, a condição do aviso, mas os caminhos começam em `/api/…`, fixos no código. Era o de maior alcance, porque as chamadas levam a sessão da pessoa | 1.22.0 |
 | `parse5` | GHSA-wp8c-jm64-5g84 | Alta | Não: testes e lint | 8.1.1 |
 | `domutils` | GHSA-42h4-gpjh-8xhf e outros cinco | Alta e média | Não: só no lint | 4.1.0 |
 
