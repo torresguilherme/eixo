@@ -1,18 +1,22 @@
 # Aggregates the account's transactions into income/expense/balance totals
-# for a period, plus a per-account breakdown. The period filters on the
-# transaction `due_date`, which is how the dashboard groups entries.
+# for a period, plus a per-account breakdown. A paid entry counts on the day the
+# money moved and an open one on its due date (company time zone); cancelled
+# entries never count.
 #
 # Amounts in different currencies are never summed: the totals cover a single
 # currency, chosen by the caller or defaulted to the account's dominant one.
 # The response lists every currency the account uses so the UI can offer a
 # selector when there is more than one.
 class Finance::Summary
+  include AccountTimeZoneHelper
+
   DEFAULT_CURRENCY = 'BRL'.freeze
 
-  def initialize(account, start_date: nil, end_date: nil, currency: nil)
+  def initialize(account, start_date: nil, end_date: nil, currency: nil, finance_account_id: nil)
     @account = account
-    @start_date = start_date.presence
-    @end_date = end_date.presence
+    @finance_account_id = finance_account_id.presence
+    @start_date = start_date.presence&.to_date
+    @end_date = end_date.presence&.to_date
     @requested_currency = currency
   end
 
@@ -31,15 +35,13 @@ class Finance::Summary
 
   private
 
-  attr_reader :account, :start_date, :end_date, :requested_currency
+  attr_reader :account, :start_date, :end_date, :requested_currency, :finance_account_id
 
   # Transactions in the period, before the currency filter.
   def period_scope
     @period_scope ||= begin
-      relation = account.finance_transactions
-      relation = relation.due_from(start_date) if start_date
-      relation = relation.due_until(end_date) if end_date
-      relation
+      entries = account.finance_transactions.in_period(start_date, end_date, account_time_zone(account))
+      finance_account_id ? entries.where(finance_account_id: finance_account_id) : entries
     end
   end
 
@@ -49,21 +51,24 @@ class Finance::Summary
 
   def totals_for(kind)
     base = scoped.where(kind: kind)
-    planned = base.planned.sum(:amount).to_f
-    paid = base.paid.sum(:amount).to_f
+    planned = base.planned.sum(:amount)
+    paid = base.paid.sum(:amount)
+    overdue = base.overdue(account_time(account).to_date)
 
-    { planned: planned, paid: paid, total: planned + paid }
+    { planned: planned.to_f, paid: paid.to_f, total: (planned + paid).to_f,
+      planned_count: base.planned.count, overdue: overdue.sum(:amount).to_f, overdue_count: overdue.count }
   end
 
   # Realized counts only money that moved (paid entries); projected adds what is still
   # planned. `total` stays the projected figure for older API clients.
   def balance
-    income = totals_for(:income)
-    expense = totals_for(:expense)
-    projected = income[:total] - expense[:total]
+    open_or_paid = scoped.where.not(status: :canceled)
+    income = open_or_paid.income.sum(:amount)
+    expense = open_or_paid.expense.sum(:amount)
+    realized = scoped.income.paid.sum(:amount) - scoped.expense.paid.sum(:amount)
+    projected = income - expense
 
-    { income: income[:total], expense: expense[:total], total: projected,
-      realized: income[:paid] - expense[:paid], projected: projected }
+    { income: income.to_f, expense: expense.to_f, total: projected.to_f, realized: realized.to_f, projected: projected.to_f }
   end
 
   # An account's balance is the money in it: opening balance plus paid income minus paid
@@ -102,8 +107,14 @@ class Finance::Summary
   end
 
   def currency
-    @currency ||= normalize_currency(requested_currency) || dominant_currency ||
+    @currency ||= chosen_account_currency || normalize_currency(requested_currency) || dominant_currency ||
                   available_currencies.first || DEFAULT_CURRENCY
+  end
+
+  # A chosen account decides the currency, even before its first entry.
+  def chosen_account_currency
+    chosen = account.finance_accounts.find_by(id: finance_account_id) if finance_account_id
+    chosen && (normalize_currency(chosen.currency) || DEFAULT_CURRENCY)
   end
 
   # The currency with the most entries in the period, so an account that

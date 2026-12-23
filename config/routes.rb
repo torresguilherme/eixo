@@ -324,6 +324,7 @@ Rails.application.routes.draw do
             resources :transactions, only: [:index, :create, :show, :update, :destroy] do
               member do
                 get :history
+                post :refund
               end
               collection do
                 get :summary

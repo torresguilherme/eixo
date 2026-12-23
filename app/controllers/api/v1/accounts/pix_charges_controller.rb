@@ -60,8 +60,9 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
   end
 
   def destroy
-    @pix_charge.destroy!
-    head :ok
+    return head :ok if @pix_charge.destroy
+
+    render json: { error: @pix_charge.errors.full_messages.to_sentence }, status: :unprocessable_entity
   end
 
   # Members can read the account receiver (so they know where the money goes),
@@ -153,7 +154,8 @@ class Api::V1::Accounts::PixChargesController < Api::V1::Accounts::BaseControlle
   def proposal_balance(proposal)
     return unless proposal.total.positive?
 
-    [proposal.total - proposal.pix_charges.paid.sum(:amount), 0].max
+    charges = proposal.pix_charges
+    [proposal.total - charges.paid.sum(:amount) + charges.refunded_amount, 0].max
   end
 
   def paid_charge_if_settled(proposal)

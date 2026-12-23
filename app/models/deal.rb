@@ -96,6 +96,8 @@ class Deal < ApplicationRecord
   # Every persisted change (create, edit, stage move, close, reopen) counts as
   # activity, so "last activity" stays meaningful for rotting-deal reporting.
   before_save :mark_last_activity
+  # Ahead of the associations, which drop the link without a trace.
+  before_destroy -> { FinanceTransaction.unlink!(self, :deal_id) }, prepend: true
   # Stage moves and closures are announced by DealStageChange, which knows the
   # stage the deal came from; these cover creation and every other edit.
   after_create_commit :dispatch_create_event

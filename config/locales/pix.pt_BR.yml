@@ -21,3 +21,4 @@ pt_BR:
     deal_balance: 'deve caber no saldo disponível da negociação, em reais'
     proposal_deal_mismatch: 'Esta proposta pertence a outra negociação.'
     receipt_already_recorded: 'Com o recebimento Pix registrado, o valor, a situação e os vínculos ficam travados.'
+    paid_not_deletable: 'Uma cobrança paga não pode ser excluída. Se o dinheiro voltou, registre um estorno no Financeiro.'

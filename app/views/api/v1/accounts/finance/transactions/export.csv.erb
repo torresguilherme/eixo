@@ -20,7 +20,7 @@
       transaction.finance_category&.name,
       format('%.2f', transaction.amount),
       transaction.finance_account&.currency,
-      transaction.paid_at&.to_date,
+      transaction.paid_on,
       transaction.contact&.name
     ] -%>
 <% end %>

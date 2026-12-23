@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_152310) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -2079,6 +2079,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.string "action", null: false
     t.jsonb "changed_fields", default: {}, null: false
     t.datetime "created_at", null: false
+    t.string "reason"
     t.index ["account_id", "finance_transaction_id", "created_at"], name: "index_finance_transaction_changes_on_entry"
   end
 
@@ -2099,7 +2100,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.datetime "paid_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "confirmed_at"
+    t.string "idempotency_key"
+    t.bigint "reversal_of_id"
+    t.integer "lock_version", default: 0, null: false
     t.index ["account_id", "due_date"], name: "index_finance_transactions_on_account_id_and_due_date"
+    t.index ["account_id", "idempotency_key"], name: "index_finance_transactions_on_account_id_and_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
     t.index ["account_id", "status"], name: "index_finance_transactions_on_account_id_and_status"
     t.index ["account_id"], name: "index_finance_transactions_on_account_id"
     t.index ["contact_id"], name: "index_finance_transactions_on_contact_id"
@@ -2108,6 +2114,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.index ["finance_account_id"], name: "index_finance_transactions_on_finance_account_id"
     t.index ["finance_category_id"], name: "index_finance_transactions_on_finance_category_id"
     t.index ["pix_charge_id"], name: "index_finance_transactions_on_pix_charge_id", unique: true
+    t.index ["reversal_of_id"], name: "index_finance_transactions_on_reversal_of_id"
   end
 
   create_table "folders", force: :cascade do |t|
@@ -2392,6 +2399,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "webhook_token"
+    t.string "confirmation_source"
+    t.string "end_to_end_id"
     t.index ["account_id", "status"], name: "index_pix_charges_on_account_id_and_status"
     t.index ["account_id", "txid"], name: "index_pix_charges_on_account_id_and_txid", unique: true
     t.index ["account_id"], name: "index_pix_charges_on_account_id"

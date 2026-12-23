@@ -841,7 +841,22 @@ pt_BR:
   finance:
     default_account_name: 'Caixa'
     transactions:
-      paid_not_deletable: 'Um lançamento pago não pode ser excluído. Volte-o para previsto antes; a alteração fica no histórico. Um recebimento Pix segue a cobrança.'
+      confirmed_not_deletable: 'Um lançamento que já foi confirmado não pode ser excluído. Cancele-o; ele continua no histórico. Um recebimento Pix segue a cobrança.'
+      transition_not_allowed: 'não pode mudar para essa opção a partir da atual'
+      canceled_is_frozen: 'Um lançamento cancelado não pode ser editado. Volte-o para previsto antes.'
+      refund_only_cancels: 'Um estorno não pode ser editado. Cancele-o e registre de novo.'
+      refunded_is_locked: 'Este lançamento tem um estorno. Cancele o estorno antes de mudar o pagamento.'
+      reason_required: 'é obrigatório para mudar um lançamento já confirmado'
+      paid_in_the_future: 'não pode ser futura'
+      not_refundable: 'Só é possível estornar um lançamento confirmado que ainda não foi estornado por inteiro.'
+      refund_above_balance: 'é maior que o restante do valor original'
+      refund_description: 'Estorno: %{description}'
+      outdated: 'Este lançamento foi alterado enquanto estava aberto. Recarregue e tente de novo.'
+      already_saved: 'Este lançamento já foi salvo com outros dados. Recarregue a lista antes de tentar de novo.'
+      record_deleted: 'Registro vinculado excluído: %{name}'
+      record_merged: 'Contato mesclado: %{name}'
+    accounts:
+      currency_locked: 'não pode mudar enquanto a conta tiver lançamentos. Crie outra conta para a nova moeda.'
     pix_receipts:
       account_required: 'Cadastre uma conta financeira ativa antes de registrar este pagamento.'
   crm:

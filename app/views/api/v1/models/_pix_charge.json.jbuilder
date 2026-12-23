@@ -13,6 +13,7 @@ json.receiver_city pix_charge.receiver_city
 json.txid pix_charge.txid
 json.expires_at pix_charge.expires_at&.to_i
 json.paid_at pix_charge.paid_at&.to_i
+json.confirmation_source pix_charge.confirmation_source
 json.finance_transaction_id pix_charge.finance_transaction&.id if local_assigns[:include_finance] && pix_charge.paid?
 json.public_token pix_charge.public_token
 json.public_path pix_charge.public_path

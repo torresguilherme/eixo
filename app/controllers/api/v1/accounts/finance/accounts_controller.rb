@@ -7,6 +7,7 @@ class Api::V1::Accounts::Finance::AccountsController < Api::V1::Accounts::BaseCo
   def index
     FinanceAccount.seed_default(Current.account)
     @finance_accounts = Current.account.finance_accounts.ordered
+    @balances = FinanceAccount.current_balances(@finance_accounts)
   end
 
   def show; end

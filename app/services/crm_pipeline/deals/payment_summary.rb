@@ -5,7 +5,8 @@
 # Reference amount: the accepted proposal's total, else the deal value.
 # Received: paid Pix charges plus income booked by hand in Finance (entries
 # created by a paid charge are not counted twice). Pending Pix, planned
-# receivables and the remaining balance are reported separately.
+# receivables and the remaining balance are reported separately. Refunds registered in
+# Finance come off what was received.
 #
 # status: none     nothing received yet
 #         partial  received less than the reference amount
@@ -21,7 +22,7 @@ class CrmPipeline::Deals::PaymentSummary
       reference_source: accepted_proposal ? 'proposal' : 'deal',
       paid_amount: paid_amount.to_f,
       pending_amount: pix_amount(:pending).to_f,
-      planned_amount: income.planned.sum(:amount).to_f,
+      planned_amount: in_currency.income.planned.sum(:amount).to_f,
       remaining_amount: remaining_amount.to_f,
       status: status
     }
@@ -40,7 +41,7 @@ class CrmPipeline::Deals::PaymentSummary
   end
 
   def paid_amount
-    @paid_amount ||= pix_amount(:paid) + manual_paid_amount
+    @paid_amount ||= pix_amount(:paid) + manual_paid_amount - refunded_amount
   end
 
   def remaining_amount
@@ -51,7 +52,7 @@ class CrmPipeline::Deals::PaymentSummary
     return 0 unless currency == 'BRL'
 
     reserved_pix = charges.paid.or(charges.payable).sum(:amount)
-    [reference_amount - manual_paid_amount - reserved_pix, 0].max
+    [reference_amount - manual_paid_amount - reserved_pix + refunded_amount, 0].max
   end
 
   def status
@@ -68,7 +69,12 @@ class CrmPipeline::Deals::PaymentSummary
   private
 
   def manual_paid_amount
-    income.paid.where(pix_charge_id: nil).sum(:amount)
+    in_currency.income.paid.where(pix_charge_id: nil, reversal_of_id: nil).sum(:amount)
+  end
+
+  # What went back to the customer, whether it came by Pix or was received by hand.
+  def refunded_amount
+    @refunded_amount ||= in_currency.expense.paid.where.not(reversal_of_id: nil).sum(:amount)
   end
 
   def pix_amount(status)
@@ -77,8 +83,8 @@ class CrmPipeline::Deals::PaymentSummary
     charges.where(status: status).sum(:amount)
   end
 
-  def income
+  def in_currency
     currencies = currency == 'BRL' ? [nil, '', 'BRL'] : [currency]
-    transactions.income.joins(:finance_account).where(finance_accounts: { currency: currencies })
+    transactions.joins(:finance_account).where(finance_accounts: { currency: currencies })
   end
 end

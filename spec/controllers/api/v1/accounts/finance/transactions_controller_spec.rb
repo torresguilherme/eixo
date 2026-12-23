@@ -232,7 +232,7 @@ RSpec.describe 'Finance transactions API', type: :request do
       end.not_to change(FinanceTransaction, :count)
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['error']).to eq(I18n.t('finance.transactions.paid_not_deletable'))
+      expect(response.parsed_body['error']).to include(I18n.t('finance.transactions.confirmed_not_deletable'))
     end
 
     it 'deletes a planned entry and keeps the trace of who deleted it' do
@@ -261,6 +261,126 @@ RSpec.describe 'Finance transactions API', type: :request do
       expect(payload.pluck('action')).to eq(%w[created updated])
       expect(payload.last['changed_fields']['amount']).to eq(%w[100.00 120.00])
       expect(payload.last['user']['name']).to eq(administrator.name)
+    end
+
+    it 'opens the history of a deleted entry, only inside its own account' do
+      planned = create(:finance_transaction, account: account, finance_account: finance_account)
+      delete "#{base_path}/#{planned.id}", headers: administrator.create_new_auth_token
+      other_account = create(:account).tap { |other| other.enable_features!('finance') }
+      outsider = create(:user, :administrator, account: other_account)
+
+      get "#{base_path}/#{planned.id}/history", headers: administrator.create_new_auth_token
+      expect(response.parsed_body['payload'].pluck('action')).to eq(%w[created destroyed])
+
+      get "/api/v1/accounts/#{other_account.id}/finance/transactions/#{planned.id}/history", headers: outsider.create_new_auth_token
+      expect(response).to have_http_status(:not_found)
+
+      get "#{base_path}/#{planned.id}/history", headers: outsider.create_new_auth_token
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'saves the day of the payment sent by the form and refuses a malformed one' do
+      body = { finance_transaction: { kind: 'income', status: 'paid', amount: '10.00', finance_account_id: finance_account.id,
+                                      paid_on: '2026-11-28' } }
+      post base_path, params: body, headers: administrator.create_new_auth_token, as: :json
+      expect(response.parsed_body['payload']['paid_on']).to eq('2026-11-28')
+
+      body[:finance_transaction][:paid_on] = '28/11/2026'
+      post base_path, params: body, headers: administrator.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['attributes']).to include('paid_on')
+    end
+
+    it 'saves a retried creation once' do
+      body = { finance_transaction: { kind: 'income', amount: '99.90', finance_account_id: finance_account.id, idempotency_key: 'form-1' } }
+
+      expect do
+        2.times { post base_path, params: body, headers: administrator.create_new_auth_token, as: :json }
+      end.to change(FinanceTransaction, :count).by(1)
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload']['id']).to eq(FinanceTransaction.last.id)
+
+      body[:finance_transaction][:amount] = '10.00'
+      post base_path, params: body, headers: administrator.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:conflict)
+    end
+
+    it 'returns the entry of the request that finished first' do
+      existing = create(:finance_transaction, account: account, finance_account: finance_account, amount: '5.00', idempotency_key: 'k')
+      # The first lookup happens before the other request commits.
+      allow_any_instance_of(Api::V1::Accounts::Finance::TransactionsController) # rubocop:disable RSpec/AnyInstance
+        .to receive(:entry_saved_before).and_return(nil, existing)
+
+      post base_path, params: { finance_transaction: { kind: 'income', amount: '5.00', finance_account_id: finance_account.id,
+                                                       idempotency_key: 'k' } },
+                      headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload']['id']).to eq(existing.id)
+    end
+
+    it 'answers 409 to a change made over an outdated screen' do
+      entry = create(:finance_transaction, account: account, finance_account: finance_account)
+      seen = entry.lock_version
+      entry.update!(amount: '55.00')
+
+      patch "#{base_path}/#{entry.id}", params: { finance_transaction: { amount: '1.00', lock_version: seen } },
+                                        headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:conflict)
+      expect(entry.reload.amount).to eq(55)
+    end
+
+    it 'asks for a reason to change a confirmed entry' do
+      paid = create(:finance_transaction, account: account, finance_account: finance_account, status: 'paid')
+
+      patch "#{base_path}/#{paid.id}", params: { finance_transaction: { status: 'planned' } },
+                                       headers: administrator.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['attributes']).to include('change_reason')
+
+      patch "#{base_path}/#{paid.id}", params: { finance_transaction: { status: 'canceled', change_reason: 'Duplicado' } },
+                                       headers: administrator.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload']['status']).to eq('canceled')
+    end
+
+    it 'registers a refund for administrators only' do
+      paid = create(:finance_transaction, account: account, finance_account: finance_account, status: 'paid', amount: '100.00')
+      body = { refund: { amount: '25.50', reason: 'Desistência', idempotency_key: 'r1' } }
+
+      post "#{base_path}/#{paid.id}/refund", params: body, headers: agent.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unauthorized)
+
+      expect do
+        2.times { post "#{base_path}/#{paid.id}/refund", params: body, headers: administrator.create_new_auth_token, as: :json }
+      end.to change(FinanceTransaction, :count).by(1)
+      expect(response.parsed_body['payload']).to include('kind' => 'expense', 'amount' => 25.5, 'reversal_of_id' => paid.id)
+
+      get "#{base_path}/#{paid.id}", headers: agent.create_new_auth_token
+      expect(response.parsed_body.dig('payload', 'refunds')).to contain_exactly(a_hash_including('amount' => 25.5, 'status' => 'paid'))
+    end
+
+    it 'refuses an ambiguous refund amount' do
+      paid = create(:finance_transaction, account: account, finance_account: finance_account, status: 'paid', amount: '5000.00')
+
+      post "#{base_path}/#{paid.id}/refund", params: { refund: { amount: '1.500,00', reason: 'x' } },
+                                             headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(paid.reversals.count).to eq(0)
+    end
+
+    it 'lists overdue and upcoming entries apart' do
+      late = create(:finance_transaction, account: account, finance_account: finance_account, due_date: 3.days.ago)
+      ahead = create(:finance_transaction, account: account, finance_account: finance_account, due_date: 3.days.from_now)
+      create(:finance_transaction, account: account, finance_account: finance_account, due_date: 3.days.ago, status: 'paid')
+
+      get base_path, params: { due: 'overdue' }, headers: agent.create_new_auth_token
+      expect(response.parsed_body['payload'].pluck('id', 'overdue')).to eq([[late.id, true]])
+
+      get base_path, params: { due: 'upcoming' }, headers: agent.create_new_auth_token
+      expect(response.parsed_body['payload'].pluck('id')).to eq([ahead.id])
     end
 
     it 'tells the app whether an entry can be deleted' do

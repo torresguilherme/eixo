@@ -17,3 +17,4 @@ en:
     statuses:
       planned: 'Planned'
       paid: 'Paid'
+      canceled: 'Cancelled'

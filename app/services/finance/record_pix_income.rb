@@ -6,6 +6,8 @@
 # A charge with no financial account to receive it (the Finance module not set
 # up yet) is skipped rather than failing the payment confirmation.
 class Finance::RecordPixIncome
+  include AccountTimeZoneHelper
+
   pattr_initialize [:pix_charge!]
 
   def perform
@@ -44,8 +46,7 @@ class Finance::RecordPixIncome
   end
 
   def accounting_date
-    zone = ActiveSupport::TimeZone[pix_charge.account.reporting_timezone.to_s] || Time.zone
-    paid_at.in_time_zone(zone).to_date
+    account_time(pix_charge.account, paid_at).to_date
   end
 
   def description

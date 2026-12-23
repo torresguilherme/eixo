@@ -20,7 +20,7 @@ RSpec.describe FinanceTransaction, type: :model do
     it 'clears paid_at when the transaction leaves the paid status' do
       transaction = create(:finance_transaction, status: 'paid')
 
-      transaction.update!(status: 'planned')
+      transaction.update!(status: 'planned', change_reason: 'Marcado por engano')
 
       expect(transaction.paid_at).to be_nil
     end
@@ -104,7 +104,7 @@ RSpec.describe FinanceTransaction, type: :model do
 
       it 'records the creation, each change of a money field and the deletion, with who did it' do
         entry = create_entry(amount: '1500.50', status: 'planned')
-        entry.update!(amount: '1200.00', status: 'paid')
+        entry.update!(amount: '1200.00', status: 'canceled')
         entry.update!(notes: 'not tracked')
         entry.update!(status: 'planned')
         entry_id = entry.id
@@ -114,7 +114,7 @@ RSpec.describe FinanceTransaction, type: :model do
         expect(changes.map(&:action)).to eq(%w[created updated updated destroyed])
         expect(changes.first.changed_fields['amount']).to eq([nil, '1500.50'])
         expect(changes.second.changed_fields['amount']).to eq(%w[1500.50 1200.00])
-        expect(changes.second.changed_fields['status']).to eq(%w[planned paid])
+        expect(changes.second.changed_fields['status']).to eq(%w[planned canceled])
         expect(changes.last.changed_fields['amount']).to eq(['1200.00', nil])
         expect(changes.map(&:user_id).uniq).to eq([user.id])
       end

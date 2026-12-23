@@ -31,6 +31,10 @@ class FinanceTransactionPolicy < ApplicationPolicy
     @account_user.administrator?
   end
 
+  def refund?
+    @account_user.administrator?
+  end
+
   private
 
   def member?

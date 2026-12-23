@@ -4,6 +4,9 @@ class PixCharge < ApplicationRecord
 
   canonical_money :amount
 
+  # Who said the money arrived: the payment provider's signed notification or a person.
+  CONFIRMATION_SOURCES = %w[provider manual].freeze
+
   STATUSES = { pending: 0, paid: 1, expired: 2, canceled: 3 }.freeze
   TXID_FORMAT = /\A[A-Za-z0-9]{1,25}\z/
 
@@ -30,12 +33,14 @@ class PixCharge < ApplicationRecord
   validate :associations_must_belong_to_account
   validate :proposal_matches_deal, if: -> { will_save_change_to_proposal_id? || will_save_change_to_deal_id? }
   validate :recorded_receipt_must_match, on: :update
+  validates :confirmation_source, inclusion: { in: CONFIRMATION_SOURCES }, allow_nil: true
 
   before_validation :assign_public_token, on: :create
   before_validation :assign_webhook_token, on: :create
   before_validation :normalize_txid
   before_validation :inherit_receiver_from_account
   before_save :record_paid_at
+  before_destroy :keep_paid_charge
   # Recording the income after the payment is committed keeps a finance problem
   # (for example no financial account set up yet) from rolling back the payment
   # the payer already made.
@@ -47,6 +52,12 @@ class PixCharge < ApplicationRecord
     linked_entry = FinanceTransaction.where(FinanceTransaction.arel_table[:pix_charge_id].eq(arel_table[:id]))
     paid.where(linked_entry.arel.exists.not)
   }
+
+  # What was returned to the payers of these charges.
+  def self.refunded_amount
+    receipts = FinanceTransaction.where(pix_charge_id: reselect(:id).unscope(:order))
+    FinanceTransaction.paid.where(reversal_of_id: receipts.select(:id)).sum(:amount)
+  end
 
   def public_path
     "/pix/#{public_token}"
@@ -66,9 +77,9 @@ class PixCharge < ApplicationRecord
   # charge that was canceled or already expired is terminal, so a late or
   # replayed webhook cannot resurrect it and book phantom income. A repeated
   # callback for an already paid charge keeps the original paid_at.
-  def confirm_payment!
+  def confirm_payment!(end_to_end_id: nil)
     with_lock do
-      update!(status: :paid) if pending?
+      update!(status: :paid, confirmation_source: 'provider', end_to_end_id: end_to_end_id) if pending?
     end
   end
 
@@ -133,6 +144,16 @@ class PixCharge < ApplicationRecord
 
   def record_paid_at
     self.paid_at = paid? ? (paid_at || Time.current) : nil
+    self.confirmation_source = nil unless paid?
+    self.confirmation_source ||= 'manual' if paid? && will_save_change_to_status?
+  end
+
+  # Deleting a paid charge would turn its receipt into an ordinary entry, free to edit.
+  def keep_paid_charge
+    return if !paid? || account.nil?
+
+    errors.add(:base, I18n.t('pix.paid_not_deletable'))
+    throw :abort
   end
 
   # True only on the save that turns the charge paid, so later edits to a paid
@@ -162,7 +183,9 @@ class PixCharge < ApplicationRecord
 
   def recorded_receipt_must_match
     return unless %w[amount status deal_id proposal_id contact_id].any? { |field| will_save_change_to_attribute?(field) }
-    return unless finance_transaction
+
+    confirmed_by_provider = status_in_database == 'paid' && confirmation_source_in_database == 'provider'
+    return unless finance_transaction || confirmed_by_provider
 
     errors.add(:base, I18n.t('pix.receipt_already_recorded'))
   end

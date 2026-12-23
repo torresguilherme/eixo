@@ -13,7 +13,17 @@ json.notes finance_transaction.notes
 json.due_date finance_transaction.due_date&.iso8601
 json.paid_at finance_transaction.paid_at&.to_i
 json.pix_charge_id finance_transaction.pix_charge_id
+json.paid_on finance_transaction.paid_on&.iso8601
+json.overdue finance_transaction.overdue?
+json.lock_version finance_transaction.lock_version
 json.deletable finance_transaction.deletable?
+json.cancelable finance_transaction.cancelable?
+json.refundable finance_transaction.refundable?
+json.ever_confirmed finance_transaction.ever_confirmed?
+json.refunded_amount finance_transaction.refunded_amount.to_f
+json.reversal_of_id finance_transaction.reversal_of_id
+# Where the payment came from: "manual", or for a Pix receipt who confirmed the charge.
+json.confirmation_source finance_transaction.pix_charge&.confirmation_source || ('manual' unless finance_transaction.pix_receipt?)
 json.created_at finance_transaction.created_at.to_i
 json.updated_at finance_transaction.updated_at.to_i
 

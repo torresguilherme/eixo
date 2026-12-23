@@ -868,7 +868,22 @@ en:
   finance:
     default_account_name: 'Cash'
     transactions:
-      paid_not_deletable: 'A paid entry cannot be deleted. Set it back to planned first; the change stays in its history. A Pix receipt follows its charge.'
+      confirmed_not_deletable: 'An entry that was confirmed cannot be deleted. Cancel it instead; it stays in the history. A Pix receipt follows its charge.'
+      transition_not_allowed: 'cannot change to this from the current one'
+      canceled_is_frozen: 'A cancelled entry cannot be edited. Set it back to planned first.'
+      refund_only_cancels: 'A refund cannot be edited. Cancel it and register it again.'
+      refunded_is_locked: 'This entry has a refund. Cancel the refund before changing the payment.'
+      reason_required: 'is required to change an entry that was confirmed'
+      paid_in_the_future: 'cannot be in the future'
+      not_refundable: 'Only a confirmed entry that was not fully refunded can be refunded.'
+      refund_above_balance: 'is larger than what is left of the original amount'
+      refund_description: 'Refund: %{description}'
+      outdated: 'This entry was changed while you had it open. Reload it and try again.'
+      already_saved: 'This entry was already saved with other details. Reload the list before trying again.'
+      record_deleted: 'Linked record deleted: %{name}'
+      record_merged: 'Contact merged: %{name}'
+    accounts:
+      currency_locked: 'cannot change while the account has entries. Create another account for the new currency.'
     pix_receipts:
       account_required: 'Set up an active financial account before reconciling this payment.'
   pix:
@@ -877,6 +892,7 @@ en:
     deal_balance: 'must be within the available balance of a deal in BRL'
     proposal_deal_mismatch: 'This proposal belongs to a different deal.'
     receipt_already_recorded: 'A recorded Pix receipt locks the amount, status and linked records.'
+    paid_not_deletable: 'A paid charge cannot be deleted. If the money went back, register a refund in Finance.'
   crm:
     follow_money:
       proposal_accepted: 'Automatic: proposal accepted'

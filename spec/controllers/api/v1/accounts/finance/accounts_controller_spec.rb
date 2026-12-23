@@ -17,6 +17,18 @@ RSpec.describe 'Finance accounts API', type: :request do
       expect(response.parsed_body['payload'].pluck('id')).to eq([finance_account.id])
     end
 
+    it 'shows the money in each account now, without what is still planned' do
+      finance_account.update!(opening_balance: 100)
+      { 'income' => 50, 'expense' => 20 }.each do |kind, amount|
+        create(:finance_transaction, account: account, finance_account: finance_account, kind: kind, status: 'paid', amount: amount)
+      end
+      create(:finance_transaction, account: account, finance_account: finance_account, kind: 'income', status: 'planned', amount: 999)
+
+      get "/api/v1/accounts/#{account.id}/finance/accounts", headers: agent.create_new_auth_token
+
+      expect(response.parsed_body['payload'].first['current_balance']).to eq(130.0)
+    end
+
     it 'does not return accounts from another account' do
       other = create(:finance_account)
 
