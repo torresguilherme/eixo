@@ -1,18 +1,19 @@
 import { Page } from '@playwright/test';
+import { copy } from '@utils/copy';
 
 export class ApiChannelForm {
   constructor(private page: Page) {}
 
   getChannelNameInput() {
-    return this.page.getByRole('textbox', { name: 'Channel Name' });
+    return this.page.getByRole('textbox', { name: copy('inboxMgmt', 'INBOX_MGMT.ADD.API_CHANNEL.CHANNEL_NAME.LABEL') });
   }
 
   getWebhookUrlInput() {
-    return this.page.getByRole('textbox', { name: 'Webhook URL' });
+    return this.page.getByRole('textbox', { name: copy('inboxMgmt', 'INBOX_MGMT.ADD.API_CHANNEL.WEBHOOK_URL.LABEL') });
   }
 
   getSubmitButton() {
-    return this.page.getByRole('button', { name: 'Create API Channel' });
+    return this.page.getByRole('button', { name: copy('inboxMgmt', 'INBOX_MGMT.ADD.API_CHANNEL.SUBMIT_BUTTON') });
   }
 
   async fillChannelName(name: string) {

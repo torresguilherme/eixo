@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { copy } from '@utils/copy';
 
 export class AgentPage {
   private page: Page;
@@ -12,21 +13,21 @@ export class AgentPage {
   }
 
   getPageHeading() {
-    return this.page.getByRole('heading', { name: 'Agents', level: 1 });
+    return this.page.getByRole('heading', { name: copy('agentMgmt', 'AGENT_MGMT.HEADER'), level: 1 });
   }
 
   getDescriptionText() {
     return this.page.getByText(
-      'An agent is a member of your customer support team who can view and respond to user messages.'
+      copy('agentMgmt', 'AGENT_MGMT.DESCRIPTION')
     );
   }
 
   getLearnLink() {
-    return this.page.getByRole('link', { name: 'Learn about user roles' });
+    return this.page.getByRole('link', { name: copy('agentMgmt', 'AGENT_MGMT.LEARN_MORE') });
   }
 
   getAddAgentButton() {
-    return this.page.getByRole('button', { name: 'Add Agent' });
+    return this.page.getByRole('button', { name: copy('agentMgmt', 'AGENT_MGMT.HEADER_BTN_TXT') });
   }
 
   async openAddAgentModal() {

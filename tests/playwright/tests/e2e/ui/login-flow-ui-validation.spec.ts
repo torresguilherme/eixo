@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { Login } from '@components/ui';
+import { copy, HOME_URL } from '@utils/copy';
+import { TEST_EMAIL, TEST_PASSWORD } from '@utils/credentials';
 
-const TEST_EMAIL = process.env.TEST_USER_EMAIL || 'admin@chatwoot.com';
-const TEST_PASSWORD = process.env.TEST_USER_PASSWORD || 'Password123@#';
 const INVALID_PASSWORD = 'Password';
 
 test.describe('Login page', () => {
@@ -17,25 +17,27 @@ test.describe('Login page', () => {
     page,
   }) => {
     await loginComponent.login(TEST_EMAIL, TEST_PASSWORD);
-    await expect(page).toHaveURL(/\/app\/accounts\/\d+\/dashboard/);
+    await expect(page).toHaveURL(HOME_URL);
   });
 
   test('renders all critical components', async ({ page }) => {
-    await expect(page).toHaveTitle('Chatwoot');
+    await expect(page).toHaveTitle(/^EIXO/);
     await expect(loginComponent.getLoginHeading()).toBeVisible();
 
     const emailInput = loginComponent.getEmailInput();
     await expect(emailInput).toBeVisible();
     await expect(emailInput).toHaveAttribute('name', 'email_address');
-    await expect(page.getByText('Email')).toBeVisible();
+    await expect(page.getByText(copy('login', 'LOGIN.EMAIL.LABEL'), { exact: true })).toBeVisible();
 
     const passwordInput = loginComponent.getPasswordInput();
     await expect(passwordInput).toBeVisible();
     await expect(passwordInput).toHaveAttribute('type', 'password');
-    await expect(page.getByText('PasswordForgot your password?')).toBeVisible();
+    await expect(page.getByText(
+        `${copy('login', 'LOGIN.PASSWORD.LABEL')}${copy('login', 'LOGIN.FORGOT_PASSWORD')}`
+      )).toBeVisible();
 
     const togglePasswordButton = page.getByRole('button', {
-      name: 'Show password',
+      name: copy('generalSettings', 'COMMON.SHOW_PASSWORD'),
     });
     await expect(togglePasswordButton).toBeVisible();
     await expect(togglePasswordButton).toHaveAttribute('type', 'button');
@@ -57,7 +59,7 @@ test.describe('Login page', () => {
     await loginComponent.login(TEST_EMAIL, INVALID_PASSWORD);
 
     await expect(
-      page.getByText('Invalid login credentials. Please try again.')
+      page.getByText(copy('login', 'LOGIN.API.UNAUTH'))
     ).toBeVisible();
 
     await expect(page).toHaveURL(/\/app\/login/);

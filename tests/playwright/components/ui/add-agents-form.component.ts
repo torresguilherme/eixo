@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { copy } from '@utils/copy';
 
 export class AddAgentsForm {
   constructor(private page: Page) {}
@@ -6,11 +7,11 @@ export class AddAgentsForm {
   getPageHeading() {
     return this.page
       .locator('form')
-      .getByRole('heading', { name: 'Agents', level: 2, exact: true });
+      .getByRole('heading', { name: copy('inboxMgmt', 'INBOX_MGMT.ADD.AGENTS.TITLE'), level: 2, exact: true });
   }
 
   getAgentDropdown() {
-    return this.page.getByPlaceholder('Pick agents for the inbox');
+    return this.page.getByPlaceholder(copy('inboxMgmt', 'INBOX_MGMT.ADD.AGENTS.PICK_AGENTS'));
   }
 
   getAgentSelector() {
@@ -29,7 +30,7 @@ export class AddAgentsForm {
   }
 
   getSubmitButton() {
-    return this.page.getByRole('button', { name: 'Add agents' });
+    return this.page.getByRole('button', { name: copy('inboxMgmt', 'INBOX_MGMT.AGENTS.BUTTON_TEXT') });
   }
 
   async openAgentDropdown() {

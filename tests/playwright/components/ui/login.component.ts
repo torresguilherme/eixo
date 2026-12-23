@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { copy } from '@utils/copy';
 
 export class Login {
   private page: Page;
@@ -42,14 +43,14 @@ export class Login {
   }
 
   getLoginHeading() {
-    return this.page.getByRole('heading', { name: 'Login to Chatwoot' });
+    return this.page.getByRole('heading', { name: copy('login', 'LOGIN.TITLE') });
   }
 
   getSSOLink() {
-    return this.page.getByRole('link', { name: 'Login via SSO' });
+    return this.page.getByRole('link', { name: copy('login', 'LOGIN.SAML.LABEL') });
   }
 
   getForgotPasswordLink() {
-    return this.page.getByRole('link', { name: 'Forgot your password?' });
+    return this.page.getByRole('link', { name: copy('login', 'LOGIN.FORGOT_PASSWORD') });
   }
 }

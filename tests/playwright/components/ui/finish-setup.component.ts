@@ -1,11 +1,12 @@
 import { Page } from '@playwright/test';
+import { copy } from '@utils/copy';
 
 export class FinishSetup {
   constructor(private page: Page) {}
 
   getPageHeading() {
     return this.page.getByRole('heading', {
-      name: 'Your Inbox is ready!',
+      name: copy('inboxMgmt', 'INBOX_MGMT.FINISH.TITLE'),
       exact: true,
     });
   }

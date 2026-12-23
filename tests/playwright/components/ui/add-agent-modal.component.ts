@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { copy } from '@utils/copy';
 
 export class AddAgentModal {
   private page: Page;
@@ -12,27 +13,27 @@ export class AddAgentModal {
   }
 
   getAgentNameInput() {
-    return this.page.getByRole('textbox', { name: 'Agent Name' });
+    return this.page.getByRole('textbox', { name: copy('agentMgmt', 'AGENT_MGMT.ADD.FORM.NAME.LABEL') });
   }
 
   getEmailInput() {
-    return this.page.getByRole('textbox', { name: 'Email Address' });
+    return this.page.getByRole('textbox', { name: copy('agentMgmt', 'AGENT_MGMT.ADD.FORM.EMAIL.LABEL') });
   }
 
   getRoleCombobox() {
-    return this.page.getByRole('combobox', { name: 'Role' });
+    return this.page.getByRole('combobox', { name: copy('agentMgmt', 'AGENT_MGMT.ADD.FORM.AGENT_TYPE.LABEL') });
   }
 
   getSubmitButton() {
-    return this.page.locator('form').getByRole('button', { name: 'Add Agent' });
+    return this.page.locator('form').getByRole('button', { name: copy('agentMgmt', 'AGENT_MGMT.ADD.FORM.SUBMIT') });
   }
 
   getCancelButton() {
-    return this.page.getByRole('button', { name: 'Cancel' });
+    return this.page.getByRole('button', { name: copy('agentMgmt', 'AGENT_MGMT.ADD.CANCEL_BUTTON_TEXT') });
   }
 
   getSuccessMessage() {
-    return this.page.getByText('Agent added successfully');
+    return this.page.getByText(copy('agentMgmt', 'AGENT_MGMT.ADD.API.SUCCESS_MESSAGE'));
   }
 
   async fillAgentName(name: string) {

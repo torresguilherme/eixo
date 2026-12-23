@@ -1,18 +1,19 @@
 import { Page } from '@playwright/test';
+import { copy } from '@utils/copy';
 
 export class ChannelSelector {
   constructor(private page: Page) {}
 
   getPageHeading() {
-    return this.page.getByRole('heading', { name: /choose channel/i });
+    return this.page.getByRole('heading', { name: copy('inboxMgmt', 'INBOX_MGMT.CREATE_FLOW.CHANNEL.TITLE') });
   }
 
   getApiChannelCard() {
-    return this.page.getByRole('button', { name: /API.*Make a custom channel/i });
+    return this.page.getByRole('button', { name: copy('inboxMgmt', 'INBOX_MGMT.ADD.AUTH.CHANNEL.API.DESCRIPTION') });
   }
 
   getWebsiteChannelCard() {
-    return this.page.getByRole('button', { name: /Website.*Create a live-chat widget/i });
+    return this.page.getByRole('button', { name: copy('inboxMgmt', 'INBOX_MGMT.ADD.AUTH.CHANNEL.WEBSITE.DESCRIPTION') });
   }
 
   async selectApiChannel() {
