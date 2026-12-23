@@ -33,6 +33,11 @@ master.key
 public/uploads
 public/packs*
 public/assets/administrate*
+!public/assets/administrate/
+public/assets/administrate/*
+# Default pictures of the Super Admin console
+!public/assets/administrate/bot/
+!public/assets/administrate/user/
 public/assets/action*.js
 public/assets/activestorage*.js
 public/assets/trix*
