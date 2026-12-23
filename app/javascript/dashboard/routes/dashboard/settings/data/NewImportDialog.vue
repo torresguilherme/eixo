@@ -25,12 +25,16 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'created']);
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const sampleFile = computed(() =>
+  locale.value === 'pt_BR'
+    ? '/downloads/import-contacts-sample-pt-BR.csv'
+    : '/downloads/import-contacts-sample.csv'
+);
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const dialogRef = ref(null);
-const sourceProvider = ref(
-  props.initialSource || (props.integrationEnabled ? 'intercom' : 'csv')
-);
+// A spreadsheet is what most companies have; the other tools are one click away.
+const sourceProvider = ref(props.initialSource || 'csv');
 const isFile = computed(() => sourceProvider.value === 'csv');
 const file = ref(null);
 const dropZoneRef = ref(null);
@@ -225,8 +229,7 @@ watch(
   () => props.show,
   show => {
     if (show) {
-      sourceProvider.value =
-        props.initialSource || (props.integrationEnabled ? 'intercom' : 'csv');
+      sourceProvider.value = props.initialSource || 'csv';
       importOpenedAt.value = new Date();
       importName.value = defaultImportName.value;
       dialogRef.value?.open();
@@ -328,7 +331,7 @@ watch(
             {{ $t('DATA_IMPORTS.CSV.FILE') }}
           </label>
           <a
-            href="/downloads/import-contacts-sample.csv"
+            :href="sampleFile"
             download
             class="inline-flex items-center gap-1 text-label-small text-n-blue-11 hover:underline"
           >

@@ -57,7 +57,7 @@ class DataExports::ContactsJob < ApplicationJob
 
   def write_csv(file, contacts, columns)
     file.write("\uFEFF")
-    csv = CSVSafe.new(file)
+    csv = CSVSafe.new(file, col_sep: SpreadsheetFormat.separator(@data_export.account.locale))
     csv << columns
     contacts.reorder(:id).find_in_batches(batch_size: BATCH_SIZE) do |batch|
       write_batch(csv, batch, columns)

@@ -1,4 +1,5 @@
 class DataImports::Csv::PreparationJob < DataImports::BaseJob
+  include DataImports::Csv::AccountLocale
   BATCH_SIZE = 1000
 
   def perform(data_import, run_id)
@@ -24,7 +25,7 @@ class DataImports::Csv::PreparationJob < DataImports::BaseJob
   end
 
   def prepare_file
-    reader = DataImports::Csv::Reader.new(@data_import.import_file)
+    reader = DataImports::Csv::Reader.new(@data_import.import_file, reserved: custom_attribute_keys)
     total = 0
     reader.each.each_slice(BATCH_SIZE) do |batch|
       break unless stage(batch)
@@ -39,6 +40,10 @@ class DataImports::Csv::PreparationJob < DataImports::BaseJob
         stats: @data_import.stats.deep_merge('contacts' => { 'total' => total })
       )
     end
+  end
+
+  def custom_attribute_keys
+    @data_import.account.custom_attribute_definitions.contact_attribute.pluck(:attribute_key)
   end
 
   def stage(batch)

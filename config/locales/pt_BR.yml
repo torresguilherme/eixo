@@ -188,9 +188,27 @@ pt_BR:
       unread_counts:
         feature_not_enabled: O recurso de contagem de conversas não lidas não está habilitado para esta conta
     data_import:
+      already_running: 'Já existe uma importação em andamento.'
       data_type:
         invalid: Tipo de dado inválido
       csv:
+        phone_unclear: 'O telefone não está claro. Informe o DDD, ou o código do país depois de um "+".'
+        columns: 'Todas as colunas precisam de um nome, e os nomes não podem se repetir.'
+        identity_column: 'Inclua uma coluna de nome, telefone, e-mail ou identificador.'
+        no_rows: 'O arquivo precisa ter pelo menos uma linha de contato.'
+        too_many_rows: 'O arquivo passa do limite de 250.000 linhas.'
+        too_many_values: 'O registro %{row_number} tem mais valores do que colunas.'
+        field_too_large: 'O registro %{row_number} tem um campo maior que 1 MiB.'
+        unsupported_format: 'O formato do arquivo de linhas rejeitadas não é aceito.'
+        choose_file: 'Escolha um arquivo CSV.'
+        extension: 'Escolha um arquivo com a extensão .csv.'
+        empty_file: 'O arquivo CSV está vazio.'
+        file_too_large: 'O arquivo CSV pode ter no máximo 50 MiB.'
+        identifiers_conflict: 'Os dados desta linha pertencem a contatos diferentes.'
+        unknown_labels: 'Etiquetas que não existem: %{labels}'
+        already_exists: 'Já existe um contato com estes dados.'
+        malformed: 'O arquivo está danificado perto da linha %{row_number}. Abra em uma planilha, salve de novo como CSV e tente outra vez.'
+        run_failed: 'A importação não terminou. Retome a importação para tentar de novo.'
         blank_format_marker: 'O registro %{row_number} tem um valor em branco em %{column}. Mantenha %{version} nessa coluna em todas as linhas. Importe novos contatos em um CSV separado, sem essa coluna.'
     contact_identity:
       signing_key:

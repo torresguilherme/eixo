@@ -31,12 +31,13 @@ class DataExports::Conversations::FileWriter
   def initialize(export)
     @export = export
     @options = export.export_options
+    @separator = SpreadsheetFormat.separator(export.account&.locale)
     raise ArgumentError, 'Unsupported export file version.' unless @options.fetch('schema_version') == 1
   end
 
   def csv_row(io, values)
     columns = @options.fetch('columns')
-    CSVSafe.new(io) << values.fetch_values(*columns).map { |value| value.is_a?(Array) ? JSON.generate(value) : value }
+    CSVSafe.new(io, col_sep: @separator) << values.fetch_values(*columns).map { |value| value.is_a?(Array) ? JSON.generate(value) : value }
   end
 
   def write(fragments:)
@@ -61,7 +62,7 @@ class DataExports::Conversations::FileWriter
 
   def write_csv(io, fragments)
     io.write("\uFEFF")
-    CSVSafe.new(io) << csv_headers
+    CSVSafe.new(io, col_sep: @separator) << csv_headers
     fragments.call(:conversations) { |chunk| io.write(chunk) }
   end
 

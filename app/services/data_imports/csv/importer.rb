@@ -53,11 +53,7 @@ class DataImports::Csv::Importer
 
   def fail!(error)
     @run_state.with_lock do
-      message = if error.is_a?(CustomExceptions::DataImport::InvalidCsvError) || error.is_a?(CSV::MalformedCSVError)
-                  error.message
-                else
-                  'The import could not finish. Resume the import to try again.'
-                end
+      message = run_error_message(error)
       @data_import.import_errors.create!(error_code: error.class.name, message: message, details: { kind: 'run_error', source_provider: 'csv' })
       @data_import.update!(status: :failed, last_error_at: Time.current, stats: stats)
       DataImports::Csv::NotificationJob.perform_later(@data_import)
@@ -65,6 +61,14 @@ class DataImports::Csv::Importer
   end
 
   private
+
+  def run_error_message(error)
+    case error
+    when CustomExceptions::DataImport::InvalidCsvError then error.message
+    when CSV::MalformedCSVError then I18n.t('errors.data_import.csv.malformed', row_number: error.line_number)
+    else I18n.t('errors.data_import.csv.run_failed')
+    end
+  end
 
   def complete!(blob)
     @run_state.with_lock do
@@ -113,7 +117,7 @@ class DataImports::Csv::Importer
   end
 
   def reject_item(item, error)
-    message = error.is_a?(ActiveRecord::RecordNotUnique) ? 'A contact with these identifiers already exists.' : error.message
+    message = error.is_a?(ActiveRecord::RecordNotUnique) ? I18n.t('errors.data_import.csv.already_exists') : error.message
     item.update!(status: :failed, attempt_count: item.attempt_count + 1, last_error_code: error.class.name, last_error_message: message)
     @data_import.import_errors.create!(data_import_item: item, source_object_type: 'contact', source_object_id: item.source_object_id,
                                        error_code: error.class.name, message: message,

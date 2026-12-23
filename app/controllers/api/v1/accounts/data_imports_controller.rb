@@ -27,7 +27,7 @@ class Api::V1::Accounts::DataImportsController < Api::V1::Accounts::BaseControll
 
   def create
     @data_import = creation_service.perform
-    return render json: { message: 'Another data import is already in progress.' }, status: :unprocessable_entity unless @data_import
+    return render json: { message: I18n.t('errors.data_import.already_running') }, status: :unprocessable_entity unless @data_import
 
     render_show
   rescue ArgumentError => e
@@ -41,7 +41,7 @@ class Api::V1::Accounts::DataImportsController < Api::V1::Accounts::BaseControll
     restart_result = restart_service.perform
     case restart_result
     when :active_import_exists
-      render json: { message: 'Another data import is already in progress.' }, status: :unprocessable_entity
+      render json: { message: I18n.t('errors.data_import.already_running') }, status: :unprocessable_entity
     when :access_token_missing
       render json: { message: "The #{source_name} #{credential_name} for this import is unavailable." }, status: :unprocessable_entity
     else
@@ -62,7 +62,7 @@ class Api::V1::Accounts::DataImportsController < Api::V1::Accounts::BaseControll
     when :not_stalled
       render json: { message: "This #{source_name} import is no longer stalled." }, status: :unprocessable_entity
     when :active_import_exists
-      render json: { message: 'Another data import is already in progress.' }, status: :unprocessable_entity
+      render json: { message: I18n.t('errors.data_import.already_running') }, status: :unprocessable_entity
     when :access_token_missing
       render json: { message: "The #{source_name} #{credential_name} for this import is unavailable." }, status: :unprocessable_entity
     end
@@ -191,7 +191,7 @@ class Api::V1::Accounts::DataImportsController < Api::V1::Accounts::BaseControll
   end
 
   def logs_csv(logs)
-    CSVSafe.generate(headers: true) do |csv|
+    CSVSafe.generate(headers: true, col_sep: SpreadsheetFormat.separator) do |csv|
       csv << %w[created_at kind source_object_type source_object_id error_code message details]
 
       logs.order(:created_at).find_each do |log|

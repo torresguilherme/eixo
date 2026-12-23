@@ -31,8 +31,7 @@ class DataImports::Csv::ContactWriter
   def normalize_fields(fields)
     fields = fields.except(*DIAGNOSTIC_FIELDS)
     fields['email'] = fields['email'].strip.downcase if fields['email'].present?
-    phone = fields['phone_number']&.strip&.delete_prefix("'")
-    fields['phone_number'] = phone.start_with?('+') ? phone : "+#{phone}" if phone.present?
+    fields['phone_number'] = DataImports::Csv::PhoneNumber.normalize(fields['phone_number'], @account) if fields['phone_number'].present?
     fields
   end
 
@@ -42,7 +41,7 @@ class DataImports::Csv::ContactWriter
 
       @account.contacts.lock.find_by(field => @fields[field])
     end.uniq(&:id)
-    raise CustomExceptions::DataImport::InvalidCsvError, 'The identifiers match different contacts.' if contacts.size > 1
+    raise CustomExceptions::DataImport::InvalidCsvError, I18n.t('errors.data_import.csv.identifiers_conflict') if contacts.size > 1
 
     contacts.first
   end
@@ -115,7 +114,7 @@ class DataImports::Csv::ContactWriter
   def validated_labels
     labels = @fields['labels'].to_s.split(',').map { |label| label.strip.downcase }.reject(&:blank?).uniq
     unknown = labels - @account.labels.where(title: labels).pluck(:title)
-    raise CustomExceptions::DataImport::InvalidCsvError, "Unknown labels: #{unknown.join(', ')}" if unknown.any?
+    raise CustomExceptions::DataImport::InvalidCsvError, I18n.t('errors.data_import.csv.unknown_labels', labels: unknown.join(', ')) if unknown.any?
 
     labels
   end

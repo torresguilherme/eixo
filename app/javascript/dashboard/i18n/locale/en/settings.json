@@ -487,7 +487,7 @@
       "ROW_ERRORS": "Row errors",
       "SOURCE": "CSV file",
       "FILE": "Contact CSV file",
-      "HELP": "Use the sample column names and existing labels. Up to 250,000 rows and 1 MiB per field.",
+      "HELP": "Use the column names in the sample and existing labels. Separate columns with commas, semicolons or tabs. Up to 250,000 rows and 1 MiB per field.",
       "SILENT_UPDATES": "Matching contacts are updated. Imports do not trigger contact automations or webhooks.",
       "INVALID_FILE": "Choose a nonempty CSV file of 50 MiB or smaller.",
       "SAMPLE": "Download sample CSV",
@@ -1021,7 +1021,7 @@
     "API": {
       "SUCCESS_MESSAGE": "Account created successfully",
       "EXIST_MESSAGE": "Account already exists",
-      "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+      "ERROR_MESSAGE": "Could not connect to the server, Please try again later"
     },
     "FORM": {
       "NAME": {

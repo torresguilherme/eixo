@@ -123,6 +123,18 @@ RSpec.describe 'Finance transactions API', type: :request do
       expect(response.body).to include(transaction.description)
     end
 
+    it 'opens in a Brazilian spreadsheet: semicolons, decimal comma and the text as typed' do
+      account.update!(locale: 'pt_BR')
+      transaction.update!(description: 'Peças "A" & B', amount: 12.5)
+
+      get "/api/v1/accounts/#{account.id}/finance/transactions/export", headers: agent.create_new_auth_token
+
+      content = response.body.dup.force_encoding('UTF-8')
+      expect(content).to start_with("\uFEFF")
+      row = CSV.parse(content.delete_prefix("\uFEFF"), col_sep: ';', skip_blanks: true).last
+      expect(row).to include('Peças "A" & B', '12,50')
+    end
+
     it 'applies the same filters as the list' do
       create(:finance_transaction, account: account, finance_account: finance_account,
                                    kind: 'expense', description: 'Compra Export')
