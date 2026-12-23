@@ -68,11 +68,16 @@ Homologação comercial profunda. Detalhes, evidências e limitações em
   avisa e leva à lista, em vez de abrir um formulário vazio.
 - Botões só com ícone das conversas, campanhas e Central de Ajuda têm nome para
   leitores de tela.
+- A lista do Salesbot diz se cada fluxo está ativo, e a de agentes mostra quem
+  tem acesso ao Financeiro.
+- O console do superadministrador não mostra mais imagem quebrada para quem não
+  tem foto.
 
 ### Segurança
 
 - `semver` 7.8.6, `postcss-selector-parser` 6.1.6, `axios` 1.22.0, `parse5`
-  8.1.1 e `domutils` 4.1.0. `pnpm audit` sem avisos.
+  8.1.1, `domutils` 4.1.0, `bootsnap` 1.27.1 e `rdoc` 8.2.0. Nenhum aviso
+  aberto em `pnpm audit`; em `bundle-audit`, só a exceção registrada do JWT.
 
 ### Migrações
 
