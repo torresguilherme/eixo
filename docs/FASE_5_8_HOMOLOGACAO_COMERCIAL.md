@@ -283,8 +283,8 @@ Etapa C, restante:
 
 1. Formulário de lançamento com revelação progressiva (o essencial
    primeiro; contato, negociação, categoria e observações depois).
-2. Contas a receber e a pagar e fluxo de caixa realizado contra previsto:
-   conferir os números da visão geral com dados fictícios conhecidos.
+2. Contas a receber e a pagar: filtros de previsto vencido e a vencer
+   (o realizado contra previsto foi corrigido em `817e6ff69d`, D23).
 3. Pix: cobrança e conciliação com dados fictícios, sem provedor real.
 
 Depois, Etapa D (agente de IA).
