@@ -33,7 +33,13 @@ problemas foram reproduzidos diretamente no laboratório.
 | D3 | P2 | Salesbot | Mover um bloco para organizar o desenho mudava a ordem de execução | `FlowCanvas.onDragEnd` reordena por `positionY` | **Corrigido** em `1a38db8ba9`: arrastar move só o desenho; a ordem muda ao ligar blocos ou pelas setas do painel |
 | D4 | **P0** | Salesbot | Ação automática indevida. O limite de 500 passos era zerado a cada retomada: mensagem → espera → salto repetia para sempre, mandando uma mensagem ao cliente a cada espera. Sem espera, o laço enviava cerca de 250 mensagens de uma vez | `RunService#perform` contava os passos numa variável local; o spec antigo aceitava "> 0 tarefas" num laço | **Corrigido** em `d4ec3cfd4f`: limites por execução no banco (200 passos, 20 mensagens) e a repetição sem pausa é barrada na execução e no simulador |
 | D6 | P2 | Salesbot | O editor esperava as listas de canais e funis para desenhar o fluxo, cerca de 6 s em carga fria | Medido nas requisições do laboratório | **Corrigido** em `1a38db8ba9`: só o fluxo bloqueia o desenho |
-| D7 | P3 | Salesbot | Salvar não avisava sobre salto quebrado nem sobre etapa inalcançável; o backend só descobre o salto quebrado ao executar | `flowIssues` no front; no backend a validação continua só em execução | Front **corrigido** em `1a38db8ba9`; backend pendente |
+| D7 | P3 | Salesbot | Salvar não avisava sobre salto quebrado nem sobre etapa inalcançável; o backend só descobre o salto quebrado ao executar | `flowIssues` no front; no backend a validação continua só em execução | **Corrigido**: front em `1a38db8ba9`, backend no commit seguinte a `a293aeac84` |
+| D8 | P1 | Salesbot | O modelo "Follow-up de proposta" disparava em qualquer mudança de etapa: uma negociação em "Qualificado" recebia "conseguiu avaliar a proposta?" | Execução no laboratório, cenário 8 | **Corrigido** em `a293aeac84`: filtro "Só quando a negociação chegar em", pré-preenchido pelo modelo |
+| D9 | P1 | Salesbot | Salvar no editor apagava as condições do fluxo, porque o campo não era carregado nem enviado (já acontecia no modal antigo) | Leitura de `FlowFormDialog` e `flowFields` | **Corrigido** em `a293aeac84` |
+| D10 | P2 | Salesbot | O filtro de etapa de um fluxo via a etapa atual da negociação, não a que ela acabou de entrar (as regras já usavam o retrato do evento) | `TriggerService#matches?` sem `snapshot` | **Corrigido** em `a293aeac84`, com spec |
+| D11 | P2 | Salesbot | Dois fluxos ativos no mesmo evento mandam perguntas juntas, e a resposta do contato só vale para uma delas | Laboratório, cenário 5: "Qualificação" ficou parada esperando | **Mitigado** em `a293aeac84`: aviso nas configurações com o nome do outro fluxo |
+| D12 | P3 | Salesbot | Etiquetas do modelo de qualificação em inglês (hot e nurture) | Laboratório, cenário 4 | **Corrigido**: quente e nutrir |
+| D13 | P2 | Salesbot | Salvar logo depois de escolher o modelo de proposta gravava o fluxo sem a etapa, porque os funis ainda carregavam | Laboratório, conexão lenta | **Corrigido** em `a293aeac84`: salvar espera a escolha |
 | D5 | P2 | Salesbot | Uma falha de envio numa etapa de mensagem era registrada como "agent_replied" | A etapa falhava, o laço continuava e a checagem seguinte sobrescrevia o motivo | **Corrigido** em `d4ec3cfd4f` |
 
 ## Salesbot — auditoria
@@ -131,15 +137,67 @@ Corrigidos durante a verificação:
 - No celular, o fluxo é editado em lista, sem desenho.
 - Os modelos ainda não foram executados de ponta a ponta no laboratório.
 
+## Unidade B2 — modelos executados de ponta a ponta
+
+| Item | Valor |
+|---|---|
+| Commits | `a293aeac84` e o seguinte |
+| Roteiros | `tmp/f58-steps/05-templates-create.cjs` (cria pela tela), `tmp/f58-lab/templates_run.rb` (executa) |
+| Resultado | `tmp/f58-out/05/execucao-modelos.txt` |
+
+**Como foi executado:**
+
+- Os 5 modelos foram criados e ativados **pela tela**.
+- A execução rodou no laboratório, na conta 26 (fictícia), numa caixa
+  de entrada API sem webhook, dentro de uma transação desfeita no fim.
+- A fila ficou em modo de captura: nenhum job de entrega rodou. Só 10
+  `ResumeJob` foram capturados.
+
+| Cenário | Resultado |
+|---|---|
+| Boas-vindas | Saudação e pergunta; a resposta "Marina" é guardada em `nome` e o fluxo termina |
+| Disparo duplicado com o fluxo parado | Uma execução só |
+| Atendente responde | Execução encerrada (`agent_replied`); a mensagem seguinte do contato não recebe resposta do bot |
+| Qualificação, botão "alto" | Agradecimento e etiqueta "quente" |
+| Qualificação, contato digita "1" | Vira "baixo" e etiqueta "nutrir" |
+| Pós-venda | Mensagem, espera de 3 dias, pesquisa CSAT; retomada dupla executa uma vez |
+| Reconquista com o fluxo desativado durante a espera de 30 dias | Para (`flow_inactive`) |
+| Reconquista ativa | Mensagem personalizada ("Oi, Fernanda!") e tarefa criada |
+| Follow-up de proposta | Não inicia em "Qualificado"; em "Proposta enviada", espera 1 dia, envia a mensagem e cria a tarefa |
+
+**Verificado pela tela:**
+
+- filtro de etapa (`06-stage-filter.cjs`): modelo escolhe "Proposta
+  enviada", aviso ao voltar para qualquer etapa, preservado ao
+  recarregar;
+- aviso de mesmo evento (`08-same-event.cjs`): aparece com o fluxo
+  ativo e some ao desativar.
+
+**Testes:** RSpec das automações (modelos, serviços, listeners, jobs,
+controller) com 414 exemplos e 0 falhas; Vitest do CRM com 227 testes e
+0 falhas; RuboCop e ESLint sem erros.
+
+**Fora do escopo desta unidade:**
+
+- **Agente de IA:** a convivência com ele fica para a etapa D. O agente
+  também escuta as mensagens da conversa; o teste exige o fluxo do
+  agente, sem chamadas pagas.
+- **Automações simples:** as regras do mesmo evento continuam rodando em
+  paralelo aos fluxos, por desenho. O editor não avisa sobre elas.
+
 ## Próxima ação
 
-1. Executar os modelos no laboratório (Boas-vindas, Follow-up de
-   proposta, Qualificação rápida, Pós-venda, Reconquistar e os de
-   segmento), com mensagens só no banco local.
-2. Verificar:
-   - disparo duplicado;
-   - concorrência e idempotência;
-   - pausa e parada por resposta do atendente;
-   - convivência com as automações e o agente de IA.
-3. Validar no backend o salto para etapa inexistente (D7).
-4. Etapa C: Financeiro e o campo de dinheiro compartilhado.
+Etapa C, Financeiro:
+
+1. Inventário das telas e regras.
+2. Componente único de valor em dinheiro: digitação em centavos, colar
+   "1500", "1500,5" e "1.500,50", formato pela moeda da conta e sem
+   float.
+3. Aplicar o componente em todos os campos de valor.
+4. Testes das regras financeiras:
+   - proposta aceita não é pagamento;
+   - ganho não é recebimento total;
+   - parcial não quita;
+   - sem recebimento duplicado;
+   - clique duplo não duplica;
+   - a IA não marca pagamento.
