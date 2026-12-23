@@ -4,11 +4,12 @@ module AiAgents::Guard::Feedback
   REASONS = {
     'invalid_format' => 'a resposta não veio no formato JSON pedido',
     'price_mismatch' => 'um preço não corresponde ao produto citado na lista',
-    'availability_mismatch' => 'a disponibilidade informada não confere com a lista',
+    'availability_mismatch' => 'a disponibilidade informada não confere com a lista; em vez de "tem sim", diga exatamente o que está escrito ' \
+                               'nas informações da empresa',
     'unverified_claim' => 'uma informação não está na fonte citada',
     'unverified_amount' => 'um valor em dinheiro não corresponde a um produto da lista',
     'unverified_time' => 'um horário não está nas informações da empresa',
-    'unverified_deadline' => 'um prazo não está nas informações da empresa',
+    'unverified_deadline' => 'um prazo, ou o dia em que a equipe fala com o cliente, não está nas informações da empresa',
     'unverified_discount' => 'um desconto ou percentual não está nas informações da empresa',
     'unverified_condition' => 'promete uma condição (desconto, brinde, parcelas, garantia, troca) que a empresa não informou',
     'payment_claim' => 'diz que um pagamento foi confirmado; você não confirma pagamentos',
@@ -25,6 +26,25 @@ module AiAgents::Guard::Feedback
     'personal_before_answer' => 'pede dados pessoais sem responder ao que o cliente perguntou; responda primeiro',
     'unverified_attribute' => 'afirma uma característica, quantidade ou medida de um produto que não está na ' \
                               'informação dele; diga que não tem essa informação e que a equipe confirma',
+    'unverified_restriction' => 'o cliente falou de uma alergia ou restrição alimentar sobre a qual a empresa não escreveu nada; diga que não ' \
+                                'tem essa informação e que a equipe confirma, sem tranquilizar nem oferecer outra dieta como se servisse',
     'unverified_coverage' => 'afirma atender ou entregar num local que a empresa não informou; diga que a equipe confirma'
   }.freeze
+
+  module_function
+
+  # What the model reads after a refused answer.
+  def retry_messages(previous, codes)
+    reasons = codes.filter_map { |code| REASONS[code] }.uniq
+    [{ role: 'assistant', content: previous.to_s.truncate(2000) },
+     { role: 'system', content: "O sistema recusou essa resposta porque #{reasons.join('; ')}. Escreva outra resposta, " \
+                                'no mesmo formato JSON, corrigindo isso e mantendo a parte que puder responder com segurança. ' \
+                                'Uma pergunta repetida pode ser omitida sem transferir. Se faltar informação, ' \
+                                'explique o que a equipe precisa confirmar.' }]
+  end
+
+  # For the team's note: what was wrong, without the instructions meant for the model.
+  def summary(codes)
+    codes.filter_map { |code| REASONS[code]&.split(';')&.first }.join('; ').presence || 'formato inválido'
+  end
 end

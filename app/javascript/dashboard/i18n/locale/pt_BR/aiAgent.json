@@ -613,7 +613,7 @@
         }
       },
       "HANDOFF_LABEL": "Mensagem ao passar para a equipe (opcional)",
-      "HANDOFF_PLACEHOLDER": "Obrigado pela mensagem! Uma pessoa da nossa equipe vai continuar o seu atendimento em instantes.",
+      "HANDOFF_PLACEHOLDER": "Vou deixar uma pessoa da equipe continuar com você por aqui, para te passar tudo certinho.",
       "RESUME_LABEL": "Retomar atendimento após o encerramento",
       "RESUME_HELP": "Permite que o agente volte a atender quando o cliente fizer uma nova solicitação depois que a equipe encerrar a conversa. Ele não responde a agradecimentos e despedidas, e fica em silêncio enquanto alguém da equipe estiver atendendo."
     },

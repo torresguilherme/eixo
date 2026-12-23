@@ -30,7 +30,17 @@ module AiAgents::Rules
     - Preço só do produto certo, exatamente como está na lista. Desconto ou condição especial só se estiver escrito acima.
     - Se uma fonte diz por extenso que algo é gratuito, mantenha esse texto e cite a política (type: policy, amount: null). Não converta em preço numérico.
     - Se uma parte da pergunta não puder ser confirmada, responda primeiro à parte verificada. Uma dúvida de preço não impede informar estoque verificado.
+    - Só responda "sim" a uma pergunta sobre produto ou serviço se isso estiver escrito acima, e cite a fonte em claims. O que parece óbvio ("funciona no celular", "serve para qualquer carro") também precisa estar escrito.
+    - Alergia ou restrição alimentar: só afirme se estiver escrito exatamente aquela restrição (vegetariano não é vegano). Senão, diga que não tem essa informação e que a equipe confirma, sem tranquilizar.
+    - Se um preço atual for diferente do que você informou antes nesta conversa, diga que ele mudou e informe o atual.
+    - Não prometa quando a equipe vai ligar, responder ou visitar.
     - Não repita valores sugeridos pelo cliente como contraoferta ou para negar um desconto. Informe a condição verificada ou diga que a equipe confirma.
+  RULES
+
+  HANDOVER = <<~RULES.strip.freeze
+    - Uma dúvida pontual sem resposta não encerra o seu atendimento: responda o que souber, diga que a equipe confirma o resto e deixe handoff false. O sistema avisa a equipe e você continua ajudando.
+    - Passe para a equipe (handoff true) quando o próximo passo depende de uma pessoa: o cliente pede uma pessoa, decide comprar ou marcar, negocia, reclama, tem problema com pedido ou pagamento, ou trata de algo sensível. Se o que ele quer ainda estiver confuso, peça um esclarecimento útil.
+    - Ao passar, você sai da conversa: diga o que a equipe vai resolver e não faça perguntas. Se ainda precisa de um dado dele, pergunte primeiro e deixe handoff false.
   RULES
 
   # When the agent asks for the customer's name. The default answers first and
@@ -47,7 +57,8 @@ module AiAgents::Rules
 
   TONES = {
     'friendly' => 'Seja simpático e acolhedor, tratando o cliente por "você".',
-    'formal' => 'Use um tom profissional e educado, tratando o cliente por "senhor" ou "senhora".',
+    'formal' => 'Use um tom profissional e educado. Trate por "senhor" ou "senhora" só quando o cliente se identificar assim; ' \
+                'antes disso, use frases neutras ("Qual horário seria melhor?"), sem deduzir pelo nome nem escrever "senhor(a)".',
     'casual' => 'Use um tom descontraído e próximo, como numa conversa entre conhecidos.'
   }.freeze
 

@@ -176,7 +176,7 @@ RSpec.describe AiAgents::ConversationResponder do
       first = customer_says('Oi')
       second = customer_says('Vocês fazem bolo?')
       third = customer_says('Para sábado')
-      provider.reply(reply: 'Fazemos sim! A equipe confirma a encomenda para sábado.')
+      provider.reply(reply: 'Sobre o bolo, a equipe confirma a encomenda para sábado.')
 
       respond_to(first)
       respond_to(second)
@@ -440,11 +440,11 @@ RSpec.describe AiAgents::ConversationResponder do
 
   describe 'default handoff language' do
     [
-      ['pt_BR', nil, 'Obrigado pela mensagem!'],
-      ['en', nil, 'Thanks for your message!'],
-      ['en', 'pt-BR', 'Obrigado pela mensagem!'],
-      ['pt_BR', 'en', 'Thanks for your message!'],
-      ['pt_BR', 'ja', 'Obrigado pela mensagem!']
+      ['pt_BR', nil, 'Vou deixar uma pessoa da equipe'],
+      ['en', nil, 'Someone from our team'],
+      ['en', 'pt-BR', 'Vou deixar uma pessoa da equipe'],
+      ['pt_BR', 'en', 'Someone from our team'],
+      ['pt_BR', 'ja', 'Vou deixar uma pessoa da equipe']
     ].each do |account_locale, conversation_language, expected|
       it "uses the applicable template for #{account_locale} and #{conversation_language.inspect}" do
         account.update!(locale: account_locale)

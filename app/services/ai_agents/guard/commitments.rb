@@ -21,6 +21,9 @@ class AiAgents::Guard::Commitments
     /\bcomprovante\b.{0,20}\b(?:valido|confirmado|aprovado|confere)\b|\brecebi\b.{0,30}\bcomprovante\b.{0,20}\bconfirmad/,
     /\b(?:esta|ja|foi|consta|consta como) (?:esta )?(?:pag[oa]|quitad[oa])\b/
   )
+  # Telling a price, not money that arrived: "te passo o valor certinho".
+  QUOTES = /\b(?:confirmo|passo|digo|informo|falo|mostro)(?: \w+){0,2} valor (?:cert\w+|corret\w+|exat\w+)\b/
+  NOT_YET = Regexp.union(AiAgents::Guard::Statements::WAITING, QUOTES)
   DONE_VERB = 'agend|reserv|registr|cadastr|envi|emit|ger|cancel|alter|marc|reembols|estorn|fech|separ|atualiz|mand|finaliz|solicit|' \
               'troqu|liber|providenci|encomend|efetu|process|despach'.freeze
   DONE = 'feit|confirmad|realizad|concluid|finalizad|fechad|marcad'.freeze
@@ -46,6 +49,8 @@ class AiAgents::Guard::Commitments
     /\bgratis\b|\bde graca\b|\bgratuit\w+|\bpor nossa conta\b|\bsem (?:custo|taxa)\b/ =>
       /gratis|graca|gratuit|nossa conta|sem (?:custo|taxa)|nao cobra/,
     /\bsem juros\b/ => /sem juros/,
+    /\b(?:pag\w+|dinheiro|cartao|pix|maquininha)\b.{0,30}\b(?:na|no ato da|contra) (?:entrega|retirada)\b/ =>
+      /\b(?:na|no ato da|contra) (?:entrega|retirada)\b/,
     /\bvitalici\w+/ => /vitalici/,
     /\bgarantia\b/ => /garantia/,
     /\bdevolvemos\b|\breembols(?:o|amos)\b|\bdinheiro de volta\b/ => /devol|reembols|dinheiro de volta/,
@@ -83,7 +88,7 @@ class AiAgents::Guard::Commitments
   end
 
   def never_true_codes(clause)
-    return [] if clause.end_with?('?') || clause.match?(WAITING)
+    return [] if clause.end_with?('?') || clause.match?(NOT_YET)
 
     codes = []
     codes << 'payment_claim' if clause.match?(PAYMENT) && !clause.match?(NEGATED)

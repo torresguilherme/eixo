@@ -1,7 +1,8 @@
 # When the reply promises the team, the promise is kept by the system:
 #
 # - "vou passar para a equipe" hands the conversation over, even when the model
-#   forgot to say so in `handoff`;
+#   forgot to say so in `handoff`, unless it ends asking the customer something: leaving then
+#   would ignore the answer;
 # - "a equipe confirma o prazo" keeps the agent answering and leaves the team a private
 #   note, so someone knows there is something to confirm (ConversationResponder).
 module AiAgents::TeamPromise
@@ -18,7 +19,7 @@ module AiAgents::TeamPromise
   module_function
 
   def apply(parsed)
-    return parsed if parsed[:handoff] || !handing?(parsed[:reply])
+    return parsed if parsed[:handoff] || awaiting?(parsed[:reply]) || !handing?(parsed[:reply])
 
     parsed.merge(handoff: true, handoff_reason: 'a resposta disse que passaria a conversa para a equipe')
   end
@@ -27,9 +28,18 @@ module AiAgents::TeamPromise
     phrases(reply).any? { |phrase| phrase.match?(HANDING) && !phrase.match?(/\b(?:nao|se|caso|quer que|posso)\b/) }
   end
 
+  def awaiting?(reply)
+    reply.to_s.gsub(/[^[:alnum:]?]+\z/, '').end_with?('?')
+  end
+
+  # In a statement or in a question ("para a equipe confirmar, que horário prefere?").
+  def leaves_to_team?(reply)
+    AiAgents::TextMatch.normalize_keeping_marks(reply).match?(CONFIRMING)
+  end
+
   # Something the team was left to confirm.
   def pending?(reply)
-    phrases(reply).any? { |phrase| phrase.match?(CONFIRMING) }
+    phrases(reply).any? { |phrase| phrase.match?(CONFIRMING) || phrase.match?(HANDING) }
   end
 
   # Statements only: a question offers, it does not promise.

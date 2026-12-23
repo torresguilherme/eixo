@@ -1,8 +1,10 @@
-# Captures explicit knowledge failures. Transfers for a customer request,
+# Captures explicit knowledge failures, whether the agent handed the conversation over or
+# only left that question to the team and went on. Transfers for a customer request,
 # operational failures and unsafe replies never become knowledge gaps.
 class AiAgents::Knowledge::GapEvidence
   CODE_REASONS = {
     'unverified_attribute' => 'unknown_attribute',
+    'unverified_restriction' => 'unknown_attribute',
     'unverified_coverage' => 'unknown_coverage',
     'unverified_deadline' => 'unknown_deadline'
   }.freeze
@@ -23,7 +25,11 @@ class AiAgents::Knowledge::GapEvidence
   private
 
   def eligible?
-    @result.handoff? && !@result.codes.intersect?(UNSAFE) && !AiAgents::TextMatch.normalize(@context.customer_text).match?(CUSTOMER_REQUEST)
+    left_to_team? && !@result.codes.intersect?(UNSAFE) && !AiAgents::TextMatch.normalize(@context.customer_text).match?(CUSTOMER_REQUEST)
+  end
+
+  def left_to_team?
+    @result.handoff? || AiAgents::TeamPromise.pending?(@result.reply)
   end
 
   def reason

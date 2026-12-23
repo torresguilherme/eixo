@@ -13,6 +13,10 @@ class AiAgents::Guard::Supply
   CARRIES = /\btem(?:os)? sim\b/
   SELLS = /\b(?:vendemos|fabricamos|alugamos|trabalhamos com)\s+(.{3,60})/
   SOON = /\b(?:entreg\w+|cheg\w+|envi\w+|despach\w+|instal\w+|tecnico|pronto|pronta)\b.{0,40}\b(ainda hoje|hoje|amanha|meia hora)\b/
+  # "A equipe vai te ligar amanhã": nobody of the team said so.
+  CALLBACK = /\b(?:ligar?|ligam|telefon\w+|entr\w+\sem\scontato|retorn\w+|cham\w+|visit\w+)\b.{0,30}
+              \b(?:hoje|amanha|em\s(?:alguns|poucos|\d+)\sminutos)\b/x
+  UNSURE = /\b(?:confirm\w*|verific\w*|nao|se)\b/
   SOON_IN_TEXT = { 'hoje' => /hoje|mesmo dia/, 'ainda hoje' => /hoje|mesmo dia/, 'amanha' => /amanha|dia seguinte|\b1 dia\b|24 ?h/,
                    'meia hora' => /meia hora|30 min/ }.freeze
 
@@ -25,11 +29,15 @@ class AiAgents::Guard::Supply
     stated = sentences(reply).grep_v(DEFERRED)
     parts = stated.flat_map { |sentence| clauses(sentence) }
     { 'unverified_claim' => parts.any? { |clause| sells_unknown?(clause) },
-      'unverified_deadline' => parts.any? { |clause| soon?(clause) },
-      'availability_mismatch' => stated.any? { |sentence| !stock_ok?(sentence) } }.compact_blank.keys
+      'unverified_deadline' => parts.any? { |clause| soon?(clause) } || calls_back?(reply),
+      'availability_mismatch' => !stocks_ok?(stated) }.compact_blank.keys
   end
 
   private
+
+  def calls_back?(reply)
+    sentences(reply).any? { |sentence| !sentence.end_with?('?') && sentence.match?(CALLBACK) && !sentence.match?(UNSURE) }
+  end
 
   def soon?(clause)
     word = clause[SOON, 1]
@@ -54,12 +62,19 @@ class AiAgents::Guard::Supply
     @company_text ||= AiAgents::TextMatch.normalize(@sources.map(&:text).join(' '))
   end
 
-  # The product the sentence, or else the customer, names has to be available;
-  # with no known product, the company's texts have to say so.
-  def stock_ok?(sentence)
-    return true if idle?(sentence) || !sentence.match?(STOCK)
+  # "Ela está em estoque" is about the product the sentence before it named.
+  def stocks_ok?(stated)
+    subject = []
+    stated.all? do |sentence|
+      subject = mentions.called(sentence).presence || subject
+      idle?(sentence) || !sentence.match?(STOCK) || stock_ok?(sentence, subject)
+    end
+  end
 
-    products = named_products(sentence)
+  # The product the sentence (or the one before it), or else the customer, names has to be available;
+  # with no known product, the company's texts have to say so.
+  def stock_ok?(sentence, subject)
+    products = subject.presence || mentions.products(@customer_text)
     products.empty? ? ready_goods? || carried?(sentence) : products.all?(&:available) && counts_ok?(sentence, products)
   end
 
@@ -75,18 +90,24 @@ class AiAgents::Guard::Supply
     return false if sentence.gsub(CARRIES, '').match?(STOCK) || !sentence.match?(CARRIES)
 
     asked = stems_of(@customer_text)
-    asked.any? && @sources.any? do |source|
-      source.kind == 'catalog' && source.available && (asked - stems_of(source.name)).empty?
-    end
+    asked.any? && (written?(asked) || in_stock?(asked))
+  end
+
+  def in_stock?(asked)
+    @sources.any? { |source| source.kind == 'catalog' && source.available && (asked - stems_of(source.name)).empty? }
+  end
+
+  # "Tem freio a disco?": a line of the company's own texts says so.
+  def written?(asked)
+    statements.any? { |text| !text.match?(DENIED) && (asked - stems_of(text)).empty? }
   end
 
   def stems_of(text)
     AiAgents::TextMatch.content_tokens(text).select { |word| word.length > 3 }.map { |word| word[0, 5] }
   end
 
-  def named_products(sentence)
-    mentions = AiAgents::Guard::Mentions.new(@sources.select { |source| source.kind == 'catalog' })
-    mentions.products(sentence).presence || mentions.products(@customer_text)
+  def mentions
+    @mentions ||= AiAgents::Guard::Mentions.new(@sources.select { |source| source.kind == 'catalog' })
   end
 
   def counts_ok?(sentence, products)

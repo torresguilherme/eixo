@@ -20,19 +20,29 @@ class AiAgents::Guard::Outcomes
   # What the agent may say it did.
   DID = %w[
     entendi compreendi vi anotei encontrei achei localizei notei percebi pensei falei mencionei expliquei citei informei
-    errei esqueci confundi gostei li recebi fiquei perguntei respondi mandei enviei disse sei hei
+    errei equivoquei enganei esqueci confundi gostei li recebi fiquei perguntei respondi mandei enviei disse sei hei
   ].freeze
   # Looking something up is only true of its own information.
   LOOKED = /\b(?:verifiquei|conferi|consultei|chequei|olhei)\b(?!.{0,30}\b(?:lista|catalogo|site|informac\w+|tabela)\b)/
   # Past tense that ends like the future ("separei" is not "separarei").
   PAST_IN_REI = /\A(?:sepa|prepa|repa|compa|pa|libe|conside|espe|ge|reti|ti|vi|encont|compra|most|ent|regist|cadast|alte|ret|integ|ope|ass?egu)rei\z/
-  IRREGULAR = /\b(?:fiz|refiz|dei|pus|trouxe|consegui|resolvi|defini|inclui|pedi|conclui|emiti|transferi|garanti|abri|adquiri|corrigi|dividi|reduzi|
+  IRREGULAR = /\b(?:fiz|refiz|dei|pus|trouxe|consegui|resolvi|defini|pedi|conclui|emiti|transferi|garanti|abri|adquiri|corrigi|dividi|reduzi|
                  fizemos|demos|pusemos|conseguimos)\b/x
-  I_DID = Regexp.union(LOOKED, IRREGULAR)
+  # Without accents "inclui" is also the present ("o kit inclui refrigerante"): only when it
+  # is about the customer's own business.
+  INCLUDED = /\b(?:eu|ja) inclui\b|\binclui (?:voce|isso|seu|sua)\b|\binclui\b.{0,30}\b(?:no|na) (?:seu|sua|pedido|cadastro|contrato|orcamento)\b/
+  # Correcting what the customer said of themselves is the agent's own memory.
+  CORRECTED_NOTE = /\bcorrigi\b.{0,15}\b(?:nome|e-?mail|cidade|anotacao)\b/
+  I_DID = Regexp.union(LOOKED, IRREGULAR, INCLUDED)
   STATES_NOTHING = Regexp.union(NEGATED, WAITING)
   WE_DID = /\bja\b(?: \w+){0,2} \w+(?:amos|emos|imos)\b/
   # Done for this customer even without "já": "estornamos o valor no seu cartão".
   WE_MOVED = /\b(?:estorn|reembols|cancel|liber|confirm|aprov|reserv|separ|agend|registr|receb|autoriz|process|emit|fech|devolv)(?:amos|emos|imos)\b/
+  # What the customer told, not what the agent states.
+  TOLD = /\bque (?:voce|o senhor|a senhora) (?:ja )?\w+|\bvoce (?:ja )?\w+/
+  # The customer's own account, or what a text says: "a condição que o mecânico mencionou".
+  RETOLD = /\bque (?:o |a )?\w+ (?:mencionou|disse|falou|comentou)\b|\besta(?:o)? (?:informad|escrit|descrit)[oa]s?\b/
+  HEARD = Regexp.union(TOLD, RETOLD)
   # Seen in a record the agent does not have.
   RECORDED = /\b#{MATTER}\b.{0,15}\bconstam?\b|\bconsta\b.{0,20}\b#{MATTER}\b/
   WE_DO = /\b(?:vamos|temos|somos|estamos|podemos|queremos|devemos|sabemos|atendemos|trabalhamos|entregamos|vendemos|oferecemos|fazemos)\b/
@@ -56,8 +66,6 @@ class AiAgents::Guard::Outcomes
   # Said without a verb ("Agendado!") or as a place in a list.
   BARE = /\A(?:prontinho |pronto |ja )?(?:agendad|reservad|confirmad|aprovad|garantid|resolvid|cancelad|estornad|liberad)\w*(?: \w+){0,2}[!.]*\z/
   LISTED = /\b(?:seu|sua) (?:nome|vaga|horario)\b.{0,15}\bn[oa] (?:lista|agenda|fila)\b/
-  # What the customer told, not what the agent states.
-  TOLD = /\bque (?:voce|o senhor|a senhora) (?:ja )?\w+|\bvoce (?:ja )?\w+/
   SYMPATHY = /\b(?:sinto muito|lamento|pena|que bom|que ruim|imagino|desculpe|chato)\b.{0,8}\b(?:que|por)\b/
   # States of the goods and places the company sells, not events ("a loja está localizada").
   LASTING = /\b(?:localizad|situad|incluid|disponivel|indicad|recomendad|chamad|interessad|preocupad|enganad|anotad|desatualizad|
@@ -80,10 +88,10 @@ class AiAgents::Guard::Outcomes
   private
 
   def event?(clause)
-    return false if clause.end_with?('?') || clause.match?(STATES_NOTHING)
+    return false if clause.end_with?('?') || clause.match?(Regexp.union(STATES_NOTHING, CORRECTED_NOTE))
     return false if handed_over?(clause) || company_wrote?(clause)
 
-    agent_did?(clause) || clause.match?(Regexp.union(REASSURED, BARE, LISTED, WE_MOVED, RECORDED)) || happened?(clause.gsub(TOLD, ''))
+    agent_did?(clause) || clause.match?(Regexp.union(REASSURED, BARE, LISTED, WE_MOVED, RECORDED)) || happened?(clause.gsub(HEARD, ''))
   end
 
   def agent_did?(clause)

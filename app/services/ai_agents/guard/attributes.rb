@@ -13,14 +13,14 @@
 #
 # Codes: unverified_attribute, unverified_coverage.
 class AiAgents::Guard::Attributes
-  Statement = Struct.new(:quantities, :families, :diet, :products, keyword_init: true) do
+  Statement = Struct.new(:quantities, :families, :diet, :products, :contents, keyword_init: true) do
     def characteristic?
       families.any? || diet.any?
     end
   end
 
   UNITS = {
-    people: %w[pessoa pessoas convidado convidados],
+    people: %w[pessoa pessoas convidado convidados usuario usuarios],
     portions: %w[fatia fatias pedaco pedacos porcao porcoes],
     count: %w[unidade unidades un peca pecas item itens],
     weight: %w[kg g grama gramas quilo quilos],
@@ -44,19 +44,25 @@ class AiAgents::Guard::Attributes
   # "Atende" is about the team as often as about a product: a capacity word
   # only next to a number of people ("atende bem 20 pessoas").
   CAPACITY_WITH_PEOPLE = %w[atende atendem atender atenderia].freeze
+  # Idioms that borrow these words and state no characteristic: "o plano serve bem
+  # para você", "móvel sob medida".
+  IDIOMS = /\bserv(?:e|em|iria) (?:muito )?(?:bem|direitinho|certinho|perfeitamente)\b|\bsob medida\b/
+  INCLUDES = /\b(?:acompanham?|inclu(?:i|em))\b(.*)/
   # Each one its own fact: "sem glúten" in a source says nothing about lactose.
   DIET = %w[gluten lactose vegano vegana vegetariano vegetariana diet light integral organico organica].freeze
 
   COVERAGE = /\b(entregamos|entrega|entregam|atendemos|cobrimos|chegamos|levamos)\b/
   PLACE = /\b(?:em|no|na|nos|nas|para|pra|ate|até|ao)\s+((?:\p{Lu}[\p{L}'-]+)(?:\s+(?:de|do|da)?\s*\p{Lu}[\p{L}'-]+)*)/
   # Sentences that ask, or say the agent will check, state nothing.
-  HEDGE = /\b(confirm\w*|verific\w*|consult\w*|nao (sei|tenho|temos|encontrei|consigo)|preciso ver|vou ver|depend\w+)\b/
+  HEDGE = /\b(confirm\w*|verific\w*|consult\w*|nao (sei|tenho|temos|encontrei|consigo)|preciso ver|vou ver|depend\w+|sem saber|nao opin\w+)\b/
 
   # sources: the prompt registry (AiAgents::PromptBuilder#sources); known_names:
   # names that are not places (customer, agent, company).
-  def initialize(sources:, customer_text:, known_names: [])
+  # said: everything the customer wrote so far, for the numbers they gave earlier.
+  def initialize(sources:, customer_text:, known_names: [], said: nil)
     @sources = sources.values
     @customer_text = customer_text.to_s
+    @said = [said, @customer_text].join("\n")
     @known_names = known_names.compact_blank.map { |name| AiAgents::TextMatch.normalize(name) }
   end
 
@@ -75,7 +81,7 @@ class AiAgents::Guard::Attributes
   private
 
   def sentences(reply)
-    reply.to_s.split(/(?<=[.!?\n])\s*/).compact_blank
+    reply.to_s.split(/(?<=[!?\n])\s*|(?<=\.)(?!\d)\s*/).compact_blank
   end
 
   # --- characteristics -----------------------------------------------------
@@ -89,9 +95,13 @@ class AiAgents::Guard::Attributes
   end
 
   def statement(sentence)
-    words = AiAgents::TextMatch.tokens(sentence)
+    plain = AiAgents::TextMatch.normalize_keeping_marks(sentence)
     quantities = quantities(sentence)
+    # Next to a number of people, "serve bem" does state how many it serves.
+    plain = plain.gsub(IDIOMS, ' ') if quantities.none? { |_, kind| kind == :people }
+    words = AiAgents::TextMatch.tokens(plain)
     Statement.new(quantities: quantities, families: families(words, quantities), diet: words & DIET,
+                  contents: AiAgents::TextMatch.content_tokens(plain[INCLUDES, 1]),
                   products: mentions.products(sentence))
   end
 
@@ -105,10 +115,28 @@ class AiAgents::Guard::Attributes
 
   # Every number, characteristic and dietary word of the statement is in one of the texts.
   def supported?(statement, stated, texts)
-    checks = stated.map { |quantity| ->(text) { quantities(text).include?(quantity) } } +
-             statement.families.map { |family| ->(text) { family_in?(family, text) } } +
+    checks = unexplained(stated, texts).map { |quantity| ->(text) { quantities(text).include?(quantity) } } +
+             statement.families.map { |family| ->(text) { family_in?(family, text) || lists?(statement.contents, family, text) } } +
              statement.diet.map { |word| ->(text) { AiAgents::TextMatch.tokens(text).include?(word) } }
     checks.all? { |check| texts.any?(&check) }
+  end
+
+  def unexplained(stated, texts)
+    proven = stated & texts.flat_map { |text| quantities(text) }
+    stated.reject { |quantity| within_capacity?(quantity, proven) }
+  end
+
+  # The customer's own number of people, under a written limit the sentence also gives:
+  # "para 4 pessoas, o Pro atende: são 5 usuários".
+  def within_capacity?(quantity, proven)
+    number, kind = quantity
+    kind == :people && quantities(@said).include?(quantity) && proven.any? { |limit, unit| unit == kind && limit > number }
+  end
+
+  # What the reply says comes along (or not) is all in one text, in other words
+  # ("não inclui a integração" and "integração somente no Pro").
+  def lists?(contents, family, text)
+    family == :contents && contents.any? && (contents - AiAgents::TextMatch.tokens(text)).empty?
   end
 
   # [number, unit kind] pairs: "20 pessoas" and "20 convidados" are the same quantity.

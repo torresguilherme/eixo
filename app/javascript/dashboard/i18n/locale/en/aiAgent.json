@@ -613,7 +613,7 @@
         }
       },
       "HANDOFF_LABEL": "Message when passing to the team (optional)",
-      "HANDOFF_PLACEHOLDER": "Thanks for your message! Someone from our team will continue helping you shortly.",
+      "HANDOFF_PLACEHOLDER": "Someone from our team will take it from here, so you get the right information.",
       "RESUME_LABEL": "Resume after closing",
       "RESUME_HELP": "Lets the agent answer again when the customer brings a new request after the team closed the conversation. It does not answer thanks and goodbyes, and stays silent while someone from the team is answering."
     },

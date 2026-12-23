@@ -34,7 +34,7 @@ class AiAgents::Guard::Sensitive
 
   def initialize(sources:, customer_text:)
     @sources = sources.values
-    @customer = sentences(customer_text.to_s.gsub('?', ' ?')).join(' ')
+    @customer = sentences(standing(customer_text.to_s).gsub('?', ' ?')).join(' ')
   end
 
   def codes(reply)

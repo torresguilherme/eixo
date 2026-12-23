@@ -146,6 +146,7 @@ class AiAgents::ConversationResponder
       @run.finish!('sent', **run_numbers(result), reply_message_id: reply.id)
     end
     log_run
+    capture_gap('sent')
   end
 
   def commit_handoff(text, reason, code, result = nil)
@@ -157,7 +158,11 @@ class AiAgents::ConversationResponder
       @run.finish!('handed_off', reason: code, reply_message_id: reply.id, **run_numbers(result))
     end
     log_run
-    AiAgents::CaptureKnowledgeGapJob.perform_later(@run.id) if @run.status == 'handed_off' && @run.evidence['gap_reason'].present?
+    capture_gap('handed_off')
+  end
+
+  def capture_gap(status)
+    AiAgents::CaptureKnowledgeGapJob.perform_later(@run.id) if @run.status == status && @run.evidence['gap_reason'].present?
   end
 
   def save_handoff(result, current)

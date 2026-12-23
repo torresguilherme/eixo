@@ -31,6 +31,13 @@ RSpec.describe AiAgents::Memory::FactSet do
     expect(set.facts['city']).to include('status' => 'inferred', 'source' => 'model')
   end
 
+  it 'forgets the earlier values too when the customer asks to' do
+    set = described_class.new('email' => { 'value' => 'b@x.example', 'status' => 'confirmed', 'previous' => [{ 'value' => 'a@x.example' }] })
+    set.apply([{ 'key' => 'email', 'kind' => 'removed' }], evidence: 'apaga meu e-mail')
+    expect(set.facts.to_json).not_to include('x.example')
+    expect(set.facts['email']['status']).to eq('removed')
+  end
+
   it 'lets the customer correct, keeping the previous value' do
     set = described_class.new('name' => fact('Gilherme'))
     set.apply([{ 'key' => 'name', 'value' => 'Guilherme', 'kind' => 'corrected' }], evidence: 'é Guilherme', now: now)

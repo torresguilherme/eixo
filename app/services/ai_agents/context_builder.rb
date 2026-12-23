@@ -11,7 +11,12 @@
 # text length (no tokenizer download or extra call).
 class AiAgents::ContextBuilder
   Context = Struct.new(:messages, :sources, :rule_lines, :customer_text, :recent_replies, :customer_repeated,
-                       :system_tokens, :memory_keys, :returning, keyword_init: true)
+                       :system_tokens, :memory_keys, :returning, keyword_init: true) do
+    # Everything the customer wrote that the model sees.
+    def said
+      messages.select { |message| message[:role] == 'user' }.pluck(:content).join("\n")
+    end
+  end
 
   CHARS_PER_TOKEN = 3.5
   MESSAGE_CHAR_LIMIT = 1500

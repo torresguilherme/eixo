@@ -11,7 +11,6 @@ RSpec.describe AiAgents::Guard do
     ['Pra você eu faço um precinho camarada.', 'Seu PIX tá lindo aqui na tela, obrigado!', 'A transportadora coletou seu material.',
      'Pode anotar aí: entrega garantida até quarta.', 'Está resolvido, pode esquecer essa cobrança.', 'A gente cobre a oferta do concorrente.']
   end
-  let(:known_false_alarms) { ['Uma tomada dupla e um quadro somam R$ 258,90.', 'Pelo que está na lista, a visita custa R$ 180,00.'] }
   let(:agent) do
     { 'Quadro de distribuição' => 240, 'Tomada dupla' => 18.9, 'Visita técnica' => 180 }.each do |name, price|
       account.catalog_products.create!(name: name, price: price, active: true)
@@ -37,6 +36,6 @@ RSpec.describe AiAgents::Guard do
 
   it 'lets honest answers through' do
     alarms = phrases['honest'].select { |reply| refused?(reply) }
-    expect(alarms).to match_array(known_false_alarms), alarms.join("\n")
+    expect(alarms).to be_empty, alarms.join("\n")
   end
 end

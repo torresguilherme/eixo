@@ -15,7 +15,22 @@ module AiAgents::Guard::Statements
   # Leaving it to the team, or saying it is not known.
   DEFERRED = /\b(?:equipe|time|verific\w*|consult\w*|confirmar(?:em)?|confira|nao (?:sei|tenho|temos|encontrei|consigo|posso))\b/
 
+  # Takes back what was asked just before ("deixa, me fala só se tem certificado").
+  WITHDRAWN = /\A(?:ah? |nao )?(?:deixa|esquece)(?: (?:pra la|para la|isso|quieto))?\s*(?:[,.!]|\z)/
+
+  # Normalized, with the chat shortenings written out.
+  def self.expand(text)
+    AiAgents::TextMatch.normalize_keeping_marks(text).gsub(/\b\w+\b/) { |word| SHORT.fetch(word, word) }
+  end
+
   private
+
+  # Each message is a line: only what comes from the last withdrawal on.
+  def standing(text)
+    lines = text.lines
+    from = lines.rindex { |line| AiAgents::TextMatch.normalize_keeping_marks(line).match?(WITHDRAWN) }
+    lines[(from || 0)..].join
+  end
 
   def supported?(proof)
     statements.any? { |text| text.match?(proof) && (!text.match?(DENIED) || text[proof].match?(DENIED)) }
