@@ -523,7 +523,7 @@
     },
     "AUTOMATIONS": {
       "TITLE": "Salesbot",
-      "SUBTITLE": "Build visual flows that react to your deals.",
+      "SUBTITLE": "Build flows that reply and act on your conversations and deals.",
       "NEW_FLOW": "New flow",
       "EMPTY": "No flows yet",
       "EMPTY_SUBTITLE": "Create your first flow to automate your sales pipeline.",

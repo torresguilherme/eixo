@@ -509,7 +509,7 @@
     },
     "AUTOMATIONS": {
       "TITLE": "Salesbot",
-      "SUBTITLE": "Monte fluxos visuais que reagem às suas negociações.",
+      "SUBTITLE": "Monte fluxos que respondem e agem a partir das conversas e negociações.",
       "NEW_FLOW": "Novo fluxo",
       "EMPTY": "Nenhum fluxo ainda",
       "EMPTY_SUBTITLE": "Crie seu primeiro fluxo para automatizar o funil de vendas.",

@@ -285,6 +285,12 @@ usePageCommands(() => [
                 >
                   {{ $t('AGENT_MGMT.LIST.VERIFICATION_PENDING') }}
                 </span>
+                <template v-if="agent.finance_permissions?.length">
+                  <div class="w-px h-3 bg-n-strong rounded-lg" />
+                  <span class="text-body-main text-n-slate-11">
+                    {{ $t('AGENT_MGMT.LIST.FINANCE_ACCESS') }}
+                  </span>
+                </template>
               </div>
             </div>
           </div>

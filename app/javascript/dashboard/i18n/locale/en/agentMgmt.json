@@ -20,7 +20,8 @@
       "ACTIONS": "Actions",
       "VERIFIED": "Verified",
       "VERIFICATION_PENDING": "Verification Pending",
-      "AVAILABLE_CUSTOM_ROLE": "Available custom role permissions"
+      "AVAILABLE_CUSTOM_ROLE": "Available custom role permissions",
+      "FINANCE_ACCESS": "Has access to Finance"
     },
     "ADD": {
       "TITLE": "Add agent to your team",
