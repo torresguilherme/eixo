@@ -99,12 +99,16 @@ problemas foram reproduzidos diretamente no laboratório.
 | D69 | P2 | Suspensão | A tela acusava "violação de políticas" até por inadimplência; o botão de suporte não fazia nada; não havia como sair | Roteiro 34 | **Corrigido**: texto neutro, sair e abrir outra empresa |
 | D70 | P2 | Superadministrador | Nenhuma ação do console deixava registro | Leitura do código | **Corrigido**: quem, o quê, alvo e IP no log, sem os valores enviados |
 | D71 | P3 | Superadministrador | Datas e avisos em inglês, "User #35", idioma da página inválido para leitores de tela | Roteiro 33 | **Corrigido**, inclusive na proposta e no Pix públicos |
-| D72 | P2 | Salesbot | Os pontos de ligação dos blocos apareciam como bolinhas brancas, sem borda nem seta; o nome do fluxo ficava desalinhado | Roteiro 35 | **Corrigido**; área de toque de 40 px |
+| D72 | P2 | Salesbot | Os pontos de ligação dos blocos apareciam como bolinhas brancas, sem borda nem seta; o nome do fluxo ficava desalinhado | Roteiro 35 | **Corrigido**: ponto de 24 px com borda e seta |
 | D73 | P2 | Navegação | Endereços de recursos Enterprise (auditoria, SLA, papéis, capacidade, Captain, Copilot, monitores) abriam telas com erro 500 | Roteiro 36 | **Corrigido**: volta para as conversas; a API responde 404 |
 | D74 | P3 | Navegação | `/profile` e `/profile/mfa` em branco | Roteiro 36 | **Corrigido** |
-| D75 | P3 | Relatórios | No celular, título espremido e números sobrepostos; "17-Dec" nos gráficos | Roteiro 36 a 390 px | **Corrigido**; datas em português também na busca e no encaminhamento de e-mail |
+| D75 | P3 | Relatórios | Cabeçalho, métricas ao vivo e lista de agentes apertados no celular; datas em inglês | Roteiro 36 a 390 px | **Corrigido**; datas em português também na busca e na citação de e-mail |
 | D76 | P3 | Acessibilidade | Botões só com ícone sem nome (paginação, som, notificações, ícone da equipe) | Roteiro 38 | **Corrigido** |
 | D77 | P3 | Textos e atrito | Botão "Enviar" que salvava, "Publico", unidade obrigatória vazia em produto novo | Roteiros 40 e 41 | **Corrigido** |
+| D78 | P2 | Pix e envios | Quando o servidor recusava uma cobrança, uma conciliação ou um envio, a tela dizia só "não foi possível" | E2E do vendedor | **Corrigido**: mostra o motivo |
+| D79 | P2 | Financeiro | O primeiro Pix de uma empresa nova não entrava no Financeiro até alguém abrir a tela e conciliar | Simulação da empresa | **Corrigido**: a conta "Caixa" é criada na hora |
+| D80 | P2 | Macros | Executar macro inexistente respondia "ok" e enfileirava uma tarefa que quebrava; editar e excluir davam erro 500 | Varredura de isolamento | **Corrigido**: 404. Não havia vazamento entre empresas |
+| D81 | P3 | Testes E2E | Quatro passos não acompanharam o campo de dinheiro, a nova visão financeira e o histórico | E2E | **Corrigido** |
 
 ## Salesbot — auditoria
 
@@ -583,7 +587,7 @@ erros.
 | E — integrações | Concluída |
 | F — painel administrativo | Concluída |
 | G — demais telas, inclusive as herdadas | Concluída |
-| H — homologação integrada | Não iniciada |
+| H — homologação integrada | Concluída, com as pendências listadas na seção |
 
 ## Etapa E: integrações
 
@@ -651,11 +655,11 @@ Fluxo de 4 mensagens montado do zero com o mouse, no Chromium:
 | Ação na tela | Resultado |
 |---|---|
 | Criar A, B, C e D | Ordem A, B, C, D |
-| Arrastar B e D | Movem na medida exata; a ordem não muda |
+| Arrastar B e D | Os blocos se movem; a ordem não muda |
 | Ligar A→C e C→D | Ordem A, C, D, B |
 | Salvar, ativar e recarregar | Desenho idêntico |
 | Uma conversa nova inicia o fluxo | Enviado: **A, C, D, B** |
-| Cortar a ligação D→B | Entra um fim; o bloco B recebe o aviso "nunca é alcançada" |
+| Cortar a ligação D→B | O bloco B fica fora do caminho |
 | Salvar e iniciar outra conversa | Enviado: **A, C, D** |
 | Organizar | Alinha os blocos; a ordem não muda |
 
@@ -666,30 +670,79 @@ crua, inglês, botão sem nome, tela vazia, erro HTTP e erro de console.
 
 | Passagem | Resultado |
 |---|---|
-| Administradora, 1440 claro | 12 telas com defeito, corrigidas |
+| Administradora, 1440 claro | Defeitos D73 a D76 corrigidos; depois disso, sem erro e sem estouro |
 | Administradora, 390 escuro | Sem erro e sem estouro |
 | Vendedor, 1024 claro | Só abre o que o papel permite; sem erro |
 
-### Criar, recarregar e excluir (roteiros 40 a 42)
+### Criar, recarregar e excluir (roteiros 40 a 46)
 
-| Tela | Criar | Persistir | Excluir | Repetido |
-|---|---|---|---|---|
-| Etiquetas, respostas prontas, atributos, agentes, aplicativos, robôs | Sim | Sim | Sim (etiqueta não excluída no roteiro) | Etiqueta recusada |
-| Categorias e fornecedores, links e campanhas, modelos, contas e categorias financeiras | Sim | Sim | Sim, com confirmação na linha | Recusado |
-| Eventos e documentos | Sim | Sim | Sim | Aceito: podem repetir |
-| Consultas | Sim | Sim | Sim | Não testado |
-| Equipes, contatos, empresas, portal, tarefas | Sim | Equipes, contatos e empresas | Não testado | Não testado |
-| Produtos | Validação conferida | Não testado no roteiro | Não testado | Não testado |
-| Conversa | Resposta, nota interna, resolver, reabrir e busca | Sim | Não se aplica | Não se aplica |
+| Tela | Criar e recarregar | Excluir | Nome repetido |
+|---|---|---|---|
+| Respostas prontas, atributos, agentes, aplicativos, robôs | Sim | Sim | Não testado |
+| Categorias, fornecedores, links e campanhas de rastreamento, modelos, contas e categorias financeiras | Sim | Sim, com confirmação na linha | Recusado |
+| Eventos, documentos e consultas | Sim | Sim | Não testado |
+| Etiquetas | Sim | Não testado | Recusado |
+| Equipes, contatos, empresas, portal, tarefas, macros, regras de automação, políticas de atribuição | Sim | Não testado | Não testado |
+| Produtos | Só a validação foi conferida nesta etapa | Não testado | Não testado |
 
-As 85 rotas com parâmetro não foram varridas uma a uma. As de negociação,
-proposta, financeiro, Pix, agente e fluxo foram usadas nas etapas B a D.
+| Ação na conversa | Resultado |
+|---|---|
+| Responder, nota interna, atribuir a si, etiquetar, adiar, resolver, reabrir | Conferido na tela e na API |
+| Buscar uma mensagem | Encontrada |
+| Editar um contato e recarregar | Persiste |
+| Criar regra de automação incompleta | A tela aponta os três campos que faltam |
 
-**Decisão pendente do responsável:** o vendedor **vê** saldos, lançamentos e
+**Não percorrido:** as 85 rotas com parâmetro uma a uma (as de negociação,
+proposta, financeiro, Pix, agente e fluxo foram usadas nas etapas B a D),
+filtros avançados da lista de conversas, criação de campanha de chat e
+publicação de artigo na Central de Ajuda.
+
+**Decisão pendente do responsável:** o vendedor **vê** saldos e lançamentos e
 exporta o CSV do Financeiro, sem poder alterar. É a regra registrada desde a
-fase 5. Para muitos empresários isso é informação reservada.
+fase 5. Para muitas empresas essa informação é reservada.
+
+## Etapa H: homologação integrada
+
+Candidata **0.8.0-beta.21**, só local. Sem push, tag, imagem publicada ou
+acesso à VPS.
+
+| Verificação | Resultado |
+|---|---|
+| RSpec completo | 10.709 exemplos. 11 falhas, todas explicadas: 8 dependem de resolver `example.com` (passam com o endereço definido), 2 do instalador exigem `bash`, ausente no laboratório (falham igual na beta.20), e 1 esperava um aviso onde agora há dois, corrigida e reexecutada |
+| Vitest completo | 6.297 testes em 715 arquivos, 0 falhas |
+| ESLint em todo o front-end e RuboCop nos 194 arquivos Ruby alterados | 0 erros |
+| E2E no Chromium | Jornadas da secretária, do vendedor e de continuidade, visões salvas, listas e módulos: passaram. 5 testes originais do Chatwoot falham porque esperam o título "Chatwoot", inglês e `/dashboard`; a CI não os usa |
+| Dependências | `bundle-audit`: nenhuma sem exceção registrada. `pnpm audit`: 2 moderadas (`semver`, `postcss-selector-parser`), lentidão com texto malicioso que não vem de clientes |
+| Brakeman | 21 avisos, nenhum novo; a beta.20 tinha 22. Os 8 de confiança alta são antigos; os de `send` usam lista fechada de valores e os do perfil só alcançam vínculos da própria pessoa |
+| Imagem de produção | Montada com o lockfile real; subiu com banco novo, Rails e Sidekiq prontos, revisão gravada |
+| Migração desde a beta.20 | Assinatura dos dados financeiros idêntica antes e depois; o código da beta.20 volta a ler e gravar; a volta das migrações para no histórico financeiro, de propósito |
+| Isolamento | 322 tentativas em rotas com o id de outra empresa: 322 vezes "não encontrado". Controle com ids próprios: 55 respostas 200 |
+| Empresa simulada | 20 de 20, do cadastro ao estorno, também na imagem de produção: recusa Pix acima da proposta, aviso falso, valor ambíguo e estorno excessivo; aviso repetido gera um lançamento; saldo final 200,00 |
+
+A varredura de isolamento não cobre conversas, porque o número delas é
+próprio de cada empresa, nem recursos Enterprise.
+
+### Para publicar (quando autorizado)
+
+- A beta.21 **exige `db:migrate`** (quatro migrações, só acréscimos). O roteiro
+  da beta.20 nunca rodava migração, então precisa mudar.
+- Voltar à beta.20 é seguro sem desfazer as migrações.
+- `deepseek-chat` foi desativado pelo provedor: conferir a configuração salva.
+- Avisar os usuários: valores preenchem a partir dos centavos (`600` é
+  R$ 6,00), e a exportação usa `;`.
+
+### Limitações
+
+- Nenhuma credencial, provedor de IA, Meta, Google ou banco real foi usado. A
+  qualidade do agente com modelo real **não está comprovada**.
+- O filtro de promessas do agente reduz o risco, não o elimina: na medição,
+  44 de 60 frases indevidas barradas.
+- Em conta com idioma diferente do da instalação, a mensagem de validação pode
+  misturar os dois idiomas.
+- A API de contatos exige telefone no formato internacional; a tela e a
+  importação aceitam o nacional.
 
 ## Próxima ação
 
-Etapa H: suíte completa, build, segurança, migração, isolamento e candidata
-0.8.0-beta.21 local.
+Decisões do responsável: autorizar ou não a avaliação paga com modelo real, a
+visibilidade do Financeiro para vendedores e a publicação da beta.21.

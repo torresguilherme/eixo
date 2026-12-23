@@ -60,7 +60,7 @@
       }
     },
     "EDITOR": {
-      "START_FLOW": "Inicio do Fluxo",
+      "START_FLOW": "Início do Fluxo",
       "END_FLOW": "Fim do Fluxo",
       "LOADING": "Obtendo macro",
       "ADD_BTN_TOOLTIP": "Adicionar nova ação",

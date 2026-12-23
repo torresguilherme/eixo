@@ -222,6 +222,7 @@ RSpec.describe 'Contact commercial context, history and message refs', type: :re
       expect { charge.confirm_payment! }
         .to have_enqueued_job(ActionCableBroadcastJob)
         .with(["account_#{account.id}"], 'commercial.updated', { account_id: account.id, contact_id: contact.id, deal_id: mine.id })
+        .at_least(:once) # the charge and the income it records
     end
   end
 end
