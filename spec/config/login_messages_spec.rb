@@ -1,0 +1,19 @@
+require 'rails_helper'
+
+RSpec.describe 'Sign-in messages in Portuguese' do
+  def keys(tree, prefix = nil)
+    tree.flat_map { |key, value| value.is_a?(Hash) ? keys(value, [prefix, key].compact.join('.')) : [[prefix, key].compact.join('.')] }
+  end
+
+  it 'has every text the sign-in library sends' do
+    texts = keys(I18n.t('devise_token_auth', locale: :en))
+    missing = texts.reject { |key| I18n.exists?("devise_token_auth.#{key}", locale: :pt_BR, fallback: false) }
+
+    expect(texts).not_to be_empty
+    expect(missing).to be_empty
+  end
+
+  it 'joins lists the Portuguese way' do
+    expect(I18n.with_locale(:pt_BR) { %w[nome telefone cidade].to_sentence }).to eq('nome, telefone e cidade')
+  end
+end

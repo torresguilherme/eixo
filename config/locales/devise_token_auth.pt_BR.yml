@@ -1,0 +1,45 @@
+# The gem ships these texts as "pt-BR"; the product uses "pt_BR", so without this file
+# people saw "Translation missing" when they typed a wrong password.
+pt_BR:
+  devise_token_auth:
+    sessions:
+      not_confirmed: "Enviamos um e-mail de confirmação para '%{email}'. Siga as instruções da mensagem para ativar sua conta."
+      bad_credentials: 'Usuário ou senha incorretos. Por favor, tente novamente.'
+      not_supported: 'Use POST /sign_in para entrar. GET não é aceito.'
+      user_not_found: 'Usuário não encontrado ou sessão já encerrada.'
+    token_validations:
+      invalid: 'Sua sessão não é mais válida. Entre novamente.'
+    registrations:
+      missing_confirm_success_url: "Falta o parâmetro 'confirm_success_url'."
+      redirect_url_not_allowed: "O redirecionamento para '%{redirect_url}' não é permitido."
+      email_already_exists: "Já existe uma conta com o e-mail '%{email}'."
+      account_with_uid_destroyed: "A conta '%{uid}' foi excluída."
+      account_to_destroy_not_found: 'Não encontramos a conta a excluir.'
+      user_not_found: 'Usuário não encontrado.'
+    omniauth:
+      not_allowed_redirect_url: "O redirecionamento para '%{redirect_url}' não é permitido."
+    passwords:
+      missing_email: 'Informe o endereço de e-mail.'
+      missing_redirect_url: 'Falta o endereço de redirecionamento.'
+      not_allowed_redirect_url: "O redirecionamento para '%{redirect_url}' não é permitido."
+      sended: "Enviamos para '%{email}' as instruções para redefinir sua senha."
+      sended_paranoid: 'Se o e-mail estiver cadastrado, você receberá em alguns minutos um link para recuperar a senha.'
+      user_not_found: "Não encontramos um usuário com o e-mail '%{email}'."
+      password_not_required: "Esta conta não usa senha. Entre com sua conta '%{provider}'."
+      missing_passwords: 'Preencha a senha e a confirmação da senha.'
+      successfully_updated: 'Senha atualizada.'
+    unlocks:
+      missing_email: 'Informe o endereço de e-mail.'
+      sended: "Enviamos para '%{email}' as instruções para desbloquear sua conta."
+      sended_paranoid: 'Se a conta existir, você receberá em alguns minutos um e-mail com as instruções para desbloqueá-la.'
+      user_not_found: "Não encontramos um usuário com o e-mail '%{email}'."
+    confirmations:
+      sended: "Enviamos para '%{email}' as instruções para confirmar sua conta."
+      sended_paranoid: 'Se o e-mail estiver cadastrado, você receberá em alguns minutos as instruções para confirmá-lo.'
+      user_not_found: "Não encontramos um usuário com o e-mail '%{email}'."
+      missing_email: 'Informe o endereço de e-mail.'
+  errors:
+    messages:
+      validate_sign_up_params: 'Envie os dados de cadastro no corpo da requisição.'
+      validate_account_update_params: 'Envie os dados de atualização da conta no corpo da requisição.'
+      not_email: 'não é um e-mail'
