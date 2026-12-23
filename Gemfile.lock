@@ -419,7 +419,7 @@ GEM
       activesupport (>= 7.0.0)
     jmespath (1.6.2)
     json (2.21.2)
-    json_refs (0.1.8)
+    json_refs (0.1.9)
       hana
     json_schemer (0.2.24)
       ecma-re-validator (~> 0.3)
