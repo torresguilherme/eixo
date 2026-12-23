@@ -6,7 +6,7 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
-## [0.8.0-beta.21] — candidata local, não publicada
+## [0.8.0-beta.21] — candidata, não publicada
 
 Homologação comercial profunda. Detalhes, evidências e limitações em
 [FASE_5_8_HOMOLOGACAO_COMERCIAL.md](docs/FASE_5_8_HOMOLOGACAO_COMERCIAL.md).
@@ -22,12 +22,21 @@ Homologação comercial profunda. Detalhes, evidências e limitações em
   teste e avisam os administradores quando param.
 - Financeiro: histórico de alterações, estorno e motivo obrigatório para
   mudar um lançamento confirmado.
+- Permissões do Financeiro por agente: ver, criar e editar, confirmar,
+  corrigir e exportar. O administrador concede em Configurações → Agentes.
+- O campo de valor orienta quem ainda não conhece o preenchimento pelos
+  centavos ([VALORES_EM_DINHEIRO.md](docs/VALORES_EM_DINHEIRO.md)).
 - Importação aceita planilhas do Excel em português, com `;`, acentos e
   cabeçalhos como "Nome" e "Telefone".
 - O console do superadministrador registra no log quem mudou o quê.
 
 ### Alterado
 
+- **Agentes ficam sem acesso ao Financeiro** até um administrador conceder.
+  Cobranças Pix aparecem só para quem é dono da negociação ou as criou.
+- Propostas e documentos respeitam a opção de cada vendedor ver só as próprias
+  negociações. A linha do tempo não mostra conversas de caixas em que a pessoa
+  não está.
 - Exportações em português usam `;` e vírgula decimal, para abrir direto no
   Excel. Quem lê esses arquivos por programa precisa ajustar o separador.
 - Valores ambíguos, como `1.500`, são recusados pela API com explicação.
@@ -51,10 +60,26 @@ Homologação comercial profunda. Detalhes, evidências e limitações em
 - Executar, editar ou excluir uma macro inexistente responde "não
   encontrado"; antes respondia "ok" ou erro 500.
 
+- Senha errada mostrava "Translation missing"; formulários recusados citavam o
+  campo em inglês.
+- Nomes aparecem como foram digitados: "Rosa da Silva" não vira mais
+  "Rosa Da Silva".
+- Link para um contato, proposta, artigo, macro ou caixa que não existe mais
+  avisa e leva à lista, em vez de abrir um formulário vazio.
+- Botões só com ícone das conversas, campanhas e Central de Ajuda têm nome para
+  leitores de tela.
+
+### Segurança
+
+- `semver` 7.8.6, `postcss-selector-parser` 6.1.6, `axios` 1.22.0, `parse5`
+  8.1.1 e `domutils` 4.1.0. `pnpm audit` sem avisos.
+
 ### Migrações
 
-Quatro, todas de acréscimo: contadores do Salesbot, histórico e colunas de
-integridade do Financeiro, e última entrega dos webhooks.
+Cinco, todas de acréscimo: contadores do Salesbot, histórico e colunas de
+integridade do Financeiro, última entrega dos webhooks e permissões financeiras.
+Procedimento em
+[BETA_21_PUBLICACAO_CONTROLADA.md](docs/BETA_21_PUBLICACAO_CONTROLADA.md).
 
 ## [0.8.0-beta.20] — 2026-12-22
 

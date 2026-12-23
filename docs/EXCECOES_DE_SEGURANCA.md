@@ -150,3 +150,22 @@ não bloqueia o CI. Ficam registrados para não parecerem ignorados.
   - A correção (domutils 4.1, só ESM) exige trocar o
     `eslint-plugin-html` e o `htmlparser2` de versão major. Fica para a
     atualização das ferramentas de lint, com reavaliação até 21/01/2027.
+
+### Revisão de 23/12/2026 (beta.21)
+
+Todos os avisos abertos do `pnpm audit` foram **corrigidos por atualização**.
+Nenhuma exceção nova.
+
+| Pacote | Aviso | Severidade | Explorável no EIXO? | Versão |
+|---|---|---|---|---|
+| `semver` | GHSA-rfgr-cjwv-66j6 | Média (6,2) | Não: só lê a versão da própria instalação | 7.8.6 e 6.3.2 |
+| `postcss-selector-parser` | GHSA-67xj-gfww-g738 | Média (5,9) | Não: só na montagem, com o CSS do repositório | 6.1.6 |
+| `axios` | GHSA-26pv-57r2-4g6r | Média | Não: o painel não usa `baseURL` só com barra | 1.22.0 |
+| `parse5` | GHSA-wp8c-jm64-5g84 | Alta | Não: testes e lint | 8.1.1 |
+| `domutils` | GHSA-42h4-gpjh-8xhf e outros cinco | Alta e média | Não: só no lint | 4.1.0 |
+
+- A imagem de produção não tem `node_modules`. `axios` e `semver` chegam ao
+  navegador dentro do JavaScript do painel.
+- A atualização do `domutils`, antes adiada, funciona com o `htmlparser2`
+  atual. Instalação limpa em Node 24.22.1: ESLint sem erro e 6.302 testes do
+  painel aprovados.

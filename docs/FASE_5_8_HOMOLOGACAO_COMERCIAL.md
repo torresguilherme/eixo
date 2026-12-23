@@ -109,6 +109,14 @@ problemas foram reproduzidos diretamente no laboratório.
 | D79 | P2 | Financeiro | O primeiro Pix de uma empresa nova não entrava no Financeiro até alguém abrir a tela e conciliar | Simulação da empresa | **Corrigido**: a conta "Caixa" é criada na hora |
 | D80 | P2 | Macros | Executar macro inexistente respondia "ok" e enfileirava uma tarefa que quebrava; editar e excluir davam erro 500 | Varredura de isolamento | **Corrigido**: 404. Não havia vazamento entre empresas |
 | D81 | P3 | Testes E2E | Quatro passos não acompanharam o campo de dinheiro, a nova visão financeira e o histórico | E2E | **Corrigido** |
+| D82 | **P1** | Permissões | O vendedor via saldos, lançamentos e todas as cobranças da empresa, inclusive por proposta, contato, linha do tempo e resumo por IA | Leitura do código e testes | **Corrigido**: permissões por agente, aplicadas no servidor |
+| D83 | P2 | Permissões | Propostas e documentos ignoravam a opção de ver só as próprias negociações; a linha do tempo mostrava conversas de caixas sem acesso | Testes | **Corrigido** |
+| D84 | P2 | Entrada | Senha errada mostrava "Translation missing: pt_BR.devise_token_auth…" | E2E original do Chatwoot | **Corrigido** |
+| D85 | P2 | Navegação | Link para registro inexistente abria contato vazio, proposta e artigo em branco, macro quebrada ou `INBOX_MGMT.CHANNELS.undefined` | Roteiro 54 | **Corrigido**: avisa e leva à lista |
+| D86 | P2 | Textos | A tela mudava o que a pessoa escreveu: "Rosa da Silva" aparecia "Rosa Da Silva" | Roteiro 52 | **Corrigido** |
+| D87 | P2 | Migração | A migração de integridade do Financeiro, se interrompida, não podia ser repetida | Leitura e falha provocada | **Corrigido**: roda numa transação |
+| D88 | P3 | Textos | Exemplos em inglês na Central de Ajuda; campo citado em inglês na recusa ("Value deve ser…"); listas unidas por "and" | Roteiros 50 e 55 | **Corrigido** |
+| D89 | P3 | Acessibilidade | Botões só com ícone sem nome em campanhas, filtros, artigos, empresa, conversa e painel do contato | Roteiros 51 e 54 | **Corrigido** |
 
 ## Salesbot — auditoria
 
@@ -692,14 +700,59 @@ crua, inglês, botão sem nome, tela vazia, erro HTTP e erro de console.
 | Editar um contato e recarregar | Persiste |
 | Criar regra de automação incompleta | A tela aponta os três campos que faltam |
 
-**Não percorrido:** as 85 rotas com parâmetro uma a uma (as de negociação,
-proposta, financeiro, Pix, agente e fluxo foram usadas nas etapas B a D),
-filtros avançados da lista de conversas, criação de campanha de chat e
-publicação de artigo na Central de Ajuda.
+### Telas que faltavam (roteiros 50 a 55)
 
-**Decisão pendente do responsável:** o vendedor **vê** saldos e lançamentos e
-exporta o CSV do Financeiro, sem poder alterar. É a regra registrada desde a
-fase 5. Para muitas empresas essa informação é reservada.
+| Tela | O que foi feito | Resultado |
+|---|---|---|
+| Filtros da lista de conversas | Aplicar, combinar dois critérios, critério sem valor, remover, limpar, salvar como pasta e recarregar | Passou |
+| Campanha de chat | Cancelar, criar, recarregar, endereço inválido, editar, desistir de excluir, excluir | Passou |
+| Central de Ajuda | Criar categoria, escrever, recarregar e publicar artigo; o rascunho não aparece no site público | Passou |
+| 80 rotas com parâmetro | Abertas com registros reais. As do Captain, Copilot, monitores e capacidade (Enterprise) voltam às conversas | Sem erro nem estouro |
+| 53 dessas rotas | Abertas com um registro inexistente | D85 corrigido |
+
+**Não exercitado:** campanha e análise de WhatsApp (dependem de um número
+conectado) e detalhe de uma exportação concluída.
+
+## Permissões financeiras
+
+Usam a lista de permissões que o painel já lia; não há sistema paralelo. O
+servidor decide, e a tela só esconde o que ele recusaria.
+
+| Permissão | Permite |
+|---|---|
+| Ver | Visão geral, lançamentos, contas, categorias e todas as cobranças |
+| Criar e editar | Lançamentos **previstos** |
+| Confirmar | Marcar como recebido ou pago; conciliar |
+| Corrigir | Estornar e alterar o que já foi confirmado, com motivo |
+| Exportar | Planilhas do Financeiro |
+
+- Qualquer uma inclui "Ver". Administradores têm todas. Contas e categorias:
+  só administradores.
+- **Sem permissão:** a pessoa vê a cobrança Pix da negociação dela, ou a que
+  criou. Nunca despesas nem saldos. Nos demais lugares aparece que há
+  pagamentos reservados, sem valor.
+- A receber e a pagar não têm permissões separadas, porque o saldo e os
+  indicadores juntam as duas.
+- O valor ganho por vendedor nos relatórios de vendas segue a opção de
+  visibilidade das negociações, que já existia.
+- **Quem já usa:** agentes ficam sem acesso até um administrador conceder.
+
+## Isolamento das conversas
+
+A varredura anterior (322 tentativas) não cobria conversas.
+`spec/requests/conversation_isolation_spec.rb` lê as rotas do próprio sistema,
+então uma rota nova entra sozinha.
+
+| Quem tenta | O quê | Resultado |
+|---|---|---|
+| Agente fora da caixa; administrador de outra empresa, pela conta alheia e pela própria | Toda rota de conversa, mensagem, anexo, rascunho, etiqueta, participante, memória e sugestão da IA | 401, 403 ou 404, sem conteúdo e sem alteração |
+| Os mesmos | Cerca de 20 listas, buscas, filtros avançados, ação em massa e vínculo com negociação | Nada da conversa aparece |
+| Agente que saiu da caixa | Conversa, notificações antigas e eventos ao vivo | Perde o acesso na hora |
+| Contato no site | Nota privada | Não chega |
+
+**Limite:** o endereço de um anexo é assinado e não se adivinha, mas abre sem
+login para quem o tiver e não é revogado. É o desenho do Chatwoot. Contatos são
+visíveis a todos os agentes da empresa, também por desenho.
 
 ## Etapa H: homologação integrada
 
@@ -711,25 +764,19 @@ acesso à VPS.
 | RSpec completo | 10.709 exemplos. 11 falhas, todas explicadas: 8 dependem de resolver `example.com` (passam com o endereço definido), 2 do instalador exigem `bash`, ausente no laboratório (falham igual na beta.20), e 1 esperava um aviso onde agora há dois, corrigida e reexecutada |
 | Vitest completo | 6.297 testes em 715 arquivos, 0 falhas |
 | ESLint em todo o front-end e RuboCop nos 194 arquivos Ruby alterados | 0 erros |
-| E2E no Chromium | Jornadas da secretária, do vendedor e de continuidade, visões salvas, listas e módulos: passaram. 5 testes originais do Chatwoot falham porque esperam o título "Chatwoot", inglês e `/dashboard`; a CI não os usa |
-| Dependências | `bundle-audit`: nenhuma sem exceção registrada. `pnpm audit`: 2 moderadas (`semver`, `postcss-selector-parser`), lentidão com texto malicioso que não vem de clientes |
+| E2E no Chromium | Jornadas da secretária, do vendedor e de continuidade, visões salvas, listas e módulos: passaram. Os 5 testes originais do Chatwoot, que esperavam outro título, inglês e `/dashboard`, foram ajustados ao EIXO sem perder verificações, passam e entraram na CI |
+| Dependências | `bundle-audit`: nenhuma sem exceção registrada. `pnpm audit`: nenhuma, depois de atualizar cinco pacotes. Nenhum deles vai como pacote na imagem de produção; o `axios` e o `semver` entram no JavaScript do painel |
 | Brakeman | 21 avisos, nenhum novo; a beta.20 tinha 22. Os 8 de confiança alta são antigos; os de `send` usam lista fechada de valores e os do perfil só alcançam vínculos da própria pessoa |
 | Imagem de produção | Montada com o lockfile real; subiu com banco novo, Rails e Sidekiq prontos, revisão gravada |
 | Migração desde a beta.20 | Assinatura dos dados financeiros idêntica antes e depois; o código da beta.20 volta a ler e gravar; a volta das migrações para no histórico financeiro, de propósito |
 | Isolamento | 322 tentativas em rotas com o id de outra empresa: 322 vezes "não encontrado". Controle com ids próprios: 55 respostas 200 |
 | Empresa simulada | 20 de 20, do cadastro ao estorno, também na imagem de produção: recusa Pix acima da proposta, aviso falso, valor ambíguo e estorno excessivo; aviso repetido gera um lançamento; saldo final 200,00 |
 
-A varredura de isolamento não cobre conversas, porque o número delas é
-próprio de cada empresa, nem recursos Enterprise.
-
 ### Para publicar (quando autorizado)
 
-- A beta.21 **exige `db:migrate`** (quatro migrações, só acréscimos). O roteiro
-  da beta.20 nunca rodava migração, então precisa mudar.
-- Voltar à beta.20 é seguro sem desfazer as migrações.
-- `deepseek-chat` foi desativado pelo provedor: conferir a configuração salva.
-- Avisar os usuários: valores preenchem a partir dos centavos (`600` é
-  R$ 6,00), e a exportação usa `;`.
+Procedimento, impacto para quem já usa e volta à beta.20 em
+[BETA_21_PUBLICACAO_CONTROLADA.md](BETA_21_PUBLICACAO_CONTROLADA.md). Formato
+dos valores em [VALORES_EM_DINHEIRO.md](VALORES_EM_DINHEIRO.md).
 
 ### Limitações
 
@@ -744,5 +791,5 @@ próprio de cada empresa, nem recursos Enterprise.
 
 ## Próxima ação
 
-Decisões do responsável: autorizar ou não a avaliação paga com modelo real, a
-visibilidade do Financeiro para vendedores e a publicação da beta.21.
+CI remota no PR, avaliação paga do agente (até US$ 2) e relatório de prontidão.
+Merge, tag, publicação e reativação da IA continuam sem autorização.
