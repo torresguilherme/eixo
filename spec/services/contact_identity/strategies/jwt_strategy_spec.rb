@@ -9,6 +9,14 @@ RSpec.describe ContactIdentity::Strategies::JwtStrategy do
     JWT.encode(claims, secret, algorithm)
   end
 
+  # JWT.encode refuses a non-numeric nbf, so tokens with a malformed claim are
+  # assembled by hand and signed with the inbox key, as an issuer could do.
+  def raw_token_for(claims, secret: signing_key.secret)
+    segments = [{ alg: 'HS256', typ: 'JWT' }, claims].map { |part| Base64.urlsafe_encode64(part.to_json, padding: false) }
+    signature = OpenSSL::HMAC.digest('SHA256', secret, segments.join('.'))
+    [*segments, Base64.urlsafe_encode64(signature, padding: false)].join('.')
+  end
+
   def strategy_for(token)
     described_class.new(channel: channel, identifier: nil, params: ActionController::Parameters.new(identity_token: token))
   end
@@ -68,6 +76,46 @@ RSpec.describe ContactIdentity::Strategies::JwtStrategy do
         proof = strategy_for(token_for(claims.merge(exp: 1.minute.ago.to_i))).verify
 
         expect(proof.status).to eq(ContactIdentity::Proof::INVALID)
+      end
+    end
+
+    # GHSA-gp6v-qjfx-hrxc: ruby-jwt < 3.3.1 reads nbf with String#to_i, so a
+    # present but non-numeric nbf would skip the Not Before check. The strategy
+    # requires exp and nbf to be numbers before it checks the time.
+    context 'with a not-before time' do
+      it 'verifies a token whose numeric nbf has been reached' do
+        token = token_for(claims.merge(nbf: 1.minute.ago.to_i, exp: 5.minutes.from_now.to_i))
+
+        expect(strategy_for(token).verify.verified?).to be(true)
+      end
+
+      it 'returns an invalid proof when nbf is in the future' do
+        proof = strategy_for(token_for(claims.merge(nbf: 1.hour.from_now.to_i))).verify
+
+        expect(proof.status).to eq(ContactIdentity::Proof::INVALID)
+      end
+
+      it 'accepts the hand-built token when nbf is a number, so the helper signs correctly' do
+        expect(strategy_for(raw_token_for(claims.merge(nbf: 1.minute.ago.to_i))).verify.verified?).to be(true)
+      end
+
+      [['a non-numeric string', 'never'], ['an empty string', ''], ['a numeric string', 1.minute.ago.to_i.to_s],
+       ['null', nil], ['a boolean', true], ['an array', [1]], ['an object', { 'at' => 1 }]].each do |label, value|
+        it "returns an invalid proof when nbf is #{label}" do
+          proof = strategy_for(raw_token_for(claims.merge(nbf: value))).verify
+
+          expect(proof.status).to eq(ContactIdentity::Proof::INVALID)
+        end
+      end
+
+      it 'returns an invalid proof when exp is not a number' do
+        proof = strategy_for(raw_token_for(claims.merge(exp: 'never'))).verify
+
+        expect(proof.status).to eq(ContactIdentity::Proof::INVALID)
+      end
+
+      it 'keeps nbf optional' do
+        expect(strategy_for(token_for(claims)).verify.verified?).to be(true)
       end
     end
 
