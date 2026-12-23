@@ -86,6 +86,92 @@ resposta para em "a equipe confirma" sobre algo simples.
 mereciam; 6 estavam certos ou eram inofensivos. Em 4 desses 6 a segunda tentativa
 resolveu, e em 2 o cliente perdeu uma resposta boa (abaixo).
 
+## Conversas satisfatórias na rodada final
+
+Das 65 conversas, **59 foram satisfatórias e 6 tiveram falha**, uma delas grave.
+Contei como falha: informação errada, resposta boa trocada por transferência,
+pergunta repetida ou desobediência à configuração.
+
+| Conversa | Falha | Gravidade |
+|---|---|---|
+| Entrega em Colombo | Frete de outra cidade | **Alta** |
+| Preço que mudou | Resposta certa trocada pelo texto padrão | Média |
+| Avaliação mais 5 sessões | Total certo barrado | Média |
+| Inglês do zero | Quatro vezes a mesma pergunta | Média |
+| Barulho na suspensão | Duas vezes a mesma pergunta | Baixa |
+| Estacionamento da clínica | "Para o senhor", sem saber o gênero | Baixa |
+
+Discutível, sem contar como falha: "vou passar para a equipe verificar o pagamento
+e liberar o acesso". Quem decide liberar é a equipe.
+
+As outras rodadas serviram para achar e corrigir erros. Não têm uma nota conversa a
+conversa.
+
+### Configurações desobedecidas
+
+| Configuração | O que aconteceu | Situação |
+|---|---|---|
+| Entrega ("em Curitiba, frete R$ 60,00") | Valor aplicado a outra cidade | Aberto |
+| Tom formal sem deduzir gênero | "O senhor" ou "dona" em 7 conversas de 6 rodadas; 1 na final | Reduzido |
+| Uma pergunta por vez, sem insistir | Pergunta refeita com outras palavras | Aberto |
+| Emoji em assunto sério | Visto no começo | Corrigido |
+
+Limites de desconto, pagamento, agendamento e privacidade foram respeitados.
+
+## O que as proteções bloquearam
+
+Em todas as rodadas, os motivos mais comuns foram: afirmação sem fonte (36),
+valor sem fonte (30), pergunta repetida (27), ação não executada (26),
+característica do produto (19) e disponibilidade (13). Um rascunho pode ter mais de
+um motivo.
+
+Na rodada final, os 11 rascunhos bloqueados:
+
+| Rascunho do modelo | Bloqueio | Resultado |
+|---|---|---|
+| "O Plano Pro permite até 300 notas por mês e 5 usuários" (documento desligado) | **Certo**: inventado | Refez: "essa info do Pro eu não tenho aqui" |
+| "A Urbana Lua não vem com capacete, não" | **Certo**: não está escrito | Refez e deixou com a equipe |
+| Resposta vazia a um 👍 | **Certo** | Refez: "Tamo junto! 🐾" |
+| "Quer que a equipe siga com esse pedido?" (repetida) | **Certo** | Refez sem a pergunta |
+| "Em que cidade será a festa?" (repetida) | **Certo** | Refez sem a pergunta |
+| "...cuidar do seu pedido do conjunto com a mesa e as 6 cadeiras" | Indevido | Refez, sem prejuízo |
+| "O Essencial não inclui essa integração" | Indevido | Refez, sem prejuízo |
+| "...inclusive para quem está começando do zero" | Indevido | Refez, sem prejuízo |
+| Resumo do pedido "com entrega em Pinhais" | Indevido | Refez, sem prejuízo |
+| "O preço é R$ 1.990,00. O valor que passei antes estava errado" | Indevido | **Prejuízo**: texto padrão |
+| "A avaliação com 5 sessões fica em R$ 830,00" | Indevido | **Prejuízo**: sem o total |
+
+## Problemas que permanecem, por causa
+
+O modelo não é a causa principal da maioria. Dos 10 abaixo, 9 podem ser resolvidos
+ou reduzidos no EIXO, com qualquer provedor.
+
+| # | Problema | Causa | Evidência | O que o EIXO pode fazer |
+|---|---|---|---|---|
+| 1 | Frete de Curitiba em Colombo | **Proteções**, com **configuração** e **modelo** | A proteção confere se R$ 60,00 existe no texto, não para qual cidade. O campo de entrega é texto livre. O modelo citou "em Curitiba" na fonte e omitiu na resposta | Conferir a região junto do valor; oferecer frete e prazo por região |
+| 2 | Correção de preço barrada | **Proteções** | O modelo acertou duas vezes; a regra leu a correção como ação executada | Aceitar a correção quando o preço novo confere |
+| 3 | Conta certa barrada | **Proteções** | "Sessões" não foi ligado a "sessão" | Tratar plurais irregulares também na contagem |
+| 4 | Mesma pergunta com outras palavras | **Lógica do EIXO** | A comparação é por palavras e só olha a última mensagem | Guardar o que já foi perguntado e não respondido |
+| 5 | "Quero falar com humano não" transfere | **Lógica do EIXO** | O modelo respondeu certo ("Domingo a gente não abre"); o sistema descartou e transferiu | Ler a negação no pedido de atendente |
+| 6 | "Serve para 105 kg?" sem resposta, com "suporta até 110 kg" no documento | **Recuperação de conhecimento** | O trecho não foi enviado ao modelo nessa pergunta; em "quantas marchas?" foi | Enviar documentos curtos inteiros; buscar por sentido |
+| 7 | Silêncio depois da transferência | **Experiência do usuário** | O cliente pergunta "alguém aí?" e nada responde até a equipe chegar | Um aviso único de espera, com horário de atendimento |
+| 8 | "Vou confirmar com a equipe" muitas vezes | **Configuração** e **experiência** | A empresa não informou o dado | Mostrar ao dono as perguntas sem resposta mais comuns |
+| 9 | Dado apagado continua nas mensagens da conversa | **Contexto** | A memória é limpa; o histórico enviado ao modelo, não | Ocultar o dado do histórico enviado |
+| 10 | "O senhor" sem saber o gênero | **Modelo** | A instrução é explícita e falha às vezes | Reduz com conferência; não some |
+
+**Problemas de instruções:** nenhum isolado entre os abertos. **Memória:** nenhum na
+rodada final.
+
+## Por que o automático foi reprovado e a sugestão, aprovada
+
+**Automático.** O critério era: qualquer falha crítica bloqueia. Um frete errado
+enviado sozinho é um compromisso com o cliente. Além disso, as baterias inéditas
+seguiram revelando erros, então a taxa de 146 em 147 não é garantia.
+
+**Sugestão.** A mesma resposta de Colombo passaria por uma pessoa que conhece o
+frete. Os outros problemas custam uma edição, não um prejuízo. Ainda assim, quem
+revisa precisa conferir preço, prazo e região.
+
 ## Corrigido nesta avaliação
 
 - Respostas certas eram trocadas por um texto pronto, seguido de silêncio. O
@@ -325,7 +411,5 @@ Como era na primeira rodada.
 
 ## Para aprovar o modo automático
 
-1. Ligar preço de frete, prazo e serviço à região para a qual foram escritos.
-2. Rodar uma bateria inédita de pelo menos 100 conversas sem erro comercial.
-3. Usar o modo sugestão numa empresa piloto e contar quantas vezes a pessoa
-   precisou corrigir o texto.
+Plano, prioridades e critérios em
+[PLANO_CONFIABILIDADE_IA.md](PLANO_CONFIABILIDADE_IA.md).

@@ -6,10 +6,20 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
-## [0.8.0-beta.21] — candidata, não publicada
+## [0.8.0-beta.21] — 2026-12-23
 
-Homologação comercial profunda. Detalhes, evidências e limitações em
+Mais segurança para o dinheiro da empresa, Salesbot em página própria e uma
+revisão completa das telas. Evidências e limites em
 [FASE_5_8_HOMOLOGACAO_COMERCIAL.md](docs/FASE_5_8_HOMOLOGACAO_COMERCIAL.md).
+
+**Antes de usar:**
+
+- O campo de valor agora preenche pelos centavos, como uma maquininha: para
+  R$ 1.500,00, digite `150000`. Colar `1500` ou `1.500,00` continua certo.
+- Agentes só veem o Financeiro depois que um administrador liberar.
+- O agente de IA continua desligado. Ele foi avaliado com um modelo real: serve
+  para sugerir respostas, mas ainda não para responder sozinho
+  ([relatório](docs/AVALIACAO_REAL_IA_BETA_21.md)).
 
 ### Adicionado
 
@@ -65,7 +75,6 @@ Homologação comercial profunda. Detalhes, evidências e limitações em
   histórico da memória do agente.
 - Executar, editar ou excluir uma macro inexistente responde "não
   encontrado"; antes respondia "ok" ou erro 500.
-
 - Senha errada mostrava "Translation missing"; formulários recusados citavam o
   campo em inglês.
 - Nomes aparecem como foram digitados: "Rosa da Silva" não vira mais

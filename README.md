@@ -77,10 +77,11 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão estável publicada é a **0.7.3**. A **0.8.0-beta.20** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
+A versão estável publicada é a **0.7.3**. A **0.8.0-beta.21** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.8.0-beta.21** — segurança financeira: permissões e histórico no Financeiro, valores consistentes, Salesbot em página própria e avaliação do agente de IA com modelo real.
 - **0.8.0-beta.20** — maturidade do produto: primeiro acesso guiado até o primeiro Pix, permissões revistas, acessibilidade e português do Brasil.
 - **0.8.0-beta.19** — produtividade comercial: busca global, visões salvas e compartilhadas, campos personalizados, colunas, edição em massa e atalhos.
 - **0.8.0-beta.18** — unificação visual: componentes, cores e estados padronizados em todas as telas.
