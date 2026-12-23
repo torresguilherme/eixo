@@ -6,6 +6,52 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.21] — candidata local, não publicada
+
+Homologação comercial profunda. Detalhes, evidências e limitações em
+[FASE_5_8_HOMOLOGACAO_COMERCIAL.md](docs/FASE_5_8_HOMOLOGACAO_COMERCIAL.md).
+
+### Adicionado
+
+- Salesbot: editor de fluxo em página própria. O que está desenhado é o que
+  executa.
+- Agente de IA: estado real na tela, retomada da conversa depois que uma
+  pessoa atende, e recusa de promessas sem fonte sobre preço, prazo, estoque
+  ou pagamento.
+- Webhooks mostram a última entrega e o motivo da falha, aceitam um envio de
+  teste e avisam os administradores quando param.
+- Financeiro: histórico de alterações, estorno e motivo obrigatório para
+  mudar um lançamento confirmado.
+- Importação aceita planilhas do Excel em português, com `;`, acentos e
+  cabeçalhos como "Nome" e "Telefone".
+- O console do superadministrador registra no log quem mudou o quê.
+
+### Alterado
+
+- Exportações em português usam `;` e vírgula decimal, para abrir direto no
+  Excel. Quem lê esses arquivos por programa precisa ajustar o separador.
+- Valores ambíguos, como `1.500`, são recusados pela API com explicação.
+- Modelo padrão da DeepSeek passa a `deepseek-flash`. Quem salvou
+  `deepseek-chat` precisa escolher outro: o provedor o desativou.
+- A tela antiga do agente em Configurações leva à Central.
+
+### Corrigido
+
+- Empresa suspensa não envia mais nada aos clientes: automações, Salesbot,
+  campanhas, lembretes e IA param.
+- Salesbot não repete mensagens sem parar quando um salto volta ao início.
+- Uma falha passageira do Google Agenda não derruba mais a conexão.
+- Telefone sem código do país em contas brasileiras recebe +55, e não o
+  código de outro país.
+- Endereços de recursos de outra edição não abrem mais telas com erro.
+- Quando o servidor recusa uma cobrança Pix, uma conciliação ou um envio, a
+  tela mostra o motivo, e não só "não foi possível".
+
+### Migrações
+
+Quatro, todas de acréscimo: contadores do Salesbot, histórico e colunas de
+integridade do Financeiro, e última entrega dos webhooks.
+
 ## [0.8.0-beta.20] — 2026-12-22
 
 Maturidade do produto: primeiro acesso, clareza, permissões,

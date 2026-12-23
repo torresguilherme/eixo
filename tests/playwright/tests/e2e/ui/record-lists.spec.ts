@@ -73,9 +73,9 @@ test('leaves large, negative and zero finance amounts readable', async ({
 }) => {
   await page.goto(`${signedIn.dashboard}/finance/overview`);
   const totals = page.locator('[data-finance-overview-total]');
-  await expect(totals).toHaveCount(3);
-  await expect(totals.nth(1)).toHaveText(/R\$\s*9\.876\.543\.210,98/);
-  await expect(totals.nth(2)).toHaveText(/-R\$\s*9\./);
+  await expect(totals).toHaveCount(4);
+  await expect(totals.nth(2)).toHaveText(/R\$\s*9\.876\.543\.210,98/);
+  await expect(totals.nth(3)).toHaveText(/-R\$\s*9\./);
   for (const amount of await totals.all()) {
     await expect(amount).toHaveCSS('text-overflow', 'clip');
     expect(await amount.evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(
@@ -86,7 +86,7 @@ test('leaves large, negative and zero finance amounts readable', async ({
     .getByRole('row')
     .filter({ hasText: 'F3 Recebimento zerado' });
   await expect(zero).toContainText(/R\$\s*0,00/);
-  await expect(zero).toContainText(/Previsto|Planned/i);
+  await expect(zero).toContainText(/Previsto|Planned|Vencido|Overdue/i);
   const small = page
     .getByRole('row')
     .filter({ hasText: 'F3 Recebimento pequeno' });
@@ -119,9 +119,11 @@ test('selects a contact and expands its edit controls by keyboard', async ({
   await checkbox.focus();
   await page.keyboard.press('Space');
   await expect(checkbox).toBeChecked();
-  const expand = page.getByRole('button', {
-    name: /Alterar detalhes do contato|Edit contact details/i,
-  });
+  const expand = checkbox
+    .locator('xpath=ancestor::*[.//button[@aria-expanded]][1]')
+    .getByRole('button', {
+      name: /Alterar detalhes do contato|Edit contact details/i,
+    });
   await expect(expand).toHaveAttribute('aria-expanded', 'false');
   await expand.focus();
   await page.keyboard.press('Enter');

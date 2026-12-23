@@ -234,7 +234,9 @@ const handlePixSubmit = async ({ payload }) => {
     await openCharge(data.payload.id);
   } catch (error) {
     useAlert(
-      error.response?.data?.error || t('PROPOSALS.DETAIL.GENERATE_PIX_ERROR')
+      error.response?.data?.error ||
+        error.response?.data?.message ||
+        t('PROPOSALS.DETAIL.GENERATE_PIX_ERROR')
     );
   } finally {
     isPixSubmitting.value = false;

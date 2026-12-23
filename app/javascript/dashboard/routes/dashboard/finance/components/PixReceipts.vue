@@ -46,7 +46,9 @@ const reconcile = async receipt => {
     await load(beforeId.value);
   } catch (error) {
     useAlert(
-      error.response?.data?.error || t('FINANCE.PIX_RECEIPTS.RECONCILE_ERROR')
+      error.response?.data?.error ||
+        error.response?.data?.message ||
+        t('FINANCE.PIX_RECEIPTS.RECONCILE_ERROR')
     );
   } finally {
     reconcilingId.value = null;

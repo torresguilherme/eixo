@@ -62,7 +62,7 @@ test('seller reviews and sends a proposal and two Pix links from the commercial 
       .getByRole('button', { name: 'Criar negociação', exact: true })
       .click();
     await page.getByLabel('Nome', { exact: true }).fill(name);
-    await page.getByLabel('Valor (opcional)').fill('1800');
+    await page.getByLabel('Valor (opcional)').fill('1800,00');
     await page.getByRole('button', { name: 'Criar', exact: true }).click();
     await expect(
       page.getByRole('link', { name, exact: true }).first()
@@ -98,7 +98,7 @@ test('seller reviews and sends a proposal and two Pix links from the commercial 
     .click();
   await page.getByRole('textbox', { name: /^Título$/ }).fill(proposalTitle);
   await page.getByRole('textbox', { name: /^Nome$/ }).fill('Identidade visual');
-  await page.getByLabel(/Preço unitário/).fill('1800');
+  await page.getByLabel(/Preço unitário/).fill('1800,00');
   const proposalSaved = page.waitForResponse(
     response =>
       response.request().method() === 'POST' &&
@@ -212,7 +212,7 @@ test('seller reviews and sends a proposal and two Pix links from the commercial 
     const form = page.getByRole('dialog');
     const amountInput = form.getByLabel(/^Valor|^Amount/).first();
     if (amount) await amountInput.fill(amount);
-    else await expect(amountInput).toHaveValue('1200');
+    else await expect(amountInput).toHaveValue(/^R\$\s*1\.200,00$/);
     const saved = page.waitForResponse(
       response =>
         response.request().method() === 'POST' &&
@@ -228,7 +228,7 @@ test('seller reviews and sends a proposal and two Pix links from the commercial 
     return charge;
   };
 
-  const deposit = await createPix('600');
+  const deposit = await createPix('600,00');
   await prepareAndSend(deposit.public_path, 'pix-sinal-rascunho');
   await panel();
   await confirm(deposit.id);

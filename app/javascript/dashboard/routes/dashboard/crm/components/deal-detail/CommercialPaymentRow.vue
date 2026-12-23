@@ -52,7 +52,9 @@ const reconcile = async () => {
     useAlert(t('FINANCE.PIX_RECEIPTS.RECONCILED'));
   } catch (error) {
     useAlert(
-      error.response?.data?.error || t('FINANCE.PIX_RECEIPTS.RECONCILE_ERROR')
+      error.response?.data?.error ||
+        error.response?.data?.message ||
+        t('FINANCE.PIX_RECEIPTS.RECONCILE_ERROR')
     );
   } finally {
     saving.value = false;

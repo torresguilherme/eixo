@@ -75,7 +75,7 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
   # GET: the AI in use (never the key itself). PUT: choose provider, key and
   # model; the key is checked with the provider before it is saved.
   def provider
-    return render(json: provider_payload) if request.get?
+    return render(json: provider_payload) if request.get? || request.head?
 
     settings = provider_settings
     result = AiProviders::ModelsService.new(provider: settings[:provider], api_base: endpoint_for(settings),

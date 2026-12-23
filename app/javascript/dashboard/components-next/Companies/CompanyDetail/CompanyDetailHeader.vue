@@ -92,6 +92,7 @@ const handleRefresh = async () => {
     }
     useAlert(
       error.response?.data?.error ||
+        error.response?.data?.message ||
         t('COMPANIES.DETAIL.PROFILE.MESSAGES.REFRESH_ERROR')
     );
   }
