@@ -41,6 +41,15 @@ problemas foram reproduzidos diretamente no laboratório.
 | D12 | P3 | Salesbot | Etiquetas do modelo de qualificação em inglês (hot e nurture) | Laboratório, cenário 4 | **Corrigido**: quente e nutrir |
 | D13 | P2 | Salesbot | Salvar logo depois de escolher o modelo de proposta gravava o fluxo sem a etapa, porque os funis ainda carregavam | Laboratório, conexão lenta | **Corrigido** em `a293aeac84`: salvar espera a escolha |
 | D5 | P2 | Salesbot | Uma falha de envio numa etapa de mensagem era registrada como "agent_replied" | A etapa falhava, o laço continuava e a checagem seguinte sobrescrevia o motivo | **Corrigido** em `d4ec3cfd4f` |
+| D14 | P1 | Financeiro e todos os valores | Digitar "1.500,00" num campo de valor gravava R$ 1,50: o campo era `type="number"`, que lê o ponto como vírgula decimal. Colar não funcionava | Chromium, formulário de lançamento: "1.500,00" virava `1.5`, "R$ 1.500,00" virava `1.5`, colar "1.500,50" deixava o campo vazio (`tmp/f58-out/09`) | **Corrigido** em `1c73de9c49`: componente único `MoneyInput` em 17 campos, valor enviado como texto decimal exato |
+| D15 | P1 | API de valores | O Rails convertia "1.500,00" em 1,5 e "R$ 10" em 0 e gravava sem erro | `ActiveRecord::Type::Decimal.new.cast("1.500,00")` → `1.5` no laboratório | **Corrigido** em `1c73de9c49`: `CanonicalMoney` recusa qualquer texto fora de "1500.50" nos 12 modelos com dinheiro |
+| D16 | P1 | Financeiro | Um recebimento pago, inclusive o lançado por um Pix, podia ser excluído com um clique, sem deixar rastro | `TransactionsController#destroy` sem verificação; não havia histórico de alterações (o `audited` aponta para uma classe Enterprise que não existe) | **Corrigido** em `1c73de9c49`: lançamento pago não se exclui (422 com explicação); histórico de criação, alteração e exclusão com autor e valores antes e depois |
+| D17 | P2 | Financeiro | Lançamento novo sem valor era salvo como R$ 0,00 | `validates :amount, >= 0` e o formulário mandava 0 para o campo vazio | **Corrigido** em `1c73de9c49`: valor acima de zero para novo lançamento ou valor alterado; lançamentos antigos com zero continuam editáveis |
+| D18 | P2 | Financeiro | Enter no formulário durante o salvamento enviava de novo; "Marcar como pago" aceitava clique duplo | O botão com `is-loading` não fica desabilitado | **Corrigido** em `1c73de9c49`: guardas no envio e no "Marcar como pago". Clique duplo em Salvar no navegador criou um lançamento só; clique duplo em Marcar como pago, uma alteração só |
+| D19 | P3 | Financeiro | Página do lançamento dizia "Contas" para a conta única do lançamento | Captura 390 escuro | **Corrigido** em `1c73de9c49`: "Conta" |
+| D20 | P3 | CRM | Visão geral mostra "Taxa de conversão 0.0%" com ponto em pt-BR | Captura `tmp/f58-out/13/02-falha.png` | Aberto, para a Etapa G |
+| D21 | P2 | CRM | "Previsão ponderada R$ 0,00" com 8 negociações abertas somando R$ 301.500,00 | Mesma captura | Aberto, para a Etapa G: verificar se as etapas não têm probabilidade ou se o cálculo falha |
+| D22 | P3 | CRM | No funil, os botões do cadastro rápido aparecem cortados ("Adici…", "Canc…") | Captura `tmp/f58-out/13/02-kanban-rapido.png` | Aberto, para a Etapa G |
 
 ## Salesbot — auditoria
 
@@ -185,19 +194,96 @@ controller) com 414 exemplos e 0 falhas; Vitest do CRM com 227 testes e
 - **Automações simples:** as regras do mesmo evento continuam rodando em
   paralelo aos fluxos, por desenho. O editor não avisa sobre elas.
 
+## Unidade C1 — valores em dinheiro e regras do Financeiro
+
+### Inventário dos campos de valor
+
+| Tela | Campo | Moeda usada no campo |
+|---|---|---|
+| Financeiro, lançamento | Valor | Moeda da conta financeira escolhida |
+| Financeiro, conta | Saldo inicial (aceita negativo) | Moeda da conta |
+| Pix, cobrança | Valor | BRL |
+| CRM, negociação | Valor | Moeda escolhida na negociação |
+| CRM, funil (cadastro rápido) | Valor | Moeda padrão das negociações |
+| Conversa, nova negociação | Valor | Moeda padrão das negociações |
+| CRM, metas | Valor da meta (2 campos) | Moeda padrão das negociações |
+| Propostas, itens | Preço unitário e desconto do item | Moeda da proposta |
+| Propostas | Desconto geral, só quando o tipo é "valor fixo" (percentual continua número) | Moeda da proposta |
+| Catálogo, produto e variação | Preço e custo (4 campos) | Moeda do catálogo |
+| Catálogo, movimentação de estoque | Custo unitário | Moeda do catálogo |
+| Rastreamento, campanha | Orçamento e gasto | Moeda da campanha |
+| Rastreamento, link | Investimento | Moeda do rastreamento |
+
+Ficou de fora o orçamento mensal da IA (`UsagePanel`), que é campo de
+texto com custo em dólar: será visto na Etapa D.
+
+### O que mudou
+
+- `MoneyInput` (`components-next/input`) é o único campo de dinheiro.
+  Digitar preenche a partir dos centavos (1 → R$ 0,01, 123456 →
+  R$ 1.234,56), apagar tira o último dígito, letras são recusadas e
+  colar lê o valor como foi escrito ("1500", "1500,5", "1.500,50",
+  "1,500.50", "R$ 1.500,00"). O valor vive em centavos inteiros e sai
+  como texto decimal ("1500.50"); não passa por float. O formato segue
+  o idioma da pessoa e a moeda do registro, sem forçar BRL.
+- `helper/money.js` reúne leitura, conversão e formato; os payloads de
+  negociação, catálogo, propostas, rastreamento, metas, Pix e Financeiro
+  usam `toMoneyParam`.
+- No servidor, `CanonicalMoney` recusa valores fora do formato e
+  `FinanceTransactionHistory` grava cada mudança nos campos de dinheiro
+  em `finance_transaction_changes` (migração local
+  `20261223120000`). O histórico aparece na página do lançamento.
+- Lançamento pago não se exclui: o botão some da lista e a API responde
+  422 com a explicação.
+
+### Regras financeiras verificadas
+
+| Regra | Como foi verificada |
+|---|---|
+| Proposta aceita não é pagamento | `PaymentSummary` compara com o total da proposta e só conta Pix pago e receita paga (spec existente, 10 casos) |
+| Ganho não é recebimento total | Situação "none" com negociação ganha e nada recebido (spec existente) |
+| Parcial não quita | "treats a deposit as partial, never as settled" (spec existente) |
+| Sem recebimento duplicado | Pix pago não conta duas vezes pela receita que gera (spec existente); recebimento Pix trava valor e vínculos |
+| Recebimento confirmado não some | Novo: exclusão recusada para pago; histórico com autor |
+| Alterações rastreáveis | Novo: histórico de criação, alteração e exclusão, com valores antes e depois |
+| Clique duplo não duplica | Novo: guarda no envio; no navegador, 1 lançamento e 1 alteração após cliques duplos |
+| A IA não marca pagamento | Novo: spec que barra qualquer referência a lançamento ou Pix no código da IA, do Salesbot e das automações; o `Guard` já bloqueia respostas como "recebemos seu pagamento" |
+
+### Evidências
+
+- Navegador real, 1440 px (`tmp/f58-out/10-1440`): 8 de 8 verificações
+  de digitação e colagem; lançamento salvo com R$ 1.500,00 e lido assim
+  depois de recarregar; "Excluir" some depois de "Marcar como pago".
+- Banco do laboratório: um lançamento (651) após clique duplo em Salvar;
+  histórico com "created" e uma única "updated" (Previsto → Pago).
+- Página do lançamento a 1440 claro e 390 escuro
+  (`tmp/f58-out/12-*`): histórico em ordem, autor, valores, sem rolagem
+  horizontal.
+- Proposta e funil (`tmp/f58-out/13`): R$ 2.500,00 e R$ 999,90
+  digitados.
+- RSpec: 2.255 exemplos dos módulos com dinheiro, 0 falhas; specs novos
+  de `CanonicalMoney`, histórico, exclusão e a cerca da IA.
+- Vitest: suíte completa, 6.248 testes, 0 falhas; ESLint sem erros;
+  RuboCop sem ofensas.
+
+### Mudanças de comportamento para comunicar
+
+- Os campos de valor preenchem pelos centavos: para R$ 1.500,00,
+  digita-se 150000 ou cola-se "1500".
+- Lançamento pago não pode ser excluído; volta-se para "Previsto" antes,
+  e a mudança fica no histórico.
+- Lançamento novo precisa de valor maior que zero.
+- A API recusa valores como "1.500,00"; integrações devem mandar
+  "1500.00".
+
 ## Próxima ação
 
-Etapa C, Financeiro:
+Etapa C, restante:
 
-1. Inventário das telas e regras.
-2. Componente único de valor em dinheiro: digitação em centavos, colar
-   "1500", "1500,5" e "1.500,50", formato pela moeda da conta e sem
-   float.
-3. Aplicar o componente em todos os campos de valor.
-4. Testes das regras financeiras:
-   - proposta aceita não é pagamento;
-   - ganho não é recebimento total;
-   - parcial não quita;
-   - sem recebimento duplicado;
-   - clique duplo não duplica;
-   - a IA não marca pagamento.
+1. Formulário de lançamento com revelação progressiva (o essencial
+   primeiro; contato, negociação, categoria e observações depois).
+2. Contas a receber e a pagar e fluxo de caixa realizado contra previsto:
+   conferir os números da visão geral com dados fictícios conhecidos.
+3. Pix: cobrança e conciliação com dados fictícios, sem provedor real.
+
+Depois, Etapa D (agente de IA).
