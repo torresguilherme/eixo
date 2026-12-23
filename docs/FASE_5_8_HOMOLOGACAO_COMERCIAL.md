@@ -99,6 +99,12 @@ problemas foram reproduzidos diretamente no laboratório.
 | D69 | P2 | Suspensão | A tela acusava "violação de políticas" até por inadimplência; o botão de suporte não fazia nada; não havia como sair | Roteiro 34 | **Corrigido**: texto neutro, sair e abrir outra empresa |
 | D70 | P2 | Superadministrador | Nenhuma ação do console deixava registro | Leitura do código | **Corrigido**: quem, o quê, alvo e IP no log, sem os valores enviados |
 | D71 | P3 | Superadministrador | Datas e avisos em inglês, "User #35", idioma da página inválido para leitores de tela | Roteiro 33 | **Corrigido**, inclusive na proposta e no Pix públicos |
+| D72 | P2 | Salesbot | Os pontos de ligação dos blocos apareciam como bolinhas brancas, sem borda nem seta; o nome do fluxo ficava desalinhado | Roteiro 35 | **Corrigido**; área de toque de 40 px |
+| D73 | P2 | Navegação | Endereços de recursos Enterprise (auditoria, SLA, papéis, capacidade, Captain, Copilot, monitores) abriam telas com erro 500 | Roteiro 36 | **Corrigido**: volta para as conversas; a API responde 404 |
+| D74 | P3 | Navegação | `/profile` e `/profile/mfa` em branco | Roteiro 36 | **Corrigido** |
+| D75 | P3 | Relatórios | No celular, título espremido e números sobrepostos; "17-Dec" nos gráficos | Roteiro 36 a 390 px | **Corrigido**; datas em português também na busca e no encaminhamento de e-mail |
+| D76 | P3 | Acessibilidade | Botões só com ícone sem nome (paginação, som, notificações, ícone da equipe) | Roteiro 38 | **Corrigido** |
+| D77 | P3 | Textos e atrito | Botão "Enviar" que salvava, "Publico", unidade obrigatória vazia em produto novo | Roteiros 40 e 41 | **Corrigido** |
 
 ## Salesbot — auditoria
 
@@ -576,7 +582,7 @@ erros.
 | D — agente de IA | Feito; falta só a avaliação com modelo real, que depende de autorização |
 | E — integrações | Concluída |
 | F — painel administrativo | Concluída |
-| G — demais telas, inclusive as herdadas | Não iniciada, fora D20 a D22 |
+| G — demais telas, inclusive as herdadas | Concluída |
 | H — homologação integrada | Não iniciada |
 
 ## Etapa E: integrações
@@ -636,7 +642,54 @@ mudou.
 
 **Limitações**: sem tela de auditoria; limites por conta exigem Enterprise.
 
+## Etapa G: tela por tela
+
+### Salesbot: o desenho é o que executa (roteiro 35)
+
+Fluxo de 4 mensagens montado do zero com o mouse, no Chromium:
+
+| Ação na tela | Resultado |
+|---|---|
+| Criar A, B, C e D | Ordem A, B, C, D |
+| Arrastar B e D | Movem na medida exata; a ordem não muda |
+| Ligar A→C e C→D | Ordem A, C, D, B |
+| Salvar, ativar e recarregar | Desenho idêntico |
+| Uma conversa nova inicia o fluxo | Enviado: **A, C, D, B** |
+| Cortar a ligação D→B | Entra um fim; o bloco B recebe o aviso "nunca é alcançada" |
+| Salvar e iniciar outra conversa | Enviado: **A, C, D** |
+| Organizar | Alinha os blocos; a ordem não muda |
+
+### Todas as rotas (roteiro 36)
+
+115 rotas sem parâmetro, conferidas quanto a estouro, chave de tradução
+crua, inglês, botão sem nome, tela vazia, erro HTTP e erro de console.
+
+| Passagem | Resultado |
+|---|---|
+| Administradora, 1440 claro | 12 telas com defeito, corrigidas |
+| Administradora, 390 escuro | Sem erro e sem estouro |
+| Vendedor, 1024 claro | Só abre o que o papel permite; sem erro |
+
+### Criar, recarregar e excluir (roteiros 40 a 42)
+
+| Tela | Criar | Persistir | Excluir | Repetido |
+|---|---|---|---|---|
+| Etiquetas, respostas prontas, atributos, agentes, aplicativos, robôs | Sim | Sim | Sim (etiqueta não excluída no roteiro) | Etiqueta recusada |
+| Categorias e fornecedores, links e campanhas, modelos, contas e categorias financeiras | Sim | Sim | Sim, com confirmação na linha | Recusado |
+| Eventos e documentos | Sim | Sim | Sim | Aceito: podem repetir |
+| Consultas | Sim | Sim | Sim | Não testado |
+| Equipes, contatos, empresas, portal, tarefas | Sim | Equipes, contatos e empresas | Não testado | Não testado |
+| Produtos | Validação conferida | Não testado no roteiro | Não testado | Não testado |
+| Conversa | Resposta, nota interna, resolver, reabrir e busca | Sim | Não se aplica | Não se aplica |
+
+As 85 rotas com parâmetro não foram varridas uma a uma. As de negociação,
+proposta, financeiro, Pix, agente e fluxo foram usadas nas etapas B a D.
+
+**Decisão pendente do responsável:** o vendedor **vê** saldos, lançamentos e
+exporta o CSV do Financeiro, sem poder alterar. É a regra registrada desde a
+fase 5. Para muitos empresários isso é informação reservada.
+
 ## Próxima ação
 
-Etapa G, começando pelo Salesbot: arrastar, conectar, reorganizar, salvar e
-comparar a execução com o desenho.
+Etapa H: suíte completa, build, segurança, migração, isolamento e candidata
+0.8.0-beta.21 local.

@@ -68,7 +68,7 @@
       "VISIBILITY": {
         "LABEL": "Visibilidade da Macro",
         "GLOBAL": {
-          "LABEL": "Publico",
+          "LABEL": "Público",
           "DESCRIPTION": "Esta macro está disponível publicamente para todos os agentes desta conta.",
           "CREATE_DISABLED_DESCRIPTION": "Somente administradores podem criar macros públicos.",
           "EDIT_DISABLED_DESCRIPTION": "Somente administradores podem editar macros públicos."

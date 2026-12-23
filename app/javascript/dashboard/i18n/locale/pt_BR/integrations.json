@@ -426,7 +426,7 @@
       },
       "CREATE": {
         "HEADER": "Adicionar um novo aplicativo",
-        "FORM_SUBMIT": "Enviar",
+        "FORM_SUBMIT": "Salvar",
         "FORM_CANCEL": "Cancelar",
         "API_SUCCESS": "Aplicativo configurado com sucesso",
         "API_ERROR": "Não conseguimos criar um aplicativo. Por favor, tente novamente mais tarde"

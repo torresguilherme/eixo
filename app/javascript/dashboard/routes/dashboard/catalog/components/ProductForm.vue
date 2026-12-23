@@ -32,7 +32,7 @@ const form = reactive({
   sku: '',
   description: '',
   productType: PRODUCT_TYPES.PRODUCT,
-  unit: '',
+  unit: 'un',
   price: '',
   cost: '',
   trackInventory: false,

@@ -63,7 +63,7 @@
     "ADD": {
       "TITLE": "Adicionar função personalizada",
       "DESC": " Funções personalizadas permitem criar funções com permissões e níveis de acesso específicos para atender aos requisitos da organização.",
-      "SUBMIT": "Enviar",
+      "SUBMIT": "Salvar",
       "API": {
         "SUCCESS_MESSAGE": "Função personalizada adicionada com sucesso."
       }
