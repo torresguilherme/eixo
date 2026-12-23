@@ -53,7 +53,8 @@
         "WON_HELPER": "{count} deal won | {count} deals won",
         "WIN_RATE_HELPER": "{won} won out of {closed} closed",
         "LOST_HELPER": "{count} deal lost | {count} deals lost",
-        "TOTAL_HELPER": "{count} deal in the period | {count} deals in the period"
+        "TOTAL_HELPER": "{count} deal in the period | {count} deals in the period",
+        "UNWEIGHTED_HELPER": "1 deal without a chance was left out. Set the chance of each stage in Pipeline settings. | {count} deals without a chance were left out. Set the chance of each stage in Pipeline settings."
       },
       "STAGE_BREAKDOWN": "Deals by stage",
       "ASSIGNEE_BREAKDOWN": "Deals by owner",
@@ -282,7 +283,8 @@
       "UPDATE_SUCCESS": "Deal updated",
       "SAVE_ERROR": "Could not save the deal",
       "CREATE_OPTION": "Create “{name}”",
-      "CREATE_OPTION_ERROR": "Could not create “{name}”. Try again or add it on its own page."
+      "CREATE_OPTION_ERROR": "Could not create “{name}”. Try again or add it on its own page.",
+      "PROBABILITY_HINT": "Empty uses the chance of the stage"
     },
     "FILTERS": {
       "PIPELINE": "Pipeline",

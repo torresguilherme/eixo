@@ -1,4 +1,5 @@
 <script setup>
+import { formatPercent } from 'dashboard/helper/interfaceLocale';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
@@ -99,8 +100,6 @@ const percent = (achieved, target) => {
   if (!goal) return 0;
   return Math.min(100, Math.round((Number(achieved) / goal) * 100));
 };
-
-const formatPercent = value => (value === null ? '—' : `${value}%`);
 
 const barWidth = entered => `${(entered / funnelMax.value) * 100}%`;
 

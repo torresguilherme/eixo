@@ -1,4 +1,5 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -107,7 +108,9 @@ defineExpose({ refresh });
             >
           </button>
           <p class="m-0 pb-2 text-xs text-n-slate-11">
-            {{ new Date(row.last_occurred_at).toLocaleString() }}
+            {{
+              new Date(row.last_occurred_at).toLocaleString(interfaceLocale())
+            }}
           </p>
           <form
             v-if="selected?.id === row.id"

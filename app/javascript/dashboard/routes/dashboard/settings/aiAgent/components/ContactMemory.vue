@@ -1,4 +1,5 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
@@ -57,7 +58,8 @@ const onToggle = event => {
     request(() => AiAgentsAPI.contactMemory(context.value));
   }
 };
-const date = stamp => (stamp ? new Date(stamp).toLocaleDateString() : '—');
+const date = stamp =>
+  stamp ? new Date(stamp).toLocaleDateString(interfaceLocale()) : '—';
 const isOld = (key, fact) => {
   const stale = {
     name: 730,

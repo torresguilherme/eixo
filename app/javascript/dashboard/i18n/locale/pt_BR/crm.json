@@ -53,7 +53,8 @@
         "WON_HELPER": "{count} negociação ganha | {count} negociações ganhas",
         "WIN_RATE_HELPER": "{won} ganhas de {closed} fechadas",
         "LOST_HELPER": "{count} negociação perdida | {count} negociações perdidas",
-        "TOTAL_HELPER": "{count} negociação no período | {count} negociações no período"
+        "TOTAL_HELPER": "{count} negociação no período | {count} negociações no período",
+        "UNWEIGHTED_HELPER": "1 negociação sem chance definida ficou de fora. Defina a chance das etapas em Ajustes do funil. | {count} negociações sem chance definida ficaram de fora. Defina a chance das etapas em Ajustes do funil."
       },
       "STAGE_BREAKDOWN": "Negociações por etapa",
       "ASSIGNEE_BREAKDOWN": "Negociações por responsável",
@@ -268,7 +269,8 @@
       "UPDATE_SUCCESS": "Negociação atualizada",
       "SAVE_ERROR": "Não foi possível salvar a negociação",
       "CREATE_OPTION": "Criar “{name}”",
-      "CREATE_OPTION_ERROR": "Não foi possível criar “{name}”. Tente de novo ou cadastre na página própria."
+      "CREATE_OPTION_ERROR": "Não foi possível criar “{name}”. Tente de novo ou cadastre na página própria.",
+      "PROBABILITY_HINT": "Vazio usa a chance da etapa"
     },
     "FILTERS": {
       "CUSTOM_FIELD": "Campo personalizado",

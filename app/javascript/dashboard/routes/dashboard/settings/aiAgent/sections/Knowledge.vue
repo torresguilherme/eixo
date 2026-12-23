@@ -1,4 +1,5 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
@@ -196,7 +197,7 @@ const onAction = ({ action }, source) => {
 };
 
 const formatDate = value =>
-  value ? new Date(value * 1000).toLocaleDateString() : '—';
+  value ? new Date(value * 1000).toLocaleDateString(interfaceLocale()) : '—';
 
 onMounted(load);
 watch(() => props.agent.id, load);

@@ -47,13 +47,28 @@ RSpec.describe CrmPipeline::Deals::SummaryService do
       expect(summary[:weighted_value]).to eq(50.0)
     end
 
-    it 'ignores currency-less deals when listing and counting currencies' do
+    it 'forecasts known deals by their own chance, then by the chance of the stage' do
+      qualified = create(:pipeline_stage, account: account, pipeline: pipeline, probability: 40)
+      undefined = create(:pipeline_stage, account: account, pipeline: pipeline, probability: nil)
+      [[qualified, 1000, 25], [qualified, 1000, nil], [qualified, 1000, 0], [undefined, 5000, nil]].each do |deal_stage, value, probability|
+        create(:deal, account: account, pipeline: pipeline, pipeline_stage: deal_stage, value: value, currency: 'EUR', probability: probability)
+      end
+
+      summary = described_class.new(account: account, params: { currency: 'EUR' }).perform
+
+      # 1000 x 25% + 1000 x 40% + 1000 x 0%; the 5000 has no chance anywhere.
+      expect(summary).to include(weighted_value: 650.0, unweighted_count: 1)
+    end
+
+    it 'counts a deal without a currency in the default one, as the board does' do
       create(:deal, account: account, pipeline: pipeline, pipeline_stage: stage, value: 999, currency: nil)
 
-      summary = described_class.new(account: account, params: { currency: 'USD' }).perform
+      dollars = described_class.new(account: account, params: { currency: 'USD' }).perform
+      expect(dollars[:available_currencies]).to match_array(%w[USD BRL])
+      expect(dollars[:open_value]).to eq(100.0)
 
-      expect(summary[:available_currencies]).to match_array(%w[USD])
-      expect(summary[:mixed_currency]).to be(false)
+      reais = described_class.new(account: account, params: { currency: 'BRL' }).perform
+      expect(reais).to include(open_count: 1, open_value: 999.0)
     end
 
     it 'keeps currencies separate instead of summing them' do

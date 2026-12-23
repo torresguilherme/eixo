@@ -1,4 +1,5 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import camelcaseKeys from 'camelcase-keys';
@@ -50,14 +51,14 @@ const counts = computed(() =>
 );
 
 const dayLabel = at =>
-  new Date(at * 1000).toLocaleDateString(undefined, {
+  new Date(at * 1000).toLocaleDateString(interfaceLocale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
 
 const timeLabel = at =>
-  new Date(at * 1000).toLocaleTimeString(undefined, {
+  new Date(at * 1000).toLocaleTimeString(interfaceLocale(), {
     hour: '2-digit',
     minute: '2-digit',
   });

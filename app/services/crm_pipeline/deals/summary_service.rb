@@ -1,6 +1,9 @@
 class CrmPipeline::Deals::SummaryService
   pattr_initialize [:account!, { params: {}, account_user: nil }]
 
+  # What a deal without a currency is read as, here, on the board and in the forms.
+  DEFAULT_CURRENCY = 'BRL'.freeze
+
   # Computes every dashboard metric with database aggregates instead of walking
   # the paginated list on the client. Value metrics are scoped to a single
   # currency so totals never mix currencies; when an account has more than one,
@@ -32,7 +35,7 @@ class CrmPipeline::Deals::SummaryService
       open_value: values.fetch('open', 0).to_f,
       won_value: values.fetch('won', 0).to_f,
       lost_value: values.fetch('lost', 0).to_f,
-      weighted_value: weighted_value(scoped),
+      **forecast(scoped),
       average_value: average_value(scoped, counts.values.sum),
       stage_breakdown: stage_breakdown(scoped),
       assignee_breakdown: assignee_breakdown(scoped)
@@ -46,7 +49,7 @@ class CrmPipeline::Deals::SummaryService
   end
 
   def currency_scope
-    filtered_scope.where(currency: currency)
+    filtered_scope.where(currency: currency == DEFAULT_CURRENCY ? [currency, nil] : currency)
   end
 
   def filtered_scope
@@ -85,11 +88,17 @@ class CrmPipeline::Deals::SummaryService
   end
 
   def available_currencies
-    @available_currencies ||= filtered_scope.where.not(currency: nil).distinct.pluck(:currency)
+    @available_currencies ||= deals_by_currency.keys
   end
 
   def dominant_currency
-    filtered_scope.where.not(currency: nil).group(:currency).count.max_by { |_value, count| count }&.first
+    deals_by_currency.max_by { |_value, count| count }&.first
+  end
+
+  def deals_by_currency
+    @deals_by_currency ||= filtered_scope.group(:currency).count.each_with_object(Hash.new(0)) do |(value, count), totals|
+      totals[value || DEFAULT_CURRENCY] += count
+    end
   end
 
   # Enum-backed columns come back as integers or as labels depending on the
@@ -107,11 +116,18 @@ class CrmPipeline::Deals::SummaryService
 
   # Only open deals carry a meaningful probability; closed deals keep the
   # probability they had while open, so including them would double-count the
-  # revenue already reported by won/lost values.
-  def weighted_value(scope)
-    scope.where(status: :open).group(:probability).sum(:value).sum do |probability, value|
-      value.to_f * (probability.to_i / 100.0)
-    end
+  # revenue already reported by won/lost values. A deal without its own probability
+  # follows its stage (created before the stage had one, or cleared in the form); with
+  # neither it stays out of the forecast and is counted, so the screen can say so.
+  def forecast(scope)
+    rows = scope.where(status: :open).group(:probability, :pipeline_stage_id)
+    stages = account.pipeline_stages.pluck(:id, :probability).to_h
+    chance = ->((probability, stage_id)) { probability || stages[stage_id] }
+
+    {
+      weighted_value: rows.sum(:value).sum(0.to_d) { |key, value| value * chance.call(key).to_i / 100 }.to_f,
+      unweighted_count: rows.count.select { |key, _count| chance.call(key).nil? }.values.sum
+    }
   end
 
   def average_value(scope, total_count)

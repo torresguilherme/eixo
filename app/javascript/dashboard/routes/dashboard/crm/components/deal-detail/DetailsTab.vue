@@ -1,4 +1,5 @@
 <script setup>
+import { formatPercent } from 'dashboard/helper/interfaceLocale';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -23,10 +24,8 @@ const fields = computed(() => {
     },
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.PROBABILITY'),
-      value:
-        deal.probability === null || deal.probability === undefined
-          ? '—'
-          : `${deal.probability}%`,
+      // Without its own chance, a deal counts with the one of its stage.
+      value: formatPercent(deal.probability ?? deal.pipelineStage?.probability),
     },
     {
       label: t('CRM.DEAL_DETAIL.FIELDS.EXPECTED_CLOSE_DATE'),

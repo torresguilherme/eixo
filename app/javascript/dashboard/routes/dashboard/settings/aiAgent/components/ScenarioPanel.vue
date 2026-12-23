@@ -1,4 +1,5 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
@@ -349,7 +350,7 @@ const loadOnOpen = event => {
           <select class="!mb-0" @change="viewExecution">
             <option value="">{{ t('AI_AGENT.SCENARIOS.CHOOSE_RUN') }}</option>
             <option v-for="item in executions" :key="item.id" :value="item.id">
-              {{ new Date(item.created_at).toLocaleString() }}
+              {{ new Date(item.created_at).toLocaleString(interfaceLocale()) }}
             </option>
           </select>
         </label>

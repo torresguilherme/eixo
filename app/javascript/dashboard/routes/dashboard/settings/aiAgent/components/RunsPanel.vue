@@ -1,4 +1,5 @@
 <script setup>
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
@@ -155,7 +156,7 @@ const review = async () => {
   }
 };
 
-const timestamp = value => new Date(value).toLocaleString();
+const timestamp = value => new Date(value).toLocaleString(interfaceLocale());
 onMounted(() => load());
 </script>
 

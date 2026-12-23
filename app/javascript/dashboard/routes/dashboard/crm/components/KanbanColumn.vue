@@ -115,7 +115,7 @@ const totalsText = computed(() =>
           type="text"
           :placeholder="t('CRM.PIPELINE.QUICK_ADD.NAME')"
           :aria-label="t('CRM.PIPELINE.QUICK_ADD.NAME')"
-          class="h-8 px-2 mb-0 text-sm border-0 rounded-md bg-n-alpha-1 text-n-slate-12"
+          class="h-8 px-3 !mb-0 text-sm rounded-lg reset-base bg-n-alpha-black2 text-n-slate-12"
         />
         <MoneyInput
           v-model="quickValue"
@@ -124,10 +124,11 @@ const totalsText = computed(() =>
           :placeholder="t('CRM.PIPELINE.QUICK_ADD.VALUE')"
           :aria-label="t('CRM.PIPELINE.QUICK_ADD.VALUE')"
         />
-        <div class="flex items-center gap-1">
+        <div class="flex flex-wrap items-center gap-1">
           <Button
             type="submit"
             size="xs"
+            class="shrink-0"
             color="blue"
             :label="t('CRM.PIPELINE.QUICK_ADD.SAVE')"
             :disabled="!quickName.trim()"
@@ -135,6 +136,7 @@ const totalsText = computed(() =>
           <Button
             type="button"
             size="xs"
+            class="shrink-0"
             variant="ghost"
             color="slate"
             :label="t('CRM.PIPELINE.QUICK_ADD.CANCEL')"
@@ -145,7 +147,7 @@ const totalsText = computed(() =>
             size="xs"
             variant="link"
             color="slate"
-            class="ml-auto"
+            class="ms-auto shrink-0"
             :label="t('CRM.PIPELINE.QUICK_ADD.MORE')"
             @click="openFullForm"
           />

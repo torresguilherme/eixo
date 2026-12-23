@@ -209,6 +209,7 @@ const handleSubmit = () => {
         min="0"
         max="100"
         :label="t('CRM.FORM.PROBABILITY')"
+        :message="t('CRM.FORM.PROBABILITY_HINT')"
       />
       <Input
         v-model="form.expectedCloseDate"

@@ -1,9 +1,14 @@
+import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import {
   DEFAULT_DEAL_CURRENCY,
   STAGE_COLOR_FALLBACK,
 } from 'dashboard/helper/crm/constants';
 
-export const formatDealValue = (value, currency, locale) => {
+export const formatDealValue = (
+  value,
+  currency,
+  locale = interfaceLocale()
+) => {
   const amount = Number(value) || 0;
 
   try {
@@ -45,7 +50,7 @@ export const normalizeDealDate = date => {
 export const formatDealDate = date => {
   const parsed = normalizeDealDate(date);
   if (!parsed) return '—';
-  return parsed.toLocaleDateString(undefined, {
+  return parsed.toLocaleDateString(interfaceLocale(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -55,7 +60,7 @@ export const formatDealDate = date => {
 export const formatDealDateTime = date => {
   const parsed = normalizeDealDate(date);
   if (!parsed) return '—';
-  return parsed.toLocaleString(undefined, {
+  return parsed.toLocaleString(interfaceLocale(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
