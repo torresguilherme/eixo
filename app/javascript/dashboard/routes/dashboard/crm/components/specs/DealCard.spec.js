@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import DealCard from '../DealCard.vue';
@@ -75,6 +76,11 @@ describe('DealCard', () => {
     });
 
     it('shows a task due later today as Today', () => {
+      // Pin the clock to midday: one hour ahead must still be today, which
+      // is not true when the suite runs in the last hour of the day.
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 11, 22, 12, 0, 0));
+      onTestFinished(() => vi.useRealTimers());
       const deal = buildDeal({
         boardInsights: buildInsights({
           nextTaskTitle: 'Send the quote',
