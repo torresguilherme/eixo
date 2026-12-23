@@ -79,8 +79,8 @@ Veja [FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md).
 ### Segurança
 
 - vite 6.4.6, papaparse 5.7.1, rubyzip 3.9.0, action_text-trix 2.1.21,
-  omniauth 2.4.3, pdf-reader 2.17.0 e rack-mini-profiler 5.0.2 (só em
-  desenvolvimento); overrides nas dependências dos testes Playwright.
+  omniauth 2.4.3, pdf-reader 2.17.0, axios 1.21.0 e rack-mini-profiler
+  5.0.2 (só em desenvolvimento); overrides nas dependências dos testes Playwright.
 - Exceção temporária e documentada para o aviso GHSA-gp6v-qjfx-hrxc do
   jwt 2.10.3 (severidade baixa), que não é explorável no EIXO: o único
   caminho com tokens de terceiros já exige `nbf` numérico, agora coberto

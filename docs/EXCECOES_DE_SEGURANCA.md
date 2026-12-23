@@ -127,3 +127,26 @@ Remover a exceção quando a atualização coordenada acima for aplicada e o
 `bundle-audit` passar sem ela, ou antes, se surgir uma correção
 compatível com a série 2.x. Novos avisos do `jwt` não estão cobertos por
 esta exceção.
+
+## Alertas avaliados sem exceção
+
+Alertas que o Dependabot abriu no `main` depois do merge da beta.20
+(23/12/2026). Nenhum entrou no `.bundler-audit.yml`, porque o Dependabot
+não bloqueia o CI. Ficam registrados para não parecerem ignorados.
+
+- **axios 1.20.0, GHSA-6746-99mh-37fc (alta):**
+  - O problema exige que outra falha polua `Object.prototype` e que a
+    requisição use o adaptador `fetch` com `AbortSignal`.
+  - O painel não define adaptador, então usa XHR no navegador, que o
+    aviso lista como não afetado.
+  - Mesmo assim foi **atualizado para 1.21.0**, com as mesmas
+    dependências, antes da tag.
+- **domutils 3.1.0, GHSA-42h4-gpjh-8xhf (alta) e dois médios:**
+  - Consumo excessivo de CPU com HTML muito aninhado.
+  - Chega só pelo `eslint-plugin-html`, ferramenta de lint que analisa o
+    código do próprio repositório no desenvolvimento e no CI. Não vai
+    para a imagem de produção nem processa dados de usuários. **Não
+    aplicável.**
+  - A correção (domutils 4.1, só ESM) exige trocar o
+    `eslint-plugin-html` e o `htmlparser2` de versão major. Fica para a
+    atualização das ferramentas de lint, com reavaliação até 21/01/2027.
