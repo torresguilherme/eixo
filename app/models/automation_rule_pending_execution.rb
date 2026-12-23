@@ -56,7 +56,7 @@ class AutomationRulePendingExecution < ApplicationRecord
 
   # Excludes rows whose account paused delayed automations, so one disabled account's backlog
   # can't fill the sweep limit and starve enabled accounts (paused rows resume on re-enable).
-  scope :for_enabled_accounts, -> { joins(:account).merge(Account.feature_delayed_automations) }
+  scope :for_enabled_accounts, -> { joins(:account).merge(Account.active.feature_delayed_automations) }
 
   def self.schedule(rule:, conversation:, message: nil)
     # status_changed_at is only written from this feature onwards, so a conversation that predates it

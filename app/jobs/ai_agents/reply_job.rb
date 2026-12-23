@@ -16,7 +16,7 @@ class AiAgents::ReplyJob < ApplicationJob
 
   def perform(message_id)
     message = Message.find_by(id: message_id)
-    return if message.nil?
+    return if message.nil? || message.account.suspended?
 
     channel = AiAgentChannel.active.find_by(account_id: message.account_id, inbox_id: message.inbox_id)
     return unless channel

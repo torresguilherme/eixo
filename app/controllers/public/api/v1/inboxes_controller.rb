@@ -1,14 +1,22 @@
 class Public::Api::V1::InboxesController < PublicController
   before_action :set_inbox_channel
+  before_action :ensure_active_account
   before_action :set_contact_inbox
   before_action :ensure_hmac_verified
   before_action :set_conversation
 
   def show
     @inbox_channel = ::Channel::Api.find_by!(identifier: params[:id])
+    ensure_active_account
   end
 
   private
+
+  def ensure_active_account
+    return if @inbox_channel.blank? || @inbox_channel.account.active?
+
+    render json: { error: I18n.t('errors.account.suspended') }, status: :unauthorized
+  end
 
   def set_inbox_channel
     return if params[:inbox_id].blank?

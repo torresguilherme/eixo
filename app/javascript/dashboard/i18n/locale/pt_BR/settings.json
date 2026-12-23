@@ -272,8 +272,9 @@
       "STOP": "Deixar de atuar como usuário"
     },
     "ACCOUNT_SUSPENDED": {
-      "TITLE": "Conta Suspensa",
-      "MESSAGE": "Sua conta foi suspensa devido a uma atividade que pode violar nossas políticas. Se você acredita que isso foi um engano, entre em contato com nossa equipe de suporte.",
+      "TITLE": "Conta suspensa",
+      "MESSAGE": "O acesso desta empresa está suspenso. Seus dados continuam guardados. Fale com quem administra o EIXO para reativar.",
+      "OPEN_OTHER": "Abrir {name}",
       "MANAGE_BILLING": "Gerenciar faturamento"
     },
     "NO_ACCOUNTS": {

@@ -29,6 +29,15 @@ RSpec.describe AiAgents::ReplyJob do
     expect(conversation.messages.outgoing).to be_empty
   end
 
+  it 'stays quiet while the account is suspended' do
+    message
+    account.update!(status: :suspended)
+
+    described_class.perform_now(message.id)
+
+    expect(AiAgentRun.where(conversation: conversation)).to be_empty
+  end
+
   it 'resumes a pending manual request without duplicating the existing generation' do
     message
     suggestion = AiAgents::SuggestionRequest.new(conversation).enqueue

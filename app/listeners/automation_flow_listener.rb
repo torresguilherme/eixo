@@ -101,7 +101,7 @@ class AutomationFlowListener < BaseListener
   end
 
   def flow_account?(record)
-    record.present? && record.account&.feature_enabled?('crm_pipeline')
+    record.present? && record.account&.active? && record.account.feature_enabled?('crm_pipeline')
   end
 
   def performed_by_automation?(event)

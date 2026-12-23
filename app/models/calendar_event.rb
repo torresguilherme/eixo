@@ -31,9 +31,10 @@ class CalendarEvent < ApplicationRecord
   # Events whose contact can still be reminded: scheduled, with a contact email
   # available and a lead time configured, and not reminded yet.
   scope :pending_reminders, lambda {
-    where(status: :scheduled, reminder_sent_at: nil)
-      .where.not(contact_id: nil)
-      .where.not(reminder_minutes_before: nil)
+    joins(:account).merge(Account.active)
+                   .where(status: :scheduled, reminder_sent_at: nil)
+                   .where.not(contact_id: nil)
+                   .where.not(reminder_minutes_before: nil)
   }
 
   before_save :reset_reminder_on_reschedule, if: -> { starts_at_changed? || reminder_minutes_before_changed? }

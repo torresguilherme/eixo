@@ -94,6 +94,11 @@ problemas foram reproduzidos diretamente no laboratório.
 | D64 | P2 | Importação | Abria no Intercom, não aceitava "Nome" e "Telefone", erros em inglês | Roteiro 32 | **Corrigido**, com modelo em português |
 | D65 | **P1** | Exportação | No Excel em português tudo caía em uma coluna, `12.50` podia virar data e os acentos quebravam nos relatórios | Leitura do código | **Corrigido** em financeiro, propostas, relatórios, contatos e conversas |
 | D66 | P3 | API e e-mails | "Sem permissão" e "chave inválida" em inglês; data em inglês no e-mail de exclusão | Teste da API | **Corrigido** |
+| D67 | **P0** | Suspensão | Empresa suspensa perdia o acesso, mas automações, Salesbot, campanhas, lembretes e a IA **continuavam escrevendo para os clientes** | Leitura do código e testes | **Corrigido** nas portas de entrada e na última etapa do envio |
+| D68 | P1 | Suspensão | A API pública de caixa de entrada seguia aberta com a empresa suspensa | Teste | **Corrigido** |
+| D69 | P2 | Suspensão | A tela acusava "violação de políticas" até por inadimplência; o botão de suporte não fazia nada; não havia como sair | Roteiro 34 | **Corrigido**: texto neutro, sair e abrir outra empresa |
+| D70 | P2 | Superadministrador | Nenhuma ação do console deixava registro | Leitura do código | **Corrigido**: quem, o quê, alvo e IP no log, sem os valores enviados |
+| D71 | P3 | Superadministrador | Datas e avisos em inglês, "User #35", idioma da página inválido para leitores de tela | Roteiro 33 | **Corrigido**, inclusive na proposta e no Pix públicos |
 
 ## Salesbot — auditoria
 
@@ -569,8 +574,8 @@ erros.
 | A e B — levantamento e Salesbot | Feito: B1 (editor) e B2 (modelos executados) |
 | C — valores e Financeiro | Feito, com as telas do Pix |
 | D — agente de IA | Feito; falta só a avaliação com modelo real, que depende de autorização |
-| E — integrações | Não iniciada |
-| F — painel administrativo | Não iniciada |
+| E — integrações | Concluída |
+| F — painel administrativo | Concluída |
 | G — demais telas, inclusive as herdadas | Não iniciada, fora D20 a D22 |
 | H — homologação integrada | Não iniciada |
 
@@ -601,7 +606,37 @@ erros.
 - Há uma migração nova (`20261223200000`): duas colunas opcionais em
   `webhooks`.
 
+## Etapa F: painel administrativo
+
+| Área | Administrador da empresa | Superadministrador |
+|---|---|---|
+| Contas | Edita nome, idioma e preferências da própria | Cria, edita, suspende, reativa, exclui |
+| Usuários e papéis | Convida e muda papéis na própria empresa | Todos; acesso assistido com registro |
+| Suspensão | Não | Motivo e categoria obrigatórios, histórico mantido |
+| Limites e recursos por conta | Não | **Só na edição Enterprise**; na Community não há tela |
+| Integrações, agentes de IA | Os da própria empresa | Credenciais da instalação |
+| Filas | Não | Sidekiq, só com sessão de superadministrador |
+| Auditoria | Não há tela | Suspensões na conta; demais ações só no log |
+
+**Recusas conferidas pela API**: vendedor virar superadministrador pelo
+perfil, vendedor promover a si mesmo, administrador mudar limites ou situação
+da conta, administrador editar pessoa de outra empresa, chave comum na
+Platform API, no console e no Sidekiq. O banco foi conferido depois: nada
+mudou.
+
+**Decisões**
+
+- Propostas e cobranças Pix já enviadas continuam abrindo com a empresa
+  suspensa, e pagamentos continuam sendo registrados: o cliente final não
+  deve pagar sem baixa.
+- Mensagens que chegam por Evolution durante a suspensão são guardadas, sem
+  resposta. WhatsApp Cloud, Telegram e TikTok as descartam, como antes.
+- Esperas do Salesbot ficam paradas e voltam na reativação, se ainda dentro
+  da janela. Campanhas esperam até 3 dias.
+
+**Limitações**: sem tela de auditoria; limites por conta exigem Enterprise.
+
 ## Próxima ação
 
-Etapa F, painel administrativo: inventário, separação entre administrador da
-empresa e superadministrador, validação no servidor.
+Etapa G, começando pelo Salesbot: arrastar, conectar, reorganizar, salvar e
+comparar a execução com o desenho.

@@ -133,6 +133,7 @@ pt_BR:
     account:
       not_authorized: Você não está autorizado a acessar esta conta
       email_limit_exceeded: O limite diário de envio de e-mails desta conta foi atingido
+      suspended: 'Esta conta está suspensa'
       reporting_timezone:
         invalid: não é um fuso horário válido
       support_email:
@@ -993,6 +994,9 @@ pt_BR:
       add_user: 'Adicionar um usuário a esta conta'
       seed_data: 'Gerar dados iniciais'
       reset_cache: 'Limpar cache do frontend'
+      reset_cache_done: 'Cache limpo'
+      seed_data_started: 'Gerando os dados de exemplo. Leva alguns minutos.'
+      deletion_started: 'A conta está sendo excluída.'
       reset_cache_description: 'Isso limpará do Redis as chaves de cache do IndexedDB. No próximo carregamento, os dados serão buscados no backend.'
       reset_cache_button: 'Limpar Cache do Frontend'
       seed_data_description: 'Clique no botão para gerar dados de exemplo nesta conta para demonstrações.'
@@ -1347,6 +1351,9 @@ pt_BR:
       super_admin: 'Super administradores'
       confirmed: 'Confirmados'
       unconfirmed: 'Não confirmados'
+      user: 'Usuários'
+      agent_bot: 'Robôs'
+      platform_app: 'Aplicativos de plataforma'
     instance_status:
       description: 'Versões e status da conexão dos serviços nos quais esta instalação é executada.'
       details: 'Detalhes'

@@ -272,8 +272,9 @@
       "STOP": "Stop impersonating"
     },
     "ACCOUNT_SUSPENDED": {
-      "TITLE": "Account Suspended",
-      "MESSAGE": "Your account has been suspended due to activity that may violate our policies. If you believe this is a mistake, please contact our support team.",
+      "TITLE": "Account suspended",
+      "MESSAGE": "Access to this company is suspended. Your data is kept. Talk to whoever manages this installation to reactivate it.",
+      "OPEN_OTHER": "Open {name}",
       "MANAGE_BILLING": "Manage billing"
     },
     "NO_ACCOUNTS": {

@@ -47,7 +47,7 @@ class AutomationFlowRun < ApplicationRecord
   enum :status, { running: 'running', waiting: 'waiting', completed: 'completed', skipped: 'skipped' }
 
   scope :due, -> { waiting.where(resume_at: ..Time.current) }
-  scope :for_enabled_accounts, -> { joins(:account).merge(Account.feature_crm_pipeline) }
+  scope :for_enabled_accounts, -> { joins(:account).merge(Account.active.feature_crm_pipeline) }
   scope :awaiting_reply, -> { waiting.where.not(awaiting_message_id: nil) }
 
   def self.purge_terminal!

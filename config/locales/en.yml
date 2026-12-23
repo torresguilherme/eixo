@@ -157,6 +157,7 @@ en:
     account:
       not_authorized: You are not authorized to access this account
       email_limit_exceeded: The daily email limit for this account has been reached
+      suspended: 'Account is suspended'
       reporting_timezone:
         invalid: is not a valid timezone
       support_email:
@@ -1028,6 +1029,9 @@ en:
       add_user: 'Add a user to this account'
       seed_data: 'Generate seed data'
       reset_cache: 'Reset frontend cache'
+      reset_cache_done: 'Cache cleared'
+      seed_data_started: 'Generating the sample data. It takes a few minutes.'
+      deletion_started: 'The account is being deleted.'
       reset_cache_description: 'This will clear the IndexedDB cache keys from redis. The next load will fetch the data from backend.'
       reset_cache_button: 'Reset Frontend Cache'
       seed_data_description: 'Click the button to generate seed data into this account for demos.'
@@ -1246,6 +1250,9 @@ en:
       super_admin: 'Super admins'
       confirmed: 'Confirmed'
       unconfirmed: 'Unconfirmed'
+      user: 'Users'
+      agent_bot: 'Bots'
+      platform_app: 'Platform apps'
     instance_status:
       description: 'Versions and connection status of the services this installation runs on.'
       details: 'Details'

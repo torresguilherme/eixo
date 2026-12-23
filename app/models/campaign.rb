@@ -60,7 +60,7 @@ class Campaign < ApplicationRecord
 
   def trigger!
     return unless one_off?
-    return unless feature_enabled?
+    return unless account.active? && feature_enabled?
     return unless mark_processing!
 
     execute_campaign

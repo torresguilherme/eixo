@@ -1,6 +1,5 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import format from 'date-fns/format';
 import parseISO from 'date-fns/parseISO';
 import BarChart from 'shared/components/charts/BarChart.vue';
 
@@ -16,7 +15,12 @@ const CHART_HEIGHT = 300;
 const BAR_MAX_WIDTH = 28;
 const BAR_RADIUS = 6;
 const Y_TICK_COUNT = 4;
-const AXIS_DATE_FORMAT = 'd MMM';
+// The server renders the console in the installation language.
+const dayFormatter = new Intl.DateTimeFormat(
+  document.documentElement.lang || undefined,
+  { day: '2-digit', month: '2-digit' }
+);
+const formatDay = date => dayFormatter.format(parseISO(date));
 
 const stats = ref(null);
 const failed = ref(false);
@@ -105,9 +109,7 @@ const loadError = computed(() => labels.value.chart.loadError);
 const chartData = computed(() => {
   const sourceData = stats.value?.chartData || [];
   return {
-    categories: sourceData.map(([label]) =>
-      format(parseISO(label), AXIS_DATE_FORMAT)
-    ),
+    categories: sourceData.map(([label]) => formatDay(label)),
     series: [
       {
         id: 'conversations',
@@ -142,7 +144,7 @@ const chartSummary = computed(() => {
     },
     {
       label: labels.value.chart.busiestDay,
-      value: format(parseISO(busiestDay), AXIS_DATE_FORMAT),
+      value: formatDay(busiestDay),
     },
   ];
 });

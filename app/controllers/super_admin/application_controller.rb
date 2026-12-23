@@ -16,6 +16,7 @@ class SuperAdmin::ApplicationController < Administrate::ApplicationController
   # The console follows the installation default language (DEFAULT_LOCALE) and
   # honors ?locale= for support links, instead of always rendering in English.
   around_action :switch_locale
+  after_action :log_change, unless: -> { request.get? || request.head? }
 
   # Override this value to specify the number of elements to display at a time
   # on index pages. Defaults to 20.
@@ -41,6 +42,14 @@ class SuperAdmin::ApplicationController < Administrate::ApplicationController
       }
     }
     content_tag(:div, '', html_options)
+  end
+
+  # Who changed what in the console. Submitted values stay out: they may hold secrets.
+  def log_change
+    Rails.logger.info(
+      "[SUPER_ADMIN_ACTION] action=#{controller_name}##{action_name} super_admin_id=#{current_super_admin&.id} " \
+      "target_id=#{params[:id]} status=#{response.status} ip=#{request.remote_ip}"
+    )
   end
 
   def invalid_action_perfomed
