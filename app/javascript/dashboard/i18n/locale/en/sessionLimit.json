@@ -7,6 +7,7 @@
     "LOG_IN": "Log in",
     "CANCEL": "Back to login",
     "UNKNOWN_DEVICE": "Unknown device",
-    "STARTED": "Started"
+    "STARTED": "Started",
+    "DEVICE": "{browser} on {platform}"
   }
 }

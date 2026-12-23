@@ -16,6 +16,7 @@ import {
 import { usePolicy } from 'dashboard/composables/usePolicy';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { CONVERSATION_EVENTS } from '../../../helper/AnalyticsHelper/events';
+import CrmDealsAPI from 'dashboard/api/crm/deals';
 
 import Policy from 'dashboard/components/policy.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -25,6 +26,7 @@ import SearchResultConversationsList from './SearchResultConversationsList.vue';
 import SearchResultMessagesList from './SearchResultMessagesList.vue';
 import SearchResultContactsList from './SearchResultContactsList.vue';
 import SearchResultArticlesList from './SearchResultArticlesList.vue';
+import SearchResultDealsList from './SearchResultDealsList.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -67,6 +69,14 @@ const mappedArticles = computed(() =>
 
 const isSelectedTabAll = computed(() => selectedTab.value === 'all');
 
+// Deals come from the deals endpoint, which already scopes to the account and
+// to what the user may see; the search store only knows the Chatwoot types.
+const dealRecords = ref([]);
+const dealsHaveMore = ref(false);
+const isFetchingDeals = ref(false);
+let dealsController = null;
+const mappedDeals = computed(() => addTypeToRecords(dealRecords, 'deal'));
+
 const searchResultSectionClass = computed(() => ({
   'mt-4': isSelectedTabAll.value,
   'mt-0.5': !isSelectedTabAll.value,
@@ -79,6 +89,7 @@ const contacts = computed(() => sliceRecordsIfAllTab(mappedContacts));
 const conversations = computed(() => sliceRecordsIfAllTab(mappedConversations));
 const messages = computed(() => sliceRecordsIfAllTab(mappedMessages));
 const articles = computed(() => sliceRecordsIfAllTab(mappedArticles));
+const deals = computed(() => sliceRecordsIfAllTab(mappedDeals));
 
 const filterByTab = tab =>
   computed(() => selectedTab.value === tab || isSelectedTabAll.value);
@@ -87,8 +98,12 @@ const filterContacts = filterByTab('contacts');
 const filterConversations = filterByTab('conversations');
 const filterMessages = filterByTab('messages');
 const filterArticles = filterByTab('articles');
+const filterDeals = filterByTab('deals');
 
-const { shouldShow, isFeatureFlagEnabled } = usePolicy();
+const { shouldShow, isFeatureFlagEnabled, checkPermissions } = usePolicy();
+
+const canSearchDeals = () =>
+  isFeatureFlagEnabled(FEATURE_FLAGS.CRM_PIPELINE) && checkPermissions(ROLES);
 
 const TABS_CONFIG = {
   all: {
@@ -103,6 +118,11 @@ const TABS_CONFIG = {
   contacts: {
     permissions: [...ROLES, CONTACT_PERMISSIONS],
     count: () => mappedContacts.value.length,
+  },
+  deals: {
+    permissions: ROLES,
+    featureFlag: FEATURE_FLAGS.CRM_PIPELINE,
+    count: () => mappedDeals.value.length,
   },
   conversations: {
     permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
@@ -149,6 +169,11 @@ const totalSearchResultsCount = computed(() => {
       count: () => contacts.value.length,
     },
     {
+      permissions: ROLES,
+      featureFlag: FEATURE_FLAGS.CRM_PIPELINE,
+      count: () => deals.value.length,
+    },
+    {
       permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
       count: () => conversations.value.length + messages.value.length,
     },
@@ -186,6 +211,7 @@ const isFetchingAny = computed(() => {
   const { contact, message, conversation, article, isFetching } = uiFlags.value;
   return (
     isFetching ||
+    isFetchingDeals.value ||
     contact.isFetching ||
     message.isFetching ||
     conversation.isFetching ||
@@ -215,6 +241,7 @@ const showLoadMore = computed(() => {
 
   const records = {
     contacts: mappedContacts.value,
+    deals: mappedDeals.value,
     conversations: mappedConversations.value,
     messages: mappedMessages.value,
     articles: mappedArticles.value,
@@ -224,6 +251,7 @@ const showLoadMore = computed(() => {
   // when overlapping pages are deduped, so they cannot signal more pages
   const hasMore = {
     contacts: uiFlags.value.contact.hasMore,
+    deals: dealsHaveMore.value,
     conversations: uiFlags.value.conversation.hasMore,
     messages: uiFlags.value.message.hasMore,
     articles: uiFlags.value.article.hasMore,
@@ -235,6 +263,7 @@ const showLoadMore = computed(() => {
 const showViewMore = computed(() => ({
   // Hide view more button if the number of records is less than 5
   contacts: mappedContacts.value?.length > 5 && isSelectedTabAll.value,
+  deals: mappedDeals.value?.length > 5 && isSelectedTabAll.value,
   conversations:
     mappedConversations.value?.length > 5 && isSelectedTabAll.value,
   messages: mappedMessages.value?.length > 5 && isSelectedTabAll.value,
@@ -247,8 +276,54 @@ const filters = ref({
   dateRange: { type: null, from: null, to: null },
 });
 
+const DEALS_PAGE_SIZE = 25;
+
+const cancelDealSearch = () => {
+  dealsController?.abort();
+  dealsController = null;
+  isFetchingDeals.value = false;
+};
+
+// A newer query aborts the older request, so a slow answer never replaces
+// the results of what the user typed last.
+const fetchDeals = async (q, page = 1) => {
+  if (!canSearchDeals()) return true;
+
+  cancelDealSearch();
+  const controller = new AbortController();
+  dealsController = controller;
+  isFetchingDeals.value = true;
+  try {
+    const { data } = await CrmDealsAPI.get(
+      { q, page },
+      { signal: controller.signal }
+    );
+    const payload = data.payload || [];
+    dealRecords.value =
+      page === 1 ? payload : [...dealRecords.value, ...payload];
+    dealsHaveMore.value = payload.length === DEALS_PAGE_SIZE;
+    return true;
+  } catch {
+    return false;
+  } finally {
+    if (dealsController === controller) {
+      dealsController = null;
+      isFetchingDeals.value = false;
+    }
+  }
+};
+
 const clearSearchResult = () => {
-  pages.value = { contacts: 1, conversations: 1, messages: 1, articles: 1 };
+  pages.value = {
+    contacts: 1,
+    deals: 1,
+    conversations: 1,
+    messages: 1,
+    articles: 1,
+  };
+  cancelDealSearch();
+  dealRecords.value = [];
+  dealsHaveMore.value = false;
   store.dispatch('conversationSearch/clearSearchResults');
 };
 
@@ -301,6 +376,7 @@ const onSearch = q => {
 
   const searchPayload = buildSearchPayload({ q, page: 1 });
   store.dispatch('conversationSearch/fullSearch', searchPayload);
+  fetchDeals(q);
 };
 
 const onFilterChange = () => {
@@ -334,7 +410,10 @@ const loadMore = async () => {
     tab
   );
 
-  const success = await store.dispatch(SEARCH_ACTIONS[tab], payload);
+  const success =
+    tab === 'deals'
+      ? await fetchDeals(query.value, pages.value[tab])
+      : await store.dispatch(SEARCH_ACTIONS[tab], payload);
   // Roll back on failure so a retry fetches the same page instead of
   // skipping past the one that never loaded
   if (!success) pages.value[tab] -= 1;
@@ -378,6 +457,7 @@ watch(
 
 onUnmounted(() => {
   query.value = '';
+  cancelDealSearch();
   store.dispatch('conversationSearch/clearSearchResults');
 });
 </script>
@@ -434,6 +514,31 @@ onUnmounted(() => {
                 sm
                 outline
                 @click="selectedTab = 'contacts'"
+              />
+            </Policy>
+
+            <Policy
+              v-if="isFeatureFlagEnabled(FEATURE_FLAGS.CRM_PIPELINE)"
+              :permissions="ROLES"
+              :feature-flag="FEATURE_FLAGS.CRM_PIPELINE"
+              class="flex flex-col justify-center"
+            >
+              <SearchResultDealsList
+                v-if="filterDeals"
+                :is-fetching="isFetchingDeals"
+                :deals="deals"
+                :query="query"
+                :show-title="isSelectedTabAll"
+                :class="searchResultSectionClass"
+              />
+              <NextButton
+                v-if="showViewMore.deals"
+                :label="t(`SEARCH.VIEW_MORE`)"
+                icon="i-lucide-eye"
+                slate
+                sm
+                outline
+                @click="onTabChange('deals')"
               />
             </Policy>
 

@@ -17,6 +17,7 @@ import {
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ConfirmButton from 'dashboard/components-next/button/ConfirmButton.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 
@@ -120,14 +121,40 @@ const loadCharge = async () => {
   }
 };
 
-const handleStatusChange = async status => {
-  if (!charge.value || status === charge.value.status) return;
+// Marking a charge paid by hand posts income and can win the deal, so it asks
+// first; the other statuses change at once, as before.
+const paidDialogRef = ref(null);
+const statusSelectKey = ref(0);
+const isConfirmingPaid = ref(false);
+
+const applyStatus = async status => {
   try {
     await chargesStore.updateStatus(charge.value.id, status);
     useAlert(t('PIX.DETAIL.STATUS_UPDATE_SUCCESS'));
   } catch (error) {
     useAlert(error.message || t('PIX.DETAIL.STATUS_UPDATE_ERROR'));
   }
+};
+
+const handleStatusChange = status => {
+  if (!charge.value || status === charge.value.status) return;
+  if (status === 'paid') {
+    paidDialogRef.value?.open();
+    return;
+  }
+  applyStatus(status);
+};
+
+const confirmPaid = async () => {
+  isConfirmingPaid.value = true;
+  await applyStatus('paid');
+  isConfirmingPaid.value = false;
+  paidDialogRef.value?.close();
+};
+
+// The native select already shows "Pago"; redraw it with the real status.
+const cancelPaid = () => {
+  statusSelectKey.value += 1;
 };
 
 const handleEdit = () => formRef.value?.open({ charge: charge.value });
@@ -205,6 +232,7 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
       <template v-if="charge">
         <Select
           v-if="isAdmin"
+          :key="statusSelectKey"
           size="sm"
           :model-value="charge.status"
           :options="statusOptions"
@@ -477,6 +505,21 @@ watch(() => charge.value?.brCode, generateQrCode, { immediate: true });
         </div>
       </div>
     </div>
+
+    <Dialog
+      ref="paidDialogRef"
+      type="edit"
+      :title="t('PIX.DETAIL.CONFIRM_PAID.TITLE')"
+      :description="
+        t('PIX.DETAIL.CONFIRM_PAID.DESCRIPTION', {
+          amount: formatPixCurrency(charge?.amount),
+        })
+      "
+      :confirm-button-label="t('PIX.DETAIL.CONFIRM_PAID.CONFIRM')"
+      :is-loading="isConfirmingPaid"
+      @confirm="confirmPaid"
+      @close="cancelPaid"
+    />
 
     <PixChargeFormDialog
       ref="formRef"

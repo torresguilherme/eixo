@@ -73,7 +73,10 @@ watch(
       );
       if (!response || linkedDealId.value !== id) return;
       const deal = camelcaseKeys(response.data.payload, { deep: true });
+      // The deal name is a good first title ("Banheiro suíte — Rafael");
+      // it stays editable.
       dealDefaults.value = {
+        title: deal.name,
         currency: deal.currency,
         contactId: deal.contactId,
         contact: deal.contact,

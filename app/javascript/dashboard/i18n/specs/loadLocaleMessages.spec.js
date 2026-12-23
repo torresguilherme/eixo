@@ -36,4 +36,15 @@ describe('dashboard i18n loading', () => {
 
     expect(i18n.global.availableLocales).toContain('fr');
   });
+
+  it('keeps <html lang> in step with the interface language', async () => {
+    const i18n = buildI18n();
+    autoLoadLocales(i18n);
+    expect(document.documentElement.lang).toBe('en');
+
+    i18n.global.locale.value = 'pt_BR';
+    await nextTick();
+
+    expect(document.documentElement.lang).toBe('pt-BR');
+  });
 });

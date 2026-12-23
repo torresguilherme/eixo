@@ -1,5 +1,9 @@
 <script setup>
-import { calendarWeeks } from '../helpers/DatePickerHelper';
+import { computed } from 'vue';
+import { calendarWeekLabels } from '../helpers/DatePickerHelper';
+
+// The labels read the reactive dashboard language, so they follow a change.
+const calendarWeeks = computed(() => calendarWeekLabels());
 </script>
 
 <template>

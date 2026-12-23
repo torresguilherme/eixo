@@ -6,6 +6,92 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [0.8.0-beta.20] — 2026-12-22
+
+Maturidade do produto: primeiro acesso, clareza, permissões,
+acessibilidade e textos em português.
+Veja [FASE_5_MATURIDADE_PRODUTO.md](docs/FASE_5_MATURIDADE_PRODUTO.md).
+
+### Adicionado
+
+- O início e o guia levam a conta nova até o primeiro resultado
+  comercial: contato, negociação, proposta e Pix.
+- O formulário de negociação cria o contato ou a empresa sem sair dele.
+- A proposta mostra quanto já entrou por Pix e quanto falta receber.
+- A página "Ver todos os resultados" da busca global mostra negociações,
+  com valor, situação, contato e etapa, respeitando o que cada agente pode
+  ver (a busca rápida Ctrl+K já mostrava).
+
+### Alterado
+
+- Marcar uma cobrança Pix como paga pede confirmação, e uma cobrança
+  nova já vem com o recebedor salvo da conta.
+- Telas vazias de Início, Financeiro e Pix não pedem ao agente o que só
+  um administrador pode fazer.
+- Textos em português: "equipe" no lugar de "time", "EIXO" no lugar de
+  "Chatwoot", "situação" em Agenda e Consultas, "Central de Ajuda" em toda
+  a interface, menu em caixa de frase, e o txid e o segredo do webhook do
+  Pix explicados.
+- No celular, o menu lateral fecha quando a página muda, e o zoom deixa de
+  ser bloqueado.
+- A lista de negociações usa o mesmo cabeçalho de coluna das outras listas,
+  sem caixa alta.
+- O guia de instalação em VPS explica como voltar para a versão anterior
+  com segurança, e o README lista as versões até a beta.19.
+
+### Corrigido
+
+- O relatório de vendas respeita a visibilidade "cada agente vê as suas"
+  e não mostra mais os totais dos outros vendedores.
+- O início de um agente não consulta mais o agente de IA, o que gerava
+  erro 401.
+- Acessibilidade: a página declara o idioma, os botões só com ícone têm
+  nome, os campos estão ligados aos rótulos, e o texto secundário, os
+  selos e o tema escuro passam a ter contraste mínimo de 4,5:1 nas telas
+  auditadas com axe. As iniciais dos avatares, os selos teal e âmbar e os
+  botões azuis no escuro também passam de 4,5:1, o funil pode ser
+  escolhido pelo teclado nos ajustes, e o formulário de nova empresa tem
+  rótulos visíveis.
+- Português: 264 textos que apareciam em inglês, 242 na interface
+  (principalmente a central do agente de IA e a memória do contato) e 22
+  mensagens de erro do servidor (Pix, visualizações salvas, edição em
+  massa, campos personalizados e catálogo); singular e plural na
+  paginação e na Central de Ajuda; datas da ficha da empresa, do seletor
+  de período dos relatórios e da conversa adiada no formato brasileiro.
+- Catálogo, Agenda e Consultas: os formulários não abrem mais com erros
+  em vermelho antes de a pessoa digitar; as mensagens de validação do
+  servidor saem em português ("Preço de venda", "Término deve ser depois
+  do início"); o término antes do início é avisado no próprio campo; as
+  ações das linhas aparecem em telas de toque.
+- Central de Ajuda: o endereço do portal e das categorias mantém as letras
+  sem acento ("cuidados-com-moveis"); o portal novo nasce no idioma da
+  conta; o portal público mostra "Como podemos ajudar?" e datas em
+  português, e a lista de artigos usa a data do artigo, não a do autor;
+  idiomas, situação dos artigos e dois botões só com ícone com nome.
+- Relatórios: o resumo do mapa de calor para leitor de tela sai em
+  português, e as datas das linhas não se sobrepõem mais.
+- A data prevista de fechamento na aba Detalhes da negociação não aparece
+  mais um dia antes no Brasil.
+- Testes: especificações sem transação limpavam só a conta e deixavam
+  contatos para trás (a falha do Line no CI), e o PDF de exemplo da base
+  de conhecimento era corrompido pela conversão de fim de linha.
+
+### Segurança
+
+- vite 6.4.6, papaparse 5.7.1, rubyzip 3.9.0, action_text-trix 2.1.21,
+  omniauth 2.4.3, pdf-reader 2.17.0 e rack-mini-profiler 5.0.2 (só em
+  desenvolvimento); overrides nas dependências dos testes Playwright.
+- Exceção temporária e documentada para o aviso GHSA-gp6v-qjfx-hrxc do
+  jwt 2.10.3 (severidade baixa), que não é explorável no EIXO: o único
+  caminho com tokens de terceiros já exige `nbf` numérico, agora coberto
+  por testes. Reavaliação até 21/01/2027; detalhes em
+  [EXCECOES_DE_SEGURANCA.md](docs/EXCECOES_DE_SEGURANCA.md).
+
+### CI
+
+- O Lint PR passa a rodar com `pull_request`; o `pull_request_target` é
+  bloqueado pelo GitHub em repositórios públicos.
+
 ## [0.8.0-beta.19] — 2026-12-22
 
 Pré-release da produtividade comercial: encontrar, organizar e atualizar

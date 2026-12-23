@@ -113,6 +113,18 @@ RSpec.describe 'CRM Deals API', type: :request do
         expect(ids).to eq([matching_deal.id])
         expect(ids).not_to include(other_deal.id)
       end
+
+      it 'never returns a deal with the same name from another account' do
+        other_account = create(:account)
+        other_pipeline = create(:pipeline, account: other_account)
+        other_stage = create(:pipeline_stage, account: other_account, pipeline: other_pipeline, stage_type: 'open')
+        create(:deal, account: other_account, pipeline: other_pipeline, pipeline_stage: other_stage, name: 'Expansion')
+
+        get "/api/v1/accounts/#{account.id}/deals",
+            params: { q: 'expansion' }, headers: agent.create_new_auth_token
+
+        expect(response.parsed_body['payload'].pluck('id')).to eq([matching_deal.id])
+      end
     end
 
     context 'with a creation period' do

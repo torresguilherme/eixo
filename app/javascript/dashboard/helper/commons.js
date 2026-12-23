@@ -71,14 +71,20 @@ export const convertToAttributeSlug = text => {
 };
 
 export const convertToCategorySlug = text => {
+  // Strip accents first so "Ipê" becomes "ipe" instead of losing the letter.
   return text
+    .normalize('NFKD')
+    .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .replace(/[^\w ]+/g, '')
     .replace(/ +/g, '-');
 };
 
 export const convertToPortalSlug = text => {
+  // Strip accents first so "Ipê" becomes "ipe" instead of losing the letter.
   return text
+    .normalize('NFKD')
+    .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .replace(/[^\w ]+/g, '')
     .replace(/ +/g, '-');

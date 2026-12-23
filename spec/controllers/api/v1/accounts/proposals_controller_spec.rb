@@ -94,6 +94,15 @@ RSpec.describe 'Proposals API', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['payload']['proposal_items'].pluck('name')).to include('Instalação')
     end
+
+    it 'reports only what paid Pix charges brought in' do
+      create(:pix_charge, account: account, proposal: proposal, amount: 40, status: 'paid')
+      create(:pix_charge, account: account, proposal: proposal, amount: 25, status: 'pending')
+
+      get "/api/v1/accounts/#{account.id}/proposals/#{proposal.id}", headers: agent.create_new_auth_token
+
+      expect(response.parsed_body['payload']['paid_amount']).to eq(40.0)
+    end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/proposals' do

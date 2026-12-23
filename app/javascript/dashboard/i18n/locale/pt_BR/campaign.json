@@ -263,7 +263,7 @@
         "PROCESSING_NOTICE": "Esta campanha ainda está sendo enviada. As contagens, porcentagens e registros de entrega são parciais e incluem apenas os contatos processados até agora. Mais contatos aparecerão conforme o envio continuar.",
         "RATE": "{value}% do público",
         "SENT_ON": "Enviada em {date}",
-        "PAGE_INFO": "Exibindo {startItem} - {endItem} de {totalItems} contatos",
+        "PAGE_INFO": "Exibindo {startItem} - {endItem} de {totalItems} contato | Exibindo {startItem} - {endItem} de {totalItems} contatos",
         "BREADCRUMB": {
           "CAMPAIGNS": "Campanhas",
           "WHATSAPP": "WhatsApp"

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -25,6 +26,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { reveal, touch, attempt, reset } = useRevealErrors();
 
 const form = reactive({
   title: '',
@@ -77,6 +79,14 @@ const titleError = computed(() =>
 
 const startsAtError = computed(() =>
   form.startsAt ? '' : t('CALENDAR.EVENTS.FORM.REQUIRED_STARTS_AT')
+);
+
+// Same rule as the server (ends_at must be after starts_at), shown under the
+// field instead of a toast. datetime-local values compare as plain strings.
+const endsAtError = computed(() =>
+  form.startsAt && form.endsAt && form.endsAt <= form.startsAt
+    ? t('CALENDAR.EVENTS.FORM.ENDS_BEFORE_START')
+    : ''
 );
 
 const toContactOption = contact => ({
@@ -147,6 +157,7 @@ const handleAgentChange = value => {
 };
 
 const resetForm = () => {
+  reset();
   const event = props.event || {};
   form.title = event.title || '';
   form.kind = event.kind || 'meeting';
@@ -193,7 +204,8 @@ const buildPayload = () => ({
 });
 
 const handleSubmit = () => {
-  if (titleError.value || startsAtError.value) return;
+  attempt();
+  if (titleError.value || startsAtError.value || endsAtError.value) return;
   emit('submit', { payload: buildPayload(), id: props.event?.id });
 };
 </script>
@@ -203,9 +215,10 @@ const handleSubmit = () => {
     <Input
       v-model="form.title"
       :label="t('CALENDAR.EVENTS.FORM.TITLE')"
-      :message="titleError"
-      :message-type="titleError ? 'error' : 'info'"
+      :message="reveal('title', titleError)"
+      :message-type="reveal('title', titleError) ? 'error' : 'info'"
       autofocus
+      @blur="touch('title')"
     />
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -238,13 +251,17 @@ const handleSubmit = () => {
         v-model="form.startsAt"
         type="datetime-local"
         :label="t('CALENDAR.EVENTS.FORM.STARTS_AT')"
-        :message="startsAtError"
-        :message-type="startsAtError ? 'error' : 'info'"
+        :message="reveal('startsAt', startsAtError)"
+        :message-type="reveal('startsAt', startsAtError) ? 'error' : 'info'"
+        @blur="touch('startsAt')"
       />
       <Input
         v-model="form.endsAt"
         type="datetime-local"
         :label="t('CALENDAR.EVENTS.FORM.ENDS_AT')"
+        :message="reveal('endsAt', endsAtError)"
+        :message-type="reveal('endsAt', endsAtError) ? 'error' : 'info'"
+        @blur="touch('endsAt')"
       />
     </div>
 
@@ -340,7 +357,6 @@ const handleSubmit = () => {
         color="blue"
         :label="t('CALENDAR.COMMON.SAVE')"
         :is-loading="isSubmitting"
-        :disabled="Boolean(titleError || startsAtError)"
       />
     </div>
   </form>

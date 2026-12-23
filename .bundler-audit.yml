@@ -16,3 +16,13 @@ ignore:
   # reassess if the supported Ruby runtime changes.
   - CVE-2026-67987
   - CVE-2026-67989
+  # Temporary exception, reviewed 2026-12-22, reassess by 2027-01-21.
+  # jwt 2.10.3, GHSA-gp6v-qjfx-hrxc (Low, CVSS 3.7): a non-numeric `nbf` skips the
+  # Not Before check on decode. Not exploitable in EIXO: the only third-party
+  # signed tokens (ContactIdentity::Strategies::JwtStrategy) require numeric
+  # exp/nbf before the time check (spec covers string, empty, null, boolean,
+  # array and object nbf). The fix needs jwt 3.3.1, which also requires
+  # upgrading omniauth-google-oauth2, googleauth, signet, twilio-ruby and
+  # web-push. Remove when that upgrade lands. Details:
+  # docs/EXCECOES_DE_SEGURANCA.md
+  - GHSA-gp6v-qjfx-hrxc

@@ -219,9 +219,12 @@ const resetForm = () => {
   form.description = charge.description || '';
   form.amount = charge.amount ?? '';
   form.status = charge.status || 'pending';
-  form.pixKey = charge.pixKey || '';
-  form.receiverName = charge.receiverName || '';
-  form.receiverCity = charge.receiverCity || '';
+  // A new charge starts from the account's saved receiver, so the second
+  // charge does not ask for the key, name and city again.
+  const receiver = charge.id ? {} : props.receiver || {};
+  form.pixKey = charge.pixKey || receiver.pixKey || '';
+  form.receiverName = charge.receiverName || receiver.receiverName || '';
+  form.receiverCity = charge.receiverCity || receiver.receiverCity || '';
   form.txid = charge.txid || '';
   form.expiresAt = toDateTimeLocal(charge.expiresAt);
   form.contactId = charge.contactId ?? '';
@@ -234,6 +237,18 @@ const resetForm = () => {
 };
 
 watch(() => props.charge, resetForm, { immediate: true });
+
+// The receiver loads with the page and may arrive after the form opens: fill
+// only the fields still empty, never over what the user typed.
+watch(
+  () => props.receiver,
+  receiver => {
+    if (isEdit.value || !receiver) return;
+    if (!form.pixKey) form.pixKey = receiver.pixKey || '';
+    if (!form.receiverName) form.receiverName = receiver.receiverName || '';
+    if (!form.receiverCity) form.receiverCity = receiver.receiverCity || '';
+  }
+);
 
 const toNumber = (value, fallback = 0) => {
   if (value === '' || value === null || value === undefined) return fallback;
@@ -385,7 +400,7 @@ const handleSubmit = () => {
       <Input
         v-model="form.txid"
         :label="t('PIX.FORM.TXID')"
-        :message="reveal('txid', txidError)"
+        :message="reveal('txid', txidError) || t('PIX.FORM.TXID_HELP')"
         :message-type="reveal('txid', txidError) ? 'error' : 'info'"
         @blur="touch('txid')"
       />

@@ -103,11 +103,11 @@ const STYLE_CONFIG = {
       solid:
         'bg-n-brand-solid text-white hover:enabled:brightness-110 focus-visible:brightness-110 outline-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(0,0,0,0.18)]',
       faded:
-        'bg-n-brand/10 text-n-brand hover:enabled:bg-n-brand/20 focus-visible:bg-n-brand/20 outline-transparent',
-      outline: 'text-n-brand outline-n-brand',
+        'bg-n-brand/10 text-n-brand dark:text-n-blue-11 hover:enabled:bg-n-brand/20 focus-visible:bg-n-brand/20 outline-transparent',
+      outline: 'text-n-brand dark:text-n-blue-11 outline-n-brand',
       ghost:
-        'text-n-brand hover:enabled:bg-n-alpha-2 focus-visible:bg-n-alpha-2 outline-transparent',
-      link: 'text-n-brand hover:enabled:underline focus-visible:underline outline-transparent',
+        'text-n-brand dark:text-n-blue-11 hover:enabled:bg-n-alpha-2 focus-visible:bg-n-alpha-2 outline-transparent',
+      link: 'text-n-brand dark:text-n-blue-11 hover:enabled:underline focus-visible:underline outline-transparent',
     },
     ruby: {
       solid:

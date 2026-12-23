@@ -1,5 +1,12 @@
 <script setup>
-import { computed, ref, onMounted, nextTick, watch } from 'vue';
+import {
+  computed,
+  ref,
+  onMounted,
+  nextTick,
+  watch,
+  getCurrentInstance,
+} from 'vue';
 import {
   appendSignature,
   removeSignature,
@@ -33,6 +40,11 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:modelValue', 'blur', 'focus']);
+// Like Input: without an `id` the label still names the field (screen
+// readers, getByLabel), through an id unique to this instance.
+const { uid } = getCurrentInstance();
+const fieldId = computed(() => props.id || `textarea-${uid}`);
+const messageId = computed(() => `${fieldId.value}-message`);
 
 const textareaRef = ref(null);
 const isFocused = ref(false);
@@ -142,7 +154,7 @@ onMounted(() => {
   <div class="relative flex flex-col gap-1">
     <label
       v-if="label"
-      :for="id"
+      :for="fieldId"
       class="mb-0.5 text-sm font-medium text-n-slate-12"
     >
       {{ label }}
@@ -164,8 +176,10 @@ onMounted(() => {
     >
       <slot /><!-- Slot for adding popover -->
       <textarea
-        :id="id"
+        :id="fieldId"
         ref="textareaRef"
+        :aria-describedby="message ? messageId : undefined"
+        :aria-invalid="messageType === 'error' ? 'true' : undefined"
         :value="modelValue"
         :placeholder="placeholder"
         :maxlength="showCharacterCount ? maxLength : undefined"
@@ -197,6 +211,7 @@ onMounted(() => {
     </div>
     <p
       v-if="message"
+      :id="messageId"
       class="min-w-0 mt-1 mb-0 text-xs truncate transition-[outline-color,border-color,background-color] duration-150 ease-out"
       :class="messageClass"
     >

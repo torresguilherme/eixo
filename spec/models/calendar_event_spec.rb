@@ -26,6 +26,17 @@ RSpec.describe CalendarEvent, type: :model do
       expect(event.errors[:ends_at]).to be_present
     end
 
+    it 'explains the end time error in the current locale' do
+      event = build(:calendar_event, starts_at: 2.hours.from_now, ends_at: 1.hour.from_now)
+
+      messages = I18n.with_locale(:pt_BR) do
+        event.valid?
+        event.errors.full_messages
+      end
+
+      expect(messages).to include('Término deve ser depois do início')
+    end
+
     it 'rejects a contact from another account' do
       account = create(:account)
       event = build(:calendar_event, account: account, contact: create(:contact))

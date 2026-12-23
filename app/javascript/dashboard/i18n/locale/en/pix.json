@@ -59,7 +59,8 @@
       "EMPTY_STEP_2": "Create the charge with amount and description: EIXO generates the QR code and copy-paste code.",
       "EMPTY_STEP_3": "Send it in the conversation and track here when it is paid.",
       "SETUP_RECEIVER": "Set up receiver",
-      "EMPTY_NO_RECEIVER": "Before the first charge, enter the Pix key that will receive payments."
+      "EMPTY_NO_RECEIVER": "Before the first charge, enter the Pix key that will receive payments.",
+      "EMPTY_MEMBER_NO_RECEIVER": "An administrator needs to add the company’s Pix key first. After that you can create charges here."
     },
     "DETAIL": {
       "SEND_IN_CONVERSATION": "Send in conversation",
@@ -87,7 +88,12 @@
       "UPDATE_SUCCESS": "Charge updated",
       "SAVE_ERROR": "Could not save the charge",
       "DELETE_SUCCESS": "Charge deleted",
-      "DELETE_ERROR": "Could not delete the charge"
+      "DELETE_ERROR": "Could not delete the charge",
+      "CONFIRM_PAID": {
+        "TITLE": "Mark this charge as paid?",
+        "DESCRIPTION": "Only do this after checking that {amount} reached your bank account. The amount is posted to Financeiro as income and, if it settles the deal, the deal is marked as won.",
+        "CONFIRM": "Mark as paid"
+      }
     },
     "FORM": {
       "SAVE_AS_RECEIVER": "Save as the account’s default receiver",
@@ -114,14 +120,15 @@
       "RECEIVER_CITY_TOO_LONG": "The receiver city must be at most {max} characters",
       "INVALID_TXID": "Use up to {max} letters and numbers only (no spaces or symbols)",
       "RECEIVER_LOCKED_TITLE": "Payment destination",
-      "RECEIVER_NOT_CONFIGURED": "No Pix receiver configured yet. Ask an administrator to configure the account receiver."
+      "RECEIVER_NOT_CONFIGURED": "No Pix receiver configured yet. Ask an administrator to configure the account receiver.",
+      "TXID_HELP": "Optional. With it, the bank payment notice marks this charge as paid on its own."
     },
     "SETTINGS": {
       "OPEN": "Configure receiver",
       "TITLE": "Pix receiver",
       "DESCRIPTION": "Set the account bank details used by every Pix charge. Only administrators can change them.",
       "WEBHOOK_TITLE": "Confirmation webhook",
-      "WEBHOOK_DESCRIPTION": "Register this secret in your bank or automation so payment confirmations are authenticated.",
+      "WEBHOOK_DESCRIPTION": "Use this secret only in the automation that confirms payments: it signs each notice with it (HMAC-SHA256, headers X-Pix-Timestamp and X-Pix-Signature). Do not send the secret in a message.",
       "WEBHOOK_LOADING": "Loading secret…",
       "ROTATE": "Rotate secret",
       "SAVE_SUCCESS": "Receiver updated",

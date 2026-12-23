@@ -106,6 +106,8 @@ usePageCommands(() => {
                     slate
                     xs
                     class="rounded-md group-hover:bg-n-slate-3 hover:bg-n-slate-3 [&>span]:size-4"
+                    :aria-label="t('HELP_CENTER.PORTAL_SWITCHER.SWITCH')"
+                    :aria-expanded="showPortalSwitcher"
                     @click="togglePortalSwitcher"
                   />
 

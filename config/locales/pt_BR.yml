@@ -106,6 +106,9 @@ pt_BR:
       next: 'Próxima ›'
       truncate: '…'
   errors:
+    catalog:
+      products:
+        invalid_limit: 'O limite deve ser um número inteiro entre 1 e %{max}'
     installation_config:
       invalid_billing_help: "A ajuda de cobrança deve ser um objeto JSON com o texto em markdown por idioma, por exemplo {\"pt_BR\": \"...\"}."
       invalid_dpa_signing_url: 'A URL de assinatura do DPA deve ser um link HTTPS para %{host}.'
@@ -290,12 +293,16 @@ pt_BR:
       validations:
         name: 'não deve iniciar ou terminar com símbolos e não deve ter os caracteres: < > / \ @.'
     custom_filters:
+      invalid_type: 'Tipo de visualização inválido.'
+      invalid_visibility: 'A visibilidade da visualização deve ser verdadeira ou falsa.'
+      stale_view: 'Esta visualização mudou em outra sessão. Recarregue e tente de novo.'
       number_of_records: Limite atingido. O número máximo de filtros personalizados permitidos para um usuário por conta é de 1000.
       invalid_attribute: Chave de atributo inválido - [%{key}]. A chave deve ser uma das [%{allowed_keys}] ou um atributo personalizado definido na conta.
       invalid_operator: Operador inválido. Os operadores permitidos para %{attribute_name} são [%{allowed_keys}].
       invalid_query_operator: Operador de consulta deve ser "E" ou "OU".
       invalid_value: Valor inválido. Os valores fornecidos para %{attribute_name} são inválidos
     custom_attribute_definition:
+      invalid_field_value: '%{name} tem um valor inválido.'
       attribute_key_format: deve conter apenas letras, números, sublinhados, hífens, e pontos
       key_conflict: A chave fornecida não é permitida pois pode entrar em conflito com os atributos padrão.
     mfa:
@@ -340,6 +347,8 @@ pt_BR:
     filter:
       invalid: 'Valor de filtro inválido'
     crm_pipeline:
+      invalid_bulk_edit: 'Selecione até 25 negociações e uma alteração válida.'
+      invalid_bulk_labels: 'Selecione até 100 contatos e até 25 etiquetas desta conta.'
       automation_flows:
         answer_invalid: 'Essa resposta não é válida. Por favor, tente novamente.'
       pipeline_has_deals: 'Não é possível excluir um funil que ainda tem negociações'
@@ -386,7 +395,7 @@ pt_BR:
       avg_reply_time: Tempo médio de resposta
       resolution_count: Contagem de Resolução
     team_csv:
-      team_name: Nome do Time
+      team_name: Nome da equipe
       conversations_count: Contagem de conversas
       avg_first_response_time: Tempo médio de primeira resposta
       avg_resolution_time: Tempo médio de resolução
@@ -406,7 +415,7 @@ pt_BR:
       conversation_id: ID da conversa
       sla_policy_breached: Política SLA
       assignee: Agente atribuído
-      team: Time
+      team: Equipe
       inbox: Caixa de Entrada
       labels: Etiquetas
       conversation_link: Link para a Conversa
@@ -559,7 +568,7 @@ pt_BR:
     slack:
       name: 'Slack'
       short_description: 'Receba notificações e responda as conversas diretamente no Slack.'
-      description: "Integre a plataforma ao Slack para manter seu time em sincronia. Essa integração permite que você receba notificações de novas conversas e as responda diretamente na interface do Slack."
+      description: "Integre a plataforma ao Slack para manter sua equipe em sincronia. Essa integração permite que você receba notificações de novas conversas e as responda diretamente na interface do Slack."
     webhooks:
       name: 'Webhooks'
       description: 'Eventos webhook fornecem atualizações sobre atividades em tempo real na sua conta. Você pode se inscrever em seus eventos preferidos, e a plataforma enviará as chamadas HTTP com as atualizações.'
@@ -644,7 +653,7 @@ pt_BR:
         get_data: 'Buscando registros correspondentes'
         display: 'Preparando os resultados'
         get_report: 'Lendo os relatórios'
-        get_account_directory: 'Consultando agentes, caixas de entrada e times'
+        get_account_directory: 'Consultando agentes, caixas de entrada e equipes'
         search_chatwoot_docs: 'Pesquisando na documentação do Chatwoot'
     documents:
       limit_exceeded: 'Limite de documento excedido'
@@ -755,6 +764,7 @@ pt_BR:
       authors_others: "%{names} e %{count} outros"
       primary_nav: Primário
     hero:
+      title: Como podemos ajudar?
       sub_title: Pesquise os artigos aqui ou navegue pelas categorias abaixo.
     common:
       home: Principal

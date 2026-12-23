@@ -21,7 +21,9 @@ const panel = ref(null);
 const queue = ref([]);
 const position = ref(0);
 const fullDealQuery = ref({});
-const showCommercial = ref(false);
+// Proposals and payments are the next step of most deals: the section opens
+// expanded (one small request per previewed deal) and can be collapsed.
+const showCommercial = ref(true);
 
 const deal = computed(() =>
   dealsStore.getDealById(queue.value[position.value])
@@ -43,13 +45,13 @@ const open = (record, visibleDeals, query = {}) => {
   queue.value = visibleDeals.map(item => item.id);
   position.value = queue.value.indexOf(record.id);
   fullDealQuery.value = query;
-  showCommercial.value = false;
+  showCommercial.value = true;
   panel.value?.open();
 };
 
 const select = offset => {
   position.value += offset;
-  showCommercial.value = false;
+  showCommercial.value = true;
 };
 
 defineExpose({ open });

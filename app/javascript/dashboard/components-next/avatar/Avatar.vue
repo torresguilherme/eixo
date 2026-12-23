@@ -55,6 +55,8 @@ const { t } = useI18n();
 const isImageValid = ref(true);
 const fileInput = ref(null);
 
+// Initials must keep 4.5:1 on their tinted background; every light pair is
+// at least 4.5 and every dark pair at least 6.0.
 const AVATAR_COLORS = {
   dark: [
     ['#4B143D', '#FF8DCC'],
@@ -65,10 +67,10 @@ const AVATAR_COLORS = {
     ['#1D2E62', '#9EB1FF'],
   ],
   light: [
-    ['#FBDCEF', '#C2298A'],
+    ['#FBDCEF', '#B52681'],
     ['#FFE0BB', '#99543A'],
     ['#E8E8E8', '#60646C'],
-    ['#CCF3EA', '#008573'],
+    ['#CCF3EA', '#007666'],
     ['#EBEBFE', '#4747C2'],
     ['#E1E9FF', '#3A5BC7'],
   ],
@@ -227,8 +229,11 @@ watch(
     </div>
 
     <!-- Avatar Container -->
+    <!-- role="img" needs a name, or screen readers announce an unlabeled
+         image (axe role-img-alt) on every card and list row. -->
     <span
       role="img"
+      :aria-label="name || t('THUMBNAIL.AUTHOR.NOT_AVAILABLE')"
       class="relative inline-flex items-center justify-center object-cover overflow-hidden font-medium outline outline-1 -outline-offset-1 outline-[rgb(0_0_0_/_0.03)] dark:outline-[rgb(255_255_255_/_0.04)]"
       :class="[
         borderRadiusClass,

@@ -168,6 +168,28 @@ docker compose -f docker-compose.production.yaml up -d
 Teste a restauração de vez em quando num servidor de teste: backup que nunca foi
 restaurado não é garantia.
 
+### Voltar para a versão anterior
+
+Antes de atualizar, anote a versão em uso (`EIXO_IMAGE` no `.env`) e faça um
+backup na hora (`run --rm backup now`). Prefira fixar a versão em vez de
+`latest`. As imagens publicadas recebem o número da versão, por exemplo
+`ghcr.io/torresguilherme/eixo:0.8.0-beta.19`.
+
+Se a versão nova der problema:
+
+1. Volte `EIXO_IMAGE` para a versão anotada e rode
+   `docker compose -f docker-compose.production.yaml up -d rails sidekiq`.
+2. Se a versão nova **não** trouxe migrações de banco, isso basta.
+3. Se trouxe, a versão anterior pode não funcionar com o banco migrado. Não
+   reverta migrações com `db:rollback`: algumas apagam colunas ou dados. Pare
+   `rails` e `sidekiq`, restaure o backup feito antes da atualização (veja
+   *Restaurar*) e só então suba a versão anterior. Os dados gravados depois do
+   backup se perdem. Por isso o backup deve ser feito imediatamente antes da
+   atualização.
+
+Para saber se uma versão traz migrações, compare a pasta `db/migrate` entre as
+duas versões ou leia a seção dela no `CHANGELOG.md`.
+
 ## Monitoramento
 
 - **O app está no ar?** Cadastre `https://seu-dominio/api` num monitor externo

@@ -61,7 +61,7 @@ class Proposals::PdfGenerator
   def item_rows
     rows = [%i[description quantity unit_price discount total].map { |key| I18n.t("proposals.preview.columns.#{key}") }]
     @proposal.proposal_items.each do |item|
-      rows << [item_cell(item), item.quantity.to_f.to_s, money(item.unit_price), money(item.discount), money(item.total)]
+      rows << [item_cell(item), quantity(item.quantity), money(item.unit_price), money(item.discount), money(item.total)]
     end
     rows
   end
@@ -115,6 +115,11 @@ class Proposals::PdfGenerator
 
   def money(value)
     ActiveSupport::NumberHelper.number_to_currency(value.to_d, unit: @proposal.currency_unit)
+  end
+
+  # "1" or "2,5" in pt-BR instead of "1.0": same locale rules as the money.
+  def quantity(value)
+    ActiveSupport::NumberHelper.number_to_rounded(value.to_d, precision: 3, strip_insignificant_zeros: true)
   end
 
   # Prawn's built-in fonts only support Latin-1; drop anything outside it.

@@ -791,6 +791,7 @@ en:
       authors_others: "%{names} and %{count} others"
       primary_nav: Primary
     hero:
+      title: How can we help?
       sub_title: Search for the articles here or browse the categories below.
     common:
       home: Home

@@ -105,6 +105,18 @@ describe('#dateFormat', () => {
     expect(dateFormat(1612971343)).toEqual('Feb 10, 2021');
     expect(dateFormat(1612971343, 'LLL d, yyyy')).toEqual('Feb 10, 2021');
   });
+
+  it('follows the dashboard language in Portuguese', () => {
+    setRelativeTimeLocale('pt_BR');
+    expect(dateFormat(1612971343)).toEqual('10 de fev de 2021');
+    expect(dateFormat(1612971343, 'h:mm a')).toEqual('15:35');
+    expect(dateFormat(1612971343, 'EEEE, MMM d')).toEqual(
+      'quarta-feira, 10 de fev'
+    );
+    expect(dateFormat(1612971343, 'MMM d, yyyy HH:mm')).toEqual(
+      '10 de fev de 2021, 15:35'
+    );
+  });
 });
 
 describe('#shortTimeAgo', () => {

@@ -8,6 +8,7 @@ import {
   snoozedReopenTimeToTimestamp,
   generateSnoozeSuggestions,
 } from '../snoozeHelpers';
+import { setRelativeTimeLocale } from 'shared/helpers/timeHelper';
 
 describe('#Snooze Helpers', () => {
   describe('findStartOfNextWeek', () => {
@@ -113,6 +114,17 @@ describe('#Snooze Helpers', () => {
       expect(snoozedReopenTime('2024-06-07T09:00:00.000Z')).toEqual(
         '7 Jun, 9.00am'
       );
+    });
+
+    it('uses day-first dates and a 24-hour clock in Portuguese', () => {
+      setRelativeTimeLocale('pt_BR');
+      expect(snoozedReopenTime('2024-06-07T15:00:00.000Z')).toEqual(
+        '7 de jun, 15:00'
+      );
+      expect(snoozedReopenTime('2023-06-07T09:00:00.000Z')).toEqual(
+        '7 de jun de 2023, 09:00'
+      );
+      setRelativeTimeLocale('en');
     });
   });
 

@@ -12,7 +12,9 @@
     --slate-7: 205 206 214;
     --slate-8: 185 187 198;
     --slate-9: 139 141 152;
-    --slate-10: 128 131 141;
+    // Darker than the Radix step so small muted text reaches 4.5:1 (WCAG AA)
+    // on white and on the page background.
+    --slate-10: 106 110 118;
     --slate-11: 96 100 108;
     --slate-12: 28 32 36;
 
@@ -65,7 +67,8 @@
     --amber-8: 226 163 54;
     --amber-9: 255 197 61;
     --amber-10: 255 186 24;
-    --amber-11: 171 100 0;
+    // Darker than the Radix step for 4.7 to 5.3:1 on amber-2..4 (pending labels).
+    --amber-11: 153 90 0;
     --amber-12: 79 52 34;
 
     --teal-1: 250 254 253;
@@ -78,7 +81,9 @@
     --teal-8: 83 185 171;
     --teal-9: 18 165 148;
     --teal-10: 13 155 138;
-    --teal-11: 0 133 115;
+    // Darker than the Radix step: status labels (paid, accepted) put this text
+    // on teal-2..4, where the original gave 4.3:1. Now 4.6 to 5.3:1.
+    --teal-11: 0 118 102;
     --teal-12: 13 61 56;
 
     --gray-1: 252 252 252;
@@ -169,7 +174,8 @@
     --slate-7: 67 72 78;
     --slate-8: 90 97 105;
     --slate-9: 105 110 119;
-    --slate-10: 119 123 132;
+    // Lighter than the Radix step for 4.5:1 on the dark surfaces.
+    --slate-10: 132 136 145;
     --slate-11: 176 180 186;
     --slate-12: 237 238 240;
 

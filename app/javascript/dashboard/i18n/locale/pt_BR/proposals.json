@@ -134,7 +134,9 @@
       "TOTALS": {
         "SUBTOTAL": "Subtotal",
         "DISCOUNT": "Desconto",
-        "TOTAL": "Total"
+        "TOTAL": "Total",
+        "PAID": "Recebido por Pix",
+        "REMAINING": "Falta receber"
       }
     },
     "FORM": {

@@ -97,11 +97,17 @@ export const loadLocaleMessages = (i18n, locale) => {
   return pending[locale];
 };
 
-// Loads the messages of whatever locale the app switches to.
+// Loads the messages of whatever locale the app switches to, and keeps
+// <html lang> in step so screen readers use the right voice (pt_BR -> pt-BR).
 export const autoLoadLocales = i18n => {
   watch(
     () => i18n.global.locale.value,
-    locale => loadLocaleMessages(i18n.global, locale),
+    locale => {
+      if (locale && typeof document !== 'undefined') {
+        document.documentElement.lang = String(locale).replace('_', '-');
+      }
+      return loadLocaleMessages(i18n.global, locale);
+    },
     { immediate: true }
   );
 };

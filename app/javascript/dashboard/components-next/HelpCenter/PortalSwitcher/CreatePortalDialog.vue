@@ -3,6 +3,7 @@ import { ref, reactive, watch, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert, useTrack } from 'dashboard/composables';
+import { useAccount } from 'dashboard/composables/useAccount';
 import { PORTALS_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { convertToCategorySlug } from 'dashboard/helper/commons.js';
 import { useVuelidate } from '@vuelidate/core';
@@ -17,6 +18,11 @@ const emit = defineEmits(['create']);
 
 const { t } = useI18n();
 const store = useStore();
+const { currentAccount } = useAccount();
+
+// A new portal starts in the account's language, so a Brazilian company does
+// not get an English help center it then has to reconfigure.
+const portalLocale = computed(() => currentAccount.value?.locale || 'en');
 
 const dialogRef = ref(null);
 
@@ -64,7 +70,7 @@ watch(
 );
 
 const redirectToPortal = portal => {
-  emit('create', { slug: portal.slug, locale: 'en' });
+  emit('create', { slug: portal.slug, locale: portal.config.default_locale });
 };
 
 const resetForm = () => {
@@ -110,6 +116,10 @@ const handleDialogConfirm = async () => {
     custom_domain: state.domain,
     blob_id: state.avatarBlobId || null,
     color: '#172A3B', // The default color is set to the EIXO brand color
+    config: {
+      default_locale: portalLocale.value,
+      allowed_locales: [portalLocale.value],
+    },
   };
   await createPortal(portal);
 };

@@ -169,6 +169,7 @@ const startCall = () => {
   <NextButton
     v-if="isVoiceCallInbox && !isAnonymousCaller"
     v-tooltip.bottom="callButtonTooltip"
+    :aria-label="callButtonTooltip"
     sm
     ghost
     slate

@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { HeatmapChart } from '@chatwoot/viz';
 
-import format from 'date-fns/format';
+import { formatInLocale } from 'shared/helpers/timeHelper';
 import getDay from 'date-fns/getDay';
 
 import { groupHeatmapByDay } from 'helpers/ReportsDataHelper';
@@ -38,8 +38,10 @@ const props = defineProps({
 const emit = defineEmits(['cellClick']);
 const { t } = useI18n();
 
+// Short day and month: the row label column is narrow, and "16 de dez de 2026"
+// wrapped onto the weekday above it. The cell detail keeps the full date.
 function formatDate(dateString) {
-  return format(new Date(dateString), 'MMM d, yyyy');
+  return formatInLocale(new Date(dateString), 'MMM d');
 }
 
 const DAYS_OF_WEEK = [
@@ -97,6 +99,14 @@ const chartData = computed(() => {
   return { columns, rows };
 });
 
+// The chart library writes its screen-reader summary in English only
+// ("7 rows across 24 columns."); it is hidden below and replaced by this one.
+const summary = computed(() =>
+  t('OVERVIEW_REPORTS.HEATMAP_SUMMARY', {
+    count: chartData.value.rows.length,
+  })
+);
+
 const heatmapColors = computed(() => COLOR_SCHEMES[props.colorScheme]);
 
 const colorSchemeClass = computed(() => {
@@ -140,19 +150,21 @@ const colorSchemeClass = computed(() => {
       </div>
     </div>
   </div>
-  <HeatmapChart
-    v-else
-    :data="chartData"
-    :aria-label="ariaLabel"
-    :colors="heatmapColors"
-    :format-value="formatValue"
-    :quantiles="QUANTILES"
-    :cell-min-width="24"
-    :gap="5"
-    :row-label-width="96"
-    zero-color="rgb(var(--solid-2))"
-    class="[--cw-viz-heatmap-level-0-color:rgb(var(--slate-2))] [--cw-viz-heatmap-cell-border-color:rgb(var(--border-strong))] [--cw-viz-heatmap-label-color:rgb(var(--slate-11))] [--cw-viz-heatmap-label-background:rgb(var(--solid-2))] [--cw-viz-heatmap-row-title-color:rgb(var(--slate-12))] [--cw-viz-heatmap-column-label-color:rgb(var(--slate-12))] [--cw-viz-heatmap-tooltip-border-color:rgb(var(--border-strong))] [--cw-viz-heatmap-tooltip-color:rgb(var(--slate-12))] [--cw-viz-heatmap-tooltip-background:rgb(var(--solid-2))] [--cw-viz-heatmap-tooltip-label-color:rgb(var(--slate-11))]"
-    :class="colorSchemeClass"
-    @item-click="({ item }) => emit('cellClick', item)"
-  />
+  <div v-else class="contents">
+    <p class="sr-only">{{ summary }}</p>
+    <HeatmapChart
+      :data="chartData"
+      :aria-label="ariaLabel"
+      :colors="heatmapColors"
+      :format-value="formatValue"
+      :quantiles="QUANTILES"
+      :cell-min-width="24"
+      :gap="5"
+      :row-label-width="96"
+      zero-color="rgb(var(--solid-2))"
+      class="[&_.cw-viz-heatmap\_\_description]:hidden [--cw-viz-heatmap-level-0-color:rgb(var(--slate-2))] [--cw-viz-heatmap-cell-border-color:rgb(var(--border-strong))] [--cw-viz-heatmap-label-color:rgb(var(--slate-11))] [--cw-viz-heatmap-label-background:rgb(var(--solid-2))] [--cw-viz-heatmap-row-title-color:rgb(var(--slate-12))] [--cw-viz-heatmap-column-label-color:rgb(var(--slate-12))] [--cw-viz-heatmap-tooltip-border-color:rgb(var(--border-strong))] [--cw-viz-heatmap-tooltip-color:rgb(var(--slate-12))] [--cw-viz-heatmap-tooltip-background:rgb(var(--solid-2))] [--cw-viz-heatmap-tooltip-label-color:rgb(var(--slate-11))]"
+      :class="colorSchemeClass"
+      @item-click="({ item }) => emit('cellClick', item)"
+    />
+  </div>
 </template>

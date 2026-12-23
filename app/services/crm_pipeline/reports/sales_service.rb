@@ -10,13 +10,17 @@
 #
 # A deal counts as won or lost in the period when its closing history row falls
 # inside it, so a deal created last month and won today counts today.
+#
+# With "each agent sees their own" on, an agent's report covers only the deals
+# that agent can open (`Deal.visible_to`), and of the goals only their own: the
+# team goal adds up everyone's wins, which that setting keeps private.
 class CrmPipeline::Reports::SalesService
   # The funnel walks each deal's history in Ruby. It reads the period's deals in
   # batches and keeps only running totals, so memory stays flat however many
   # deals the period has.
   BATCH_SIZE = 1_000
 
-  pattr_initialize [:account!, :pipeline!, :range!]
+  pattr_initialize [:account!, :pipeline!, :range!, { account_user: nil }]
 
   def perform
     {
@@ -29,6 +33,18 @@ class CrmPipeline::Reports::SalesService
   end
 
   private
+
+  def visible_deals
+    @visible_deals ||= account.deals.visible_to(account_user)
+  end
+
+  def pipeline_deals
+    visible_deals.where(pipeline: pipeline)
+  end
+
+  def restricted?
+    account_user.present? && !account_user.administrator? && account.crm_deals_visibility == 'own'
+  end
 
   def open_stages
     @open_stages ||= pipeline.pipeline_stages.open.order(:position, :id).to_a
@@ -50,7 +66,7 @@ class CrmPipeline::Reports::SalesService
     reached = Hash.new(0)
     durations = Hash.new { |hash, key| hash[key] = [0.0, 0] }
     won = 0
-    pipeline.deals.where(created_at: range).includes(:deal_stage_changes).find_each(batch_size: BATCH_SIZE) do |deal|
+    pipeline_deals.where(created_at: range).includes(:deal_stage_changes).find_each(batch_size: BATCH_SIZE) do |deal|
       walk(deal, reached, durations)
       won += 1 if deal.won?
     end
@@ -123,11 +139,11 @@ class CrmPipeline::Reports::SalesService
   def agent_stats
     won = closed_deals(:won, range).where(pipeline: pipeline)
     {
-      created: pipeline.deals.where(created_at: range).group(:assignee_id).count,
+      created: pipeline_deals.where(created_at: range).group(:assignee_id).count,
       won: won.group(:assignee_id).count,
       won_value: won.group(:assignee_id).sum(:value),
       lost: closed_deals(:lost, range).where(pipeline: pipeline).group(:assignee_id).count,
-      open_value: pipeline.deals.open.group(:assignee_id).sum(:value)
+      open_value: pipeline_deals.open.group(:assignee_id).sum(:value)
     }
   end
 
@@ -156,7 +172,7 @@ class CrmPipeline::Reports::SalesService
   def closed_deals(status, window)
     closing_rows = DealStageChange.where(account: account, changed_at: window, to_status: Deal.statuses[status])
                                   .where.not(from_status: Deal.statuses[status])
-    account.deals.where(status: status, id: closing_rows.select(:deal_id))
+    visible_deals.where(status: status, id: closing_rows.select(:deal_id))
   end
 
   # ---- goals ----
@@ -164,6 +180,7 @@ class CrmPipeline::Reports::SalesService
   def goals
     month = range.begin.to_date.beginning_of_month
     month_goals = account.crm_goals.for_month(month).includes(:user).to_a
+    month_goals.select! { |goal| goal.user_id == account_user.user_id } if restricted?
     won = closed_deals(:won, month.beginning_of_day..month.end_of_month.end_of_day)
     achieved = { count: won.group(:assignee_id).count, value: won.group(:assignee_id).sum(:value) }
 

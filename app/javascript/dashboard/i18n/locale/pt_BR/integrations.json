@@ -4,8 +4,8 @@
     "TITLE": "Stripe",
     "DESCRIPTION": "Veja detalhes, assinaturas e faturas do cliente junto às conversas.",
     "CONNECT": "Conectar",
-    "DISCONNECT": "Desconectar do Chatwoot",
-    "DISCONNECT_NOTE": "A desconexão remove as credenciais salvas do Chatwoot. Desinstale o aplicativo no Stripe para revogar o acesso por lá.",
+    "DISCONNECT": "Desconectar do EIXO",
+    "DISCONNECT_NOTE": "A desconexão remove as credenciais salvas do EIXO. Desinstale o aplicativo no Stripe para revogar o acesso por lá.",
     "CONNECTED": "Conectado",
     "RECONNECT": "Reconectar ao Stripe",
     "REAUTHORIZATION_REQUIRED": "É necessário reconectar",
@@ -86,7 +86,7 @@
         "CHANGE_INBOX": "Alterar caixa de entrada",
         "STOREFRONT_LABEL": "Tema da Shopify",
         "OPEN_THEME_EDITOR": "Abrir editor de temas",
-        "ENABLE_IN_SHOPIFY": "Se você já colou o trecho de código do Chatwoot no tema da Shopify, remova-o antes de ativar a incorporação do aplicativo. Em Incorporações de app, ative o chat do Chatwoot e salve. Envie uma mensagem de teste pela loja e confira se ela chega à caixa de entrada selecionada.",
+        "ENABLE_IN_SHOPIFY": "Se você já colou o trecho de código do EIXO no tema da Shopify, remova-o antes de ativar a incorporação do aplicativo. Em Incorporações de app, ative o chat do EIXO e salve. Envie uma mensagem de teste pela loja e confira se ela chega à caixa de entrada selecionada.",
         "RECONNECT": "Reconectar à Shopify",
         "RECONNECT_HELP": "A Shopify rejeitou a conexão salva. Reconecte sua loja para continuar configurando o chat da loja.",
         "LOAD_ERROR": "Não foi possível carregar as configurações do chat da loja.",
@@ -132,7 +132,7 @@
       }
     },
     "HEADER": "Integrações",
-    "DESCRIPTION": "Chatwoot se integra com várias ferramentas e serviços para melhorar a eficiência de seu time. Explore a lista abaixo para configurar seus aplicativos favoritos.",
+    "DESCRIPTION": "O EIXO se conecta a várias ferramentas e serviços para deixar sua equipe mais eficiente. Veja a lista abaixo para configurar os aplicativos que você já usa.",
     "LEARN_MORE": "Aprenda mais sobre integrações",
     "LOADING": "Obtendo integrações",
     "SEARCH_PLACEHOLDER": "Pesquisar integrações...",
@@ -148,7 +148,7 @@
       "LEARN_MORE": "Saiba mais sobre webhooks",
       "PAYWALL": {
         "TITLE": "Webhooks estão disponíveis nos planos pagos",
-        "AVAILABLE_ON": "Use webhooks para receber eventos em tempo real de sua conta Chatwoot.",
+        "AVAILABLE_ON": "Use webhooks para receber eventos em tempo real de sua conta EIXO.",
         "UPGRADE_PROMPT": "Atualize para o plano Startups, Business ou Enterprise para usar webhooks.",
         "UPGRADE_NOW": "Atualizar agora",
         "CANCEL_ANYTIME": "Altere ou cancele seu plano a qualquer momento."
@@ -166,7 +166,7 @@
       "NO_RESULTS": "Nenhum webhook encontrado correspondente à sua busca",
       "FORM": {
         "CANCEL": "Cancelar",
-        "DESC": "Webhook Os eventos fornecem informações em tempo real sobre o que está acontecendo na sua conta do Chatwoot. Digite um URL válido para configurar um retorno de chamada.",
+        "DESC": "Webhook Os eventos fornecem informações em tempo real sobre o que está acontecendo na sua conta do EIXO. Digite um URL válido para configurar um retorno de chamada.",
         "SUBSCRIPTIONS": {
           "LABEL": "Eventos",
           "EVENTS": {
@@ -209,7 +209,7 @@
       "HEADER_BTN_TXT": "Adicionar novo Webhook",
       "LOADING": "Buscando Webhooks anexados",
       "SEARCH_404": "Não existem itens correspondentes a esta consulta",
-      "SIDEBAR_TXT": "<p><b>Webhooks</b> </p> <p>Webhooks são retornos de chamada HTTP que podem ser definidos para todas as contas. Eles são acionados por eventos como a criação de mensagens no Chatwoot. Você pode criar mais de um webhook para esta conta. <br /> <br /> Para criar um <b> webhook </b>, clique no botão <b> Adicionar novo webhook </b>. Você também pode remover qualquer webhook existente clicando no botão Excluir.</p>",
+      "SIDEBAR_TXT": "<p><b>Webhooks</b> </p> <p>Webhooks são retornos de chamada HTTP que podem ser definidos para todas as contas. Eles são acionados por eventos como a criação de mensagens no EIXO. Você pode criar mais de um webhook para esta conta. <br /> <br /> Para criar um <b> webhook </b>, clique no botão <b> Adicionar novo webhook </b>. Você também pode remover qualquer webhook existente clicando no botão Excluir.</p>",
       "LIST": {
         "404": "Não há webhooks configurados para esta conta.",
         "TITLE": "Gerenciar webhooks",
@@ -257,8 +257,8 @@
       },
       "HELP_TEXT": {
         "TITLE": "Usando a integração com Slack",
-        "BODY": "Com essa integração, todas as suas conversas recebidas serão sincronizadas com o canal ***{selectedChannelName}*** em seu espaço de trabalho Slack. Você pode gerenciar todas as suas conversas com clientes diretamente no canal e nunca perder uma mensagem.\n\nAqui estão os principais recursos da integração:\n\n**Responda a conversas de dentro do Slack:** Para responder a uma conversa no canal ***{selectedChannelName}*** Slack, simplesmente digite a sua mensagem e envie-a como um tópico. Isso criará uma resposta ao cliente por meio do Chatwoot. Simples assim!\n\n **Crie notas privadas:** Se você quiser criar notas privadas em vez de respostas, inicie sua mensagem com ***`nota:`***. Isso garante que sua mensagem seja privada e não seja visível para o cliente.\n\n**Associar um perfil de agente:** Se a pessoa que respondeu no Slack tem um perfil de agente no Chatwoot sob o mesmo e-mail, as respostas serão associadas automaticamente com esse perfil de agente. Isso significa que você pode facilmente controlar quem disse o quê e quando. Por outro lado, quando o respondente não tiver um perfil de agente associado, as respostas aparecerão do perfil do bot para o cliente.",
-        "BODY_ALERT": "Com esta integração, todas as suas conversas recebidas serão sincronizadas com o canal ***{selectedChannelName}*** no seu workspace do Slack, para que seu time possa atendê-las assim que chegarem.\n\nEsta integração está configurada como **Somente alertas**, o que significa que a thread do Slack é um espaço seguro para discussões internas. Tudo o que seu time publicar nela permanecerá no Slack e nunca será enviado ao cliente.\n\n**Responda ao cliente pelo Chatwoot:** Abra a conversa pelo link compartilhado na thread e responda pelo painel do Chatwoot. As respostas e notas privadas adicionadas no Chatwoot continuarão aparecendo na thread do Slack, mantendo todos informados.",
+        "BODY": "Com essa integração, todas as suas conversas recebidas serão sincronizadas com o canal ***{selectedChannelName}*** em seu espaço de trabalho Slack. Você pode gerenciar todas as suas conversas com clientes diretamente no canal e nunca perder uma mensagem.\n\nAqui estão os principais recursos da integração:\n\n**Responda a conversas de dentro do Slack:** Para responder a uma conversa no canal ***{selectedChannelName}*** Slack, simplesmente digite a sua mensagem e envie-a como um tópico. Isso criará uma resposta ao cliente por meio do EIXO. Simples assim!\n\n **Crie notas privadas:** Se você quiser criar notas privadas em vez de respostas, inicie sua mensagem com ***`nota:`***. Isso garante que sua mensagem seja privada e não seja visível para o cliente.\n\n**Associar um perfil de agente:** Se a pessoa que respondeu no Slack tem um perfil de agente no EIXO sob o mesmo e-mail, as respostas serão associadas automaticamente com esse perfil de agente. Isso significa que você pode facilmente controlar quem disse o quê e quando. Por outro lado, quando o respondente não tiver um perfil de agente associado, as respostas aparecerão do perfil do bot para o cliente.",
+        "BODY_ALERT": "Com esta integração, todas as suas conversas recebidas serão sincronizadas com o canal ***{selectedChannelName}*** no seu workspace do Slack, para que sua equipe possa atendê-las assim que chegarem.\n\nEsta integração está configurada como **Somente alertas**, o que significa que a thread do Slack é um espaço seguro para discussões internas. Tudo o que sua equipe publicar nela permanecerá no Slack e nunca será enviado ao cliente.\n\n**Responda ao cliente pelo EIXO:** Abra a conversa pelo link compartilhado na thread e responda pelo painel do EIXO. As respostas e notas privadas adicionadas no EIXO continuarão aparecendo na thread do Slack, mantendo todos informados.",
         "SELECTED": "selecionar"
       },
       "MESSAGE_MODE": {
@@ -280,7 +280,7 @@
         "OPTION_LABEL": "Selecione um canal",
         "UPDATE": "Atualizar",
         "BUTTON_TEXT": "Conectar canal",
-        "DESCRIPTION": "Seu espaço de trabalho Slack agora está ligado com o Chatwoot. No entanto, a integração está inativa no momento. Para ativar a integração e conectar um canal ao Chatwoot, por favor, clique no botão abaixo.\n\n**Nota:** Se você está tentando conectar-se a um canal privado, adicione o aplicativo Chatwoot no canal do Slack antes de prosseguir com esta etapa.",
+        "DESCRIPTION": "Seu espaço de trabalho Slack agora está ligado com o EIXO. No entanto, a integração está inativa no momento. Para ativar a integração e conectar um canal ao EIXO, por favor, clique no botão abaixo.\n\n**Nota:** Se você está tentando conectar-se a um canal privado, adicione o aplicativo EIXO no canal do Slack antes de prosseguir com esta etapa.",
         "ATTENTION_REQUIRED": "Atenção necessária",
         "EXPIRED": "Sua integração com o Slack expirou. Para continuar recebendo mensagens no Slack, exclua a integração e conecte seu espaço de trabalho novamente."
       },
@@ -383,7 +383,7 @@
     "DASHBOARD_APPS": {
       "TITLE": "Painel de Aplicativos",
       "HEADER_BTN_TXT": "Adicionar um novo aplicativo",
-      "SIDEBAR_TXT": "<p><b>Painel de Aplicativos</b></p><p>O Painel de Aplicativos permite que as organizações incorporem um aplicativo dentro do Painel de Aplicativos do Chatwoot para fornecer o contexto para agentes de suporte ao cliente. Este recurso permite-lhe criar uma aplicação independente e incorporá-la dentro da dashboard para fornecer informações do usuário, seus pedidos ou seu histórico de pagamentos anteriores.</p><p>Quando você incorpora seu aplicativo usando o Painel de Aplicativos do Chatwoot, sua aplicação irá obter o contexto da conversa e entrar em contato como um evento de janela. Implementar um ouvinte para o evento de mensagem em sua página receber o contexto.</p><p>Para adicionar um novo aplicativo no Painel de Aplicativos, clique no botão 'Adicionar um novo aplicativo'.</p>",
+      "SIDEBAR_TXT": "<p><b>Painel de Aplicativos</b></p><p>O Painel de Aplicativos permite que as organizações incorporem um aplicativo dentro do Painel de Aplicativos do EIXO para fornecer o contexto para agentes de suporte ao cliente. Este recurso permite-lhe criar uma aplicação independente e incorporá-la dentro da dashboard para fornecer informações do usuário, seus pedidos ou seu histórico de pagamentos anteriores.</p><p>Quando você incorpora seu aplicativo usando o Painel de Aplicativos do EIXO, sua aplicação irá obter o contexto da conversa e entrar em contato como um evento de janela. Implementar um ouvinte para o evento de mensagem em sua página receber o contexto.</p><p>Para adicionar um novo aplicativo no Painel de Aplicativos, clique no botão 'Adicionar um novo aplicativo'.</p>",
       "DESCRIPTION": "O Painel de Aplicativos permite que organizações incorporem um aplicativo dentro do painel para fornecer o contexto para agentes de suporte ao cliente. Este recurso permite que você crie uma aplicação independente e incorpore para fornecer informações de usuário, seus pedidos ou seu histórico de pagamentos anteriores.",
       "LEARN_MORE": "Saiba mais sobre o Painel de Aplicativos",
       "COUNT": "{n} painel de aplicativo | {n} painéis de aplicativos",
@@ -435,7 +435,7 @@
       "HEADER": "Linear",
       "ADD_OR_LINK_BUTTON": "Criar/Ligar Issue Linear",
       "LOADING": "Buscando problemas lineares...",
-      "LOADING_ERROR": "Houve um erro ao buscar as entidades do time, por favor, tente novamente",
+      "LOADING_ERROR": "Não foi possível carregar os dados da equipe. Tente de novo.",
       "CREATE": "Criar",
       "LINK": {
         "SEARCH": "Pesquisar issues",
@@ -462,10 +462,10 @@
             "PLACEHOLDER": "Insira a descrição"
           },
           "TEAM": {
-            "LABEL": "Times",
-            "PLACEHOLDER": "Selecionar time",
-            "SEARCH": "Pesquisar time",
-            "REQUIRED_ERROR": "O time é obrigatório"
+            "LABEL": "Equipe",
+            "PLACEHOLDER": "Selecionar equipe",
+            "SEARCH": "Pesquisar equipe",
+            "REQUIRED_ERROR": "Escolha uma equipe"
           },
           "ASSIGNEE": {
             "LABEL": "Responsável",
@@ -497,8 +497,8 @@
         "CANCEL": "Cancelar",
         "CREATE_SUCCESS": "Pasta criada com sucesso",
         "CREATE_ERROR": "Houve um erro ao criar a questão, por favor, tente novamente",
-        "LOADING_TEAM_ERROR": "Houve um erro ao buscar os times, por favor, tente novamente",
-        "LOADING_TEAM_ENTITIES_ERROR": "Houve um erro ao buscar as entidades do time, por favor, tente novamente"
+        "LOADING_TEAM_ERROR": "Não foi possível carregar as equipes. Tente de novo.",
+        "LOADING_TEAM_ENTITIES_ERROR": "Não foi possível carregar os dados da equipe. Tente de novo."
       },
       "ISSUE": {
         "STATUS": "Status",
@@ -597,17 +597,17 @@
       "METRICS": {
         "HANDLED": {
           "LABEL": "Conversas atendidas",
-          "HINT": "Conversas em que o Captain respondeu ao cliente ou transferiu a conversa para o seu time.",
+          "HINT": "Conversas em que o Captain respondeu ao cliente ou transferiu a conversa para a sua equipe.",
           "NOTE": "Cada conversa conta se o Captain respondeu ou a transferiu para sua equipe. Uma transferência pedida pelo próprio cliente também conta."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "Taxa de resolução automática",
-          "HINT": "A proporção de conversas atendidas que o Captain resolveu sem a ajuda do seu time. Quanto maior, mais conversas o Captain resolveu sozinho.",
+          "HINT": "A proporção de conversas atendidas que o Captain resolveu sem ajuda da sua equipe. Quanto maior, mais conversas o Captain resolveu sozinho.",
           "NOTE": "Esta taxa divide as conversas que o Captain resolveu sozinho pelas conversas que o Captain atendeu."
         },
         "HANDOFF": {
           "LABEL": "Taxa de transferência para atendente",
-          "HINT": "A proporção de conversas atendidas que o Captain transferiu para o seu time. Quanto menor, menos conversas precisaram de um agente.",
+          "HINT": "A proporção de conversas atendidas que o Captain transferiu para a sua equipe. Quanto menor, menos conversas precisaram de um agente.",
           "NOTE": "Esta taxa divide as conversas transferidas para sua equipe pelas conversas que o Captain atendeu."
         },
         "HOURS_SAVED": {
@@ -703,12 +703,12 @@
           "OF_TOTAL": "de {total}"
         },
         "RESOLUTION_FLOW": {
-          "ARIA_LABEL": "Fluxo de conversas atendidas pelo Captain e resultados do time",
+          "ARIA_LABEL": "Fluxo das conversas atendidas pelo Captain e resultados da equipe",
           "NODES": {
             "HANDLED": "Atendidas",
             "RESOLVED_BY_CAPTAIN": "Resolvidas pelo Captain",
             "HANDED_OFF": "Transferidas",
-            "CLOSED_WITH_TEAM": "Encerradas com o time",
+            "CLOSED_WITH_TEAM": "Encerradas com a equipe",
             "REOPENED": "Reabertas em 7 dias",
             "STAYED_CLOSED": "Permaneceram encerradas",
             "OTHER_REASONS": "Outros motivos"
@@ -743,7 +743,7 @@
         "CSAT": {
           "TITLE": "CSAT do Captain",
           "AUTONOMOUS": "Conversas resolvidas pelo Captain",
-          "AUTONOMOUS_HINT": "A avaliação média dos clientes nas conversas que o Captain resolveu sem a ajuda do seu time.",
+          "AUTONOMOUS_HINT": "A avaliação média dos clientes nas conversas que o Captain resolveu sem ajuda da sua equipe.",
           "ASSISTED": "Conversas assistidas pelo Captain",
           "ASSISTED_HINT": "A avaliação média dos clientes quando o Captain ajudou antes de sua equipe resolver a conversa.",
           "HINT_NOTE": "Esta nota é a média das avaliações de satisfação dos clientes nestas conversas. A comparação usa o período anterior de mesma duração.",
@@ -883,8 +883,8 @@
           "ADD_LABELS": "Adicionar {labels} a {count} conversa | Adicionar {labels} a {count} conversas",
           "ASSIGN_AGENT": "Atribuir {count} conversa a {agents} | Atribuir {count} conversas a {agents}",
           "UNASSIGN_AGENT": "Remover o agente responsável de {count} conversa | Remover o agente responsável de {count} conversas",
-          "ASSIGN_TEAM": "Atribuir {count} conversa ao time {team} | Atribuir {count} conversas ao time {team}",
-          "REMOVE_TEAM": "Remover o time de {count} conversa | Remover o time de {count} conversas",
+          "ASSIGN_TEAM": "Atribuir {count} conversa à equipe {team} | Atribuir {count} conversas à equipe {team}",
+          "REMOVE_TEAM": "Remover a equipe de {count} conversa | Remover a equipe de {count} conversas",
           "SET_STATUS_OPEN": "Reabrir {count} conversa | Reabrir {count} conversas",
           "SET_STATUS_RESOLVED": "Resolver {count} conversa | Resolver {count} conversas",
           "SET_STATUS_PENDING": "Marcar {count} conversa como pendente | Marcar {count} conversas como pendentes",
@@ -1811,7 +1811,7 @@
           "ADD": "Adicionar e-mail verificado",
           "EMAIL": "E-mail do contato",
           "EMAIL_DESCRIPTION": "O endereço de e-mail verificado do contato",
-          "HELP": "Preenchido pelo Chatwoot com o e-mail que o contato confirmou por meio de um código de uso único. O Captain não pode vê-lo nem alterá-lo nas conversas com clientes."
+          "HELP": "Preenchido pelo EIXO com o e-mail que o contato confirmou por meio de um código de uso único. O Captain não pode vê-lo nem alterá-lo nas conversas com clientes."
         },
         "REQUEST_TEMPLATE": {
           "LABEL": "Modelo do Corpo da Requisição (Opcional)",
@@ -1858,7 +1858,7 @@
       },
       "UPDATE_TOKEN": {
         "TITLE": "Atualizar o token de {name}",
-        "DESCRIPTION": "O Chatwoot verifica o novo token com o servidor antes de salvá-lo.",
+        "DESCRIPTION": "O EIXO verifica o novo token com o servidor antes de salvá-lo.",
         "CONFIRM": "Salvar token",
         "SUCCESS": "Token atualizado.",
         "ERROR": "Não foi possível atualizar o token."
@@ -1868,7 +1868,7 @@
         "FAILED": "Não foi possível entrar no servidor. Tente novamente.",
         "ERROR": "Não foi possível iniciar a autenticação.",
         "OPENING_TITLE": "Abrindo a página de autenticação de {name}",
-        "OPENING_DESCRIPTION": "O Chatwoot está preparando a autenticação com o servidor. A página de login será aberta em instantes."
+        "OPENING_DESCRIPTION": "O EIXO está preparando a autenticação com o servidor. A página de login será aberta em instantes."
       },
       "DELETE": {
         "TITLE": "Remover {name}?",
@@ -1901,7 +1901,7 @@
         "CHANGED": "Alterado pelo servidor",
         "NO_LIVE_TOOLS": "O servidor não lista ferramentas.",
         "PARAMS_TITLE": "Defina quem preenche cada parâmetro",
-        "PARAMS_DESCRIPTION": "O Captain preenche os parâmetros com base na conversa. Os parâmetros preenchidos pelo Chatwoot ficam ocultos para o Captain, o que impede que o cliente os altere.",
+        "PARAMS_DESCRIPTION": "O Captain preenche os parâmetros com base na conversa. Os parâmetros preenchidos pelo EIXO ficam ocultos para o Captain, o que impede que o cliente os altere.",
         "NO_PARAMS": "Sem parâmetros. O Captain chama esta ferramenta como ela está.",
         "PARAM_COUNT": "{n} parâmetro | {n} parâmetros",
         "REQUIRED": "obrigatório",
@@ -1913,8 +1913,8 @@
         "FIXED_PLACEHOLDER": "Valor",
         "HINTS": {
           "MODEL": "O Captain preenche este parâmetro com base na conversa.",
-          "VERIFIED_EMAIL": "O Chatwoot preenche este parâmetro com o e-mail que o cliente verificou usando um código de uso único.",
-          "FIXED": "O Chatwoot sempre envia este valor.",
+          "VERIFIED_EMAIL": "O EIXO preenche este parâmetro com o e-mail que o cliente verificou usando um código de uso único.",
+          "FIXED": "O EIXO sempre envia este valor.",
           "EMAIL": "Este e-mail não foi verificado. Um cliente pode informar o e-mail de outra pessoa.",
           "ID": "O Captain preenche este ID. O cliente pode informar qualquer ID que conheça. O sistema não verifica se o registro pertence ao cliente."
         },
@@ -1955,7 +1955,7 @@
           "HEADER_PLACEHOLDER": "Nome do cabeçalho, como X-API-Key",
           "URL_PLACEHOLDER": "mcp.exemplo.com/mcp",
           "NEEDS_TOKEN": "Este servidor exige um token de acesso.",
-          "TOKEN_HELP": "O Chatwoot armazena o token de forma criptografada. Todas as conversas com clientes usam a mesma autenticação, então o servidor identifica as chamadas como originadas da sua empresa.",
+          "TOKEN_HELP": "O EIXO armazena o token de forma criptografada. Todas as conversas com clientes usam a mesma autenticação, então o servidor identifica as chamadas como originadas da sua empresa.",
           "CUSTOM_HEADER": "Enviar em um cabeçalho personalizado",
           "CONNECT": "Conectar",
           "CONTINUE_TO": "Continuar para {name}",

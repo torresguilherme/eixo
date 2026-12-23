@@ -128,6 +128,15 @@
         "HOW_2": "Add the first deals, or create them from a conversation.",
         "HOW_3": "Drag cards between stages as each sale moves forward."
       },
+      "PIX": {
+        "TITLE": "Pix payments",
+        "DESCRIPTION": "Add the Pix key that will receive payments for your sales.",
+        "TIME": "2 minutes",
+        "WHY": "With the receiver set up, every accepted proposal can become a Pix charge, and the payment shows on the deal and in Finance.",
+        "HOW_1": "Open Pix and click Set up receiver.",
+        "HOW_2": "Enter the Pix key, receiver name and city as they appear at your bank.",
+        "HOW_3": "Create the first charge from a deal or from the Pix list."
+      },
       "CATALOG": {
         "TITLE": "Catalog & inventory",
         "DESCRIPTION": "Add products, categories and suppliers.",

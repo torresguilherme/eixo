@@ -280,7 +280,9 @@
       "REQUIRED": "Deal name is required",
       "CREATE_SUCCESS": "Deal created",
       "UPDATE_SUCCESS": "Deal updated",
-      "SAVE_ERROR": "Could not save the deal"
+      "SAVE_ERROR": "Could not save the deal",
+      "CREATE_OPTION": "Create “{name}”",
+      "CREATE_OPTION_ERROR": "Could not create “{name}”. Try again or add it on its own page."
     },
     "FILTERS": {
       "PIPELINE": "Pipeline",

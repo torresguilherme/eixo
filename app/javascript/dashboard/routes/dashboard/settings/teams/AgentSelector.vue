@@ -88,6 +88,7 @@ const headers = computed(() => [
           :model-value="allAgentsSelected"
           :indeterminate="someAgentsSelected"
           :title="$t('TEAMS_SETTINGS.AGENTS.SELECT_ALL')"
+          :aria-label="$t('TEAMS_SETTINGS.AGENTS.SELECT_ALL')"
           @change="toggleSelectAll"
         />
       </div>
@@ -100,13 +101,19 @@ const headers = computed(() => [
             <div class="flex items-center">
               <Checkbox
                 :model-value="isAgentSelected(agent.id)"
+                :aria-label="agent.name"
                 @change="() => handleSelectAgent(agent.id)"
               />
             </div>
           </BaseTableCell>
 
           <BaseTableCell class="min-w-0 max-w-40">
-            <div class="flex items-center gap-2 min-w-0">
+            <!-- Clicking the name also picks the person: the box alone is a
+                 small target. Keyboard users keep the checkbox itself. -->
+            <div
+              class="flex items-center gap-2 min-w-0 cursor-pointer"
+              @click="handleSelectAgent(agent.id)"
+            >
               <Avatar
                 :src="agent.thumbnail"
                 :name="agent.name"

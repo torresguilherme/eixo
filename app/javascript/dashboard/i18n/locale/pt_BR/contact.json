@@ -364,7 +364,7 @@
       }
     },
     "PAGINATION_FOOTER": {
-      "SHOWING": "Exibindo {startItem} - {endItem} de {totalItems} contatos"
+      "SHOWING": "Exibindo {startItem} - {endItem} de {totalItems} contato | Exibindo {startItem} - {endItem} de {totalItems} contatos"
     },
     "FILTER": {
       "NAME": "Nome",
@@ -496,6 +496,7 @@
       }
     },
     "SIDEBAR": {
+      "LABEL": "Detalhes do contato",
       "TABS": {
         "ATTRIBUTES": "Atributos",
         "HISTORY": "Histórico",
@@ -561,7 +562,8 @@
         "COLLAPSE": "Recolher",
         "NO_NOTES": "Sem notas, você pode adicionar notas a partir da página de detalhes do contato.",
         "EMPTY_STATE": "Não existem notas associadas a este contato. Você pode adicionar uma nota digitando na caixa acima.",
-        "CONVERSATION_EMPTY_STATE": "Ainda não há notas. Use o botão Adicionar nota para criar uma."
+        "CONVERSATION_EMPTY_STATE": "Ainda não há notas. Use o botão Adicionar nota para criar uma.",
+        "DELETE_NOTE": "Excluir nota"
       }
     },
     "EMPTY_STATE": {

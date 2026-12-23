@@ -39,6 +39,16 @@ describe('ProductForm', () => {
     expect(wrapper.emitted('submit')).toBeUndefined();
   });
 
+  it('waits for a blur or a save attempt before showing required errors', async () => {
+    const wrapper = mountForm();
+    expect(wrapper.text()).not.toContain('Product name is required');
+
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.text()).toContain('Product name is required');
+    expect(wrapper.text()).toContain('Unit is required');
+  });
+
   it('includes the id when editing an existing product', async () => {
     const wrapper = mountForm({
       product: { id: 7, name: 'Cadeira', unit: 'un' },

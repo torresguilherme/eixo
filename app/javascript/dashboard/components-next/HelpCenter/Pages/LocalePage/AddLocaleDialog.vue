@@ -6,6 +6,7 @@ import { useAlert, useTrack } from 'dashboard/composables';
 import { useRoute } from 'vue-router';
 import { PORTALS_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import allLocales from 'shared/constants/locales.js';
+import { localeDisplayName } from 'shared/helpers/localeDisplayName';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 
@@ -16,7 +17,7 @@ const props = defineProps({
   },
 });
 
-const { t } = useI18n();
+const { t, locale: uiLocale } = useI18n();
 const store = useStore();
 const route = useRoute();
 
@@ -43,7 +44,7 @@ const locales = computed(() => {
     .map(key => {
       return {
         value: key,
-        label: `${allLocales[key]} (${key})`,
+        label: `${localeDisplayName(key, uiLocale.value)} (${key})`,
       };
     })
     .filter(locale => !addedLocales.value.includes(locale.value));

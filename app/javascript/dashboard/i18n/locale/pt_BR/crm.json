@@ -266,7 +266,9 @@
       "REQUIRED": "O nome da negociação é obrigatório",
       "CREATE_SUCCESS": "Negociação criada",
       "UPDATE_SUCCESS": "Negociação atualizada",
-      "SAVE_ERROR": "Não foi possível salvar a negociação"
+      "SAVE_ERROR": "Não foi possível salvar a negociação",
+      "CREATE_OPTION": "Criar “{name}”",
+      "CREATE_OPTION_ERROR": "Não foi possível criar “{name}”. Tente de novo ou cadastre na página própria."
     },
     "FILTERS": {
       "CUSTOM_FIELD": "Campo personalizado",
@@ -355,7 +357,7 @@
         "TITLE": "Quem vê cada negociação",
         "SUBTITLE": "Administradores sempre veem todas.",
         "ALL": "Toda a equipe vê tudo",
-        "ALL_HINT": "Bom para times pequenos que dividem os clientes.",
+        "ALL_HINT": "Bom para equipes pequenas que dividem os clientes.",
         "OWN": "Cada agente vê as suas",
         "OWN_HINT": "O agente vê as negociações dele e as sem responsável.",
         "SAVED": "Visibilidade das negociações atualizada",
@@ -686,7 +688,7 @@
           "SUBTITLE": "Pergunta o orçamento com botões e marca os contatos quentes",
           "NAME": "Qualificação rápida",
           "ASK": "Qual faixa de orçamento você tem em mente?",
-          "FOLLOWUP": "Obrigado! Vou marcar seu interesse para o time comercial.",
+          "FOLLOWUP": "Obrigado! Vou passar seu interesse para a equipe comercial.",
           "LOW": "Até R$ 1.000",
           "MID": "R$ 1.000 a 5.000",
           "HIGH": "Acima de R$ 5.000"
@@ -776,9 +778,9 @@
     },
     "TIMELINE": {
       "FILTERS": {
-      "CUSTOM_FIELD": "Campo personalizado",
-      "CUSTOM_FIELD_VALUE": "Valor do campo",
-      "CLEAR_CUSTOM_FIELD": "Limpar filtro de campo personalizado",
+        "CUSTOM_FIELD": "Campo personalizado",
+        "CUSTOM_FIELD_VALUE": "Valor do campo",
+        "CLEAR_CUSTOM_FIELD": "Limpar filtro de campo personalizado",
         "LABEL": "Filtrar linha do tempo",
         "ALL": "Tudo",
         "CONVERSATIONS": "Conversas",

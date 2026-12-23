@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import DealCard from '../DealCard.vue';
@@ -13,7 +14,9 @@ const buildDeal = overrides => ({
   value: 1234.5,
   currency: 'USD',
   status: 'open',
-  updatedAt: 1704067200, // 2024-01-01
+  // An instant at midday UTC (2024-06-15), the same calendar day from UTC-12
+  // to UTC+11, so the card date does not depend on the machine's time zone.
+  updatedAt: 1718452800,
   contact: { name: 'Ada Lovelace', email: 'ada@example.com' },
   company: { name: 'Acme' },
   assignee: { name: 'Grace Hopper', thumbnail: '' },
@@ -75,6 +78,11 @@ describe('DealCard', () => {
     });
 
     it('shows a task due later today as Today', () => {
+      // Pin the clock to midday: one hour ahead must still be today, which
+      // is not true when the suite runs in the last hour of the day.
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 11, 22, 12, 0, 0));
+      onTestFinished(() => vi.useRealTimers());
       const deal = buildDeal({
         boardInsights: buildInsights({
           nextTaskTitle: 'Send the quote',

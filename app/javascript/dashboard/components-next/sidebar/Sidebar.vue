@@ -1359,14 +1359,15 @@ const sectionItems = section =>
             <span
               class="flex-shrink-0 i-lucide-search size-4 text-n-slate-10"
             />
-            <span class="flex-grow min-w-0 truncate text-start text-n-slate-10">
+            <span class="flex-grow min-w-0 truncate text-start text-n-slate-11">
               {{ t('COMBOBOX.SEARCH_PLACEHOLDER') }}
             </span>
           </RouterLink>
           <button
             type="button"
-            class="flex-shrink-0 px-2 h-full text-xs tracking-wide whitespace-nowrap rounded-e-lg text-n-slate-10 hover:text-n-slate-12 hover:bg-n-alpha-2 dark:hover:bg-n-slate-9/30"
+            class="flex-shrink-0 px-2 h-full text-xs tracking-wide whitespace-nowrap rounded-e-lg text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-2 dark:hover:bg-n-slate-9/30"
             :title="t('COMMAND_BAR.SEARCH_PLACEHOLDER')"
+            :aria-label="t('COMMAND_BAR.SEARCH_PLACEHOLDER')"
             @click="commandBar.open()"
           >
             {{ searchShortcut }}
@@ -1383,7 +1384,9 @@ const sectionItems = section =>
         <ComposeConversation align="start">
           <template #trigger="{ isOpen }">
             <Button
+              v-tooltip.right="t('NEW_CONVERSATION.TITLE')"
               icon="i-lucide-pen-line"
+              :aria-label="t('NEW_CONVERSATION.TITLE')"
               color="slate"
               size="sm"
               class="dark:hover:!bg-n-slate-9/30"

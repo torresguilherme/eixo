@@ -78,4 +78,37 @@ RSpec.describe CrmPipeline::Reports::SalesService do
     expect(goals[:team]).to include(target_won_count: 4, won_count: 1, won_value: '3000.0')
     expect(goals[:agents].first).to include(user_id: ana.id, won_count: 1)
   end
+
+  context 'when each agent sees only their own deals' do
+    let(:bia_member) { account.account_users.find_by!(user: bia) }
+
+    def report_for(account_user)
+      described_class.new(account: account, pipeline: pipeline, range: range, account_user: account_user).perform
+    end
+
+    before do
+      account.update!(crm_deals_visibility: 'own')
+      create(:crm_goal, account: account, period_start: start, target_value: 10_000, target_won_count: 4)
+      create(:crm_goal, account: account, period_start: start, user: ana, target_value: 5000, target_won_count: 2)
+      create(:crm_goal, account: account, period_start: start, user: bia, target_value: 2000, target_won_count: 1)
+    end
+
+    it 'shows an agent only their own and unassigned deals, and only their own goal' do
+      result = travel_to(start + 1.day) { report_for(bia_member) }
+
+      expect(result[:agents].pluck(:name)).to eq(['Bia'])
+      expect(result[:funnel].first[:entered]).to eq(1)
+      expect(result[:goals][:team]).to be_nil
+      expect(result[:goals][:agents].pluck(:user_id)).to eq([bia.id])
+    end
+
+    it 'keeps the whole report for an administrator' do
+      admin = create(:account_user, account: account, role: :administrator)
+
+      result = travel_to(start + 1.day) { report_for(admin) }
+
+      expect(result[:agents].pluck(:name)).to contain_exactly('Ana', 'Bia')
+      expect(result[:goals][:team]).to include(won_count: 1)
+    end
+  end
 end

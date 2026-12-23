@@ -217,7 +217,7 @@ onMounted(initialize);
       <Select
         v-if="pipelineOptions.length"
         size="sm"
-        :model-value="selectedPipelineId"
+        :model-value="selectedPipelineId || activePipeline?.id"
         :options="pipelineOptions"
         :aria-label="t('CRM.OVERVIEW.PIPELINE')"
         @update:model-value="handlePipelineChange"

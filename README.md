@@ -77,10 +77,15 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 
 ## Versões
 
-A versão estável publicada é a **0.7.3**. A **0.8.0-beta.15** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
+A versão estável publicada é a **0.7.3**. A **0.8.0-beta.20** é destinada a pilotos com dados de teste. O histórico completo de melhorias está no
 [CHANGELOG](./CHANGELOG.md) e nas
 [Releases](https://github.com/torresguilherme/eixo/releases).
 
+- **0.8.0-beta.20** — maturidade do produto: primeiro acesso guiado até o primeiro Pix, permissões revistas, acessibilidade e português do Brasil.
+- **0.8.0-beta.19** — produtividade comercial: busca global, visões salvas e compartilhadas, campos personalizados, colunas, edição em massa e atalhos.
+- **0.8.0-beta.18** — unificação visual: componentes, cores e estados padronizados em todas as telas.
+- **0.8.0-beta.17** — continuidade comercial: da conversa à proposta, ao Pix e ao financeiro, com histórico no contato.
+- **0.8.0-beta.16** — central do agente de IA e revisão das sugestões pela equipe, para piloto controlado.
 - **0.8.0-beta.15** — agente de IA confiável: memória, conferência das respostas e testes com o modelo real.
 - **0.8.0-beta.14** — correção emergencial: o agente de IA não perde mais o fio da conversa.
 - **0.8.0-beta.13** — conversa legível a 1024 px e no celular; endereços inválidos sem tela em branco.

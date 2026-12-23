@@ -99,6 +99,7 @@
       "BACK": "Voltar para produtos",
       "EDIT": "Editar produto",
       "DELETE": "Excluir",
+      "CONFIRM_DELETE": "Confirmar exclusão",
       "DELETE_SUCCESS": "Produto excluído",
       "DELETE_ERROR": "Não foi possível excluir o produto",
       "LOAD_ERROR": "Não foi possível carregar o produto",

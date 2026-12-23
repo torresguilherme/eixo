@@ -7,22 +7,36 @@ const stepById = id =>
   );
 
 describe('setupGuideSteps', () => {
-  it('walks the admin through the full workspace', () => {
+  it('walks the admin through the workspace, selling first', () => {
     expect(SETUP_GUIDE_STEP_IDS).toEqual([
       'account',
       'inbox',
       'agents',
       'teams',
+      'crm',
+      'pix',
+      'catalog',
+      'finance',
+      'calendar',
       'ai_agent',
       'canned',
       'labels',
       'automation',
       'helpcenter',
-      'crm',
-      'catalog',
-      'finance',
-      'calendar',
     ]);
+  });
+
+  it('keeps only the path to a first sale as essential', () => {
+    const essentials = SETUP_GUIDE_SECTIONS.flatMap(section => section.steps)
+      .filter(step => step.essential)
+      .map(step => step.id);
+
+    // Channels and the team are recommended, never required to sell.
+    expect(essentials).toEqual(['account', 'crm', 'pix']);
+    expect(stepById('pix')).toMatchObject({
+      routeName: 'pix_index',
+      detect: 'pixReceiver',
+    });
   });
 
   it('sends steps with a dedicated create screen straight to it', () => {

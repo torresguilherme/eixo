@@ -1,6 +1,7 @@
 <script setup>
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useMapGetter } from 'dashboard/composables/store';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
@@ -23,6 +24,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const currentUser = useMapGetter('getCurrentUser');
 const sourceSuggestions = computed(() =>
   suggestionList(t, 'CRM.SUGGESTIONS.SOURCES')
 );
@@ -45,10 +47,29 @@ const form = reactive({
 
 const contactLabel = computed(() => props.deal?.contact?.name || '');
 const companyLabel = computed(() => props.deal?.company?.name || '');
-const assigneeLabel = computed(() => props.deal?.assignee?.name || '');
+// A new deal starts with its creator as owner (the usual case, and the only
+// one for someone who works alone); the field can still be changed or cleared.
+const defaultAssigneeLabel = ref('');
+const assigneeLabel = computed(
+  () => props.deal?.assignee?.name || defaultAssigneeLabel.value
+);
 
 const nameError = computed(() =>
   form.name.trim() ? '' : t('CRM.FORM.REQUIRED')
+);
+// The required-name message waits until the field was left empty or a save
+// was tried: an error on a form nobody has typed into yet reads as a failure.
+const nameTouched = ref(false);
+// Contacts or companies being created from their pickers.
+const pendingRelations = ref(0);
+const trackPending = isPending => {
+  pendingRelations.value = Math.max(
+    0,
+    pendingRelations.value + (isPending ? 1 : -1)
+  );
+};
+const shownNameError = computed(() =>
+  nameTouched.value ? nameError.value : ''
 );
 
 const pipelineOptions = computed(() =>
@@ -110,6 +131,12 @@ const resetForm = () => {
   form.contactId = deal.contactId || '';
   form.companyId = deal.companyId || '';
   form.assigneeId = deal.assigneeId || '';
+  defaultAssigneeLabel.value = '';
+  if (!isEdit.value && currentUser.value?.id) {
+    form.assigneeId = currentUser.value.id;
+    defaultAssigneeLabel.value = currentUser.value.name || '';
+  }
+  nameTouched.value = false;
 };
 
 watch(
@@ -138,7 +165,8 @@ const handlePipelineChange = value => {
 };
 
 const handleSubmit = () => {
-  if (nameError.value || stageError.value) return;
+  nameTouched.value = true;
+  if (nameError.value || stageError.value || pendingRelations.value) return;
   // Include the id when editing so callers can route the payload to update
   // instead of create. It is undefined for a new deal.
   emit('submit', { ...form, id: props.deal?.id });
@@ -151,9 +179,10 @@ const handleSubmit = () => {
       v-model="form.name"
       :label="t('CRM.FORM.NAME')"
       :placeholder="t('CRM.FORM.NAME_PLACEHOLDER')"
-      :message="nameError"
-      :message-type="nameError ? 'error' : 'info'"
+      :message="shownNameError"
+      :message-type="shownNameError ? 'error' : 'info'"
       autofocus
+      @blur="nameTouched = true"
     />
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -224,8 +253,10 @@ const handleSubmit = () => {
         <RelationSelect
           v-model="form.contactId"
           kind="contact"
+          creatable
           :label="contactLabel"
           :placeholder="t('CRM.FORM.CONTACT')"
+          @pending="trackPending"
         />
       </label>
       <label class="flex flex-col gap-1">
@@ -235,8 +266,10 @@ const handleSubmit = () => {
         <RelationSelect
           v-model="form.companyId"
           kind="company"
+          creatable
           :label="companyLabel"
           :placeholder="t('CRM.FORM.COMPANY')"
+          @pending="trackPending"
         />
       </label>
       <label class="flex flex-col gap-1">
@@ -271,8 +304,8 @@ const handleSubmit = () => {
         type="submit"
         color="blue"
         :label="t('CRM.FORM.SUBMIT')"
-        :is-loading="isSubmitting"
-        :disabled="Boolean(nameError || stageError)"
+        :is-loading="isSubmitting || pendingRelations > 0"
+        :disabled="Boolean(stageError) || pendingRelations > 0"
       />
     </div>
   </form>

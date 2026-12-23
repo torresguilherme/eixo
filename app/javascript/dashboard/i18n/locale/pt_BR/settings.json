@@ -350,33 +350,33 @@
     "CAPTAIN_TOOLS_AND_MCP": "Ferramentas e MCP",
     "CAPTAIN_SCENARIOS": "Cenários",
     "CAPTAIN_PLAYGROUND": "Playground",
-    "CAPTAIN_INBOXES": "Caixas de Entrada",
+    "CAPTAIN_INBOXES": "Caixas de entrada",
     "CAPTAIN_SETTINGS": "Configurações",
     "HOME": "Início",
     "AGENTS": "Agentes",
     "AGENT_BOTS": "Robôs",
     "AUDIT_LOGS": "Auditoria",
-    "INBOXES": "Caixas de Entrada",
+    "INBOXES": "Caixas de entrada",
     "WHATSAPP_TEMPLATES": "Modelos",
     "NOTIFICATIONS": "Notificações",
-    "CANNED_RESPONSES": "Respostas Prontas",
+    "CANNED_RESPONSES": "Respostas prontas",
     "INTEGRATIONS": "Integrações",
     "DATA": "Dados",
-    "PROFILE_SETTINGS": "Configurações do Perfil",
+    "PROFILE_SETTINGS": "Configurações do perfil",
     "ACCOUNT_SETTINGS": "Conta",
     "APPLICATIONS": "Aplicações",
     "LABELS": "Etiquetas",
-    "CUSTOM_ATTRIBUTES": "Atributos Personalizados",
+    "CUSTOM_ATTRIBUTES": "Atributos personalizados",
     "AUTOMATION": "Automação",
     "MACROS": "Macros",
-    "TEAMS": "Times",
+    "TEAMS": "Equipes",
     "BILLING": "Cobrança",
     "CUSTOM_VIEWS_FOLDER": "Pastas",
     "CUSTOM_VIEWS_SEGMENTS": "Segmentos",
-    "ALL_CONTACTS": "Todos os Contatos",
+    "ALL_CONTACTS": "Todos os contatos",
     "TAGGED_WITH": "Marcado com",
     "NEW_LABEL": "Nova etiqueta",
-    "NEW_TEAM": "Novo time",
+    "NEW_TEAM": "Nova equipe",
     "NEW_INBOX": "Nova caixa de entrada",
     "REPORTS_CONVERSATION": "Conversas",
     "CSAT": "CSAT",
@@ -390,13 +390,13 @@
     "REPORTS_BOT": "Robôs",
     "REPORTS_AGENT": "Agentes",
     "REPORTS_LABEL": "Etiquetas",
-    "REPORTS_INBOX": "Caixa de Entrada",
-    "REPORTS_TEAM": "Time",
-    "AGENT_ASSIGNMENT": "Atribuição de Agentes",
+    "REPORTS_INBOX": "Caixa de entrada",
+    "REPORTS_TEAM": "Equipe",
+    "AGENT_ASSIGNMENT": "Atribuição de agentes",
     "SET_AVAILABILITY_TITLE": "Defina como",
     "SET_YOUR_AVAILABILITY": "Disponibilidade",
     "SLA": "SLA",
-    "CUSTOM_ROLES": "Funções Personalizadas",
+    "CUSTOM_ROLES": "Funções personalizadas",
     "BETA": "Beta",
     "REPORTS_OVERVIEW": "Visão geral",
     "REAUTHORIZE": "A conexão com a sua caixa de entrada expirou. Por favor, reconecte para continuar recebendo e enviando mensagens",
@@ -416,7 +416,7 @@
       "TEXT": "Receber chamadas de voz",
       "INFO_SHORT": "Receba chamadas na versão web e no aplicativo móvel."
     },
-    "WORK_PAUSED": "Você só voltará a receber novas conversas ou chamadas quando estiver Online.",
+    "WORK_PAUSED": "Você só voltará a receber novas conversas ou chamadas quando estiver online.",
     "SET_AUTO_OFFLINE": {
       "TEXT": "Marcar offline automaticamente",
       "INFO_TEXT": "Deixe o sistema marcar você automaticamente quando você não estiver usando o app ou o painel de controle.",
@@ -440,7 +440,7 @@
     "DOCS": "Ler documentos",
     "SECURITY": "Segurança",
     "CAPTAIN_AI": "Captain",
-    "CONVERSATION_WORKFLOW": "Fluxo de Conversa",
+    "CONVERSATION_WORKFLOW": "Fluxo de conversa",
     "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
@@ -679,7 +679,7 @@
   },
   "COPILOT_SETTINGS": {
     "TITLE": "Copilot",
-    "DESCRIPTION": "O Copilot ajuda seus agentes dentro do EIXO. Ele é visível apenas para o time.",
+    "DESCRIPTION": "O Copilot ajuda seus agentes dentro do EIXO. Só a sua equipe o vê.",
     "LINK_TEXT": "Saiba mais sobre o Copilot",
     "LOADING": "Carregando configurações do Copilot...",
     "HOME_SCREEN": {
@@ -698,7 +698,7 @@
       "GROUPS": {
         "CONVERSATIONS": {
           "TITLE": "Conversas, contatos e relatórios",
-          "DESCRIPTION": "Consulta conversas, contatos, relatórios e a lista de membros do seu time. Só faz alterações em massa após a aprovação do agente."
+          "DESCRIPTION": "Consulta conversas, contatos, relatórios e a lista de membros da sua equipe. Só faz alterações em massa depois da aprovação do agente."
         },
         "ARTICLES": {
           "TITLE": "Artigos da Central de Ajuda",
@@ -722,7 +722,7 @@
       "CONNECT_LINEAR": "Conectar",
       "ADD_MORE": {
         "TITLE": "Adicionar mais",
-        "DESCRIPTION": "Adicione ao Copilot ferramentas dos aplicativos que seu time já usa.",
+        "DESCRIPTION": "Adicione ao Copilot ferramentas dos aplicativos que sua equipe já usa.",
         "CATALOG": {
           "TITLE": "Do catálogo",
           "DESCRIPTION": "Adicione ferramentas prontas para aplicativos populares em poucos cliques."
@@ -766,7 +766,7 @@
       "ACTION": "Resolver pagamento"
     },
     "TITLE": "Cobrança",
-    "DESCRIPTION": "Gerencie sua assinatura aqui, faça o upgrade do seu plano e obtenha mais para seu time.",
+    "DESCRIPTION": "Gerencie sua assinatura, mude de plano e tenha mais recursos para sua equipe.",
     "CURRENT_PLAN": {
       "TITLE": "Plano Atual",
       "PLAN_NOTE": "Você está atualmente inscrito no plano **{plan}** com **{quantity}** licenças",
@@ -798,7 +798,7 @@
       "TITLE": "Jurídico e Conformidade",
       "DPA": {
         "TITLE": "Acordo de Tratamento de Dados (DPA)",
-        "DESCRIPTION": "Assine um Acordo de Tratamento de Dados entre sua organização e o Chatwoot.",
+        "DESCRIPTION": "Assine um Acordo de Tratamento de Dados entre sua organização e o EIXO.",
         "BUTTON_TXT": "Assinar DPA"
       },
       "TRUST_CENTER": {
@@ -824,11 +824,11 @@
     "NO_BILLING_USER": "A sua conta de cobrança está sendo configurada. Atualize a página e tente novamente.",
     "SHOPIFY": {
       "TITLE": "Cobrança pela Shopify",
-      "DESCRIPTION": "Sua assinatura do Chatwoot é cobrada e gerenciada com segurança pela Shopify.",
+      "DESCRIPTION": "Sua assinatura do EIXO é cobrada e gerenciada com segurança pela Shopify.",
       "UNAVAILABLE": "A cobrança pela Shopify está indisponível no momento. Por favor, entre em contato com o suporte se o problema persistir.",
       "LOADING": "Verificando sua assinatura da Shopify...",
       "PLAN_TITLE": "Assinatura da Shopify",
-      "PLAN_DESCRIPTION": "Escolha ou gerencie seu plano do Chatwoot com segurança na Shopify.",
+      "PLAN_DESCRIPTION": "Escolha ou gerencie seu plano do EIXO com segurança na Shopify.",
       "CURRENT_PLAN": "Plano atual",
       "SUBSCRIPTION_STATUS": "Status",
       "PRICE": "Preço",

@@ -58,11 +58,6 @@ const filters = reactive({ search: '', status: '' });
 
 // With a filter on, an empty list means "nothing matches", not "nothing yet".
 const hasFilters = computed(() => Object.values(filters).some(Boolean));
-const emptySteps = computed(() => [
-  t('PIX.LIST.EMPTY_STEP_1'),
-  t('PIX.LIST.EMPTY_STEP_2'),
-  t('PIX.LIST.EMPTY_STEP_3'),
-]);
 
 const charges = computed(() => chargesStore.getCharges);
 const meta = computed(() => chargesStore.getMeta);
@@ -70,6 +65,20 @@ const uiFlags = computed(() => chargesStore.getUIFlags);
 const receiver = computed(() => chargesStore.getReceiver);
 // No Pix key yet: the first step is the receiver, not a charge.
 const needsReceiver = computed(() => !receiver.value?.pixKey);
+// A member cannot set up the receiver, so the "add your key" step and the
+// create button are for administrators; members get who to ask instead.
+const memberWithoutReceiver = computed(
+  () => !isAdmin.value && needsReceiver.value
+);
+const emptySteps = computed(() =>
+  memberWithoutReceiver.value
+    ? []
+    : [
+        t('PIX.LIST.EMPTY_STEP_1'),
+        t('PIX.LIST.EMPTY_STEP_2'),
+        t('PIX.LIST.EMPTY_STEP_3'),
+      ]
+);
 const isDeleting = computed(() => uiFlags.value.deletingItem);
 const isSubmitting = computed(
   () => uiFlags.value.creatingItem || uiFlags.value.updatingItem
@@ -220,9 +229,11 @@ const clearFilters = () => {
         :subtitle="
           hasFilters
             ? t('GENERAL.EMPTY_FILTERED.SUBTITLE')
-            : needsReceiver && isAdmin
-              ? t('PIX.LIST.EMPTY_NO_RECEIVER')
-              : t('PIX.LIST.EMPTY_SUBTITLE')
+            : memberWithoutReceiver
+              ? t('PIX.LIST.EMPTY_MEMBER_NO_RECEIVER')
+              : needsReceiver && isAdmin
+                ? t('PIX.LIST.EMPTY_NO_RECEIVER')
+                : t('PIX.LIST.EMPTY_SUBTITLE')
         "
         :show-backdrop="false"
         :icon="hasFilters ? 'i-lucide-search-x' : 'i-lucide-qr-code'"
@@ -245,7 +256,7 @@ const clearFilters = () => {
               @click="openReceiverSettings"
             />
           </template>
-          <template v-else>
+          <template v-else-if="!memberWithoutReceiver">
             <Button
               color="blue"
               :label="t('PIX.LIST.NEW')"

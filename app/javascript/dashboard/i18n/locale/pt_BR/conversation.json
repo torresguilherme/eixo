@@ -220,7 +220,7 @@
     },
     "MENTION": {
       "AGENTS": "Agentes",
-      "TEAMS": "Times"
+      "TEAMS": "Equipes"
     },
     "PICKER": {
       "VARIABLE": {
@@ -238,7 +238,7 @@
         "ACTION_COUNT": "1 ação | {count} ações"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Pesquisar agentes e times"
+        "SEARCH_PLACEHOLDER": "Pesquisar agentes e equipes"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -295,7 +295,7 @@
       "SEARCH_LABELS": "Pesquisar etiquetas",
       "NO_LABELS_FOUND": "Nenhuma etiqueta encontrada",
       "AGENTS_LOADING": "Carregando agentes...",
-      "ASSIGN_TEAM": "Atribuir time",
+      "ASSIGN_TEAM": "Atribuir equipe",
       "DELETE": "Excluir conversa",
       "OPEN_IN_NEW_TAB": "Abrir em nova aba",
       "COPY_LINK": "Copiar link da conversa",
@@ -314,8 +314,8 @@
           "FAILED": "Não foi possível remover a etiqueta. Por favor, tente novamente."
         },
         "TEAM_ASSIGNMENT": {
-          "SUCCESFUL": "Time {team} atribuído para o id de conversa {conversationId}",
-          "FAILED": "Não foi possível atribuir time. Por favor, tente novamente."
+          "SUCCESFUL": "Equipe {team} atribuída à conversa {conversationId}",
+          "FAILED": "Não foi possível atribuir a equipe. Tente de novo."
         }
       }
     },
@@ -333,7 +333,8 @@
       "MESSAGE_SIGNATURE_NOT_CONFIGURED": "A assinatura da mensagem não está configurada. Por favor, configure-a nas configurações do perfil.",
       "COPILOT_MSG_INPUT": "Forneça instruções adicionais ao Copilot ou pergunte algo mais... Pressione Enter para enviar",
       "CLICK_HERE": "Clique aqui para atualizar",
-      "WHATSAPP_TEMPLATES": "Modelos do Whatsapp"
+      "WHATSAPP_TEMPLATES": "Modelos do Whatsapp",
+      "CONTENT_TEMPLATES": "Modelos de conteúdo"
     },
     "REPLYBOX": {
       "REPLY": "Responder",
@@ -401,7 +402,7 @@
     "SENT_BY": "Enviado por:",
     "BOT": "Robôs",
     "NATIVE_APP": "Aplicativo nativo",
-    "NATIVE_APP_ADVISORY": "Esta mensagem foi enviada a partir do aplicativo nativo. Responda pelo Chatwoot para manter a janela de mensagens ativa.",
+    "NATIVE_APP_ADVISORY": "Esta mensagem foi enviada a partir do aplicativo nativo. Responda pelo EIXO para manter a janela de mensagens ativa.",
     "SEND_FAILED": "Não foi possível enviar a mensagem! Tente novamente",
     "TRY_AGAIN": "tentar novamente",
     "ASSIGNMENT": {
@@ -503,9 +504,9 @@
       "NEW_LINK": "Clique aqui para criar uma caixa de entrada"
     },
     "TEAM_MEMBERS": {
-      "TITLE": "Convidar membros de seu time",
+      "TITLE": "Convide as pessoas da sua equipe",
       "DESCRIPTION": "Já que você está se preparando para conversar com seu cliente, traga seus colegas para ajudá-lo. Você pode convidar seus colegas adicionando os endereços de e-mail deles na lista de agentes.",
-      "NEW_LINK": "Clique aqui para convidar um membro do time"
+      "NEW_LINK": "Convidar uma pessoa da equipe"
     },
     "LABELS": {
       "TITLE": "Organizar conversas com etiquetas",
@@ -521,7 +522,7 @@
   "CONVERSATION_SIDEBAR": {
     "ASSIGNEE_LABEL": "Agente atribuído",
     "SELF_ASSIGN": "Atribuir a mim",
-    "TEAM_LABEL": "Time atribuído",
+    "TEAM_LABEL": "Equipe atribuída",
     "SELECT": {
       "PLACEHOLDER": "Nenhuma"
     },

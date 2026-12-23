@@ -98,6 +98,7 @@ const editTooltip = computed(() =>
           >
             <Button
               v-tooltip.top="editTooltip"
+              :aria-label="editTooltip"
               icon="i-woot-edit-pen"
               slate
               sm
@@ -106,6 +107,7 @@ const editTooltip = computed(() =>
           <Button
             v-if="canManageMacro"
             v-tooltip.top="$t('MACROS.DELETE.TOOLTIP')"
+            :aria-label="$t('MACROS.DELETE.TOOLTIP')"
             icon="i-woot-bin"
             slate
             sm

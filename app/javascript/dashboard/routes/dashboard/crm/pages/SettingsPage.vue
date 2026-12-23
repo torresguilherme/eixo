@@ -188,14 +188,19 @@ onMounted(initialize);
             }"
             @click="selectPipeline(pipeline.id)"
           >
-            <div class="flex flex-col flex-1 min-w-0">
+            <button
+              type="button"
+              class="flex flex-col flex-1 min-w-0 p-0 text-start bg-transparent border-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+              :aria-pressed="pipeline.id === selectedPipelineId"
+              @click.stop="selectPipeline(pipeline.id)"
+            >
               <span class="text-sm truncate text-n-slate-12">
                 {{ pipeline.name }}
               </span>
-              <span v-if="pipeline.isDefault" class="text-xs text-n-slate-10">
+              <span v-if="pipeline.isDefault" class="text-xs text-n-slate-11">
                 {{ t('CRM.SETTINGS.DEFAULT') }}
               </span>
-            </div>
+            </button>
             <Button
               variant="ghost"
               color="slate"

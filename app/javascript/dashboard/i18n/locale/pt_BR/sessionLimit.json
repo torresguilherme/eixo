@@ -7,6 +7,7 @@
     "LOG_IN": "Fazer login",
     "CANCEL": "Voltar para o login",
     "UNKNOWN_DEVICE": "Dispositivo desconhecido",
-    "STARTED": "Iniciada"
+    "STARTED": "Iniciada",
+    "DEVICE": "{browser} no {platform}"
   }
 }

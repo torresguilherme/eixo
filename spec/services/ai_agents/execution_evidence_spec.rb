@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe AiAgents::ExecutionEvidence do
+  include ActiveJob::TestHelper
+
   self.use_transactional_tests = false
 
   let(:account) { create(:account) }
@@ -26,10 +28,20 @@ RSpec.describe AiAgents::ExecutionEvidence do
     provider.reply(reply: 'Vou consultar o horario com a equipe.')
   end
 
+  # Outside the transactional rollback, destroy! only enqueues the
+  # destroy_async of each association. Run those jobs on the spot, removing the
+  # dependents while the account still exists, so no rows leak into later specs
+  # (the Line service spec, for one, counts every contact).
   after do
-    account.ai_knowledge_sources.destroy_all
-    account.users.to_a.each(&:destroy!)
-    account.destroy!
+    perform_enqueued_jobs(only: ActiveRecord::DestroyAssociationAsyncJob) do
+      account.ai_knowledge_sources.destroy_all
+      Message.where(account_id: account.id).delete_all
+      account.conversations.destroy_all
+      account.contacts.destroy_all
+      account.inboxes.destroy_all
+      account.users.to_a.each(&:destroy!)
+      account.destroy!
+    end
   end
 
   def revoke_on_another_connection(attributes)

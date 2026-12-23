@@ -6,3 +6,7 @@ bin/* text eol=lf
 Dockerfile text eol=lf
 *.Dockerfile text eol=lf
 *.patch text eol=lf
+
+# PDFs are binary: converting their line endings moves the byte offsets in
+# the xref table, and the file stops opening (CI read a corrupt sample.pdf).
+*.pdf binary

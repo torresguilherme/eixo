@@ -62,9 +62,15 @@ onMounted(() => load());
     class="mx-6 mt-4 p-4 border rounded-lg border-n-weak"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="mb-0 text-base font-medium">
-        {{ t('FINANCE.PIX_RECEIPTS.TITLE') }}
-      </h2>
+      <div class="min-w-0">
+        <h2 class="mb-0 text-base font-medium">
+          {{ t('FINANCE.PIX_RECEIPTS.TITLE') }}
+        </h2>
+        <!-- Says why these did not post on their own, next to the fix. -->
+        <p class="mt-1 mb-0 text-sm text-n-slate-11">
+          {{ t('FINANCE.PIX_RECEIPTS.DESCRIPTION') }}
+        </p>
+      </div>
       <div class="flex flex-wrap gap-2">
         <Button
           v-if="beforeId"

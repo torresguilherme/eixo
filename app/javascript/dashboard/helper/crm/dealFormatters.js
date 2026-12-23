@@ -17,10 +17,27 @@ export const formatDealValue = (value, currency, locale) => {
   }
 };
 
-// The API serializes datetimes as epoch seconds; accept both seconds and ISO.
+// A business date without a time ("2026-12-15", like the expected close
+// date) is a calendar day, not an instant: `new Date('2026-12-15')` would be
+// UTC midnight and show the day before in Brazil, so read it as that local day.
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+const localDay = (year, month, day) => {
+  const date = new Date(year, month - 1, day);
+  const sameDay =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day;
+  return sameDay ? date : null;
+};
+
+// The API serializes datetimes (instants) as epoch seconds; accept seconds,
+// ISO timestamps and date-only business dates.
 export const normalizeDealDate = date => {
   if (!date) return null;
   if (typeof date === 'number') return new Date(date * 1000);
+  const dateOnly = DATE_ONLY.exec(String(date));
+  if (dateOnly) return localDay(...dateOnly.slice(1).map(Number));
   const parsed = new Date(date);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };

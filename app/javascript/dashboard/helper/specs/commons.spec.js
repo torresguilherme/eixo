@@ -114,11 +114,21 @@ describe('convertToCategorySlug', () => {
       'user-profile-guide'
     );
   });
+
+  it('keeps accented letters without their accents', () => {
+    expect(convertToCategorySlug('Cuidados com móveis')).toBe(
+      'cuidados-com-moveis'
+    );
+  });
 });
 
 describe('convertToPortalSlug', () => {
   it('should convert to slug', () => {
     expect(convertToPortalSlug('Room rental')).toBe('room-rental');
+  });
+
+  it('keeps accented letters without their accents', () => {
+    expect(convertToPortalSlug('Central Casa Ipê')).toBe('central-casa-ipe');
   });
 });
 

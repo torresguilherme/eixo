@@ -121,7 +121,7 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       end
 
       it 'renders the stored support email instead of the installation fallback' do
-        account.update_column(:support_email, 'contato@aurora.example.com')
+        account.update!(support_email: 'contato@aurora.example.com')
 
         with_modified_env(MAILER_SENDER_EMAIL: 'fallback@example.com') do
           sign_in(super_admin, scope: :super_admin)
@@ -138,7 +138,7 @@ RSpec.describe 'Super Admin accounts API', type: :request do
       end
 
       it 'leaves the support email blank when the account has no stored value' do
-        account.update_column(:support_email, nil)
+        account.update!(support_email: nil)
 
         with_modified_env(MAILER_SENDER_EMAIL: 'fallback@example.com') do
           sign_in(super_admin, scope: :super_admin)

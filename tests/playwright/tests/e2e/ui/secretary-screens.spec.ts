@@ -96,9 +96,11 @@ test.describe('Secretary screens', () => {
       .getByRole('button', { name: /criar|salvar/i })
       .last()
       .click();
+    await expect(panel).toBeHidden();
 
     // Without a default stage the form used to fail with "stage is required".
-    await page.getByText(name).first().click();
+    // exact: the list also has a hidden "Selecionar <name>" bulk checkbox label.
+    await page.getByText(name, { exact: true }).first().click();
     await expect(
       page.getByRole('combobox', { name: 'Etapa' }).locator('option:checked')
     ).toHaveText(firstStage.name);
@@ -152,6 +154,12 @@ test.describe('Secretary screens', () => {
         title: 'Mobile proposal',
         status: 'accepted',
         deal_id: deal.payload.id,
+        // A Pix charge must fit the remaining balance of a proposal in reais,
+        // as the proposal form sends it.
+        currency: 'BRL',
+        proposal_items_attributes: [
+          { name: 'Mobile service', quantity: 1, unit_price: 100 },
+        ],
       },
     });
     const charge = await apiOk(

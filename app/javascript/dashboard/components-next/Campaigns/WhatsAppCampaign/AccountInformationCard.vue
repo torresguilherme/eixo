@@ -100,6 +100,7 @@ const openManager = () => window.open(managerUrl.value, '_blank');
           <span class="text-heading-3 text-n-slate-12">{{ row.label }}</span>
           <Button
             v-tooltip.top="t('CAMPAIGN.WHATSAPP.FORM.ACCOUNT_INFORMATION.OPEN')"
+            :aria-label="t('CAMPAIGN.WHATSAPP.FORM.ACCOUNT_INFORMATION.OPEN')"
             variant="ghost"
             color="slate"
             size="xs"

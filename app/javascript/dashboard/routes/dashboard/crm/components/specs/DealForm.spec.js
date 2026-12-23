@@ -5,6 +5,10 @@ import DealForm from '../DealForm.vue';
 
 withFullI18n();
 
+vi.mock('dashboard/composables/store', () => ({
+  useMapGetter: () => ({ value: { id: 7, name: 'Paula' } }),
+}));
+
 const pipelines = [
   {
     id: 1,
@@ -52,6 +56,54 @@ describe('DealForm', () => {
     await wrapper.find('form').trigger('submit');
 
     expect(wrapper.emitted('submit')).toBeUndefined();
+  });
+
+  it('shows the required-name error only after a save was tried', async () => {
+    const wrapper = mountForm();
+    const message = 'Deal name is required';
+
+    expect(wrapper.text()).not.toContain(message);
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.text()).toContain(message);
+  });
+
+  it('waits for a contact being created before saving', async () => {
+    const wrapper = mountForm();
+    const contactPicker = wrapper.findComponent({ name: 'RelationSelect' });
+
+    await wrapper.find('input').setValue('New deal');
+    contactPicker.vm.$emit('pending', true);
+    await wrapper.find('form').trigger('submit');
+    expect(wrapper.emitted('submit')).toBeUndefined();
+
+    contactPicker.vm.$emit('pending', false);
+    await wrapper.find('form').trigger('submit');
+    expect(wrapper.emitted('submit')).toHaveLength(1);
+  });
+
+  it('makes the creator the owner of a new deal', async () => {
+    const wrapper = mountForm();
+
+    await wrapper.find('input').setValue('New deal');
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('submit')[0][0].assigneeId).toBe(7);
+  });
+
+  it('keeps the current owner when editing', async () => {
+    const deal = {
+      id: 9,
+      name: 'Existing',
+      pipelineId: 1,
+      pipelineStageId: 2,
+      assigneeId: '',
+    };
+    const wrapper = mountForm({ deal });
+
+    await wrapper.find('form').trigger('submit');
+
+    expect(wrapper.emitted('submit')[0][0].assigneeId).toBe('');
   });
 
   it('defaults the currency to the account default for a new deal', async () => {

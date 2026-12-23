@@ -21,6 +21,18 @@ RSpec.describe 'Public proposal preview', type: :request do
       expect(response.body).to include(I18n.t('proposals.preview.status.draft', locale: proposal.account.locale))
     end
 
+    it 'formats quantities with the account locale instead of 1.0' do
+      proposal.account.update!(locale: 'pt_BR')
+      create(:proposal_item, proposal: proposal, name: 'Instalação', quantity: 1)
+      create(:proposal_item, proposal: proposal, name: 'Rodapé', quantity: 2.5)
+
+      get "/p/#{proposal.public_token}"
+
+      expect(response.body).to include('<td class="num">1</td>')
+      expect(response.body).to include('<td class="num">2,5</td>')
+      expect(response.body).not_to include('<td class="num">1.0</td>')
+    end
+
     it 'wraps the items table so it scrolls on small screens' do
       get "/p/#{proposal.public_token}"
 

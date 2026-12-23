@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRevealErrors } from 'dashboard/composables/useRevealErrors';
 import Button from 'dashboard/components-next/button/Button.vue';
 import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -22,6 +23,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
+const { reveal, touch, attempt, reset } = useRevealErrors();
 
 const form = reactive({
   contactId: '',
@@ -102,6 +104,7 @@ const handleProfessionalChange = value => {
 };
 
 const resetForm = () => {
+  reset();
   const consultation = props.consultation || {};
   form.contactId = consultation.contactId ?? '';
   form.professionalId = consultation.professionalId ?? '';
@@ -131,6 +134,7 @@ const buildPayload = () => ({
 });
 
 const handleSubmit = () => {
+  attempt();
   if (contactError.value || scheduledAtError.value) return;
   emit('submit', { payload: buildPayload(), id: props.consultation?.id });
 };
@@ -153,7 +157,10 @@ const handleSubmit = () => {
         @search="searchContacts"
         @update:model-value="handleContactChange"
       />
-      <span v-if="contactError" class="text-xs text-n-ruby-11">
+      <span
+        v-if="reveal('contact', contactError)"
+        class="text-xs text-n-ruby-11"
+      >
         {{ contactError }}
       </span>
     </div>
@@ -163,8 +170,11 @@ const handleSubmit = () => {
         v-model="form.scheduledAt"
         type="datetime-local"
         :label="t('CONSULTATIONS.FORM.SCHEDULED_AT')"
-        :message="scheduledAtError"
-        :message-type="scheduledAtError ? 'error' : 'info'"
+        :message="reveal('scheduledAt', scheduledAtError)"
+        :message-type="
+          reveal('scheduledAt', scheduledAtError) ? 'error' : 'info'
+        "
+        @blur="touch('scheduledAt')"
       />
       <label class="flex flex-col gap-1">
         <span class="text-sm font-medium text-n-slate-12">
@@ -217,7 +227,6 @@ const handleSubmit = () => {
         color="blue"
         :label="t('CONSULTATIONS.COMMON.SAVE')"
         :is-loading="isSubmitting"
-        :disabled="Boolean(contactError || scheduledAtError)"
       />
     </div>
   </form>

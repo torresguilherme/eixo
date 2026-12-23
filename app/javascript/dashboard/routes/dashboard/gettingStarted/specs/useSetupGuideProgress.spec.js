@@ -1,6 +1,9 @@
 import { defineComponent, ref } from 'vue';
 import { createStore } from 'vuex';
+import { createPinia, setActivePinia } from 'pinia';
+import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import { mount } from '@vue/test-utils';
+import { createRouter, createMemoryHistory } from 'vue-router';
 import { useSetupGuideProgress } from '../useSetupGuideProgress';
 import { useAlert } from 'dashboard/composables';
 
@@ -14,11 +17,15 @@ const teamsGet = vi.fn();
 const labelsGet = vi.fn();
 const portalsIndex = vi.fn();
 
-const buildStore = () =>
+const buildStore = (disabledFlags = []) =>
   createStore({
     modules: {
       accounts: {
         namespaced: true,
+        getters: {
+          isFeatureEnabledonAccount: () => (_id, flag) =>
+            !disabledFlags.includes(flag),
+        },
         actions: { updateSetupGuide },
       },
       inboxes: {
@@ -50,8 +57,14 @@ const buildStore = () =>
     },
   });
 
-const mountProgress = (accountOverrides = {}) => {
+const mountProgress = (
+  accountOverrides = {},
+  plugins = [buildStore()],
+  locale = 'pt_BR'
+) => {
   const account = ref({
+    id: 1,
+    locale,
     custom_attributes: {
       website: 'acme.com',
       setup_guide: { configured: ['crm'], skipped: ['finance'] },
@@ -66,7 +79,7 @@ const mountProgress = (accountOverrides = {}) => {
       },
       template: '<div />',
     }),
-    { global: { plugins: [buildStore()] } }
+    { global: { plugins } }
   );
 
   return { wrapper, account };
@@ -90,18 +103,71 @@ describe('useSetupGuideProgress', () => {
     expect(wrapper.vm.statusFor('agents')).toBe('pending');
   });
 
+  it('completes the profile once the onboarding is finished, without a site', () => {
+    expect(mountProgress({ website: '' }).wrapper.vm.statusFor('account')).toBe(
+      'done'
+    );
+    expect(
+      mountProgress({
+        website: '',
+        onboarding_step: 'account_details',
+      }).wrapper.vm.statusFor('account')
+    ).toBe('pending');
+  });
+
   it('lists the pending steps with the essential ones first', () => {
     const { wrapper } = mountProgress();
     const ids = wrapper.vm.pendingSteps.map(step => step.id);
 
-    // agents is the only essential step still pending (account, inbox and crm
-    // are done); finance is skipped, so it is not pending.
-    expect(ids[0]).toBe('agents');
+    // pix is the only essential step still pending (account and crm are
+    // done); the team is recommended, finance is skipped.
+    expect(ids[0]).toBe('pix');
+    expect(ids).toContain('agents');
     expect(ids).not.toContain('finance');
     expect(ids).not.toContain('inbox');
     expect(wrapper.vm.pendingEssentialSteps.map(step => step.id)).toEqual([
-      'agents',
+      'pix',
     ]);
+  });
+
+  it('detects the Pix step from the configured receiver', () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    usePixChargesStore().receiver = { configured: true, pixKey: 'k' };
+
+    const { wrapper } = mountProgress({}, [buildStore(), pinia]);
+    expect(wrapper.vm.statusFor('pix')).toBe('done');
+    // Leave the other cases without Pinia, as on screens without it.
+    setActivePinia(undefined);
+  });
+
+  it('leaves Pix out of the guide for accounts outside Brazil', () => {
+    const { wrapper } = mountProgress({}, [buildStore()], 'en');
+    const ids = wrapper.vm.sections.flatMap(section =>
+      section.steps.map(step => step.id)
+    );
+    expect(ids).not.toContain('pix');
+    expect(wrapper.vm.progress.total).toBe(13);
+  });
+
+  it('leaves out the steps whose module is off for the account', () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/app/accounts/:accountId/pix',
+          name: 'pix_index',
+          component: { template: '<div />' },
+          meta: { featureFlag: 'pix' },
+        },
+      ],
+    });
+    const { wrapper } = mountProgress({}, [buildStore(['pix']), router]);
+    const ids = wrapper.vm.sections.flatMap(section =>
+      section.steps.map(step => step.id)
+    );
+    expect(ids).not.toContain('pix');
+    expect(ids).toContain('crm');
   });
 
   it('counts only done steps in the progress total', () => {
@@ -110,7 +176,7 @@ describe('useSetupGuideProgress', () => {
 
     // account, inbox, labels and crm are done; skipped and pending don't count.
     expect(done).toBe(4);
-    expect(total).toBe(13);
+    expect(total).toBe(14);
   });
 
   it('records a configured step', async () => {

@@ -3,8 +3,11 @@
 
 name: "Lint PR"
 
+# `pull_request`, not `pull_request_target`: GitHub blocks pull_request_target
+# on public repositories by default, so the check never started. Checking the
+# title only needs the read-only token that pull_request provides.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited

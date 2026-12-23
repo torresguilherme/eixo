@@ -28,7 +28,7 @@
     "DATE": "Data do filtro",
     "END_DATE": "Data final",
     "UNASSIGNED": "Sem responsável",
-    "NO_TEAM": "Sem time",
+    "NO_TEAM": "Sem equipe",
     "NO_LABEL": "Sem etiqueta",
     "NO_PRIORITY": "Sem prioridade",
     "CHOICES_ERROR": "Não foi possível carregar as opções de filtro da exportação.",
@@ -42,7 +42,7 @@
     "FIELDS": {
       "created_at": "Conversa criada em",
       "assignee_ids": "Responsável",
-      "team_ids": "Time",
+      "team_ids": "Equipe",
       "inbox_ids": "Caixa de entrada",
       "label_ids": "Etiquetas",
       "statuses": "Status",
@@ -54,7 +54,7 @@
       "last_activity_at": "Última atividade em",
       "last_resolved_at": "Resolvida em",
       "inbox_name": "Caixa de entrada",
-      "team_name": "Time",
+      "team_name": "Equipe",
       "assignee_name": "Responsável",
       "contact_name": "Nome do contato",
       "status": "Status",
@@ -626,18 +626,18 @@
     }
   },
   "TEAM_REPORTS": {
-    "HEADER": "Resumo do Time",
-    "DESCRIPTION": "Tenha uma visão geral do desempenho dos seus times com métricas essenciais, incluindo conversas, tempos de resposta, tempos de resolução e casos resolvidos. Clique no nome do time para ver mais detalhes.",
+    "HEADER": "Resumo das equipes",
+    "DESCRIPTION": "Veja o desempenho das suas equipes: conversas, tempos de resposta, tempos de resolução e casos resolvidos. Clique no nome de uma equipe para ver os detalhes.",
     "LOADING_CHART": "Carregando dados do gráfico...",
     "NO_ENOUGH_DATA": "Não existem dados suficientes para gerar o relatório. Tente novamente mais tarde.",
-    "DOWNLOAD_TEAM_REPORTS": "Baixar relatórios de time",
-    "FILTER_DROPDOWN_LABEL": "Selecionar Time",
+    "DOWNLOAD_TEAM_REPORTS": "Baixar relatórios das equipes",
+    "FILTER_DROPDOWN_LABEL": "Selecionar equipe",
     "FILTERS": {
       "ADD_FILTER": "Adicionar filtro",
       "CLEAR_ALL": "Limpar tudo",
       "NO_FILTER": "Não há filtros disponíveis",
       "INPUT_PLACEHOLDER": {
-        "TEAMS": "Pesquisar times"
+        "TEAMS": "Pesquisar equipes"
       }
     },
     "METRICS": {
@@ -714,7 +714,7 @@
       "INPUT_PLACEHOLDER": {
         "AGENTS": "Pesquisar agentes",
         "INBOXES": "Pesquisar caixas de entrada",
-        "TEAMS": "Pesquisar times",
+        "TEAMS": "Pesquisar equipes",
         "RATINGS": "Pesquisar avaliações"
       },
       "AGENTS": {
@@ -724,7 +724,7 @@
         "LABEL": "Caixa de Entrada"
       },
       "TEAMS": {
-        "LABEL": "Time"
+        "LABEL": "Equipe"
       },
       "RATINGS": {
         "LABEL": "Classificação"
@@ -804,6 +804,7 @@
     "HEADER": "Visão geral",
     "LIVE": "Em tempo real",
     "HEATMAP_ARIA_LABEL": "{metric} por dia e hora",
+    "HEATMAP_SUMMARY": "{count} dia nas 24 horas. | {count} dias nas 24 horas.",
     "ACCOUNT_CONVERSATIONS": {
       "HEADER": "Conversas Abertas",
       "LOADING_MESSAGE": "Carregando métricas de conversa...",
@@ -838,12 +839,12 @@
       }
     },
     "TEAM_CONVERSATIONS": {
-      "ALL_TEAMS": "Todos os Times",
-      "HEADER": "Conversas por times",
-      "LOADING_MESSAGE": "Carregando métricas de times...",
+      "ALL_TEAMS": "Todas as equipes",
+      "HEADER": "Conversas por equipe",
+      "LOADING_MESSAGE": "Carregando métricas das equipes...",
       "NO_TEAMS": "Não há dados disponíveis",
       "TABLE_HEADER": {
-        "TEAM": "Time",
+        "TEAM": "Equipe",
         "OPEN": "Abrir",
         "UNATTENDED": "Não atendidas",
         "STATUS": "Status"
@@ -858,7 +859,7 @@
   },
   "DAYS_OF_WEEK": {
     "SUNDAY": "Domingo",
-    "MONDAY": "Segunda-Feira",
+    "MONDAY": "Segunda-feira",
     "TUESDAY": "Terça-feira",
     "WEDNESDAY": "Quarta-feira",
     "THURSDAY": "Quinta-feira",
@@ -883,13 +884,13 @@
         "AGENTS": "Nome do Agente",
         "INBOXES": "Nome da Caixa de Entrada",
         "LABELS": "Nome da etiqueta",
-        "TEAMS": "Nome do Time"
+        "TEAMS": "Nome da equipe"
       },
       "SLA": "Política SLA",
       "INBOXES": "Caixa de Entrada",
       "AGENTS": "Agente",
       "LABELS": "Nome do campo",
-      "TEAMS": "Time"
+      "TEAMS": "Equipe"
     },
     "WITH": "com",
     "METRICS": {
@@ -918,7 +919,7 @@
   "SUMMARY_REPORTS": {
     "INBOX": "Caixa de Entrada",
     "AGENT": "Agente",
-    "TEAM": "Time",
+    "TEAM": "Equipe",
     "LABEL": "Nome do campo",
     "AVG_RESOLUTION_TIME": "Tempo Médio de Resolução",
     "AVG_FIRST_RESPONSE_TIME": "Tempo Médio de Primeira Resposta",

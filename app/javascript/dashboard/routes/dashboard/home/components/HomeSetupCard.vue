@@ -30,8 +30,10 @@ const remaining = computed(() => props.progress.total - props.progress.done);
   <section
     class="flex flex-col min-w-0 border rounded-lg border-n-weak bg-n-solid-1"
   >
-    <header class="flex items-start justify-between gap-3 px-4 pt-4">
-      <div class="flex-1 min-w-0">
+    <header
+      class="flex flex-wrap items-start justify-between px-4 pt-4 gap-x-3 gap-y-2"
+    >
+      <div class="flex-1 min-w-[12rem]">
         <h2 class="mb-0 text-sm font-semibold text-n-slate-12">
           {{ t('HOME.SETUP.TITLE', { percent }) }}
         </h2>
@@ -83,7 +85,7 @@ const remaining = computed(() => props.progress.total - props.progress.done);
               </span>
               <span
                 v-if="step.essential"
-                class="px-1.5 text-[11px] leading-[18px] font-medium rounded-md bg-n-amber-3 text-n-amber-11"
+                class="px-1.5 text-[11px] leading-[18px] font-medium rounded-md bg-n-amber-3 text-n-amber-12"
               >
                 {{ t('SETUP_GUIDE.BADGES.ESSENTIAL') }}
               </span>

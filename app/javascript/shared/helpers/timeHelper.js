@@ -77,9 +77,15 @@ const PT_BR_PATTERNS = {
   'MMM d, yyyy h:mm a': "d 'de' MMM 'de' yyyy, HH:mm",
   'MMM dd, yyyy hh:mm a': "dd 'de' MMM 'de' yyyy, HH:mm",
   'LLLL yyyy': "LLLL 'de' yyyy",
+  'MMM d, yyyy · h:mm a': "d 'de' MMM 'de' yyyy · HH:mm",
+  'EEEE, MMM d': "EEEE, d 'de' MMM",
+  'h.mmaaa': 'HH:mm',
+  'd MMM, h.mmaaa': "d 'de' MMM, HH:mm",
+  'd MMM yyyy, h.mmaaa': "d 'de' MMM 'de' yyyy, HH:mm",
+  'MMM d, yyyy HH:mm': "d 'de' MMM 'de' yyyy, HH:mm",
 };
 
-const formatInLocale = (date, pattern) => {
+export const formatInLocale = (date, pattern) => {
   if (!isPortuguese()) return format(date, pattern);
   return format(date, PT_BR_PATTERNS[pattern] || pattern, { locale: ptBR });
 };
@@ -157,7 +163,7 @@ export const dynamicTime = time => {
  */
 export const dateFormat = (time, df = 'MMM d, yyyy') => {
   const unixTime = fromUnixTime(time);
-  return format(unixTime, df);
+  return formatInLocale(unixTime, df);
 };
 
 /**

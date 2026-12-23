@@ -146,4 +146,53 @@ describe('PixChargeForm', () => {
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
     expect(wrapper.emitted('submit')[0][0].receiver).toBeNull();
   });
+
+  describe('with a saved receiver', () => {
+    const saved = {
+      configured: true,
+      pixKey: 'paula@atelie.test',
+      receiverName: 'Paula Ficticia',
+      receiverCity: 'BELO HORIZONTE',
+    };
+
+    it('starts a new charge with the saved key, name and city', async () => {
+      const wrapper = mountForm({ receiver: saved });
+      await inputByLabel(wrapper, 'Amount').setValue('150');
+
+      await wrapper.find('form').trigger('submit');
+
+      const [{ payload }] = wrapper.emitted('submit')[0];
+      expect(payload).toMatchObject({
+        pix_key: 'paula@atelie.test',
+        receiver_name: 'Paula Ficticia',
+        receiver_city: 'BELO HORIZONTE',
+      });
+    });
+
+    it('fills in a receiver that loads after the form opens, keeping typed values', async () => {
+      const wrapper = mountForm({ receiver: {} });
+      await inputByLabel(wrapper, 'Pix key').setValue('outra@chave.test');
+
+      await wrapper.setProps({ receiver: saved });
+
+      expect(inputByLabel(wrapper, 'Pix key').element.value).toBe(
+        'outra@chave.test'
+      );
+      expect(inputByLabel(wrapper, 'Receiver name').element.value).toBe(
+        'Paula Ficticia'
+      );
+    });
+
+    it('keeps the charge’s own receiver when editing', () => {
+      const wrapper = mountForm({
+        receiver: saved,
+        charge: { id: 9, amount: 10, pixKey: 'antiga@chave.test' },
+      });
+
+      expect(inputByLabel(wrapper, 'Pix key').element.value).toBe(
+        'antiga@chave.test'
+      );
+      expect(inputByLabel(wrapper, 'Receiver city').element.value).toBe('');
+    });
+  });
 });

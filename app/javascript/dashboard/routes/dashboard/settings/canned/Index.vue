@@ -255,6 +255,7 @@ usePageCommands(() => [
                 <div class="flex gap-3 justify-end flex-shrink-0">
                   <Button
                     v-tooltip.top="$t('CANNED_MGMT.EDIT.BUTTON_TEXT')"
+                    :aria-label="$t('CANNED_MGMT.EDIT.BUTTON_TEXT')"
                     icon="i-woot-edit-pen"
                     slate
                     sm
@@ -262,6 +263,7 @@ usePageCommands(() => [
                   />
                   <Button
                     v-tooltip.top="$t('CANNED_MGMT.DELETE.BUTTON_TEXT')"
+                    :aria-label="$t('CANNED_MGMT.DELETE.BUTTON_TEXT')"
                     icon="i-woot-bin"
                     slate
                     sm
