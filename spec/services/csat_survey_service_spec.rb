@@ -159,6 +159,27 @@ describe CsatSurveyService do
           expect(MessageTemplates::Template::CsatSurvey).not_to have_received(:new)
         end
 
+        it 'counts the survey once, and follows the delivery' do
+          mock_successful_template_send('template_message_id_123')
+          whatsapp_service.perform
+          survey = whatsapp_conversation.messages.where(content_type: :input_csat).last
+          2.times { Messages::StatusUpdateService.new(survey, 'delivered').perform }
+
+          expect(OutreachDispatch.where(inbox_id: whatsapp_inbox.id).sole)
+            .to have_attributes(origin: 'survey', status: 'delivered', message_id: survey.id, source_id: 'template_message_id_123')
+        end
+
+        it 'respects the hours of the channel and tells the team' do
+          InboxOutreachPolicy.for(whatsapp_inbox).update!(hours_enabled: true, hours_days: [1.day.from_now.wday])
+          mock_successful_template_send('template_message_id_123')
+
+          whatsapp_service.perform
+          expect(Conversations::ActivityMessageJob)
+            .to have_received(:perform_later).with(whatsapp_conversation, hash_including(message_type: :activity))
+          expect(mock_provider_service).not_to have_received(:send_template)
+          expect(OutreachDispatch.where(inbox_id: whatsapp_inbox.id)).to be_empty
+        end
+
         it 'updates message with returned message ID' do
           mock_successful_template_send('template_message_id_123')
 

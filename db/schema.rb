@@ -2195,6 +2195,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_201327) do
     t.boolean "require_consent", default: false, null: false
     t.integer "failure_pause_threshold", default: 5
     t.integer "consecutive_failures", default: 0, null: false
+    t.string "last_failure_kind"
+    t.boolean "failed_after_acceptance", default: false, null: false
+    t.bigint "failed_contact_ids", default: [], null: false, array: true
     t.datetime "paused_at"
     t.string "pause_reason"
     t.bigint "paused_by_id"
@@ -2411,11 +2414,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_201327) do
     t.bigint "campaign_id"
     t.boolean "proactive", default: false, null: false
     t.boolean "new_contact", default: false, null: false
+    t.string "origin", null: false
+    t.string "status", default: "attempted", null: false
+    t.string "failure_kind"
+    t.string "source_id"
+    t.integer "attempts", default: 1, null: false
     t.datetime "created_at", null: false
     t.index ["account_id"], name: "index_outreach_dispatches_on_account_id"
     t.index ["campaign_id", "contact_id"], name: "index_outreach_dispatches_on_campaign_id_and_contact_id", unique: true
     t.index ["inbox_id", "contact_id"], name: "index_outreach_dispatches_on_inbox_id_and_contact_id"
     t.index ["inbox_id", "created_at"], name: "index_outreach_dispatches_on_inbox_id_and_created_at"
+    t.index ["inbox_id", "source_id"], name: "index_outreach_dispatches_on_inbox_id_and_source_id", unique: true, where: "(source_id IS NOT NULL)"
     t.index ["message_id"], name: "index_outreach_dispatches_on_message_id", unique: true
   end
 

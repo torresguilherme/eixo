@@ -15,9 +15,10 @@ class Outreach::Overview
   def connection
     {
       kind: @status.kind, state: @status.state, checked_at: @status.checked_at,
-      last_sent_at: outgoing.where.not(source_id: [nil, '']).where.not(status: :failed).maximum(:created_at),
+      last_sent_at: last_sent_at,
       last_received_at: messages.incoming.maximum(:created_at),
-      consecutive_failures: @policy.consecutive_failures
+      consecutive_failures: @policy.consecutive_failures,
+      last_failure_kind: @policy.last_failure_kind
     }
   end
 
@@ -28,15 +29,31 @@ class Outreach::Overview
   end
 
   def today
-    sent_today = outgoing.where(created_at: @policy.beginning_of_day..)
+    dispatches = @policy.dispatches_today
     {
       received: messages.incoming.where(created_at: @policy.beginning_of_day..).count,
-      replies: @policy.dispatches_today.replies.count,
-      proactive: @policy.dispatches_today.proactive.count,
-      new_contacts: @policy.dispatches_today.new_contacts.count,
-      failed: sent_today.failed.count,
-      pending: sent_today.sent.where(source_id: [nil, '']).count
+      held: held.count, **outcomes(dispatches), replies: dispatches.replies.count, proactive: dispatches.proactive.count,
+      new_contacts: dispatches.new_contacts.count, origins: dispatches.group(:origin).count
     }
+  end
+
+  def outcomes(dispatches)
+    count = dispatches.group(:status).count
+    count.default = 0
+    { attempted: count.values.sum, sent: count['sent'] + count['delivered'], delivered: count['delivered'], failed: count['failed'],
+      pending: count['attempted'] }
+  end
+
+  # Messages EIXO itself did not let out, by a rule of the channel or of the contact.
+  def held
+    outgoing.failed.where(created_at: @policy.beginning_of_day..)
+            .where.not(id: OutreachDispatch.where(inbox_id: @inbox.id).where.not(message_id: nil).select(:message_id))
+  end
+
+  # Campaigns have no message; what was sent before this version has no dispatch.
+  def last_sent_at
+    [OutreachDispatch.where(inbox_id: @inbox.id, status: %w[sent delivered]).maximum(:created_at),
+     outgoing.where.not(source_id: [nil, '']).where.not(status: :failed).maximum(:created_at)].compact.max
   end
 
   def messages

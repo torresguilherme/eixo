@@ -20,7 +20,9 @@ RSpec.describe Outreach::ChannelRules do
 
     results = contacts.map do |contact|
       Thread.new do
-        ActiveRecord::Base.connection_pool.with_connection { described_class.new(Inbox.find(inbox.id)).register(contact: contact, proactive: true) }
+        ActiveRecord::Base.connection_pool.with_connection do
+          described_class.new(Inbox.find(inbox.id)).register(contact: contact, proactive: true, origin: 'automation')
+        end
       end
     end.map(&:value)
 

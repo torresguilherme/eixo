@@ -4,6 +4,7 @@ class InboxOutreachPolicy < ApplicationRecord
   PAUSE_REASONS = %w[manual failures restricted].freeze
   EDITABLE_ATTRS = [:daily_proactive_limit, :daily_new_contact_limit, :hours_enabled, :hours_start, :hours_end,
                     :require_consent, :failure_pause_threshold, { hours_days: [] }].freeze
+  NO_FAILURES = { consecutive_failures: 0, last_failure_kind: nil, failed_after_acceptance: false, failed_contact_ids: [] }.freeze
   TIME_FORMAT = /\A([01]\d|2[0-3]):[0-5]\d\z/
 
   belongs_to :account
@@ -32,7 +33,20 @@ class InboxOutreachPolicy < ApplicationRecord
   end
 
   def resume!
-    update!(paused_at: nil, pause_reason: nil, paused_by: nil, consecutive_failures: 0)
+    update!(paused_at: nil, pause_reason: nil, paused_by: nil, **NO_FAILURES)
+  end
+
+  def clear_failures!
+    update!(NO_FAILURES)
+  end
+
+  def register_failure!(kind, contact_id:, after_acceptance:)
+    update!(consecutive_failures: consecutive_failures + 1, last_failure_kind: kind, failed_after_acceptance: after_acceptance,
+            failed_contact_ids: failed_contact_ids | [contact_id])
+  end
+
+  def too_many_failures?
+    failure_pause_threshold.present? && consecutive_failures >= failure_pause_threshold
   end
 
   # The inbox keeps UTC until someone sets its business hours; the account's zone is the better guess then.

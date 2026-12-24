@@ -107,7 +107,9 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
   def map_status(status)
     case status.to_s.upcase
     when 'READ', 'PLAYED' then 'read'
-    when 'DELIVERY_ACK', 'SERVER_ACK' then 'delivered'
+    when 'DELIVERY_ACK' then 'delivered'
+    # WhatsApp's server has it; the customer's phone may not.
+    when 'SERVER_ACK' then 'sent'
     when 'ERROR' then 'failed'
     end
   end

@@ -3,6 +3,8 @@ class Outreach::Classification
   # EIXO's own definition of "still talking": the customer wrote in the last 24 hours.
   REPLY_WINDOW = 24.hours
 
+  ORIGIN_BY_SENDER = { 'User' => 'agent', 'AgentBot' => 'integration', 'Captain::Assistant' => 'ai_agent' }.freeze
+
   def initialize(message, preference)
     @message = message
     @preference = preference
@@ -23,10 +25,26 @@ class Outreach::Classification
     @message.additional_attributes.to_h['campaign_id'].present?
   end
 
+  # Who is behind the message, for the counts of the channel.
+  def origin
+    return 'survey' if @message.content_type == 'input_csat'
+    return 'campaign' if campaign?
+
+    origin_by_attributes || ORIGIN_BY_SENDER.fetch(@message.sender_type, 'automation')
+  end
+
   private
 
   def attributes
     @attributes ||= @message.content_attributes.to_h.with_indifferent_access
+  end
+
+  def origin_by_attributes
+    return 'salesbot' if flow_id.present?
+    return 'automation' if rule_id.present?
+    return 'integration' if @message.additional_attributes.to_h['via_api'].present?
+
+    'ai_agent' if attributes[:ai_agent_id].present? && @message.sender_type.nil?
   end
 
   def rule_id = attributes[:automation_rule_id]

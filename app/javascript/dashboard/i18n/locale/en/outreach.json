@@ -89,6 +89,14 @@
     "LAST_RECEIVED": "Last message received",
     "CHECKED_AT": "Last check",
     "CONSECUTIVE_FAILURES": "Failures in a row",
+    "FAILURE_KIND": {
+      "NETWORK": "no answer from the provider",
+      "CREDENTIAL": "credential refused",
+      "DISCONNECTED": "disconnected",
+      "THROTTLED": "provider limit reached",
+      "RESTRICTED": "restricted by the platform",
+      "UNKNOWN": "reason not reported"
+    },
     "CHECK_NOW": "Check now",
     "PAIR_AGAIN": "Scan QR code",
     "RETRY": "Try again",
@@ -97,12 +105,17 @@
     "SAVED": "Controls saved.",
     "TODAY": {
       "TITLE": "Today",
+      "HINT": "Every send counts once, even when it is tried again. Delivered depends on the provider's confirmation.",
+      "ATTEMPTED": "Attempts",
+      "SENT": "Accepted by the provider",
+      "DELIVERED": "Delivered",
+      "FAILED": "Failed",
+      "HELD": "Held by EIXO's rules",
       "RECEIVED": "Received",
-      "REPLIES": "Replies sent",
+      "REPLIES": "Replies",
       "PROACTIVE": "Started by the company",
-      "NEW_CONTACTS": "New contacts started",
-      "PENDING": "Waiting to be sent",
-      "FAILED": "Failed"
+      "NEW_CONTACTS": "New contacts",
+      "PENDING": "Waiting for the provider"
     },
     "SENDING": {
       "TITLE_ACTIVE": "Sending is active",

@@ -23,7 +23,7 @@ class CsatSurveyService
     conversation_allows_csat? && csat_enabled? && !csat_already_sent? && csat_allowed_by_survey_rules? && accepts_survey?
   end
 
-  # Approved templates go straight to the provider, so the survey checks the refusal and the pause here.
+  # A survey nobody may receive is not even prepared. The other rules are checked when it leaves.
   def accepts_survey?
     return false if ContactCommunicationPreference.for(contact).refuses_marketing?
 
@@ -119,11 +119,23 @@ class CsatSurveyService
     template_info = build_template_info(template_name, template_config)
     message = build_csat_message
 
-    message_id = inbox.channel.provider_service.send_template(phone_number, template_info, message)
-
-    message.update!(source_id: message_id) if message_id.present?
+    channel = inbox.channel
+    deliver(message) { channel.provider_service.send_template(phone_number, template_info, message) || channel.send_failure_kind }
   rescue StandardError => e
     Rails.logger.error "Error sending WhatsApp CSAT template for conversation #{conversation.id}: #{e.message}"
+  end
+
+  # Approved templates go straight to the provider, outside SendReplyJob, and through the same gate.
+  # The block answers with the provider's id, or with what went wrong.
+  def deliver(message)
+    gate = Outreach::MessageGate.new(message: message)
+    reason = gate.hold_reason
+    return leave_activity(Outreach.reason_text(reason, conversation.account)) if reason
+
+    result = yield
+    gate.delivery&.answered(result)
+    message.update!(source_id: result) if result.is_a?(String)
+    gate.delivery&.link(message)
   end
 
   def build_template_info(template_name, template_config)
@@ -164,19 +176,19 @@ class CsatSurveyService
     message = build_csat_message
 
     send_service = Twilio::SendOnTwilioService.new(message: message)
-    result = send_service.send_csat_template_message(
-      phone_number: phone_number,
-      content_sid: content_sid,
-      content_variables: content_variables
-    )
-
-    message.update!(source_id: result[:message_id]) if result[:success] && result[:message_id].present?
+    deliver(message) do
+      result = send_service.send_csat_template_message(phone_number: phone_number, content_sid: content_sid, content_variables: content_variables)
+      result[:message_id].presence || result[:failure_kind]
+    end
   rescue StandardError => e
     Rails.logger.error "Error sending Twilio WhatsApp CSAT template for conversation #{conversation.id}: #{e.message}"
   end
 
   def create_csat_not_sent_activity_message
-    content = I18n.t('conversations.activity.csat.not_sent_due_to_messaging_window')
+    leave_activity(I18n.t('conversations.activity.csat.not_sent_due_to_messaging_window'))
+  end
+
+  def leave_activity(content)
     activity_message_params = {
       account_id: conversation.account_id,
       inbox_id: conversation.inbox_id,

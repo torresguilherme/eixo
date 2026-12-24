@@ -7,17 +7,30 @@ class Outreach::CampaignGate
 
   pattr_initialize [:campaign!]
 
+  # Yields only when this contact may receive the campaign. The block sends it and answers with the
+  # provider's id, or with what went wrong (see Outreach::FailureKind).
+  def deliver(contact)
+    return unless pass?(contact)
+
+    result = yield
+    Outreach::Delivery.new(rules.dispatch).answered(result) if rules
+  end
+
   def pass?(contact)
     return false unless accepts?(contact)
     return true if rules.nil?
 
-    reason = rules.stopped || rules.outside_hours || rules.register(contact: contact, proactive: true, campaign_id: campaign.id)
+    reason = rules.stopped || rules.outside_hours || register(contact)
     raise Hold, reason.to_s if HOLDS.include?(reason)
 
     reason.nil?
   end
 
   private
+
+  def register(contact)
+    rules.register(contact: contact, proactive: true, origin: 'campaign', campaign_id: campaign.id)
+  end
 
   def accepts?(contact)
     return false if contact.blocked?

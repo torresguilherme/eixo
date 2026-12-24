@@ -16,7 +16,7 @@ class Twilio::SendOnTwilioService < Base::SendOnChannelService
     { success: true, message_id: twilio_message.sid }
   rescue Twilio::REST::TwilioError, Twilio::REST::RestError => e
     Rails.logger.error "Failed to send Twilio template message: #{e.message}"
-    { success: false, error: e.message }
+    { success: false, error: e.message, failure_kind: Outreach::FailureKind.from_exception(e) }
   end
 
   private
@@ -33,6 +33,7 @@ class Twilio::SendOnTwilioService < Base::SendOnChannelService
                          channel.send_message(**message_params)
                        end
     rescue Twilio::REST::TwilioError, Twilio::REST::RestError => e
+      message.failure_kind = Outreach::FailureKind.from_exception(e)
       Messages::StatusUpdateService.new(message, 'failed', e.message).perform
     end
     message.update!(source_id: twilio_message.sid) if twilio_message

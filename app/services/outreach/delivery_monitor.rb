@@ -1,44 +1,27 @@
-# Watches the result of each send on a WhatsApp inbox. After too many failures in a row it pauses
-# what is automatic or started by the company and tells the administrators, instead of insisting.
+# Follows a message after it left: accepted, delivered or refused.
 class Outreach::DeliveryMonitor
-  # Meta's codes for a rule about that customer (24-hour window, cannot receive, chose not to), not
-  # for a problem with the connection.
-  RECIPIENT_CODES = /\A(131026|131047|131049|131050)\b/
-
   pattr_initialize [:message!]
 
   def perform
     return unless Outreach::ChannelRules.applies_to?(message.inbox)
-    return register_failure if message.failed?
+    # A message held by our own gate has no dispatch: it is not a failure of the provider.
+    return if dispatch.nil?
 
-    policy.update!(consecutive_failures: 0) if message.source_id.present? && policy.consecutive_failures.positive?
+    delivery = Outreach::Delivery.new(dispatch)
+    if message.failed? then delivery.failed(failure_kind)
+    elsif message.delivered? || message.read? then delivery.delivered(message.source_id)
+    elsif message.source_id.present? then delivery.accepted(message.source_id)
+    end
   end
 
   private
 
-  def about_recipient?
-    error = message.external_error.to_s
-    window = %i[en pt_BR].map { |locale| I18n.t('errors.whatsapp.message_outside_messaging_window', locale: locale) }
-    error.match?(RECIPIENT_CODES) || window.include?(error)
+  def dispatch
+    @dispatch ||= OutreachDispatch.find_by(message_id: message.id) ||
+                  (OutreachDispatch.find_by(inbox_id: message.inbox_id, source_id: message.source_id) if message.source_id.present?)
   end
 
-  def policy
-    @policy ||= InboxOutreachPolicy.for(message.inbox)
-  end
-
-  # A message held by our own gate has no dispatch and is not a failure of the provider.
-  def register_failure
-    return if about_recipient? || !OutreachDispatch.exists?(message_id: message.id)
-
-    paused = policy.with_lock do
-      policy.consecutive_failures += 1
-      policy.save!
-      threshold = policy.failure_pause_threshold
-      next false if policy.paused? || threshold.nil? || policy.consecutive_failures < threshold
-
-      policy.pause!('failures')
-      true
-    end
-    Outreach::Alert.new(message.inbox, 'failures').deliver if paused
+  def failure_kind
+    message.failure_kind || Outreach::FailureKind.from_response(text: message.external_error)
   end
 end

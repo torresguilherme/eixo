@@ -5,13 +5,21 @@ class Outreach::MessageGate
 
   # True when the message may go out. A held message is marked as failed, with the reason the team reads.
   def pass?
-    return true unless applies?
-
-    reason = contact_reason || channel_reason
+    reason = hold_reason
     return true if reason.nil?
 
     Messages::StatusUpdateService.new(message, 'failed', Outreach.reason_text(reason, message.account)).perform
     false
+  end
+
+  # The reason to hold the message, or nil. Letting it through also records it.
+  def hold_reason
+    contact_reason || channel_reason if applies?
+  end
+
+  # The record of the message this gate let through, on a WhatsApp inbox.
+  def delivery
+    Outreach::Delivery.new(rules.dispatch) if rules&.dispatch
   end
 
   private
@@ -52,7 +60,11 @@ class Outreach::MessageGate
     stopped = rules.stopped if proactive? || automated?
     return stopped if stopped
 
-    (rules.outside_hours if proactive?) || rules.register(contact: contact, proactive: proactive?, message_id: message.id)
+    (rules.outside_hours if proactive?) || register
+  end
+
+  def register
+    rules.register(contact: contact, proactive: proactive?, origin: classification.origin, message_id: message.id)
   end
 
   def rules

@@ -157,6 +157,9 @@ class Message < ApplicationRecord
   before_commit :set_conversation_activity, on: :create
   after_create_commit :execute_after_create_commit_callbacks
 
+  # What a refused send means, known only while it is being sent. See Outreach::FailureKind.
+  attr_accessor :failure_kind
+
   before_create :mark_api_origin
   after_update_commit :dispatch_update_event
   after_update_commit :watch_delivery
@@ -424,7 +427,7 @@ class Message < ApplicationRecord
   end
 
   def watch_delivery
-    return unless saved_change_to_source_id? || (saved_change_to_status? && failed?)
+    return unless saved_change_to_source_id? || saved_change_to_status?
 
     Outreach::DeliveryMonitor.new(message: self).perform
   end

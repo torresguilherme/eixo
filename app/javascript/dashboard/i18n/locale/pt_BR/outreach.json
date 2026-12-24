@@ -89,6 +89,14 @@
     "LAST_RECEIVED": "Última mensagem recebida",
     "CHECKED_AT": "Última verificação",
     "CONSECUTIVE_FAILURES": "Falhas seguidas",
+    "FAILURE_KIND": {
+      "NETWORK": "provedor sem resposta",
+      "CREDENTIAL": "credencial recusada",
+      "DISCONNECTED": "canal desconectado",
+      "THROTTLED": "limite do provedor atingido",
+      "RESTRICTED": "restrição da plataforma",
+      "UNKNOWN": "motivo não informado"
+    },
     "CHECK_NOW": "Verificar agora",
     "PAIR_AGAIN": "Ler QR Code",
     "RETRY": "Tentar novamente",
@@ -97,12 +105,17 @@
     "SAVED": "Controles salvos.",
     "TODAY": {
       "TITLE": "Hoje",
+      "HINT": "Cada envio conta uma vez, mesmo quando é tentado de novo. “Entregues” depende da confirmação do provedor.",
+      "ATTEMPTED": "Tentativas de envio",
+      "SENT": "Aceitas pelo provedor",
+      "DELIVERED": "Entregues",
+      "FAILED": "Falharam",
+      "HELD": "Retidas pelas regras",
       "RECEIVED": "Recebidas",
-      "REPLIES": "Respostas enviadas",
+      "REPLIES": "Respostas",
       "PROACTIVE": "Iniciadas pela empresa",
-      "NEW_CONTACTS": "Novos contatos iniciados",
-      "PENDING": "Aguardando envio",
-      "FAILED": "Falharam"
+      "NEW_CONTACTS": "Novos contatos",
+      "PENDING": "Aguardando o provedor"
     },
     "SENDING": {
       "TITLE_ACTIVE": "Envios ativos",

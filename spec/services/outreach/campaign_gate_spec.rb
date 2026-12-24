@@ -18,7 +18,7 @@ RSpec.describe Outreach::CampaignGate do
 
   before do
     account.enable_features!(:campaigns)
-    allow_any_instance_of(Channel::Whatsapp).to receive(:send_template) { |_channel, to| sent_to << to } # rubocop:disable RSpec/AnyInstance
+    allow_any_instance_of(Channel::Whatsapp).to receive(:send_template) { |_channel, to| "wamid.#{(sent_to << to).size}" } # rubocop:disable RSpec/AnyInstance
   end
 
   def run
@@ -50,6 +50,28 @@ RSpec.describe Outreach::CampaignGate do
     travel_to(1.day.from_now) { run }
     expect(sent_to).to match_array(contacts.map(&:phone_number))
     expect(campaign.reload).to be_completed
+  end
+
+  it 'follows each delivery by the provider webhook, once' do
+    run
+    2.times do
+      value = { statuses: [{ id: 'wamid.1', status: 'delivered', recipient_id: '1' }] }
+      Whatsapp::IncomingMessageWhatsappCloudService.new(
+        inbox: channel.inbox, params: { entry: [{ changes: [{ value: value }] }] }.with_indifferent_access
+      ).perform
+    end
+
+    expect(Outreach::Overview.new(channel.inbox).as_json[:today]).to include(attempted: 3, sent: 3, delivered: 1, origins: { 'campaign' => 3 })
+  end
+
+  it 'records why the provider refused, and stops the campaign when the credential is broken' do
+    allow_any_instance_of(Channel::Whatsapp).to receive(:send_template) { |record| record.send_failure_kind = :credential and nil } # rubocop:disable RSpec/AnyInstance
+    policy.update!(failure_pause_threshold: 2)
+    run
+
+    expect(OutreachDispatch.where(campaign_id: campaign.id).pluck(:status, :failure_kind)).to eq([%w[failed credential]] * 2)
+    expect(policy.reload).to be_paused
+    expect(campaign.reload).not_to be_completed
   end
 
   it 'waits while the channel is paused' do

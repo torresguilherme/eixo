@@ -80,6 +80,14 @@ const formatDate = value =>
       }).format(new Date(value))
     : t('WHATSAPP_CONNECTION.NO_RECORD');
 
+const failureText = computed(() => {
+  const count = connection.value.consecutive_failures;
+  const kind = connection.value.last_failure_kind;
+  return kind
+    ? `${count} (${t(`WHATSAPP_CONNECTION.FAILURE_KIND.${kind.toUpperCase()}`)})`
+    : count;
+});
+
 const facts = computed(() => [
   {
     label: t('WHATSAPP_CONNECTION.LAST_SENT'),
@@ -95,23 +103,27 @@ const facts = computed(() => [
   },
   {
     label: t('WHATSAPP_CONNECTION.CONSECUTIVE_FAILURES'),
-    value: connection.value.consecutive_failures,
+    value: failureText.value,
   },
 ]);
 
 const counts = computed(() => {
   const { today } = overview.value;
   return [
-    { label: t('WHATSAPP_CONNECTION.TODAY.RECEIVED'), value: today.received },
-    { label: t('WHATSAPP_CONNECTION.TODAY.REPLIES'), value: today.replies },
-    { label: t('WHATSAPP_CONNECTION.TODAY.PROACTIVE'), value: today.proactive },
-    {
-      label: t('WHATSAPP_CONNECTION.TODAY.NEW_CONTACTS'),
-      value: today.new_contacts,
-    },
-    { label: t('WHATSAPP_CONNECTION.TODAY.PENDING'), value: today.pending },
-    { label: t('WHATSAPP_CONNECTION.TODAY.FAILED'), value: today.failed },
-  ];
+    'attempted',
+    'sent',
+    'delivered',
+    'failed',
+    'held',
+    'received',
+    'replies',
+    'proactive',
+    'new_contacts',
+    'pending',
+  ].map(key => ({
+    label: t(`WHATSAPP_CONNECTION.TODAY.${key.toUpperCase()}`),
+    value: today[key],
+  }));
 });
 
 const load = async (options = {}) => {
@@ -239,7 +251,10 @@ onMounted(load);
         <h3 class="m-0 text-base font-medium text-n-slate-12">
           {{ t('WHATSAPP_CONNECTION.TODAY.TITLE') }}
         </h3>
-        <dl class="grid grid-cols-2 gap-x-6 gap-y-4 mt-4 mb-0 sm:grid-cols-3">
+        <p class="mt-1 mb-0 text-sm leading-6 max-w-prose text-n-slate-11">
+          {{ t('WHATSAPP_CONNECTION.TODAY.HINT') }}
+        </p>
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-4 mt-4 mb-0 lg:grid-cols-5">
           <div v-for="count in counts" :key="count.label">
             <dt class="text-xs font-normal leading-5 text-n-slate-11">
               {{ count.label }}

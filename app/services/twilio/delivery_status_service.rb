@@ -15,7 +15,10 @@ class Twilio::DeliveryStatusService
 
     return unless supported_status?
 
-    process_statuses if message.present?
+    return process_statuses if message.present?
+
+    # Campaigns have no message in EIXO, only the record of the dispatch.
+    Outreach::Delivery.report(twilio_channel.inbox, source_id: params[:MessageSid], status: status, error: external_error, code: params[:ErrorCode])
   end
 
   private

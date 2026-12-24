@@ -123,4 +123,34 @@ RSpec.describe SendReplyJob do
       expect_mapped_service_to_perform(message, 'Tiktok::SendOnTiktokService')
     end
   end
+
+  describe 'a WhatsApp provider that does not answer' do
+    include ActiveJob::TestHelper
+
+    let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false) }
+    let(:conversation) { create(:conversation, inbox: channel.inbox, account: channel.account) }
+    let(:message) { create(:message, message_type: :outgoing, conversation: conversation, inbox: channel.inbox, account: channel.account) }
+
+    def answer_with(error)
+      allow_any_instance_of(Whatsapp::SendOnWhatsappService).to receive(:perform).and_raise(error) # rubocop:disable RSpec/AnyInstance
+    end
+
+    it 'tries again only when the request never left, and then fails' do
+      message
+      answer_with(Errno::ECONNREFUSED)
+      expect { described_class.perform_now(message.id) }.to have_enqueued_job(described_class)
+      expect(message.reload).not_to be_failed
+
+      perform_enqueued_jobs(only: described_class) { described_class.perform_later(message.id) }
+      expect(message.reload).to be_failed
+      expect(OutreachDispatch.find_by(message_id: message.id)).to have_attributes(status: 'failed', failure_kind: 'network', attempts: 1)
+    end
+
+    it 'does not send twice when nobody knows whether it arrived' do
+      message
+      answer_with(Net::ReadTimeout)
+      expect { described_class.perform_now(message.id) }.not_to have_enqueued_job(described_class)
+      expect(message.reload).to be_failed
+    end
+  end
 end
