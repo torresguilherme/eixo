@@ -62,6 +62,33 @@ backup() {
   echo "Backup: $arq ($(du -h "$arq" | cut -f1))"
 }
 
+# Lê e grava uma variável do .env do EIXO.
+env_eixo() { grep -m1 "^$1=" "$CONF/.env" 2>/dev/null | cut -d= -f2- || true; }
+
+grava_env() {
+  sed -i "/^$1=/d" "$CONF/.env"
+  echo "$1=$2" >> "$CONF/.env"
+}
+
+# Roda uma tarefa de credenciais num container avulso: credenciais <tarefa> [versão]
+credenciais() {
+  timeout 900 docker run --rm --network eixo_interno --env-file "$CONF/.env" -e "EXIGIR=${EXIGIR:-}" \
+    --entrypoint sh "$(conf IMAGEM):${2:-$(conf VERSAO)}" docker/entrypoints/rails.sh \
+    bundle exec rails "credentials:$1" >/tmp/eixo-credenciais.log 2>&1 \
+    || { tail -n 30 /tmp/eixo-credenciais.log; echo "Falhou: credentials:$1 (log em /tmp/eixo-credenciais.log)."; return 1; }
+  grep -E 'records|sealed=' /tmp/eixo-credenciais.log || true
+}
+
+# "0.8.0-beta.21" vem antes de "0.8.0-beta.25", que vem antes de "0.8.0".
+mais_antiga() {
+  [[ "$1" != "$2" && "$(printf '%s\n%s\n' "${1//-/\~}" "${2//-/\~}" | sort -V | head -n1)" == "${1//-/\~}" ]]
+}
+
+reinicia() {
+  docker service update --force --detach=true ${STACK}_eixo-rails >/dev/null
+  docker service update --force --detach=true ${STACK}_eixo-sidekiq >/dev/null
+}
+
 # Espera o rails responder pelo healthcheck do container.
 espera_rails() {
   echo -n "Esperando o EIXO responder"

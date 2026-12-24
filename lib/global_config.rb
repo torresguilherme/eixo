@@ -51,11 +51,12 @@ class GlobalConfig
 
       if cached_value.blank?
         value_from_db = db_fallback(config_key)
+        value_from_db = CredentialVault.seal(value_from_db) if InstallationConfig.secret?(config_key)
         cached_value = { value: value_from_db }.to_json
         $alfred.with { |conn| conn.set(key, cached_value, { ex: DEFAULT_EXPIRY }) }
       end
 
-      JSON.parse(cached_value)['value']
+      CredentialVault.reveal(JSON.parse(cached_value)['value'])
     end
 
     def db_fallback(config_key)

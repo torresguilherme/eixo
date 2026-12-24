@@ -22,6 +22,7 @@ class Channel::Sms < ApplicationRecord
   include WebhookSecretable
 
   self.table_name = 'channel_sms'
+  attribute :provider_config, SealedJson.new
   EDITABLE_ATTRS = [:phone_number, :callback_auth_enforced, { provider_config: {} }].freeze
   CONFIG_KEYS = %w[account_id application_id api_key api_secret client_id client_secret].freeze
   OAUTH_REQUIRED_KEYS = %w[account_id application_id client_id client_secret].freeze

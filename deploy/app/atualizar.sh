@@ -39,16 +39,28 @@ echo "Baixando \$(conf IMAGEM):\$ALVO..."
 docker pull -q "\$(conf IMAGEM):\$ALVO" >/dev/null
 
 backup
+# Uma versão anterior pode não saber ler as credenciais cifradas: elas voltam ao texto antes da troca.
+ABRIR="nao"
+if [[ "\$(env_eixo ENCRYPT_CHANNEL_CREDENTIALS)" == "true" ]] && mais_antiga "\$ALVO" "\$ATUAL"; then
+  ABRIR="sim"
+  echo "Abrindo as credenciais dos canais para a versão \$ALVO..."
+  grava_env ENCRYPT_CHANNEL_CREDENTIALS false
+  credenciais decrypt "\$ATUAL"
+fi
 [[ "\$ALVO" != "\$ATUAL" ]] && grava_conf VERSAO_ANTERIOR "\$ATUAL"
 grava_conf VERSAO "\$ALVO"
 migra
 implanta
 # Com a mesma tag (latest, ou só uma mudança no .env), força os containers novos.
 if [[ "\$ALVO" == "\$ATUAL" ]]; then
-  docker service update --force --detach=true \${STACK}_eixo-rails >/dev/null
-  docker service update --force --detach=true \${STACK}_eixo-sidekiq >/dev/null
+  reinicia
 fi
 espera_rails
+# O que a versão nova gravou enquanto saía do ar.
+if [[ "\$ABRIR" == "sim" ]]; then
+  credenciais decrypt "\$ATUAL"
+  echo "As credenciais ficaram em texto no banco. Ao voltar para uma versão nova, rode o criptografar.sh."
+fi
 echo "EIXO na versão \$ALVO."
 EOF
 

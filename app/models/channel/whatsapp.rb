@@ -29,6 +29,10 @@ class Channel::Whatsapp < ApplicationRecord
 
   self.table_name = 'channel_whatsapp'
   EDITABLE_ATTRS = [:phone_number, :provider, { provider_config: {} }].freeze
+  attribute :provider_config, SealedJson.new
+  # What the last refused send of this object means, for senders that have no message.
+  attr_accessor :send_failure_kind
+
   encrypts :business_management_token if Chatwoot.encryption_configured?
 
   # `default` is 360dialog, `whatsapp_cloud` is Meta Cloud API and `evolution`

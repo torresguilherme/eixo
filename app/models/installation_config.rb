@@ -40,6 +40,7 @@ class InstallationConfig < ApplicationRecord
   serialize :serialized_value, coder: YAML, type: ActiveSupport::HashWithIndifferentAccess, default: {}.with_indifferent_access
 
   before_validation :set_lock
+  before_save :seal_value, if: -> { self.class.secret?(name) }
   validates :name, presence: true
   validate :saml_sso_users_check, if: -> { name == 'ENABLE_SAML_SSO_LOGIN' }
   validate :mobile_app_version_format, if: -> { name.in?(MOBILE_APP_VERSION_CONFIG_KEYS) }
@@ -53,8 +54,13 @@ class InstallationConfig < ApplicationRecord
   after_destroy :invalidate_cache_after_commit
   after_save :invalidate_cache_after_commit, if: -> { saved_change_to_name? || saved_change_to_serialized_value? }
 
+  # Tokens, keys and passwords of the platforms, set in the super admin console.
+  def self.secret?(name)
+    name.to_s.match?(/SECRET|PASSWORD|TOKEN|API_KEY|HMAC_KEY|SERVER_KEY|PRIVATE_KEY/)
+  end
+
   def value
-    serialized_value[:value]
+    CredentialVault.reveal(serialized_value[:value])
   end
 
   def value=(value_to_assigned)
@@ -64,6 +70,11 @@ class InstallationConfig < ApplicationRecord
   end
 
   private
+
+  def seal_value
+    sealed = CredentialVault.seal(serialized_value[:value])
+    self.value = sealed unless sealed == serialized_value[:value]
+  end
 
   def instagram_login_method
     return if value.blank? || %w[instagram_login unified_login].include?(value)

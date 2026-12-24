@@ -48,7 +48,7 @@ class SuperAdmin::AppConfigsController < SuperAdmin::ApplicationController
     # rubocop:disable Style/HashTransformValues
     @app_config = InstallationConfig.where(name: @allowed_configs)
                                     .pluck(:name, :serialized_value)
-                                    .map { |name, serialized_value| [name, serialized_value['value']] }
+                                    .map { |name, serialized_value| [name, CredentialVault.reveal(serialized_value['value'])] }
                                     .to_h
     # rubocop:enable Style/HashTransformValues
     @app_config['INSTAGRAM_LOGIN_METHOD'] = Instagram::LoginConfiguration.login_method if @config == 'instagram'
