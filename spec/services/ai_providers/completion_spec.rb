@@ -54,6 +54,13 @@ RSpec.describe AiProviders::Completion do
     expect(stub).to have_been_requested.once
   end
 
+  it 'reads an error written as plain text' do
+    base = 'https://api.deepseek.com/v1'
+    stub_request(:post, "#{base}/chat/completions").to_return(status: 502, body: '{"error":"bad gateway"}')
+    expect { described_class.new(config: config('deepseek', base)).call(messages: messages, schema: schema, max_output_tokens: 50) }
+      .to raise_error(described_class::Error) { |error| expect([error.kind, error.message]).to eq([:unavailable, '502 bad gateway']) }
+  end
+
   it 'classifies failures and keeps keys out of the error message' do
     base = 'https://api.deepseek.com/v1'
     {

@@ -215,6 +215,8 @@ useEmitter(CMD_RESOLVE_CONVERSATION, onCmdResolveConversation);
         v-if="showAdditionalActions"
         ref="arrowDownButtonRef"
         icon="i-lucide-chevron-down"
+        :aria-label="t('CONVERSATION.RESOLVE_DROPDOWN.LABEL')"
+        :aria-expanded="showActionsDropdown"
         :disabled="isLoading"
         size="sm"
         no-animation

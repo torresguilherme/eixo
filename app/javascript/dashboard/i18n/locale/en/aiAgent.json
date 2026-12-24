@@ -167,7 +167,8 @@
         "USAGE_RESERVATION_EXPIRED": "The answer was interrupted before it finished.",
         "CONVERSATION_OFF": "AI is off in this conversation.",
         "BEFORE_RETURN": "The message is older than the agent's return.",
-        "COURTESY": "The customer only thanked or said goodbye."
+        "COURTESY": "The customer only thanked or said goodbye.",
+        "PRICES_CHANGED": "a price or condition changed while answering"
       },
       "CHECKS": {
         "INVALID_FORMAT": "invalid format",
@@ -192,9 +193,13 @@
         "REPEATED_ASK": "insisted on a question",
         "PERSONAL_BEFORE_ANSWER": "asked for data before answering",
         "TOO_LONG": "text shortened",
-        "NEEDS_TEAM": "settled something only the team can"
+        "NEEDS_TEAM": "settled something only the team can",
+        "CALCULATION_REFUSED": "calculation with a value that is not for the case",
+        "WRONG_CONTEXT": "true information for another case",
+        "UNCALCULATED_TOTAL": "total EIXO did not work out"
       },
-      "CHECKED": "Stopped by the checks: {list}"
+      "CHECKED": "Stopped by the checks: {list}",
+      "LOAD_ERROR": "This could not be completed. Check your connection and try again."
     },
     "GAPS": {
       "TITLE": "Knowledge gaps",
@@ -1054,6 +1059,38 @@
       "TEAM_RESUMES_HELP": "The agent does not answer while the team has the conversation. It returns if you give it back, or if the customer brings a new request after the closing.",
       "OFF_HELP": "The agent does not answer in this conversation, not even after closing, until you give it back.",
       "ERROR": "Could not change who answers. Try again."
+    },
+    "CALCULATIONS": {
+      "TITLE": "Calculations by EIXO"
+    },
+    "CAPABILITIES": {
+      "TITLE": "What {name} can and cannot do",
+      "CAN": "Can",
+      "OFF": "Off right now",
+      "CANNOT": "Never does",
+      "HELP": "What is under \"Never does\" stays with your team. No instruction written for the agent changes this.",
+      "ITEMS": {
+        "ANSWER": "Answer with the information the company published",
+        "CALCULATE": "Give totals EIXO works out with the company's prices",
+        "REMEMBER": "Remember what the customer already said",
+        "HANDOFF": "Hand the conversation to someone on the team",
+        "CATALOG": "Look up prices and stock in the catalog",
+        "SUGGEST": "Prepare answers for the team to approve",
+        "SEND": "Answer the customer without the team's approval",
+        "CHANGE_PRICES": "Change prices or the catalog",
+        "GRANT_DISCOUNTS": "Give a discount the company did not register",
+        "CHARGE": "Create charges",
+        "CONFIRM_PAYMENTS": "Confirm payments",
+        "REFUND": "Make refunds",
+        "FINANCE": "See or change Finance",
+        "ORDERS": "Create, confirm or cancel orders",
+        "APPOINTMENTS": "Book times or reservations"
+      }
+    },
+    "CONDITIONS": {
+      "TITLE": "Commercial conditions",
+      "HELP": "Fees, deliveries, discounts and packages used in calculations.",
+      "REVIEW": "{count} to review"
     }
   }
 }

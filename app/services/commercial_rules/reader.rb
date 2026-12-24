@@ -11,7 +11,7 @@ class CommercialRules::Reader
   # The first that matches names the kind to start from. Order matters: "desconto na taxa" is a discount.
   HINTS = {
     'installments' => /\bparcel|\b\d+ ?x\b/, 'discount' => /\bdesconto|\bpromoc/, 'surcharge' => /\bacrescimo|\bmais car|\badicional de \d/,
-    'minimum' => /\b(?:pedido|estadia|compra|cobranca) minim/, 'freight' => /\bfrete|\bentrega\b|\bmotoboy|\bdeslocamento/,
+    'minimum' => /\b(?:pedido|estadia|compra|cobranca) minim/, 'freight' => /\bfrete|\bentreg(?:a|as|amos|ar)\b|\bmotoboy|\bdeslocamento/,
     'fee' => /\btaxa|\bmatricula|\bexame|\bcaucao/, 'package' => /\bpacote|\bcombo/
   }.freeze
   LIMIT_BEFORE = {
@@ -43,7 +43,7 @@ class CommercialRules::Reader
     return if percents.empty? && (amounts.empty? || listed?(amounts, named))
 
     kind = HINTS.find { |_, pattern| plain.match?(pattern) }&.first
-    Found.new(kind: kind, name: name_of(kind, sentence), terms: head_start(kind, amounts, percents, named), text: sentence, source: source)
+    Found.new(kind: kind, name: name_of(kind, sentence, named), terms: head_start(kind, amounts, percents, named), text: sentence, source: source)
   end
 
   def products_in(plain)
@@ -57,9 +57,15 @@ class CommercialRules::Reader
     named.any? && amounts.all? { |found| named.any? { |product| AiAgents::Guard::Money.same?(product.price, found[:amount]) } }
   end
 
-  def name_of(kind, sentence)
-    title = kind && I18n.t("commercial_rules.kinds.#{kind}")
-    [title, sentence.truncate(60, separator: ' ')].compact.join(': ').truncate(120)
+  # Short, for the person to adjust: a fee by what the text calls it ("Taxa de higienização"), the
+  # others by the kind and the product.
+  def name_of(kind, sentence, named)
+    return '' if kind.nil?
+
+    called = sentence[/\A[^\d$%:]{3,60}?(?=\s+(?:custa|é|sai|de R\$|por R\$|R\$))|\A[^\d$%:]{3,60}(?=:)/i] if kind == 'fee'
+    return called.sub(/\A(?:a|o|cobramos)\s+/i, '').upcase_first if called
+
+    [I18n.t("commercial_rules.kinds.#{kind}"), named.map(&:name).to_sentence.presence].compact.join(': ').truncate(120)
   end
 
   # A percentage goes in the field of a percentage, a lone amount in the one of an amount, and an

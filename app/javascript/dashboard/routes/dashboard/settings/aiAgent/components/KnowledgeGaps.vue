@@ -4,8 +4,8 @@ import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
-import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Button from 'dashboard/components-next/button/Button.vue';
+import { useRunLabels } from '../useRunLabels';
 
 const props = defineProps({ agentId: { type: Number, required: true } });
 const emit = defineEmits(['changed']);
@@ -14,6 +14,7 @@ const { accountScopedRoute } = useAccount();
 const rows = ref([]);
 const cursor = ref(null);
 const error = ref('');
+const { errorText } = useRunLabels();
 const busy = ref(false);
 const selected = ref(null);
 const question = ref('');
@@ -28,7 +29,7 @@ const request = async task => {
   try {
     await task();
   } catch (e) {
-    error.value = String(parseAPIErrorResponse(e));
+    error.value = errorText(e);
   } finally {
     busy.value = false;
   }

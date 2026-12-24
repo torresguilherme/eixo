@@ -167,7 +167,8 @@
         "USAGE_RESERVATION_EXPIRED": "A resposta foi interrompida antes de terminar.",
         "CONVERSATION_OFF": "A IA está desativada nesta conversa.",
         "BEFORE_RETURN": "A mensagem é anterior à volta do agente.",
-        "COURTESY": "O cliente só agradeceu ou se despediu."
+        "COURTESY": "O cliente só agradeceu ou se despediu.",
+        "PRICES_CHANGED": "um preço ou uma condição mudou durante a resposta"
       },
       "CHECKS": {
         "INVALID_FORMAT": "formato inválido",
@@ -192,9 +193,13 @@
         "REPEATED_ASK": "insistiu numa pergunta",
         "PERSONAL_BEFORE_ANSWER": "pediu dados antes de responder",
         "TOO_LONG": "texto encurtado",
-        "NEEDS_TEAM": "resolveu sozinho algo que é da equipe"
+        "NEEDS_TEAM": "resolveu sozinho algo que é da equipe",
+        "CALCULATION_REFUSED": "conta com um valor que não serve para o caso",
+        "WRONG_CONTEXT": "informação certa para outro caso",
+        "UNCALCULATED_TOTAL": "total que o EIXO não calculou"
       },
-      "CHECKED": "Barrado na conferência: {list}"
+      "CHECKED": "Barrado na conferência: {list}",
+      "LOAD_ERROR": "Não foi possível concluir. Confira a conexão e tente de novo."
     },
     "GAPS": {
       "TITLE": "Lacunas de conhecimento",
@@ -1054,6 +1059,38 @@
       "TEAM_RESUMES_HELP": "O agente não responde enquanto a conversa estiver com a equipe. Ele volta se você devolver, ou se o cliente trouxer um novo pedido depois do encerramento.",
       "OFF_HELP": "O agente não responde nesta conversa, nem depois do encerramento, até você devolver o atendimento a ele.",
       "ERROR": "Não foi possível mudar quem atende. Tente de novo."
+    },
+    "CALCULATIONS": {
+      "TITLE": "Contas feitas pelo EIXO"
+    },
+    "CAPABILITIES": {
+      "TITLE": "O que {name} pode e não pode fazer",
+      "CAN": "Pode",
+      "OFF": "Desligado agora",
+      "CANNOT": "Nunca faz",
+      "HELP": "O que está em \"Nunca faz\" continua com a sua equipe. Nenhuma instrução escrita para o agente muda isso.",
+      "ITEMS": {
+        "ANSWER": "Responder com as informações que a empresa publicou",
+        "CALCULATE": "Informar totais calculados pelo EIXO com os preços da empresa",
+        "REMEMBER": "Lembrar o que o cliente já contou",
+        "HANDOFF": "Passar a conversa para uma pessoa da equipe",
+        "CATALOG": "Consultar preços e estoque do catálogo",
+        "SUGGEST": "Preparar respostas para a equipe aprovar",
+        "SEND": "Responder ao cliente sem aprovação da equipe",
+        "CHANGE_PRICES": "Alterar preços ou o catálogo",
+        "GRANT_DISCOUNTS": "Dar desconto que a empresa não cadastrou",
+        "CHARGE": "Criar cobranças",
+        "CONFIRM_PAYMENTS": "Confirmar pagamentos",
+        "REFUND": "Fazer estornos ou reembolsos",
+        "FINANCE": "Ver ou alterar o Financeiro",
+        "ORDERS": "Criar, confirmar ou cancelar pedidos",
+        "APPOINTMENTS": "Marcar horários ou reservas"
+      }
+    },
+    "CONDITIONS": {
+      "TITLE": "Condições comerciais",
+      "HELP": "Taxas, entregas, descontos e pacotes que entram nas contas.",
+      "REVIEW": "{count} para revisar"
     }
   }
 }

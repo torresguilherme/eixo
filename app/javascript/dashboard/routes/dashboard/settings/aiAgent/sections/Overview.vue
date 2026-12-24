@@ -8,6 +8,7 @@ import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import AgentState from '../components/AgentState.vue';
+import CapabilityList from '../components/CapabilityList.vue';
 import OperationStatus from '../components/OperationStatus.vue';
 import { channelState, readinessDot, readinessKey } from '../agentReadiness';
 
@@ -159,6 +160,8 @@ const toggleAgent = async () => {
         </div>
       </div>
     </section>
+
+    <CapabilityList :agent="agent" />
 
     <OperationStatus :agent="agent" :provider="store.provider" />
 

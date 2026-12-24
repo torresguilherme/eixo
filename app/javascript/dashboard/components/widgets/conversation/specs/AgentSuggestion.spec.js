@@ -52,6 +52,23 @@ describe('AgentSuggestion', () => {
     expect(wrapper.get('button').text()).toBe('Request new suggestion');
   });
 
+  it('says in words why a suggestion was held back', async () => {
+    ConversationAPI.getAgentSuggestion.mockResolvedValue(
+      response({
+        id: 1,
+        status: 'blocked',
+        guard_codes: ['uncalculated_total'],
+      })
+    );
+    await flushPromises();
+    await wrapper.setProps({ activity: 'incoming' });
+    await flushPromises();
+
+    const details = wrapper.get('details').text();
+    expect(details).toContain('total EIXO did not work out');
+    expect(details).not.toContain('uncalculated_total');
+  });
+
   it('announces a stale suggestion discovered on refresh without requiring a conflict', async () => {
     ConversationAPI.getAgentSuggestion.mockResolvedValue(response(stale));
     await flushPromises();

@@ -3,9 +3,9 @@ import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
-import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import { useRunLabels } from '../useRunLabels';
 
 const props = defineProps({
   conversationId: { type: Number, default: null },
@@ -20,6 +20,7 @@ const context = computed(() => ({
 const memory = ref(null);
 const busy = ref(false);
 const error = ref('');
+const { errorText } = useRunLabels();
 const action = ref(null);
 const value = ref('');
 const dialog = ref(null);
@@ -46,7 +47,7 @@ const request = async task => {
     memory.value = data.payload;
     return true;
   } catch (e) {
-    error.value = String(parseAPIErrorResponse(e));
+    error.value = errorText(e);
     return false;
   } finally {
     busy.value = false;

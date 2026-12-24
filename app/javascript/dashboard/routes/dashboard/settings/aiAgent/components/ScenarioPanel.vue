@@ -3,10 +3,10 @@ import { interfaceLocale } from 'dashboard/helper/interfaceLocale';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
-import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import { fromRecording, toRecording } from '../recordings';
+import { useRunLabels } from '../useRunLabels';
 
 const props = defineProps({
   agentId: { type: Number, required: true },
@@ -54,6 +54,7 @@ const secondVersion = ref('');
 const execution = ref(null);
 const busy = ref(false);
 const error = ref('');
+const { errorText } = useRunLabels();
 const canRun = computed(
   () =>
     selected.value &&
@@ -76,7 +77,7 @@ const request = async action => {
   try {
     await action();
   } catch (e) {
-    error.value = String(parseAPIErrorResponse(e));
+    error.value = errorText(e);
   } finally {
     busy.value = false;
   }

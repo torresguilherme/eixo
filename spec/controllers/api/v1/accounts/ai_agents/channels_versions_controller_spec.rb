@@ -89,6 +89,13 @@ RSpec.describe 'AI agent channels, drafts, versions and pause API', type: :reque
       expect(ai_agent.versions.find_by(status: 'draft').config['channels']).not_to have_key(foreign_inbox.id.to_s)
     end
 
+    it 'looks for commercial conditions in what was published' do
+      revision = AiAgents::Versions.new(ai_agent, user: administrator).edit!('name' => 'Nina').revision
+
+      expect { post "#{base_url}/publish", params: { revision: revision }, headers: auth, as: :json }
+        .to have_enqueued_job(CommercialRules::ScanJob).with(account)
+    end
+
     it 'says so when there is nothing to publish' do
       post "#{base_url}/publish", headers: auth, as: :json
 

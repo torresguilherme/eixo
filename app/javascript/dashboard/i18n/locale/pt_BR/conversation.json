@@ -209,6 +209,7 @@
       }
     },
     "RESOLVE_DROPDOWN": {
+      "LABEL": "Mais opções da conversa",
       "MARK_PENDING": "Deixar pendente",
       "SNOOZE_UNTIL": "Adiar",
       "SNOOZE": {

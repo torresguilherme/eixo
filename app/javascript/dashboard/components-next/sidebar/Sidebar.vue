@@ -840,6 +840,13 @@ const menuItems = computed(() => {
           to: accountScopedRoute('catalog_suppliers_index'),
           activeOn: ['catalog_suppliers_index'],
         },
+        {
+          name: 'Catalog Rules',
+          label: t('CATALOG.NAV.RULES'),
+          icon: 'i-lucide-scroll-text',
+          to: accountScopedRoute('catalog_rules_index'),
+          activeOn: ['catalog_rules_index'],
+        },
       ],
     },
     {

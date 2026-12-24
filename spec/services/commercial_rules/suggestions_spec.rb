@@ -82,4 +82,12 @@ RSpec.describe CommercialRules::Suggestions do
     expect(suggested.sole).to have_attributes(status: 'suggested', kind: 'discount')
     expect(CommercialRules::Book.new(account).rules).to be_empty
   end
+
+  it 'names a fee as the text calls it and the others by kind and product' do
+    create(:catalog_product, account: account, name: 'Pilates', price: 80)
+    passages = ['Taxa de higienização de R$ 1,00 por peça.', 'A matrícula custa R$ 90,00.', 'O pacote de 10 sessões de Pilates sai por R$ 700,00.']
+    I18n.with_locale(:pt_BR) { described_class.new(account).from_document(document(*passages)) }
+
+    expect(account.commercial_rule_revisions.order(:id).pluck(:name)).to eq(['Taxa de higienização', 'Matrícula', 'Pacote: Pilates'])
+  end
 end

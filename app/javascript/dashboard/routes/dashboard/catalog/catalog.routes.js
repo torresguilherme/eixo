@@ -4,6 +4,7 @@ import { frontendURL } from '../../../helper/URLHelper';
 import ProductsPage from './pages/ProductsPage.vue';
 import ProductDetailPage from './pages/ProductDetailPage.vue';
 import CategoriesPage from './pages/CategoriesPage.vue';
+import CommercialRulesPage from './pages/CommercialRulesPage.vue';
 import SuppliersPage from './pages/SuppliersPage.vue';
 
 const meta = {
@@ -46,6 +47,12 @@ export const routes = [
     name: 'catalog_suppliers_index',
     component: SuppliersPage,
     meta: adminMeta,
+  },
+  {
+    path: frontendURL('accounts/:accountId/catalog/conditions'),
+    name: 'catalog_rules_index',
+    component: CommercialRulesPage,
+    meta,
   },
   {
     // Unknown paths inside the module (typos, old bookmarks, non-numeric

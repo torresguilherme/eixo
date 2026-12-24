@@ -3,6 +3,8 @@ import { nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
 import Button from 'dashboard/components-next/button/Button.vue';
+import CalculationList from './CalculationList.vue';
+import { useRunLabels } from '../useRunLabels';
 
 const props = defineProps({
   agentId: { type: Number, required: true },
@@ -10,11 +12,13 @@ const props = defineProps({
   channel: { type: [Number, String], default: '' },
 });
 const { t } = useI18n();
+const { checksText } = useRunLabels();
 const message = ref('');
 const confirmed = ref(false);
 const busy = ref(false);
 const error = ref('');
 const reply = ref('');
+const diagnostics = ref({});
 const form = ref(null);
 const confirmation = ref(null);
 
@@ -37,7 +41,8 @@ const send = async () => {
       },
     });
     if (props.version === testedVersion && props.channel === testedChannel)
-      reply.value = data.payload.reply;
+      ({ reply: reply.value, diagnostics: diagnostics.value = {} } =
+        data.payload);
   } catch (e) {
     error.value = e.response?.data?.message || t('AI_AGENT.PAID_LAB.ERROR');
   } finally {
@@ -93,6 +98,20 @@ watch([() => props.version, () => props.channel], () => {
             {{ t('AI_AGENT.PAID_LAB.REPLY') }}
           </h3>
           <p class="m-0 whitespace-pre-wrap break-words">{{ reply }}</p>
+          <p
+            v-if="diagnostics.codes?.length"
+            class="m-0 mt-2 text-xs text-n-slate-11"
+          >
+            {{
+              t('AI_AGENT.RUNS.CHECKED', {
+                list: checksText(diagnostics.codes),
+              })
+            }}
+          </p>
+          <CalculationList
+            class="mt-2"
+            :calculations="diagnostics.calculations"
+          />
         </template>
       </div>
     </form>

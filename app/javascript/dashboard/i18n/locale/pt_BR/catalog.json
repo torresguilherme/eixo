@@ -4,7 +4,8 @@
       "TITLE": "Catálogo",
       "PRODUCTS": "Produtos",
       "CATEGORIES": "Categorias",
-      "SUPPLIERS": "Fornecedores"
+      "SUPPLIERS": "Fornecedores",
+      "RULES": "Condições comerciais"
     },
     "COMMON": {
       "CANCEL": "Cancelar",
@@ -262,6 +263,386 @@
       },
       "CREATE_SUCCESS": "Movimentação registrada",
       "CREATE_ERROR": "Não foi possível registrar a movimentação"
+    },
+    "RULES": {
+      "TITLE": "Condições comerciais",
+      "SUBTITLE": "Taxas, entregas, descontos e outras regras usadas nas contas do agente",
+      "NEW": "Nova condição",
+      "SIMULATE": "Simular",
+      "UNNAMED": "Condição sem nome",
+      "EMPTY": "Nenhuma condição comercial",
+      "EMPTY_SUBTITLE": "Se você cobra só o preço do catálogo, não precisa cadastrar nada aqui. Cadastre quando houver taxa, entrega, pacote, desconto ou valor mínimo.",
+      "INCOMPLETE": "Falta completar",
+      "REPLACES": "Substitui a que está em uso",
+      "SHOW": "Mostrar",
+      "HIDE": "Ocultar",
+      "PUBLISH": "Publicar {count} condição | Publicar {count} condições",
+      "SAVED": "Condição salva. Confira a frase antes de confirmar.",
+      "SAVE_ERROR": "Não foi possível salvar. Tente de novo.",
+      "CONFIRMED": "Condição confirmada. Ela passa a valer quando for publicada.",
+      "REJECTED": "Condição descartada.",
+      "DISABLED": "Condição desativada.",
+      "PUBLISHED": "Condições publicadas. O agente já usa os novos valores.",
+      "STAGES": {
+        "REVIEW": {
+          "TITLE": "Para revisar",
+          "HELP": "Encontradas nos seus textos e documentos. Só valem depois que você confirmar e publicar."
+        },
+        "DRAFT": {
+          "TITLE": "Em edição",
+          "HELP": "Salvas, mas ainda não confirmadas."
+        },
+        "READY": {
+          "TITLE": "Prontas para publicar",
+          "HELP": "Confirmadas. Passam a valer juntas quando você publicar."
+        },
+        "IN_FORCE": {
+          "TITLE": "Em uso",
+          "HELP": "Usadas nas contas do agente."
+        },
+        "CLOSED": {
+          "TITLE": "Encerradas",
+          "HELP": "Desativadas ou descartadas. Não entram em nenhuma conta."
+        }
+      },
+      "STATE": {
+        "SUGGESTED": "Encontrada no texto",
+        "DRAFT": "Em edição",
+        "CONFIRMED": "Confirmada",
+        "PUBLISHED": "Em uso",
+        "ARCHIVED": "Substituída",
+        "DISABLED": "Desativada",
+        "REJECTED": "Descartada"
+      },
+      "STEPS": {
+        "CREATED": "Escrita em",
+        "CONFIRMED": "Confirmada em",
+        "PUBLISHED": "Publicada em",
+        "CLOSED": "Encerrada em"
+      },
+      "SOURCE": {
+        "AGENT": "Informações escritas no agente",
+        "FAQ": "Pergunta frequente: {title}",
+        "PAGE": "{title}, página {page}",
+        "SHEET": "{title}, planilha {sheet}"
+      },
+      "REVIEW": {
+        "ORIGINAL": "Texto original",
+        "UNDERSTOOD": "Como o EIXO vai calcular",
+        "CONDITION": "Condição",
+        "SOURCE_CHANGED": "O texto de origem mudou. Confira se a condição ainda vale.",
+        "IN_FORCE": "Hoje está em uso: {sentence}",
+        "INACTIVE": "Produto desativado no catálogo: {names}.",
+        "CLASHES": "Contradiz ou repete: {names}. Ajuste ou desative uma delas.",
+        "TRY": "Testar no simulador",
+        "CONFIRM": "Está certo, confirmar",
+        "EDIT": "Editar",
+        "DISMISS": "Não usar",
+        "WHY": "Por que não usar?",
+        "DISCARD": "Descartar",
+        "DISCARD_CONFIRM": "Descartar mesmo",
+        "DISABLE": "Desativar",
+        "DISABLE_CONFIRM": "Desativar mesmo",
+        "ANOTHER": "Criar outra deste texto",
+        "HISTORY": "Histórico",
+        "VERSION": "Versão {number}"
+      },
+      "REJECT": {
+        "OUTDATED": "O texto está desatualizado",
+        "DUPLICATE": "Já existe uma condição igual",
+        "NOT_A_RULE": "Não é uma condição de cobrança"
+      },
+      "KINDS": {
+        "PRICE": "Preço especial",
+        "PACKAGE": "Pacote",
+        "DISCOUNT": "Desconto",
+        "SURCHARGE": "Acréscimo",
+        "FEE": "Taxa",
+        "FREIGHT": "Entrega",
+        "MINIMUM": "Mínimo",
+        "INSTALLMENTS": "Parcelamento"
+      },
+      "KIND_HELP": {
+        "PRICE": "Outro preço conforme a quantidade, a data ou o lugar. O preço normal fica no cadastro do produto.",
+        "PACKAGE": "Várias unidades ou sessões por um valor fechado.",
+        "DISCOUNT": "Reduz o valor dos produtos.",
+        "SURCHARGE": "Aumenta o preço em certas situações, como fim de semana ou alta temporada.",
+        "FEE": "Valor cobrado além dos produtos, como matrícula ou montagem.",
+        "FREIGHT": "Quanto custa entregar em cada lugar.",
+        "MINIMUM": "Menor quantidade, duração ou valor de pedido aceito.",
+        "INSTALLMENTS": "Em quantas vezes sem juros o cliente pode pagar."
+      },
+      "NAME_EXAMPLE": {
+        "PRICE": "Ex.: Preço por quantidade",
+        "PACKAGE": "Ex.: Pacote de 10 sessões",
+        "DISCOUNT": "Ex.: Desconto no Pix",
+        "SURCHARGE": "Ex.: Alta temporada",
+        "FEE": "Ex.: Matrícula",
+        "FREIGHT": "Ex.: Entrega na região",
+        "MINIMUM": "Ex.: Pedido mínimo",
+        "INSTALLMENTS": "Ex.: Parcelamento no cartão"
+      },
+      "TARGETS": {
+        "ALL": "Todos os produtos",
+        "PRODUCTS": "Produtos escolhidos",
+        "CATEGORIES": "Categorias escolhidas"
+      },
+      "PRICE_MODE": {
+        "SINGLE": "Um preço só",
+        "TIERS": "Preço por faixa"
+      },
+      "TIER_BY": {
+        "QUANTITY": "Faixas por quantidade",
+        "TIMES": "Faixas por duração"
+      },
+      "PACKAGE_BY": {
+        "QUANTITY": "Pacote de unidades",
+        "TIMES": "Pacote de sessões, diárias ou meses"
+      },
+      "EXTRA": {
+        "NORMAL": "É cobrado pelo preço normal",
+        "NONE": "Não vende fora do pacote"
+      },
+      "VALUE_TYPE": {
+        "PERCENT": "Em porcentagem",
+        "AMOUNT": "Em reais"
+      },
+      "PER": {
+        "ORDER": "Uma vez por pedido",
+        "UNIT": "Por unidade",
+        "TIME": "Por diária, sessão ou mês",
+        "UNIT_TIME": "Por unidade e por diária"
+      },
+      "COMBINE": {
+        "SUM": "Os dois descontos se somam",
+        "BEST": "Vale só o maior",
+        "TEAM": "A equipe decide"
+      },
+      "MEASURE": {
+        "QUANTITY": "Quantidade mínima",
+        "TIMES": "Duração mínima",
+        "SUBTOTAL": "Valor mínimo em produtos"
+      },
+      "BELOW": {
+        "REFUSE": "Não vende menos que isso",
+        "CHARGE": "Vende, mas cobra o mínimo"
+      },
+      "COMPARE": {
+        "GT": "Acima de (o próprio valor não conta)",
+        "GTE": "A partir de (o próprio valor conta)",
+        "LT": "Abaixo de (o próprio valor não conta)",
+        "LTE": "Até (o próprio valor conta)",
+        "EQ": "Exatamente",
+        "BETWEEN": "De um valor até outro"
+      },
+      "MEMBERSHIP": {
+        "IN": "Só quando for",
+        "NOT_IN": "Exceto quando for"
+      },
+      "CONDITIONS": {
+        "QUANTITY": "Quantidade",
+        "TIMES": "Duração",
+        "SUBTOTAL": "Valor em produtos",
+        "CITY": "Cidade ou bairro",
+        "PERIOD": "Época do ano",
+        "WEEKDAY": "Dia da semana",
+        "PAYMENT": "Forma de pagamento",
+        "DELIVERY": "Entrega ou retirada",
+        "QUESTION": "Uma pergunta ao cliente"
+      },
+      "PAYMENTS": {
+        "PIX": "Pix",
+        "CASH": "Dinheiro",
+        "DEBIT": "Cartão de débito",
+        "CREDIT": "Cartão de crédito",
+        "BOLETO": "Boleto"
+      },
+      "DELIVERY": {
+        "DELIVERY": "Com entrega",
+        "PICKUP": "Retirada pelo cliente"
+      },
+      "WEEKDAYS": {
+        "0": "Domingo",
+        "1": "Segunda",
+        "2": "Terça",
+        "3": "Quarta",
+        "4": "Quinta",
+        "5": "Sexta",
+        "6": "Sábado"
+      },
+      "ERRORS": {
+        "REQUIRED": "Preencha este campo.",
+        "INVALID": "Confira este valor.",
+        "CHOOSE_COMPARISON": "Diga se o próprio valor já conta ou não.",
+        "USE_CATALOG": "Sem condição nem validade, este é o preço normal. Altere no cadastro do produto.",
+        "UNKNOWN_PRODUCT": "Um dos produtos ou categorias não existe mais.",
+        "REPEATED_PLACE": "A mesma cidade aparece em mais de uma linha.",
+        "OVERLAP": "As faixas se sobrepõem.",
+        "BEFORE_START": "O fim é antes do início.",
+        "DUPLICATE": "Já existe uma condição igual: {names}.",
+        "CONFLICT": "Estas condições se contradizem: {names}.",
+        "REPEATED": "A mesma situação aparece duas vezes.",
+        "NOT_ALLOWED": "Esta situação não se aplica a este tipo."
+      },
+      "FORM": {
+        "KIND": "Tipo",
+        "CHOOSE": "Escolha",
+        "NAME": "Nome",
+        "PRICE_MODE": "Como é o preço",
+        "AMOUNT": "Valor",
+        "VALUE": "Valor",
+        "MAX": "Até",
+        "TIER_BY": "O que define a faixa",
+        "FROM": "De",
+        "UP_TO": "Até",
+        "NO_LIMIT": "Sem limite",
+        "EACH": "Preço de cada",
+        "ADD_TIER": "Adicionar faixa",
+        "REMOVE_TIER": "Remover faixa {number}",
+        "SIZE": "Quantos vêm no pacote",
+        "PACKAGE_AMOUNT": "Preço do pacote",
+        "PACKAGE_BY": "O que o pacote reúne",
+        "EXTRA": "E o que passar do pacote?",
+        "VALUE_TYPE": "Como é o valor",
+        "PERCENT": "Porcentagem (%)",
+        "PER": "Cobrado",
+        "REQUIRED": "Quando é cobrada",
+        "REQUIRED_YES": "Sempre",
+        "REQUIRED_NO": "Só se o cliente quiser",
+        "COMBINE": "Se houver outro desconto",
+        "AFTER_TIMES": "Só depois de quantas diárias ou sessões",
+        "AFTER_TIMES_PLACEHOLDER": "Vazio: desde a primeira",
+        "DESTINATION": "Destino {number}",
+        "REMOVE_DESTINATION": "Remover destino {number}",
+        "ADD_DESTINATION": "Adicionar destino",
+        "PLACES": "Cidades ou bairros",
+        "PLACES_PLACEHOLDER": "Separe por vírgula",
+        "FREIGHT_AMOUNT": "Valor da entrega",
+        "FREIGHT_MINIMUM": "Pedido mínimo",
+        "FREE_FROM": "Entrega grátis por valor",
+        "FREE_OP": "O próprio valor conta?",
+        "FREIGHT_ROWS": "Destinos",
+        "FREIGHT_PLACES": "Cidades ou bairros",
+        "FREIGHT_FREE_FROM": "Entrega grátis",
+        "FREIGHT_FREE_OP": "Entrega grátis",
+        "OTHER_PLACES": "Outros lugares (opcional)",
+        "OTHER_PLACES_HELP": "Vazio: o agente diz que a equipe confirma.",
+        "CHOOSE_MEASURE": "O que tem mínimo",
+        "CHOOSE_BELOW": "E se pedirem menos?",
+        "MAX_INSTALLMENTS": "Máximo de parcelas",
+        "MIN_INSTALLMENT": "Parcela mínima (opcional)",
+        "MIN_TOTAL": "Compra mínima (opcional)",
+        "TARGET": "Vale para",
+        "ADD_PRODUCT": "Adicionar produto",
+        "ADD_CATEGORY": "Adicionar categoria",
+        "EXCEPT": "Exceto",
+        "ADD_EXCEPTION": "Adicionar exceção",
+        "REMOVE": "Remover {name}",
+        "MISSING_RECORD": "Excluído do catálogo",
+        "TOGETHER": "Somar as quantidades desses produtos",
+        "CONDITIONS": "Quando vale",
+        "CONDITIONS_HELP": "Sem nada aqui, vale sempre.",
+        "ADD_CONDITION": "Adicionar situação",
+        "CHOOSE_COMPARISON": "O próprio valor conta?",
+        "QUESTION": "Pergunta que o agente faz",
+        "QUESTION_PLACEHOLDER": "Ex.: O prédio tem elevador?",
+        "QUESTION_WHEN": "Vale quando a resposta for",
+        "WHEN_YES": "Vale quando a resposta for sim",
+        "WHEN_NO": "Vale quando a resposta for não",
+        "PERIOD_FROM": "De (dia/mês)",
+        "PERIOD_TO": "Até (dia/mês)",
+        "DAY_PLACEHOLDER": "20/12",
+        "ADD_PERIOD": "Adicionar outro período",
+        "VALID_FROM": "Válida a partir de (opcional)",
+        "VALID_UNTIL": "Válida até (opcional)",
+        "SUBMIT": "Salvar e conferir",
+        "MORE": "Mais opções",
+        "FREIGHT_MORE": "Pedido mínimo e entrega grátis"
+      },
+      "SIMULATOR": {
+        "TITLE": "Simulador",
+        "ITEM": "Item {number}",
+        "PRODUCT": "Produto",
+        "TIMES": "Duração",
+        "TIMES_PLACEHOLDER": "Diárias, sessões ou meses",
+        "ADD_ITEM": "Adicionar produto",
+        "REMOVE_ITEM": "Remover item {number}",
+        "DATE": "Data",
+        "INSTALLMENTS": "Parcelas",
+        "NOT_SAID": "Não informado",
+        "UNPUBLISHED": "Contar também as que ainda não foram publicadas",
+        "SUBMIT": "Calcular",
+        "CHOOSE_PRODUCT": "Escolha o produto.",
+        "ERROR": "Não foi possível calcular. Tente de novo.",
+        "INCLUDE": "Incluir {name}",
+        "NOTE": "Mesmo cálculo usado pelo agente. Nada é cobrado nem enviado."
+      },
+      "QUOTE": {
+        "TOTAL": "Total",
+        "TOTAL_PICKUP": "Total sem a entrega",
+        "SUBTOTAL": "Subtotal dos produtos",
+        "FREE": "Grátis",
+        "ASKED": "mínimo cobrado, pedido de {asked}",
+        "CONFLICT": "Condições que se contradizem: {names}",
+        "MISSING": "O cliente precisa dizer: {field}",
+        "POSSIBLE": "{name} pode valer, depende de: {field}",
+        "INSTALLMENTS": "{count}x de {value} sem juros",
+        "INSTALLMENTS_NO": "{count}x não é aceito. O limite é {max}x, com as condições do parcelamento.",
+        "UNPUBLISHED": "não publicada"
+      },
+      "STATUS": {
+        "SUBTOTAL": "Ainda não é o total",
+        "NEEDS_CUSTOMER": "Falta uma informação do cliente",
+        "NEEDS_COMPANY": "Falta uma condição sua",
+        "REFUSED": "Pedido abaixo do mínimo",
+        "CONFLICT": "O agente não escolhe entre elas: a equipe confirma o valor"
+      },
+      "PENDING": {
+        "NO_FREIGHT": "Não há entrega cadastrada para {city}",
+        "NO_PRICE": "{product} está sem preço para este pedido",
+        "UNREVIEWED": "Há condições encontradas nos textos que ainda precisam de revisão: {count}",
+        "NO_INSTALLMENTS": "Não há parcelamento cadastrado",
+        "CROSSES_PERIOD": "As datas pegam dois períodos em {name}"
+      },
+      "REFUSED": {
+        "QUANTITY": "Quantidade mínima de {product}: {value}",
+        "TIMES": "Duração mínima de {product}: {value}",
+        "SUBTOTAL": "Pedido mínimo: {value}",
+        "DELIVERY_MINIMUM": "Pedido mínimo para entregar em {city}: {value}",
+        "ONLY_PACKAGES": "{product} só é vendido em pacotes"
+      },
+      "OUTCOMES": {
+        "APPLIED": "Condições aplicadas",
+        "NOT_APPLIED": "Não se aplicaram",
+        "UNKNOWN": "Dependem de uma informação",
+        "OPTIONAL": "Opcionais",
+        "CONFLICT": "Em contradição"
+      },
+      "REASONS": {
+        "CITY": "cidade",
+        "PERIOD": "época do ano",
+        "WEEKDAY": "dia da semana",
+        "PAYMENT": "forma de pagamento",
+        "DELIVERY": "entrega ou retirada",
+        "QUESTION": "resposta do cliente",
+        "QUANTITY": "quantidade",
+        "TIMES": "duração",
+        "SUBTOTAL": "valor em produtos",
+        "VALIDITY": "fora da validade",
+        "SCOPE": "não é para estes produtos",
+        "MORE_SPECIFIC": "outra condição é mais específica",
+        "SIZE": "quantidade menor que o pacote",
+        "DELIVERY_UNKNOWN": "entrega não informada",
+        "PICKUP": "o cliente retira",
+        "TIERS": "quantidade fora das faixas",
+        "REACHED": "mínimo atingido",
+        "BETTER_DISCOUNT": "outro desconto é maior",
+        "NOTHING_TO_DISCOUNT": "não há o que descontar",
+        "LIMIT": "fora do limite",
+        "CROSSES_PERIOD": "as datas pegam dois períodos"
+      },
+      "SCAN": "Procurar nos meus textos",
+      "SCANNING": "Procurando nos textos do agente e nos documentos. O que for encontrado aparece em \"Para revisar\"."
     }
   }
 }
