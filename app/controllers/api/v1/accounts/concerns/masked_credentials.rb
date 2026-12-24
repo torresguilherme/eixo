@@ -1,7 +1,7 @@
 module Api::V1::Accounts::Concerns::MaskedCredentials
   extend ActiveSupport::Concern
 
-  included { before_action :restore_masked_credentials, only: [:update] }
+  included { before_action :restore_masked_credentials, if: -> { action_name == 'update' } }
 
   private
 

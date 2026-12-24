@@ -3,7 +3,9 @@ namespace :credentials do
   desc 'Count the stored credentials that are encrypted, in plain text or unreadable with the current keys'
   task status: :environment do
     report = Credentials::Migrator.new.status
-    report.each { |column, line| puts format('%-45s %s', column, line.map { |key, value| "#{key}=#{value}" }.join('  ')) if line.values.any?(&:positive?) }
+    report.select { |_column, line| line.values.any?(&:positive?) }.each do |column, line|
+      puts "#{column.ljust(45)} #{line.map { |key, value| "#{key}=#{value}" }.join('  ')}"
+    end
     abort 'Some credentials cannot be read with the current keys.' if report.values.any? { |line| line[:unreadable].positive? }
     abort 'Some credentials are in plain text.' if ENV['EXIGIR'] == 'sim' && report.values.any? { |line| line[:plain].positive? }
   end
