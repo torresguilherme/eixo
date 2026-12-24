@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Novidades · EIXO</title>
+  <meta name="description" content="O que mudou em cada versão do EIXO: funcionalidades, melhorias, correções e o que saber antes de atualizar.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="EIXO">
+  <meta property="og:title" content="Novidades do EIXO">
+  <meta property="og:description" content="O que mudou em cada versão do EIXO.">
+  <meta property="og:url" content="https://eixocrm.cv/novidades/">
+  <meta property="og:image" content="https://eixocrm.cv/assets/eixo-og.png">
+  <link rel="canonical" href="https://eixocrm.cv/novidades/">
+  <link rel="icon" type="image/svg+xml" href="/assets/eixo-simbolo.svg">
+  <link rel="stylesheet" href="/landing.css">
+  <link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="ex-topo">
+    <div class="ex-topo-dentro">
+      <a href="/" class="ex-topo-logo" aria-label="EIXO, página inicial">
+        <img src="/assets/eixo-logo.svg" alt="EIXO" class="marca-logo">
+      </a>
+    </div>
+  </header>
+
+  <main class="ex ex-legal" id="conteudo">
+    <h1>Novidades</h1>
+    <p class="ex-legal-data">O que mudou em cada versão. As versões beta são para pilotos.</p>
+
+    <div class="ex-novas">
+      <!-- novidades:inicio (gerado por script/publico/sincronizar.mjs) -->
+      <details class="ex-nova" id="v0.8.0-beta.21" open>
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.21</b> <time datetime="2026-12-23">23/12/2026</time></span>
+          <span class="ex-nova-resumo">Segurança financeira: permissões e histórico no Financeiro, valores consistentes, Salesbot em página própria e avaliação do agente de IA com modelo real.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Esta pré-release cuida do dinheiro da empresa: valores escritos sempre do mesmo jeito, histórico do que mudou e controle de quem acessa o Financeiro. O Salesbot ganhou página própria, e as telas passaram por uma revisão completa.</p>
+<h3>Antes de usar</h3>
+<ul>
+<li><strong>Os valores agora preenchem pelos centavos</strong>, como numa maquininha. Para R$ 1.500,00, digite <code>150000</code>. Se digitar <code>1500</code>, o campo mostra R$ 15,00 e explica como fazer. Colar <code>1500</code>, <code>1.500,00</code> ou <code>R$ 1.500,00</code> continua dando R$ 1.500,00. Nenhum valor já gravado mudou.</li>
+<li><strong>Agentes só veem o Financeiro depois que um administrador liberar</strong>, em Configurações → Agentes → Editar.</li>
+<li><strong>Planilhas exportadas em português usam <code>;</code></strong> e abrem direto no Excel.</li>
+<li><strong>O agente de IA continua desligado.</strong></li>
+</ul>
+<h3>Segurança financeira</h3>
+<ul>
+<li>Cada lançamento guarda quem criou, mudou ou excluiu, e os valores de antes e depois.</li>
+<li>Mudar um lançamento confirmado exige motivo. Devoluções entram como estorno.</li>
+<li>Cinco permissões por agente: ver, criar e editar, confirmar, corrigir e exportar.</li>
+<li>Cada agente vê só as cobranças Pix das próprias negociações ou as que criou.</li>
+<li>Valores ambíguos, como <code>1.500</code>, são recusados pela API com explicação.</li>
+</ul>
+<h3>Salesbot</h3>
+<ul>
+<li>Editor em página própria. O que está desenhado é o que executa.</li>
+<li>Um fluxo que volta ao início não repete mensagens sem parar.</li>
+<li>A lista mostra quais fluxos estão ativos.</li>
+</ul>
+<h3>Central do Agente de IA</h3>
+<ul>
+<li>A tela mostra o estado real: ativo, pausado ou impedido, e por quê.</li>
+<li>A conversa volta para a IA depois que uma pessoa atende, quando a empresa permite.</li>
+<li>Avaliado com um modelo real em 604 conversas fictícias. Está pronto para um piloto em modo sugestão. <strong>Não está aprovado para responder sozinho</strong> (<a href="https://github.com/torresguilherme/eixo/blob/main/docs/AVALIACAO_REAL_IA_BETA_21.md">relatório</a>).</li>
+</ul>
+<h3>Integrações e administração</h3>
+<ul>
+<li>Webhooks, usados com n8n por exemplo, mostram a última entrega e o motivo da falha, aceitam teste e avisam quando param.</li>
+<li>Uma falha passageira do Google Agenda não derruba mais a conexão.</li>
+<li>Empresa suspensa não envia mais nada aos clientes.</li>
+<li>O console do superadministrador registra no log quem mudou o quê.</li>
+</ul>
+<h3>Dia a dia</h3>
+<ul>
+<li>A importação aceita planilhas do Excel em português, com acentos e cabeçalhos como &quot;Nome&quot; e &quot;Telefone&quot;.</li>
+<li>Telefones brasileiros sem código do país recebem +55.</li>
+<li>Quando algo é recusado, a tela mostra o motivo.</li>
+<li>Links para itens que não existem mais avisam, em vez de abrir uma tela vazia.</li>
+<li>Mensagens de erro em português e botões com nome para leitores de tela.</li>
+</ul>
+<h3>Segurança e estabilidade</h3>
+<ul>
+<li>Dependências com aviso aberto foram atualizadas. Resta uma exceção registrada, de severidade baixa, com revisão até 21/01/2027.</li>
+<li>O isolamento entre empresas e entre agentes passou por nova revisão e testes.</li>
+</ul>
+<h3>Atualização</h3>
+<p>Cinco migrações, que só acrescentam colunas e uma tabela. Elas precisam rodar <strong>antes</strong> de a imagem nova subir. Para voltar à beta.20, troque só a imagem e mantenha o banco: <a href="https://github.com/torresguilherme/eixo/blob/main/docs/BETA_21_PUBLICACAO_CONTROLADA.md">procedimento</a>.</p>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.21">Ver a versão 0.8.0-beta.21 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.20">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.20</b> <time datetime="2026-12-22">22/12/2026</time></span>
+          <span class="ex-nova-resumo">Maturidade do produto: primeiro acesso guiado até o primeiro Pix, permissões revistas, acessibilidade e português do Brasil.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Maturidade do produto: primeiro acesso, clareza, permissões, acessibilidade e textos em português. Veja <a href="https://github.com/torresguilherme/eixo/blob/main/docs/FASE_5_MATURIDADE_PRODUTO.md">FASE_5_MATURIDADE_PRODUTO.md</a>.</p>
+<h3>Adicionado</h3>
+<ul>
+<li>O início e o guia levam a conta nova até o primeiro resultado comercial: contato, negociação, proposta e Pix.</li>
+<li>O formulário de negociação cria o contato ou a empresa sem sair dele.</li>
+<li>A proposta mostra quanto já entrou por Pix e quanto falta receber.</li>
+<li>A página &quot;Ver todos os resultados&quot; da busca global mostra negociações, com valor, situação, contato e etapa, respeitando o que cada agente pode ver (a busca rápida Ctrl+K já mostrava).</li>
+</ul>
+<h3>Alterado</h3>
+<ul>
+<li>Marcar uma cobrança Pix como paga pede confirmação, e uma cobrança nova já vem com o recebedor salvo da conta.</li>
+<li>Telas vazias de Início, Financeiro e Pix não pedem ao agente o que só um administrador pode fazer.</li>
+<li>Textos em português: &quot;equipe&quot; no lugar de &quot;time&quot;, &quot;EIXO&quot; no lugar de &quot;Chatwoot&quot;, &quot;situação&quot; em Agenda e Consultas, &quot;Central de Ajuda&quot; em toda a interface, menu em caixa de frase, e o txid e o segredo do webhook do Pix explicados.</li>
+<li>No celular, o menu lateral fecha quando a página muda, e o zoom deixa de ser bloqueado.</li>
+<li>A lista de negociações usa o mesmo cabeçalho de coluna das outras listas, sem caixa alta.</li>
+<li>O guia de instalação em VPS explica como voltar para a versão anterior com segurança, e o README lista as versões até a beta.19.</li>
+</ul>
+<h3>Corrigido</h3>
+<ul>
+<li>O relatório de vendas respeita a visibilidade &quot;cada agente vê as suas&quot; e não mostra mais os totais dos outros vendedores.</li>
+<li>O início de um agente não consulta mais o agente de IA, o que gerava erro 401.</li>
+<li>Acessibilidade: a página declara o idioma, os botões só com ícone têm nome, os campos estão ligados aos rótulos, e o texto secundário, os selos e o tema escuro passam a ter contraste mínimo de 4,5:1 nas telas auditadas com axe. As iniciais dos avatares, os selos teal e âmbar e os botões azuis no escuro também passam de 4,5:1, o funil pode ser escolhido pelo teclado nos ajustes, e o formulário de nova empresa tem rótulos visíveis.</li>
+<li>Português: 264 textos que apareciam em inglês, 242 na interface (principalmente a central do agente de IA e a memória do contato) e 22 mensagens de erro do servidor (Pix, visualizações salvas, edição em massa, campos personalizados e catálogo); singular e plural na paginação e na Central de Ajuda; datas da ficha da empresa, do seletor de período dos relatórios e da conversa adiada no formato brasileiro.</li>
+<li>Catálogo, Agenda e Consultas: os formulários não abrem mais com erros em vermelho antes de a pessoa digitar; as mensagens de validação do servidor saem em português (&quot;Preço de venda&quot;, &quot;Término deve ser depois do início&quot;); o término antes do início é avisado no próprio campo; as ações das linhas aparecem em telas de toque.</li>
+<li>Central de Ajuda: o endereço do portal e das categorias mantém as letras sem acento (&quot;cuidados-com-moveis&quot;); o portal novo nasce no idioma da conta; o portal público mostra &quot;Como podemos ajudar?&quot; e datas em português, e a lista de artigos usa a data do artigo, não a do autor; idiomas, situação dos artigos e dois botões só com ícone com nome.</li>
+<li>Relatórios: o resumo do mapa de calor para leitor de tela sai em português, e as datas das linhas não se sobrepõem mais.</li>
+<li>A data prevista de fechamento na aba Detalhes da negociação não aparece mais um dia antes no Brasil.</li>
+<li>Testes: especificações sem transação limpavam só a conta e deixavam contatos para trás (a falha do Line no CI), e o PDF de exemplo da base de conhecimento era corrompido pela conversão de fim de linha.</li>
+</ul>
+<h3>Segurança</h3>
+<ul>
+<li>vite 6.4.6, papaparse 5.7.1, rubyzip 3.9.0, action_text-trix 2.1.21, omniauth 2.4.3, pdf-reader 2.17.0, axios 1.21.0 e rack-mini-profiler 5.0.2 (só em desenvolvimento); overrides nas dependências dos testes Playwright.</li>
+<li>Exceção temporária e documentada para o aviso GHSA-gp6v-qjfx-hrxc do jwt 2.10.3 (severidade baixa), que não é explorável no EIXO: o único caminho com tokens de terceiros já exige <code>nbf</code> numérico, agora coberto por testes. Reavaliação até 21/01/2027; detalhes em <a href="https://github.com/torresguilherme/eixo/blob/main/docs/EXCECOES_DE_SEGURANCA.md">EXCECOES_DE_SEGURANCA.md</a>.</li>
+</ul>
+<h3>CI</h3>
+<ul>
+<li>O Lint PR passa a rodar com <code>pull_request</code>; o <code>pull_request_target</code> é bloqueado pelo GitHub em repositórios públicos.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.20">Ver a versão 0.8.0-beta.20 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.19">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.19</b> <time datetime="2026-12-22">22/12/2026</time></span>
+          <span class="ex-nova-resumo">Produtividade comercial: busca global, visões salvas e compartilhadas, campos personalizados, colunas, edição em massa e atalhos.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Pré-release da produtividade comercial: encontrar, organizar e atualizar registros com menos cliques. Veja o <a href="https://github.com/torresguilherme/eixo/blob/main/docs/BETA_19_PUBLICACAO_CONTROLADA.md">registro de publicação</a>.</p>
+<h3>Adicionado</h3>
+<ul>
+<li><strong>Busca global ampliada.</strong> Ctrl+K ou Cmd+K abre empresas, cobranças Pix e produtos, além dos registros que já eram encontrados. Se uma das fontes falhar, os demais resultados continuam visíveis.</li>
+<li><strong>Visualizações pessoais e compartilhadas.</strong> Contatos, Empresas e Negociações guardam filtros, ordenação e colunas. Cada visualização pode ser criada, renomeada, duplicada, removida e compartilhada com a equipe. Compartilhar não amplia o acesso: cada pessoa continua vendo apenas os registros que já podia ver. Negociações ganhou a visão Sem responsável e a ordenação por data.</li>
+<li><strong>Campos personalizados nas fichas comerciais.</strong> Texto, número, data, seleção única, seleção múltipla, sim/não e URL podem ser editados em Contatos, Empresas e Negociações e usados em filtros e colunas.</li>
+<li><strong>Tabelas personalizáveis.</strong> Cada pessoa mostra, oculta, reordena e restaura as colunas das listas comerciais, sem mudar a lista de outros usuários. O nome do registro continua sempre na primeira coluna.</li>
+<li><strong>Edição rápida e ações em massa.</strong> A lista de Negociações altera responsável, etapa, data prevista e origem de até 25 negociações de uma vez, e Contatos adiciona ou remove etiquetas em até 100 registros. O resultado informa o que foi gravado e o que falhou em cada registro.</li>
+<li><strong>Atalhos de produtividade.</strong> A paleta de comandos oferece, na lista aberta, criar registros, aplicar ou salvar visualizações e ajustar colunas pelo teclado.</li>
+</ul>
+<h3>Segurança e consistência</h3>
+<ul>
+<li>Visualizações compartilhadas só podem ser editadas ou removidas pela pessoa que as criou, e uma edição simultânea é recusada sem sobrescrever a outra.</li>
+<li>As ações em massa respeitam as permissões de cada registro, só mudam a etapa dentro do funil da própria negociação e recusam registros que outra pessoa alterou depois de a lista ser carregada.</li>
+<li>Os valores dos campos personalizados são validados no servidor. Remover um campo ou uma opção preserva os dados já gravados, e filtros que usavam um campo removido avisam e podem ser limpos.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.19">Ver a versão 0.8.0-beta.19 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.18">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.18</b> <time datetime="2026-12-20">20/12/2026</time></span>
+          <span class="ex-nova-resumo">Unificação visual: componentes, cores e estados padronizados em todas as telas.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Pré-release da unificação visual do EIXO. Veja o <a href="https://github.com/torresguilherme/eixo/blob/main/docs/BETA_18_PUBLICACAO_CONTROLADA.md">registro de publicação</a>.</p>
+<h3>Alterado</h3>
+<ul>
+<li>Cabeçalhos, buscas, filtros e ações de registros seguem o mesmo padrão nos módulos comerciais. Tabelas e painéis mantêm a leitura em telas estreitas, com rolagem dentro da região da tabela quando necessário.</li>
+<li>Categorias e fornecedores do Catálogo têm busca e ações acessíveis por teclado e toque. Os detalhes de Propostas e Pix reúnem estado, vínculos e ações de compartilhamento.</li>
+<li>O Financeiro mantém valores completos e mostra vencimentos em telas estreitas, inclusive com saldos negativos.</li>
+</ul>
+<h3>Corrigido</h3>
+<ul>
+<li>As listas principais do Catálogo, de Negociações, Propostas, Pix e Financeiro distinguem lista vazia, busca sem resultados, carregamento e falhas. Se a consulta falhar, é possível repetir a busca; se o acesso for negado, a interface informa a falta de permissão.</li>
+<li>Os campos associam mensagens de validação aos controles para leitores de tela. Os formulários de categorias e fornecedores mostram os erros após sair do campo ou tentar salvar.</li>
+<li>O botão da navegação móvel tem nome acessível e informa se o menu está aberto. Os links do menu fechado ficam fora da ordem de foco.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.18">Ver a versão 0.8.0-beta.18 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.17">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.17</b> <time datetime="2026-12-19">19/12/2026</time></span>
+          <span class="ex-nova-resumo">Continuidade comercial: da conversa à proposta, ao Pix e ao financeiro, com histórico no contato.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Continuidade comercial no atendimento e na ficha do contato, da negociação ao recebimento. O Agente de IA permanece pausado na implantação controlada.</p>
+<h3>Adicionado</h3>
+<ul>
+<li>Consulte negociação, responsável, proposta, Pix e saldo no atendimento e na ficha do contato. A ficha reúne o histórico comercial com acesso aos registros.</li>
+<li>A conversa mostra o estado dos links de proposta e Pix enviados. Os atalhos usam a negociação selecionada e permitem preparar a cobrança antes do envio.</li>
+<li>O painel comercial e o histórico exibem seus estados e ações em português brasileiro. Os valores seguem o idioma do painel e o seletor de etapa ocupa a largura do painel.</li>
+</ul>
+<h3>Corrigido</h3>
+<ul>
+<li>Um Pix parcial evita o fechamento automático enquanto houver saldo. Confirmações repetidas preservam o pagamento e o lançamento já registrados.</li>
+<li>Ao partir de um atendimento, os atalhos de proposta e Pix preservam a conversa vinculada e o texto que o vendedor já digitou. O vendedor revisa o rascunho e decide quando enviar.</li>
+<li>O painel mantém a negociação em foco quando uma confirmação Pix atualiza a conversa e muda a etapa da venda.</li>
+<li>Cobranças vinculadas usam o saldo disponível e reservam o valor dos Pix pagáveis. O Financeiro lança Pix em BRL ou mantém o recebimento disponível para regularização quando falta uma conta nessa moeda.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.17">Ver a versão 0.8.0-beta.17 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.16">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.16</b> <time datetime="2026-12-19">19/12/2026</time></span>
+          <span class="ex-nova-resumo">Central do agente de IA e revisão das sugestões pela equipe, para piloto controlado.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Central do Agente de IA e revisão de sugestões pela equipe, para um piloto controlado. As avaliações humanas de naturalidade e acessibilidade seguem pendentes neste piloto.</p>
+<h3>Adicionado</h3>
+<ul>
+<li>Gerencie agentes por caixa de entrada. Escolha entre resposta automática, sugestão para a equipe ou canal desligado. Revise o rascunho antes de publicar uma configuração e consulte o histórico de versões.</li>
+<li>Cadastre informações da empresa na base de conhecimento para orientar as respostas. Consulte as fontes usadas e revise divergências com o catálogo.</li>
+<li>No copiloto, revise, edite ou descarte a sugestão antes do envio. Quando o contexto muda durante a revisão, a interface orienta a pedir outra.</li>
+<li>Use o Laboratório para testar cenários e comparar versões. Consulte atividade, memória, lacunas de conhecimento, consumo e orçamento da conta na Central. A pausa geral suspende a operação dos agentes da conta.</li>
+</ul>
+<h3>Corrigido</h3>
+<ul>
+<li>O agente usa as informações que o cliente já deu e trata respostas curtas conforme o contexto da conversa.</li>
+<li>O automático e o copiloto voltam a verificar a vigência das fontes antes do envio. O painel de sugestões indica o conflito e oferece um caminho para pedir uma nova resposta pelo teclado.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.16">Ver a versão 0.8.0-beta.16 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.15">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.15</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Agente de IA confiável: memória, conferência das respostas e testes com o modelo real.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Confiabilidade do agente de IA, validada com o modelo real do DeepSeek, e proteção do provedor de IA personalizado.</p>
+<h3>Adicionado</h3>
+<ul>
+<li>O agente lembra o que o cliente já disse (nome, cidade, necessidade) entre mensagens e conversas, separando o que o cliente confirmou do que foi só deduzido, e aceita correções sem discutir.</li>
+<li>Cada resposta do agente é registrada com o resultado, o número de chamadas, os tokens e o tempo, para acompanhar consumo e limites por conversa e por dia.</li>
+<li>Modo de emojis do agente: nunca, com moderação ou à vontade. No modo nunca, nenhum emoji chega ao cliente.</li>
+<li>No simulador, o botão <strong>Detalhes</strong> mostra chamadas, tempo, tokens, fontes usadas, o que o agente aprendeu e o que foi bloqueado.</li>
+</ul>
+<h3>Corrigido</h3>
+<ul>
+<li>Antes de enviar, o agente confere preços, disponibilidade, horários, prazos e taxas com o catálogo e as informações da empresa, e refaz as contas que citar (total, diferença). Se não confere, ele reescreve a resposta ou passa para a equipe; nunca confirma pagamento nem diz que executou uma ação.</li>
+<li>O agente não se reapresenta, não repete perguntas já respondidas e não revela as próprias instruções. Tentativas de manipulação não entram na memória do cliente.</li>
+<li>Duas cópias do mesmo trabalho, ou uma mensagem nova do cliente durante a resposta, não geram resposta duplicada ou atrasada.</li>
+<li>Com o DeepSeek, as respostas não saem mais vazias nem cortadas.</li>
+</ul>
+<h3>Segurança</h3>
+<ul>
+<li>O endereço de um provedor de IA personalizado só é chamado por HTTPS, em porta permitida, sem redirecionamento, e nunca para endereços internos, privados ou reservados (IPv4 e IPv6). O destino é conferido a cada chamada, na própria conexão, o que impede a troca de DNS entre a verificação e o envio.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.15">Ver a versão 0.8.0-beta.15 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.14">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.14</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Correção emergencial: o agente de IA não perde mais o fio da conversa.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Correção emergencial do agente de IA.</p>
+<h3>Corrigido</h3>
+<ul>
+<li>O agente de IA recebia a conversa de trás para frente e, passadas 20 mensagens, só as primeiras. Por isso se apresentava de novo e voltava a perguntar o que o cliente já tinha respondido, como o nome. Agora recebe as mensagens mais recentes, da mais antiga para a mais nova, terminando na que o cliente acabou de enviar.</li>
+<li>Se um atendente responde, ou o cliente escreve de novo, enquanto o agente prepara a resposta, a resposta preparada não é enviada.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.14">Ver a versão 0.8.0-beta.14 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.13">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.13</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Conversa legível a 1024 px e no celular; endereços inválidos sem tela em branco.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Conversa em telas menores e endereços inválidos.</p>
+<h3>Corrigido</h3>
+<ul>
+<li>A conversa continua legível a 1024 px e no celular. A tela reserva 480 px para o texto: se a lista de conversas não cabe ao lado, vira uma tela própria; se o painel do contato não cabe, abre por cima da conversa, com fundo escurecido, e fecha com Esc. A preferência de painel aberto continua valendo quando a tela comporta o painel ao lado.</li>
+<li>Os botões flutuantes de contato e Copilot passaram a ter nome acessível.</li>
+<li>Endereços inválidos não abrem mais uma tela em branco. Um caminho desconhecido em Pix, CRM, Propostas, Catálogo ou Financeiro (como <code>/pix/charges</code>) leva à página inicial do módulo, e uma cobrança Pix que não existe mostra um aviso com o botão <strong>Voltar</strong>.</li>
+<li>O campo de busca do Financeiro passou a ter nome para leitores de tela.</li>
+<li>Registros inexistentes (cobrança, negociação, proposta ou produto) não mostram mais o aviso técnico em inglês “Resource could not be found”: a própria página explica o problema e oferece o <strong>Voltar</strong>.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.13">Ver a versão 0.8.0-beta.13 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.12">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.12</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Botão principal visível no login, no cadastro e na recuperação de senha.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Correção do acesso.</p>
+<h3>Corrigido</h3>
+<ul>
+<li>O botão principal das telas de acesso voltou a aparecer: <strong>Entrar</strong> no login e <strong>Enviar</strong> na recuperação e na troca de senha. Desde a beta.9 ele ficava transparente (branco sobre branco no tema claro), embora continuasse funcionando. O mesmo valia para os botões primários do portal de ajuda.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.12">Ver a versão 0.8.0-beta.12 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.11">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.11</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Painel abre quase duas vezes mais rápido (idiomas sob demanda, compressão Brotli); correções no recebível previsto e na exclusão de negociação.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Desempenho e correções do fluxo conectado.</p>
+<h3>Desempenho</h3>
+<ul>
+<li>O painel abre quase duas vezes mais rápido. Português e inglês vêm no pacote principal e os outros 41 idiomas só são baixados quando alguém escolhe um deles. O JavaScript principal caiu de ~28 MB para ~6 MB.</li>
+<li>Compressão Brotli/gzip no servidor: 2,0 MB transferidos para abrir o painel. Medido com Brotli: app pronto em 4,5 s num notebook médio (antes 8,0 s) e em 8,7 s num celular 4G (antes 15,2 s).</li>
+<li>Ao trocar para um dos idiomas baixados sob demanda, a tela fica em inglês por um instante até a tradução chegar.</li>
+</ul>
+<h3>Corrigido</h3>
+<ul>
+<li><strong>Lançar recebível previsto</strong>, na proposta aceita, voltou a abrir o lançamento já preenchido.</li>
+<li>Excluir uma negociação não deixa mais a tela em “Não foi possível carregar”.</li>
+<li>O aviso de proposta aceita não diz mais que a negociação avançou quando ela já estava na última etapa aberta.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.11">Ver a versão 0.8.0-beta.11 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.10">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.10</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Negociação com ações no topo, funil sem rolagem lateral, sugestões de próximo passo e menu em seções.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Fases B, C e D da auditoria de produto: negociação e funil, fluxo conectado, navegação e conversa.</p>
+<h3>Negociação e funil</h3>
+<ul>
+<li>Página da negociação com etapa, <strong>Ganha</strong>, <strong>Perdida</strong>, Editar e Excluir no topo; a aba Ações saiu. Motivo de perda só aparece em negociação perdida. Voltar retorna à tela de origem.</li>
+<li><strong>Criar negociação</strong> na conversa pede nome e valor (já preenchidos) e herda o responsável da conversa.</li>
+<li>Funil sem rolagem lateral em notebook: as colunas dividem a largura e as vazias ficam estreitas. Um cartão movido por automação fica destacado.</li>
+<li>“Conversa nova vira negociação” foi para Configurações do CRM.</li>
+</ul>
+<h3>Proposta, Pix e financeiro conectados</h3>
+<p>O sistema sugere o próximo passo; nada é feito sem um clique da pessoa.</p>
+<ul>
+<li>Proposta aceita: aviso com link para a negociação e uma linha “Próximo passo” com Pix e <strong>Lançar recebível previsto</strong> (lançamento já preenchido).</li>
+<li><strong>Enviar na conversa</strong> (proposta e Pix): a mensagem com o link entra no campo de resposta da conversa da negociação, que é aberta. O envio é sempre manual.</li>
+<li>Recebimento ligado a uma negociação marcado como pago: aviso com link para fechá-la como ganha.</li>
+<li>Primeiro Pix: opção “Salvar como recebedor padrão da conta”.</li>
+</ul>
+<h3>Navegação e conversa</h3>
+<ul>
+<li>Menu lateral em seções: Atendimento, Vendas, Financeiro e Gestão.</li>
+<li>“Nota interna” no lugar de “Mensagem Privada”; atalhos com Ctrl no Windows; conversa vazia sem ilustração genérica.</li>
+<li>Respostas do agente de IA em cinza com contorno, não em lilás.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.10">Ver a versão 0.8.0-beta.10 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.9">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.9</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Formulários mais calmos, financeiro mais rápido, Início sem repetição e contraste no tema escuro.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Fase A da auditoria de produto: formulários, financeiro, Início e acessibilidade.</p>
+<h3>Alterado</h3>
+<ul>
+<li><strong>Formulários</strong> (proposta, lançamento, Pix): os erros só aparecem depois de sair do campo ou tentar salvar; a conta financeira já vem marcada quando só existe uma; campos de texto e seletores com o mesmo visual.</li>
+<li><strong>Excluir</strong> pede um segundo clique que diz “Confirmar”, em vez de só ficar vermelho.</li>
+<li><strong>Financeiro</strong>: coluna de vencimento visível, “Marcar como pago” num clique, ações também em telas de toque e indicadores numa faixa.</li>
+<li><strong>Início</strong>: sem números repetidos, foco de teclado visível, cartões sem espaço vazio; as etapas “agente de IA” e “respostas prontas” são reconhecidas como feitas.</li>
+<li><strong>Tema escuro</strong>: botão principal com contraste adequado para leitura.</li>
+<li><strong>Proposta</strong>: sem botão duplicado; “Copiar link da proposta” claro; o seletor de catálogo mostra só o produto escolhido.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.9">Ver a versão 0.8.0-beta.9 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.8">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.8</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Início com o trabalho do dia primeiro, funil mais denso, carregamento com esqueleto.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Fases 2 a 4 do novo acabamento visual: Início, funil e estados de carregamento.</p>
+<h3>Alterado</h3>
+<ul>
+<li><strong>Início</strong> com o trabalho do dia primeiro: tarefas e conversas no topo, indicadores numa faixa única e “O que precisa da sua atenção” só quando há algo. A configuração da conta virou um cartão discreto com barra de progresso, abaixo do trabalho; o agente de IA ocupa uma linha com ponto de status.</li>
+<li><strong>Funil</strong> mais denso: colunas mais estreitas, ponto da cor da etapa e “+” para criar negócio direto no cabeçalho da coluna; cartões mais compactos, sem sombra.</li>
+<li>Botões e seletores do cabeçalho com a mesma altura (32px) em todos os módulos.</li>
+<li><strong>Carregamento</strong> com o formato do conteúdo (esqueleto) na Início e no funil, no lugar do spinner.</li>
+<li>Quem pede menos movimento ao sistema recebe as mudanças sem animação.</li>
+<li>Sem emojis em títulos e saudações da interface.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.8">Ver a versão 0.8.0-beta.8 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.7">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.7</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Cabeçalho único, telas vazias diretas, cantos e filtros padronizados.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Fase 1 do novo acabamento visual: mais consistência entre os módulos.</p>
+<h3>Alterado</h3>
+<ul>
+<li><strong>Cabeçalho único</strong> em CRM, propostas, Pix, financeiro, catálogo, rastreamento e consultas: título, uma linha de apoio e as ações, sem sobretítulo em caixa alta nem ícone decorativo.</li>
+<li><strong>Estados vazios</strong> mais diretos: ícone simples, uma frase e “como funciona” em lista curta, sem cartões numerados.</li>
+<li>O aviso “Faltam etapas essenciais” deixou de aparecer no topo de todas as telas; a configuração continua no cartão da Início.</li>
+<li>Cantos de 8px em cartões e controles, sem sombras de enfeite.</li>
+<li>Filtros com a mesma altura (busca e seletores); datas do financeiro com o rótulo ao lado do campo.</li>
+<li><code>DESIGN.md</code> com as regras de operação: anatomia da página, tipografia, estados, movimento, estados vazios e o que evitar.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.7">Ver a versão 0.8.0-beta.7 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.6">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.6</b> <time datetime="2026-12-17">17/12/2026</time></span>
+          <span class="ex-nova-resumo">Agente de IA respondendo no WhatsApp, modelos prontos por ramo, perguntas frequentes, jeito de falar e regras prontas; ícones mais concretos.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Agente de IA respondendo no WhatsApp, mais fácil de configurar, e ícones mais concretos.</p>
+<h3>Corrigido</h3>
+<ul>
+<li><strong>Agente de IA não respondia no WhatsApp</strong>: ele ficava quieto sempre que a conversa tinha alguém da equipe como responsável, e a caixa de entrada atribui as conversas sozinha. Agora ele só para quando uma pessoa da equipe responde ao cliente ou quando ele mesmo passa a conversa para a equipe.</li>
+<li>Sugestões dos campos de configuração mostravam só uma opção.</li>
+<li>Testes de ponta a ponta das telas da negociação (textos em português e um login só).</li>
+</ul>
+<h3>Adicionado</h3>
+<ul>
+<li><strong>Modelos prontos por ramo</strong> para o Agente de IA: loja, restaurante, clínica, salão, serviços, imobiliária, cursos e academia. O modelo preenche a descrição, as perguntas frequentes, o jeito de falar e as regras; dá para desfazer. A tela avisa quantos trechos entre [colchetes] faltam preencher, e o agente não usa esses trechos.</li>
+<li><strong>Dados da empresa</strong> em campos próprios (endereço, região atendida, formas de pagamento, entrega e outros contatos), com sugestões.</li>
+<li><strong>Perguntas frequentes</strong> com a resposta certa.</li>
+<li><strong>Jeito de falar</strong> (simpático, profissional ou descontraído), tamanho das respostas e emojis.</li>
+<li><strong>12 regras prontas</strong> para ligar e desligar (perguntar o nome, chamar a equipe para fechar a venda, em pedidos de desconto ou reclamações, anotar agendamentos, só falar preços do catálogo, nunca confirmar pagamento…).</li>
+</ul>
+<h3>Alterado</h3>
+<ul>
+<li>Ícones: o Agente de IA usa um ícone de atendente; os provedores de IA aparecem com as logos reais; o Resumo com IA e os cabeçalhos do CRM ficaram sem degradê e sem o roxo típico de IA.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.6">Ver a versão 0.8.0-beta.6 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.5">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.5</b> <time datetime="2026-12-16">16/12/2026</time></span>
+          <span class="ex-nova-resumo">IA de qualquer provedor (OpenRouter, Claude, Gemini…) com modelo por autocompletar, sugestões nos campos de configuração e visual mais moderno.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>IA de qualquer provedor, campos que sugerem respostas e um visual mais moderno.</p>
+<h3>Adicionado</h3>
+<ul>
+<li><strong>IA de qualquer provedor</strong>: o Agente de IA e o Resumo com IA do CRM usam o provedor que a empresa escolher (OpenRouter, com várias IAs numa chave só, OpenAI, Anthropic, Gemini, Groq, DeepSeek, Mistral, xAI ou qualquer endereço compatível com a OpenAI) e o modelo escolhido. A chave é conferida antes de salvar e nunca volta para a tela. Endereços próprios precisam ser HTTPS públicos.</li>
+<li><strong>Modelo com autocompletar</strong>: a lista de modelos vem do provedor e é filtrada enquanto se digita; também dá para digitar qualquer modelo.</li>
+<li><strong>Autocompletar nas configurações</strong>: nome da etapa, nome do funil, motivos de perda, origem da negociação e nome do Agente de IA sugerem respostas comuns.</li>
+</ul>
+<h3>Alterado</h3>
+<ul>
+<li>Visual: conteúdo em painel arredondado separado do menu, item ativo do menu em destaque, cabeçalhos do CRM com ícone na cor da marca, botões com leve relevo, indicadores e tabela de negociações mais limpos.</li>
+<li>Empresas que já usavam a chave da OpenAI continuam funcionando sem mudar nada.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.5">Ver a versão 0.8.0-beta.5 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.4">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.4</b> <time datetime="2026-12-16">16/12/2026</time></span>
+          <span class="ex-nova-resumo">Funil que segue o dinheiro (proposta aceita / Pix pago), Pix com um clique na conversa, linha do tempo única com resumo por IA, visões salvas, busca Ctrl+K de negociações e permissão por agente.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>O funil segue o dinheiro, a negociação conta a própria história e o time trabalha com visões, busca e permissões, no nível dos CRMs de referência.</p>
+<h3>Adicionado</h3>
+<ul>
+<li><strong>Funil segue o dinheiro</strong>: proposta aceita leva a negociação à última etapa aberta e Pix pago a marca como ganha, com o registro &quot;Automático&quot; no histórico. A mudança nunca bloqueia o pagamento.</li>
+<li><strong>Enviar Pix na conversa</strong>: botão na negociação, dentro da conversa, que gera a cobrança com o valor da negociação e envia o link após confirmação.</li>
+<li><strong>Linha do tempo única</strong> na negociação: etapas, tarefas, conversas com a última mensagem, propostas, Pix, lançamentos e execuções do Salesbot (com o motivo quando pulou), com filtros Conversas, Vendas, Financeiro e Automações. Substitui a aba Histórico.</li>
+<li><strong>Resumo com IA</strong> na linha do tempo: sob demanda, com a chave OpenAI da empresa, resume a negociação e sugere o próximo passo.</li>
+<li><strong>Visões salvas</strong> na lista de negociações: Minhas abertas, Abertas, Ganhas e visões próprias com nome, que acompanham o usuário em qualquer aparelho.</li>
+<li><strong>Busca Ctrl+K</strong> encontra negociações e propostas.</li>
+<li><strong>Quem vê cada negociação</strong> (Configurações do CRM): o agente pode ver só as negociações dele e as sem responsável. Administradores veem todas.</li>
+</ul>
+<h3>Alterado</h3>
+<ul>
+<li>Cartões do funil mais limpos (sombra leve, valor alinhado, selo só quando fechada) e coluna com a cor da etapa no topo.</li>
+</ul>
+<h3>Também nesta versão</h3>
+<ul>
+<li>A negociação reúne as propostas e cobranças Pix vinculadas, com acesso aos detalhes, cópia do link de pagamento e indicação do lançamento financeiro.</li>
+<li>O Financeiro lista os Pix pagos sem lançamento e permite que um administrador registre cada recebimento. A ação pode ser repetida sem duplicar o lançamento.</li>
+<li>O Salesbot oferece modelos revisáveis por segmento, incluindo um fluxo que cria uma tarefa quando uma proposta vinculada fica 24 horas sem decisão.</li>
+</ul>
+<h3>Alterado</h3>
+<ul>
+<li>Abrir o Pix da proposta aceita reaproveita a cobrança pendente válida quando ela já existe.</li>
+<li>Em telas estreitas, a conversa ganha atalho para as tarefas da negociação e as abas do detalhe podem ser roladas horizontalmente.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.4">Ver a versão 0.8.0-beta.4 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.3">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.3</b> <time datetime="2026-12-16">16/12/2026</time></span>
+          <span class="ex-nova-resumo">Negociação dentro da conversa, adição rápida, fechar arrastando, conversa nova vira negociação e telas vazias que explicam cada módulo.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Funil de vendas no estilo do Kommo e telas mais claras para quem está começando.</p>
+<h3>Adicionado</h3>
+<ul>
+<li><strong>Negociações dentro da conversa</strong>: o painel lateral mostra as negociações do contato, troca a etapa ali mesmo e cria uma negociação já ligada à conversa.</li>
+<li><strong>Conversa nova vira negociação</strong>: interruptor no funil que liga uma automação (conversa criada → negociação na primeira etapa). Um contato com negociação aberta no funil não ganha outra.</li>
+<li>Funil: <strong>adição rápida</strong> na coluna (nome + valor, Enter), <strong>busca</strong>, <strong>&quot;Só as minhas&quot;</strong> e resumo das abertas com o valor total.</li>
+<li>Funil: ganhas e perdidas ficam ocultas por padrão; ao arrastar um cartão aparece a barra <strong>Ganho / Perdido</strong> para fechar soltando.</li>
+<li>Cartão do funil mostra o <strong>canal</strong> da conversa (WhatsApp, Instagram…) e há quanto tempo ela teve atividade.</li>
+<li>Funil sem etapas oferece os modelos prontos em vez de uma tela em branco.</li>
+<li>Telas vazias de Pix, Propostas, Catálogo, Financeiro e Negociações explicam o módulo em 3 passos; com filtro ativo, oferecem limpar os filtros. Pix sem chave leva primeiro a <strong>Configurar recebedor</strong>.</li>
+<li>Conversas: com &quot;Minhas&quot; vazia, atalho para as conversas sem responsável.</li>
+</ul>
+<h3>Alterado</h3>
+<ul>
+<li>Menu com nomes curtos: Catálogo, Propostas, Rastreamento e Notificações.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.3">Ver a versão 0.8.0-beta.3 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.2">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.2</b> <time datetime="2026-12-15">15/12/2026</time></span>
+          <span class="ex-nova-resumo">Conexão de páginas do Facebook em apps Meta novos (Login do Facebook para Empresas).</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<h3>Corrigido</h3>
+<ul>
+<li>Conectar uma página do Facebook falhava com &quot;Algo deu errado&quot; em apps Meta criados como <strong>Empresa</strong>, que só aceitam o Login do Facebook para Empresas. O Super Admin ganhou o campo <strong>ID de configuração do Login do Facebook para Empresas</strong>; preenchido, o EIXO conecta a página por essa configuração.</li>
+<li>A versão padrão da API do Facebook passa de <code>v18.0</code> (desativada pela Meta) para <code>v22.0</code>.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.2">Ver a versão 0.8.0-beta.2 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.1">
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.1</b> <time datetime="2026-12-15">15/12/2026</time></span>
+          <span class="ex-nova-resumo">Salesbot no CRM, robô de vendas visual, pacote por segmento no cadastro, baixa do Pix pelo padrão do Banco Central, guia do WhatsApp oficial e dependências sem vulnerabilidades conhecidas.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Robô de vendas no CRM e preparação para as APIs oficiais (WhatsApp da Meta e Pix dos bancos). As integrações oficiais têm testes automáticos, mas ainda não foram validadas com uma conta real.</p>
+<h3>Adicionado</h3>
+<ul>
+<li><strong>Salesbot</strong> (CRM › Salesbot), um robô de vendas visual no estilo do Kommo:</li>
+<li>dispara quando uma conversa é criada, aberta, atualizada ou resolvida, quando chega uma mensagem ou a primeira mensagem do dia, e quando a negociação é criada, muda de etapa, é ganha ou perdida;</li>
+<li>etapas de mensagem (com botões e links), pergunta que guarda a resposta, condição se/senão (pela negociação ou pela resposta), espera, pesquisa de satisfação, ir para outra etapa e todas as ações das automações (mover etapa, atribuir, etiquetar, criar tarefa);</li>
+<li>para sozinho quando um atendente responde (configurável por robô), não duplica a execução para a mesma conversa ou negociação e não entra em laço com as automações;</li>
+<li>modelos prontos: qualificação com faixa de orçamento, pós-venda e reconquista de cliente perdido;</li>
+<li>simulação para testar o fluxo antes de ativar.</li>
+<li>No WhatsApp e nos outros canais, a resposta por botão, pelo número da opção ou pelo texto é convertida no valor da opção; links viram texto onde não há botão de link; títulos longos são cortados no limite da Meta.</li>
+<li><strong>Pacote por segmento no cadastro:</strong> a partir do ramo escolhido, o EIXO cria o funil, as respostas prontas e esconde os módulos que o segmento não usa.</li>
+<li><strong>Pix pelo banco:</strong> endereço de webhook no padrão da API Pix do Banco Central (Efí, Inter, Sicoob e outros), que dá baixa na cobrança pelo <code>txid</code>. O endereço aparece em Pix › Configurações. Guia em <code>docs/CONECTAR_PIX_BANCO.md</code>.</li>
+<li>Guia do WhatsApp oficial (Cloud API) em <code>docs/CONECTAR_WHATSAPP_OFICIAL.md</code>.</li>
+</ul>
+<h3>Corrigido</h3>
+<ul>
+<li><code>devise</code> 5.0.4 e <code>devise-secure_password</code> 2.2.3 corrigem dois alertas de segurança do login.</li>
+<li><code>vitest</code> 4.1.12 e <code>minimatch</code> 11.0.13 zeram os alertas das ferramentas de teste (<code>pnpm audit</code> sem vulnerabilidades conhecidas).</li>
+</ul>
+<h3>Alterado</h3>
+<ul>
+<li>README e site deixam de dizer que a API oficial do WhatsApp não é suportada: o EIXO conecta por QR Code (Evolution) ou pela API oficial da Meta.</li>
+</ul>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.1">Ver a versão 0.8.0-beta.1 no GitHub</a></p>
+        </div>
+      </details>
+      <!-- novidades:fim -->
+    </div>
+
+    <p class="ex-novas-antes">Versões mais antigas estão no <a href="https://github.com/torresguilherme/eixo/blob/main/CHANGELOG.md">histórico completo</a>.</p>
+  </main>
+  <footer class="ex-rodape">
+    <div class="ex-dentro ex-rodape-base">
+      <span>© 2026 EIXO</span>
+      <span><a href="/privacidade/">Privacidade</a> · <a href="/termos/">Termos de uso</a> · <a href="/exclusao-de-dados/">Exclusão de dados</a></span>
+    </div>
+  </footer>
+</body>
+</html>

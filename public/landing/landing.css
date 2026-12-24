@@ -137,6 +137,12 @@ body { margin: 0; background: var(--papel); color: var(--tinta); font-family: va
 .ex .ex-titulo-hero { font-family: var(--f-titulo); font-weight: 600; font-size: clamp(38px, 4.8vw, 60px); line-height: 1.03; letter-spacing: -0.025em; margin-top: 18px; }
 .ex-lead { font-size: 18px; line-height: 1.6; color: var(--texto); margin-top: 20px !important; max-width: 540px; }
 .ex-botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.ex-versao { margin-top: 18px !important; font-size: 15px; color: var(--texto); }
+.ex-versao a { color: var(--laranja-texto); font-weight: 600; }
+.ex-versao a[href='/novidades/'] { margin-left: 8px; white-space: nowrap; }
+.ex-topo-nav a, .ex-topo-cta { white-space: nowrap; }
+@media (min-width: 961px) and (max-width: 1240px) { .ex-topo-nav { gap: 14px; } .ex-topo-nav a { font-size: 14px; } }
+@media (max-width: 480px) { .ex-versao a[href='/novidades/'] { display: block; margin: 4px 0 0; } }
 .ex-canais { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--linha); max-width: 540px; }
 .ex-canais-rotulo { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--suave); }
 .ex-canais ul { display: flex; flex-wrap: wrap; gap: 6px; }

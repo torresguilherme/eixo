@@ -4,6 +4,9 @@
 #   ./deploy/site/publicar.sh            envia a versão atual da pasta public/landing
 #   ./deploy/site/publicar.sh --voltar   volta para a versão publicada antes desta
 #
+# Envia a pasta como está neste computador. Depois de publicar uma versão do app,
+# use o deploy/encerrar-publicacao.sh, que envia o que está na main.
+#
 # Precisa só de acesso SSH por chave à VPS (configure VPS_HOST e VPS_CHAVE se mudar).
 set -euo pipefail
 
@@ -13,7 +16,7 @@ DESTINO="/opt/eixo-site"
 MANTER=5
 
 AQUI="$(cd "$(dirname "$0")" && pwd)"
-ORIGEM="$(cd "$AQUI/../../public/landing" && pwd)"
+ORIGEM="$(cd "${EIXO_SITE_ORIGEM:-$AQUI/../../public/landing}" && pwd)"
 SSH=(ssh -i "$VPS_CHAVE" -o BatchMode=yes "$VPS_HOST")
 
 if [[ "${1:-}" == "--voltar" ]]; then

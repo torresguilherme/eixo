@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Encerra uma publicação: deixa GitHub e site contando a versão que está no ar.
+#
+#   ./deploy/encerrar-publicacao.sh
+#
+# Rode depois de o app novo passar nos testes de fumaça, ou depois de um rollback.
+# O atualizar.sh já chama este script. A versão vem de app.eixocrm.cv/api: não há
+# como anunciar uma versão que não está rodando. Rodar de novo não duplica nada.
+#
+# Precisa do gh autenticado, do Node e da chave da VPS (só para o site).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+REPO="torresguilherme/eixo"
+FLUXO="informacoes-publicas.yml"
+
+VERSAO="$(node script/publico/sincronizar.mjs --mostrar)"
+echo "Em produção: $VERSAO"
+git fetch -q origin main
+
+# 1. Release. As notas vêm da main; versão com hífen é sempre pré-release.
+if ! gh release view "v$VERSAO" -R "$REPO" >/dev/null 2>&1; then
+  NOTAS="$(mktemp)"
+  git show "origin/main:docs/release-notes/v$VERSAO.md" > "$NOTAS" || {
+    echo "Faltam as notas em docs/release-notes/v$VERSAO.md, na main."
+    exit 1
+  }
+  TIPO=(--latest)
+  [[ "$VERSAO" == *-* ]] && TIPO=(--prerelease)
+  gh release create "v$VERSAO" -R "$REPO" --verify-tag --title "EIXO $VERSAO" --notes-file "$NOTAS" "${TIPO[@]}"
+  rm -f "$NOTAS"
+fi
+
+# 2. README e arquivos do site, gravados na main pelo GitHub Actions.
+ANTES="$(gh run list -R "$REPO" --workflow "$FLUXO" --event workflow_dispatch --limit 1 --json databaseId -q '.[0].databaseId // 0')"
+gh workflow run "$FLUXO" -R "$REPO" --ref main
+for _ in $(seq 1 20); do
+  sleep 3
+  RODADA="$(gh run list -R "$REPO" --workflow "$FLUXO" --event workflow_dispatch --limit 1 --json databaseId -q '.[0].databaseId // 0')"
+  [[ "$RODADA" != "$ANTES" ]] && break
+done
+[[ "$RODADA" != "$ANTES" ]] || { echo "O GitHub não iniciou a atualização."; exit 1; }
+gh run watch "$RODADA" -R "$REPO" --exit-status --interval 5 >/dev/null || {
+  echo "A atualização no GitHub falhou: https://github.com/$REPO/actions/runs/$RODADA"
+  exit 1
+}
+
+# 3. Site: exatamente o que está na main, não o que está nesta pasta.
+git fetch -q origin main
+PASTA="$(mktemp -d)"
+trap 'rm -rf "$PASTA"' EXIT
+git archive origin/main public/landing | tar -x -C "$PASTA"
+EIXO_SITE_ORIGEM="$PASTA/public/landing" ./deploy/site/publicar.sh
+
+# 4. Confere produção, GitHub, site e links.
+node script/publico/conferir.mjs
+echo "Publicação da $VERSAO encerrada."

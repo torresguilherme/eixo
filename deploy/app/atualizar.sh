@@ -51,3 +51,12 @@ fi
 espera_rails
 echo "EIXO na versão \$ALVO."
 EOF
+
+# Só a instalação oficial tem site e releases para atualizar.
+if [[ "$("${SSH[@]}" "sed -n 's/^DOMINIO=//p' $CONF/stack.conf")" == "app.eixocrm.cv" ]]; then
+  "$AQUI/../encerrar-publicacao.sh" || {
+    echo "O app está no ar, mas as informações públicas ficaram desatualizadas."
+    echo "Corrija o motivo acima e rode: ./deploy/encerrar-publicacao.sh"
+    exit 1
+  }
+fi
