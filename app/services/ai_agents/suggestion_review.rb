@@ -41,11 +41,18 @@ class AiAgents::SuggestionReview
     turn = AiAgents::LiveTurn.new(agent, @conversation) if edited
     origins = retrieved_origins
     origins += turn.context.sources.values.filter_map(&:origin) if edited
-    AiAgents::ExecutionEvidence.with_live_knowledge(@conversation.account_id, origins) do
+    with_what_it_was_made_of(origins) do
       reply = edited ? checked_edit(turn, agent, content) : content
       next :unprocessable_content if reply.blank?
 
       send_reply(reply, edited: edited)
+    end
+  end
+
+  # nil when a price, a condition or a document is no longer the one the suggestion used.
+  def with_what_it_was_made_of(origins, &)
+    AiAgents::Commerce::Freshness.new(@conversation.account, @suggestion.ai_agent_run.evidence).hold do
+      AiAgents::ExecutionEvidence.with_live_knowledge(@conversation.account_id, origins, &)
     end
   end
 
@@ -60,8 +67,9 @@ class AiAgents::SuggestionReview
   end
 
   def checked_edit(turn, agent, content)
-    verdict = turn.review(content)
-    AiAgents::EmojiFilter.apply(verdict.reply, agent.emoji_mode) if verdict.ok?
+    calculated = Array(@suggestion.ai_agent_run.evidence['calculations']).pluck('text')
+    verdict = turn.review(content, calculated: calculated)
+    AiAgents::EmojiFilter.apply(content, agent.emoji_mode) if verdict.ok?
   end
 
   def retrieved_origins

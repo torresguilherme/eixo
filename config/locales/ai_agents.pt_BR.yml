@@ -3,6 +3,56 @@ pt_BR:
     default_handoff_message: 'Vou deixar uma pessoa da equipe continuar com você por aqui, para te passar tudo certinho.'
     forgotten: 'Certo, não vou mais usar esse dado por aqui.'
     rest_to_team: 'O restante a equipe confirma para você.'
+    commerce:
+      team: 'Esse valor a equipe confirma para você.'
+      one: '%{name}: %{amount}'
+      line: '%{count} × %{name}: %{amount}'
+      periods:
+        daily: {one: '1 diária', other: '%{count} diárias'}
+        night: {one: '1 noite', other: '%{count} noites'}
+        day: {one: '1 dia', other: '%{count} dias'}
+        hour: {one: '1 hora', other: '%{count} horas'}
+        session: {one: '1 sessão', other: '%{count} sessões'}
+        month: {one: '1 mês', other: '%{count} meses'}
+        period: {one: '1 período', other: '%{count} períodos'}
+      for_periods: '%{name} por %{periods}'
+      considering: 'Considerando %{text}'
+      minimum_charged: 'cobrado pelo mínimo, no lugar de %{asked}'
+      delivery: 'Entrega em %{city}'
+      free_delivery: 'Entrega: grátis'
+      plus: '+ %{name}: %{amount}'
+      less: '− %{name}: %{amount}'
+      total: 'Total: %{value}'
+      total_without_delivery: 'Total sem a entrega: %{value}'
+      without_delivery: '(sem a entrega)'
+      subtotal: 'Subtotal dos itens: %{value}'
+      subtotal_one: 'Subtotal: %{line}'
+      installments: 'Em %{count}x de %{value}, sem juros.'
+      installments_uneven: 'Em 1 parcela de %{first} e %{rest} de %{value}, sem juros.'
+      installments_refused: 'O parcelamento é assim: %{rule}.'
+      possible: 'Também existe %{text}.'
+      for_date: 'Para %{date}:'
+      for_month: 'Para %{date}:'
+      pending:
+        no_freight: 'A entrega em %{city} a equipe confirma para você.'
+        no_price: 'O valor de %{product} a equipe confirma para você.'
+        unreviewed: 'A equipe confirma se há mais alguma taxa ou condição antes de fechar o total.'
+        no_installments: 'O parcelamento a equipe confirma para você.'
+        crosses_period: 'As datas pegam dois períodos com valores diferentes, então a equipe confirma o total para você.'
+      ask:
+        times: 'Por quantos dias seria?'
+        quantity: 'Quantas unidades seriam?'
+        city: 'Para qual cidade ou bairro seria?'
+        period: 'Para qual data seria?'
+        weekday: 'Para qual dia seria?'
+        payment: 'Qual seria a forma de pagamento?'
+        delivery: 'Seria para entregar ou para retirar?'
+      refused:
+        quantity: 'A quantidade mínima de %{product} é %{value}.'
+        times: 'O período mínimo de %{product} é de %{value} dias.'
+        subtotal: 'O pedido mínimo é de %{value} em produtos.'
+        delivery_minimum: 'Para entregar em %{city}, o pedido mínimo é de %{value} em produtos.'
+        only_packages: '%{product} é vendido só em pacotes fechados de %{value}.'
     handoff_confirmation: 'Já passei a sua mensagem para a equipe, que continua o atendimento por aqui.'
     handoff_note: '%{name} (agente de IA) passou esta conversa para a equipe. Motivo: %{reason}'
     attachment: '[O cliente enviou um anexo: %{type}]'
@@ -13,6 +63,7 @@ pt_BR:
       agent: '%{user} devolveu o atendimento a %{agent} (agente de IA), que responde a partir da próxima mensagem do cliente.'
       'off': '%{user} desativou %{agent} (agente de IA) nesta conversa.'
     reasons:
+      prices_changed: 'um preço ou uma condição comercial mudou enquanto o agente respondia'
       no_progress: 'a conversa não estava avançando (respostas ou perguntas repetidas)'
       limit_conversation: 'limite diário de respostas da IA nesta conversa atingido'
       limit_account: 'limite diário de respostas da IA da empresa atingido'

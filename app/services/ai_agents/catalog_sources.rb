@@ -4,6 +4,7 @@
 # none is unknown to the agent only for being late in the list.
 class AiAgents::CatalogSources
   LIMIT = 60
+  MAX_VARIANTS = 12
 
   def initialize(account, query: '')
     @products = account.catalog_products.where(active: true).ordered
@@ -11,7 +12,7 @@ class AiAgents::CatalogSources
   end
 
   def perform
-    (asked_products + @products.limit(LIMIT)).uniq.first(LIMIT).map { |product| source(product) }
+    sources_of((asked_products + @products.limit(LIMIT)).uniq.first(LIMIT))
   end
 
   private
@@ -30,6 +31,26 @@ class AiAgents::CatalogSources
 
   def word_stems(text)
     AiAgents::TextMatch.content_tokens(text).select { |word| word.length > 2 }.map { |word| word[0, 5] }.uniq
+  end
+
+  # A product sold in variants has one price for each: the price of the product itself is not
+  # what any of them costs. A variant with no price of its own costs the same as the product.
+  def sources_of(products)
+    variants = CatalogProductVariant.active.where(catalog_product_id: products.map(&:id)).ordered.group_by(&:catalog_product_id)
+    products.flat_map do |product|
+      priced = Array(variants[product.id]).select { |variant| variant.price.positive? }
+      priced.any? ? priced.first(MAX_VARIANTS).map { |variant| variant_source(product, variant) } : source(product)
+    end
+  end
+
+  def variant_source(product, variant)
+    name = "#{product.name} - #{variant.name}"
+    available = !(product.track_inventory? && variant.stock_quantity <= 0)
+    text = "#{name}: #{money(variant.price)}"
+    text += " (SKU #{variant.sku})" if variant.sku.present?
+    text += (available ? ' - em estoque no momento' : ' - sem estoque no momento') if product.track_inventory?
+    AiAgents::PromptBuilder::Source.new(id: "C#{product.id}V#{variant.id}", kind: 'catalog', title: name, text: text, name: name,
+                                        price: variant.price.to_d, available: available)
   end
 
   def source(product)

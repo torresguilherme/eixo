@@ -61,8 +61,10 @@ class AiAgents::SuggestionGenerator
   def finish(status, reason, result: nil, evidence: nil)
     AiAgents::ConversationLock.with(@conversation) do
       recorded = current_result? &&
-                 AiAgents::ExecutionEvidence.with_live_knowledge(@conversation.account_id, evidence&.origins) do
-                   store_result(status, reason, result, evidence)
+                 AiAgents::Commerce::Freshness.new(@conversation.account, (evidence.commercial(result) if result)).hold do
+                   AiAgents::ExecutionEvidence.with_live_knowledge(@conversation.account_id, evidence&.origins) do
+                     store_result(status, reason, result, evidence)
+                   end
                  end
       unless recorded
         @suggestion.reload.close!('stale')

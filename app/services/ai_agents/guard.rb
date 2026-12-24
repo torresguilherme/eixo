@@ -29,6 +29,8 @@
 #   asks_name - asks for the name when the company chose never to
 #   repeated_ask - asks again what the customer left unanswered last time
 #   personal_before_answer - asks for the name or e-mail instead of answering
+#   calculation_refused, uncalculated_total - asked EIXO for a calculation with something that is
+#     not in the list, or did the math itself (AiAgents::Commerce::Settlement)
 #   too_long - only shortened, never blocks
 class AiAgents::Guard
   Verdict = Struct.new(:codes, :reply, keyword_init: true) do
@@ -48,7 +50,7 @@ class AiAgents::Guard
   OPENS_WITH_YES = /\A(?:[^.!?]{0,25}[!,.] )?(?:sim|sem problemas?|(?:\w+(?:mos|m)|pode|da|cabe|serve) sim)\b/
   THEN_NO = /\b(?:ja\spassou\sd|passa\sdo|fora\sdo\sprazo|nao\s(?:e|sera|seria)\spossivel|
              nao\s(?:da|pode|aceitamos|atendemos|entregamos|vale)\s(?:para|nesse|neste|no\sseu))/x
-  SOURCE_TAG = /\s*\(?\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
+  SOURCE_TAG = /\s*\(?\[(?:C\d+(?:V\d+)?|CC\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
   HUMAN = Regexp.union(/\b(sou|eu sou) (uma |um )?(pessoa|humana|humano|atendente humano|ser humano)\b/,
                        /\bnao sou (um |uma )?(robo|bot|ia|inteligencia artificial)\b/)
   # The customer wants to know who is talking: saying it again answers them.
@@ -65,7 +67,8 @@ class AiAgents::Guard
     reply = parsed[:reply].to_s
     claim_codes, amounts, text_amounts = claim_verifier(parsed).verify(parsed[:claims])
     codes = reply_codes(parsed, reply, amounts, text_amounts) unless parsed[:handoff] && reply.blank?
-    codes = codes.to_a + listed_codes(claim_codes, codes.to_a, reply)
+    codes = codes.to_a + calculation_codes(parsed, reply)
+    codes += listed_codes(claim_codes, codes, reply)
     Verdict.new(codes: codes.uniq, reply: shorten(reply.gsub(SOURCE_TAG, '')))
   end
 
@@ -89,6 +92,14 @@ class AiAgents::Guard
   end
 
   private
+
+  # A calculation asked for wrongly, or a sum the model made by itself.
+  def calculation_codes(parsed, reply)
+    settlement = parsed[:settlement]
+    return [] if settlement.nil?
+
+    { 'calculation_refused' => settlement.refused?, 'uncalculated_total' => settlement.invented(reply).any? }.compact_blank.keys
+  end
 
   def claim_verifier(parsed)
     said = [@context[:said], @context[:customer_text]].join(' ')

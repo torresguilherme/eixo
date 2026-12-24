@@ -20,6 +20,8 @@
 # Every automated text (reply, handover, fallback) goes through the emoji
 # setting (AiAgents::EmojiFilter).
 class AiAgents::ConversationResponder
+  include AiAgents::LiveCommit
+
   # A message waiting longer than this (queue backlog) is not answered by the
   # agent any more: the team is told instead.
   MAX_DELAY = 10.minutes
@@ -184,13 +186,6 @@ class AiAgents::ConversationResponder
         end
       end
     end
-  end
-
-  def commit_with_live_knowledge(result, &)
-    return if AiAgents::ExecutionEvidence.with_live_knowledge(@conversation.account_id, @evidence&.origins, &)
-
-    @run.reload
-    skip('knowledge_changed', result)
   end
 
   def skip(reason, result)

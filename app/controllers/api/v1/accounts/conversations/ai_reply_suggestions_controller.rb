@@ -60,6 +60,7 @@ class Api::V1::Accounts::Conversations::AiReplySuggestionsController < Api::V1::
     status = 'stale' if latest.expired?
     run = latest.ai_agent_run
     { available: true, suggestion: { id: latest.id, status: status, content: (latest.content if status == 'ready'),
-                                     sources: run.evidence['cited_sources'], guard_codes: run.guard_codes, reason: run.outcome_reason } }
+                                     sources: run.evidence['cited_sources'], calculations: run.evidence['calculations'],
+                                     guard_codes: run.guard_codes, reason: run.outcome_reason } }
   end
 end

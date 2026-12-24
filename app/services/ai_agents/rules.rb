@@ -42,6 +42,13 @@ module AiAgents::Rules
     - Não repita valores sugeridos pelo cliente como contraoferta ou para negar um desconto. Informe a condição verificada ou diga que a equipe confirma.
   RULES
 
+  # The line above that the calculator takes the place of (AiAgents::Commerce).
+  BY_HAND = COMMERCIAL_ACCURACY.lines.find { |line| line.include?('faça a conta') }.freeze
+  CALCULATED = <<~RULES.freeze
+    - Contas são feitas pelo EIXO, nunca por você: peça em quotes e não escreva no reply nenhum total, soma, desconto calculado ou parcela. Um preço ou taxa de um item só, sem conta, você pode informar como está escrito acima, com a condição dele. Pergunta que não pede conta (características, horários, políticas, prazos) você responde normalmente, sem quotes.
+    - Não repita um total de uma mensagem anterior: se o cliente voltar ao assunto ou mudar algo, peça a conta de novo em quotes.
+  RULES
+
   HANDOVER = <<~RULES.strip.freeze
     - Uma dúvida pontual sem resposta não encerra o seu atendimento: responda o que souber, diga que a equipe confirma o resto e deixe handoff false. O sistema avisa a equipe e você continua ajudando.
     - Passe para a equipe (handoff true) quando o próximo passo depende de uma pessoa: o cliente pede uma pessoa, decide comprar ou marcar, negocia, reclama, tem problema com pedido ou pagamento, ou trata de algo sensível. Se o que ele quer ainda estiver confuso, peça um esclarecimento útil.

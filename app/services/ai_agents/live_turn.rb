@@ -20,7 +20,10 @@ class AiAgents::LiveTurn
                            continue: -> { still_enabled?(usage_run) }).perform
   end
 
-  def review(content)
+  # calculated: the texts EIXO wrote; the lines of them left as they were need no other proof.
+  def review(content, calculated: [])
+    lines = calculated.flat_map { |text| text.split("\n") }
+    content = content.lines.reject { |line| line.strip.in?(lines) }.join
     AiAgents::Guard.new(sources: context.sources, rule_lines: context.rule_lines, agent: @agent, facts: @memory.facts,
                         state: @memory.state, recent_replies: context.recent_replies, customer_text: context.customer_text)
                    .check(reply: content, claims: [], asks: [])

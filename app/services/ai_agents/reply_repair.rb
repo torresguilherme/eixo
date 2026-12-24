@@ -9,7 +9,7 @@ module AiAgents::ReplyRepair
   MIN_WORDS = 4
   SHORT_REQUEST = 12
   # Tied to a sentence of the reply, which can be left out without the others losing their sense.
-  SENTENCE_CODES = %w[wrong_context unverified_amount unverified_attribute unverified_condition unverified_deadline unverified_time
+  SENTENCE_CODES = %w[wrong_context uncalculated_total unverified_amount unverified_attribute unverified_condition unverified_deadline unverified_time
                       unverified_discount unverified_coverage forgotten_data action_claim].freeze
   # Leans on the sentence before ("Então...", "Ele...") or only agrees ("Pode sim!").
   LEANS = /\A(?:entao|assim|por isso|nesse caso|ness[ea]|iss[oa]|el[ea]s?|ja|fica|sai|da|no total|total|ao todo)\b/
@@ -33,7 +33,11 @@ module AiAgents::ReplyRepair
   def salvage(parsed)
     return conclude(parsed, guard.check(parsed)) if parsed && guard.check(parsed).codes == ['wrong_language']
 
-    without_question(parsed) || with_condition(parsed) || without_unproven(parsed) || forgetting(parsed)
+    %i[without_calculation without_question with_condition without_unproven forgetting only_calculation].each do |repair|
+      repaired = send(repair, parsed)
+      return repaired if repaired
+    end
+    nil
   end
 
   # Something is left to say without the question: "Olá!" alone is worth another try.

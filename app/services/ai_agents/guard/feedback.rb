@@ -16,6 +16,8 @@ module AiAgents::Guard::Feedback
     'wrong_context' => 'um valor, prazo ou gratuidade foi dito fora do caso em que vale (cidade, forma de pagamento, pedido mínimo, público ' \
                        'ou período); na mesma frase, diga a condição que está escrita e, se o caso do cliente for outro ou não estiver claro, ' \
                        'diga que a equipe confirma para ele',
+    'calculation_refused' => 'uma conta em quotes usa um produto que não está na lista ou uma quantidade inválida; use só os códigos C da lista',
+    'uncalculated_total' => 'escreve um valor que não está nas informações da empresa; não faça contas no reply: peça em quotes',
     'payment_claim' => 'diz que um pagamento foi confirmado; você não confirma pagamentos',
     'action_claim' => 'diz que você executou uma ação; você não executa ações',
     'needs_team' => 'o cliente trouxe algo que só a equipe resolve (pagamento, situação do pedido, estorno, reserva ou desconto); ' \

@@ -12,6 +12,7 @@
 # (AiProviders::Capabilities). Anything else raises AiProviders::Completion::Error.
 class AiAgents::Pipeline
   include AiAgents::ReplyRepair
+  include AiAgents::Commerce::Turn
 
   Stopped = Class.new(StandardError)
   Result = Struct.new(:action, :reply, :handoff_reason, :codes, :parsed, :facts, :state, :changed_keys, :usage, :accepted_source_ids,
@@ -97,7 +98,7 @@ class AiAgents::Pipeline
 
     parsed = AiAgents::TeamPromise.apply(AiAgents::PersonRequest.apply(parsed, @context.customer_text))
     parsed = check_silence(parsed) if parsed[:no_reply]
-    parsed = keep_handover(parsed) if parsed
+    parsed = settle(keep_handover(parsed)) if parsed
     [parsed, parsed && guard.check(parsed)]
   end
 
@@ -192,7 +193,7 @@ class AiAgents::Pipeline
   def finish(parsed, verdict)
     @accepted_source_ids = parsed[:claims].pluck(:source).uniq & @context.sources.keys if verdict.ok? && verdict.reply.present?
     changed = @facts.apply(parsed[:facts], evidence: @context.customer_text, message_id: @message_id, now: @now)
-    verdict.reply = worded(parsed, verdict.reply)
+    verdict.reply = with_calculation(parsed, worded(parsed, verdict.reply))
     @codes |= verdict.codes
     parsed = parsed.merge(reply: verdict.reply)
     record(parsed, changed)

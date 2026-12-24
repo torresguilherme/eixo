@@ -68,7 +68,7 @@ class AiAgents::Guard::Questions
   # Asks for the name or e-mail while the customer's question goes unanswered: no company
   # information in the reply, nothing left to the team and no handover.
   def personal_first?(parsed, reply, keys)
-    return false if parsed[:handoff] || parsed[:claims].present? || !keys.intersect?(PERSONAL_KEYS)
+    return false if parsed[:handoff] || parsed[:claims].present? || parsed[:settlement]&.answered? || !keys.intersect?(PERSONAL_KEYS)
     return false if AiAgents::TeamPromise.leaves_to_team?(reply)
 
     AiAgents::TextMatch.normalize_keeping_marks(@customer_text).match?(CUSTOMER_ASKS)

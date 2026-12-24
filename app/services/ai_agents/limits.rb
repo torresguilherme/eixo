@@ -9,7 +9,7 @@ class AiAgents::Limits
     'calls_per_conversation_per_day' => 60,
     'calls_per_account_per_day' => 1000,
     'max_input_tokens' => 8000,
-    'max_output_tokens' => 700,
+    'max_output_tokens' => 1000,
     'max_regenerations' => 1,
     'max_attempts' => 2,
     'request_timeout' => 25,
