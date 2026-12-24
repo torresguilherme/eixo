@@ -58,14 +58,11 @@ module WhatsappEvolutionChannel
     Whatsapp::Evolution::InstanceService.new(**provider_config.symbolize_keys.slice(:api_url, :api_key, :instance_name))
   end
 
-  # provider_config minus the secrets that must never reach the frontend. Evolution
-  # keeps its API key and webhook token server-side; the other providers expose
-  # their config unchanged for backward compatibility.
+  # provider_config with its secrets masked. The server of the QR Code connection is not shown at all.
   def provider_config_for_display
     config = (provider_config || {}).to_h
-    return CredentialMask.mask_config(config) unless provider == 'evolution'
-
-    config.except('api_url', 'api_key', 'webhook_token')
+    config = config.except('api_url', 'api_key', 'webhook_token') if provider == 'evolution'
+    CredentialMask.mask_config(config)
   end
 
   private

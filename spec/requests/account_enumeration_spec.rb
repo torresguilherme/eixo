@@ -15,6 +15,25 @@ RSpec.describe 'Account enumeration', type: :request do
       expect(sign_in(pending_user.email, 'Wrong#123')).to eq(sign_in('nobody@acme.test', 'Wrong#123'))
     end
 
+    it 'does the same slow work with and without an account' do
+      confirmed = create(:user, email: 'confirmed@acme.test', password: password)
+      work = [confirmed.email, pending_user.email, 'nobody@acme.test'].map do |email|
+        checks = 0
+        allow(BCrypt::Engine).to receive(:hash_secret).and_wrap_original do |original, *args|
+          checks += 1
+          original.call(*args)
+        end
+        expect(sign_in(email, 'Wrong#123').first).to eq(401)
+        checks
+      end
+
+      expect(work).to eq([2, 2, 2])
+    end
+
+    it 'refuses an empty password without looking at the account' do
+      expect(sign_in(pending_user.email, '')).to eq(sign_in('nobody@acme.test', ''))
+    end
+
     it 'still tells the owner that the address needs to be confirmed' do
       status, body = sign_in(pending_user.email, password)
 

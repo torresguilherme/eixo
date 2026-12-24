@@ -53,7 +53,8 @@ betas 22, 23 e 24 são experimentos do agente de IA que não foram lançados e n
 
 - As telas e a API mostram só os últimos caracteres das credenciais dos canais.
 - Mudar o servidor de e-mail de um canal exige digitar a senha de novo.
-- Entrar e criar conta não revelam mais se um e-mail já tem cadastro.
+- Entrar e criar conta não revelam mais se um e-mail já tem cadastro. O tempo de resposta do login também
+  é o mesmo nos dois casos.
 - O endereço e a sessão da Evolution só vêm do servidor. Antes, um administrador podia apontar um
   canal para um endereço interno ou para a sessão de outra empresa.
 - Os registros do servidor não guardam mais nome, telefone nem texto das mensagens de campanha.

@@ -1,7 +1,11 @@
 # Telas de acesso e uso responsável do WhatsApp
 
-**Situação em 24/12/2026:** pronto no branch `feat/login-e-whatsapp-responsavel`, em PR de rascunho. Não
-está em produção. A versão no ar continua sendo a 0.8.0-beta.21, com a IA em pausa.
+**Situação em 24/12/2026:** candidata **0.8.0-beta.25**, no PR #68. Não está em produção e não tem tag nem
+release. A versão no ar continua sendo a 0.8.0-beta.21, com a IA em pausa. Publicar depende de autorização e
+segue [BETA_25_PUBLICACAO_CONTROLADA.md](BETA_25_PUBLICACAO_CONTROLADA.md).
+
+As betas 22 (PR #63), 23 (PR #65) e 24 (PR #66) são da IA, seguem em rascunho e não fazem parte desta versão:
+nenhum commit delas está aqui.
 
 ## O que mudou no acesso
 
@@ -18,8 +22,13 @@ está em produção. A versão no ar continua sendo a 0.8.0-beta.21, com a IA em
 - Google, SSO e cadastro só aparecem quando configurados.
 
 **Contas não reveladas.** Senha errada dá a mesma resposta para conta confirmada, conta pendente e e-mail
-sem conta. O cadastro com um e-mail já usado responde como um novo e envia ao dono um link para criar uma
+sem conta, no mesmo tempo. O cadastro com um e-mail já usado responde como um novo e envia ao dono um link para criar uma
 nova senha. A recuperação já se comportava assim, e o texto da tela agora também.
+
+**Link de confirmação.** Vale três dias. Vencido, trocado ou já usado, a tela diz o que houve e oferece o
+próximo passo. Sem conexão, ela não culpa o link.
+
+![Estados do link de confirmação](media/login-whatsapp/confirmacao-de-email.jpg)
 
 ## O que mudou no WhatsApp
 
@@ -29,8 +38,9 @@ Uso e regras: [CONECTAR_WHATSAPP_QR_CODE.md](CONECTAR_WHATSAPP_QR_CODE.md) e
 | Peça | Onde |
 |---|---|
 | Portão de toda mensagem | `Outreach::MessageGate`, chamado em `SendReplyJob` |
-| Portão das campanhas | `Outreach::CampaignGate` |
+| Portão das campanhas e da pesquisa por modelo | `Outreach::CampaignGate`, `CsatSurveyService` |
 | Limites, com trava por canal | `Outreach::ChannelRules` |
+| Resultado do envio e motivo da falha | `Outreach::Delivery`, `Outreach::FailureKind` |
 | Falhas seguidas e alertas | `Outreach::DeliveryMonitor`, `Outreach::Alert`, `Outreach::ConnectionAlertJob` |
 | Consentimento | `Contacts::ConsentRecorder` (única forma de mudar), `Contacts::OptOutDetector` |
 | Tabelas | `inbox_outreach_policies`, `outreach_dispatches`, `contact_communication_preferences`, `contact_consent_events` |
@@ -44,25 +54,27 @@ Uso e regras: [CONECTAR_WHATSAPP_QR_CODE.md](CONECTAR_WHATSAPP_QR_CODE.md) e
 - Não há disfarce de automação, espera "humana", aquecimento de número nem nota de risco.
 - Com acesso recusado (403), o EIXO pausa e orienta. Ele não oferece ler o QR Code de novo.
 
+## Credenciais
+
+Cifradas com o Active Record Encryption, com as chaves fora do banco. A gravação cifrada é uma etapa à
+parte, depois da publicação: [CRIPTOGRAFIA_CREDENCIAIS.md](CRIPTOGRAFIA_CREDENCIAIS.md). O navegador só recebe
+a máscara.
+
+## Guia de boas práticas
+
+| Onde | Situação |
+|---|---|
+| Conexão por QR Code, aba **Conexão e envios** e menu do perfil | Pronto |
+| [Documentação pública](CONECTAR_WHATSAPP_QR_CODE.md) | Pronto |
+| Site | [Página pronta](rascunhos/site/boas-praticas-whatsapp/index.html), a copiar para `public/landing/` só depois do deploy |
+| Central de Ajuda | Não se aplica: no EIXO ela pertence a cada empresa e mostra os artigos dela aos clientes. Não existe uma central do próprio EIXO |
+
 ## Limites conhecidos
 
 - Nada foi testado com número real. Os testes usam provedores simulados.
-- As credenciais dos canais ficam em texto no banco, como já era. Cifrá-las exige uma migração própria.
-- A pesquisa de satisfação por modelo aprovado não entra nas contagens.
-- O tempo de resposta do login ainda pode variar entre e-mail com e sem conta, como antes.
-
-## Plano de publicação
-
-Depende de autorização. Segue [PUBLICACAO.md](PUBLICACAO.md).
-
-1. Revisar e aprovar o PR com a CI verde.
-2. Escolher a versão. As betas 22, 23 e 24 estão em PRs separados; se uma delas entrar antes, atualizar este
-   branch e repetir os testes. As duas migrações só criam tabelas e não conflitam.
-3. Backup do banco e ensaio da migração em uma cópia. Ela só cria quatro tabelas vazias.
-4. Conferir se o SMTP envia, para os alertas chegarem.
-5. Publicar a imagem e rodar a migração.
-6. Conferir: entrar e recuperar senha; aba **Conexão e envios** de um canal; um contato fictício com recusa
-   não recebe automação; um atendente responde normalmente.
-7. **Volta atrás:** retornar à imagem anterior. As tabelas novas podem ficar; a versão anterior as ignora.
-8. Depois de no ar, rodar `deploy/encerrar-publicacao.sh` e só então publicar
-   [a página do site](rascunhos/site-boas-praticas-whatsapp.md).
+- Meta, Twilio e 360dialog não informam se a sessão está ativa. "Entregue" depende do aviso do provedor.
+- Recuperar senha e reenviar confirmação levam de 4 a 6 ms a mais quando há conta. A diferença fica dentro da
+  oscilação da rede, e cada endereço IP pode tentar cinco vezes a cada 30 minutos.
+- Tokens de API das pessoas e o token do aviso de Pix continuam em texto no banco, porque a busca é feita
+  por eles.
+- O cadastro com e-mail já usado responde igual, mas mais rápido do que criar uma conta.
