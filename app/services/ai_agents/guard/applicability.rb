@@ -11,7 +11,8 @@ class AiAgents::Guard::Applicability
   SENTENCE = AiAgents::CommercialFacts::SENTENCE
 
   def initialize(sources:, customer_text:, said:, city: nil, names: [])
-    @facts = AiAgents::CommercialFacts.new(sources.values).all
+    @sources = sources.values
+    @facts = AiAgents::CommercialFacts.new(@sources).all
     @prices = sources.values.select { |source| source.kind == 'catalog' }.map(&:price)
     @names = names.compact_blank + sources.values.select { |source| source.kind == 'catalog' }.map(&:name)
     @customer_text = customer_text.to_s
@@ -20,14 +21,14 @@ class AiAgents::Guard::Applicability
   end
 
   def codes(reply)
-    misapplied(reply).any? ? ['wrong_context'] : []
+    misapplied(reply).any? || other_quantity(reply).any? ? ['wrong_context'] : []
   end
 
   # The reply with what was missing, always in the company's own sentence: the system never
   # writes a fact of its own (a condition read wrong would become a false statement).
   def complete(reply)
-    notes = evidence(reply)
-    return if notes.empty? || AiAgents::TextMatch.normalize(reply).match?(AiAgents::Wording::FOREIGN)
+    notes = missing(reply)
+    return if notes.empty?
 
     sentences = reply.strip.split(SENTENCE)
     # A question stays last.
@@ -35,9 +36,20 @@ class AiAgents::Guard::Applicability
     [sentences.join.strip, *notes.map { |note| "A condição completa é: \"#{note}\"." }, asked&.strip].compact.join(' ')
   end
 
+  # Nothing to add when the price itself is of another quantity, or in another language.
+  def missing(reply)
+    other_quantity(reply).any? || AiAgents::TextMatch.normalize(reply).match?(AiAgents::Wording::FOREIGN) ? [] : evidence(reply)
+  end
+
   # What the company wrote about the values said out of place.
   def evidence(reply)
-    misapplied(reply).map { |fact| fact.text.delete_suffix('.') }.uniq
+    misapplied(reply).map { |fact| fact.text.delete_suffix('.') }.uniq | other_quantity(reply)
+  end
+
+  # The rows of a price table whose price for another quantity was given.
+  def other_quantity(reply)
+    amounts = AiAgents::Guard::WrittenAmounts.new(sources: @sources, reply: reply, customer_text: @customer_text, said: @said)
+    AiAgents::Guard::Money.scan(reply).filter_map { |found| amounts.misplaced(found) }.uniq
   end
 
   # Charged a fee the company waives on that purchase: every total of the reply is wrong.
@@ -168,18 +180,24 @@ class AiAgents::Guard::Applicability
 
   # The place written next to the value decides; with none, where the customer is.
   def place_ok?(fact, written, value, sentence, before)
-    here = AiAgents::Places.bound(sentence, value, known: written) - names_in(sentence)
-    here = AiAgents::Places.in(sentence).select { |place| within?(place, written) } if here.empty?
-    return any_within?(here, written) if here.any?
+    here = places_of(value, sentence, written)
+    return here.any? { |place| within?(place, written) } if here.any?
 
     targets = customer_places(before)
-    return fact.inherited if targets.empty?
+    return fact.inherited || named(written, @customer_text).any? if targets.empty?
 
     targets.all? { |place| within?(place, written) || left_to_team?(place) }
   end
 
-  def any_within?(places, written)
-    places.any? { |place| within?(place, written) }
+  # A neighbourhood nobody would tell from another word ("agora é no cruzeiro").
+  def named(written, text)
+    written.select { |place| AiAgents::TextMatch.contains?(text, place) }
+  end
+
+  # The place tied to the value, else the place of the fact when the sentence names it.
+  def places_of(value, sentence, written)
+    bound = AiAgents::Places.bound(sentence, value, known: written) - names_in(sentence)
+    bound.presence || (AiAgents::Places.in(sentence).select { |place| within?(place, written) } | named(written, sentence))
   end
 
   # "A equipe confirma a entrega na Savassi."
@@ -197,7 +215,7 @@ class AiAgents::Guard::Applicability
     [AiAgents::Places.typed(@said).last || (AiAgents::Places.canonical(@city) if @city.present?)].compact
   end
 
-  PART_OF = /\A(?:centro|zona \w+|regiao central) d[eoa] /
+  PART_OF = /\A(?:(?:centro|zona \w+|regiao central|cidade) d[eoa]|bairro(?: d[eoa])?) /
 
   # "Caxias" for Caxias do Sul, "Curitiba PR" for Curitiba, "centro de Curitiba"; never
   # Aparecida de Goiânia for Goiânia.

@@ -10,7 +10,7 @@ module AiAgents::ReplyRepair
   SHORT_REQUEST = 12
   # Tied to a sentence of the reply, which can be left out without the others losing their sense.
   SENTENCE_CODES = %w[wrong_context unverified_amount unverified_attribute unverified_condition unverified_deadline unverified_time
-                      unverified_discount unverified_coverage forgotten_data].freeze
+                      unverified_discount unverified_coverage forgotten_data action_claim].freeze
   # Leans on the sentence before ("Então...", "Ele...") or only agrees ("Pode sim!").
   LEANS = /\A(?:entao|assim|por isso|nesse caso|ness[ea]|iss[oa]|el[ea]s?|ja|fica|sai|da|no total|total|ao todo)\b/
   AGREES = /\A(?:\w+[!,.] )?(?:sim|pode|da|e|tem|temos|claro|com certeza|perfeito|isso)(?: sim| mesmo)?\W*\z/
@@ -31,6 +31,8 @@ module AiAgents::ReplyRepair
 
   # Both drafts were refused: what can be proven still goes.
   def salvage(parsed)
+    return conclude(parsed, guard.check(parsed)) if parsed && guard.check(parsed).codes == ['wrong_language']
+
     without_question(parsed) || with_condition(parsed) || without_unproven(parsed) || forgetting(parsed)
   end
 
@@ -71,7 +73,7 @@ module AiAgents::ReplyRepair
     return unless sentences_only?(parsed)
 
     left, said = proven_sentences(parsed).partition { |sentence| AiAgents::TeamPromise.leaves_to_team?(sentence) }
-    return if said.join(' ').split.size < MIN_WORDS
+    return if misses_the_point?(parsed, said)
 
     left = [I18n.t('ai_agents.rest_to_team', locale: account_locale)] if left.empty? && !parsed[:handoff]
     rest = parsed.merge(reply: [*said, *left].join(' '))
@@ -79,8 +81,16 @@ module AiAgents::ReplyRepair
     conclude(rest, verdict) if verdict.ok?
   end
 
+  # Asked for the price on Pix, what is left must not be the price without it.
+  def misses_the_point?(parsed, said)
+    return true if said.join(' ').split.size < MIN_WORDS
+
+    asked = AiAgents::TextMatch.stems(@context.customer_text) & AiAgents::TextMatch.stems(parsed[:reply])
+    (asked - AiAgents::TextMatch.stems(said.join(' '))).any?
+  end
+
   def sentences_only?(parsed)
-    parsed.present? && (guard.check(parsed).codes - SENTENCE_CODES).empty? && !guard.missed_exemption?(parsed[:reply])
+    parsed.present? && (guard.check(parsed).codes - SENTENCE_CODES - QUESTION_CODES).empty? && !guard.missed_exemption?(parsed[:reply])
   end
 
   def proven_sentences(parsed)

@@ -50,30 +50,27 @@ class AiAgents::Guard::Grounding
 
     product = nearest_product(found[:before], found[:after])
     ok = product ? AiAgents::Guard::Money.same?(product.price, found[:amount]) : declared?(@verified_amounts, found[:amount])
-    ok || [:pronoun?, :computed?, :taken_back?].any? { |check| send(check, found) }
+    ok || [:in_table?, :own_words?, :pronoun?, :computed?, :taken_back?].any? { |check| send(check, found) }
   end
 
   def company_amount?(clause, found)
-    declared?(@text_amounts, found[:amount]) || called?(clause, found) || written?(found)
+    declared?(@text_amounts, found[:amount]) || called?(clause, found) || written.written?(found)
   end
 
-  THRESHOLD = /\b(?:acima|passar\w*|passam?|partir|minim[oa]|superior\w*|mais de)\b/
-
-  # An amount the company wrote about the same subject ("grátis acima de R$ 250,00"), even when
-  # the model did not cite it. Never next to a product, whose price comes from the list.
-  def written?(found)
-    sentence = AiAgents::TextMatch.normalize(found[:before].split(SENTENCE_END).last.to_s + right_after(found[:after]))
-    stems = AiAgents::TextMatch.stems(sentence)
-    company_lines.any? do |line|
-      next unless AiAgents::Guard::Money.scan(line).any? { |other| AiAgents::Guard::Money.same?(other[:amount], found[:amount]) }
-
-      shared = (AiAgents::TextMatch.stems(line) & stems).size
-      shared >= 2 || (shared.positive? && sentence.match?(THRESHOLD) && AiAgents::TextMatch.normalize(line).match?(THRESHOLD))
-    end
+  # The price of the product for this quantity or day, from a spreadsheet of the company.
+  def in_table?(found)
+    written.in_table?(found)
   end
 
-  def company_lines
-    @company_lines ||= @sources.reject { |source| source.kind == 'catalog' }.flat_map { |source| source.text.to_s.split(/(?<=[;\n])|(?<=\.)(?!\d)/) }
+  # "Com casco (R$ 329,00) ou na troca (R$ 124,00)": called by its own word since the last amount.
+  def own_words?(found)
+    clause = found[:before].split(SENTENCE_END).last.to_s
+    since = AiAgents::Guard::Money.scan(clause).last
+    since.present? && called?(since[:after], found)
+  end
+
+  def written
+    @written ||= AiAgents::Guard::WrittenAmounts.new(sources: @sources, reply: @reply, customer_text: @customer_text, said: @said)
   end
 
   DENIED_BEFORE = /\b(?:nao|antes|em vez de|era|errei|errado)(?: \w+){0,4}\z/
@@ -97,7 +94,7 @@ class AiAgents::Guard::Grounding
 
   def arithmetic(reply, **amounts)
     AiAgents::Guard::Arithmetic.new(mentions: mentions, reply: reply, said: @said, source_text: @source_text,
-                                    amounts: amounts.merge(fees: @text_amounts))
+                                    amounts: amounts.merge(fees: @text_amounts | written.bases))
   end
 
   # "O Pro vai até 1.000 notas (o Essencial, até 100). Ele sai por R$ 149,90": the pronoun may

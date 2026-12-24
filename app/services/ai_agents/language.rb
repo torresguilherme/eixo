@@ -18,4 +18,8 @@ module AiAgents::Language
     language, count = WORDS.transform_values { |list| words.count { |word| (list - SHARED).include?(word) } }.max_by(&:last)
     language if count >= 2 && count > ours
   end
+
+  def portuguese?(text)
+    AiAgents::TextMatch.tokens(text).count { |word| PORTUGUESE.include?(word) } >= 2 && of(text).nil?
+  end
 end

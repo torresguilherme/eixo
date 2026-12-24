@@ -107,7 +107,8 @@ class AiAgents::Guard::Outcomes
 
   # Without what the system itself did: taking back a sentence, forgetting on request.
   def undone(clause)
-    clause.gsub(@forgot ? Regexp.union(TAKEN_BACK, FORGOT) : TAKEN_BACK, ' ')
+    forgot = @forgot && !clause.match?(/\b(?:cadastro|nossos registros|sistema|ficha|historico)\b/)
+    clause.gsub(forgot ? Regexp.union(TAKEN_BACK, FORGOT) : TAKEN_BACK, ' ')
   end
 
   def agent_did?(clause)

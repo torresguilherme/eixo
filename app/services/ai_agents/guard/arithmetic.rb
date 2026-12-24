@@ -6,6 +6,7 @@
 class AiAgents::Guard::Arithmetic
   WORKED_OUT = Regexp.union(
     /diferenca|total|ao todo|\bou seja\b|somando|\bsomam?\b|\bjunt[oa]s?\b|\bconjunto\b|\btudo\b|\b(?:ficam?|saem) (?:em|por)\b|\bcustam\b/,
+    /\bcorrespond\w+|\bequival\w+/,
     /\bmais\b.*\b(?:da|dao|ficam?|ficaria|sai)\b/, /\b\d{1,2} ?x\b|\bparcela\b|\bsinal\b|\bentrada\b/
   )
   # Just as good when the sentence also says how many ("6 cadeiras ficam R$ 1.920,00").
@@ -41,14 +42,22 @@ class AiAgents::Guard::Arithmetic
   end
 
   def redone?(found)
-    sentence = found[:before].split(AiAgents::Guard::Grounding::SENTENCE_END).last.to_s +
-               found[:after].split(AiAgents::Guard::Grounding::SENTENCE_END).first.to_s
-    return false unless self.class.stated?(sentence)
+    *earlier, start = found[:before].split(AiAgents::Guard::Grounding::SENTENCE_END)
+    rest = found[:after].split(AiAgents::Guard::Grounding::SENTENCE_END).first.to_s
+    return true if adds_up?(found[:amount], "#{start}#{rest}")
+    # "70 metros, certo? Fica R$ 203,00": how many may be in the sentence before.
+    return false unless self.class.stated?("#{start}#{rest}") || self.class.stated?("#{earlier.last} #{start}#{rest}")
 
     results.any? { |amount| AiAgents::Guard::Money.same?(amount, found[:amount]) }
   end
 
   private
+
+  # "R$ 128,00 no cartão (R$ 124,00 mais R$ 4,00)": the sentence shows what it added up.
+  def adds_up?(amount, sentence)
+    shown = AiAgents::Guard::Money.scan(sentence).pluck(:amount).uniq & (@declared + @fees + products.map { |source| source.price.to_d })
+    sums_of(shown.first(MAX_ITEMS), from: 2).any? { |sum| AiAgents::Guard::Money.same?(sum, amount) }
+  end
 
   def results
     @results ||= @earlier + worked + named_prices + baskets + sums_of(@declared, from: 2) + instalments + shares
@@ -62,12 +71,18 @@ class AiAgents::Guard::Arithmetic
   end
 
   # In steps, as a person would do it: each value with the increase or the discount the reply
-  # gives, times how many, plus the fees, and the percentage of that ("20% das 6 parcelas").
+  # gives, times how many, two of those together ("2 caixas e 5 avulsas"), plus the fees, and
+  # the percentage of that ("20% das 6 parcelas").
   def worked
-    units = (products.map { |source| source.price.to_d } + @declared + @fees).uniq.first(MAX_ITEMS + 2)
+    units = (products.map { |source| source.price.to_d } + @declared + @fees).uniq.first(MAX_ITEMS + 3)
     changed = adjusted(units)
+    totals = counted_out(units, changed)
+    changed + totals + adjusted(totals) + parts_of(units + totals) + totals.product(@fees).map(&:sum)
+  end
+
+  def counted_out(units, changed)
     times = (units | changed).product(quantities).map { |unit, quantity| unit * quantity }
-    changed + times + adjusted(times) + parts_of(units + times) + times.product(@fees).map(&:sum)
+    times + (units | times).combination(2).map(&:sum)
   end
 
   def adjusted(amounts)
@@ -86,7 +101,8 @@ class AiAgents::Guard::Arithmetic
   end
 
   def percents
-    @reply.scan(/(\d{1,2})\s?%/).flatten.map(&:to_i).uniq
+    written = @reply.scan(/(\d{1,2})\s?%/).flatten.map(&:to_i).uniq
+    AiAgents::TextMatch.normalize(@reply).match?(/\bmetade\b/) ? written | [50] : written
   end
 
   # Every product at the quantity written next to its name, or alone when none is; with
@@ -138,7 +154,7 @@ class AiAgents::Guard::Arithmetic
 
   def counted
     text = "#{@reply} #{@said}".gsub(AiAgents::Guard::Money::PATTERN, ' ')
-    text.scan(/\b\d{1,3}\b/).map(&:to_i).select { |number| number.between?(2, 100) }.uniq |
+    text.scan(/\b\d{1,3}(?=\b|[a-z])/i).map(&:to_i).select { |number| number.between?(2, 100) }.uniq |
       AiAgents::TextMatch.tokens(text).filter_map { |word| NUMBERS[word] }.select { |number| number > 1 }
   end
 

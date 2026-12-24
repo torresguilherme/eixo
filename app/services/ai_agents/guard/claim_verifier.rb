@@ -199,6 +199,7 @@ class AiAgents::Guard::ClaimVerifier
     value = claim[:value].to_s
     # "2 garçons adicionais": how many the customer wants is not in the list.
     value = value.sub(/\A\s*\d+\s+/, '') if source.kind == 'catalog'
+    value = without_totals(value, source)
     return true if value.blank?
     # Numbers (days, percentages, hours) must all be in the source.
     return false unless (value.scan(/\d+/) - source.text.to_s.scan(/\d+/)).empty?
@@ -207,6 +208,14 @@ class AiAgents::Guard::ClaimVerifier
     # With its numbers already found in the source, a statement may carry a
     # bit more wording ("entregamos em até 8 km da loja").
     shared_words(value, "#{source.title} #{source.text}") >= (value.match?(/\d/) ? 0.5 : 0.65)
+  end
+
+  # "10% de desconto, então fica R$ 431,10": a total worked out from it is redone in
+  # Guard::Grounding, for every amount of the reply.
+  def without_totals(value, source)
+    value.gsub(AiAgents::Guard::Money::PATTERN) do |amount|
+      amount_written_in?(AiAgents::Guard::Money.parse(amount[/\d[\d.,]*/]), source) ? amount : ' '
+    end
   end
 
   # Share of the statement's content words (3+ letters) that are in the source.

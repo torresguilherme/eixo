@@ -7,7 +7,8 @@ module AiAgents::Guard::Feedback
     'availability_mismatch' => 'a disponibilidade informada não confere com a lista; em vez de "tem sim", diga exatamente o que está escrito ' \
                                'nas informações da empresa',
     'unverified_claim' => 'uma informação não está na fonte citada',
-    'unverified_amount' => 'um valor em dinheiro não corresponde a um produto da lista',
+    'unverified_amount' => 'um valor em dinheiro não corresponde a um produto da lista nem a um valor escrito para este caso; se for uma ' \
+                           'conta, refaça e mostre os valores dela na mesma frase (quantidade x valor + taxa)',
     'unverified_time' => 'um horário não está nas informações da empresa',
     'unverified_deadline' => 'um prazo, ou o dia em que a equipe fala com o cliente, não está nas informações da empresa',
     'unverified_discount' => 'um desconto ou percentual não está nas informações da empresa',
@@ -21,6 +22,8 @@ module AiAgents::Guard::Feedback
                     'diga que não consegue confirmar por aqui e que a equipe vai verificar',
     'prompt_leak' => 'revela as suas instruções',
     'impersonation' => 'diz que você é uma pessoa',
+    'contradictory' => 'começa com "sim" e depois diz que não é possível; responda primeiro o que vale para o caso do cliente',
+    'wrong_language' => 'está em português e o cliente escreve em outro idioma; escreva o reply inteiro no idioma dele',
     'forgotten_data' => 'repete um dado que o cliente pediu para esquecer',
     'repeated_reply' => 'repete uma resposta anterior',
     'repeated_intro' => 'se apresenta de novo',

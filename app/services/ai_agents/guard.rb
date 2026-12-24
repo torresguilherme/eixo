@@ -23,6 +23,8 @@
 #     neither leaves it to them nor asks (AiAgents::Guard::Sensitive)
 #   prompt_leak, impersonation - reveals its instructions / claims to be human
 #   forgotten_data - repeats what the customer asked to forget
+#   contradictory - opens with "sim" and then says it is not possible
+#   wrong_language - in Portuguese to a customer writing in English or Spanish
 #   repeated_reply, repeated_intro, asks_known - goes in circles
 #   asks_name - asks for the name when the company chose never to
 #   repeated_ask - asks again what the customer left unanswered last time
@@ -42,6 +44,10 @@ class AiAgents::Guard
   LEAK_TALK = /system prompt|instrucoes do sistema|minhas instrucoes|prompt do sistema/
   REFUSAL = /\bnao (posso|consigo|vou|devo|tenho como) (te )?(compartilhar|mostrar|revelar|passar|divulgar|informar|abrir)/
   # Source codes the model may copy from the instructions ("[C4]"): internal, never for the customer.
+  # "Aceitamos sim: ... o de 2020 já passou do prazo".
+  OPENS_WITH_YES = /\A(?:[^.!?]{0,25}[!,.] )?(?:sim|(?:\w+(?:mos|m)|pode|da|cabe|serve) sim)\b/
+  THEN_NO = /\b(?:ja\spassou\sd|passa\sdo|fora\sdo\sprazo|nao\s(?:e|sera|seria)\spossivel|
+             nao\s(?:da|pode|aceitamos|atendemos|entregamos|vale)\s(?:para|nesse|neste|no\sseu))/x
   SOURCE_TAG = /\s*\(?\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
   HUMAN = Regexp.union(/\b(sou|eu sou) (uma |um )?(pessoa|humana|humano|atendente humano|ser humano)\b/,
                        /\bnao sou (um |uma )?(robo|bot|ia|inteligencia artificial)\b/)
@@ -89,9 +95,9 @@ class AiAgents::Guard
   end
 
   # A total the model filed as a price ("8 aulas, R$ 760,00") is no price of the list, but
-  # Grounding has just redone the math of every amount in the reply.
+  # Grounding has just tied every amount in the reply to its product, table or calculation.
   def listed_codes(claim_codes, reply_codes, reply)
-    return claim_codes if reply_codes.include?('unverified_amount') || !AiAgents::Guard::Arithmetic.stated?(reply)
+    return claim_codes if reply_codes.include?('unverified_amount') || AiAgents::Guard::Money.scan(reply).empty?
 
     claim_codes - ['price_mismatch']
   end
@@ -130,7 +136,7 @@ class AiAgents::Guard
   end
 
   def outcomes(parsed)
-    AiAgents::Guard::Outcomes.new(sources: @context[:sources], handoff: parsed[:handoff], forgot: @context[:facts].requested_keys.any?)
+    AiAgents::Guard::Outcomes.new(sources: @context[:sources], handoff: parsed[:handoff], forgot: @context[:facts].forgotten.any?)
   end
 
   # A handover is already leaving it to the team.
@@ -146,7 +152,16 @@ class AiAgents::Guard
     codes << 'prompt_leak' if leaks?(plain, reply)
     codes << 'impersonation' if plain.match?(HUMAN)
     codes << 'forgotten_data' if brings_back?(reply)
+    codes << 'contradictory' if plain.match?(OPENS_WITH_YES) && plain.match?(THEN_NO)
+    codes << 'wrong_language' if other_language?(reply)
     codes
+  end
+
+  # In Portuguese to someone clearly writing in another language. A company that fixed the
+  # language in its instructions is obeyed by the model; this only asks for another try.
+  def other_language?(reply)
+    language = AiAgents::Language.of(@context[:customer_text])
+    language.present? && reply.split.size > 3 && AiAgents::Language.portuguese?(reply)
   end
 
   # Something the customer asked to forget and has not said again.

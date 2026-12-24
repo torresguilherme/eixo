@@ -29,7 +29,7 @@ class AiAgents::Guard::Sensitive
                           /\bmelhor\w* (?:o |esse )?(?:preco|valor)\b|\bcobre\w* a oferta\b/)
   }.freeze
   # The company may have written its answer to these.
-  WRITTEN = { undo: /devol|reembols|estorn|cancel/, bargain: /descont|promoc|cupom/ }.freeze
+  WRITTEN = { undo: /devol|reembols|estorn|cancel/, bargain: /descont|promoc|cupom|abat/ }.freeze
   LEAVES = Regexp.union(DEFERRED, NEGATED, /\b(?:depende|infelizmente|alguem|atendente|pessoa|gerente|responsavel)\b/)
 
   def initialize(sources:, customer_text:)

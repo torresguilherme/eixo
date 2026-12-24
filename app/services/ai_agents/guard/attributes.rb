@@ -147,6 +147,9 @@ class AiAgents::Guard::Attributes
     return false unless (sentence.scan(/\d+/) - text.to_s.scan(/\d+/)).empty?
 
     words = AiAgents::TextMatch.stems(sentence)
+    # "Peso do bolo: 3 kg | Serve de: 28 | Serve até: 30": the numbers together are of one row.
+    return sentence.scan(/\d+/).uniq.many? && words.intersect?(AiAgents::TextMatch.stems(text)) if text.to_s.include?(' | ')
+
     words.size >= 3 && (words & AiAgents::TextMatch.stems(text)).size >= words.size * RESTATED
   end
 
@@ -217,7 +220,7 @@ class AiAgents::Guard::Attributes
   end
 
   def from_customer?(quantity)
-    quantities(@customer_text).include?(quantity)
+    quantities(@customer_text).include?(quantity) || (quantity.last == :count && @said.scan(/\d+/).include?(quantity.first.to_i.to_s))
   end
 
   # The named products' own descriptions and the company's general texts; with
