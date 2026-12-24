@@ -47,6 +47,16 @@ class AiAgents::Commerce::Settlement
     verified.flat_map(&:values).uniq
   end
 
+  # What was charged, in the words of each line.
+  def items
+    verified.flat_map(&:lines).map(&:item)
+  end
+
+  # The text a value of the company was read from.
+  def source_of(code)
+    @values[code]&.source&.id
+  end
+
   # [[:money, 7], [:percent, 10]]: already checked against the customer's case.
   def settled
     (values_used + verified.flat_map { |quote| Array(quote.pending) }).map(&:fact).uniq
@@ -59,7 +69,8 @@ class AiAgents::Commerce::Settlement
 
   # How many of what and for how long, in the calculations that hold.
   def counts
-    verified.flat_map(&:lines).flat_map { |line| [line.quantity, line.times] }.uniq
+    numbers = verified.flat_map(&:lines).flat_map { |line| [line.quantity, line.times] }
+    (numbers.any? ? [*numbers, @case.days] : numbers).compact.uniq
   end
 
   # The customer asked for a total and the answer has no calculation at all.
@@ -131,7 +142,7 @@ class AiAgents::Commerce::Settlement
   end
 
   def check_asked
-    asked = AiAgents::Commerce::Checks::Asked.new(@values, @case, @reply)
+    asked = AiAgents::Commerce::Checks::Asked.new(@values, @case, @reply, last_reply: @last_reply)
     lines = @quotes.values.flat_map(&:lines)
     @quotes.each_value do |quote|
       quote.refuse(quote.lines.reject(&:added).flat_map { |line| asked.problems(line, lines) }.uniq) if quote.ok? && quote.goods?

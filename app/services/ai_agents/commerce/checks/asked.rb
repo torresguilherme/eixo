@@ -3,7 +3,9 @@
 class AiAgents::Commerce::Checks::Asked
   Problem = AiAgents::Commerce::Conditions::Problem
 
-  def initialize(values, kase, reply)
+  # last_reply: what the agent and the customer were already talking about.
+  def initialize(values, kase, reply, last_reply: '')
+    @before = AiAgents::TextMatch.stems(last_reply)
     @values = values
     @case = kase
     @reply = AiAgents::TextMatch.stems(reply)
@@ -32,7 +34,7 @@ class AiAgents::Commerce::Checks::Asked
     own = line.price.owner
     return if own.empty? || line.price.source.nil? || told_by_measure?(line.price)
 
-    told = AiAgents::TextMatch.stems(@case.said) + @reply + numbers
+    told = AiAgents::TextMatch.stems(@case.said) + @reply + @before + numbers
     Problem.of(:unsure, 'produto', line.price) if others_like(line.price).any? { |other| same_to?(told, own, other) }
   end
 

@@ -27,6 +27,7 @@ class AiAgents::Commerce::Completeness
 
   def review(others)
     missing_discount(others)
+    missing_age(others)
     return if @charges.part_only?
 
     others.each { |value| standing(value) }
@@ -65,6 +66,14 @@ class AiAgents::Commerce::Completeness
     else
       @problems << Problem.of(:misfit, "a empresa cobra no mínimo o {#{least.code}} (floor)", least)
     end
+  end
+
+  # "Crianças de 5 a 10 anos pagam metade", and one of seven at the full price.
+  def missing_age(others)
+    return if @quote.lines.any? { |line| [line.quantity, line.times].any? { |number| number.frac.nonzero? } }
+
+    value = others.find { |other| @charges.for_an_age?(other, @quote.lines) }
+    @problems << Problem.of(:misfit, "falta o {#{value.code}} (adjust) de quem tem essa idade", value) if value
   end
 
   def missing_discount(others)

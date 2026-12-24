@@ -29,7 +29,8 @@ class AiAgents::Commerce::Bypass
   def price_as_total(text)
     return [] unless @need.calculation?
 
-    wrong = AiAgents::Guard::Money.scan(text).reject { |found| in?(@proven, found[:amount]) || !whole?(found) || whole_price?(found[:amount]) }
+    whole = AiAgents::Guard::Money.scan(text).select { |found| whole?(found) && !fee?(found) }
+    wrong = whole.reject { |found| in?(@proven, found[:amount]) || whole_price?(found[:amount]) }
     wrong.pluck(:amount).uniq
   end
 
@@ -41,6 +42,11 @@ class AiAgents::Commerce::Bypass
 
   def explained?(found)
     taken_back?(found) || instalment?(found) || each_of_package?(found[:amount]) || difference?(found)
+  end
+
+  # "A entrega fica R$ 45,00": one, however many the goods are.
+  def fee?(found)
+    AiAgents::TextMatch.normalize(found[:before].split(SENTENCE_END).last).match?(AiAgents::Commerce::Charges::FEE)
   end
 
   # "3x de R$ 60,00": a part of an amount that checks out.

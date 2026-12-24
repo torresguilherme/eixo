@@ -40,6 +40,10 @@ class AiAgents::Commerce::Conditions
     @amounts.reached?(value, line, lines) || (dated?(value) && @moments.made_for?(value))
   end
 
+  def for_an_age?(value)
+    @amounts.for_an_age?(value)
+  end
+
   def of_a_place?(value)
     @people.of_a_place?(value)
   end
@@ -53,7 +57,9 @@ class AiAgents::Commerce::Conditions
     subject = value.owner.presence || AiAgents::TextMatch.stems(line.item)
     return if subject.empty? || @amounts.ranges(value).any?
 
-    others(value).find { |other| (subject - AiAgents::TextMatch.stems(other.about)).empty? && @amounts.made_for?(other, line, lines) }
+    others(value).find do |other|
+      (subject - AiAgents::TextMatch.stems(other.about)).empty? && !of_other_goods?(other, value, lines) && @amounts.made_for?(other, line, lines)
+    end
   end
 
   # Another column of the same row, for the season or the day the customer said.
@@ -69,6 +75,14 @@ class AiAgents::Commerce::Conditions
   end
 
   private
+
+  # "Grama até 100 m²", beside "Só mudas, terra e adubo", for somebody buying a tree.
+  def of_other_goods?(other, value, lines)
+    return false unless other.row && other.row == value.row
+
+    goods = lines.flat_map(&:stems)
+    AiAgents::TextMatch.stems(value.header).intersect?(goods) && !AiAgents::TextMatch.stems(other.header).intersect?(goods)
+  end
 
   def others(value)
     @values.all.select { |other| other.price? && !AiAgents::Guard::Money.same?(other.amount, value.amount) }

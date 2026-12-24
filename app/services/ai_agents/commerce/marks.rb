@@ -16,10 +16,29 @@ class AiAgents::Commerce::Marks
   end
 
   def fill(text)
-    text.to_s.gsub(COPIED, '').gsub(WRITTEN) { |written| amount_of(Regexp.last_match(1).downcase.delete(' ')) || written }
+    text.to_s.gsub(COPIED, '').gsub(WRITTEN) do |written|
+      match = Regexp.last_match
+      reference = match[1].downcase.delete(' ')
+      divided_wrong?(reference, match.pre_match) ? written : (amount_of(reference) || written)
+    end
   end
 
   private
+
+  # A total is only divided in the instalments the company offers, said as such: a deposit is a
+  # percentage of the company, never a third because the model says so.
+  def divided_wrong?(reference, before)
+    parts = reference[%r{\At[^/]*/(\d+)}, 1].to_i
+    return false if parts.zero?
+
+    said = before.last(40).scan(AiAgents::Commerce::Bypass::INSTALMENTS).flatten.map(&:to_i)
+    said.last != parts || instalments < parts
+  end
+
+  # The most the company divides in: "em até 4x sem juros".
+  def instalments
+    @instalments ||= @values.texts.flat_map { |text| text.scan(AiAgents::Commerce::Bypass::INSTALMENTS).flatten.map(&:to_i) }.max.to_i
+  end
 
   def amount_of(reference)
     reference, parts = reference.split('/')

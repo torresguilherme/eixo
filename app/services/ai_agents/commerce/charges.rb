@@ -57,6 +57,13 @@ class AiAgents::Commerce::Charges
     @conditions.dated_or_ranged?(value, line, lines) && @conditions.problem(value, line, lines).nil?
   end
 
+  # For the age of somebody coming, on the day and with the goods of this calculation.
+  def for_an_age?(value, lines)
+    return false if %i[off part].exclude?(value.kind) || of_another_product?(value, lines) || !@conditions.for_an_age?(value)
+
+    lines.any? { |line| line.price.source && @conditions.problem(value, line, lines).nil? }
+  end
+
   # What the company bills at least: "o atendimento mínimo é de R$ 150".
   def least(quote)
     return if quote.lines.any?(&:floor)

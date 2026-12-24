@@ -71,6 +71,6 @@ class AiAgents::Commerce::Conditions::Moments
   end
 
   def weekdays(value)
-    AiAgents::Commerce::Calendar.weekdays(value.scope)
+    AiAgents::Commerce::Calendar.weekdays(value.scope.gsub(AiAgents::Commerce::Charges::WORKDAY, ' '))
   end
 end

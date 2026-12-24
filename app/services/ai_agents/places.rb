@@ -9,6 +9,8 @@ module AiAgents::Places
   # "Sidrolândia e Terenos R$ 60,00", "Votorantim: R$ 85,00": in a list of values the place
   # comes with no preposition.
   LISTED = /(?:\A\s*|[;.\n(]\s*)(#{NAME}(?:(?:,\s|\se\s)#{NAME})*)(?=\s*[:,–—-]?\s*(?:R\$|gr[aá]tis|gratuit|sem custo))/
+  # "João Pessoa sai por R$ 350,00": only a name already known as a place.
+  PRICED = /(?:\A\s*|[;.\n(]\s*)(#{NAME})(?=\s(?:sai|custa|fica|paga|cobramos)\s(?:por|em|a)?\s*R\$)/
   # "Nas outras cidades, R$ 100,00": every place but the ones just named.
   OTHERS = /\b(?:outr[ao]s|demais|restantes) (?:cidades|regioes|bairros|localidades|locais|municipios|enderecos|destinos)\b|\bfora (?:de|da|do) \w+/
   # Typed in chat, only next to a word about delivering, going or living there.
@@ -86,7 +88,8 @@ module AiAgents::Places
 
   # Without a preposition, only a name already known as a place, or one of a list of them.
   def listed(text, known)
-    matches(text, LISTED).flat_map do |list, start|
+    priced = matches(text, PRICED).flat_map { |name, start| split_list(name, start) }.select { |name, _, _| known.include?(name) }
+    priced + matches(text, LISTED).flat_map do |list, start|
       names = split_list(list, start)
       names.many? || names.any? { |name, _, _| known.include?(name) } ? names : []
     end

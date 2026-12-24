@@ -80,8 +80,13 @@ class AiAgents::Commerce::Quote
     of_company = @lines.select { |line| line.price.source }
     cases = @lines.flat_map { |line| [line.price, *line.adjust].select(&:source).filter_map { |value| conditions.problem(value, line, @lines) } }
     cases + AiAgents::Commerce::Checks::Item.new(values, kase, conditions).problems(of_company) +
-      AiAgents::Commerce::Checks::Count.new(values, kase).problems(of_company) +
+      AiAgents::Commerce::Checks::Count.new(values, kase, conditions.reply).problems(of_company) +
       AiAgents::Commerce::Checks::Duration.new(values, kase).problems(of_company) +
-      AiAgents::Commerce::Checks::Discounts.new.problems(@lines)
+      AiAgents::Commerce::Checks::Discounts.new.problems(@lines) + check_amounts(values)
+  end
+
+  # What is taken off or paid in advance, and never added.
+  def check_amounts(values)
+    [AiAgents::Commerce::Checks::Credit, AiAgents::Commerce::Checks::Deposit].flat_map { |check| check.new(values).problems(@lines) }
   end
 end

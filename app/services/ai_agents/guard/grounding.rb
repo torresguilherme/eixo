@@ -13,6 +13,7 @@ class AiAgents::Guard::Grounding
   SPELLED = { 'um' => 1, 'uma' => 1, 'dois' => 2, 'duas' => 2, 'tres' => 3, 'quatro' => 4, 'cinco' => 5, 'seis' => 6, 'sete' => 7,
               'oito' => 8, 'nove' => 9, 'dez' => 10, 'quinze' => 15, 'vinte' => 20, 'trinta' => 30 }.freeze
   SPELLED_DURATION = /\b(?:em|ate|dentro de|de|por) (#{SPELLED.keys.join('|')}) (dia|hora|semana|mes|minuto|ano)(?:e?s)?\b/
+  DEADLINE = /\b(?:em|at[eé]|dentro de|daqui a|prazo de|demora\w*|leva)\s+\d+\s*(?:dias?|horas?|semanas?)/i
   PERCENT = /(\d+(?:[.,]\d+)?)\s?%/
   PERCENT_WORDS = SPELLED.merge('quarenta' => 40, 'cinquenta' => 50, 'metade' => 50).freeze
   SPELLED_PERCENT = /\b(\d+|#{PERCENT_WORDS.keys.join('|')}) (?:por cento|do valor|do preco)\b/
@@ -37,7 +38,7 @@ class AiAgents::Guard::Grounding
     @reply = reply.to_s
     codes = []
     codes << 'unverified_amount' unless amounts_ok?(reply)
-    codes << 'unverified_time' unless (times(reply) - times(@source_text) - times(@said)).empty?
+    codes << 'unverified_time' unless (times(reply) - times(@source_text) - times(@said) - finishing_times).empty?
     codes << 'unverified_deadline' unless (durations(reply) - durations(@source_text) - customer_durations).empty?
     codes << 'unverified_discount' unless (percents(reply) - percents(@source_text)).empty?
     codes
@@ -199,9 +200,16 @@ class AiAgents::Guard::Grounding
       days.flat_map { |count| ["#{count / 7} semana", "#{count / 30} mes"] }.reject { |text| text.start_with?('0 ') }
   end
 
-  # "Errei, são 3", after "2 furadeiras por 4 dias": the calculation is for those 4 days.
+  # "Errei, são 3", after "2 furadeiras por 4 dias": the calculation is for those 4 days. Not a
+  # deadline: "em 4 dias", "até 4 dias".
   def calculated_durations
-    durations(@said).select { |text| @counts.include?(text.to_i) }
+    durations(@reply.gsub(DEADLINE, ' ')).select { |text| @counts.include?(text.to_i) }
+  end
+
+  # "Começando às 19h, 4 horas vão até as 23h".
+  def finishing_times
+    hours = durations(@source_text).filter_map { |text| text.to_i if text.end_with?('hora') }
+    times(@said).product(hours).map { |start, length| format('%<h>02d:%<m>s', h: (start.to_i + length) % 24, m: start.last(2)) }
   end
 
   # "E o irmão de 7?": the customer gave the age without the unit.

@@ -39,7 +39,10 @@ module CommerceBattery
     texts.each_with_index.map { |(name, text), i| Source.new(id: "K#{i + 1}", kind: 'document', title: name, text: text) }
   end
 
+  # reference: also the id of a calculation before it ("t1").
   def code(values, reference, item)
+    return reference if reference.match?(/\At\d+\z/)
+
     amount, words = reference.split('|', 2)
     kind = amount.end_with?('%') ? [:percent, amount.to_d] : [:money, amount.to_d]
     found = values.all.select { |value| value.fact == kind && around(value).include?(words) }

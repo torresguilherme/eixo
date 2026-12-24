@@ -96,9 +96,17 @@ class AiAgents::Guard
   # A statement of a total EIXO itself worked out needs no source.
   def uncomputed(parsed)
     computed = Array(parsed[:settlement]&.computed)
-    Array(parsed[:claims]).reject do |claim|
+    cited(parsed).reject do |claim|
       amounts = [claim[:amount], *AiAgents::Guard::Money.scan(claim[:value]).pluck(:amount)].compact
       amounts.any? { |amount| computed.any? { |total| AiAgents::Guard::Money.same?(total, amount) } }
+    end
+  end
+
+  # The code of a value ("v12") cited where the one of its text goes.
+  def cited(parsed)
+    Array(parsed[:claims]).map do |claim|
+      source = parsed[:settlement]&.source_of(claim[:source])
+      source ? claim.merge(source: source) : claim
     end
   end
 
@@ -148,7 +156,8 @@ class AiAgents::Guard
 
   def attribute_codes(parsed, reply)
     AiAgents::Guard::Attributes.new(sources: @context[:sources], customer_text: @context[:customer_text],
-                                    known_names: known_names(parsed), said: @context[:said]).codes(names_written_out(reply))
+                                    known_names: known_names(parsed), said: @context[:said],
+                                    charged: parsed[:settlement]&.items).codes(names_written_out(reply))
   end
 
   # What the reply commits the company to, says is done and says it has.

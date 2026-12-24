@@ -12,13 +12,21 @@ class AiAgents::Commerce::LineReader
   end
 
   def read(line)
-    raise Invalid, 'quantidade inválida' unless [line[:quantity], line[:times]].all? { |number| number && QUANTITIES.cover?(number) }
+    price = price(line[:value])
+    raise Invalid, 'quantidade inválida' unless amounts(line, price).all? { |number| number && QUANTITIES.cover?(number) }
 
-    AiAgents::Commerce::Line.new(item: line[:item], quantity: line[:quantity], times: line[:times], price: price(line[:value]),
+    AiAgents::Commerce::Line.new(item: line[:item], quantity: line[:quantity], times: line[:times], price: price,
                                  adjust: line[:adjust].uniq.map { |code| percentage(code) }, floor: floor(line[:floor]))
   end
 
   private
+
+  # A negative quantity only for what the company says it takes off.
+  def amounts(line, price)
+    quantity = line[:quantity]
+    quantity = quantity.abs if quantity && AiAgents::Commerce::Checks::Credit.new(@values).taken_off?(price)
+    [quantity, line[:times]]
+  end
 
   def price(code)
     quote = @earlier[code]
@@ -32,7 +40,8 @@ class AiAgents::Commerce::LineReader
   end
 
   def floor(code)
-    of_kind(code, :floor?, 'não é um valor mínimo da empresa') if code.present?
+    # Anything else there is not used; the checks say what is missing.
+    @values[code] if code.present? && @values[code]&.floor?
   end
 
   def of_kind(code, kind, otherwise)

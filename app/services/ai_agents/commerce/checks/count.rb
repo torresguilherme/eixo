@@ -2,15 +2,18 @@
 # about it, or worked out from what they said the way a person would.
 class AiAgents::Commerce::Checks::Count
   MINIMUM = /\bminim[oa]\b|\bpelo menos\b/
+  PACKAGE = /\b(?:pacote|combo|kit) (?:\w+ ){0,3}\d/
   MAX_WRITTEN = 12
 
-  def initialize(values, kase)
+  # reply: with the package beside it, "8 avulsas dariam R$ 520" compares the two.
+  def initialize(values, kase, reply = '')
+    @reply = AiAgents::TextMatch.stems(reply)
     @values = values
     @case = kase
   end
 
   def problems(lines)
-    wrong = lines.reject { |line| said?(line, lines) || least_charged?(line.quantity) }
+    wrong = lines.reject { |line| packages(line).include?(line.quantity) || said?(line, lines) || least_charged?(line.quantity) }
     wrong.map do |line|
       AiAgents::Commerce::Conditions::Problem.new(kind: :misfit, reason: "a quantidade de \"#{line.item}\" não é a que o cliente disse")
     end
@@ -20,7 +23,7 @@ class AiAgents::Commerce::Checks::Count
 
   def said?(line, lines)
     counted = @case.counted(line.stems)
-    return [line.quantity, line.times].all? { |number| @case.quantity?(number, company: written(line)) } if counted.empty?
+    return [line.quantity, line.times].all? { |number| @case.quantity?(number.abs, company: written(line)) } if counted.empty?
 
     same = lines.select { |other| other.price == line.price }.sum(&:quantity)
     given = [line.quantity, line.times, line.quantity * line.times, same]
@@ -32,6 +35,13 @@ class AiAgents::Commerce::Checks::Count
     (@case.numbers + written(line)).reject(&:zero?).any? do |number|
       [count * number, count + number, count - number, (count / number).ceil].include?(line.quantity)
     end
+  end
+
+  # How many come in the packages of the same thing that the reply names.
+  def packages(line)
+    packages = @values.all.select { |value| AiAgents::TextMatch.normalize(value.name).match?(PACKAGE) }
+    named = packages.select { |value| value.owner.intersect?(line.stems) && @reply.include?(value.owner.first) }
+    named.flat_map { |value| @case.counts(value.name).map(&:first) }
   end
 
   # Numbers of the company about the item: "4 mudas por metro".

@@ -111,10 +111,17 @@ class AiAgents::Commerce::Conditions::People
     (AiAgents::TextMatch.stems(label) - @said).empty?
   end
 
+  # From the discount to the next one: "12% nas mudas; grama fica fora. No Pix, 4%; frete não entra".
+  def about_the_discount(value)
+    before, own, after = value.line.partition(value.clause)
+    before = '' if before.include?('%')
+    [before, own, after.split(/(?<=[.;])(?=[^.;]*%)/).first].join
+  end
+
   # "As outras peças não entram no desconto", "grama e terra ficam fora".
   def left_out_problem(value, line)
     item = AiAgents::TextMatch.stems(line.item)
-    excluded = value.line.split(/[.;]/).any? do |sentence|
+    excluded = about_the_discount(value).split(/[.;]/).any? do |sentence|
       match = AiAgents::TextMatch.normalize(sentence).match(LEFT_OUT)
       match && AiAgents::TextMatch.stems(match.pre_match).intersect?(item)
     end

@@ -34,6 +34,12 @@ class AiAgents::Commerce::Conditions::Amounts
     ranges.any? && ranges.all? { |range| counts?(range, line) && numbers_for(range, line, lines).any? { |number| range.cover?(number) } }
   end
 
+  # A percentage for an age, and somebody coming has it.
+  def for_an_age?(value)
+    ranges = ranges(value)
+    ranges.any? && ranges.all?(&:age?) && @case.ages.any? { |age| ranges.all? { |range| range.cover?(age) } }
+  end
+
   private
 
   # A range of time, or of this very thing: "3 edredons ou mais" says nothing of a weight.

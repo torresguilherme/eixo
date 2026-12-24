@@ -16,6 +16,9 @@ class AiAgents::Commerce::Case
   BOTH = Regexp.union(/\b(?:nos dois|nos duas|(?:eu|voce) e (?:o |a )?(?:meu|minha)|minha \w+ e eu|meu \w+ e eu|dois|duas)\b/,
                       /\b(?:ida e volta|leva\w* e (?:traz|busc)\w*|busc\w* e (?:traz\w*|troux\w*|devolv\w*|lev\w*))\b/)
 
+  PEOPLE = /\b(?:adult\w+|crianc\w+|pesso\w+|filh\w+|bebes?|anos)\b/
+  RELATIVE = 'crianc\w+|filh\w+|menin\w+|bebes?|net[oa]s?|sobrinh\w+|irma\w*|mae|pai|avo|idos\w+'.freeze
+  AGE = /\b(?:#{RELATIVE}) (?:\w+ ){0,2}?(?:de|com|tem) (\d{1,2})\b(?! (?:kg|quilos?|mes\w*|dias?))/
   CORRECTING = /\b(?:na verdade|errei|me enganei|corrigindo|minto|quer dizer|ali[aá]s|mudei de ideia)\b/i
   MAX_NUMBERS = 16
 
@@ -59,6 +62,11 @@ class AiAgents::Commerce::Case
   # What the customer measured in this unit ("14 kg", "7 anos").
   def in_unit(unit, text = @said)
     counts(text).select { |_, word| word == unit }.map(&:first).uniq
+  end
+
+  # Of the people in the latest message that says who is coming: "2 adultos e uma criança de 7".
+  def ages
+    @ages ||= latest { |message| people(message) }.first.to_a
   end
 
   # How many days the customer asked for, when they said it in so many words.
@@ -105,6 +113,14 @@ class AiAgents::Commerce::Case
   end
 
   private
+
+  # [[ages]], or nothing when the message is about no people.
+  def people(message)
+    plain = AiAgents::TextMatch.normalize(message)
+    return [] unless plain.match?(PEOPLE)
+
+    [plain.scan(AGE).flatten.compact.map(&:to_d) | counts(message).select { |_, word| word == 'ano' }.map(&:first)]
+  end
 
   def unit(word)
     AiAgents::Commerce::AmountRange.unit_of(word) || AiAgents::TextMatch.singular(word)

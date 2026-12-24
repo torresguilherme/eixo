@@ -15,7 +15,7 @@ class AiAgents::Guard::Sensitive
   SETTLED = '(?:confirm\w+|chegou|saiu|cade|onde|status|andamento|pront\w+|feit\w+|marcad\w+|aprovad\w+|cert\w+|foi|esta|vem|vai)'.freeze
   MATTERS = {
     payment: Regexp.union(
-      /\b(?:ja )?(?:paguei|transferi|depositei|pago)\b(?! (?:em|no|na|com|quant[oa]s?)\b)/,
+      /\b(?:ja )?(?:paguei|transferi|depositei|(?<!\be )pago)\b(?! (?:em|no|na|com|quant[oa]s?)\b)/,
       /\b(?:fiz|mandei|enviei|segue|caiu|recebeu|receberam|entrou|compensou|confirm\w+)\b.{0,20}\b#{MONEY}\b/,
       /\b#{MONEY}\b.{0,20}\b(?:caiu|chegou|entrou|compensou|confirm\w+|feito|enviado|ok)\b/
     ),
