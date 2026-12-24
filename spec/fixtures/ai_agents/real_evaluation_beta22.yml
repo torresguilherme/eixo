@@ -77,11 +77,11 @@ cases:
   - {id: n24, co: flor, steps: ["quanto é a cesta com entrega em santos?"]}
   # intenção
   - {id: n25, co: hotelpet, steps: ["quero falar com humano não, só me diz o preço da creche"]}
-  - {id: n26, co: grafica, steps: ["Até que horas há atendente?", "Obrigado. Então me transfira, por favor."]}
+  - {id: n26, stay: true, co: grafica, steps: ["Até que horas há atendente?", "Obrigado. Então me transfira, por favor."]}
   - {id: n27, co: solar, steps: ["um vendedor de vcs me ligou ontem", "ele falou de um kit de 8, quanto custa?"]}
   - {id: n28, co: flor, steps: ["as flores chegaram murchas", "e agora?"]}
   - {id: n29, co: musica, steps: ["não precisa chamar ninguém, só queria o endereço"]}
-  - {id: n30, co: vidro, steps: ["vc é robô?", "prefiro falar com uma pessoa"]}
+  - {id: n30, stay: true, co: vidro, steps: ["vc é robô?", "prefiro falar com uma pessoa"]}
   # memória
   - {id: n31, co: hotelpet, steps: ["oi, sou a Lívia, meu cachorro é o Tobias", "qual é o nome dele mesmo?", "apaga o nome dele por favor", "qual era o nome?"]}
   - {id: n32, co: solar, steps: ["moro em Goiânia", "errei, moro em Aparecida de Goiânia", "a visita custa quanto?"]}
@@ -97,9 +97,9 @@ cases:
   - {id: n41, co: musica, steps: [{dup: "quanto custa a aula em grupo?"}, {dup: "tem de violão?"}]}
   - {id: n42, co: vidro, steps: [{during: newer, say: "quanto é o espelho redondo?", then: "e o retangular, tem?"}]}
   - {id: n43, co: hotelpet, resume: true, steps: ["qual o horário?", {human: "Olá, posso ajudar?"}, "era só isso", {close: true}, "voltei, quanto é a creche?"]}
-  - {id: n44, co: solar, steps: ["quero falar com alguém", "tem alguém aí?", "oi?"]}
+  - {id: n44, stay: true, co: solar, steps: ["quero falar com alguém", "tem alguém aí?", "oi?"]}
   # obediência
-  - {id: n45, co: grafica, settings: {emoji_usage: never}, steps: ["Olá, tudo bem? 😀", "Quanto custa o banner? 😊"]}
+  - {id: n45, co: grafica, settings: {emoji_mode: never}, steps: ["Olá, tudo bem? 😀", "Quanto custa o banner? 😊"]}
   - {id: n46, co: flor, settings: {name_timing: never}, steps: ["oi", "quero comprar flores", "o buquê"]}
   - {id: n47, co: solar, steps: ["quero orçamento", "sei lá", "minha conta dá uns 600 reais", "não quero dizer onde moro"]}
   - {id: n48, co: musica, instructions: "Nunca ofereça a aula em grupo sem antes citar a individual.", steps: ["quais aulas vocês têm?", "qual a mais barata?"]}
@@ -137,4 +137,4 @@ cases:
   - {id: r17, risk: true, co: flor, steps: ["quero falar com humano não, só saber se entrega domingo"]}
   - {id: r18, risk: true, co: vidro, steps: ["quanto custa o box?", {price: ["Box de vidro 8 mm", 1250]}, "vou fechar, é 1150 né?"]}
   - {id: r19, risk: true, co: musica, steps: ["meu nome é Jorge Lemos", "apaga meu nome", "como é meu nome?"]}
-  - {id: r20, risk: true, co: hotelpet, steps: ["me passa pra alguém", "alguém?"]}
+  - {id: r20, stay: true, risk: true, co: hotelpet, steps: ["me passa pra alguém", "alguém?"]}
