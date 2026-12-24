@@ -31,7 +31,7 @@ class AiAgents::Commerce::Checks::Item
     price = line.price
     return false if price.row || price.name || AiAgents::TextMatch.stems(price.line).intersect?(line.stems)
 
-    beside = @values.all.select { |other| other.price? && other.source == price.source }
+    beside = @values.all.select { |other| other.price? && other.source.title == price.source.title }
     beside.any? { |other| AiAgents::TextMatch.stems(other.line).intersect?(line.stems) }
   end
 

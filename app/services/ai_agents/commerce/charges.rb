@@ -12,6 +12,8 @@ class AiAgents::Commerce::Charges
     /\bnao (?:esta\w* )?inclu\w+|\bpaga\w* (?:a |uma )?taxa\b|\b(?:ha|tem) (?:uma |um )?(?:taxa|acrescimo|adicional)\b/
   )
   UNIVERSAL = /\b(?:obrigatori\w+|tod[oa]s|sempre)\b/
+  # "Todo aluno passa pelo exame, R$ 35": charged from everybody, by whatever name.
+  EVERYBODY = /\btod[oa]s? (?:o |a |os |as )?(?:nov[oa]s? )?(?:alun|client|reserva|pedid|hosped|inscri|participant|pacient)\w*/
   OPTIONAL = /\b(?:opcion\w+|se (?:quiser|preferir|precisar|desejar)|caso (?:queira|precise|prefira|deseje)|quem (?:quiser|preferir|optar))\b/
   # Charged for each person or piece: how many is not for the system to decide.
   EACH = %r{\b(?:cada|por (?!pedido|evento|conta)\w+)\b|/|\(}
@@ -53,7 +55,10 @@ class AiAgents::Commerce::Charges
     return if own.match?(Regexp.union(OPTIONAL, PAYING)) || of_another_product?(value, quote.lines)
     return increase(value, quote) if value.kind == :on
 
-    added(value, quote, own) if value.price? && fee_words(value).match?(FEE)
+    return unless value.price?
+
+    charged = added(value, quote, own) if fee_words(value).match?(FEE)
+    charged || from_everybody(value, quote, own)
   end
 
   # A discount for this quantity or period, with nothing else to be told.
@@ -111,6 +116,10 @@ class AiAgents::Commerce::Charges
     return @freight.standing(value, quote, words: words, each: own.match?(EACH)) if words.match?(AiAgents::Commerce::Freight::WORDS)
 
     fee(value, quote, own) if own.match?(DUE)
+  end
+
+  def from_everybody(value, quote, own)
+    :possible if own.match?(EVERYBODY) && !@conditions.problem(value, AiAgents::Commerce::Line.of(value), quote.lines)&.misfit?
   end
 
   def increase(value, quote)

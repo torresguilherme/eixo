@@ -34,4 +34,10 @@ RSpec.describe AiAgents::Commerce::Contradictions do
     expect(any?('Fica em R$ 480,00. O frete sai grátis porque os itens passam de R$ 500.', *lines)).to be(true)
     expect(any?('Fica em R$ 480,00, com o desconto de 3 a 5 tendas.', *lines)).to be(false)
   end
+
+  it 'refuses a total beside parts that are not the ones in it' do
+    lines = [line('Plano noturno', 210, 1), line('Kit de boas-vindas', 45, 1)]
+    expect(any?('É o plano de R$ 160,00 mais o kit de R$ 45,00, totalizando R$ 255,00.', *lines)).to be(true)
+    expect(any?('É o plano de R$ 210,00 mais o kit de R$ 45,00, totalizando R$ 255,00.', *lines)).to be(false)
+  end
 end

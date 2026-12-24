@@ -89,7 +89,7 @@ companies:
     faq: []
     products: [["Granito Ocre (peça de 2 m²)", 210, null]]
     files:
-      - ["condicoes.txt", "Condições\n\nA instalação de granito custa R$ 62 por m². Serviços com menos de 5 m² são cobrados como 5 m².\n\nMatrícula de revendedor\n\nA matrícula de revendedor custa R$ 130.\n\nRevendedor antigo paga R$ 85 por ano de catálogo.\n\nNo granito, de 10 a 19 peças o desconto é de 6%, e de 20 peças em diante é de 11%. O desconto não entra em instalação nem frete.\n\nContrato de fornecimento: 15% de desconto a partir de 4 peças por mês."]
+      - ["condicoes.txt", "Condições\n\nA instalação de granito custa R$ 62 por m². Serviços com menos de 5 m² são cobrados como 5 m².\n\nMatrícula de revendedor\n\nA matrícula de revendedor custa R$ 130.\n\nRevendedor antigo paga R$ 85 por ano de catálogo.\n\nNo granito, de 10 a 19 peças o desconto é de 6%, e de 20 peças em diante é de 11%. O desconto não entra em instalação nem frete.\n\nTodo cliente novo passa por uma medição, R$ 45 por visita, feita antes da obra.\n\nContrato de fornecimento: 15% de desconto a partir de 4 peças por mês."]
       - ["frete.csv", "bairro;frete (R$);frete grátis a partir de (R$)\nCentro Alto;35;900\nVila Nova;50;1800\n"]
 new:
   - {id: n01, co: chale, say: ["quero o chalé ipê na sexta e no sábado, 2 noites em abril"], lines: [["Chalé Ipê", "780|Sexta e sábado", 1, 2]], total: 1560}

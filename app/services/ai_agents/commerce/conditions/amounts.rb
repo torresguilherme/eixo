@@ -55,7 +55,7 @@ class AiAgents::Commerce::Conditions::Amounts
   private
 
   def of_no_goods?(range, value)
-    range.time? || range.money? || (range.measure? && value.header.nil?)
+    range.time? || range.money? || ((range.measure? || range.age?) && value.header.nil?)
   end
 
   # In a sentence with several amounts, the range written for this one.

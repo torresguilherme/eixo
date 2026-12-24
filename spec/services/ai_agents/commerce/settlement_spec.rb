@@ -38,4 +38,10 @@ RSpec.describe AiAgents::Commerce::Settlement do
       end
     end
   end
+
+  it 'tells beside the total what the company charges from everybody' do
+    lines = [['granito ocre', '210|Granito', 2, 1]]
+    settlement = settle(companies.fetch('pedras'), { 'say' => ['2 peças do granito ocre, retiro aí'], 'lines' => lines })
+    expect(settlement.reply).to include('R$ 420,00', 'Todo cliente novo passa por uma medição')
+  end
 end

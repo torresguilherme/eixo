@@ -10,13 +10,17 @@ class AiAgents::Commerce::Contradictions
   PERSON = 'pessoa|adulto|crianca|aluno|peca|unidade|dia|noite|mes'.freeze
   EACH = /\A\s*(?:(?:para |por )?cada\b|por (?:#{PERSON})\b|(?:per|each) (?:adult|person|child|night|day)\b|each\b)/
 
+  # "A mensalidade de R$ 150, mais a matrícula de R$ 90, totalizando R$ 335".
+  MORE = /\bmais\b|\+/
+  SUM = /\b(?:somando|soma|totalizando)\b/
+
   def initialize(quotes)
     @lines = quotes.flat_map(&:lines)
     @totals = quotes.map(&:total)
   end
 
   def any?(text)
-    waives_what_it_charges?(text) || each_misstated?(text) || discount_not_given?(text)
+    waives_what_it_charges?(text) || each_misstated?(text) || discount_not_given?(text) || other_parts?(text)
   end
 
   private
@@ -37,6 +41,22 @@ class AiAgents::Commerce::Contradictions
       AiAgents::TextMatch.normalize(sentence).match?(DISCOUNTED) &&
         AiAgents::Guard::Money.scan(sentence).any? { |found| in?(of_several, found[:amount]) }
     end
+  end
+
+  # The amounts said to make up a total are not the ones in it, nor add up to it.
+  def other_parts?(text)
+    text.split(/(?<=[.!?\n;])\s/).any? do |sentence|
+      total, parts = AiAgents::Guard::Money.scan(sentence).pluck(:amount).partition { |amount| in?(@totals, amount) }
+      total.any? && sum?(sentence) && !made_of?(total, parts)
+    end
+  end
+
+  def made_of?(total, parts)
+    parts.size < 2 || in?(total, parts.sum) || parts.all? { |amount| in?(of_several + of_one, amount) }
+  end
+
+  def sum?(sentence)
+    [MORE, SUM].all? { |pattern| AiAgents::TextMatch.normalize_keeping_marks(sentence).match?(pattern) }
   end
 
   def charged?(fee)
