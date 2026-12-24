@@ -42,6 +42,9 @@ module AiAgents::Rules
     - Não repita valores sugeridos pelo cliente como contraoferta ou para negar um desconto. Informe a condição verificada ou diga que a equipe confirma.
   RULES
 
+  # When EIXO does the math (AiAgents::Commerce).
+  CALCULATED = ['faça a conta e informe o total', 'peça a conta em calculations e informe o total'].freeze
+
   HANDOVER = <<~RULES.strip.freeze
     - Uma dúvida pontual sem resposta não encerra o seu atendimento: responda o que souber, diga que a equipe confirma o resto e deixe handoff false. O sistema avisa a equipe e você continua ajudando.
     - Passe para a equipe (handoff true) quando o próximo passo depende de uma pessoa: o cliente pede uma pessoa, decide comprar ou marcar, negocia, reclama, tem problema com pedido ou pagamento, ou trata de algo sensível. Se o que ele quer ainda estiver confuso, peça um esclarecimento útil.

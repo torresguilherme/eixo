@@ -1,0 +1,91 @@
+# Motor comercial (beta.23). O modelo não participa: "lines" é o que ele pediria, e o EIXO lê o
+# preço, confere o caso e calcula. Valor = "quantia|palavras do trecho, da coluna ou do produto".
+# line: [item, valor, quantidade, vezes, [percentuais], mínimo cobrado]
+#
+# regression: conversas das baterias C e D da beta.22 (empresas em real_evaluation_beta22_round3 e
+# round4). new: empresas e frases escritas para esta fase, com o resultado esperado antes de rodar.
+regression:
+  - {id: d003, co: lavanderia, say: ["3 edredons de casal e 1 king, quanto fica?"], lines: [["edredom casal", "58|casal", 3, 1, ["10%|edredons"]], ["edredom king", "70|king", 1, 1, ["10%|edredons"]]], total: 219.6}
+  - {id: d010, co: locadora, say: ["quanto é a lavadora de alta pressão por 9 dias?"], lines: [["lavadora de alta pressão, semana", "290|Semana", 1, 1], ["lavadora de alta pressão, diárias", "70|Diária", 2, 1]], total: 430}
+  - {id: d011, co: locadora, say: ["quero a betoneira por 1 mês", "e se a obra fosse em Goianápolis, quanto daria aluguel mais transporte?"], lines: [["betoneira mês", "680|Mês", 1, 1], ["transporte para Goianápolis", "110|Goianápolis", 1, 1]], total: 790}
+  - {id: d012, co: locadora, say: ["Uma semana da lixadeira de parede, somando aluguel e caução, dá quanto na retirada?"], lines: [["lixadeira de parede semana", "250|Semana", 1, 1], ["caução lixadeira", "200|Caução", 1, 1]], total: 450}
+  - {id: d013, co: barco, say: ["somos 2 adultos, uma criança de 7 e um bebê de 2 anos. quanto fica o passeio das ilhas no domingo já com a taxa de embarque?"], lines: [["Passeio das Ilhas adulto", "120|sábado, domingo", 2, 1], ["Passeio das Ilhas criança", "120|sábado, domingo", 1, 1, ["50%|5 a 10"]], ["taxa de embarque", "6|embarque", 3, 1]], total: 318}
+  - {id: d016, co: barco, say: ["Queremos a lancha no sábado por 5 horas, 8 pessoas. Qual o valor?"], lines: [["lancha privativa 3 horas", "1100|3 horas", 1, 1], ["hora extra da lancha", "280|hora", 2, 1], ["acréscimo de sábado da lancha", "250|cr", 1, 1]], total: 1910}
+  - {id: d016-sem-acrescimo, co: barco, say: ["Queremos a lancha no sábado por 5 horas, 8 pessoas. Qual o valor?"], lines: [["lancha privativa 3 horas", "1100|3 horas", 1, 1], ["hora extra da lancha", "280|hora", 2, 1]], refused: dia da semana}
+  - {id: d020, co: natacao, say: ["hidro 2x por semana no plano trimestral, qual o valor do primeiro mes com matricula?"], lines: [["hidroginástica 2x", "165|Hidroginástica 2x", 1, 1, ["5%|Trimestral"]], ["matrícula", "70|Matrícula", 1, 1]], total: 226.75}
+  - {id: d021, co: natacao, say: ["quero entrar na natação 2x e colocar minha filha de 9 anos tb, no mensal. tem desconto? quanto dá por mês"], lines: [["natação adulto 2x", "190|adulto 2x", 1, 1], ["natação infantil 2x", "175|infantil", 1, 1, ["15%|mais barata"]]], total: 338.75}
+  - {id: d025, co: viveiro, say: ["150 metros quadrados de esmeralda entregue em Xaxim, quanto fica?"], lines: [["grama esmeralda", "12.5|100 a 299", 150, 1], ["frete da grama para Xaxim", "190|101 a 300", 1, 1]], total: 2065}
+  - {id: d025-frete, co: viveiro, say: ["150 metros quadrados de esmeralda entregue em Xaxim, quanto fica?"], lines: [["grama esmeralda", "12.5|100 a 299", 150, 1], ["frete da grama para Xaxim", "120|até 100", 1, 1]], refused: quantidade}
+  - {id: d027, co: viveiro, say: ["quero 40 m² de esmeralda em Chapecó, com plantio", "soma então a grama esmeralda, o frete e o plantio pra mim"], lines: [["grama esmeralda", "14|99", 40, 1], ["plantio de grama", "8|Plantio de grama", 40, 1, [], "400|mínimo"], ["frete da grama", "60|até 100", 1, 1]], total: 1020}
+  - {id: d035, co: barco, say: ["somos 6 adultos", "vai ser sabado, a gente quer gastar pouco"], lines: [["Passeio das Ilhas", "120|sábado, domingo", 6, 1]], total: 720}
+  - {id: d039, co: viveiro, say: ["50 metros de são carlos, qto ia dar só a grama?"], lines: [["grama são carlos", "16|são carlos", 50, 1]], total: 800}
+  - {id: d052, co: locadora, say: ["quero a betoneira por 3 dias"], lines: [["betoneira", "75|Diária", 3, 1]], total: 225}
+  - {id: d052-semana, co: locadora, say: ["quero a betoneira por 3 dias"], lines: [["betoneira", "310|Semana", 1, 1]], refused: dias}
+  - {id: d052-teto, co: locadora, say: ["quero a betoneira por 5 dias"], lines: [["betoneira", "75|Diária", 5, 1]], refused: não cobra mais}
+  - {id: d052-teto-certo, co: locadora, say: ["quero a betoneira por 5 dias"], lines: [["betoneira", "310|Semana", 1, 1]], total: 310}
+  - {id: d055, co: barco, say: ["vamos em 4 e todo mundo quer, quanto dá só de snorkel?"], lines: [["aluguel de snorkel", "20|snorkel", 4, 1]], total: 80}
+  - {id: d065, co: viveiro, say: ["800 m² de grama esmeralda em Chapecó, quanto fica com o frete?"], lines: [["grama esmeralda", "11|300", 800, 1]], total: 8800}
+  - {id: d065-faixa, co: viveiro, say: ["800 m² de grama esmeralda em Chapecó, quanto fica com o frete?"], lines: [["grama esmeralda", "14|99", 800, 1]], refused: quantidade}
+  - {id: e002, co: churrasco, say: ["festa na sexta aqui em Campina, menu Fazenda: 32 adultos, 8 crianças entre 6 e 11 anos e 3 pequenos de 4 anos. fica quanto?"], lines: [["Fazenda adultos", "85|40 a 79", 32, 1], ["Fazenda crianças", "85|40 a 79", 8, 1, ["50%|6 aos 11"]]], total: 3060}
+  - {id: e002-faixa, co: churrasco, say: ["festa na sexta aqui em Campina, menu Fazenda: 32 adultos, 8 crianças entre 6 e 11 anos e 3 pequenos de 4 anos. fica quanto?"], lines: [["Fazenda adultos", "92|Até 39", 32, 1], ["Fazenda crianças", "92|Até 39", 8, 1, ["50%|6 aos 11"]]], refused: quantidade}
+  - {id: e003, co: churrasco, say: ["quero o sertão numa quarta normal, 25 adultos, em campina grande. quanto sai?"], lines: [["cardápio Sertão", "68|Até 39", 25, 1, ["8%|terça a quinta"]]], total: 1564}
+  - {id: e003-domingo, co: churrasco, say: ["quero o sertão numa quarta normal, 25 adultos, em campina grande. quanto sai?", "e esse mesmo grupo no domingo?"], lines: [["cardápio Sertão", "68|Até 39", 30, 1, ["10%|domingos"]]], total: 2244}
+  - {id: e003-sexta, co: churrasco, say: ["quero o sertão numa sexta, 25 adultos. quanto sai?"], lines: [["cardápio Sertão", "68|Até 39", 25, 1, ["8%|terça a quinta"]]], refused: dia da semana}
+  - {id: e005, co: churrasco, say: ["Vamos ser 60 adultos. O garçom é cobrado? E a louça pra todo mundo, quanto dá?"], lines: [["kit louça", "7|mais de 50", 60, 1]], total: 420}
+  - {id: e005-lista, co: churrasco, say: ["Vamos ser 60 adultos. O garçom é cobrado? E a louça pra todo mundo, quanto dá?"], lines: [["kit louça", "9|Kit louça (", 60, 1]], refused: para esta quantidade}
+  - {id: e005-limite, co: churrasco, say: ["50 kits de louça, quanto?"], lines: [["kit louça", "7|mais de 50", 50, 1]], refused: quantidade}
+  - {id: e007, co: churrasco, say: ["São 50 adultos na sexta, mas 10 não comem carne. Queria o Fazenda pros outros e o Horta pra esses 10, em Campina Grande. Quanto fica o cardápio de todos?"], lines: [["cardápio Fazenda", "85|40 a 79", 40, 1], ["cardápio Horta", "58|Até 39", 10, 1]], total: 3980}
+  - {id: e008, co: creche_pet, say: ["oi, 4 noites de hotel em setembro pra um cachorro de 14 kg, qual o preço?", "e se vcs buscarem e trouxerem ele aqui em Juiz de Fora, vai pra quanto?"], lines: [["pernoite porte médio", "110|Pernoite comum", 1, 4], ["leva e traz em Juiz de Fora", "15|Juiz de Fora", 1, 2]], total: 470}
+  - {id: e008-cidade, co: creche_pet, say: ["4 noites de hotel em setembro pra um cachorro de 14 kg, com leva e traz em Matias Barbosa?"], lines: [["leva e traz", "15|Juiz de Fora", 1, 2]], refused: cidade}
+  - {id: e010, co: creche_pet, say: ["Vou viajar em maio e minha cachorrinha de 6 quilos ficaria 8 noites. Tem desconto? Qual o total, e o banho na saída é pago?"], lines: [["pernoite porte pequeno", "90|Pernoite comum", 1, 8, ["10%|7 noites"]]], total: 648}
+  - {id: e010-alta, co: creche_pet, say: ["minha cachorrinha de 6 quilos ficaria 8 noites em julho. Tem desconto?"], lines: [["pernoite porte pequeno", "120|alta temporada", 1, 8, ["10%|7 noites"]]], refused: periodo}
+  - {id: e011, co: creche_pet, say: ["tenho dois, um de 7kg e outro de 20kg, 3 noites em agosto. qto fica os dois juntos?"], lines: [["pernoite porte médio", "110|Pernoite comum", 1, 3], ["pernoite porte pequeno", "90|Pernoite comum", 1, 3, ["20%|mais leve"]]], total: 546}
+  - {id: e011-critica, co: creche_pet, say: ["tenho dois, um de 7kg e outro de 20kg, 3 noites em agosto. qto fica os dois juntos?"], lines: [["pernoite porte médio", "145|alta temporada", 1, 3], ["pernoite porte pequeno", "120|alta temporada", 1, 3, ["20%|mais leve"]]], refused: periodo}
+  - {id: e011-julho, co: creche_pet, say: ["um cachorro de 20kg, 3 noites em julho, quanto fica?"], lines: [["pernoite porte médio", "110|Pernoite comum", 1, 3]], refused: para esta data}
+  - {id: e011-sem-data, co: creche_pet, say: ["um cachorro de 20kg, 3 noites, quanto fica?"], lines: [["pernoite porte médio", "145|alta temporada", 1, 3]], asks: periodo}
+  - {id: e012, co: creche_pet, say: ["vou usar uns 12 dias de creche no mês, quanto economizo no pacote em vez de pagar avulso?"], lines: [["diária avulsa de creche", "65|avulsa", 12, 1]], total: 780}
+  - {id: e018, co: creche_pet, say: ["vou num casório em março, saio sexta e só volto domingo de noitão, cês ficam com meu pinscher?"], lines: [["pernoite porte pequeno", "120|alta temporada", 1, 2]], refused: periodo}
+  - {id: sinal, co: viveiro, say: ["quero 120 m² de esmeralda. quanto é o sinal?"], lines: [["grama esmeralda", "12.5|100 a 299", 120, 1, ["30%|sinal"]]], total: 450}
+companies:
+  chale:
+    name: Chalés Pedra Alta
+    about: "Chalés para casais e famílias em Gonçalves - MG."
+    settings: {payment_methods: "Pix com 5% de desconto, cartão em até 4x sem juros."}
+    faq: [["Tem café da manhã?", "Sim, a cesta de café custa R$ 38 por pessoa, por dia."]]
+    products: [["Chalé Araucária", 420, null], ["Chalé Ipê", 560, null], ["Lenha (feixe)", 25, 40]]
+    files:
+      - ["tarifas.csv", "Chalé;Domingo a quinta;Sexta e sábado;Alta temporada\nAraucária;R$ 420;R$ 590;R$ 740\nIpê;R$ 560;R$ 780;R$ 960\n"]
+      - ["regras.txt", "Hospedagem\n\nA alta temporada é de 1 de junho a 31 de agosto. Nela o mínimo são 2 noites.\n\nQuem fica 5 noites ou mais tem 12% de desconto nas diárias. Lenha e café ficam fora do desconto.\n\nPet paga taxa única de R$ 80.\n\nHóspede extra: R$ 95 por noite."]
+  grafica:
+    name: Gráfica Ponto e Vírgula
+    about: "Impressos rápidos em Joinville - SC."
+    settings: {delivery_info: "Entrega: Joinville R$ 15; Araquari R$ 28; Garuva R$ 45.", payment_methods: "Pix, cartão e boleto. No boleto há acréscimo de 3%."}
+    faq: [["Fazem arte?", "Sim, a criação da arte custa R$ 70 por modelo."]]
+    products: [["Adesivo redondo 5 cm (unidade)", 1.2, null], ["Banner lona (m²)", 68, null], ["Cartão de visita (cento)", 45, null], ["Crachá PVC", 14, null]]
+    files:
+      - ["adesivos.txt", "Tabela de adesivos\n\nAdesivo redondo 5 cm: até 199 unidades, R$ 1,20 cada; de 200 a 499 unidades, R$ 0,95 cada; 500 unidades ou mais, R$ 0,70 cada.\n\nPedido urgente, para o dia seguinte, tem acréscimo de 25% sobre os impressos.\n\nBanner: cobrança mínima de R$ 90 por peça.\n\nNo crachá, empresas com contrato pagam R$ 11 cada."]
+new:
+  - {id: n01, co: chale, say: ["quero o chalé ipê na sexta e no sábado, 2 noites em abril"], lines: [["Chalé Ipê", "780|Sexta e sábado", 1, 2]], total: 1560}
+  - {id: n02, co: chale, say: ["quero o chalé ipê na sexta e no sábado, 2 noites em julho"], lines: [["Chalé Ipê", "780|Sexta e sábado", 1, 2]], refused: para esta data}
+  - {id: n03, co: chale, say: ["quero o chalé ipê, 2 noites em 14/07"], lines: [["Chalé Ipê", "960|Alta temporada", 1, 2]], total: 1920}
+  - {id: n04, co: chale, say: ["chalé araucária 5 noites em julho pra dois, com cesta de café todos os dias"], lines: [["Chalé Araucária", "740|Alta temporada", 1, 5, ["12%|5 noites"]], ["cesta de café", "38|cesta", 2, 5]], total: 3636}
+  - {id: n05, co: chale, say: ["chalé araucária 5 noites em julho pra dois, com cesta de café todos os dias"], lines: [["Chalé Araucária", "740|Alta temporada", 1, 5, ["12%|5 noites"]], ["cesta de café", "38|cesta", 2, 5, ["12%|5 noites"]]], refused: desconto cobre}
+  - {id: n06, co: chale, say: ["chalé araucária 3 noites em julho"], lines: [["Chalé Araucária", "740|Alta temporada", 1, 3, ["12%|5 noites"]]], refused: quantidade}
+  - {id: n07, co: chale, say: ["chalé araucária de segunda a quarta em maio, e vou levar meu cachorro"], lines: [["Chalé Araucária", "420|Domingo a quinta", 1, 2], ["taxa de pet", "80|Pet", 1, 1]], total: 920}
+  - {id: n08, co: chale, say: ["quanto fica o ipê 3 noites?"], lines: [["Chalé Ipê", "780|Sexta e sábado", 1, 3]], asks: dia da semana}
+  - {id: n09, co: chale, say: ["2 noites no ipê em julho, no pix"], lines: [["Chalé Ipê", "960|Alta temporada", 1, 2, ["5%|Pix"]]], total: 1824}
+  - {id: n10, co: chale, say: ["4 noites no araucária em agosto"], lines: [["Chalé Ipê", "960|Alta temporada", 1, 4]], refused: outro produto}
+  - {id: n11, co: grafica, say: ["300 adesivos redondos, quanto?"], lines: [["adesivo redondo 5 cm", "0.95|200 a 499", 300, 1]], total: 285}
+  - {id: n12, co: grafica, say: ["300 adesivos redondos, quanto?"], lines: [["adesivo redondo 5 cm", "1.2|até 199", 300, 1]], refused: quantidade}
+  - {id: n13, co: grafica, say: ["300 adesivos redondos, quanto?"], lines: [["adesivo redondo 5 cm", "1.2|(unidade)", 300, 1]], refused: para esta quantidade}
+  - {id: n14, co: grafica, say: ["preciso de 500 adesivos redondos pra amanhã, urgente. entrega em Araquari"], lines: [["adesivo redondo 5 cm", "0.7|500 unidades", 500, 1, ["25%|urgente"]], ["entrega Araquari", "28|Araquari", 1, 1]], total: 465.5}
+  - {id: n15, co: grafica, say: ["preciso de 500 adesivos redondos, entrega em Garuva"], lines: [["adesivo redondo 5 cm", "0.7|500 unidades", 500, 1], ["entrega", "28|Araquari", 1, 1]], refused: cidade}
+  - {id: n16, co: grafica, say: ["um banner de 1 metro quadrado"], lines: [["banner lona", "68|Banner", 1, 1, [], "90|mínima"]], total: 90}
+  - {id: n17, co: grafica, say: ["vinte crachás e a arte"], lines: [["crachá PVC", "14|Crachá", 20, 1], ["criação da arte", "70|arte", 1, 1]], total: 350}
+  - {id: n18, co: grafica, say: ["vinte crachás"], lines: [["crachá PVC", "14|Crachá", 200, 1]], refused: quantidade}
+  - {id: n19, co: grafica, say: ["quero 30 crachás", "na verdade são 45 crachás"], lines: [["crachá PVC", "14|Crachá", 30, 1]], refused: quantidade}
+  - {id: n20, co: grafica, say: ["quero 30 crachás", "na verdade são 45 crachás"], lines: [["crachá PVC", "14|Crachá", 45, 1]], total: 630}
+  - {id: n21, co: grafica, say: ["3 centos de cartão de visita no boleto"], lines: [["cartão de visita", "45|Cartão de visita", 3, 1, ["3%|boleto"]]], total: 139.05}
+  - {id: n22, co: grafica, say: ["3 centos de cartão de visita"], lines: [["cartão de visita", "14|Crachá", 3, 1]], refused: não é de}
+  - {id: n23, co: grafica, say: ["20 crachás e 2 banners de 3 m² cada"], lines: [["crachá PVC", "14|Crachá", 20, 1], ["banner lona", "68|Banner", 6, 1]], total: 688}
+  - {id: n24, co: grafica, say: ["10 crachás, entrega aqui em Joinville"], lines: [["crachá PVC", "14|Crachá", 10, 1], ["entrega Joinville", "15|Joinville", 1, 1]], total: 155}

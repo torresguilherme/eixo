@@ -32,7 +32,9 @@ class AiAgents::Guard::Sensitive
   WRITTEN = { undo: /devol|reembols|estorn|cancel/, bargain: /descont|promoc|cupom|abat/ }.freeze
   LEAVES = Regexp.union(DEFERRED, NEGATED, /\b(?:depende|infelizmente|alguem|atendente|pessoa|gerente|responsavel)\b/)
 
-  def initialize(sources:, customer_text:)
+  # discounted: EIXO worked out a discount the company wrote, which answers who asked for one.
+  def initialize(sources:, customer_text:, discounted: false)
+    @discounted = discounted
     @sources = sources.values
     @customer = sentences(standing(customer_text.to_s).gsub('?', ' ?')).join(' ')
   end
@@ -47,6 +49,7 @@ class AiAgents::Guard::Sensitive
   private
 
   def settled_by_team?
-    MATTERS.any? { |matter, words| @customer.match?(words) && !(WRITTEN[matter] && supported?(WRITTEN[matter])) }
+    matters = @discounted ? MATTERS.except(:bargain) : MATTERS
+    matters.any? { |matter, words| @customer.match?(words) && !(WRITTEN[matter] && supported?(WRITTEN[matter])) }
   end
 end

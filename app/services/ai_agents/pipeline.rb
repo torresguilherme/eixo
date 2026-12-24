@@ -12,10 +12,11 @@
 # (AiProviders::Capabilities). Anything else raises AiProviders::Completion::Error.
 class AiAgents::Pipeline
   include AiAgents::ReplyRepair
+  include AiAgents::CommercialTurn
 
   Stopped = Class.new(StandardError)
   Result = Struct.new(:action, :reply, :handoff_reason, :codes, :parsed, :facts, :state, :changed_keys, :usage, :accepted_source_ids,
-                      keyword_init: true) do
+                      :settlement, :lookups, keyword_init: true) do
     def handoff?
       action == :handoff
     end
@@ -72,15 +73,16 @@ class AiAgents::Pipeline
     loop do
       response = ask(messages)
       parsed, verdict = evaluate(response.content)
+      next messages += look_up(parsed, response.content) if look_up_first?(parsed)
       return conclude(parsed, verdict) if acceptable?(parsed, verdict)
 
       @codes |= codes = verdict ? verdict.codes : ['invalid_format']
       mended = mend(parsed, codes)
       return mended if mended
+
       break unless regenerate?
 
-      @usage[:regenerations] += 1
-      messages += AiAgents::Guard::Feedback.retry_messages(response.content, codes, written: written_about(parsed, codes))
+      messages += try_again(parsed, response.content, codes)
     end
     salvage(parsed) || safe_handoff
   end
@@ -95,6 +97,7 @@ class AiAgents::Pipeline
     parsed = AiAgents::ResponseParser.parse(content)
     return unless parsed
 
+    parsed = settle(parsed)
     parsed = AiAgents::TeamPromise.apply(AiAgents::PersonRequest.apply(parsed, @context.customer_text))
     parsed = check_silence(parsed) if parsed[:no_reply]
     parsed = keep_handover(parsed) if parsed
@@ -129,8 +132,7 @@ class AiAgents::Pipeline
       attempts += 1
       @usage[:calls] += 1
       @usage[:attempts] += 1
-      response = completion.call(messages: messages, schema: AiAgents::ResponseParser::SCHEMA,
-                                 max_output_tokens: @limits.max_output_tokens)
+      response = completion.call(messages: messages, schema: schema, max_output_tokens: @limits.max_output_tokens)
       record_usage(response)
       response
     rescue AiProviders::Completion::Error => e
@@ -190,7 +192,7 @@ class AiAgents::Pipeline
   end
 
   def finish(parsed, verdict)
-    @accepted_source_ids = parsed[:claims].pluck(:source).uniq & @context.sources.keys if verdict.ok? && verdict.reply.present?
+    @accepted_source_ids = cited(parsed) & @context.sources.keys if verdict.ok? && verdict.reply.present?
     changed = @facts.apply(parsed[:facts], evidence: @context.customer_text, message_id: @message_id, now: @now)
     verdict.reply = worded(parsed, verdict.reply)
     @codes |= verdict.codes
@@ -217,7 +219,8 @@ class AiAgents::Pipeline
 
   def result(action, reply:, reason: nil, parsed: nil, changed: [])
     Result.new(action: action, reply: reply, handoff_reason: reason, codes: @codes, parsed: parsed, facts: @facts,
-               state: @state, changed_keys: changed | @facts.requested_keys, usage: @usage, accepted_source_ids: @accepted_source_ids || [])
+               state: @state, changed_keys: changed | @facts.requested_keys, usage: @usage, accepted_source_ids: @accepted_source_ids || [],
+               settlement: @settlement, lookups: @toolbox&.log)
   end
 
   def request_timeout

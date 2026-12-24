@@ -28,7 +28,18 @@ module AiAgents::Places
   NOT_PLACES = /\A(?:pix|boleto|cartao|segunda|terca|quarta|quinta|sexta|sabado|domingo|natal|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|
                 setembro|outubro|novembro|dezembro|instagram|whatsapp|google|brasil|r|p|mei|cnpj|cpf|nota|plano|kit|pacote|combo|procon)\b/x
 
+  PART_OF = /\A(?:(?:centro|zona \w+|regiao central|cidade) d[eoa]|bairro(?: d[eoa])?) /
+
   module_function
+
+  # "Caxias" for Caxias do Sul, "Curitiba PR" for Curitiba, "centro de Curitiba"; never
+  # Aparecida de Goiânia for Goiânia.
+  def within?(place, written)
+    place = place.sub(PART_OF, '')
+    written.any? do |name|
+      place == name || place.match?(/\A#{Regexp.escape(name)} [a-z]{2}\z/) || (place.length > 3 && name.start_with?("#{place} "))
+    end
+  end
 
   # Normalized names, in the order they appear.
   def in(text, except: [])

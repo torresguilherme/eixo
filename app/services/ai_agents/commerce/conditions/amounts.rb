@@ -1,0 +1,86 @@
+# "10 a 29 peças", "Peso: acima de 10 kg até 25 kg", "7 noites ou mais", "de 5 a 10 anos".
+class AiAgents::Commerce::Conditions::Amounts
+  Problem = AiAgents::Commerce::Conditions::Problem
+  # "A partir de R$ 200" is a condition; "R$ 7 cada" is the value itself.
+  OWN_AMOUNT = /(?<!de |que |a )r\$\s?\d[\d.,]*(?=\s(?!em diante))/
+  OLDEST = 120
+
+  def initialize(kase)
+    @case = kase
+  end
+
+  def problem(value, line, lines)
+    wrong = ranges(value).find { |range| !fits?(range, line, lines) }
+    return refused(wrong, value) if wrong
+
+    Problem.of(:misfit, 'medida', value) if row_ranges(value).any? { |range| measured(range, line).any? && !fits?(range, line, lines) }
+  end
+
+  # The quantities a value is written for: its column for a cell, else its sentence.
+  def ranges(value)
+    text = value.scope.gsub(OWN_AMOUNT, ' ')
+    text.split(/[;(]/).filter_map { |part| AiAgents::Commerce::AmountRange.in(part) }
+  end
+
+  # Written for a quantity of goods, and this is it.
+  def made_for?(value, line, lines)
+    ranges = ranges(value)
+    ranges.any? && ranges.all? { |range| !range.time? && !range.money? && fits?(range, line, lines) }
+  end
+
+  private
+
+  def refused(range, value)
+    unknown = range.age? && @case.numbers.none? { |number| number < OLDEST }
+    unknown ? Problem.of(:unsure, 'idade', value) : Problem.of(:misfit, 'quantidade', value)
+  end
+
+  # The other cells of the row that are not prices.
+  def row_ranges(value)
+    Array(value.row).reject { |header, cell| header == value.header || cell.to_s.include?('R$') }
+                    .filter_map { |_, cell| AiAgents::Commerce::AmountRange.in(AiAgents::TextMatch.normalize_keeping_marks(cell)) }
+  end
+
+  def fits?(range, line, lines)
+    numbers = numbers_for(range, line, lines)
+    numbers.empty? || numbers.any? { |number| range.cover?(number) }
+  end
+
+  def numbers_for(range, line, lines)
+    return [lines.sum(&:gross)] if range.money?
+    return periods(line) if range.time?
+    return measured(range, line) | @case.numbers if range.age?
+
+    goods(range, counted(line, lines), line)
+  end
+
+  # "Até 25 kg" is the weight the customer said, unless the goods themselves are sold by it.
+  def goods(range, count, line)
+    return count if !range.measure? || @case.in_unit(range.unit).intersect?(count)
+
+    measured(range, line).presence || count
+  end
+
+  def periods(line)
+    [line.times, line.quantity].select { |number| number > 1 }.presence || [@case.days].compact
+  end
+
+  def measured(range, line)
+    return [] if range.unit.nil?
+
+    @case.in_unit(range.unit, line.item).presence || @case.in_unit(range.unit)
+  end
+
+  # All the lines at that price or with that percentage together. A fee is one, and its range is
+  # of the goods it goes with.
+  def counted(line, lines)
+    same, others = lines.partition { |other| together?(line, other) }.map { |part| part.map(&:quantity) }
+    return [same.sum] if same.sum > 1
+
+    others.select { |number| number > 1 }.presence || [same.sum]
+  end
+
+  def together?(line, other)
+    other.price == line.price || line.adjust.intersect?(other.adjust)
+  end
+end

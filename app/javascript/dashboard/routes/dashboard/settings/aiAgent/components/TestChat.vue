@@ -3,6 +3,7 @@ import { ref, shallowRef, nextTick, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRunLabels } from '../useRunLabels';
 import Button from 'dashboard/components-next/button/Button.vue';
+import CalculationList from './CalculationList.vue';
 
 const props = defineProps({
   agentName: { type: String, default: '' },
@@ -307,6 +308,12 @@ watch(() => props.resetKey, restart);
               <dd>{{ message.diagnostics.codes.join(', ') }}</dd>
             </template>
           </dl>
+          <CalculationList
+            v-if="openDetails === index"
+            class="mt-2"
+            :calculations="message.diagnostics.calculations"
+            :lookups="message.diagnostics.lookups"
+          />
         </div>
       </template>
       <div

@@ -5,6 +5,7 @@ import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import ConversationAPI from 'dashboard/api/conversations';
 import Button from 'dashboard/components-next/button/Button.vue';
+import CalculationList from 'dashboard/routes/dashboard/settings/aiAgent/components/CalculationList.vue';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 
 const props = defineProps({
@@ -165,12 +166,17 @@ onUnmounted(() => {
       </details>
     </template>
     <details
-      v-if="suggestion?.sources?.length || suggestion?.guard_codes?.length"
+      v-if="
+        suggestion?.sources?.length ||
+        suggestion?.calculations?.length ||
+        suggestion?.guard_codes?.length
+      "
       class="text-xs text-n-slate-11"
     >
       <summary class="cursor-pointer">
         {{ t('AI_AGENT.SUGGESTION.DIAGNOSTICS') }}
       </summary>
+      <CalculationList :calculations="suggestion.calculations || undefined" />
       <ul class="m-0 break-words ps-4">
         <li v-for="source in suggestion.sources" :key="source.code">
           {{ source.title }}

@@ -10,7 +10,9 @@
 class AiAgents::Guard::Applicability
   SENTENCE = AiAgents::CommercialFacts::SENTENCE
 
-  def initialize(sources:, customer_text:, said:, city: nil, names: [])
+  # settled: values AiAgents::Commerce checked against the case already.
+  def initialize(sources:, customer_text:, said:, city: nil, names: [], settled: []) # rubocop:disable Metrics/ParameterLists
+    @settled = settled
     @sources = sources.values
     @facts = AiAgents::CommercialFacts.new(@sources).all
     @prices = sources.values.select { |source| source.kind == 'catalog' }.map(&:price)
@@ -54,7 +56,8 @@ class AiAgents::Guard::Applicability
   # The rows of a price table whose price for another quantity was given.
   def other_quantity(reply)
     amounts = AiAgents::Guard::WrittenAmounts.new(sources: @sources, reply: reply, customer_text: @customer_text, said: @said)
-    AiAgents::Guard::Money.scan(reply).filter_map { |found| amounts.misplaced(found) }.uniq
+    unsettled = AiAgents::Guard::Money.scan(reply).reject { |found| @settled.include?([:money, found[:amount]]) }
+    unsettled.filter_map { |found| amounts.misplaced(found) }.uniq
   end
 
   # Charged a fee the company waives on that purchase: every total of the reply is wrong.
@@ -113,7 +116,7 @@ class AiAgents::Guard::Applicability
 
   def misapplied_in(sentence, before)
     AiAgents::CommercialFacts.values(sentence).filter_map do |value|
-      next if list_price?(value)
+      next if list_price?(value) || @settled.include?(value)
 
       facts = about(value, sentence)
       facts.first if facts.any? && facts.none? { |fact| applies?(fact, value, sentence, before) }
@@ -129,9 +132,14 @@ class AiAgents::Guard::Applicability
     stems = AiAgents::TextMatch.stems(sentence)
     asked = AiAgents::TextMatch.stems(@customer_text)
     facts = @facts.select { |fact| fact.value == value }
-    facts = facts.select { |fact| shares_subject?(fact, stems | asked) } if value.first == :free
+    facts = same_exemption(facts, sentence, stems | asked) if value.first == :free
     scores = facts.index_with { |fact| (fact.stems & stems).size + ((fact.stems & asked).size * 0.5) }
     scores.select { |_, score| score == scores.values.max }.keys
+  end
+
+  def same_exemption(facts, sentence, stems)
+    @exemptions ||= AiAgents::Guard::Exemptions.new(@sources)
+    facts.select { |fact| shares_subject?(fact, stems) && !@exemptions.another?(fact, sentence) }
   end
 
   def shares_subject?(fact, stems)
@@ -226,15 +234,8 @@ class AiAgents::Guard::Applicability
     [AiAgents::Places.typed(@said).last || (AiAgents::Places.canonical(@city) if @city.present?)].compact
   end
 
-  PART_OF = /\A(?:(?:centro|zona \w+|regiao central|cidade) d[eoa]|bairro(?: d[eoa])?) /
-
-  # "Caxias" for Caxias do Sul, "Curitiba PR" for Curitiba, "centro de Curitiba"; never
-  # Aparecida de Goiânia for Goiânia.
   def within?(place, written)
-    place = place.sub(PART_OF, '')
-    written.any? do |name|
-      place == name || place.match?(/\A#{Regexp.escape(name)} [a-z]{2}\z/) || (place.length > 3 && name.start_with?("#{place} "))
-    end
+    AiAgents::Places.within?(place, written)
   end
 
   def names_in(sentence)

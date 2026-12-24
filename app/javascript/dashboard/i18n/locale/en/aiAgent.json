@@ -192,7 +192,10 @@
         "REPEATED_ASK": "insisted on a question",
         "PERSONAL_BEFORE_ANSWER": "asked for data before answering",
         "TOO_LONG": "text shortened",
-        "NEEDS_TEAM": "settled something only the team can"
+        "NEEDS_TEAM": "settled something only the team can",
+        "CALCULATION_REFUSED": "calculation with a value that is not for the case",
+        "ALTERED_TOTAL": "total that is not the calculated one",
+        "WRONG_CONTEXT": "true information for another case"
       },
       "CHECKED": "Stopped by the checks: {list}"
     },
@@ -1054,6 +1057,30 @@
       "TEAM_RESUMES_HELP": "The agent does not answer while the team has the conversation. It returns if you give it back, or if the customer brings a new request after the closing.",
       "OFF_HELP": "The agent does not answer in this conversation, not even after closing, until you give it back.",
       "ERROR": "Could not change who answers. Try again."
+    },
+    "CALCULATIONS": {
+      "TITLE": "Totals worked out by EIXO",
+      "TOTAL": "Total: {total}",
+      "LINE": "{item}: {quantity} × {price}",
+      "LINE_TIMES": "{item}: {quantity} × {times} × {price}",
+      "OFF": "{percent}% off",
+      "ON": "{percent}% extra",
+      "PART": "{percent}% of the amount",
+      "MINIMUM": "minimum charge: {price}",
+      "SOURCE": "price from {source}",
+      "REFUSED": "Not worked out: one of the values is not for this request.",
+      "MISSING": "Not worked out, still to know: {list}",
+      "LOOKUPS": "Lookups by the agent",
+      "FOUND": "{query}: {titles}",
+      "NOTHING": "nothing found",
+      "NEEDS": {
+        "age": "age",
+        "period": "date",
+        "weekday": "day of the week",
+        "city": "city",
+        "payment": "payment method",
+        "audience": "kind of customer"
+      }
     }
   }
 }

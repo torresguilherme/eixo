@@ -16,6 +16,8 @@ module AiAgents::Guard::Feedback
     'wrong_context' => 'um valor, prazo ou gratuidade foi dito fora do caso em que vale (cidade, forma de pagamento, pedido mínimo, público ' \
                        'ou período); na mesma frase, diga a condição que está escrita e, se o caso do cliente for outro ou não estiver claro, ' \
                        'diga que a equipe confirma para ele',
+    'calculation_refused' => 'uma conta não pôde ser feita com os valores e as quantidades indicados',
+    'altered_total' => 'um valor do reply não é o que o sistema calculou; use {{t1}} no lugar do valor',
     'payment_claim' => 'diz que um pagamento foi confirmado; você não confirma pagamentos',
     'action_claim' => 'diz que você executou uma ação; você não executa ações',
     'needs_team' => 'o cliente trouxe algo que só a equipe resolve (pagamento, situação do pedido, estorno, reserva ou desconto); ' \
@@ -42,12 +44,14 @@ module AiAgents::Guard::Feedback
 
   # What the model reads after a refused answer.
   # written: what the company says about a value used out of its case.
-  def retry_messages(previous, codes, written: [])
+  # notes: why a calculation was refused (AiAgents::Commerce::Settlement).
+  def retry_messages(previous, codes, written: [], notes: nil)
     reasons = codes.filter_map { |code| REASONS[code] }.uniq
     [{ role: 'assistant', content: previous.to_s.truncate(2000) },
      { role: 'system', content: "O sistema recusou essa resposta porque #{reasons.join('; ')}. Escreva outra resposta, " \
                                 'no mesmo formato JSON, corrigindo isso e mantendo a parte que puder responder com segurança. ' \
                                 "#{"A empresa escreveu: #{written.map(&:to_json).join('; ')}. " if written.any?}" \
+                                "#{"Sobre as contas: #{notes.join('; ')}. " if notes.present?}" \
                                 'Uma pergunta repetida pode ser omitida sem transferir. Se faltar informação, ' \
                                 'explique o que a equipe precisa confirmar.' }]
   end

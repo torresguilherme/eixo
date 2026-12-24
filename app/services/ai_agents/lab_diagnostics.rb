@@ -16,7 +16,7 @@ class AiAgents::LabDiagnostics
       codes: @result.codes, retrieved_sources: retrieved_sources, cited_sources: cited_sources,
       memory_keys: @context.memory_keys, changed_facts: @result.changed_keys,
       rules: @agent.rules, emoji_mode: @agent.emoji_mode, name_timing: @agent.name_timing
-    }
+    }.merge(AiAgents::Commerce::Evidence.of(@result))
   end
 
   private

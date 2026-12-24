@@ -7,6 +7,7 @@ import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Button from 'dashboard/components-next/button/Button.vue';
+import CalculationList from './CalculationList.vue';
 import { useRunLabels } from '../useRunLabels';
 
 const props = defineProps({
@@ -318,6 +319,10 @@ onMounted(() => load());
                 .join(', ')
             }}
           </p>
+          <CalculationList
+            :calculations="detail.evidence.calculations"
+            :lookups="detail.evidence.lookups"
+          />
           <RouterLink
             v-if="detail.conversation_id"
             class="w-fit text-n-blue-11 underline"

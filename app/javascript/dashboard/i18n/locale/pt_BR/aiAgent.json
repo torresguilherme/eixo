@@ -192,7 +192,10 @@
         "REPEATED_ASK": "insistiu numa pergunta",
         "PERSONAL_BEFORE_ANSWER": "pediu dados antes de responder",
         "TOO_LONG": "texto encurtado",
-        "NEEDS_TEAM": "resolveu sozinho algo que é da equipe"
+        "NEEDS_TEAM": "resolveu sozinho algo que é da equipe",
+        "CALCULATION_REFUSED": "conta com um valor que não serve para o caso",
+        "ALTERED_TOTAL": "total diferente do calculado",
+        "WRONG_CONTEXT": "informação certa para outro caso"
       },
       "CHECKED": "Barrado na conferência: {list}"
     },
@@ -1054,6 +1057,30 @@
       "TEAM_RESUMES_HELP": "O agente não responde enquanto a conversa estiver com a equipe. Ele volta se você devolver, ou se o cliente trouxer um novo pedido depois do encerramento.",
       "OFF_HELP": "O agente não responde nesta conversa, nem depois do encerramento, até você devolver o atendimento a ele.",
       "ERROR": "Não foi possível mudar quem atende. Tente de novo."
+    },
+    "CALCULATIONS": {
+      "TITLE": "Contas feitas pelo EIXO",
+      "TOTAL": "Total: {total}",
+      "LINE": "{item}: {quantity} × {price}",
+      "LINE_TIMES": "{item}: {quantity} × {times} × {price}",
+      "OFF": "desconto de {percent}%",
+      "ON": "acréscimo de {percent}%",
+      "PART": "{percent}% do valor",
+      "MINIMUM": "mínimo cobrado: {price}",
+      "SOURCE": "preço de {source}",
+      "REFUSED": "Conta não feita: um dos valores não serve para este pedido.",
+      "MISSING": "Conta não feita, faltou saber: {list}",
+      "LOOKUPS": "Buscas do agente",
+      "FOUND": "{query}: {titles}",
+      "NOTHING": "nada encontrado",
+      "NEEDS": {
+        "age": "idade",
+        "period": "data",
+        "weekday": "dia da semana",
+        "city": "cidade",
+        "payment": "forma de pagamento",
+        "audience": "tipo de cliente"
+      }
     }
   }
 }

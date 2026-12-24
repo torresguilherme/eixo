@@ -7,6 +7,8 @@
 # sim, R$ 65,00" still has to be the torta's price.
 class AiAgents::Guard::Grounding
   TIME = /\b([01]?\d|2[0-3])(?:h([0-5]\d)?|:([0-5]\d))(?![\d%])/i
+  # "4:30 pm" is what the company wrote as 16h30.
+  AFTERNOON = /\b(1[0-2]|0?[1-9])(?::([0-5]\d))?\s?p\.?m\b\.?/i
   DURATION = /\b(\d+)\s*(dias?|horas?|semanas?|meses|m[eê]s|minutos?|anos?)(\s+[úu]teis)?\b/i
   SPELLED = { 'um' => 1, 'uma' => 1, 'dois' => 2, 'duas' => 2, 'tres' => 3, 'quatro' => 4, 'cinco' => 5, 'seis' => 6, 'sete' => 7,
               'oito' => 8, 'nove' => 9, 'dez' => 10, 'quinze' => 15, 'vinte' => 20, 'trinta' => 30 }.freeze
@@ -17,7 +19,8 @@ class AiAgents::Guard::Grounding
   # The point of "9.000 BTU" ends no sentence.
   SENTENCE_END = /(?<=[!?\n])|(?<=\.)(?!\d)/
 
-  # talk: what was written before — said (by the customer, so far) and last_reply (the agent's).
+  # talk: what was written before — said (by the customer, so far) and last_reply (the agent's);
+  # computed: amounts EIXO worked out itself (AiAgents::Commerce::Settlement).
   def initialize(sources:, customer_text:, verified_amounts:, text_amounts: [], talk: {})
     @sources = sources.values
     @source_text = @sources.map(&:text).join("\n")
@@ -26,6 +29,7 @@ class AiAgents::Guard::Grounding
     @verified_amounts = verified_amounts
     @text_amounts = text_amounts
     @last_reply = talk[:last_reply].to_s
+    @computed = Array(talk[:computed])
   end
 
   def codes(reply)
@@ -65,6 +69,8 @@ class AiAgents::Guard::Grounding
   end
 
   def amount_ok?(found)
+    return true if declared?(@computed, found[:amount])
+
     clause = found[:before].split(/[.,](?!\d)|[!?\n;]|\be\b/).last.to_s
     return true if last_mentioned(clause).nil? && company_amount?(clause, found)
 
@@ -174,7 +180,8 @@ class AiAgents::Guard::Grounding
   end
 
   def times(text)
-    text.to_s.scan(TIME).map { |hour, minutes_h, minutes_colon| format('%<h>02d:%<m>s', h: hour.to_i, m: minutes_h || minutes_colon || '00') }.uniq
+    text = text.to_s.gsub(AFTERNOON) { "#{(Regexp.last_match(1).to_i % 12) + 12}:#{Regexp.last_match(2) || '00'}" }
+    text.scan(TIME).map { |hour, minutes_h, minutes_colon| format('%<h>02d:%<m>s', h: hour.to_i, m: minutes_h || minutes_colon || '00') }.uniq
   end
 
   def durations(text)

@@ -1,0 +1,126 @@
+# What the customer said that a calculation depends on: how many, for how long, when, where and
+# who. Only the customer's own words count; what the model understood is compared with them.
+class AiAgents::Commerce::Case
+  NUMBERS = AiAgents::Guard::Grounding::SPELLED.merge(
+    'onze' => 11, 'doze' => 12, 'treze' => 13, 'catorze' => 14, 'quatorze' => 14, 'dezesseis' => 16, 'dezessete' => 17, 'dezoito' => 18,
+    'dezenove' => 19, 'quarenta' => 40, 'cinquenta' => 50, 'sessenta' => 60, 'setenta' => 70, 'oitenta' => 80, 'noventa' => 90, 'cem' => 100,
+    'duzentos' => 200, 'trezentos' => 300, 'quinhentos' => 500, 'mil' => 1000, 'casal' => 2, 'dupla' => 2, 'par' => 2, 'duzia' => 12,
+    'quinzena' => 15,
+    'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9, 'ten' => 10
+  ).freeze
+  PERIODS = { 'dia' => 1, 'diaria' => 1, 'noite' => 1, 'pernoite' => 1, 'semana' => 7, 'quinzena' => 15, 'mes' => 30, 'day' => 1, 'night' => 1,
+              'week' => 7, 'month' => 30 }.freeze
+  # "2x por semana", "12 dias no mês": how often, not for how long.
+  FREQUENCY = /\b(?:por|na|no|a cada|vezes (?:por|na|no)|x (?:por|na|no)) (?:semana|mes|dia)\b/
+  BOTH = Regexp.union(/\b(?:nos dois|nos duas|(?:eu|voce) e (?:o |a )?(?:meu|minha)|minha \w+ e eu|meu \w+ e eu|dois|duas)\b/,
+                      /\b(?:ida e volta|leva\w* e (?:traz|busc)\w*|busc\w* e (?:traz\w*|troux\w*|devolv\w*|lev\w*))\b/)
+
+  MAX_NUMBERS = 16
+
+  attr_reader :text, :said
+
+  # text: the messages being answered; said: everything the customer wrote; city: from the memory.
+  def initialize(text:, said:, city: nil, names: [], now: Time.current)
+    @text = text.to_s
+    @said = [said.to_s, @text].join("\n")
+    @city = city
+    @names = names.compact_blank
+    @now = now
+  end
+
+  # [[number, the word after it]], the latest message last. "2 kits" => [2, "kit"].
+  def counts(text = @said)
+    plain = AiAgents::TextMatch.normalize(text.gsub(AiAgents::Guard::Money::PATTERN, ' ').gsub(/(\d)\.(\d{3})\b/, '\1\2').gsub(/(\d),(\d)/, '\1v\2')
+                                              .gsub(%r{\b\d{1,2}[:/]\d{1,2}(?:/\d+)?|\d+\s?%}, ' ').gsub(/m²/i, 'm'))
+    plain.scan(/\b(\d+(?:v\d+)?|#{NUMBERS.keys.join('|')})\s?([a-z]*)/).map do |number, word|
+      [(NUMBERS[number] || number.tr('v', '.')).to_d, unit(word)]
+    end
+  end
+
+  def numbers(text = @said)
+    counts(text).map(&:first).uniq
+  end
+
+  # What the customer measured in this unit ("14 kg", "7 anos").
+  def in_unit(unit, text = @said)
+    counts(text).select { |_, word| word == unit }.map(&:first).uniq
+  end
+
+  # How many days the customer asked for, when they said it in so many words.
+  def days
+    @days ||= duration(@text) || duration(@said.lines.last(3).join)
+  end
+
+  # Days of the year asked for, from the latest message that has a date.
+  def dates
+    @dates ||= latest { |message| AiAgents::Commerce::Calendar.dates(message, now: @now) }
+  end
+
+  # From the dates when the customer named no day of the week.
+  def weekdays
+    @weekdays ||= latest { |message| AiAgents::Commerce::Calendar.weekdays(message) }
+  end
+
+  def places
+    @places ||= latest { |message| AiAgents::Places.in(message, except: @names) | AiAgents::Places.typed(message) }.presence ||
+                [(AiAgents::Places.canonical(@city) if @city.present?)].compact
+  end
+
+  # Whether a person would get to this number from what the customer said: as written, two of
+  # them added, subtracted or multiplied, a period in days, both of us, there and back.
+  # company: the numbers of the company's own text about the item ("4 mudas por metro").
+  def quantity?(number, company: [])
+    return true if number == 1
+
+    known = said_numbers
+    worked = known.combination(2).flat_map { |a, b| [a + b, (a - b).abs, a * b] } + known.combination(3).map(&:sum)
+    worked += known.product(company).flat_map { |a, b| [a * b, (a / b).ceil, a.to_i / [b.to_i, 1].max, a % b] }
+    (known + worked + company).include?(number)
+  end
+
+  # The counts written next to one of these words, in the latest message that has any.
+  def counted(stems)
+    latest { |message| counts(message).select { |_, word| word.present? && stems.include?(word[0, 5]) }.map(&:first) }
+  end
+
+  private
+
+  def unit(word)
+    AiAgents::Commerce::AmountRange.unit_of(word) || word
+  end
+
+  def said_numbers
+    @said_numbers ||= begin
+      both = 2 if AiAgents::TextMatch.normalize(@said).match?(BOTH)
+      (numbers + periods + [both, between_days].compact).reject(&:zero?).uniq.first(MAX_NUMBERS)
+    end
+  end
+
+  # In days, and as whole weeks or months with the days left: nine days are one week and two days.
+  def periods
+    days = counts.filter_map { |number, word| number * PERIODS[word] if PERIODS.key?(word) }
+    days + days.flat_map { |count| [(count / 7).floor, count % 7, (count / 30).floor, count % 30] }
+  end
+
+  # "De segunda até quarta" are two nights.
+  def between_days
+    days = weekdays.reject { |day| day == :holiday }
+    days.size - 1 if days.many?
+  end
+
+  def duration(text)
+    plain = AiAgents::TextMatch.normalize(text)
+    return if plain.match?(FREQUENCY)
+
+    spans = counts(text).filter_map { |number, word| number * PERIODS[word] if PERIODS.key?(word) }.uniq
+    spans.first if spans.one?
+  end
+
+  def latest
+    @said.split("\n").reverse_each do |message|
+      found = yield(message)
+      return found if found.any?
+    end
+    []
+  end
+end

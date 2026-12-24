@@ -60,7 +60,7 @@ class AiAgents::SuggestionReview
   end
 
   def checked_edit(turn, agent, content)
-    verdict = turn.review(content)
+    verdict = turn.review(content, calculations: @suggestion.ai_agent_run.evidence['calculations'])
     AiAgents::EmojiFilter.apply(verdict.reply, agent.emoji_mode) if verdict.ok?
   end
 

@@ -14,17 +14,26 @@ class AiAgents::CatalogSources
     (asked_products + @products.limit(LIMIT)).uniq.first(LIMIT).map { |product| source(product) }
   end
 
+  # Only the products that share a word with the query.
+  def matching(limit)
+    best_matches(@products.pluck(:id, :name, :sku), limit).map { |product| source(product) }
+  end
+
   private
 
   def asked_products
-    stems = word_stems(@query)
-    return [] if stems.empty? || @products.offset(LIMIT).empty?
+    return [] if word_stems(@query).empty? || @products.offset(LIMIT).empty?
 
-    scored = @products.pluck(:id, :name, :sku).filter_map do |id, name, sku|
+    best_matches(@products.pluck(:id, :name, :sku), LIMIT / 2)
+  end
+
+  def best_matches(names, limit)
+    stems = word_stems(@query)
+    scored = names.filter_map do |id, name, sku|
       score = (word_stems("#{name} #{sku}") & stems).size
       [id, score] if score.positive?
     end
-    ids = scored.sort_by { |_, score| -score }.first(LIMIT / 2).map(&:first)
+    ids = scored.sort_by { |_, score| -score }.first(limit).map(&:first)
     @products.where(id: ids).index_by(&:id).values_at(*ids)
   end
 
