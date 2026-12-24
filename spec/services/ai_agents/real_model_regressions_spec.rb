@@ -49,14 +49,12 @@ RSpec.describe 'AI agent answers recorded from the real model' do # rubocop:disa
   it 'N2: does not ask the name again right after the customer ignored the question' do
     recorded(reply: 'O bolo de cenoura está R$ 65,00. Qual é o seu nome?', asks: ['name'],
              claims: [{ type: 'price', source: 'C3', product: 'Bolo de cenoura', amount: 65.0, value: 'R$ 65,00' }])
-    recorded(reply: 'O bolo de cenoura está R$ 65,00. Quer encomendar?',
-             claims: [{ type: 'price', source: 'C3', product: 'Bolo de cenoura', amount: 65.0, value: 'R$ 65,00' }])
     history = [{ role: 'user', content: 'eae, blz? cês tem bolo de cenoura hj?' },
                { role: 'assistant', content: 'Oi, tudo bem? Aqui é a Lia. Temos bolo de cenoura sim, por R$ 65,00. Qual é o seu nome?' }]
 
     result = answer('show, qto é?', history: history, memory: name_asked_state)
 
-    expect(result[:reply]).to eq('O bolo de cenoura está R$ 65,00. Quer encomendar?')
+    expect(result[:reply]).to eq('O bolo de cenoura está R$ 65,00.')
     expect(result[:diagnostics][:codes]).to include('repeated_ask')
   end
 

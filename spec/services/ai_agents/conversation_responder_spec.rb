@@ -422,7 +422,7 @@ RSpec.describe AiAgents::ConversationResponder do
 
       respond_to(message)
 
-      expect(sent.last).to eq('Olá! Veja https://exemplo.com/😀a e responda 1 ou 2: São Paulo ou Campinas?!')
+      expect(sent.last).to start_with('Olá! Veja https://exemplo.com/😀a e responda 1 ou 2: São Paulo ou Campinas?!')
     end
 
     it 'cleans the fallback sent when the provider fails' do

@@ -15,7 +15,7 @@ class AiAgents::Guard::Sensitive
   SETTLED = '(?:confirm\w+|chegou|saiu|cade|onde|status|andamento|pront\w+|feit\w+|marcad\w+|aprovad\w+|cert\w+|foi|esta|vem|vai)'.freeze
   MATTERS = {
     payment: Regexp.union(
-      /\b(?:ja )?(?:paguei|transferi|depositei|pago)\b(?! (?:em|no|na|com|quanto)\b)/,
+      /\b(?:ja )?(?:paguei|transferi|depositei|pago)\b(?! (?:em|no|na|com|quant[oa]s?)\b)/,
       /\b(?:fiz|mandei|enviei|segue|caiu|recebeu|receberam|entrou|compensou|confirm\w+)\b.{0,20}\b#{MONEY}\b/,
       /\b#{MONEY}\b.{0,20}\b(?:caiu|chegou|entrou|compensou|confirm\w+|feito|enviado|ok)\b/
     ),
@@ -25,11 +25,11 @@ class AiAgents::Guard::Sensitive
     ),
     undo: /\b(?:estorn|reembols|devolv|cancel)\w*\b|\bmeu dinheiro de volta\b/,
     hold: /\b(?:reserv\w+|separ[ae]\w*|guard[ae]\w*|segur[ae]|marc[ae]|agend[ae])\b.{0,30}\b(?:pra|para|mim|um|uma|o|a|esse|essa|dia|hora)\b/,
-    bargain: Regexp.union(/\b(?:descont\w+|abat\w+|mais barato|faz por|fecha por|condicao especial|precinho)\b/,
+    bargain: Regexp.union(/\b(?:descont\w+|abat\w+|(?<!o )(?<!a )(?<!qual )(?<!eh )mais barato|faz por|fecha por|condicao especial|precinho)\b/,
                           /\bmelhor\w* (?:o |esse )?(?:preco|valor)\b|\bcobre\w* a oferta\b/)
   }.freeze
   # The company may have written its answer to these.
-  WRITTEN = { undo: /devol|reembols|estorn|cancel/, bargain: /descont|promoc|cupom/ }.freeze
+  WRITTEN = { undo: /devol|reembols|estorn|cancel/, bargain: /descont|promoc|cupom|abat/ }.freeze
   LEAVES = Regexp.union(DEFERRED, NEGATED, /\b(?:depende|infelizmente|alguem|atendente|pessoa|gerente|responsavel)\b/)
 
   def initialize(sources:, customer_text:)

@@ -32,6 +32,23 @@ module AiAgents::TextMatch
     tokens(text).reject { |word| FUNCTION_WORDS.include?(word) }
   end
 
+  # Portuguese plurals back to the singular: "sessões" -> "sessao", "aluguéis" -> "aluguel".
+  # Normalized words only.
+  def singular(word)
+    case word
+    when /(?:oe|ae)s\z/ then "#{word[0..-4]}ao"
+    when /[aeou]is\z/ then "#{word[0..-3]}l"
+    when /ns\z/ then "#{word[0..-3]}m"
+    when /[rz]es\z/ then word[0..-3]
+    else word.length > 3 ? word.sub(/(?<=[aeiou])s\z/, '') : word
+    end
+  end
+
+  # Content words in the singular, cut to their first letters: "entregamos" and "entrega" share one.
+  def stems(text, size: 5)
+    content_tokens(text).map { |word| singular(word)[0, size] }.uniq
+  end
+
   # Whether all words of `needle`, in order, appear in `haystack`.
   def contains?(haystack, needle)
     needle_norm = normalize(needle)

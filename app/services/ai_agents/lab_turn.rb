@@ -5,7 +5,7 @@ class AiAgents::LabTurn
 
   HISTORY_LIMIT = 30
   MEMORY_LIMIT = 12.kilobytes
-  STATE_KEYS = %w[intent intents summary asked last_asks introduced_at no_progress last_action].freeze
+  STATE_KEYS = %w[intent intents summary asked last_asks questions introduced_at no_progress last_action].freeze
 
   def initialize(version:, messages:, memory:, recordings:, channel: nil)
     @version = version

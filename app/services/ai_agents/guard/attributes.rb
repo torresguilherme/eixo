@@ -20,7 +20,7 @@ class AiAgents::Guard::Attributes
   end
 
   UNITS = {
-    people: %w[pessoa pessoas convidado convidados usuario usuarios],
+    people: %w[pessoa pessoas convidado convidados usuario usuarios crianca criancas aluno alunos adulto adultos hospede hospedes],
     portions: %w[fatia fatias pedaco pedacos porcao porcoes],
     count: %w[unidade unidades un peca pecas item itens],
     weight: %w[kg g grama gramas quilo quilos],
@@ -30,6 +30,15 @@ class AiAgents::Guard::Attributes
   }.freeze
   UNIT_KIND = UNITS.flat_map { |kind, words| words.map { |word| [word, kind] } }.to_h.freeze
   QUANTITY = /\b(\d+(?:[.,]\d+)?)\s?(#{UNIT_KIND.keys.sort_by { |unit| -unit.length }.join('|')})\b/
+  LIMIT = /\b(?:ate|maxim[oa] de|limite de|no maximo) #{QUANTITY.source.delete_prefix('\b')}/
+  OF_SOMETHING = /#{LIMIT.source} de \w+/
+  # "Pode sim: aceita até 50 kg, então 58 kg passa do limite" opens with the wrong answer.
+  YES = /\A(?:\w+[!,.] )?(?:pode sim|da sim|cabe sim|serve sim|aceitamos sim|sim)\b/
+  OVER = /\b(?:nao|acima|passa|passaria|ultrapassa|excede|infelizmente|so|somente|apenas|equipe|outro|maior|mais de um|dois|duas)\b/
+  SCALE = {
+    'g' => BigDecimal('0.001'), 'grama' => BigDecimal('0.001'), 'gramas' => BigDecimal('0.001'), 'ml' => BigDecimal('0.001'),
+    'mm' => BigDecimal('0.001'), 'cm' => BigDecimal('0.01'), 'km' => 1000
+  }.freeze
 
   # Words that state a characteristic, by family. A source supports the
   # family with one of its words, or with a quantity of the family's units.
@@ -38,7 +47,9 @@ class AiAgents::Guard::Attributes
                 units: %i[people portions] },
     size: { words: %w[tamanho mede medem medida medidas diametro altura largura comprimento], units: %i[length area] },
     weight: { words: %w[pesa pesam peso], units: %i[weight] },
-    contents: { words: %w[acompanha acompanham inclui incluem incluso inclusa ingrediente ingredientes recheio cobertura],
+    load: { words: %w[suporta suportam aguenta aguentam], units: %i[weight people] },
+    contents: { words: %w[acompanha acompanham inclui incluem incluso inclusa inclusos inclusas incluido incluida incluidos incluidas
+                          coberto coberta cobertos cobertas ingrediente ingredientes recheio cobertura],
                 units: [] }
   }.freeze
   # "Atende" is about the team as often as about a product: a capacity word
@@ -54,7 +65,10 @@ class AiAgents::Guard::Attributes
   COVERAGE = /\b(entregamos|entrega|entregam|atendemos|cobrimos|chegamos|levamos)\b/
   PLACE = /\b(?:em|no|na|nos|nas|para|pra|ate|até|ao)\s+((?:\p{Lu}[\p{L}'-]+)(?:\s+(?:de|do|da)?\s*\p{Lu}[\p{L}'-]+)*)/
   # Sentences that ask, or say the agent will check, state nothing.
-  HEDGE = /\b(confirm\w*|verific\w*|consult\w*|nao (sei|tenho|temos|encontrei|consigo)|preciso ver|vou ver|depend\w+|sem saber|nao opin\w+)\b/
+  HEDGE = /\b(confirm\w*|verific\w*|consult\w*|nao\s(sei|tenho|temos|encontrei|consigo|diz|informa|especifica|fala)|
+             preciso\sver|vou\sver|depend\w+|sem\ssaber|nao\sopin\w+)\b/x
+
+  RESTATED = 0.7
 
   # sources: the prompt registry (AiAgents::PromptBuilder#sources); known_names:
   # names that are not places (customer, agent, company).
@@ -75,10 +89,42 @@ class AiAgents::Guard::Attributes
       codes << 'unverified_attribute' unless attributes_ok?(sentence)
       codes << 'unverified_coverage' unless coverage_ok?(sentence, plain)
     end
+    codes << 'unverified_attribute' if ignores_limit?(reply)
     codes.uniq
   end
 
   private
+
+  # The customer's number is over the limit the reply itself gives ("32 kg", "até 25 kg") and
+  # nothing in the reply says so: "pode sim, aceitamos até 25 kg". Whatever the verb.
+  def ignores_limit?(reply)
+    plain = AiAgents::TextMatch.normalize_keeping_marks(reply)
+    return over_limit?(plain) if plain.match?(YES)
+    return false if plain.match?(OVER) || plain.match?(HEDGE)
+
+    over_limit?(plain)
+  end
+
+  def over_limit?(plain)
+    limits = limits_in(plain)
+    measures(AiAgents::TextMatch.normalize_keeping_marks(@customer_text), QUANTITY).any? { |number, kind| number > limits.fetch(kind, number) }
+  end
+
+  # The highest limit of each kind of measure.
+  def limits_in(plain)
+    written = plain.gsub(OF_SOMETHING) { |part| about_it?(part) ? part : ' ' }
+    measures(written, LIMIT).group_by(&:last).transform_values { |found| found.map(&:first).max }
+  end
+
+  # "Inclui até 3 metros de tubulação" limits the pipe, not the room the customer measured.
+  def about_it?(part)
+    AiAgents::TextMatch.contains?(@customer_text, AiAgents::TextMatch.tokens(part).last)
+  end
+
+  # In one unit of each kind, so that 500 g is under 2 kg.
+  def measures(plain, pattern)
+    plain.scan(pattern).map { |number, unit| [number.tr(',', '.').to_d * SCALE.fetch(unit, 1), UNIT_KIND.fetch(unit)] }
+  end
 
   def sentences(reply)
     reply.to_s.split(/(?<=[!?\n])\s*|(?<=\.)(?!\d)\s*/).compact_blank
@@ -88,10 +134,23 @@ class AiAgents::Guard::Attributes
 
   def attributes_ok?(sentence)
     statement = statement(sentence)
+    @denies = AiAgents::TextMatch.normalize(sentence).match?(/\b(?:nao|acima|passa|ultrapassa|excede)\b/)
     stated = stated_quantities(statement)
     return true unless statement.characteristic? || (statement.products.any? && stated.any?)
 
-    supported?(statement, stated, support_texts(statement.products))
+    texts = support_texts(statement.products)
+    supported?(statement, stated, texts) || texts.any? { |text| restates?(sentence, text) }
+  end
+
+  # The same information in other words: every number is in that text, and most of the words.
+  def restates?(sentence, text)
+    return false unless (sentence.scan(/\d+/) - text.to_s.scan(/\d+/)).empty?
+
+    words = AiAgents::TextMatch.stems(sentence)
+    # "Peso do bolo: 3 kg | Serve de: 28 | Serve até: 30": the numbers together are of one row.
+    return sentence.scan(/\d+/).uniq.many? && words.intersect?(AiAgents::TextMatch.stems(text)) if text.to_s.include?(' | ')
+
+    words.size >= 3 && (words & AiAgents::TextMatch.stems(text)).size >= words.size * RESTATED
   end
 
   def statement(sentence)
@@ -126,11 +185,14 @@ class AiAgents::Guard::Attributes
     stated.reject { |quantity| within_capacity?(quantity, proven) }
   end
 
-  # The customer's own number of people, under a written limit the sentence also gives:
-  # "para 4 pessoas, o Pro atende: são 5 usuários".
+  # The customer's own number against a written limit the sentence also gives, compared here
+  # and not by the model: "para 105 kg serve, suporta até 110 kg", "130 kg não, vai até 110 kg".
   def within_capacity?(quantity, proven)
     number, kind = quantity
-    kind == :people && quantities(@said).include?(quantity) && proven.any? { |limit, unit| unit == kind && limit > number }
+    return false unless quantities(@said).include?(quantity)
+
+    limit = proven.select { |_, unit| unit == kind }.map(&:first).max
+    limit.present? && (@denies ? limit < number : limit >= number)
   end
 
   # What the reply says comes along (or not) is all in one text, in other words
@@ -158,7 +220,7 @@ class AiAgents::Guard::Attributes
   end
 
   def from_customer?(quantity)
-    quantities(@customer_text).include?(quantity)
+    quantities(@customer_text).include?(quantity) || @said.scan(/\d+/).include?(quantity.first.to_i.to_s)
   end
 
   # The named products' own descriptions and the company's general texts; with
@@ -175,7 +237,12 @@ class AiAgents::Guard::Attributes
   def coverage_ok?(sentence, plain)
     return true unless plain.match?(COVERAGE) && !plain.match?(/\bnao\b/)
 
-    places(sentence).all? { |place| company_text.include?(" #{place} ") }
+    places(sentence).all? { |place| company_text.include?(" #{place} ") || customers_order?(plain, place) }
+  end
+
+  # "Seu pedido é de 6 cadeiras, com entrega em Pinhais": what the customer asked, read back.
+  def customers_order?(plain, place)
+    plain.match?(/\b(?:seu pedido (?:e|esta|ficou|fica)|resum\w+|voce (?:pediu|quer|informou))\b/) && AiAgents::TextMatch.contains?(@said, place)
   end
 
   def places(sentence)

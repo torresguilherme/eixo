@@ -810,6 +810,12 @@ dos valores em [VALORES_EM_DINHEIRO.md](VALORES_EM_DINHEIRO.md).
 
 ## Próxima ação
 
+**Beta.22 (24/12/2026):** avaliação real encerrada com US$ 1,4854 de US$ 1,50. Melhor que a
+beta.21 na mesma bateria (77,8% contra 65,2%), mas abaixo da meta de 97% e com falhas
+críticas: automático reprovado, sugestão apta a piloto controlado. PR #63 em rascunho, sem
+merge. Próximo passo proposto: cálculo estruturado de totais pelo EIXO. Ver
+[CONFIABILIDADE_IA_BETA_22.md](CONFIABILIDADE_IA_BETA_22.md#avaliação-com-modelo-real).
+
 A beta.21 foi publicada com a IA desligada. A confiabilidade do agente segue na
 candidata beta.22 (PR #63), sem publicação autorizada. Para o modo automático,
 ver o fim de [AVALIACAO_REAL_IA_BETA_21.md](AVALIACAO_REAL_IA_BETA_21.md).

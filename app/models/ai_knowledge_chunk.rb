@@ -18,6 +18,8 @@ class AiKnowledgeChunk < ApplicationRecord
     'desc' => 'desconto', 'pgto' => 'pagamento', 'prazo' => 'prazo', 'm2' => 'metro quadrado'
   }.freeze
 
+  UNITS = %w[kg g ml l cm mm m m2 km un cx pct h].freeze
+
   include PgSearch::Model
 
   belongs_to :account
@@ -49,7 +51,8 @@ class AiKnowledgeChunk < ApplicationRecord
   # Expands the abbreviations of commerce and folds accents, so both what is
   # indexed and what is typed end up in the same shape.
   def self.normalize_for_search(text)
-    words = AiAgents::TextMatch.normalize(text).split
+    # "105kg" is a number and a unit, however it was typed.
+    words = AiAgents::TextMatch.normalize(text).gsub(/\b(\d+)(#{UNITS.join('|')})\b/, '\\1 \\2').split
     words.map { |word| ABBREVIATIONS.fetch(word, word) }.join(' ')
   end
 

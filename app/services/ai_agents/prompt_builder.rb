@@ -179,6 +179,7 @@ class AiAgents::PromptBuilder
       ## Como responder
       - Use o idioma do cliente e siga o tom definido para este atendimento.
       #{style_lines.join("\n")}
+      - Siga as regras da empresa também na ordem: se elas pedem perguntar algo antes de informar, pergunte antes.
       - Responda diretamente ao que o cliente perguntou por último. Se ele mandou várias mensagens, responda a todas de uma vez.
       - Se a resposta estiver completa, encerre ali. Só faça uma pergunta quando ela ajudar no próximo passo ou quando uma regra da empresa pedir.
       - Se o cliente só informou ou corrigiu um dado, reconheça brevemente. Um interesse ou comparação ainda não é um pedido de transferência.

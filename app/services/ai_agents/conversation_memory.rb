@@ -32,8 +32,9 @@ class AiAgents::ConversationMemory
 
   def with_current
     cutoff = history_after
+    forgotten = forgotten_in(contact_memory)
     AiContactMemory.lock_for(@conversation.contact) do |current|
-      yield current, @contact_id == current.contact_id && cutoff == current.history_after
+      yield current, @contact_id == current.contact_id && cutoff == current.history_after && forgotten == forgotten_in(current)
     end
   end
 
@@ -43,11 +44,17 @@ class AiAgents::ConversationMemory
     stamp_origin(result, agent_id)
     changes = contact_changes(result, current)
     current.update!(facts: current.facts.merge(changes)) if changes.any?
+    result.state.cover(result.facts.forgotten)
     result.state.facts = result.facts.conversation_facts
     AiConversationState.for(@conversation).store!(result.state.data)
   end
 
   private
+
+  # Another conversation of the same customer may have erased something meanwhile.
+  def forgotten_in(memory)
+    memory.facts.to_h.values.flat_map { |fact| Array(fact['forgotten']).pluck('digest') }.sort
+  end
 
   def contact_changes(result, current)
     result.facts.contact_facts.slice(*result.changed_keys).reject do |key, fact|

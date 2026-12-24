@@ -33,24 +33,78 @@ class AiAgents::Guard::Grounding
     codes = []
     codes << 'unverified_amount' unless amounts_ok?(reply)
     codes << 'unverified_time' unless (times(reply) - times(@source_text) - times(@said)).empty?
-    codes << 'unverified_deadline' unless (durations(reply) - durations(@source_text) - durations(@customer_text)).empty?
+    codes << 'unverified_deadline' unless (durations(reply) - durations(@source_text) - customer_durations).empty?
     codes << 'unverified_discount' unless (percents(reply) - percents(@source_text)).empty?
     codes
+  end
+
+  # The amounts of a whole reply worked out right, or none.
+  def totals(reply)
+    @reply = reply.to_s
+    amounts_ok?(@reply) ? AiAgents::Guard::Money.scan(@reply).pluck(:amount).uniq : []
   end
 
   private
 
   def amounts_ok?(reply)
-    AiAgents::Guard::Money.scan(reply).all? { |found| amount_ok?(found) }
+    found = AiAgents::Guard::Money.scan(reply)
+    pending = found.reject { |amount| amount_ok?(amount) }
+    pending.empty? || AiAgents::Guard::ShownSteps.new(reply: reply, said: @said, proven: proven(found - pending)).explain?(pending)
+  end
+
+  # What a calculation may start from: the amounts of this reply that check out, the list
+  # prices of the products it names, and the totals of the last reply that today's prices give.
+  def proven(checked)
+    (checked.pluck(:amount) + mentions.products(@reply).map(&:price) + written.bases + earlier_totals).compact.uniq
+  end
+
+  def earlier_totals
+    return [] if @last_reply.blank?
+
+    AiAgents::Guard::Grounding.new(sources: @sources.index_by(&:id), customer_text: @said, verified_amounts: []).totals(@last_reply)
   end
 
   def amount_ok?(found)
     clause = found[:before].split(/[.,](?!\d)|[!?\n;]|\be\b/).last.to_s
-    return true if last_mentioned(clause).nil? && (declared?(@text_amounts, found[:amount]) || called?(clause, found))
+    return true if last_mentioned(clause).nil? && company_amount?(clause, found)
 
     product = nearest_product(found[:before], found[:after])
     ok = product ? AiAgents::Guard::Money.same?(product.price, found[:amount]) : declared?(@verified_amounts, found[:amount])
-    ok || pronoun?(found) || computed?(found)
+    ok || [:in_table?, :own_words?, :pronoun?, :computed?, :taken_back?].any? { |check| send(check, found) }
+  end
+
+  def company_amount?(clause, found)
+    declared?(@text_amounts, found[:amount]) || called?(clause, found) || written.written?(found)
+  end
+
+  # The price of the product for this quantity or day, from a spreadsheet of the company.
+  def in_table?(found)
+    written.in_table?(found)
+  end
+
+  # "Com casco (R$ 329,00) ou na troca (R$ 124,00)": called by its own word since the last amount.
+  def own_words?(found)
+    clause = found[:before].split(SENTENCE_END).last.to_s
+    since = AiAgents::Guard::Money.scan(clause).last
+    since.present? && called?(since[:after], found)
+  end
+
+  def written
+    @written ||= AiAgents::Guard::WrittenAmounts.new(sources: @sources, reply: @reply, customer_text: @customer_text, said: @said)
+  end
+
+  DENIED_BEFORE = /\b(?:nao|antes|em vez de|era|errei|errado)(?: \w+){0,4}\z/
+  DENIED_AFTER = /\A(?: ?\w+){0,5} ?(?:estava|esta) (?:errad|desatualizad|incorret)/
+
+  # "O preço é R$ 1.990,00, e não R$ 1.890,00 como eu disse": the amount the agent itself gave
+  # before, denied or called wrong right there. Only next to one that checks out.
+  def taken_back?(found)
+    return false unless declared?(AiAgents::Guard::Money.scan(@last_reply).pluck(:amount), found[:amount])
+
+    before = AiAgents::TextMatch.normalize(found[:before].split(SENTENCE_END).last)
+    after = AiAgents::TextMatch.normalize(right_after(found[:after]))
+    (before.match?(DENIED_BEFORE) || after.match?(DENIED_AFTER)) &&
+      AiAgents::Guard::Money.scan(@reply).any? { |other| other[:amount] != found[:amount] && declared?(@verified_amounts, other[:amount]) }
   end
 
   def computed?(found)
@@ -60,7 +114,7 @@ class AiAgents::Guard::Grounding
 
   def arithmetic(reply, **amounts)
     AiAgents::Guard::Arithmetic.new(mentions: mentions, reply: reply, said: @said, source_text: @source_text,
-                                    amounts: amounts.merge(fees: @text_amounts))
+                                    amounts: amounts.merge(fees: @text_amounts | written.bases))
   end
 
   # "O Pro vai até 1.000 notas (o Essencial, até 100). Ele sai por R$ 149,90": the pronoun may
@@ -127,6 +181,19 @@ class AiAgents::Guard::Grounding
     digits = text.to_s.scan(DURATION).map { |number, unit, _| "#{number.to_i} #{singular(unit)}" }
     words = AiAgents::TextMatch.normalize(text).scan(SPELLED_DURATION).map { |number, unit| "#{SPELLED[number]} #{unit}" }
     digits | words
+  end
+
+  # In the customer's words, and the same time in weeks or months: 9 days are 1 week and 2 days.
+  def customer_durations
+    words = AiAgents::TextMatch.normalize(@said).scan(/\b(#{SPELLED.keys.join('|')}) (dia|hora|semana|mes)(?:e?s)?\b/)
+    days = @said.scan(/\b(\d+)\s*dias?\b/i).flatten.map(&:to_i)
+    durations(@customer_text) | words.map { |number, unit| "#{SPELLED[number]} #{unit}" } | ages |
+      days.flat_map { |count| ["#{count / 7} semana", "#{count / 30} mes"] }.reject { |text| text.start_with?('0 ') }
+  end
+
+  # "E o irmão de 7?": the customer gave the age without the unit.
+  def ages
+    @said.scan(/\b\d{1,2}\b/).map { |number| "#{number.to_i} ano" }
   end
 
   def singular(unit)

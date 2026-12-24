@@ -14,13 +14,22 @@ class AiAgents::Guard::ClaimVerifier
                               /\bpara a equipe (?:confirmar|verificar|conferir|cuidar)\b/,
                               /\b(?:pass|repass|encaminh)(?:ar|ando)\b.{0,40}\b(?:equipe|time|eles)\b/)
   # What a company says of itself ("a gente faz revisão") adds nothing to prove: the goods do.
-  SELF_WORDS = %w[faz fazem fazemos trabalha trabalhamos oferece oferecemos atendo atendemos servico servicos assistente virtual esta fica].freeze
+  SELF_WORDS = %w[faz fazem fazemos trabalha trabalhamos oferece oferecemos atendo atendemos servico servicos assistente virtual esta fica
+                  ficam ela ele elas eles feita feito custa custam vale valem valor nesse nessa neste desse feira feiras apenas somente].freeze
+  FREE = /\b(?:de graca|sem custo|gratuit[oa]s?|cortesia)\b/
 
   REFUSAL = /\bnao\s(?:consigo|posso|tenho\scomo|da\spara|e\spossivel)\s
              (?:confirmar|verificar|ver|fazer|reservar|agendar|registrar|emitir|garantir|prometer)\b/x
 
-  def initialize(sources)
+  # Says who has it and so who does not: "integração somente no Plano Pro".
+  ONLY = /\b(?:somente|apenas|so|exclusiv\w+)\b/
+
+  # read_back: what the customer said, when the reply only passes their request to the team.
+  # said: the customer's numbers, to be placed in the ranges the company wrote.
+  def initialize(sources, read_back: nil, said: nil)
     @sources = sources
+    @said = said.to_s
+    @read_back = read_back
   end
 
   # [codes, verified amounts, verified amounts written in a company text
@@ -83,14 +92,88 @@ class AiAgents::Guard::ClaimVerifier
 
   def check_against(claim, source)
     case claim[:type]
-    when 'price' then price_ok?(claim, source) ? nil : 'price_mismatch'
+    when 'price' then 'price_mismatch' unless priced?(claim, source)
     when 'availability' then availability_ok?(claim, source) ? nil : 'availability_mismatch'
     else statement_ok?(claim, source) ? nil : 'unverified_claim'
     end
   end
 
+  def priced?(claim, source)
+    figure?(claim) ? statement_ok?(claim, source) : price_ok?(claim, source)
+  end
+
+  # Filed as a price without being one: "acréscimo de 15%", "mínimo de 10 jogos", "é gratuita".
+  def figure?(claim)
+    return false if source_price?(claim)
+    return true if claim[:amount].nil?
+    return false if AiAgents::Guard::Money.scan(claim[:value]).any?
+
+    claim[:amount].to_d.zero? || claim[:value].to_s.match?(/\b#{claim[:amount].to_i}\s?(?:%|[[:alpha:]]{4,})/)
+  end
+
+  def source_price?(claim)
+    source_for(claim)&.kind == 'catalog'
+  end
+
+  # Two facts in one statement may come from two texts.
   def statement_ok?(claim, source)
+    parts = claim[:value].to_s.split(/;\s|(?<=[[:alpha:]])\.\s/).compact_blank
+    return true if parts.many? && parts.all? { |part| written_somewhere?(claim.merge(value: part), source) }
+
+    written_somewhere?(claim, source) || left_out?(claim) || reads_back?(claim) || in_their_range?(claim[:value])
+  end
+
+  def written_somewhere?(claim, source)
     supports?(claim, source) || texts.any? { |other| other != source && supports?(claim, other) }
+  end
+
+  # "O Essencial não inclui essa integração", from "integração somente no Plano Pro".
+  def left_out?(claim)
+    value = AiAgents::TextMatch.normalize(claim[:value])
+    return false unless value.match?(/\bnao\b/) && value.scan(/\d+/).empty?
+
+    product = AiAgents::TextMatch.stems(claim[:product])
+    topic = AiAgents::TextMatch.stems(value) - product - DENYING
+    topic.any? && product.any? && texts.any? { |source| exclusive_to_another?(source, topic, product) }
+  end
+
+  # "A criança de 7 anos paga metade", from "de 5 a 10 anos pagam metade do preço".
+  def in_their_range?(value)
+    numbers = value.to_s.scan(/\d+/)
+    return false if numbers.empty? || (numbers - @said.scan(/\d+/)).any?
+
+    texts.flat_map { |source| source.text.to_s.split(/(?<=[.;\n])/) }.any? { |line| covers?(line, value, numbers.map(&:to_i)) }
+  end
+
+  def covers?(line, value, numbers)
+    plain, stated = [line, value].map { |text| AiAgents::TextMatch.normalize(text) }
+    range = AiAgents::PriceTable.range(plain)
+    range.present? && numbers.all? { |number| range.cover?(number) } && plain.match?(/\bnao\b/) == stated.match?(/\bnao\b/) &&
+      similar?(stated, plain)
+  end
+
+  # By four letters: "paga" and "pagam".
+  def similar?(stated, plain)
+    words, known = [stated, plain].map { |text| AiAgents::TextMatch.content_tokens(text.gsub(/\d+/, ' ')).map { |word| word[0, 4] }.uniq }
+    (words & known).size >= words.size * IN_RANGE
+  end
+
+  IN_RANGE = 0.65
+  DENYING = %w[nao inclu tem vem acomp possu ofere conta esta].freeze
+
+  def exclusive_to_another?(source, topic, product)
+    source.text.to_s.split(/[.;\n]/).any? do |line|
+      subject, owner = AiAgents::TextMatch.normalize(line).split(ONLY, 2)
+      owner.present? && (topic - AiAgents::TextMatch.stems(subject)).empty? && (product - AiAgents::TextMatch.stems(owner)).any?
+    end
+  end
+
+  # "Seu pedido da mesa com as 6 cadeiras": only what the customer said and names of the list.
+  def reads_back?(claim)
+    return false if @read_back.nil? || claim[:type] != 'other'
+
+    known = AiAgents::TextMatch.stems([@read_back, *@sources.values.select { |source| source.kind == 'catalog' }.map(&:name)].join(' '))
+    (AiAgents::TextMatch.stems(claim[:value]) - known - %w[conju pedid inter compr]).empty?
   end
 
   # The schedule only by structure: shared words ("sábado", "fechado") on
@@ -140,6 +223,7 @@ class AiAgents::Guard::ClaimVerifier
     value = claim[:value].to_s
     # "2 garçons adicionais": how many the customer wants is not in the list.
     value = value.sub(/\A\s*\d+\s+/, '') if source.kind == 'catalog'
+    value = without_totals(value, source)
     return true if value.blank?
     # Numbers (days, percentages, hours) must all be in the source.
     return false unless (value.scan(/\d+/) - source.text.to_s.scan(/\d+/)).empty?
@@ -147,11 +231,20 @@ class AiAgents::Guard::ClaimVerifier
 
     # With its numbers already found in the source, a statement may carry a
     # bit more wording ("entregamos em até 8 km da loja").
-    shared_words(value, "#{source.title} #{source.text}") >= (value.match?(/\d/) ? 0.5 : 0.7)
+    shared_words(value, "#{source.title} #{source.text}") >= (value.match?(/\d/) ? 0.5 : 0.65)
+  end
+
+  # "10% de desconto, então fica R$ 431,10": a total worked out from it is redone in
+  # Guard::Grounding, for every amount of the reply.
+  def without_totals(value, source)
+    value.gsub(AiAgents::Guard::Money::PATTERN) do |amount|
+      amount_written_in?(AiAgents::Guard::Money.parse(amount[/\d[\d.,]*/]), source) ? amount : ' '
+    end
   end
 
   # Share of the statement's content words (3+ letters) that are in the source.
   def shared_words(value, text)
+    value, text = [value, text].map { |part| AiAgents::TextMatch.normalize(part).gsub(FREE, 'gratis') }
     words = AiAgents::TextMatch.content_tokens(value).reject { |word| word.length < 3 }
     words = (words - SELF_WORDS).presence || words
     return 1.0 if words.empty?

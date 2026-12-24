@@ -39,6 +39,7 @@ class AiAgents::ContextBuilder
   end
 
   def build
+    cover_forgotten
     # Conversations from before the state existed: the agent already spoke.
     @state.mark_introduced(@now) if introduced?
     prompt = AiAgents::PromptBuilder.new(@agent, documents: retrieved_documents, query: recent_customer_text)
@@ -58,6 +59,23 @@ class AiAgents::ContextBuilder
 
   private
 
+  # What the customer asked to forget does not come back from old messages. The messages
+  # being answered stay as written: the customer may be saying it again.
+  def cover_forgotten
+    current, earlier = @history.partition { |entry| answering?(entry) }
+    said = earlier.select { |entry| entry[:role] == 'user' }.pluck(:content)
+    @facts.forget_requested(AiAgents::Memory::ForgetRequest.new(current.pluck(:content).join("\n"), earlier: said), now: @now)
+    forgotten = @facts.forgotten
+    return unless forgotten.any?
+
+    @state.cover(forgotten)
+    @history = @history.map { |entry| answering?(entry) ? entry : entry.merge(content: forgotten.cover(entry[:content], at: entry[:at])) }
+  end
+
+  def answering?(entry)
+    customer_batch.any? { |message| message.equal?(entry) }
+  end
+
   # The knowledge-base pieces that answer what the customer just asked, so the
   # agent quotes the company's own documents. Capped and ranked by the retriever;
   # nothing is retrieved when the customer is silent. Only the revisions the
@@ -65,7 +83,7 @@ class AiAgents::ContextBuilder
   def retrieved_documents
     return [] if customer_text.blank?
 
-    retriever = AiAgents::Knowledge::Retriever.new(@agent.account, query: customer_text,
+    retriever = AiAgents::Knowledge::Retriever.new(@agent.account, query: customer_text, earlier: recent_customer_text, fill: true,
                                                                    revision_ids: @agent.knowledge_revision_ids_for_search)
     retriever.call
   end
@@ -170,7 +188,8 @@ class AiAgents::ContextBuilder
   end
 
   def state_section
-    AiAgents::StateSection.new(state: @state, facts: @facts, stamps: @history.pluck(:at), introduced: introduced?, returned_from: @returned_from).text
+    AiAgents::StateSection.new(state: @state, facts: @facts, stamps: @history.pluck(:at), introduced: introduced?, returned_from: @returned_from,
+                               customer_text: customer_text).text
   end
 
   def introduced?

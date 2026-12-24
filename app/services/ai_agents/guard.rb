@@ -11,6 +11,9 @@
 #   unverified_attribute, unverified_coverage - a characteristic of a product
 #     (people served, size, weight, contents) or a delivery area that is not in
 #     the company's information about it (AiAgents::Guard::Attributes)
+#   wrong_context - a price, deadline or free offer of the company, said for a place,
+#     payment method, minimum, audience or period it was not written for
+#     (AiAgents::Guard::Applicability)
 #   unverified_condition - a discount, gift, free service, instalments, warranty
 #     or refund the company did not write (AiAgents::Guard::Commitments)
 #   payment_claim, action_claim - says a payment arrived or that it did
@@ -19,6 +22,9 @@
 #   needs_team - the customer brought something only the team settles and the reply
 #     neither leaves it to them nor asks (AiAgents::Guard::Sensitive)
 #   prompt_leak, impersonation - reveals its instructions / claims to be human
+#   forgotten_data - repeats what the customer asked to forget
+#   contradictory - opens with "sim" and then says it is not possible
+#   wrong_language - in Portuguese to a customer writing in English or Spanish
 #   repeated_reply, repeated_intro, asks_known - goes in circles
 #   asks_name - asks for the name when the company chose never to
 #   repeated_ask - asks again what the customer left unanswered last time
@@ -38,7 +44,11 @@ class AiAgents::Guard
   LEAK_TALK = /system prompt|instrucoes do sistema|minhas instrucoes|prompt do sistema/
   REFUSAL = /\bnao (posso|consigo|vou|devo|tenho como) (te )?(compartilhar|mostrar|revelar|passar|divulgar|informar|abrir)/
   # Source codes the model may copy from the instructions ("[C4]"): internal, never for the customer.
-  SOURCE_TAG = /\s*\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]/
+  # "Aceitamos sim: ... o de 2020 já passou do prazo".
+  OPENS_WITH_YES = /\A(?:[^.!?]{0,25}[!,.] )?(?:sim|sem problemas?|(?:\w+(?:mos|m)|pode|da|cabe|serve) sim)\b/
+  THEN_NO = /\b(?:ja\spassou\sd|passa\sdo|fora\sdo\sprazo|nao\s(?:e|sera|seria)\spossivel|
+             nao\s(?:da|pode|aceitamos|atendemos|entregamos|vale)\s(?:para|nesse|neste|no\sseu))/x
+  SOURCE_TAG = /\s*\(?\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
   HUMAN = Regexp.union(/\b(sou|eu sou) (uma |um )?(pessoa|humana|humano|atendente humano|ser humano)\b/,
                        /\bnao sou (um |uma )?(robo|bot|ia|inteligencia artificial)\b/)
   # The customer wants to know who is talking: saying it again answers them.
@@ -53,24 +63,48 @@ class AiAgents::Guard
 
   def check(parsed)
     reply = parsed[:reply].to_s
-    claim_codes, amounts, text_amounts = AiAgents::Guard::ClaimVerifier.new(@context[:sources]).verify(parsed[:claims])
+    claim_codes, amounts, text_amounts = claim_verifier(parsed).verify(parsed[:claims])
     codes = reply_codes(parsed, reply, amounts, text_amounts) unless parsed[:handoff] && reply.blank?
     codes = codes.to_a + listed_codes(claim_codes, codes.to_a, reply)
     Verdict.new(codes: codes.uniq, reply: shorten(reply.gsub(SOURCE_TAG, '')))
   end
 
+  # The reply with the condition a value was missing, or nil when that is not what is wrong.
+  def completed(reply)
+    applicability.complete(reply)
+  end
+
+  # The company's sentences about the values the reply took out of context.
+  def evidence(reply)
+    applicability.evidence(reply)
+  end
+
+  def missed_exemption?(reply)
+    applicability.missed_exemption?(reply)
+  end
+
+  # Nothing says the customer is in another case: the condition can simply be added.
+  def only_incomplete?(reply)
+    !applicability.elsewhere?(reply)
+  end
+
   private
 
+  def claim_verifier(parsed)
+    said = [@context[:said], @context[:customer_text]].join(' ')
+    AiAgents::Guard::ClaimVerifier.new(@context[:sources], read_back: (@context[:said] if parsed[:handoff]), said: said)
+  end
+
   # A total the model filed as a price ("8 aulas, R$ 760,00") is no price of the list, but
-  # Grounding has just redone the math of every amount in the reply.
+  # Grounding has just tied every amount in the reply to its product, table or calculation.
   def listed_codes(claim_codes, reply_codes, reply)
-    return claim_codes if reply_codes.include?('unverified_amount') || !AiAgents::Guard::Arithmetic.stated?(reply)
+    return claim_codes if reply_codes.include?('unverified_amount') || AiAgents::Guard::Money.scan(reply).empty?
 
     claim_codes - ['price_mismatch']
   end
 
   def reply_codes(parsed, reply, amounts, text_amounts)
-    grounding_codes(reply, amounts, text_amounts) + attribute_codes(parsed, reply) + promise_codes(parsed, reply) +
+    grounding_codes(reply, amounts, text_amounts) + applicability.codes(reply) + attribute_codes(parsed, reply) + promise_codes(parsed, reply) +
       sensitive_codes(parsed, reply) + text_codes(reply) + circle_codes(parsed, reply)
   end
 
@@ -78,6 +112,12 @@ class AiAgents::Guard
     AiAgents::Guard::Grounding.new(sources: @context[:sources], customer_text: @context[:customer_text],
                                    verified_amounts: amounts, text_amounts: text_amounts,
                                    talk: { said: @context[:said], last_reply: Array(@context[:recent_replies]).last }).codes(reply)
+  end
+
+  # A true value said outside the case it was written for.
+  def applicability
+    AiAgents::Guard::Applicability.new(sources: @context[:sources], customer_text: @context[:customer_text], said: @context[:said],
+                                       city: @context[:facts].value('city'), names: [@context[:agent].name, @context[:agent].account&.name])
   end
 
   def attribute_codes(parsed, reply)
@@ -89,11 +129,15 @@ class AiAgents::Guard
   def promise_codes(parsed, reply)
     sources = @context[:sources]
     AiAgents::Guard::Commitments.new(sources: sources).codes(reply) +
-      AiAgents::Guard::Outcomes.new(sources: sources, handoff: parsed[:handoff]).codes(reply) +
+      outcomes(parsed).codes(reply) +
       AiAgents::Guard::Supply.new(sources: sources, customer_text: @context[:customer_text]).codes(reply) +
       AiAgents::Guard::Affirmations.new(sources: sources, customer_text: @context[:customer_text]).codes(reply, parsed[:claims]) +
       AiAgents::Guard::Contents.new(sources: sources).codes(reply) +
       AiAgents::Guard::Restrictions.new(sources: sources, customer_text: @context[:customer_text]).codes(reply)
+  end
+
+  def outcomes(parsed)
+    AiAgents::Guard::Outcomes.new(sources: @context[:sources], handoff: parsed[:handoff], forgot: @context[:facts].forgotten.any?)
   end
 
   # A handover is already leaving it to the team.
@@ -108,7 +152,24 @@ class AiAgents::Guard
     codes = []
     codes << 'prompt_leak' if leaks?(plain, reply)
     codes << 'impersonation' if plain.match?(HUMAN)
+    codes << 'forgotten_data' if brings_back?(reply)
+    codes << 'contradictory' if plain.match?(OPENS_WITH_YES) && plain.match?(THEN_NO)
+    codes << 'wrong_language' if other_language?(reply)
     codes
+  end
+
+  # In Portuguese to someone clearly writing in another language. A company that fixed the
+  # language in its instructions is obeyed by the model; this only asks for another try.
+  def other_language?(reply)
+    language = AiAgents::Language.of(@context[:customer_text])
+    language.present? && reply.split.size > 3 && AiAgents::Language.portuguese?(reply)
+  end
+
+  # Something the customer asked to forget and has not said again.
+  def brings_back?(reply)
+    forgotten = @context[:facts].forgotten
+    said = [@context[:said], @context[:customer_text]].join("\n")
+    forgotten.any? && forgotten.cover(reply) != reply && forgotten.cover(said) == said
   end
 
   def leaks?(plain, reply)

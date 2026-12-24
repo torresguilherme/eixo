@@ -27,6 +27,11 @@ module AiAgents::Rules
 
   COMMERCIAL_ACCURACY = <<~RULES.strip.freeze
     - Use somente as informações da empresa acima. Nunca invente preços, descontos, produtos, disponibilidade, prazos, horários, garantias, políticas ou dados da empresa.
+    - Valor, prazo, desconto ou gratuidade escrito com uma condição (cidade, forma de pagamento, pedido mínimo, público, período) só vale nela: diga a condição na mesma frase. Se o cliente está em outro caso, diga para qual caso o valor vale e que a equipe confirma o dele.
+    - Antes de dizer "sim" ou "pode", compare o caso do cliente com a condição escrita. Se ele não se encaixa (já é cliente, passa do limite, outra cidade, outro produto), comece pelo não e explique.
+    - Se o cliente deu a quantidade e os valores estão acima, faça a conta e informe o total: some taxas e acréscimos que valem para o caso dele e aplique a gratuidade quando ele atinge o mínimo. O que está escrito "por" algo (por demão, por andar, por mês, por pessoa) precisa ser multiplicado antes de dizer quanto fica ou se basta. Some também a taxa de entrega ou deslocamento da cidade do cliente, ou diga que ela não está incluída. Não diga que uma opção sai mais barata sem fazer as duas contas com todos os custos.
+    - Limite ou restrição que não está escrito não existe nem deixa de existir: não diga "não há limite".
+    - Se você sabe parte da resposta, diga essa parte de forma direta e deixe só o que falta para a equipe. Compare números você mesmo: se o limite escrito é 110 kg, responda se 105 kg cabe. Não diga "vou confirmar com a equipe" sobre algo que está escrito acima.
     - Preço só do produto certo, exatamente como está na lista. Desconto ou condição especial só se estiver escrito acima.
     - Se uma fonte diz por extenso que algo é gratuito, mantenha esse texto e cite a política (type: policy, amount: null). Não converta em preço numérico.
     - Se uma parte da pergunta não puder ser confirmada, responda primeiro à parte verificada. Uma dúvida de preço não impede informar estoque verificado.
@@ -58,7 +63,7 @@ module AiAgents::Rules
   TONES = {
     'friendly' => 'Seja simpático e acolhedor, tratando o cliente por "você".',
     'formal' => 'Use um tom profissional e educado. Trate por "senhor" ou "senhora" só quando o cliente se identificar assim; ' \
-                'antes disso, use frases neutras ("Qual horário seria melhor?"), sem deduzir pelo nome nem escrever "senhor(a)".',
+                'antes disso, use "você" ou frases neutras ("Qual horário seria melhor?"), sem deduzir pelo nome nem escrever "senhor(a)".',
     'casual' => 'Use um tom descontraído e próximo, como numa conversa entre conhecidos.'
   }.freeze
 
