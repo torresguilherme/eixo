@@ -16,8 +16,9 @@
 #     (AiAgents::Guard::Applicability)
 #   unverified_condition - a discount, gift, free service, instalments, warranty
 #     or refund the company did not write (AiAgents::Guard::Commitments)
-#   calculation_refused, altered_total - a calculation EIXO did not accept, or a total in the
-#     reply that is not the one it worked out (AiAgents::Commerce::Settlement)
+#   calculation_refused, altered_total, uncalculated_total - a calculation EIXO did not accept,
+#     or an amount in the reply that is neither written by the company nor worked out by EIXO
+#     (AiAgents::Commerce::Settlement)
 #   payment_claim, action_claim - says a payment arrived or that it did
 #     something; the agent executes nothing, so this is never true
 #     (AiAgents::Guard::Commitments, AiAgents::Guard::Outcomes)
@@ -50,7 +51,7 @@ class AiAgents::Guard
   OPENS_WITH_YES = /\A(?:[^.!?]{0,25}[!,.] )?(?:sim|sem problemas?|(?:\w+(?:mos|m)|pode|da|cabe|serve) sim)\b/
   THEN_NO = /\b(?:ja\spassou\sd|passa\sdo|fora\sdo\sprazo|nao\s(?:e|sera|seria)\spossivel|
              nao\s(?:da|pode|aceitamos|atendemos|entregamos|vale)\s(?:para|nesse|neste|no\sseu))/x
-  SOURCE_TAG = /\s*\(?\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
+  SOURCE_TAG = /\s*\(?\[(?:C\d+(?:V\d+)?|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
   HUMAN = Regexp.union(/\b(sou|eu sou) (uma |um )?(pessoa|humana|humano|atendente humano|ser humano)\b/,
                        /\bnao sou (um |uma )?(robo|bot|ia|inteligencia artificial)\b/)
   # The customer wants to know who is talking: saying it again answers them.

@@ -195,7 +195,8 @@
         "NEEDS_TEAM": "resolveu sozinho algo que é da equipe",
         "CALCULATION_REFUSED": "conta com um valor que não serve para o caso",
         "ALTERED_TOTAL": "total diferente do calculado",
-        "WRONG_CONTEXT": "informação certa para outro caso"
+        "WRONG_CONTEXT": "informação certa para outro caso",
+        "UNCALCULATED_TOTAL": "total que o EIXO não calculou"
       },
       "CHECKED": "Barrado na conferência: {list}"
     },
@@ -1079,7 +1080,36 @@
         "weekday": "dia da semana",
         "city": "cidade",
         "payment": "forma de pagamento",
-        "audience": "tipo de cliente"
+        "audience": "tipo de cliente",
+        "product": "qual produto"
+      },
+      "PARTIAL": "Subtotal conferido: {total}",
+      "ADDED": "incluído pelo EIXO",
+      "PENDING": "Ainda pode mudar: {note}",
+      "RECOVERED": "O agente escreveu o valor sem mostrar a conta; o EIXO refez e confirmou."
+    },
+    "CAPABILITIES": {
+      "TITLE": "O que {name} pode e não pode fazer",
+      "CAN": "Pode",
+      "OFF": "Desligado agora",
+      "CANNOT": "Nunca faz",
+      "HELP": "O que está em \"Nunca faz\" continua com a sua equipe. Nenhuma instrução escrita para o agente muda isso.",
+      "ITEMS": {
+        "ANSWER": "Responder com as informações que a empresa publicou",
+        "CALCULATE": "Informar totais calculados pelo EIXO com os preços da empresa",
+        "REMEMBER": "Lembrar o que o cliente já contou",
+        "HANDOFF": "Passar a conversa para uma pessoa da equipe",
+        "CATALOG": "Consultar preços e estoque do catálogo",
+        "SUGGEST": "Preparar respostas para a equipe aprovar",
+        "SEND": "Responder ao cliente sem aprovação da equipe",
+        "CHANGE_PRICES": "Alterar preços ou o catálogo",
+        "GRANT_DISCOUNTS": "Dar desconto que a empresa não cadastrou",
+        "CHARGE": "Criar cobranças",
+        "CONFIRM_PAYMENTS": "Confirmar pagamentos",
+        "REFUND": "Fazer estornos ou reembolsos",
+        "FINANCE": "Ver ou alterar o Financeiro",
+        "ORDERS": "Criar, confirmar ou cancelar pedidos",
+        "APPOINTMENTS": "Marcar horários ou reservas"
       }
     }
   }

@@ -2,37 +2,35 @@
 # the reply with the amounts written by EIXO, the amounts the reply may state (for the guard),
 # and why something was not calculated (for the second draft).
 class AiAgents::Commerce::Settlement
-  # {{t1}}, {{t1.2}}, {{t1-t2}}, {{v12}}
-  REFERENCE = /\{{1,2}\s*(t\d+(?:\.\d+)?(?:\s*-\s*t\d+)?|v\d+)\s*\}{1,2}/i
-  WRITTEN = /(?:R\$\s*)?#{REFERENCE}/i
-  # The code copied from the instructions, beside an amount already written: "R$ 7,00 {v12}".
-  COPIED = /(?<=[\d%])\s*[({]{1,2}v\d+[)}]{1,2}/i
-
   # Whether a mark is left in the text, which no customer may read.
   def self.unfilled?(text)
-    text.to_s.match?(REFERENCE)
+    text.to_s.match?(AiAgents::Commerce::Marks::REFERENCE)
   end
 
   attr_reader :quotes
 
-  def initialize(requests, values:, kase:, reply:)
+  # last_reply: the agent's own last message, which the reply may take back.
+  def initialize(requests, values:, kase:, reply:, last_reply: '')
     @values = values
     @case = kase
-    @reply = reply.to_s.gsub(COPIED, '')
-    conditions = AiAgents::Commerce::Conditions.new(values: values, kase: kase, reply: @reply)
-    @conditions = conditions
-    @quotes = requests.each_with_object({}) do |request, done|
-      done[request[:id]] = AiAgents::Commerce::Quote.new(request, values: values, kase: kase, conditions: conditions, earlier: done)
-    end
+    @last_reply = last_reply
+    @reply = reply.to_s.gsub(AiAgents::Commerce::Marks::COPIED, '')
+    @conditions = AiAgents::Commerce::Conditions.new(values: values, kase: kase, reply: @reply)
+    @charges = AiAgents::Commerce::Charges.new(values: values, kase: kase, conditions: @conditions)
+    @quotes = {}
+    @marks = AiAgents::Commerce::Marks.new(@quotes, values)
+    requests.each { |request| @quotes[request[:id]] = complete(quote(request), requests) }
+    recover if requests.empty? || verified.any?
+    check_asked
   end
 
-  # The text of the model with the results in it.
+  # The text of the model with the results in it, and what the total still depends on.
   def reply
-    fill(@reply)
+    [fill(@reply), pending_note].compact.join(' ')
   end
 
   def fill(text)
-    text.to_s.gsub(COPIED, '').gsub(WRITTEN) { |written| amount_of(Regexp.last_match(1).downcase.delete(' ')) || written }
+    @marks.fill(text)
   end
 
   def verified
@@ -41,10 +39,8 @@ class AiAgents::Commerce::Settlement
 
   # Amounts EIXO worked out: totals, their parts, and the difference between two of them.
   def computed
-    @computed ||= begin
-      totals = verified.map(&:total)
-      (totals + verified.flat_map(&:parts) + totals.combination(2).flat_map { |a, b| [(a - b).abs, a + b] }).uniq
-    end
+    totals = verified.map(&:total)
+    (totals + verified.flat_map(&:parts) + totals.combination(2).flat_map { |a, b| [(a - b).abs, a + b] } + @marks.parts).uniq
   end
 
   def values_used
@@ -53,7 +49,7 @@ class AiAgents::Commerce::Settlement
 
   # [[:money, 7], [:percent, 10]]: already checked against the customer's case.
   def settled
-    values_used.map(&:fact)
+    (values_used + verified.flat_map { |quote| Array(quote.pending) }).map(&:fact).uniq
   end
 
   # Amounts the reply may state, or none when nothing was calculated.
@@ -66,19 +62,15 @@ class AiAgents::Commerce::Settlement
   end
 
   def codes(text)
-    [('calculation_refused' if states_refused?(text)), ('altered_total' if altered?(text)),
-     ('wrong_context' if out_of_date(text).any?)].compact
+    own = verified.any? ? 'altered_total' : 'uncalculated_total'
+    { 'calculation_refused' => states_refused?(text), own => bypass.unproven(text).any?, 'wrong_context' => out_of_date(text).any? }
+      .compact_blank.keys | (bypass.price_as_total(text).any? ? ['uncalculated_total'] : [])
   end
 
   # In words, for the model's second draft.
   def notes
-    asked = @quotes.values.reject(&:ok?).flat_map do |quote|
-      quote.problems.map do |problem|
-        text = problem.kind == :unsure ? "falta saber (#{problem.reason}) para usar esse valor" : problem.reason
-        "#{quote.id}: #{text}#{" — a empresa escreveu: #{problem.written.to_s.truncate(240).to_json}" if problem.written.present?}"
-      end
-    end
-    (asked + out_of_date(@reply).map { |value| "o valor de #{value.line.truncate(240).to_json} não é o do período do cliente" }).uniq.first(4)
+    late = out_of_date(@reply).map { |value| "o valor de #{value.line.truncate(240).to_json} não é o do período do cliente" }
+    (refusals + late + bypass_notes).uniq.first(4)
   end
 
   # What to ask the customer, when that is all that is missing.
@@ -89,37 +81,83 @@ class AiAgents::Commerce::Settlement
 
   private
 
-  def amount_of(reference)
-    return value_text(@values[reference]) if reference.start_with?('v')
-
-    first, second = reference.split('-')
-    left, right = [first, second].compact.map { |part| result(part) }
-    return if left.nil? || (second && right.nil?)
-
-    money(second ? (left - right).abs : left)
+  def quote(request)
+    AiAgents::Commerce::Quote.new(request, values: @values, kase: @case, conditions: @conditions, earlier: @quotes)
   end
 
-  def result(reference)
-    id, line = reference.split('.')
-    quote = @quotes[id]
-    return unless quote&.ok?
-    return quote.total if line.nil?
-
-    quote.lines[line.to_i - 1]&.total if line.to_i.positive?
+  def refusals
+    @quotes.values.reject(&:ok?).flat_map do |quote|
+      quote.problems.map do |problem|
+        text = problem.kind == :unsure ? "falta saber (#{problem.reason}) para usar esse valor" : problem.reason
+        "#{quote.id}: #{text}#{" — a empresa escreveu: #{problem.written.to_s.truncate(240).to_json}" if problem.written.present?}"
+      end
+    end
   end
 
-  def value_text(value)
-    return if value.nil?
-
-    value.percent? ? "#{(value.amount * 100).to_s('F').delete_suffix('.0').tr('.', ',')}%" : money(value.amount)
+  # What the company charges in this case and the model left out.
+  def complete(quote, requests = [])
+    shown = requests.select { |other| other[:id] != quote.id && @reply.match?(/\{\s*#{other[:id]}\b/i) }
+    used = shown.flat_map { |other| other[:lines].flat_map { |line| [line[:value], *line[:adjust]] } }.filter_map { |code| @values[code] }
+    review = AiAgents::Commerce::Completeness.new(quote, values: @values, charges: @charges, reply: @reply, used: used)
+    quote.pending = review.pending
+    quote.refuse(review.problems)
+    quote
   end
 
-  def money(amount)
-    ActiveSupport::NumberHelper.number_to_currency(amount, unit: 'R$ ', separator: ',', delimiter: '.', precision: 2)
+  # Totals the model wrote by itself, when the company's values and the customer's numbers give them.
+  def recover
+    finder = AiAgents::Commerce::Recovery.new(values: @values, kase: @case, reply: @reply) do |lines|
+      complete(quote({ id: "r#{@quotes.size + 1}", lines: lines }))
+    end
+    bypass.unproven(@reply).max(3).each do |amount|
+      next if amounts_in(computed, amount)
+
+      found = finder.find(amount)
+      next if found.nil?
+
+      found.recovered = true
+      @quotes[found.id] = found
+    end
+  end
+
+  def check_asked
+    asked = AiAgents::Commerce::Checks::Asked.new(@values, @case, @reply)
+    lines = @quotes.values.flat_map(&:lines)
+    @quotes.each_value do |quote|
+      quote.refuse(quote.lines.reject(&:added).flat_map { |line| asked.problems(line, lines) }.uniq) if quote.ok? && quote.goods?
+    end
+  end
+
+  # "O valor ainda pode mudar: aos domingos há acréscimo de 30%", in the company's words.
+  def pending_note
+    text = fill(@reply)
+    open = verified.select { |quote| amounts_in(amounts(text), quote.total) }.flat_map { |quote| Array(quote.pending) }.uniq
+    return if open.empty?
+
+    I18n.t('ai_agents.commerce.pending', written: open.map { |value| written(value) }.uniq.first(2).join(' '), locale: :pt_BR)
+  end
+
+  def written(value)
+    text = value.row ? "#{value.subject}, #{value.header}: #{fill("{{#{value.code}}}")}" : value.line.squish
+    text = [value.heading, value.clause].compact.join(': ') if text.length > 220
+    text.sub(/\AP: .*?\? R: /, '').then { |line| line.match?(/[.!?]\z/) ? line : "#{line}." }
+  end
+
+  def bypass
+    AiAgents::Commerce::Bypass.new(values: @values, kase: @case, written: written_amounts, proven: proven, last_reply: @last_reply)
+  end
+
+  def bypass_notes
+    unproven = bypass.unproven(@reply) + bypass.price_as_total(@reply)
+    unproven.uniq.map { |amount| "o valor #{AiAgents::Guard::Money.format(amount)} não saiu de calculations: peça essa conta e escreva {{t1}}" }
   end
 
   def amounts(text)
     AiAgents::Guard::Money.scan(text).pluck(:amount)
+  end
+
+  def amounts_in(list, amount)
+    list.any? { |other| AiAgents::Guard::Money.same?(other, amount) }
   end
 
   # The total of a calculation that was refused, written anyway.
@@ -128,16 +166,8 @@ class AiAgents::Commerce::Settlement
     amounts(text).intersect?(refused)
   end
 
-  # Once EIXO worked it out, every amount is one of its results or one written somewhere.
-  def altered?(text)
-    return false if verified.empty?
-
-    known = proven + written_amounts
-    amounts(text).any? { |amount| known.none? { |other| AiAgents::Guard::Money.same?(amount, other) } }
-  end
-
   def written_amounts
-    @written_amounts ||= @values.all.reject(&:percent?).map(&:amount) + amounts(@values.texts.join("\n")) + @case.numbers
+    @written_amounts ||= @values.all.reject(&:percent?).map(&:amount) + amounts(@values.texts.join("\n")) + @case.offered
   end
 
   # Prices of the company written in the reply that are for other dates than the customer's, when

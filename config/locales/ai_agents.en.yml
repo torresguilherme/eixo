@@ -11,6 +11,8 @@ en:
         payment: 'So I can work it out, how would you like to pay?'
         audience: 'So I can work it out, are you already a customer or registered with us?'
         age: 'So I can work it out, what is the age?'
+        product: 'So I can work it out, which of the options do you want?'
+      pending: 'This amount may still change: %{written}'
     handoff_confirmation: 'I have passed your message to our team, who will continue from here.'
     handoff_note: '%{name} (AI agent) handed this conversation to the team. Reason: %{reason}'
     attachment: '[The customer sent an attachment: %{type}]'

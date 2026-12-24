@@ -59,9 +59,9 @@ class AiAgents::Commerce::Values
   LIMIT = /(?:\b(?:a partir de|acima de|mais de|menos de|abaixo de|passar de|passando de|superior a|ate)|r\$\s?[\d.,]+ (?:a|ate))\s*\z/
   CHEAPER = /\A\s*(?:a|at[eé])\s*r\$/i
   FLOOR = /\bminim[oa]\b(?:\W+\w+){0,3}\W*\z/
-  OFF = /\b(?:descont\w*|abat\w+|a menos|mais barat\w+|reduc\w+|off)\b/
+  OFF = /\b(?:descont\w*|ganh\w+|abat\w+|a menos|mais barat\w+|reduc\w+|off)\b/
   ON = /\b(?:acresc\w+|sobe\w*|a mais|adiciona\w+|aument\w+|juros|multa)\b/
-  PART = /\b(?:sinal|entrada|pag\w+|metade|restante|antecipad\w+)\b/
+  PART = /\b(?:sinal|entrada|pag(?:a|am|o|os|ar|amento)|metade|restante|antecipad\w+)\b/
   # Where a statement ends, for the words that go with an amount.
   CLAUSE = /(?<=[;:!?])\s|(?<=\.)\s|(?<=\n)|\s\|\s/
   CLAUSE_START = /[;!?\n|]|\.(?!\d)/
@@ -78,6 +78,10 @@ class AiAgents::Commerce::Values
 
   def all
     @values.values
+  end
+
+  def sources
+    @sources.values
   end
 
   def none?
@@ -144,7 +148,14 @@ class AiAgents::Commerce::Values
   # The nearest word that says what a percentage does, first after it and then before.
   def direction(place)
     after, before = [place[:after][0, 40], "#{place[:header]} #{place[:before]}"].map { |text| AiAgents::TextMatch.normalize(text) }
-    (nearest { |pattern| after.index(pattern) } || nearest { |pattern| before.rindex(pattern)&.then { |at| before.length - at } })&.first
+    (nearest { |pattern| after.index(pattern) } || nearest { |pattern| before.rindex(pattern)&.then { |at| before.length - at } } ||
+      under(place[:heading]))&.first
+  end
+
+  # "Descontos", over "Paisagista cadastrado tem 12% nas mudas".
+  def under(heading)
+    title = AiAgents::TextMatch.normalize(heading)
+    nearest { |pattern| title.index(pattern) } if title.split.size <= 3
   end
 
   # [kind, how far]

@@ -7,6 +7,15 @@ class AiAgents::Commerce::Checks::Duration
   PACKAGE = /\b(?:pacote|plano|combo|com \d+)\b/
   CAP = /\bmais que (?:a semana|o mes|o valor d[ao] (?:semana|mes))\b|\bnunca passa do valor d[ao] (?:semana|mes)\b/
 
+  # From the column, the qualifier of the name or the sentence.
+  def self.unit(value)
+    text = AiAgents::TextMatch.normalize(value.header || value.name || value.clause)
+    return if text.match?(PACKAGE)
+
+    text = text.gsub(OTHER_SENSE, ' ')
+    UNITS.find { |pattern, _| text.match?(pattern) }&.last
+  end
+
   def initialize(values, kase)
     @values = values
     @days = kase.days
@@ -37,13 +46,8 @@ class AiAgents::Commerce::Checks::Duration
     AiAgents::Commerce::Conditions::Problem.new(kind: :misfit, reason: reason, written: value.line)
   end
 
-  # From the column, the qualifier of the name or the sentence.
   def unit(value)
-    text = AiAgents::TextMatch.normalize(value.header || value.name || value.clause)
-    return if text.match?(PACKAGE)
-
-    text = text.gsub(OTHER_SENSE, ' ')
-    UNITS.find { |pattern, _| text.match?(pattern) }&.last
+    self.class.unit(value)
   end
 
   def covered(line)

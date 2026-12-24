@@ -51,6 +51,16 @@ class AiAgents::CommercialFacts
     @all ||= @sources.flat_map { |source| read(source) }
   end
 
+  # The places a text names, the ones the company works in even with no "em" before.
+  def places_in(text)
+    AiAgents::Places.found(text, known).map(&:first)
+  end
+
+  # In whatever language the customer writes: "a party in Campina Grande".
+  def places_named_by_customer(text)
+    known.select { |place| AiAgents::TextMatch.contains?(text, place) }
+  end
+
   private
 
   # The question of an FAQ entry is part of what its answer is about.

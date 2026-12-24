@@ -12,7 +12,7 @@ class AiAgents::Commerce::AmountRange
   BELOW = /\b(?:menos de|abaixo de|menor(?:es)? que)\s(r\$\s?)?#{NUMBER}#{UNIT}/
   UP_TO = /\b(?:ate|no maximo|maximo de)\s(?:os |as )?(r\$\s?)?#{NUMBER}#{UNIT}/
   # Different ways to write one unit.
-  UNITS = { 'm2' => 'm', 'metro' => 'm', 'quilo' => 'kg', 'kilo' => 'kg', 'diaria' => 'dia', 'pernoite' => 'noite', 'h' => 'hora',
+  UNITS = { 'm2' => 'm', 'metro' => 'm', 'quilo' => 'kg', 'kilo' => 'kg', 'diaria' => 'dia', 'mese' => 'mes', 'pernoite' => 'noite', 'h' => 'hora',
             'pagante' => 'pessoa', 'convidado' => 'pessoa', 'adulto' => 'pessoa', 'participante' => 'pessoa', 'aluno' => 'pessoa' }.freeze
   TIME_UNITS = %w[dia noite semana mes hora].freeze
   # Measured on the goods, and not a count of them: "até 25 kg".

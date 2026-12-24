@@ -10,11 +10,22 @@ class AiAgents::Commerce::Conditions::People
     @case = kase
     @values = values
     @reply = reply
-    @facts = AiAgents::CommercialFacts.new(values.all.map(&:source).uniq).all
+    @company = AiAgents::CommercialFacts.new(values.sources)
+    @facts = @company.all
+    kase.company_places = @company.places_named_by_customer(kase.said)
   end
 
   def problem(value, line)
-    place_problem(value) || told_problem(value) || label_problem(value) || (left_out_problem(value, line) if value.percent?)
+    place_problem(value, line) || told_problem(value) || label_problem(value) || (left_out_problem(value, line) if value.percent?)
+  end
+
+  # The value itself is written for a city.
+  def of_a_place?(value)
+    named_in(value, conditions(value)[:place]).any? || places_in([value.subject, value.clause].compact.join(' ')).any?
+  end
+
+  def places_in(text)
+    @company.places_in(text)
   end
 
   private
@@ -26,9 +37,9 @@ class AiAgents::Commerce::Conditions::People
     fact&.conditions.to_h
   end
 
-  def place_problem(value)
+  def place_problem(value, line)
     here, left_out = conditions(value).values_at(:place, :outside).map { |places| named_in(value, places) }
-    return listed_place_problem(value) if here.empty? && left_out.empty?
+    return listed_place_problem(value, line) if here.empty? && left_out.empty?
     return unknown_place(value, here) if @case.places.empty?
 
     Problem.of(:misfit, 'cidade', value) if here.any? ? none_within?(here) : !none_within?(left_out)
@@ -55,11 +66,19 @@ class AiAgents::Commerce::Conditions::People
   end
 
   # "Joinville R$ 15; Araquari R$ 28": the customer's city has another price in the same list.
-  def listed_place_problem(value)
-    return if value.row
+  def listed_place_problem(value, line)
+    return if value.row || goods_beside_fees?(value, line)
 
     asked = @case.places.reject { |place| AiAgents::TextMatch.contains?(value.clause, place) }
     Problem.of(:misfit, 'cidade', value) if asked.any? { |place| listed?(place, value) }
+  end
+
+  # "Kit louça: R$ 9. Entrega em Lagoa Seca: R$ 60": the price of the kit is of no city.
+  def goods_beside_fees?(value, line)
+    clause = AiAgents::TextMatch.normalize(value.clause)
+    return false if [clause, AiAgents::TextMatch.normalize(line.item)].any? { |text| text.match?(AiAgents::Commerce::Freight::WORDS) }
+
+    places_in(value.clause).empty? && AiAgents::TextMatch.stems(clause).intersect?(line.stems)
   end
 
   def listed?(place, value)

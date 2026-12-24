@@ -7,6 +7,9 @@ class AiAgents::Commerce::Quote
   Problem = AiAgents::Commerce::Conditions::Problem
 
   attr_reader :id, :lines, :problems
+  # recovered: found by EIXO behind a total the model wrote; pending: values the total still
+  # depends on (AiAgents::Commerce::Completeness).
+  attr_accessor :recovered, :pending
 
   def initialize(request, values:, kase:, conditions:, earlier: {})
     @id = request[:id]
@@ -29,18 +32,49 @@ class AiAgents::Commerce::Quote
     @lines.sum(&:total)
   end
 
+  # Without fees: what a minimum or a free delivery is counted on.
+  def goods
+    fee, goods = @lines.partition { |line| AiAgents::TextMatch.normalize(line.item).match?(AiAgents::Commerce::Charges::FEE) }
+    (goods.presence || fee).sum(&:total)
+  end
+
+  # Something the company sells, and not a part of another total.
+  def goods?
+    @lines.any? { |line| line.price.source }
+  end
+
+  # Added by the system (AiAgents::Commerce::Completeness).
+  def charge(value)
+    @lines << AiAgents::Commerce::Line.of(value, added: true)
+  end
+
+  def increase(value)
+    @lines.each { |line| line.adjust += [value] if line.price.source && !line.added }
+  end
+
+  def refuse(problems)
+    @problems += problems
+  end
+
   def values
     @lines.flat_map { |line| [line.price, *line.adjust, line.floor] }.compact.select(&:source).uniq
+  end
+
+  def complete?
+    pending.blank?
   end
 
   # Amounts this calculation proves besides its total.
   def parts
     totals = @lines.map(&:total)
-    sums = totals.size > MAX_ADDED_UP ? [] : (2..totals.size).flat_map { |size| totals.combination(size).map(&:sum) }
-    totals + sums + @lines.map(&:unit_total) + @lines.map(&:gross)
+    totals + added_up(totals) + @lines.map(&:unit_total) + @lines.map(&:gross) + [@lines.sum(&:gross)]
   end
 
   private
+
+  def added_up(totals)
+    totals.size > MAX_ADDED_UP ? [] : (2..totals.size).flat_map { |size| totals.combination(size).map(&:sum) }
+  end
 
   def check(values, kase, conditions)
     of_company = @lines.select { |line| line.price.source }

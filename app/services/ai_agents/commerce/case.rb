@@ -10,14 +10,18 @@ class AiAgents::Commerce::Case
   ).freeze
   PERIODS = { 'dia' => 1, 'diaria' => 1, 'noite' => 1, 'pernoite' => 1, 'semana' => 7, 'quinzena' => 15, 'mes' => 30, 'day' => 1, 'night' => 1,
               'week' => 7, 'month' => 30 }.freeze
+  DOZENS = /\b(\d+|#{NUMBERS.keys.join('|')}) duzias?\b(?: de)?/
   # "2x por semana", "12 dias no mês": how often, not for how long.
   FREQUENCY = /\b(?:por|na|no|a cada|vezes (?:por|na|no)|x (?:por|na|no)) (?:semana|mes|dia)\b/
   BOTH = Regexp.union(/\b(?:nos dois|nos duas|(?:eu|voce) e (?:o |a )?(?:meu|minha)|minha \w+ e eu|meu \w+ e eu|dois|duas)\b/,
                       /\b(?:ida e volta|leva\w* e (?:traz|busc)\w*|busc\w* e (?:traz\w*|troux\w*|devolv\w*|lev\w*))\b/)
 
+  CORRECTING = /\b(?:na verdade|errei|me enganei|corrigindo|minto|quer dizer|ali[aá]s|mudei de ideia)\b/i
   MAX_NUMBERS = 16
 
   attr_reader :text, :said
+  # Places the company works in that the customer names with no "em" before ("in Recife").
+  attr_writer :company_places
 
   # text: the messages being answered; said: everything the customer wrote; city: from the memory.
   def initialize(text:, said:, city: nil, names: [], now: Time.current)
@@ -32,13 +36,24 @@ class AiAgents::Commerce::Case
   def counts(text = @said)
     plain = AiAgents::TextMatch.normalize(text.gsub(AiAgents::Guard::Money::PATTERN, ' ').gsub(/(\d)\.(\d{3})\b/, '\1\2').gsub(/(\d),(\d)/, '\1v\2')
                                               .gsub(%r{\b\d{1,2}[:/]\d{1,2}(?:/\d+)?|\d+\s?%}, ' ').gsub(/m²/i, 'm'))
-    plain.scan(/\b(\d+(?:v\d+)?|#{NUMBERS.keys.join('|')})\s?([a-z]*)/).map do |number, word|
+    plain = plain.gsub(/\bmeia duzia\b/, '6').gsub(DOZENS) { "#{(NUMBERS[Regexp.last_match(1)] || Regexp.last_match(1)).to_i * 12} " }
+    plain.gsub(/\buma? (?=par|casal|dupla|quinzena\b)/, '').scan(/\b(\d+(?:v\d+)?|(?:#{NUMBERS.keys.join('|')})\b)\s?([a-z]*)/).map do |number, word|
       [(NUMBERS[number] || number.tr('v', '.')).to_d, unit(word)]
     end
   end
 
   def numbers(text = @said)
     counts(text).map(&:first).uniq
+  end
+
+  # Amounts of money the customer brought up: "faz por 150?", not how many of something.
+  def offered
+    AiAgents::Guard::Money.scan(@said).pluck(:amount) + AiAgents::TextMatch.normalize(@said).scan(/\bpor (\d{1,6})\b/).flatten.map(&:to_d)
+  end
+
+  # The company's own sentences, in Portuguese, would mean nothing to this customer.
+  def foreign?
+    AiAgents::Language.of(@text).present?
   end
 
   # What the customer measured in this unit ("14 kg", "7 anos").
@@ -63,7 +78,11 @@ class AiAgents::Commerce::Case
 
   def places
     @places ||= latest { |message| AiAgents::Places.in(message, except: @names) | AiAgents::Places.typed(message) }.presence ||
-                [(AiAgents::Places.canonical(@city) if @city.present?)].compact
+                company_places.presence || [(AiAgents::Places.canonical(@city) if @city.present?)].compact
+  end
+
+  def company_places
+    Array(@company_places)
   end
 
   # Whether a person would get to this number from what the customer said: as written, two of
@@ -78,15 +97,17 @@ class AiAgents::Commerce::Case
     (known + worked + company).include?(number)
   end
 
-  # The counts written next to one of these words, in the latest message that has any.
+  # The counts written next to one of these words, the last time the customer said it: "60
+  # kits... errei, são 80 kits" is 80.
   def counted(stems)
-    latest { |message| counts(message).select { |_, word| word.present? && stems.include?(word[0, 5]) }.map(&:first) }
+    parts = @said.split("\n").flat_map { |message| message.split(CORRECTING) }
+    latest(parts) { |part| counts(part).select { |_, word| word.present? && stems.include?(word[0, 5]) }.map(&:first) }
   end
 
   private
 
   def unit(word)
-    AiAgents::Commerce::AmountRange.unit_of(word) || word
+    AiAgents::Commerce::AmountRange.unit_of(word) || AiAgents::TextMatch.singular(word)
   end
 
   def said_numbers
@@ -116,8 +137,8 @@ class AiAgents::Commerce::Case
     spans.first if spans.one?
   end
 
-  def latest
-    @said.split("\n").reverse_each do |message|
+  def latest(parts = @said.split("\n"))
+    parts.reverse_each do |message|
       found = yield(message)
       return found if found.any?
     end

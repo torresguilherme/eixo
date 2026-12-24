@@ -28,7 +28,20 @@ class AiAgents::Commerce::Conditions::Amounts
     ranges.any? && ranges.all? { |range| !range.time? && !range.money? && fits?(range, line, lines) }
   end
 
+  # A quantity or a period, of goods or of time, that the calculation gets to.
+  def reached?(value, line, lines)
+    ranges = ranges(value)
+    ranges.any? && ranges.all? { |range| counts?(range, line) && numbers_for(range, line, lines).any? { |number| range.cover?(number) } }
+  end
+
   private
+
+  # A range of time, or of this very thing: "3 edredons ou mais" says nothing of a weight.
+  def counts?(range, line)
+    return false if range.age? || range.measure? || range.money?
+
+    range.time? || range.unit.nil? || line.stems.include?(range.unit[0, 5]) || range.unit == 'pessoa'
+  end
 
   def refused(range, value)
     unknown = range.age? && @case.numbers.none? { |number| number < OLDEST }
@@ -48,7 +61,7 @@ class AiAgents::Commerce::Conditions::Amounts
 
   def numbers_for(range, line, lines)
     return [lines.sum(&:gross)] if range.money?
-    return periods(line) if range.time?
+    return periods(range, line) if range.time?
     return measured(range, line) | @case.numbers if range.age?
 
     goods(range, counted(line, lines), line)
@@ -61,8 +74,11 @@ class AiAgents::Commerce::Conditions::Amounts
     measured(range, line).presence || count
   end
 
-  def periods(line)
-    [line.times, line.quantity].select { |number| number > 1 }.presence || [@case.days].compact
+  def periods(range, line)
+    counted = [line.times, line.quantity].select { |number| number > 1 }
+    return counted if counted.any? || @case.days.nil?
+
+    [@case.days / AiAgents::Commerce::Case::PERIODS.fetch(range.unit, 1)]
   end
 
   def measured(range, line)

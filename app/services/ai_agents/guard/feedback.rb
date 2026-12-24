@@ -17,6 +17,8 @@ module AiAgents::Guard::Feedback
                        'ou período); na mesma frase, diga a condição que está escrita e, se o caso do cliente for outro ou não estiver claro, ' \
                        'diga que a equipe confirma para ele',
     'calculation_refused' => 'uma conta não pôde ser feita com os valores e as quantidades indicados',
+    'uncalculated_total' => 'escreve um valor que não está escrito nas informações da empresa nem saiu de calculations; peça a conta em ' \
+                            'calculations e escreva {{t1}} no lugar do valor',
     'altered_total' => 'um valor do reply não é o que o sistema calculou; use {{t1}} no lugar do valor',
     'payment_claim' => 'diz que um pagamento foi confirmado; você não confirma pagamentos',
     'action_claim' => 'diz que você executou uma ação; você não executa ações',

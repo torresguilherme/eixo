@@ -9,7 +9,7 @@ module AiAgents::ReplyRepair
   MIN_WORDS = 4
   SHORT_REQUEST = 12
   # Tied to a sentence of the reply, which can be left out without the others losing their sense.
-  SENTENCE_CODES = %w[wrong_context calculation_refused altered_total
+  SENTENCE_CODES = %w[wrong_context calculation_refused altered_total uncalculated_total
                       unverified_amount unverified_attribute unverified_condition unverified_deadline unverified_time
                       unverified_discount unverified_coverage forgotten_data action_claim].freeze
   # Leans on the sentence before ("Então...", "Ele...") or only agrees ("Pode sim!").

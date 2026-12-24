@@ -31,7 +31,8 @@ module AiAgents::CommercialTurn
     return parsed unless commercial?
 
     @settlement = AiAgents::Commerce::Settlement.new(parsed[:calculations], values: @context.company_values, kase: customer_case,
-                                                                            reply: parsed[:reply])
+                                                                            reply: parsed[:reply],
+                                                                            last_reply: @context.recent_replies.last)
     claims = parsed[:claims].map { |claim| claim.merge(value: @settlement.fill(claim[:value])) }
     parsed.merge(reply: @settlement.reply, claims: claims, settlement: @settlement)
   end

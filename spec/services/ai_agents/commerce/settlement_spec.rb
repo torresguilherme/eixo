@@ -12,7 +12,7 @@ RSpec.describe AiAgents::Commerce::Settlement do
     values = AiAgents::Commerce::Values.new(CommerceBattery.sources(company))
     kase = AiAgents::Commerce::Case.new(text: entry['say'].last, said: entry['say'].join("\n"), names: [company['name']])
     requests = AiAgents::Commerce::Contract.calculations(CommerceBattery.calculations(values, entry['lines']))
-    described_class.new(requests, values: values, kase: kase, reply: 'Fica em {{t1}}.')
+    described_class.new(requests, values: values, kase: kase, reply: entry['reply'] || 'Fica em {{t1}}.')
   end
 
   %w[regression new].each do |group|

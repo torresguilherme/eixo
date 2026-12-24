@@ -30,6 +30,7 @@ const lineText = line => {
     );
   if (line.source)
     details.push(t('AI_AGENT.CALCULATIONS.SOURCE', { source: line.source }));
+  if (line.added) details.push(t('AI_AGENT.CALCULATIONS.ADDED'));
 
   const values = {
     item: line.item,
@@ -44,9 +45,15 @@ const lineText = line => {
   return [base, ...details].join(' · ');
 };
 
-const outcome = ({ status, total, missing }) => {
+// Older records do not say whether the total is complete.
+const outcome = ({ status, total, missing, complete }) => {
   if (status === 'calculated')
-    return t('AI_AGENT.CALCULATIONS.TOTAL', { total: money(total) });
+    return t(
+      complete === false
+        ? 'AI_AGENT.CALCULATIONS.PARTIAL'
+        : 'AI_AGENT.CALCULATIONS.TOTAL',
+      { total: money(total) }
+    );
   if (status !== 'missing') return t('AI_AGENT.CALCULATIONS.REFUSED');
 
   const list = missing
@@ -74,6 +81,12 @@ const outcome = ({ status, total, missing }) => {
           {{ lineText(line) }}
         </li>
         <li class="font-medium text-n-slate-12">{{ outcome(calculation) }}</li>
+        <li v-for="note in calculation.pending || []" :key="note">
+          {{ t('AI_AGENT.CALCULATIONS.PENDING', { note }) }}
+        </li>
+        <li v-if="calculation.recovered">
+          {{ t('AI_AGENT.CALCULATIONS.RECOVERED') }}
+        </li>
       </ul>
     </template>
     <template v-if="lookups.length">

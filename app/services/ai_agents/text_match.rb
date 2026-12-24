@@ -32,7 +32,8 @@ module AiAgents::TextMatch
     tokens(text).reject { |word| FUNCTION_WORDS.include?(word) }
   end
 
-  # Portuguese plurals back to the singular: "sessões" -> "sessao", "aluguéis" -> "aluguel".
+  # Portuguese plurals back to the singular: "sessões" -> "sessao", "aluguéis" -> "aluguel",
+  # "kits" -> "kit".
   # Normalized words only.
   def singular(word)
     case word
@@ -40,7 +41,7 @@ module AiAgents::TextMatch
     when /[aeou]is\z/ then "#{word[0..-3]}l"
     when /ns\z/ then "#{word[0..-3]}m"
     when /[rz]es\z/ then word[0..-3]
-    else word.length > 3 ? word.sub(/(?<=[aeiou])s\z/, '') : word
+    else word.length > 3 ? word.sub(/(?<=[aeioubcdfgklmprt])s\z/, '') : word
     end
   end
 

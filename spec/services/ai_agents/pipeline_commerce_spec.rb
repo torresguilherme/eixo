@@ -77,6 +77,63 @@ RSpec.describe AiAgents::Pipeline, :aggregate_failures do
     expect(refused[:reply]).not_to match(/336|20%/)
   end
 
+  # What the model wrote by itself, with the calculations empty.
+  describe 'when the model leaves the calculation out' do
+    def write(*replies)
+      replies.each { |text| provider.reply(reply: text, calculations: [], consult: []) }
+    end
+
+    it 'works it out again and sends it at once when it is right' do
+      write('Os 60 kits ficam em R$ 420,00.')
+      result = say('60 kits de louça, quanto fica?')
+      expect(result[:reply]).to eq('Os 60 kits ficam em R$ 420,00.')
+      expect(provider.calls).to eq(1)
+      expect(result[:diagnostics][:calculations].sole).to include(status: 'calculated', total: '420.0', recovered: true)
+    end
+
+    it 'asks for the calculation once, and never sends an amount it could not find again' do
+      write('Os 60 kits ficam em R$ 390,00.')
+      provider.reply(reply: 'Fica {{t1}}.', calculations: [total(line('kit louça', code('R$ 7,00'), 60))], consult: [])
+      expect(say('60 kits de louça, quanto fica?')[:reply]).to eq('Fica R$ 420,00.')
+
+      write('Os 60 kits ficam em R$ 390,00.', 'São R$ 390,00.')
+      result = say('60 kits de louça, quanto fica?')
+      expect(result[:reply]).not_to include('390')
+      expect(result[:diagnostics][:codes]).to include('uncalculated_total')
+    end
+
+    it 'does not take the price of one as the price of all' do
+      write('Fica R$ 7,00.', 'Fica R$ 7,00.')
+      expect(say('60 kits de louça, quanto fica o total?')[:reply]).not_to match(/fica R\$ 7,00/i)
+    end
+
+    it 'lets a question about one price, or about nothing in money, go as it is' do
+      write('O kit louça custa R$ 9,00 cada.', 'No Pix há 5% de desconto.', 'A entrega em Lagoa Seca custa R$ 60,00.')
+      expect(say('quanto custa o kit louça?')[:reply]).to eq('O kit louça custa R$ 9,00 cada.')
+      expect(say('tem desconto no pix?')[:reply]).to eq('No Pix há 5% de desconto.')
+      expect(say('quanto é a entrega em Lagoa Seca?')[:reply]).to eq('A entrega em Lagoa Seca custa R$ 60,00.')
+      expect(provider.calls).to eq(3)
+    end
+  end
+
+  it 'adds the delivery the customer asked for and the model forgot' do
+    provider.reply(reply: 'Os 60 kits entregues ficam em {{t1}}.', calculations: [total(line('kit louça', code('R$ 7,00'), 60))], consult: [])
+    result = say('60 kits de louça entregues em Lagoa Seca, quanto fica?')
+    expect(result[:reply]).to eq('Os 60 kits entregues ficam em R$ 480,00.')
+    expect(result[:diagnostics][:calculations].sole[:lines].last).to include(added: true, price: '60.0')
+  end
+
+  it 'takes the quantity the customer corrected, also over two messages in a row' do
+    old = [total(line('kit louça', code('R$ 7,00'), 60))]
+    2.times { provider.reply(reply: 'Fica {{t1}}.', calculations: old, consult: []) }
+    expect(say('60 kits de louça, quanto fica?', 'errei, são 80 kits')[:reply]).not_to include('420')
+    2.times { provider.reply(reply: 'Fica {{t1}}.', calculations: old, consult: []) }
+    expect(say('60 kits de louça, quanto fica? aliás, 80 kits')[:reply]).not_to include('420')
+
+    provider.reply(reply: 'Fica {{t1}}.', calculations: [total(line('kit louça', code('R$ 7,00'), 80))], consult: [])
+    expect(say('60 kits de louça, quanto fica?', 'errei', 'são 80 kits')[:reply]).to eq('Fica R$ 560,00.')
+  end
+
   it 'looks something up at most once, in the second draft a message already has' do
     create(:catalog_product, account: account, name: 'Taça de cristal', price: 4, track_inventory: false)
     lookup = [{ tool: 'product', query: 'taça de cristal' }]

@@ -11,6 +11,8 @@ pt_BR:
         payment: 'Para calcular certinho, qual seria a forma de pagamento?'
         audience: 'Para calcular certinho, você já é nosso cliente ou tem algum cadastro com a gente?'
         age: 'Para calcular certinho, qual é a idade?'
+        product: 'Para calcular certinho, qual das opções você quer?'
+      pending: 'Esse valor ainda pode mudar: %{written}'
     handoff_confirmation: 'Já passei a sua mensagem para a equipe, que continua o atendimento por aqui.'
     handoff_note: '%{name} (agente de IA) passou esta conversa para a equipe. Motivo: %{reason}'
     attachment: '[O cliente enviou um anexo: %{type}]'

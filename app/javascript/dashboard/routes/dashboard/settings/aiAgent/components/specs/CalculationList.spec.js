@@ -28,6 +28,26 @@ describe('CalculationList', () => {
     expect(shown).toMatch(/Total: R\$\s?399/);
   });
 
+  it('never shows a subtotal as the total, and says what is still open', () => {
+    const shown = text({
+      calculations: [
+        {
+          status: 'calculated',
+          total: '399.0',
+          complete: false,
+          pending: ['Delivery to Delta: R$ 30'],
+          recovered: true,
+          lines: [{ ...line, added: true }],
+        },
+      ],
+    });
+    expect(shown).toMatch(/Checked subtotal: R\$\s?399/);
+    expect(shown).not.toContain('Total: ');
+    expect(shown).toContain('May still change: Delivery to Delta: R$ 30');
+    expect(shown).toContain('included by EIXO');
+    expect(shown).toContain('EIXO redid it');
+  });
+
   it('says why there is no total', () => {
     expect(
       text({

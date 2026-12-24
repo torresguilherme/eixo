@@ -30,6 +30,24 @@ class AiAgents::Commerce::Conditions
     @amounts.problem(value, line, lines) || @moments.problem(value, lines.map { |other| other.price.amount }) || @people.problem(value, line)
   end
 
+  # Written for a date, a season or a day of the week.
+  def dated?(value)
+    @moments.dated?(value)
+  end
+
+  # A discount for a quantity, a period or a day that is the customer's.
+  def dated_or_ranged?(value, line, lines)
+    @amounts.reached?(value, line, lines) || (dated?(value) && @moments.made_for?(value))
+  end
+
+  def of_a_place?(value)
+    @people.of_a_place?(value)
+  end
+
+  def places_in(text)
+    @people.places_in(text)
+  end
+
   # Another price of the company written for this very quantity.
   def rival(value, line, lines)
     subject = value.owner.presence || AiAgents::TextMatch.stems(line.item)

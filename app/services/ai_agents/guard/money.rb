@@ -34,6 +34,11 @@ module AiAgents::Guard::Money
     nil
   end
 
+  # 1234.5 => "R$ 1.234,50"
+  def format(amount)
+    ActiveSupport::NumberHelper.number_to_currency(amount, unit: 'R$ ', separator: ',', delimiter: '.', precision: 2)
+  end
+
   def same?(left, right)
     left.present? && right.present? && (left.to_d - right.to_d).abs < BigDecimal('0.01')
   end
