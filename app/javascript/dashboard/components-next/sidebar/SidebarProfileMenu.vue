@@ -88,6 +88,16 @@ const menuItems = computed(() => {
     {
       show: true,
       showOnCustomBrandedInstance: true,
+      label: t('SIDEBAR_ITEMS.WHATSAPP_GUIDE'),
+      icon: 'i-lucide-book-open',
+      link: {
+        name: 'whatsapp_guide_index',
+        params: { accountId: accountId.value },
+      },
+    },
+    {
+      show: true,
+      showOnCustomBrandedInstance: true,
       label: t('SIDEBAR_ITEMS.PROFILE_SETTINGS'),
       icon: 'i-lucide-user-pen',
       link: { name: 'profile_settings_index' },

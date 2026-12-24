@@ -1,0 +1,197 @@
+{
+  "WHATSAPP_GUIDE": {
+    "TITLE": "Boas práticas para conexões não oficiais do WhatsApp",
+    "OPEN": "Ver boas práticas",
+    "CLOSE": "Fechar",
+    "INTRO": "O EIXO recomenda a utilização da API oficial do WhatsApp Business Platform para operações comerciais. Conexões não oficiais podem apresentar instabilidades, desconexões e suspensão do número. Nenhuma configuração elimina completamente esses riscos.",
+    "PRACTICES": {
+      "INFRASTRUCTURE": {
+        "TITLE": "Utilize uma infraestrutura segura",
+        "TEXT": "Mantenha suas conexões em ambientes confiáveis, com credenciais protegidas e acesso restrito às pessoas autorizadas."
+      },
+      "LEGITIMATE_NUMBER": {
+        "TITLE": "Utilize números empresariais legítimos",
+        "TEXT": "Mantenha um número destinado ao atendimento da sua empresa, com informações comerciais verdadeiras e atualizadas."
+      },
+      "IDENTIFY": {
+        "TITLE": "Identifique sua empresa",
+        "TEXT": "Configure o perfil comercial com nome, fotografia ou logotipo, descrição e informações de contato."
+      },
+      "INBOUND_FIRST": {
+        "TITLE": "Priorize o atendimento receptivo",
+        "TEXT": "Dê preferência ao atendimento de pessoas que entraram em contato com sua empresa ou solicitaram receber comunicações."
+      },
+      "NO_BULK": {
+        "TITLE": "Evite disparos em massa",
+        "TEXT": "Não utilize listas compradas, contatos coletados sem autorização ou mensagens comerciais não solicitadas."
+      },
+      "VOLUME": {
+        "TITLE": "Controle o volume de mensagens",
+        "TEXT": "Configure limites operacionais adequados à capacidade de atendimento da sua equipe. Não existe um volume diário universal que garanta a ausência de bloqueios."
+      },
+      "RELEVANCE": {
+        "TITLE": "Envie comunicações relevantes",
+        "TEXT": "Utilize mensagens claras, contextualizadas e relacionadas às necessidades do cliente. Identifique comunicações automatizadas quando apropriado."
+      },
+      "RESPECT": {
+        "TITLE": "Respeite a decisão do cliente",
+        "TEXT": "Ofereça uma maneira simples de interromper o recebimento de mensagens comerciais. Respeite imediatamente as solicitações de descadastro."
+      },
+      "DEPARTMENTS": {
+        "TITLE": "Organize seus departamentos",
+        "TEXT": "Quando necessário, utilize canais separados para vendas, suporte e financeiro, facilitando a organização do atendimento."
+      },
+      "MONITOR": {
+        "TITLE": "Monitore a conexão",
+        "TEXT": "Acompanhe falhas de envio, desconexões e notificações do provedor. Caso ocorram restrições, suspenda os envios afetados e siga os procedimentos legítimos de recuperação da plataforma."
+      }
+    },
+    "NOTICE": {
+      "TITLE": "Aviso importante",
+      "TEXT": "A utilização de uma conexão não oficial envolve riscos adicionais e pode contrariar os termos do WhatsApp. Os controles operacionais do EIXO ajudam a organizar e monitorar as comunicações, mas não garantem que um número não será bloqueado. Para empresas que dependem do WhatsApp como canal comercial crítico, recomendamos a API oficial."
+    }
+  },
+  "WHATSAPP_CONNECTION": {
+    "TAB": "Conexão e envios",
+    "KIND": {
+      "OFFICIAL": "Oficial",
+      "OFFICIAL_PARTNER": "Oficial, por parceiro",
+      "UNOFFICIAL": "Não oficial"
+    },
+    "RISKS": {
+      "BLOCK": "O WhatsApp pode bloquear ou suspender o número, e não há garantia contra isso.",
+      "INSTABILITY": "A conexão pode cair ou ficar instável, e depende de um serviço externo e do aparelho conectado.",
+      "TERMS": "Este tipo de conexão pode contrariar os termos do WhatsApp.",
+      "PRIVACY": "As conversas passam pelo servidor da conexão. Confira se isso atende às regras de privacidade da sua empresa."
+    },
+    "RECOMMENDATION": "Se o WhatsApp é essencial para as suas vendas, use a API oficial.",
+    "ACKNOWLEDGE": "Entendo que esta conexão não é oficial e que o número pode ser bloqueado.",
+    "ACKNOWLEDGE_ERROR": "Marque esta confirmação para continuar.",
+    "STATE": {
+      "CONNECTED": "Conectado",
+      "DISCONNECTED": "Desconectado",
+      "AUTH_REQUIRED": "Precisa conectar novamente",
+      "UNSTABLE": "Reconectando",
+      "RESTRICTED": "Acesso recusado pelo WhatsApp",
+      "NOT_REPORTED": "Estado não informado"
+    },
+    "STATE_HINT": {
+      "CONNECTED": "O aparelho está conectado e o canal pode enviar e receber mensagens.",
+      "DISCONNECTED": "Verifique se o celular está ligado e com internet. Se a conexão não voltar, leia o QR Code novamente.",
+      "AUTH_REQUIRED": "A sessão foi encerrada. Leia o QR Code novamente para voltar a enviar e receber mensagens.",
+      "AUTH_REQUIRED_OFFICIAL": "A autorização deste canal expirou. Conecte a conta novamente para voltar a enviar mensagens.",
+      "UNSTABLE": "A conexão caiu e está tentando voltar. As mensagens podem atrasar.",
+      "RESTRICTED": "Os envios foram pausados. Abra o WhatsApp no celular, leia o aviso da plataforma e peça a análise pelo próprio aplicativo. Não troque de número nem tente reconectar várias vezes para contornar a restrição.",
+      "NOT_REPORTED": "O provedor não informa o estado da conexão. Acompanhe pelos registros de envio e recebimento abaixo."
+    },
+    "NO_RECORD": "Sem registro",
+    "LAST_SENT": "Último envio aceito",
+    "LAST_RECEIVED": "Última mensagem recebida",
+    "CHECKED_AT": "Última verificação",
+    "CONSECUTIVE_FAILURES": "Falhas seguidas",
+    "CHECK_NOW": "Verificar agora",
+    "PAIR_AGAIN": "Ler QR Code",
+    "RETRY": "Tentar novamente",
+    "LOAD_ERROR": "Não foi possível consultar a conexão agora.",
+    "SAVE_ERROR": "Não foi possível salvar. Verifique os valores e tente novamente.",
+    "SAVED": "Controles salvos.",
+    "TODAY": {
+      "TITLE": "Hoje",
+      "RECEIVED": "Recebidas",
+      "REPLIES": "Respostas enviadas",
+      "PROACTIVE": "Iniciadas pela empresa",
+      "NEW_CONTACTS": "Novos contatos iniciados",
+      "PENDING": "Aguardando envio",
+      "FAILED": "Falharam"
+    },
+    "SENDING": {
+      "TITLE_ACTIVE": "Envios ativos",
+      "TITLE_PAUSED": "Envios pausados",
+      "ACTIVE": "Pausar interrompe campanhas, automações e conversas iniciadas pela empresa neste canal. A equipe continua podendo responder a quem escreveu.",
+      "PAUSED": "Campanhas, automações e conversas iniciadas pela empresa estão paradas. A equipe ainda pode responder a quem escreveu.",
+      "PAUSED_BY": "Pausados por {name}. A equipe ainda pode responder a quem escreveu.",
+      "PAUSED_FAILURES": "O EIXO pausou os envios porque várias mensagens seguidas falharam. Verifique a conexão antes de retomar. A equipe ainda pode responder a quem escreveu.",
+      "PAUSED_RESTRICTED": "O EIXO pausou os envios porque o WhatsApp recusou o acesso. Resolva o aviso no próprio aplicativo antes de retomar.",
+      "PAUSE": "Pausar envios",
+      "RESUME": "Retomar envios"
+    },
+    "CONTROLS": {
+      "TITLE": "Controles de envio",
+      "DESCRIPTION": "São regras internas da sua empresa para comunicações que ela inicia. Não são limites do WhatsApp e não garantem que o número não será bloqueado.",
+      "DAILY_LIMIT": "Comunicações iniciadas por dia",
+      "DAILY_LIMIT_HINT": "Respostas a clientes não entram nesta conta.",
+      "NEW_CONTACTS": "Novos contatos por dia",
+      "NEW_CONTACTS_HINT": "Pessoas com quem a empresa fala pela primeira vez neste canal.",
+      "FAILURES": "Pausar após falhas seguidas",
+      "FAILURES_HINT": "Os administradores são avisados por e-mail.",
+      "NO_LIMIT": "Sem limite",
+      "NEVER": "Não pausar",
+      "LIMIT_ERROR": "Digite um número inteiro a partir de 1, ou deixe em branco.",
+      "FAILURES_ERROR": "Digite um número entre {min} e {max}, ou deixe em branco.",
+      "CONSENT": "Exigir consentimento registrado",
+      "CONSENT_HINT": "Só inicia comunicações com contatos que autorizaram receber mensagens comerciais.",
+      "HOURS": "Limitar o horário das comunicações iniciadas",
+      "HOURS_HINT": "Fora deste horário, só respostas são enviadas. Fuso: {timezone}.",
+      "HOURS_ERROR": "Escolha ao menos um dia e um horário final depois do inicial.",
+      "FROM": "Das",
+      "UNTIL": "Até",
+      "SAVE": "Salvar controles"
+    },
+    "ABOUT": {
+      "TITLE": "Sobre esta conexão",
+      "TEXT": "Este número usa uma conexão não oficial, por QR Code. Ela pode ficar instável, contrariar os termos do WhatsApp e levar ao bloqueio do número. Para operações críticas, recomendamos a API oficial."
+    }
+  },
+  "CONTACT_CONSENT": {
+    "TITLE": "Comunicações comerciais",
+    "STATUS": {
+      "GRANTED": "Autorizou receber",
+      "REVOKED": "Não quer receber",
+      "BLOCKED": "Não contatar",
+      "UNKNOWN": "Sem registro"
+    },
+    "HINT": {
+      "GRANTED": "Campanhas e automações podem falar com este contato.",
+      "REVOKED": "Campanhas e automações não enviam mensagens. O atendimento continua se o contato escrever.",
+      "BLOCKED": "A empresa não inicia nenhuma conversa. O atendimento continua se o contato escrever.",
+      "UNKNOWN": "Este contato ainda não informou se quer receber mensagens comerciais."
+    },
+    "ACTION": {
+      "GRANTED": "Registrar autorização",
+      "REVOKED": "Registrar recusa",
+      "BLOCKED": "Não contatar",
+      "UNBLOCKED": "Remover da lista de não contatar"
+    },
+    "CONFIRM": {
+      "GRANTED": "Como o contato autorizou?",
+      "REVOKED": "Como o contato pediu para não receber?",
+      "BLOCKED": "Qual é a origem deste pedido?",
+      "UNBLOCKED": "Como o contato voltou a aceitar conversas? Isto não registra uma nova autorização comercial."
+    },
+    "EVENT": {
+      "GRANTED": "Autorizou mensagens comerciais",
+      "REVOKED": "Recusou mensagens comerciais",
+      "BLOCKED": "Entrou na lista de não contatar",
+      "UNBLOCKED": "Saiu da lista de não contatar"
+    },
+    "SOURCE_LABEL": "Origem",
+    "SOURCE": {
+      "CUSTOMER_MESSAGE": "Mensagem do cliente",
+      "CONVERSATION": "Conversa",
+      "FORM": "Formulário",
+      "IN_PERSON": "Presencialmente",
+      "PHONE": "Telefone",
+      "CONTRACT": "Contrato",
+      "IMPORT": "Importação",
+      "OTHER": "Outra"
+    },
+    "NOTE": "Observação (opcional)",
+    "SAVE": "Salvar",
+    "CANCEL": "Cancelar",
+    "SAVED": "Preferência registrada.",
+    "SAVE_ERROR": "Não foi possível registrar. Tente novamente.",
+    "LOAD_ERROR": "Não foi possível consultar a preferência deste contato.",
+    "SHOW_HISTORY": "Ver histórico",
+    "HIDE_HISTORY": "Ocultar histórico"
+  }
+}

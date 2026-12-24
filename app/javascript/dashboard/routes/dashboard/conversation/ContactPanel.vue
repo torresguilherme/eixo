@@ -17,6 +17,7 @@ import ConversationAction from './ConversationAction.vue';
 import ConversationParticipant from './ConversationParticipant.vue';
 import ContactInfo from './contact/ContactInfo.vue';
 import UnverifiedVisitorBadge from 'dashboard/components-next/Conversation/UnverifiedVisitorBadge.vue';
+import ContactConsent from 'dashboard/components-next/Contacts/ContactConsent/ContactConsent.vue';
 import ContactNotes from './contact/ContactNotes.vue';
 import ConversationDeals from './ConversationDeals.vue';
 import ConversationInfo from './ConversationInfo.vue';
@@ -250,6 +251,20 @@ onMounted(() => {
               <ConversationInfo
                 :conversation-attributes="conversationAdditionalAttributes"
                 :contact-attributes="contactAdditionalAttributes"
+              />
+            </AccordionItem>
+          </div>
+          <div v-else-if="element.name === 'contact_consent' && contactId">
+            <AccordionItem
+              :title="$t('CONTACT_CONSENT.TITLE')"
+              :is-open="isContactSidebarItemOpen('is_contact_consent_open')"
+              @toggle="
+                value => toggleSidebarUIState('is_contact_consent_open', value)
+              "
+            >
+              <ContactConsent
+                v-if="isContactSidebarItemOpen('is_contact_consent_open')"
+                :contact-id="contactId"
               />
             </AccordionItem>
           </div>

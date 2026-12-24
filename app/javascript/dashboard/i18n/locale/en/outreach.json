@@ -1,0 +1,197 @@
+{
+  "WHATSAPP_GUIDE": {
+    "TITLE": "Good practices for unofficial WhatsApp connections",
+    "OPEN": "See good practices",
+    "CLOSE": "Close",
+    "INTRO": "EIXO recommends the official WhatsApp Business Platform API for business operations. Unofficial connections can be unstable, disconnect or lead to the suspension of the number. No setting removes these risks completely.",
+    "PRACTICES": {
+      "INFRASTRUCTURE": {
+        "TITLE": "Use secure infrastructure",
+        "TEXT": "Keep your connections in trusted environments, with protected credentials and access limited to authorized people."
+      },
+      "LEGITIMATE_NUMBER": {
+        "TITLE": "Use legitimate business numbers",
+        "TEXT": "Keep a number dedicated to your customer service, with true and up-to-date business information."
+      },
+      "IDENTIFY": {
+        "TITLE": "Identify your company",
+        "TEXT": "Set up the business profile with a name, photo or logo, description and contact details."
+      },
+      "INBOUND_FIRST": {
+        "TITLE": "Put incoming requests first",
+        "TEXT": "Prefer serving people who contacted your company or asked to receive messages."
+      },
+      "NO_BULK": {
+        "TITLE": "Avoid bulk sending",
+        "TEXT": "Do not use purchased lists, contacts collected without permission or unsolicited commercial messages."
+      },
+      "VOLUME": {
+        "TITLE": "Control the volume of messages",
+        "TEXT": "Set operational limits that fit what your team can handle. No daily volume guarantees that a number will not be blocked."
+      },
+      "RELEVANCE": {
+        "TITLE": "Send relevant messages",
+        "TEXT": "Write clear messages with context, related to what the customer needs. Identify automated messages when appropriate."
+      },
+      "RESPECT": {
+        "TITLE": "Respect the customer's decision",
+        "TEXT": "Offer a simple way to stop receiving commercial messages. Honor opt-out requests immediately."
+      },
+      "DEPARTMENTS": {
+        "TITLE": "Organize your departments",
+        "TEXT": "When needed, use separate channels for sales, support and finance to keep service organized."
+      },
+      "MONITOR": {
+        "TITLE": "Monitor the connection",
+        "TEXT": "Watch for failed messages, disconnections and notices from the provider. If a restriction happens, stop the affected sending and follow the platform's legitimate recovery procedures."
+      }
+    },
+    "NOTICE": {
+      "TITLE": "Important notice",
+      "TEXT": "Using an unofficial connection involves additional risks and may go against WhatsApp's terms. EIXO's operational controls help organize and monitor communications, but they do not guarantee that a number will not be blocked. For companies that depend on WhatsApp as a critical sales channel, we recommend the official API."
+    }
+  },
+  "WHATSAPP_CONNECTION": {
+    "TAB": "Connection and sending",
+    "KIND": {
+      "OFFICIAL": "Official",
+      "OFFICIAL_PARTNER": "Official, through a partner",
+      "UNOFFICIAL": "Unofficial"
+    },
+    "RISKS": {
+      "BLOCK": "WhatsApp may block or suspend the number, and nothing guarantees it will not.",
+      "INSTABILITY": "The connection may drop or become unstable, and it depends on an external service and on the connected phone.",
+      "TERMS": "This kind of connection may go against WhatsApp's terms.",
+      "PRIVACY": "Conversations go through the connection server. Check whether that meets your company's privacy rules."
+    },
+    "RECOMMENDATION": "If WhatsApp is essential to your sales, use the official API.",
+    "ACKNOWLEDGE": "I understand that this connection is unofficial and that the number may be blocked.",
+    "ACKNOWLEDGE_ERROR": "Check this confirmation to continue.",
+    "STATE": {
+      "CONNECTED": "Connected",
+      "DISCONNECTED": "Disconnected",
+      "AUTH_REQUIRED": "Needs to be connected again",
+      "UNSTABLE": "Reconnecting",
+      "RESTRICTED": "Access refused by WhatsApp",
+      "NOT_REPORTED": "State not reported"
+    },
+    "STATE_HINT": {
+      "CONNECTED": "The phone is connected and the channel can send and receive messages.",
+      "DISCONNECTED": "Check that the phone is on and has internet. If the connection does not come back, scan the QR code again.",
+      "AUTH_REQUIRED": "The session was closed. Scan the QR code again to send and receive messages.",
+      "AUTH_REQUIRED_OFFICIAL": "The authorization of this channel expired. Connect the account again to send messages.",
+      "UNSTABLE": "The connection dropped and is trying to come back. Messages may be delayed.",
+      "RESTRICTED": "Sending was paused. Open WhatsApp on the phone, read the platform's notice and ask for a review in the app itself. Do not switch numbers or reconnect repeatedly to get around the restriction.",
+      "NOT_REPORTED": "The provider does not report the state of the connection. Follow it through the sending and receiving records below."
+    },
+    "NO_RECORD": "No record",
+    "LAST_SENT": "Last accepted message",
+    "LAST_RECEIVED": "Last message received",
+    "CHECKED_AT": "Last check",
+    "CONSECUTIVE_FAILURES": "Failures in a row",
+    "CHECK_NOW": "Check now",
+    "PAIR_AGAIN": "Scan QR code",
+    "RETRY": "Try again",
+    "LOAD_ERROR": "Could not check the connection right now.",
+    "SAVE_ERROR": "Could not save. Check the values and try again.",
+    "SAVED": "Controls saved.",
+    "TODAY": {
+      "TITLE": "Today",
+      "RECEIVED": "Received",
+      "REPLIES": "Replies sent",
+      "PROACTIVE": "Started by the company",
+      "NEW_CONTACTS": "New contacts started",
+      "PENDING": "Waiting to be sent",
+      "FAILED": "Failed"
+    },
+    "SENDING": {
+      "TITLE_ACTIVE": "Sending is active",
+      "TITLE_PAUSED": "Sending is paused",
+      "ACTIVE": "Pausing stops campaigns, automations and conversations started by the company in this channel. The team can still answer people who wrote.",
+      "PAUSED": "Campaigns, automations and conversations started by the company are stopped. The team can still answer people who wrote.",
+      "PAUSED_BY": "Paused by {name}. The team can still answer people who wrote.",
+      "PAUSED_FAILURES": "EIXO paused sending because several messages in a row failed. Check the connection before resuming. The team can still answer people who wrote.",
+      "PAUSED_RESTRICTED": "EIXO paused sending because WhatsApp refused access. Resolve the notice in the app itself before resuming.",
+      "PAUSE": "Pause sending",
+      "RESUME": "Resume sending"
+    },
+    "CONTROLS": {
+      "TITLE": "Sending controls",
+      "DESCRIPTION": "These are your company's internal rules for communications it starts. They are not WhatsApp limits and do not guarantee that the number will not be blocked.",
+      "DAILY_LIMIT": "Communications started per day",
+      "DAILY_LIMIT_HINT": "Answers to customers do not count.",
+      "NEW_CONTACTS": "New contacts per day",
+      "NEW_CONTACTS_HINT": "People the company talks to for the first time in this channel.",
+      "FAILURES": "Pause after failures in a row",
+      "FAILURES_HINT": "Administrators are notified by email.",
+      "NO_LIMIT": "No limit",
+      "NEVER": "Do not pause",
+      "LIMIT_ERROR": "Enter a whole number from 1, or leave it blank.",
+      "FAILURES_ERROR": "Enter a number between {min} and {max}, or leave it blank.",
+      "CONSENT": "Require recorded consent",
+      "CONSENT_HINT": "Only starts communications with contacts who agreed to receive commercial messages.",
+      "HOURS": "Limit the hours of communications started",
+      "HOURS_HINT": "Outside these hours only answers are sent. Time zone: {timezone}.",
+      "HOURS_ERROR": "Choose at least one day and an end time after the start.",
+      "FROM": "From",
+      "UNTIL": "Until",
+      "SAVE": "Save controls"
+    },
+    "ABOUT": {
+      "TITLE": "About this connection",
+      "TEXT": "This number uses an unofficial connection, through a QR code. It may be unstable, go against WhatsApp's terms and lead to the number being blocked. For critical operations we recommend the official API."
+    }
+  },
+  "CONTACT_CONSENT": {
+    "TITLE": "Commercial messages",
+    "STATUS": {
+      "GRANTED": "Agreed to receive",
+      "REVOKED": "Does not want to receive",
+      "BLOCKED": "Do not contact",
+      "UNKNOWN": "No record"
+    },
+    "HINT": {
+      "GRANTED": "Campaigns and automations may message this contact.",
+      "REVOKED": "Campaigns and automations send no messages. Service continues if the contact writes.",
+      "BLOCKED": "The company starts no conversation. Service continues if the contact writes.",
+      "UNKNOWN": "This contact has not said whether they want commercial messages."
+    },
+    "ACTION": {
+      "GRANTED": "Record consent",
+      "REVOKED": "Record refusal",
+      "BLOCKED": "Do not contact",
+      "UNBLOCKED": "Remove from the do-not-contact list"
+    },
+    "CONFIRM": {
+      "GRANTED": "How did the contact agree?",
+      "REVOKED": "How did the contact ask not to receive?",
+      "BLOCKED": "Where did this request come from?",
+      "UNBLOCKED": "How did the contact accept conversations again? This does not record a new commercial consent."
+    },
+    "EVENT": {
+      "GRANTED": "Agreed to commercial messages",
+      "REVOKED": "Refused commercial messages",
+      "BLOCKED": "Added to the do-not-contact list",
+      "UNBLOCKED": "Removed from the do-not-contact list"
+    },
+    "SOURCE_LABEL": "Source",
+    "SOURCE": {
+      "CUSTOMER_MESSAGE": "Customer message",
+      "CONVERSATION": "Conversation",
+      "FORM": "Form",
+      "IN_PERSON": "In person",
+      "PHONE": "Phone",
+      "CONTRACT": "Contract",
+      "IMPORT": "Import",
+      "OTHER": "Other"
+    },
+    "NOTE": "Note (optional)",
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "SAVED": "Preference recorded.",
+    "SAVE_ERROR": "Could not record it. Try again.",
+    "LOAD_ERROR": "Could not load this contact's preference.",
+    "SHOW_HISTORY": "See history",
+    "HIDE_HISTORY": "Hide history"
+  }
+}

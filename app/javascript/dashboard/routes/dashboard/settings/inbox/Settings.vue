@@ -24,6 +24,7 @@ import PreChatFormSettings from './PreChatForm/Settings.vue';
 import WeeklyAvailability from './components/WeeklyAvailability.vue';
 import GreetingsEditor from 'shared/components/GreetingsEditor.vue';
 import ConfigurationPage from './settingsPage/ConfigurationPage.vue';
+import WhatsappConnectionPage from './settingsPage/WhatsappConnectionPage.vue';
 import BandwidthConfiguration from './settingsPage/BandwidthConfiguration.vue';
 import InboxReconnectionRequired from './components/InboxReconnectionRequired.vue';
 import VoiceConfigurationPage from './settingsPage/VoiceConfigurationPage.vue';
@@ -64,6 +65,7 @@ export default {
     CollaboratorsPage,
     ConfigurationPage,
     BandwidthConfiguration,
+    WhatsappConnectionPage,
     InboxReconnectionRequired,
     VoiceConfigurationPage,
     WhatsappCallingPage,
@@ -209,6 +211,16 @@ export default {
           name: this.$t('INBOX_MGMT.TABS.COLLABORATORS'),
         },
       ];
+
+      if (this.isAWhatsAppChannel) {
+        visibleToAllChannelTabs = [
+          ...visibleToAllChannelTabs,
+          {
+            key: 'whatsapp-connection',
+            name: this.$t('WHATSAPP_CONNECTION.TAB'),
+          },
+        ];
+      }
 
       visibleToAllChannelTabs = [
         ...visibleToAllChannelTabs,
@@ -1538,6 +1550,11 @@ export default {
         <div v-if="selectedTabKey === 'bot-configuration'">
           <BotConfiguration :inbox="inbox" />
         </div>
+        <WhatsappConnectionPage
+          v-if="selectedTabKey === 'whatsapp-connection'"
+          :key="inbox.id"
+          :inbox="inbox"
+        />
         <div v-if="selectedTabKey === 'whatsapp-health'">
           <AccountHealth
             :health-data="healthData"

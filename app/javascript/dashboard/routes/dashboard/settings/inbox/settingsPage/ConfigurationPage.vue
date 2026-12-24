@@ -422,30 +422,15 @@ export default {
       <template v-if="isEvolutionWhatsAppChannel">
         <SettingsFieldSection
           :label="
-            $t('INBOX_MGMT.SETTINGS_POPUP.WHATSAPP_EVOLUTION_API_URL_TITLE')
+            $t('INBOX_MGMT.SETTINGS_POPUP.WHATSAPP_EVOLUTION_INSTANCE_TITLE')
           "
           :help-text="
-            $t('INBOX_MGMT.SETTINGS_POPUP.WHATSAPP_EVOLUTION_API_URL_SUBHEADER')
-          "
-        >
-          <woot-code :script="inbox.provider_config.api_url" />
-        </SettingsFieldSection>
-        <SettingsFieldSection
-          :label="
-            $t('INBOX_MGMT.SETTINGS_POPUP.WHATSAPP_EVOLUTION_INSTANCE_TITLE')
+            $t(
+              'INBOX_MGMT.SETTINGS_POPUP.WHATSAPP_EVOLUTION_INSTANCE_SUBHEADER'
+            )
           "
         >
           <woot-code :script="inbox.provider_config.instance_name" />
-        </SettingsFieldSection>
-        <SettingsFieldSection
-          :label="
-            $t('INBOX_MGMT.SETTINGS_POPUP.WHATSAPP_EVOLUTION_STATE_TITLE')
-          "
-          :help-text="
-            $t('INBOX_MGMT.SETTINGS_POPUP.WHATSAPP_EVOLUTION_STATE_SUBHEADER')
-          "
-        >
-          {{ inbox.provider_config.connection_state || '—' }}
         </SettingsFieldSection>
       </template>
 

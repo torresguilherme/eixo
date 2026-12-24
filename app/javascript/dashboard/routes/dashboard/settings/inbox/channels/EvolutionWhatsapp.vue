@@ -1,93 +1,47 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useVuelidate } from '@vuelidate/core';
-import { required } from '@vuelidate/validators';
+import { required, sameAs } from '@vuelidate/validators';
 import { useStore } from 'vuex';
 import { useAlert } from 'dashboard/composables';
-import whatsappChannel from 'dashboard/api/channel/whatsappChannel';
 import NextButton from 'dashboard/components-next/button/Button.vue';
-import Banner from 'dashboard/components-next/banner/Banner.vue';
-import Icon from 'dashboard/components-next/icon/Icon.vue';
+import ConnectionKind from '../whatsapp/ConnectionKind.vue';
+import QrcodePairing from '../whatsapp/QrcodePairing.vue';
+import SafetyGuideDialog from '../whatsapp/SafetyGuideDialog.vue';
 import router from '../../../../index';
 
 const { t } = useI18n();
 const store = useStore();
 
 const inboxName = ref('');
-
+const riskAcknowledged = ref(false);
 const inboxId = ref(null);
-const qrcode = ref('');
-const connectionState = ref('');
-const isPolling = ref(false);
-let pollTimer = null;
+const qrcode = ref(null);
+const guideRef = ref(null);
 
-const rules = {
-  inboxName: { required },
-};
-
-const v$ = useVuelidate(rules, { inboxName });
+const v$ = useVuelidate(
+  {
+    inboxName: { required },
+    riskAcknowledged: { sameAs: sameAs(true) },
+  },
+  { inboxName, riskAcknowledged }
+);
 
 const uiFlags = computed(() => store.getters['inboxes/getUIFlags']);
 
-const qrcodeSrc = computed(() => {
-  if (!qrcode.value) return '';
-  return qrcode.value.startsWith('data:')
-    ? qrcode.value
-    : `data:image/png;base64,${qrcode.value}`;
-});
+const risks = computed(() => [
+  t('WHATSAPP_CONNECTION.RISKS.BLOCK'),
+  t('WHATSAPP_CONNECTION.RISKS.INSTABILITY'),
+  t('WHATSAPP_CONNECTION.RISKS.TERMS'),
+  t('WHATSAPP_CONNECTION.RISKS.PRIVACY'),
+]);
 
-const isConnected = computed(() => connectionState.value === 'open');
-const showQrcode = computed(() => Boolean(inboxId.value));
-
-const applyQrcode = payload => {
-  if (typeof payload === 'string') {
-    qrcode.value = payload;
-    return;
-  }
-  qrcode.value = payload?.base64 || payload?.qrcode?.base64 || '';
-};
-
-const stopPolling = () => {
-  if (pollTimer) window.clearInterval(pollTimer);
-  pollTimer = null;
-  isPolling.value = false;
-};
-
-const finishSetup = () => {
-  stopPolling();
+const finishSetup = () =>
   router.replace({
     name: 'settings_inboxes_add_agents',
     params: { page: 'new', inbox_id: inboxId.value },
   });
-};
-
-const checkState = async () => {
-  try {
-    const { data } = await whatsappChannel.getEvolutionState(inboxId.value);
-    connectionState.value = data.state;
-    if (isConnected.value) finishSetup();
-  } catch (error) {
-    // Keep polling; a transient error should not abort the pairing flow.
-  }
-};
-
-const startPolling = () => {
-  if (isPolling.value) return;
-  isPolling.value = true;
-  pollTimer = window.setInterval(checkState, 3000);
-};
-
-const refreshQrcode = async () => {
-  try {
-    const { data } = await whatsappChannel.getEvolutionQrcode(inboxId.value);
-    applyQrcode(data.qrcode);
-    connectionState.value = data.state || connectionState.value;
-    if (isConnected.value) finishSetup();
-  } catch (error) {
-    useAlert(t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.QRCODE.ERROR'));
-  }
-};
 
 const createChannel = async () => {
   v$.value.$touch();
@@ -96,108 +50,107 @@ const createChannel = async () => {
   try {
     const response = await store.dispatch('inboxes/createEvolutionChannel', {
       inbox_name: inboxName.value?.trim(),
+      risk_acknowledged: riskAcknowledged.value,
     });
-
+    qrcode.value = response.qrcode;
     inboxId.value = response.inbox_id;
-    applyQrcode(response.qrcode);
-    startPolling();
   } catch (error) {
     useAlert(
       error.message || t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.ERROR_MESSAGE')
     );
   }
 };
-
-onBeforeUnmount(stopPolling);
 </script>
 
 <template>
-  <form class="flex flex-wrap flex-col mx-0" @submit.prevent="createChannel()">
-    <template v-if="!showQrcode">
-      <Banner color="amber" class="mb-6">
-        <div class="flex items-start gap-3 text-start">
-          <Icon
-            icon="i-lucide-triangle-alert"
-            class="flex-shrink-0 size-4 mt-0.5"
-          />
-          <span>{{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.WARNING') }}</span>
-        </div>
-      </Banner>
-
-      <div class="flex-shrink-0 flex-grow-0">
-        <label :class="{ error: v$.inboxName.$error }">
-          {{ $t('INBOX_MGMT.ADD.WHATSAPP.INBOX_NAME.LABEL') }}
-          <input
-            v-model="inboxName"
-            type="text"
-            :placeholder="$t('INBOX_MGMT.ADD.WHATSAPP.INBOX_NAME.PLACEHOLDER')"
-            @blur="v$.inboxName.$touch"
-          />
-          <span v-if="v$.inboxName.$error" class="message">
-            {{ $t('INBOX_MGMT.ADD.WHATSAPP.INBOX_NAME.ERROR') }}
-          </span>
-        </label>
+  <form
+    v-if="!inboxId"
+    class="flex flex-col max-w-2xl gap-6 mx-0"
+    @submit.prevent="createChannel"
+  >
+    <section
+      class="flex flex-col items-start gap-3 text-sm leading-6 text-n-slate-11"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="m-0 text-base font-medium text-n-slate-12">
+          {{ t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION') }}
+        </h2>
+        <ConnectionKind kind="unofficial" />
       </div>
+      <p class="m-0 text-pretty">
+        {{ t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.WARNING') }}
+      </p>
+      <ul class="flex flex-col gap-1 m-0 list-disc ps-5">
+        <li v-for="risk in risks" :key="risk">{{ risk }}</li>
+      </ul>
+      <p class="m-0 text-pretty text-n-slate-12">
+        {{ t('WHATSAPP_CONNECTION.RECOMMENDATION') }}
+      </p>
+      <NextButton
+        link
+        sm
+        type="button"
+        :label="t('WHATSAPP_GUIDE.OPEN')"
+        @click="guideRef.open()"
+      />
+    </section>
 
-      <div class="w-full">
-        <NextButton
-          type="submit"
-          :label="$t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.SUBMIT')"
-          :is-loading="uiFlags.isCreating"
+    <label class="m-0" :class="{ error: v$.inboxName.$error }">
+      {{ t('INBOX_MGMT.ADD.WHATSAPP.INBOX_NAME.LABEL') }}
+      <input
+        v-model="inboxName"
+        type="text"
+        class="!mb-0"
+        :placeholder="t('INBOX_MGMT.ADD.WHATSAPP.INBOX_NAME.PLACEHOLDER')"
+        @blur="v$.inboxName.$touch"
+      />
+      <span v-if="v$.inboxName.$error" class="message">
+        {{ t('INBOX_MGMT.ADD.WHATSAPP.INBOX_NAME.ERROR') }}
+      </span>
+    </label>
+
+    <div>
+      <label class="flex items-start gap-2.5 m-0 text-sm leading-5">
+        <input
+          v-model="riskAcknowledged"
+          type="checkbox"
+          class="flex-none !m-0 !mt-0.5"
+          data-testid="risk_acknowledged"
+          :aria-invalid="v$.riskAcknowledged.$error || undefined"
         />
-      </div>
-    </template>
+        <span class="text-n-slate-12">
+          {{ t('WHATSAPP_CONNECTION.ACKNOWLEDGE') }}
+        </span>
+      </label>
+      <p
+        v-if="v$.riskAcknowledged.$error"
+        class="mt-1.5 mb-0 text-sm text-n-ruby-11"
+        role="alert"
+      >
+        {{ t('WHATSAPP_CONNECTION.ACKNOWLEDGE_ERROR') }}
+      </p>
+    </div>
 
-    <template v-else>
-      <div class="flex flex-col items-center w-full text-center">
-        <h3 class="mb-2 text-base font-medium text-n-slate-12">
-          {{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.QRCODE.TITLE') }}
-        </h3>
-        <p class="mb-6 text-sm text-n-slate-11">
-          {{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.QRCODE.DESC') }}
-        </p>
-
-        <div
-          v-if="!isConnected"
-          class="flex items-center justify-center p-4 bg-white border rounded-lg border-n-weak size-64"
-        >
-          <img
-            v-if="qrcodeSrc"
-            :src="qrcodeSrc"
-            alt="Evolution WhatsApp QR code"
-            class="size-full"
-          />
-          <span v-else class="text-sm text-n-slate-11">
-            {{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.QRCODE.ERROR') }}
-          </span>
-        </div>
-
-        <div
-          v-else
-          class="flex flex-col items-center gap-2 p-6 text-n-brand size-64"
-        >
-          <Icon icon="i-lucide-circle-check" class="size-12" />
-          <span class="text-sm">
-            {{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.QRCODE.CONNECTED') }}
-          </span>
-        </div>
-
-        <p v-if="!isConnected" class="mt-4 text-xs text-n-slate-10">
-          {{ $t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.QRCODE.WAITING') }}
-        </p>
-
-        <div class="flex gap-3 mt-6">
-          <NextButton
-            :label="$t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.QRCODE.REFRESH')"
-            variant="faded"
-            @click.prevent="refreshQrcode"
-          />
-          <NextButton
-            :label="$t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.QRCODE.CONTINUE')"
-            @click.prevent="finishSetup"
-          />
-        </div>
-      </div>
-    </template>
+    <div>
+      <NextButton
+        type="submit"
+        :label="t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.SUBMIT')"
+        :is-loading="uiFlags.isCreating"
+      />
+    </div>
+    <SafetyGuideDialog ref="guideRef" />
   </form>
+
+  <div v-else class="flex flex-col items-center gap-4">
+    <QrcodePairing
+      :inbox-id="inboxId"
+      :initial-qrcode="qrcode"
+      @connected="finishSetup"
+    />
+    <NextButton
+      type="button"
+      :label="t('INBOX_MGMT.ADD.WHATSAPP.EVOLUTION.QRCODE.CONTINUE')"
+      @click="finishSetup"
+    />
+  </div>
 </template>

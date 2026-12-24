@@ -64,9 +64,12 @@ describe('WhatsApp inbox setup', () => {
         'INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.WHATSAPP_CLOUD'
     );
 
-    expect(selectors[0].props('title')).toBe(
-      'INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION'
-    );
+    // Official connections come first, and each option says what it is.
+    expect(selectors.map(selector => selector.props('tag'))).toEqual([
+      'WHATSAPP_CONNECTION.KIND.OFFICIAL',
+      'WHATSAPP_CONNECTION.KIND.OFFICIAL_PARTNER',
+      'WHATSAPP_CONNECTION.KIND.UNOFFICIAL',
+    ]);
     expect(cloudProvider.props('description')).toBe(
       'INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.WHATSAPP_CLOUD_MANUAL_SETUP_DESC'
     );

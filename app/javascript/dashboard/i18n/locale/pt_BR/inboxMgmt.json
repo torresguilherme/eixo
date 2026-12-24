@@ -293,12 +293,12 @@
           "TWILIO_DESC": "Para quem já tem um número de WhatsApp na Twilio.",
           "360_DIALOG": "360Dialog",
           "EVOLUTION": "WhatsApp por QR Code",
-          "EVOLUTION_DESC": "O jeito mais fácil: escaneie um QR Code com o celular, como no WhatsApp Web."
+          "EVOLUTION_DESC": "Lê um QR Code com o celular, como no WhatsApp Web. Tem risco de bloqueio do número."
         },
         "SELECT_PROVIDER": {
           "TITLE": "Como você quer conectar o WhatsApp?",
-          "DESCRIPTION": "Para começar rápido, use o QR Code com o número que você já tem. A API oficial da Meta é indicada para empresas que já têm conta verificada na Meta.",
-          "RESTRICTION_DESCRIPTION": "Para começar rápido, use o QR Code com o número que você já tem. A API oficial da Meta e a Twilio exigem uma conta e credenciais nesses serviços."
+          "DESCRIPTION": "Recomendamos a API oficial da Meta para operações comerciais. O QR Code é uma alternativa não oficial, com mais riscos.",
+          "RESTRICTION_DESCRIPTION": "Recomendamos uma conexão oficial, pela Meta ou pela Twilio, que exige conta e credenciais nesses serviços. O QR Code é uma alternativa não oficial, com mais riscos."
         },
         "INBOX_NAME": {
           "LABEL": "Nome da Caixa de Entrada",
@@ -493,7 +493,7 @@
         "EVOLUTION": {
           "TITLE": "Evolution API",
           "DESC": "Conecte um número de WhatsApp pelo servidor Evolution API configurado nesta instalação.",
-          "WARNING": "Conexão não oficial. Ao escanear o QR code, seu número é conectado via WhatsApp Web, e não pela API oficial do WhatsApp Business. Isso pode violar os Termos de Serviço do WhatsApp e resultar no banimento do número, além de não haver suporte oficial e alguns recursos serem limitados. Use um número dedicado e prossiga por sua conta e risco.",
+          "WARNING": "O número é conectado como no WhatsApp Web, sem a API oficial. A Meta não homologa este tipo de conexão.",
           "SUBMIT": "Gerar QR code",
           "ERROR_MESSAGE": "Não foi possível criar a instância da Evolution",
           "QRCODE": {
@@ -502,6 +502,8 @@
             "WAITING": "Aguardando a conexão…",
             "CONNECTED": "WhatsApp conectado.",
             "REFRESH": "Atualizar QR code",
+            "ALT": "QR Code para conectar o WhatsApp",
+            "LOADING": "Gerando o QR Code…",
             "CONTINUE": "Continuar",
             "ERROR": "Não foi possível gerar o QR code."
           }
@@ -1347,11 +1349,8 @@
       "ALLOW_MESSAGES_AFTER_RESOLVED_SUB_TEXT": "Permite que os usuários finais enviem mensagens mesmo depois que a conversa for resolvida.",
       "WHATSAPP_SECTION_SUBHEADER": "Esta chave de API é usada para a integração com as APIs do WhatsApp.",
       "WHATSAPP_SECTION_UPDATE_SUBHEADER": "Insira a nova chave API a ser utilizada para integração com as APIs do WhatsApp.",
-      "WHATSAPP_EVOLUTION_API_URL_TITLE": "URL da Evolution API",
-      "WHATSAPP_EVOLUTION_API_URL_SUBHEADER": "URL base da instância da Evolution API vinculada a esta caixa de entrada.",
       "WHATSAPP_EVOLUTION_INSTANCE_TITLE": "Instância da Evolution",
-      "WHATSAPP_EVOLUTION_STATE_TITLE": "Estado da conexão",
-      "WHATSAPP_EVOLUTION_STATE_SUBHEADER": "Último estado de conexão reportado pela Evolution. Se não estiver aberto, reconecte o dispositivo pela Evolution API.",
+      "WHATSAPP_EVOLUTION_INSTANCE_SUBHEADER": "Nome desta conexão no servidor. O estado e os controles ficam na aba Conexão e envios.",
       "WHATSAPP_SECTION_TITLE": "Chave API",
       "WHATSAPP_SECTION_UPDATE_TITLE": "Atualizar Chave de API",
       "WHATSAPP_SECTION_UPDATE_PLACEHOLDER": "Digite a nova chave de API aqui",

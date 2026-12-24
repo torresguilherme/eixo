@@ -8,6 +8,7 @@ import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import ContactConsent from 'dashboard/components-next/Contacts/ContactConsent/ContactConsent.vue';
 import ContactLabels from 'dashboard/components-next/Contacts/ContactLabels/ContactLabels.vue';
 import ContactsForm from 'dashboard/components-next/Contacts/ContactsForm/ContactsForm.vue';
 import ConfirmContactDeleteDialog from 'dashboard/components-next/Contacts/ContactsForm/ConfirmContactDeleteDialog.vue';
@@ -201,6 +202,15 @@ const handleAvatarDelete = async () => {
         @click="updateContact"
       />
     </div>
+    <section class="w-full pt-6 border-t border-n-strong">
+      <h6 class="mb-3 text-base font-medium text-n-slate-12">
+        {{ t('CONTACT_CONSENT.TITLE') }}
+      </h6>
+      <ContactConsent
+        v-if="selectedContact?.id"
+        :contact-id="selectedContact.id"
+      />
+    </section>
     <Policy :permissions="['administrator']">
       <div
         class="flex flex-col items-start w-full gap-4 pt-6 border-t border-n-strong"
