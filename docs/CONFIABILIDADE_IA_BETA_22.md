@@ -53,9 +53,10 @@ independente** e não usa modelo real.
 
 A primeira execução **não passou** nos critérios. Das 9 respostas certas barradas,
 8 vinham da montagem do teste, que não declarava a fonte como o contrato exige do
-modelo; 1 era defeito do código. As duas erradas que passaram eram defeitos
-reais: a gratuidade "para novos clientes" e o limite de peso. Depois disso a
-bateria virou regressão e deixou de ser inédita.
+modelo; 1 era defeito do código. As duas erradas também mostraram defeitos reais:
+a gratuidade sem dizer "para novos clientes" passou, e o peso acima do limite só foi
+barrado por outro motivo (com a fonte declarada, passaria). Depois disso a bateria
+virou regressão e deixou de ser inédita.
 
 **Recuperação**, separada da geração (26 textos, 15 perguntas):
 
