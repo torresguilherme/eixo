@@ -14,6 +14,14 @@ class AiAgents::PriceTable
   FROM = /\b(?:a partir de|acima de|mais de|minimo(?: de)?) (\d+)\b|\b(\d+) [a-z]* ?ou mais\b/
   UP_TO = /\b(?:ate|no maximo) (\d+)\b/
 
+  # "10 a 29 peças", "a partir de 11 anos", "até 4 anos".
+  def self.range(text)
+    if (found = text.match(RANGE)) then found[1].to_i..found[2].to_i
+    elsif (found = text.match(FROM)) then (found[1] || found[2]).to_i..
+    elsif (found = text.match(UP_TO)) then 0..found[1].to_i
+    end
+  end
+
   def initialize(sources)
     @sources = sources.select { |source| source.kind == 'document' }
   end
@@ -22,7 +30,7 @@ class AiAgents::PriceTable
     @rows ||= @sources.flat_map { |source| source.text.to_s.lines }.select { |line| line.include?(' | ') }.filter_map { |line| row(line) }
   end
 
-  # sentence: where the amount is; talk: the reply and what the customer asked.
+  # sentence: where the amount is, or its parts from the nearest to the widest; talk: the reply and what the customer asked.
   def fits?(amount, sentence:, talk:, quantities:)
     cells_of(amount, talk).any? { |cell| best?(cell, sentence, talk, quantities) }
   end
@@ -78,8 +86,19 @@ class AiAgents::PriceTable
     stems = AiAgents::TextMatch.stems(cell.header)
     return 0.0 if stems.empty?
 
-    here = (stems & AiAgents::TextMatch.stems(sentence)).size.to_f / stems.size
-    here.positive? ? here : (stems & AiAgents::TextMatch.stems(talk)).size.to_f / stems.size / 2
+    here = (stems & stems_of(near(cell.row, sentence))).size.to_f / stems.size
+    here.positive? ? 1 + here : (stems & stems_of(talk)).size.to_f / stems.size / 2
+  end
+
+  def stems_of(text)
+    AiAgents::TextMatch.stems(AiAgents::Weekdays.in_portuguese(text))
+  end
+
+  # The nearest part that names a column of the row.
+  def near(row, sentence)
+    headers = row.cells.flat_map { |cell| AiAgents::TextMatch.stems(cell.header) }
+    parts = Array(sentence)
+    parts.find { |part| stems_of(part).intersect?(headers) } || parts.last
   end
 
   # The customer's quantity is in it, or the reply says which one it is.
@@ -88,14 +107,11 @@ class AiAgents::PriceTable
     return false if range.nil?
 
     stated = [range.begin, range.end].compact.reject(&:zero?)
-    numbers = AiAgents::TextMatch.normalize(sentence).scan(/\d+/).map(&:to_i)
+    numbers = AiAgents::TextMatch.normalize(Array(sentence).last).scan(/\d+/).map(&:to_i)
     quantities.any? { |quantity| range.cover?(quantity) } || (stated - numbers).empty?
   end
 
   def range(header)
-    if (found = header.match(RANGE)) then found[1].to_i..found[2].to_i
-    elsif (found = header.match(FROM)) then (found[1] || found[2]).to_i..
-    elsif (found = header.match(UP_TO)) then 0..found[1].to_i
-    end
+    self.class.range(header)
   end
 end

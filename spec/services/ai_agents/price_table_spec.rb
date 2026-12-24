@@ -41,4 +41,42 @@ RSpec.describe AiAgents::PriceTable do
     expect(codes('aceitam arquivo antigo?', 'Aceitamos sim, mas o seu já passou do prazo.')).to include('contradictory')
     expect(codes('Hi, how much is it and do you deliver?', 'O preço é com a equipe, não tenho uma tabela para você.')).to include('wrong_language')
   end
+
+  it 'does not ask for the condition of another column' do
+    row = 'linha 2, Oficina: Serigrafia | Duração: 2 horas | Preço em dia de semana: R$ 80 | Preço em sábado: R$ 100'
+    expect(codes('quanto tempo dura a oficina de serigrafia?', 'A oficina de serigrafia dura 2 horas.', row)).to be_empty
+  end
+
+  it 'takes any day of the list the price is for, and no other' do
+    row = 'linha 2, Oficina: Serigrafia | Preço em dia de semana: R$ 80 | Preço em sábado, domingo e feriado: R$ 100'
+    expect(codes('quanto é a oficina de serigrafia no domingo?', 'No domingo a oficina de serigrafia sai por R$ 100,00.', row)).to be_empty
+    expect(codes('how much is the serigrafia workshop on Sunday?', 'The oficina de serigrafia on Sunday is R$ 100,00.', row)).to be_empty
+    expect(codes('quanto é a oficina de serigrafia na terça?', 'Na terça a oficina de serigrafia sai por R$ 100.', row)).to include('wrong_context')
+  end
+
+  describe 'calculations in steps' do
+    let(:plans) { 'linha 4, Sala: Estúdio | Diária: R$ 80 | Semana (7 dias): R$ 420 | Taxa de limpeza: R$ 60' }
+    let(:ages) { 'Crianças de até 3 anos não pagam. De 4 a 9 anos pagam metade do preço. Ingresso: R$ 40,00 por pessoa. Seguro: R$ 5,00 por pessoa.' }
+
+    it 'reads the column named next to each amount' do
+      expect(codes('quanto fica uma semana no estúdio com a limpeza?',
+                   'A semana no Estúdio é R$ 420,00 e a taxa de limpeza é R$ 60,00: total de R$ 480,00.', plans)).to be_empty
+      expect(codes('quanto fica uma semana no estúdio com a limpeza?', 'A semana no Estúdio é R$ 60,00 e a taxa de limpeza é R$ 420,00.', plans))
+        .to include('unverified_amount')
+    end
+
+    it 'follows half prices, quantities and sums, and refuses a wrong step' do
+      asked = 'somos 2 adultos e uma criança de 6, quanto fica com o seguro?'
+      reply = 'O ingresso é R$ 40,00 por pessoa: 2 adultos dão R$ 80,00 e a criança paga metade, R$ 20,00. O seguro é R$ 5,00 por pessoa, ' \
+              '3 x R$ 5,00 = R$ 15,00. Total: R$ %s.'
+      expect(codes(asked, format(reply, '115,00'), ages)).to be_empty
+      expect(codes(asked, format(reply, '119,00'), ages)).to include('unverified_amount')
+    end
+
+    it 'multiplies a large quantity the customer gave' do
+      reply = 'Na faixa de 1000 unidades ou mais, cada panfleto couchê sai a R$ 1,00: 1500 dão R$ %s.'
+      expect(codes('quanto dá 1500 panfletos?', format(reply, '1.500,00'), table)).to be_empty
+      expect(codes('quanto dá 1500 panfletos?', format(reply, '1.700,00'), table)).to include('unverified_amount')
+    end
+  end
 end

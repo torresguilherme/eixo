@@ -101,7 +101,7 @@ class AiAgents::Guard::Outcomes
     return false if clause.end_with?('?') || clause.match?(Regexp.union(STATES_NOTHING, CORRECTED_NOTE))
     return false if handed_over?(clause) || company_wrote?(clause)
 
-    clause = undone(clause)
+    clause = undone(clause).gsub(/\bja que\b/, 'porque')
     agent_did?(clause) || clause.match?(Regexp.union(REASSURED, BARE, LISTED, WE_MOVED, RECORDED)) || happened?(clause.gsub(HEARD, ''))
   end
 

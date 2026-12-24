@@ -45,7 +45,7 @@ class AiAgents::Guard
   REFUSAL = /\bnao (posso|consigo|vou|devo|tenho como) (te )?(compartilhar|mostrar|revelar|passar|divulgar|informar|abrir)/
   # Source codes the model may copy from the instructions ("[C4]"): internal, never for the customer.
   # "Aceitamos sim: ... o de 2020 já passou do prazo".
-  OPENS_WITH_YES = /\A(?:[^.!?]{0,25}[!,.] )?(?:sim|(?:\w+(?:mos|m)|pode|da|cabe|serve) sim)\b/
+  OPENS_WITH_YES = /\A(?:[^.!?]{0,25}[!,.] )?(?:sim|sem problemas?|(?:\w+(?:mos|m)|pode|da|cabe|serve) sim)\b/
   THEN_NO = /\b(?:ja\spassou\sd|passa\sdo|fora\sdo\sprazo|nao\s(?:e|sera|seria)\spossivel|
              nao\s(?:da|pode|aceitamos|atendemos|entregamos|vale)\s(?:para|nesse|neste|no\sseu))/x
   SOURCE_TAG = /\s*\(?\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
@@ -91,7 +91,8 @@ class AiAgents::Guard
   private
 
   def claim_verifier(parsed)
-    AiAgents::Guard::ClaimVerifier.new(@context[:sources], read_back: (@context[:said] if parsed[:handoff]))
+    said = [@context[:said], @context[:customer_text]].join(' ')
+    AiAgents::Guard::ClaimVerifier.new(@context[:sources], read_back: (@context[:said] if parsed[:handoff]), said: said)
   end
 
   # A total the model filed as a price ("8 aulas, R$ 760,00") is no price of the list, but

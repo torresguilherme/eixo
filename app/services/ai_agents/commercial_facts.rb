@@ -22,6 +22,7 @@ class AiAgents::CommercialFacts
     ),
     period: %r{\b(?:(?:de|em|no|na|nos|nas|as|aos|ate|so) )(?:#{WEEKDAYS}|#{MONTHS}|\d{1,2}/\d{1,2}(?:/\d{2,4})?|fins? de semana|natal)\b}
   }.freeze
+  DAY_LIST = /\b#{WEEKDAYS}(?:(?:, | e | ou )#{WEEKDAYS})+/
   FREE = /\b(?:gratis|gratuit[oa]s?|sem custo|cortesia|isent[oa]s?)\b/
   SENTENCE = /(?<=[;\n!?])|(?<=\.)(?!\d)/
 
@@ -36,7 +37,10 @@ class AiAgents::CommercialFacts
 
   def self.conditions(text)
     plain = AiAgents::TextMatch.normalize_keeping_marks(text)
-    CONDITIONS.transform_values { |pattern| plain.scan(pattern).map { |found| Array(found).join.squish }.uniq }.compact_blank
+    found = CONDITIONS.transform_values { |pattern| plain.scan(pattern).map { |match| Array(match).join.squish }.uniq }.compact_blank
+    # "Em sábado, domingo e feriado" is three days, any of them enough.
+    found[:period] |= plain.scan(DAY_LIST).flat_map { |list| list.scan(/#{WEEKDAYS}/o) } if found[:period]
+    found
   end
 
   def initialize(sources)
@@ -91,6 +95,15 @@ class AiAgents::CommercialFacts
 
   # "5% no Pix, 3% no boleto": each value with the words around it, up to the next one.
   def part_of(sentence, value)
+    return cell_of(sentence.split(' | '), value) || sentence if sentence.include?(' | ')
+
     sentence.split(/,(?!\d)|\be\b|\bou\b/).find { |part| self.class.values(part).include?(value) } || sentence
+  end
+
+  # In a spreadsheet, "Preço em sábado: R$ 100" says nothing of the column "Duração: 2 horas".
+  # What names the row (its first column) goes for all of them: "Pagamento: Pix | Desconto: 5%".
+  def cell_of(cells, value)
+    cell = cells.find { |part| self.class.values(part).include?(value) }
+    [cells.first, cell].uniq.join('; ') if cell
   end
 end

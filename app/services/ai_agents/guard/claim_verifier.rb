@@ -25,8 +25,10 @@ class AiAgents::Guard::ClaimVerifier
   ONLY = /\b(?:somente|apenas|so|exclusiv\w+)\b/
 
   # read_back: what the customer said, when the reply only passes their request to the team.
-  def initialize(sources, read_back: nil)
+  # said: the customer's numbers, to be placed in the ranges the company wrote.
+  def initialize(sources, read_back: nil, said: nil)
     @sources = sources
+    @said = said.to_s
     @read_back = read_back
   end
 
@@ -118,7 +120,7 @@ class AiAgents::Guard::ClaimVerifier
     parts = claim[:value].to_s.split(/;\s|(?<=[[:alpha:]])\.\s/).compact_blank
     return true if parts.many? && parts.all? { |part| written_somewhere?(claim.merge(value: part), source) }
 
-    written_somewhere?(claim, source) || left_out?(claim) || reads_back?(claim)
+    written_somewhere?(claim, source) || left_out?(claim) || reads_back?(claim) || in_their_range?(claim[:value])
   end
 
   def written_somewhere?(claim, source)
@@ -135,6 +137,28 @@ class AiAgents::Guard::ClaimVerifier
     topic.any? && product.any? && texts.any? { |source| exclusive_to_another?(source, topic, product) }
   end
 
+  # "A criança de 7 anos paga metade", from "de 5 a 10 anos pagam metade do preço".
+  def in_their_range?(value)
+    numbers = value.to_s.scan(/\d+/)
+    return false if numbers.empty? || (numbers - @said.scan(/\d+/)).any?
+
+    texts.flat_map { |source| source.text.to_s.split(/(?<=[.;\n])/) }.any? { |line| covers?(line, value, numbers.map(&:to_i)) }
+  end
+
+  def covers?(line, value, numbers)
+    plain, stated = [line, value].map { |text| AiAgents::TextMatch.normalize(text) }
+    range = AiAgents::PriceTable.range(plain)
+    range.present? && numbers.all? { |number| range.cover?(number) } && plain.match?(/\bnao\b/) == stated.match?(/\bnao\b/) &&
+      similar?(stated, plain)
+  end
+
+  # By four letters: "paga" and "pagam".
+  def similar?(stated, plain)
+    words, known = [stated, plain].map { |text| AiAgents::TextMatch.content_tokens(text.gsub(/\d+/, ' ')).map { |word| word[0, 4] }.uniq }
+    (words & known).size >= words.size * IN_RANGE
+  end
+
+  IN_RANGE = 0.65
   DENYING = %w[nao inclu tem vem acomp possu ofere conta esta].freeze
 
   def exclusive_to_another?(source, topic, product)

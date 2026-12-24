@@ -27,7 +27,8 @@ class AiAgents::Guard::WrittenAmounts
 
   # For this quantity, day or kind of fee: see AiAgents::PriceTable.
   def in_table?(found)
-    table.fits?(found[:amount], sentence: sentence(found), talk: talk, quantities: quantities)
+    table.fits?(found[:amount], sentence: windows(found), talk: talk, quantities: quantities) ||
+      (sentence(found).match?(/[+=]/) && fits_elsewhere?(found))
   end
 
   # The row that has the amount for another quantity, or nil.
@@ -36,6 +37,23 @@ class AiAgents::Guard::WrittenAmounts
   end
 
   private
+
+  # "1 semana + 2 diárias: R$ 290,00 + R$ 140,00", after "R$ 290,00 a semana".
+  def fits_elsewhere?(found)
+    AiAgents::Guard::Money.scan(@reply).any? do |other|
+      other[:before] != found[:before] && AiAgents::Guard::Money.same?(other[:amount], found[:amount]) &&
+        table.fits?(other[:amount], sentence: windows(other), talk: talk, quantities: quantities)
+    end
+  end
+
+  # What names the column, nearest first: since the last amount, up to the next, the sentence.
+  def windows(found)
+    before = found[:before].split(SENTENCE_END).last.to_s
+    after = found[:after].split(SENTENCE_END).first.to_s
+    last = AiAgents::Guard::Money.scan(before).last
+    following = AiAgents::Guard::Money.scan(after).first
+    [last ? last[:after] : before, following ? following[:before] : after, sentence(found)]
+  end
 
   def in_reply
     AiAgents::Guard::Money.scan(@reply).select { |found| written?(found) || in_table?(found) }.pluck(:amount)

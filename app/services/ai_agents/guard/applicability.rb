@@ -33,7 +33,12 @@ class AiAgents::Guard::Applicability
     sentences = reply.strip.split(SENTENCE)
     # A question stays last.
     asked = sentences.pop if sentences.many? && sentences.last.strip.end_with?('?')
-    [sentences.join.strip, *notes.map { |note| "A condição completa é: \"#{note}\"." }, asked&.strip].compact.join(' ')
+    [sentences.join.strip, *notes.map { |note| "A condição completa é: \"#{readable(note)}\"." }, asked&.strip].compact.join(' ')
+  end
+
+  # A spreadsheet row without its line number and bars.
+  def readable(note)
+    note.sub(AiAgents::PriceTable::LINE_NUMBER, '').gsub(' | ', '; ')
   end
 
   # Nothing to add when the price itself is of another quantity, or in another language.
@@ -134,7 +139,7 @@ class AiAgents::Guard::Applicability
   end
 
   def applies?(fact, value, sentence, before)
-    fact.conditions.all? do |kind, written|
+    denied_here?(fact, sentence) || fact.conditions.all? do |kind, written|
       case kind
       when :place then place_ok?(fact, written, value, sentence, before)
       when :outside then outside_ok?(written, value, sentence, before)
@@ -144,9 +149,15 @@ class AiAgents::Guard::Applicability
     end
   end
 
+  # "A gratuidade só vale dentro de Anápolis", told to somebody elsewhere.
+  def denied_here?(fact, sentence)
+    fact.value.first == :free && AiAgents::TextMatch.normalize(sentence).match?(RESTRICTS) &&
+      Array(fact.conditions[:place]).any? { |place| AiAgents::TextMatch.contains?(sentence, place) }
+  end
+
   # Said in the reply, or already the customer's case.
   def told?(kind, written)
-    texts = [@reply, @customer_text].map { |text| AiAgents::TextMatch.normalize_keeping_marks(text) }
+    texts = [@reply, @customer_text].map { |text| AiAgents::Weekdays.in_portuguese(AiAgents::TextMatch.normalize_keeping_marks(text)) }
     written.any? do |condition|
       mark = kind == :minimum ? condition[/\d[\d.,]*\d|\d/] : condition.split.last
       texts.any? { |text| text.match?(/\b#{Regexp.escape(mark)}/) }

@@ -220,7 +220,7 @@ class AiAgents::Guard::Attributes
   end
 
   def from_customer?(quantity)
-    quantities(@customer_text).include?(quantity) || (quantity.last == :count && @said.scan(/\d+/).include?(quantity.first.to_i.to_s))
+    quantities(@customer_text).include?(quantity) || @said.scan(/\d+/).include?(quantity.first.to_i.to_s)
   end
 
   # The named products' own descriptions and the company's general texts; with
