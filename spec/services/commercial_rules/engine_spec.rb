@@ -214,10 +214,11 @@ RSpec.describe CommercialRules::Engine do
     end
 
     it 'ignores what is out of its dates' do
-      publish_rule(account, 'price', scope: scope(cake), amount: '45.00', valid_until: 1.day.ago.to_date.iso8601)
-      publish_rule(account, 'price', scope: scope(cake), amount: '70.00', valid_from: 2.days.from_now.to_date.iso8601)
+      today = Time.current.in_time_zone('America/Sao_Paulo').to_date
+      publish_rule(account, 'price', scope: scope(cake), amount: '45.00', valid_until: (today - 1).iso8601)
+      publish_rule(account, 'price', scope: scope(cake), amount: '70.00', valid_from: (today + 1).iso8601)
 
-      expect(order(cake).total).to eq('60.00')
+      expect(Time.use_zone('Australia/Sydney') { order(cake).total }).to eq('60.00')
     end
   end
 
