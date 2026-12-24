@@ -8,6 +8,30 @@ e o versionamento semântico.
 
 ## [Não publicado]
 
+Candidata a `0.8.0-beta.24`: condições comerciais confirmadas pela empresa. Parte da beta.22;
+a beta.23 foi reprovada e não faz parte desta versão. Detalhes em
+[CONHECIMENTO_COMERCIAL_BETA_24.md](docs/CONHECIMENTO_COMERCIAL_BETA_24.md).
+
+### Adicionado
+
+- **Catálogo > Condições comerciais**: taxas, entregas, descontos, pacotes, mínimos e parcelas, com
+  revisão, publicação e histórico.
+- Sugestões encontradas nos textos e documentos da empresa. Só valem depois de confirmadas.
+- Simulador com o mesmo cálculo do agente.
+- A conta do agente aparece aberta no Laboratório, na Atividade e na sugestão de resposta.
+
+### Alterado
+
+- O agente não faz mais contas: o EIXO calcula com o catálogo e as condições publicadas.
+- Uma resposta não é enviada se o preço ou a condição mudou enquanto era escrita.
+
+### Corrigido
+
+- Mensagens de erro em inglês em Lacunas, cenários e memória do contato.
+- A seta ao lado de "Resolver" tem nome para leitores de tela.
+
+---
+
 Candidata a `0.8.0-beta.22`: confiabilidade do agente de IA. Detalhes em
 [CONFIABILIDADE_IA_BETA_22.md](docs/CONFIABILIDADE_IA_BETA_22.md).
 
