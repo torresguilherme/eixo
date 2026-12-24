@@ -128,6 +128,18 @@ Remover a exceção quando a atualização coordenada acima for aplicada e o
 compatível com a série 2.x. Novos avisos do `jwt` não estão cobertos por
 esta exceção.
 
+## Exceções retiradas em 24/12/2026
+
+Com a base de avisos do dia e o `Gemfile.lock` da beta.25, a auditoria sem nenhuma exceção aponta só o
+jwt. As outras seis já estavam corrigidas nas versões instaladas e saíram do `.bundler-audit.yml`:
+
+| Aviso | Corrigido em | Instalado |
+|---|---|---|
+| CVE-2021-41098 | nokogiri 1.12.5 | 1.19.7 |
+| GHSA-57hq-95w6-v4fc | devise 5.0.3 | 5.0.4 |
+| GHSA-jp94-3292-c3xv | devise 5.0.4 | 5.0.4 |
+| CVE-2026-67987, CVE-2026-67989, CVE-2026-67991 | ruby_llm 2.0 | 2.1.1 |
+
 ## Alertas avaliados sem exceção
 
 Alertas que o Dependabot abriu no `main` depois do merge da beta.20
@@ -169,3 +181,21 @@ Nenhuma exceção nova.
 - A atualização do `domutils`, antes adiada, funciona com o `htmlparser2`
   atual. Instalação limpa em Node 24.22.1: ESLint sem erro e 6.302 testes do
   painel aprovados.
+
+### Revisão de 24/12/2026 (beta.25)
+
+Os oito alertas abertos no GitHub, e dois avisos que surgiram no mesmo dia, foram **corrigidos por
+atualização**. Todos vinham de `tests/playwright`, usado só em desenvolvimento e na CI. A imagem de
+produção não tem essa pasta. Nenhuma exceção nova.
+
+| Alerta | Pacote | Severidade | Exploração | Versão |
+|---|---|---|---|---|
+| 173, 174 | `fast-uri` (GHSA-333x-w4r6-6crp, GHSA-xhq7-xmqj-769h) | Baixa | Exige validar endereços de terceiros. Os testes só leem esquemas do repositório | 3.1.9 |
+| 175, 200 | `fast-uri` (GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr) | Média | Idem | 3.1.9 |
+| 176, 178 | `minimatch` (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) | Média | Exige um padrão de arquivos hostil. Os padrões são do repositório | 11.0.10 |
+| 170, 171 | `brace-expansion` (GHSA-q2hr-2g5m-vwhr) | Média | Idem | 5.1.6 e 1.1.21 |
+| — | `minimatch` (GHSA-3924-r96c-gp9w) | — | Idem | 11.0.10 |
+| — | `semver` (GHSA-rfgr-cjwv-66j6) | Média | Idem | 7.8.6 |
+
+`pnpm audit` fica sem avisos na raiz e em `tests/playwright`. No GitHub, os alertas só fecham quando a
+correção chega à `main`.

@@ -43,6 +43,17 @@ mantém se rodar de novo. Para mudar de domínio, rode de novo com o domínio no
 Antes de migrar o banco, o `atualizar.sh` faz um backup. As versões vêm da
 imagem publicada pelo workflow **Publish Docker image** (tags `v*`).
 
+## Criptografar as credenciais dos canais
+
+```bash
+./deploy/app/criptografar.sh --situacao       # só conta
+./deploy/app/criptografar.sh                  # faz backup e cifra
+```
+
+Instalações novas já nascem com a opção ligada. Depois de ativar, guarde uma cópia das chaves fora da VPS e
+volte de versão só pelo `atualizar.sh --voltar`. Detalhes em
+[CRIPTOGRAFIA_CREDENCIAIS.md](../../docs/CRIPTOGRAFIA_CREDENCIAIS.md).
+
 ## E-mail, integrações e outras opções
 
 Edite `/opt/eixo-app/conf/.env` na VPS (`SMTP_*` para enviar convites e
