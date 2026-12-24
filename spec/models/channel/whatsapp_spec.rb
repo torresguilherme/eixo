@@ -563,10 +563,10 @@ RSpec.describe Channel::Whatsapp do
       expect(channel.provider_config_for_display).to eq('instance_name' => 'i')
     end
 
-    it 'keeps the config of other providers unchanged' do
-      channel = build(:channel_whatsapp, provider: 'default', provider_config: { 'api_key' => 'dialog-key' })
+    it 'masks the credentials of other providers and keeps the rest' do
+      channel = build(:channel_whatsapp, provider: 'default', provider_config: { 'api_key' => 'dialog-key', 'phone_number_id' => '123' })
 
-      expect(channel.provider_config_for_display).to eq('api_key' => 'dialog-key')
+      expect(channel.provider_config_for_display).to eq('api_key' => CredentialMask::DOTS, 'phone_number_id' => '123')
     end
   end
 
