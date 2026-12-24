@@ -93,6 +93,7 @@
       "REJECTED": "The edited reply did not pass the agent's checks."
     },
     "RUNS": {
+      "LOAD_ERROR": "This could not be completed. Check your connection and try again.",
       "TITLE": "Agent activity",
       "PUBLICATIONS": "Published versions",
       "PERIOD": "Period",

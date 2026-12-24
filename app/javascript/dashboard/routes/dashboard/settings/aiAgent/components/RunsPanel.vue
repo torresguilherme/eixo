@@ -5,7 +5,6 @@ import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
 import AiAgentsAPI from 'dashboard/api/aiAgents';
 import { useAiAgentsStore } from 'dashboard/stores/aiAgents';
-import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import Button from 'dashboard/components-next/button/Button.vue';
 import CalculationList from './CalculationList.vue';
 import { useRunLabels } from '../useRunLabels';
@@ -93,6 +92,7 @@ const rows = ref([]);
 const cursor = ref(null);
 const busy = ref(false);
 const error = ref('');
+const { reasonText, checksText, errorText } = useRunLabels();
 const selected = ref(null);
 const detail = ref(null);
 const rating = ref('');
@@ -116,7 +116,7 @@ const load = async (before = null) => {
     selected.value = null;
     detail.value = null;
   } catch (e) {
-    if (token === listToken) error.value = String(parseAPIErrorResponse(e));
+    if (token === listToken) error.value = errorText(e);
   } finally {
     if (token === listToken) busy.value = false;
   }
@@ -135,7 +135,7 @@ const open = async id => {
     if (token === detailToken && selected.value === id)
       detail.value = data.payload;
   } catch (e) {
-    if (token === detailToken) error.value = String(parseAPIErrorResponse(e));
+    if (token === detailToken) error.value = errorText(e);
   }
 };
 
@@ -154,11 +154,9 @@ const review = async () => {
     rating.value = '';
     note.value = '';
   } catch (e) {
-    error.value = String(parseAPIErrorResponse(e));
+    error.value = errorText(e);
   }
 };
-
-const { reasonText, checksText } = useRunLabels();
 
 // One document gives several passages: its name is shown once.
 const titlesOf = sources =>

@@ -16,6 +16,8 @@ Candidata a `0.8.0-beta.23`: motor comercial do agente de IA, sobre a beta.22. D
 - O EIXO calcula os totais do agente com os preços e condições da empresa; o modelo não
   fornece preço.
 - Laboratório, Atividade e Sugestão mostram a conta, a origem do preço ou por que não há total.
+- O agente distingue total de subtotal e diz o que ainda pode mudar.
+- A Central lista o que o agente pode e não pode fazer.
 
 ### Corrigido
 
@@ -24,7 +26,8 @@ Candidata a `0.8.0-beta.23`: motor comercial do agente de IA, sobre a beta.22. D
 
 ### Limitação conhecida
 
-- O formato novo ainda não foi avaliado com um modelo real. O modo automático segue reprovado.
+- Reprovada na avaliação com modelo real: 44% de conversas satisfatórias e abaixo da beta.22 nas
+  mesmas conversas. As correções posteriores não foram reavaliadas. Não usar em produção.
 
 Candidata a `0.8.0-beta.22`: confiabilidade do agente de IA. Detalhes em
 [CONFIABILIDADE_IA_BETA_22.md](docs/CONFIABILIDADE_IA_BETA_22.md).

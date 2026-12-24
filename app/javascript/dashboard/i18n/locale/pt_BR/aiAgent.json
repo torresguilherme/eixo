@@ -93,6 +93,7 @@
       "REJECTED": "A resposta editada não passou nas verificações do agente."
     },
     "RUNS": {
+      "LOAD_ERROR": "Não foi possível concluir. Confira a conexão e tente de novo.",
       "TITLE": "Atividade do agente",
       "PUBLICATIONS": "Versões publicadas",
       "PERIOD": "Período",

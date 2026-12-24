@@ -818,7 +818,10 @@ merge. Próximo passo proposto: cálculo estruturado de totais pelo EIXO. Ver
 
 **Beta.23 (24/12/2026):** motor comercial desenvolvido localmente, no branch
 `feat/ia-motor-comercial-beta-23` (worktree `tmp/f23-worktree`), sobre o PR #63. O EIXO calcula
-os totais; falta a avaliação com modelo real, não autorizada. Ver
+os totais. Avaliação real encerrada com US$ 1,9059 de US$ 2,00: **reprovada** (44,0% satisfatórias;
+nas mesmas 70 conversas, 42,9% contra 52,9% da beta.22). As correções posteriores não foram
+reavaliadas. Automático reprovado; sugestão não recomendada nesta versão. PR #65 em rascunho,
+sem merge. Próximo passo proposto: a empresa confirmar as condições de preço numa tela. Ver
 [MOTOR_COMERCIAL_IA_BETA_23.md](MOTOR_COMERCIAL_IA_BETA_23.md).
 
 A beta.21 foi publicada com a IA desligada. A confiabilidade do agente segue na
