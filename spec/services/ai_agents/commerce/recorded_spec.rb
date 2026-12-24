@@ -27,4 +27,10 @@ RSpec.describe AiAgents::Commerce::Recorded do
     expect(described_class.new(calculations, sources(text.sub('5%', '4%'))).proven).to eq([])
     expect(described_class.new(nil, sources(text)).proven).to eq([])
   end
+
+  it 'answers whatever the check asks of the totals of a new reply' do
+    asked = Rails.root.join('app/services/ai_agents/guard.rb').read.scan(/settlement\]?\)?&?\.(\w+\??)/).flatten.uniq
+    expect(asked).to include('items')
+    expect(asked - described_class.public_instance_methods(false).map(&:to_s)).to eq([])
+  end
 end

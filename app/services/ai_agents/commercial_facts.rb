@@ -25,6 +25,8 @@ class AiAgents::CommercialFacts
   }.freeze
   DAY_LIST = /\b#{WEEKDAYS}(?:(?:, | e | ou )#{WEEKDAYS})+/
   FREE = /\b(?:gratis|gratuit[oa]s?|sem custo|cortesia|isent[oa]s?)\b/
+  # The same, in the words of a chat.
+  WAIVED = Regexp.union(FREE, /\b(?:de graca|por (?:nossa conta|conta da casa)|nao (?:e |sera |sao )?cobrad[oa]s?)\b/)
   SENTENCE = /(?<=[;\n!?])|(?<=\.)(?!\d)/
 
   def self.values(text)

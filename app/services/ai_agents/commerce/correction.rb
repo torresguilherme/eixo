@@ -57,6 +57,7 @@ class AiAgents::Commerce::Correction
   end
 
   def percentages
-    @percentages ||= @reply.scan(/(\d{1,3}(?:[.,]\d+)?)\s?%/).flatten.map { |number| number.tr(',', '.').to_d / 100 }
+    @percentages ||= @reply.scan(/(\d{1,3}(?:[.,]\d+)?)\s?%/).flatten.map { |number| number.tr(',', '.').to_d / 100 } +
+                     (@reply.match?(/\bmetade\b/i) ? [BigDecimal('0.5')] : [])
   end
 end

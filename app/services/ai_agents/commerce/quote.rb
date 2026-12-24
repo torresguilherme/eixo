@@ -89,6 +89,7 @@ class AiAgents::Commerce::Quote
   # What is taken off or paid in advance, and never added.
   def check_amounts(values, kase, reply)
     checks = [AiAgents::Commerce::Checks::Credit.new(values), AiAgents::Commerce::Checks::PerPerson.new(values),
+              AiAgents::Commerce::Checks::Least.new(values, kase),
               AiAgents::Commerce::Checks::Deposit.new(values, kase, reply)]
     checks.flat_map { |check| check.problems(@lines) }
   end

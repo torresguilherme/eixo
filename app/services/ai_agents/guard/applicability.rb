@@ -89,7 +89,7 @@ class AiAgents::Guard::Applicability
   # The fee charged on a purchase the company exempts: "entrega grátis acima de R$ 250,00" and
   # a reply with R$ 320,00 in goods plus the fee.
   def missed_exemptions
-    return [] if AiAgents::TextMatch.normalize(@reply).match?(AiAgents::CommercialFacts::FREE)
+    return [] if AiAgents::TextMatch.normalize(@reply).match?(AiAgents::CommercialFacts::WAIVED)
 
     amounts = AiAgents::Guard::Money.scan(@reply).pluck(:amount).uniq
     @facts.select { |fact| fact.value.first == :free && fact.conditions[:minimum] && exempts?(fact, amounts) }

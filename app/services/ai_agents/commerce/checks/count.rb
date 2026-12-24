@@ -1,7 +1,7 @@
 # The quantities have to be the customer's: written next to the item in their latest message
 # about it, or worked out from what they said the way a person would.
 class AiAgents::Commerce::Checks::Count
-  MINIMUM = /\bminim[oa]\b|\bpelo menos\b/
+  MINIMUM = /\bminim[oa]\b|\bpelo menos\b|\bequivalente a\b/
   PACKAGE = /\b(?:pacote|combo|kit) (?:\w+ ){0,3}\d/
   MAX_WRITTEN = 12
 

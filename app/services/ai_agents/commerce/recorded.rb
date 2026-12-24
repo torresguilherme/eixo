@@ -23,6 +23,15 @@ class AiAgents::Commerce::Recorded
     lines.flat_map { |line| [line['quantity'], line['times']] }.compact.map(&:to_d).uniq
   end
 
+  def items
+    lines.pluck('item')
+  end
+
+  # The person writes no codes, only the amounts themselves.
+  def source_of(_code)
+    nil
+  end
+
   def owed?
     false
   end

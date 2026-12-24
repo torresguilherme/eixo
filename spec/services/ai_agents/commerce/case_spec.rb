@@ -35,4 +35,17 @@ RSpec.describe AiAgents::Commerce::Case do
     expect(read('5 dias').days).to eq(5)
     expect(read('2 vezes por semana').days).to be_nil
   end
+
+  it 'leaves out the day of departure of a stay' do
+    expect(read('de domingo a sexta em maio, 5 noites').weekdays.size).to eq(5)
+    expect(read('de domingo a sexta em maio, 6 noites').weekdays.size).to eq(6)
+    expect(read('de segunda a sexta, todo dia').weekdays.size).to eq(5)
+  end
+
+  it 'takes a number alone after a correction for the only thing counted so far' do
+    stems = AiAgents::TextMatch.stems('adesivos')
+    expect(read('150 adesivos redondos', 'na verdade 500. quanto dá?').counted(stems)).to eq([500])
+    expect(read('150 adesivos e 20 banners', 'na verdade 500. quanto dá?').counted(stems)).to eq([150])
+    expect(read('150 adesivos redondos', 'na verdade 20 banners').counted(stems)).to eq([150])
+  end
 end

@@ -29,6 +29,8 @@ class AiAgents::Commerce::Charges
   # "Tem taxa além da diária?" is not about whatever is rented by the day.
   PERIOD = AiAgents::TextMatch.stems('diária dia semana mês mensal mensalidade noite hora unidade peça pessoa casal').freeze
   LONGEST_NAME = 8
+  # Words of any discount, which say nothing of whose it is.
+  ANY_DISCOUNT = AiAgents::TextMatch.stems('desconto tem ganha produtos compra quem mais sobre').freeze
 
   def initialize(values:, kase:, conditions:)
     @values = values
@@ -57,11 +59,27 @@ class AiAgents::Commerce::Charges
     @conditions.dated_or_ranged?(value, line, lines) && @conditions.problem(value, line, lines).nil?
   end
 
+  def asks_discount?
+    AiAgents::TextMatch.normalize(@case.text).match?(/\bdescont/)
+  end
+
+  # A discount for who the customer says they are, or how they say they pay.
+  def theirs?(value, lines)
+    return false if value.kind != :off || of_another_product?(value, lines) || lines.flat_map(&:discounts).any?
+
+    who = AiAgents::TextMatch.stems(value.clause) - lines.flat_map(&:stems) - ANY_DISCOUNT
+    who.intersect?(AiAgents::TextMatch.stems(@case.said)) && fits?(value, lines)
+  end
+
+  def fits?(value, lines)
+    lines.any? { |line| line.price.source && @conditions.problem(value, line, lines).nil? }
+  end
+
   # For the age of somebody coming, on the day and with the goods of this calculation.
   def for_an_age?(value, lines)
     return false if %i[off part].exclude?(value.kind) || of_another_product?(value, lines) || !@conditions.for_an_age?(value)
 
-    lines.any? { |line| line.price.source && @conditions.problem(value, line, lines).nil? }
+    fits?(value, lines)
   end
 
   # What the company bills at least: "o atendimento mínimo é de R$ 150".

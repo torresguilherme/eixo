@@ -20,6 +20,9 @@ class AiAgents::Commerce::Case
   RELATIVE = 'crianc\w+|filh\w+|menin\w+|bebes?|net[oa]s?|sobrinh\w+|irma\w*|mae|pai|avo|idos\w+'.freeze
   AGE = /\b(?:#{RELATIVE}) (?:\w+ ){0,2}?(?:de|com|tem) (\d{1,2})\b(?! (?:kg|quilos?|mes\w*|dias?))/
   CORRECTING = /\b(?:na verdade|errei|me enganei|corrigindo|minto|quer dizer|ali[aá]s|mudei de ideia)\b/i
+  # "na verdade 500.": the number alone, of the only thing counted so far.
+  BARE = /\A[\s,:]*(?:s[aã]o |[eé] )?(\d{1,6})\s*(?:[.,!?;]|\z)/i
+  NIGHTS = /\bnoites?\b|\bpernoites?\b|\bnights?\b/
   MAX_NUMBERS = 16
 
   attr_reader :text, :said
@@ -81,8 +84,12 @@ class AiAgents::Commerce::Case
   end
 
   # From the dates when the customer named no day of the week.
+  # "De domingo a sexta, 5 noites": nobody sleeps there on the day they leave.
   def weekdays
-    @weekdays ||= latest { |message| AiAgents::Commerce::Calendar.weekdays(message) }
+    @weekdays ||= begin
+      nights = days if AiAgents::TextMatch.normalize(@said).match?(NIGHTS)
+      nights && nights == stated_weekdays.size - 1 ? stated_weekdays[0...-1] : stated_weekdays
+    end
   end
 
   def places
@@ -110,6 +117,8 @@ class AiAgents::Commerce::Case
   # kits... errei, são 80 kits" is 80.
   def counted(stems)
     parts = @said.split("\n").flat_map { |message| message.split(CORRECTING) }
+    return [corrected_to(parts)] if corrected_to(parts) && only_counted?(parts[0...-1], stems)
+
     latest(parts) { |part| counts(part).select { |_, word| word.present? && stems.include?(word[0, 5]) }.map(&:first) }
   end
 
@@ -141,8 +150,21 @@ class AiAgents::Commerce::Case
   end
 
   # "De segunda até quarta" are two nights.
+  def stated_weekdays
+    @stated_weekdays ||= latest { |message| AiAgents::Commerce::Calendar.weekdays(message) }
+  end
+
+  def corrected_to(parts)
+    parts.last[BARE, 1]&.to_d if parts.many? && @text.match?(CORRECTING)
+  end
+
+  def only_counted?(parts, stems)
+    words = parts.grep_v(BARE).flat_map { |part| counts(part).filter_map { |_, word| word.presence && word[0, 5] } }.uniq
+    words.one? && stems.include?(words.first)
+  end
+
   def between_days
-    days = weekdays.reject { |day| day == :holiday }
+    days = stated_weekdays.reject { |day| day == :holiday }
     days.size - 1 if days.many?
   end
 

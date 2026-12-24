@@ -29,6 +29,7 @@ class AiAgents::Commerce::Completeness
   def review(others)
     missing_discount(others)
     missing_age(others)
+    missing_stated(others)
     return if @charges.part_only?
 
     others.each { |value| standing(value) } unless extra?
@@ -80,6 +81,16 @@ class AiAgents::Commerce::Completeness
 
     value = others.find { |other| @charges.for_an_age?(other, @quote.lines) }
     @problems << Problem.of(:misfit, "falta o {#{value.code}} (adjust) de quem tem essa idade", value) if value
+  end
+
+  # "O desconto de paisagista é de 12%", to a landscaper, beside a total without it.
+  def missing_stated(others)
+    value = others.find { |other| @charges.theirs?(other, @quote.lines) && (told_percent?(other) || @charges.asks_discount?) }
+    @problems << Problem.of(:misfit, "o cliente tem o desconto {#{value.code}} (adjust) e a conta está sem ele", value) if value
+  end
+
+  def told_percent?(value)
+    @reply.scan(/(\d{1,3}(?:[.,]\d+)?)\s?%/).flatten.any? { |number| number.tr(',', '.').to_d / 100 == value.amount }
   end
 
   def missing_discount(others)

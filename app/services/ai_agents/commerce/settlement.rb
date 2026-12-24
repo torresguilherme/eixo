@@ -7,6 +7,8 @@ class AiAgents::Commerce::Settlement
     text.to_s.match?(AiAgents::Commerce::Marks::REFERENCE)
   end
 
+  CONTRADICTED = 'o texto contradiz a conta: diz grátis algo que ela cobra, ou dá o valor de vários como se fosse o de cada um'.freeze
+
   attr_reader :quotes
 
   # last_reply: the agent's own last message, which the reply may take back.
@@ -89,14 +91,19 @@ class AiAgents::Commerce::Settlement
 
   def codes(text)
     own = verified.any? ? 'altered_total' : 'uncalculated_total'
-    { 'calculation_refused' => states_refused?(text), own => bypass.unproven(text).any?, 'wrong_context' => out_of_date(text).any? }
+    { 'calculation_refused' => states_refused?(text), own => bypass.unproven(text).any? || contradicted?(text),
+      'wrong_context' => out_of_date(text).any? }
       .compact_blank.keys | (bypass.price_as_total(text).any? ? ['uncalculated_total'] : [])
+  end
+
+  def contradicted?(text)
+    AiAgents::Commerce::Contradictions.new(verified).any?(text)
   end
 
   # In words, for the model's second draft.
   def notes
     late = out_of_date(@reply).map { |value| "o valor de #{value.line.truncate(240).to_json} não é o do período do cliente" }
-    (refusals + late + bypass_notes).uniq.first(4)
+    (refusals + late + bypass_notes + (contradicted?(reply) ? [CONTRADICTED] : [])).uniq.first(4)
   end
 
   # What to ask the customer, when that is all that is missing.

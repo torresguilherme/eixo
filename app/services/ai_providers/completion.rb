@@ -119,7 +119,10 @@ class AiProviders::Completion
 
   def error_message(response)
     data = JSON.parse(response.body.to_s)
-    data.is_a?(Hash) ? (data.dig('error', 'message') || data['message'] || data['error']).to_s : response.body.to_s
+    return response.body.to_s unless data.is_a?(Hash)
+
+    error = data['error']
+    ((error['message'] if error.is_a?(Hash)) || data['message'] || error).to_s
   rescue JSON::ParserError
     response.body.to_s
   end

@@ -88,9 +88,15 @@ class AiAgents::Commerce::Conditions
   def of_amounts(value, line, lines)
     problem = @amounts.problem(value, line, lines)
     return problem unless problem&.misfit? && value.row
+    return if same_elsewhere?(value, line, lines)
 
     measure = problem.reason == AiAgents::Commerce::Conditions::Amounts::MEASURE
     measure ? other_row(problem, row_for_measure(value, line, lines)) : other_column(problem, value, line, lines)
+  end
+
+  # The same price in the column of this quantity: "R$ 58 | R$ 58 | R$ 58".
+  def same_elsewhere?(value, line, lines)
+    @values.all.any? { |other| other.price? && other.row == value.row && other.amount == value.amount && @amounts.made_for?(other, line, lines) }
   end
 
   # The name of the row is in the text, so only the model can change it.
