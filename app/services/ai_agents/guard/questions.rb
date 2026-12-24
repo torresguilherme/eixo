@@ -12,7 +12,10 @@
 # Codes: asks_known, repeated_ask, personal_before_answer.
 class AiAgents::Guard::Questions
   CODES = %w[asks_known repeated_ask personal_before_answer].freeze
-  ASK_NAME = /(qual|como) (e |eh )?(o )?(seu|teu) nome|com quem (eu )?(falo|estou falando)|pode me (dizer|informar) (o )?seu nome/
+  ASK_NAME = Regexp.union(
+    /(qual|como) (e |eh )?(o )?(seu|teu) nome|com quem (eu )?(falo|estou falando)|pode me (dizer|informar) (o )?seu nome/,
+    /qual (e |seria )?o nome (completo|d[aeo])/
+  )
   IDENTITY_KEYS = %w[name email city company].freeze
   # Personal data never needed to answer a question.
   PERSONAL_KEYS = %w[name email].freeze
@@ -68,7 +71,10 @@ class AiAgents::Guard::Questions
   # Asks for the name or e-mail while the customer's question goes unanswered: no company
   # information in the reply, nothing left to the team and no handover.
   def personal_first?(parsed, reply, keys)
-    return false if parsed[:handoff] || parsed[:claims].present? || !keys.intersect?(PERSONAL_KEYS)
+    return false if parsed[:handoff] || !keys.intersect?(PERSONAL_KEYS)
+    # The total they asked for, with nothing worked out.
+    return true if parsed[:settlement]&.owed?
+    return false if parsed[:claims].present?
     return false if AiAgents::TeamPromise.leaves_to_team?(reply)
 
     AiAgents::TextMatch.normalize_keeping_marks(@customer_text).match?(CUSTOMER_ASKS)

@@ -77,6 +77,6 @@ class AiAgents::Sandbox
     { codes: result.codes, sources: Array(result.parsed&.dig(:claims)).pluck(:source).compact_blank.uniq,
       changed_facts: result.changed_keys, calls: usage[:calls], regenerations: usage[:regenerations],
       input_tokens: usage[:input_tokens], output_tokens: usage[:output_tokens], latency_ms: usage[:latency_ms],
-      model: usage[:model], provider: usage[:provider] }
+      model: usage[:model], provider: usage[:provider] }.merge(AiAgents::Commerce::Evidence.of(result))
   end
 end

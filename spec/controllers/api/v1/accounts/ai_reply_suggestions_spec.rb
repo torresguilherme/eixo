@@ -53,6 +53,28 @@ RSpec.describe 'AI reply suggestions', type: :request do
     expect(conversation.messages.outgoing.sole.content_attributes).to include('ai_reply_edited' => true, 'ai_reply_suggestion_id' => suggestion.id)
   end
 
+  it 'shows how the total was worked out and keeps it in a human edit, but not a different one' do
+    versions = AiAgents::Versions.new(agent)
+    versions.edit!('settings' => { 'faq' => [{ 'question' => 'Quanto custa o kit?', 'answer' => 'Kit louça: R$ 7,00 cada.' }] })
+    versions.publish!
+    create(:message, account: account, conversation: conversation, inbox: inbox, sender: conversation.contact, content: 'Quanto dão 60 kits?')
+    provider.reply(reply: 'Os 60 kits ficam em {{t1}}.', consult: [], calculations: [
+                     { id: 't1', lines: [{ item: 'kit louça', value: 'v1', quantity: 60, times: 1, adjust: [], floor: '' }] }
+                   ])
+    post url, headers: headers, as: :json
+    suggestion = AiReplySuggestion.last
+    AiAgents::GenerateSuggestionJob.perform_now(suggestion.id)
+    get url, headers: headers, as: :json
+    shown = response.parsed_body['suggestion']
+    expect(shown['content']).to eq('Os 60 kits ficam em R$ 420,00.')
+    expect(shown['calculations'].sole).to include('status' => 'calculated', 'total' => '420.0')
+
+    post "#{url}/#{suggestion.id}/approve", params: { suggestion_content: 'Oi! Os 60 kits ficam em R$ 400,00.' }, headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_content)
+    post "#{url}/#{suggestion.id}/approve", params: { suggestion_content: 'Oi! Os 60 kits saem por R$ 420,00.' }, headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+  end
+
   it 'invalidates the suggestion when the customer sends another message' do
     suggestion = generate
     create(:message, account: account, conversation: conversation, inbox: inbox, sender: conversation.contact, content: 'Pode ser hoje?')

@@ -40,7 +40,8 @@ class AiAgents::ExecutionEvidence
 
   def for_result(result)
     diagnostics = AiAgents::LabDiagnostics.new(nil, @agent, @context, result).as_json
-    evidence = diagnostics.slice(:retrieved_sources, :cited_sources, :memory_keys, :rules, :emoji_mode, :name_timing)
+    evidence = diagnostics.slice(:retrieved_sources, :cited_sources, :memory_keys, :rules, :emoji_mode, :name_timing, :calculations,
+                                 :lookups)
     evidence.merge(AiAgents::Knowledge::GapEvidence.new(result, @context).as_json)
   end
 end

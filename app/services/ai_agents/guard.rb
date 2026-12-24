@@ -16,6 +16,9 @@
 #     (AiAgents::Guard::Applicability)
 #   unverified_condition - a discount, gift, free service, instalments, warranty
 #     or refund the company did not write (AiAgents::Guard::Commitments)
+#   calculation_refused, altered_total, uncalculated_total - a calculation EIXO did not accept,
+#     or an amount in the reply that is neither written by the company nor worked out by EIXO
+#     (AiAgents::Commerce::Settlement)
 #   payment_claim, action_claim - says a payment arrived or that it did
 #     something; the agent executes nothing, so this is never true
 #     (AiAgents::Guard::Commitments, AiAgents::Guard::Outcomes)
@@ -48,7 +51,7 @@ class AiAgents::Guard
   OPENS_WITH_YES = /\A(?:[^.!?]{0,25}[!,.] )?(?:sim|sem problemas?|(?:\w+(?:mos|m)|pode|da|cabe|serve) sim)\b/
   THEN_NO = /\b(?:ja\spassou\sd|passa\sdo|fora\sdo\sprazo|nao\s(?:e|sera|seria)\spossivel|
              nao\s(?:da|pode|aceitamos|atendemos|entregamos|vale)\s(?:para|nesse|neste|no\sseu))/x
-  SOURCE_TAG = /\s*\(?\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
+  SOURCE_TAG = /\s*\(?\[(?:C\d+(?:V\d+)?|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
   HUMAN = Regexp.union(/\b(sou|eu sou) (uma |um )?(pessoa|humana|humano|atendente humano|ser humano)\b/,
                        /\bnao sou (um |uma )?(robo|bot|ia|inteligencia artificial)\b/)
   # The customer wants to know who is talking: saying it again answers them.
@@ -63,7 +66,7 @@ class AiAgents::Guard
 
   def check(parsed)
     reply = parsed[:reply].to_s
-    claim_codes, amounts, text_amounts = claim_verifier(parsed).verify(parsed[:claims])
+    claim_codes, amounts, text_amounts = claim_verifier(parsed).verify(uncomputed(parsed))
     codes = reply_codes(parsed, reply, amounts, text_amounts) unless parsed[:handoff] && reply.blank?
     codes = codes.to_a + listed_codes(claim_codes, codes.to_a, reply)
     Verdict.new(codes: codes.uniq, reply: shorten(reply.gsub(SOURCE_TAG, '')))
@@ -90,6 +93,23 @@ class AiAgents::Guard
 
   private
 
+  # A statement of a total EIXO itself worked out needs no source.
+  def uncomputed(parsed)
+    computed = Array(parsed[:settlement]&.computed)
+    cited(parsed).reject do |claim|
+      amounts = [claim[:amount], *AiAgents::Guard::Money.scan(claim[:value]).pluck(:amount)].compact
+      amounts.any? { |amount| computed.any? { |total| AiAgents::Guard::Money.same?(total, amount) } }
+    end
+  end
+
+  # The code of a value ("v12") cited where the one of its text goes.
+  def cited(parsed)
+    Array(parsed[:claims]).map do |claim|
+      source = parsed[:settlement]&.source_of(claim[:source])
+      source ? claim.merge(source: source) : claim
+    end
+  end
+
   def claim_verifier(parsed)
     said = [@context[:said], @context[:customer_text]].join(' ')
     AiAgents::Guard::ClaimVerifier.new(@context[:sources], read_back: (@context[:said] if parsed[:handoff]), said: said)
@@ -104,25 +124,40 @@ class AiAgents::Guard
   end
 
   def reply_codes(parsed, reply, amounts, text_amounts)
-    grounding_codes(reply, amounts, text_amounts) + applicability.codes(reply) + attribute_codes(parsed, reply) + promise_codes(parsed, reply) +
+    settlement = parsed[:settlement]
+    grounding_codes(reply, amounts, text_amounts, settlement) + applicability(settlement).codes(reply) + calculation_codes(settlement, reply) +
+      attribute_codes(parsed, reply) + promise_codes(parsed, reply) +
       sensitive_codes(parsed, reply) + text_codes(reply) + circle_codes(parsed, reply)
   end
 
-  def grounding_codes(reply, amounts, text_amounts)
+  def grounding_codes(reply, amounts, text_amounts, settlement)
     AiAgents::Guard::Grounding.new(sources: @context[:sources], customer_text: @context[:customer_text],
                                    verified_amounts: amounts, text_amounts: text_amounts,
-                                   talk: { said: @context[:said], last_reply: Array(@context[:recent_replies]).last }).codes(reply)
+                                   talk: { said: @context[:said], last_reply: Array(@context[:recent_replies]).last,
+                                           computed: settlement&.proven, counts: settlement&.counts }).codes(names_written_out(reply))
+  end
+
+  def names_written_out(reply)
+    AiAgents::Guard::ShortNames.new(sources: @context[:sources], said: [@context[:said], @context[:customer_text]].join(' ')).expand(reply)
+  end
+
+  # A mark left in the text is refused in any conversation, priced or not.
+  def calculation_codes(settlement, reply)
+    Array(settlement&.codes(reply)) + (AiAgents::Commerce::Settlement.unfilled?(reply) ? ['calculation_refused'] : [])
   end
 
   # A true value said outside the case it was written for.
-  def applicability
+  # settlement: values already checked against the customer's case.
+  def applicability(settlement = nil)
     AiAgents::Guard::Applicability.new(sources: @context[:sources], customer_text: @context[:customer_text], said: @context[:said],
-                                       city: @context[:facts].value('city'), names: [@context[:agent].name, @context[:agent].account&.name])
+                                       city: @context[:facts].value('city'), names: [@context[:agent].name, @context[:agent].account&.name],
+                                       settled: Array(settlement&.settled))
   end
 
   def attribute_codes(parsed, reply)
     AiAgents::Guard::Attributes.new(sources: @context[:sources], customer_text: @context[:customer_text],
-                                    known_names: known_names(parsed), said: @context[:said]).codes(reply)
+                                    known_names: known_names(parsed), said: @context[:said],
+                                    charged: parsed[:settlement]&.items).codes(names_written_out(reply))
   end
 
   # What the reply commits the company to, says is done and says it has.
@@ -144,7 +179,8 @@ class AiAgents::Guard
   def sensitive_codes(parsed, reply)
     return [] if parsed[:handoff]
 
-    AiAgents::Guard::Sensitive.new(sources: @context[:sources], customer_text: @context[:customer_text]).codes(reply)
+    AiAgents::Guard::Sensitive.new(sources: @context[:sources], customer_text: @context[:customer_text],
+                                   discounted: parsed[:settlement]&.discounted?).codes(reply)
   end
 
   def text_codes(reply)

@@ -13,7 +13,7 @@
 #
 # Codes: unverified_attribute, unverified_coverage.
 class AiAgents::Guard::Attributes
-  Statement = Struct.new(:quantities, :families, :diet, :products, :contents, keyword_init: true) do
+  Statement = Struct.new(:quantities, :families, :diet, :products, :contents, :numbers, keyword_init: true) do
     def characteristic?
       families.any? || diet.any?
     end
@@ -73,7 +73,9 @@ class AiAgents::Guard::Attributes
   # sources: the prompt registry (AiAgents::PromptBuilder#sources); known_names:
   # names that are not places (customer, agent, company).
   # said: everything the customer wrote so far, for the numbers they gave earlier.
-  def initialize(sources:, customer_text:, known_names: [], said: nil)
+  # charged: what the calculations of the reply are of.
+  def initialize(sources:, customer_text:, known_names: [], said: nil, charged: [])
+    @included = AiAgents::Guard::Included.new(charged)
     @sources = sources.values
     @customer_text = customer_text.to_s
     @said = [said, @customer_text].join("\n")
@@ -81,7 +83,7 @@ class AiAgents::Guard::Attributes
   end
 
   def codes(reply)
-    codes = []
+    codes = ignores_limit?(reply) ? ['unverified_attribute'] : []
     sentences(reply).each do |sentence|
       plain = AiAgents::TextMatch.normalize_keeping_marks(sentence)
       next if sentence.strip.end_with?('?') || plain.match?(HEDGE)
@@ -89,7 +91,6 @@ class AiAgents::Guard::Attributes
       codes << 'unverified_attribute' unless attributes_ok?(sentence)
       codes << 'unverified_coverage' unless coverage_ok?(sentence, plain)
     end
-    codes << 'unverified_attribute' if ignores_limit?(reply)
     codes.uniq
   end
 
@@ -127,7 +128,7 @@ class AiAgents::Guard::Attributes
   end
 
   def sentences(reply)
-    reply.to_s.split(/(?<=[!?\n])\s*|(?<=\.)(?!\d)\s*/).compact_blank
+    reply.to_s.split(/(?<=[!?\n])\s*|(?<=\.)(?!\d)\s*|(?<=\p{Extended_Pictographic})\s+|\s—\s(?=[^.]*\binclu)/).compact_blank
   end
 
   # --- characteristics -----------------------------------------------------
@@ -158,10 +159,9 @@ class AiAgents::Guard::Attributes
     quantities = quantities(sentence)
     # Next to a number of people, "serve bem" does state how many it serves.
     plain = plain.gsub(IDIOMS, ' ') if quantities.none? { |_, kind| kind == :people }
-    words = AiAgents::TextMatch.tokens(plain)
-    Statement.new(quantities: quantities, families: families(words, quantities), diet: words & DIET,
-                  contents: AiAgents::TextMatch.content_tokens(plain[INCLUDES, 1]),
-                  products: mentions.products(sentence))
+    words = AiAgents::TextMatch.tokens(@included.without_charges(plain))
+    Statement.new(quantities: quantities, families: families(words, quantities), diet: words & DIET, products: mentions.products(sentence),
+                  contents: AiAgents::TextMatch.content_tokens(plain[INCLUDES, 1]), numbers: sentence.scan(/\d+/).presence)
   end
 
   # Without a characteristic word, a number only states something about a
@@ -175,7 +175,7 @@ class AiAgents::Guard::Attributes
   # Every number, characteristic and dietary word of the statement is in one of the texts.
   def supported?(statement, stated, texts)
     checks = unexplained(stated, texts).map { |quantity| ->(text) { quantities(text).include?(quantity) } } +
-             statement.families.map { |family| ->(text) { family_in?(family, text) || lists?(statement.contents, family, text) } } +
+             statement.families.map { |family| ->(text) { family_in?(family, text) || comes_with?(statement, family, text) } } +
              statement.diet.map { |word| ->(text) { AiAgents::TextMatch.tokens(text).include?(word) } }
     checks.all? { |check| texts.any?(&check) }
   end
@@ -197,8 +197,9 @@ class AiAgents::Guard::Attributes
 
   # What the reply says comes along (or not) is all in one text, in other words
   # ("não inclui a integração" and "integração somente no Pro").
-  def lists?(contents, family, text)
-    family == :contents && contents.any? && (contents - AiAgents::TextMatch.tokens(text)).empty?
+  def comes_with?(statement, family, text)
+    listed = statement.contents.presence&.all? { |word| AiAgents::TextMatch.tokens(text).include?(word) }
+    family == :contents && (listed || (!@denies && @included.given?(statement.products, statement.numbers || @said.scan(/\d+/), text)))
   end
 
   # [number, unit kind] pairs: "20 pessoas" and "20 convidados" are the same quantity.

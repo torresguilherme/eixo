@@ -184,6 +184,11 @@ class AiAgents::Guard::ClaimVerifier
     written_in?(claim, source)
   end
 
+  # "Sai às 8h e dura 5 horas", from "Horário: 8h | Duração: 5 horas".
+  def as_in_a_table(value)
+    AiAgents::TextMatch.normalize(value).gsub(/\b(?:sai|saem|parte|partem|comeca|comecam) as (?=\d)/, 'horario ').gsub(/\bduram? (?=\d)/, 'duracao ')
+  end
+
   # Everything the company wrote, except the catalog (prices are checked apart).
   def texts
     @texts ||= @sources.values.reject { |source| source.kind == 'catalog' }
@@ -231,7 +236,7 @@ class AiAgents::Guard::ClaimVerifier
 
     # With its numbers already found in the source, a statement may carry a
     # bit more wording ("entregamos em até 8 km da loja").
-    shared_words(value, "#{source.title} #{source.text}") >= (value.match?(/\d/) ? 0.5 : 0.65)
+    shared_words(as_in_a_table(value), "#{source.title} #{source.text}") >= (value.match?(/\d/) ? 0.5 : 0.65)
   end
 
   # "10% de desconto, então fica R$ 431,10": a total worked out from it is redone in

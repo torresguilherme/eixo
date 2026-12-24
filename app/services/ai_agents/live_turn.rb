@@ -20,10 +20,11 @@ class AiAgents::LiveTurn
                            continue: -> { still_enabled?(usage_run) }).perform
   end
 
-  def review(content)
+  # calculations: the ones recorded with the suggestion a person edited.
+  def review(content, calculations: nil)
     AiAgents::Guard.new(sources: context.sources, rule_lines: context.rule_lines, agent: @agent, facts: @memory.facts,
                         state: @memory.state, recent_replies: context.recent_replies, customer_text: context.customer_text)
-                   .check(reply: content, claims: [], asks: [])
+                   .check(reply: content, claims: [], asks: [], settlement: AiAgents::Commerce::Recorded.new(calculations, context.sources))
   end
 
   private

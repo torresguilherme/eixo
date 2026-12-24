@@ -11,7 +11,7 @@
 # text length (no tokenizer download or extra call).
 class AiAgents::ContextBuilder
   Context = Struct.new(:messages, :sources, :rule_lines, :customer_text, :recent_replies, :customer_repeated,
-                       :system_tokens, :memory_keys, :returning, keyword_init: true) do
+                       :system_tokens, :memory_keys, :returning, :company_values, keyword_init: true) do
     # Everything the customer wrote that the model sees.
     def said
       messages.select { |message| message[:role] == 'user' }.pluck(:content).join("\n")
@@ -42,13 +42,18 @@ class AiAgents::ContextBuilder
     cover_forgotten
     # Conversations from before the state existed: the agent already spoke.
     @state.mark_introduced(@now) if introduced?
-    prompt = AiAgents::PromptBuilder.new(@agent, documents: retrieved_documents, query: recent_customer_text)
+    prompt = prompt_builder
     system = [prompt.perform, memory_section, state_section].compact.join("\n\n")
     system_tokens = estimate(system)
     Context.new(messages: [{ role: 'system', content: system }] + fitted_history(system_tokens) + format_reminder,
                 sources: prompt.sources, rule_lines: prompt.rule_lines, customer_text: customer_text,
                 recent_replies: recent_replies, customer_repeated: customer_repeated?, system_tokens: system_tokens, memory_keys: visible_facts.keys,
-                returning: @returned_from.present?)
+                returning: @returned_from.present?, company_values: prompt.company_values)
+  end
+
+  def prompt_builder
+    AiAgents::PromptBuilder.new(@agent, documents: retrieved_documents, query: recent_customer_text,
+                                        commercial: AiAgents::Commerce.needed?(recent_customer_text))
   end
 
   # The customer's messages being answered: everything after the agent's last reply.

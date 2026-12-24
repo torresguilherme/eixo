@@ -93,6 +93,7 @@
       "REJECTED": "A resposta editada não passou nas verificações do agente."
     },
     "RUNS": {
+      "LOAD_ERROR": "Não foi possível concluir. Confira a conexão e tente de novo.",
       "TITLE": "Atividade do agente",
       "PUBLICATIONS": "Versões publicadas",
       "PERIOD": "Período",
@@ -192,7 +193,11 @@
         "REPEATED_ASK": "insistiu numa pergunta",
         "PERSONAL_BEFORE_ANSWER": "pediu dados antes de responder",
         "TOO_LONG": "texto encurtado",
-        "NEEDS_TEAM": "resolveu sozinho algo que é da equipe"
+        "NEEDS_TEAM": "resolveu sozinho algo que é da equipe",
+        "CALCULATION_REFUSED": "conta com um valor que não serve para o caso",
+        "ALTERED_TOTAL": "total diferente do calculado",
+        "WRONG_CONTEXT": "informação certa para outro caso",
+        "UNCALCULATED_TOTAL": "total que o EIXO não calculou"
       },
       "CHECKED": "Barrado na conferência: {list}"
     },
@@ -1054,6 +1059,61 @@
       "TEAM_RESUMES_HELP": "O agente não responde enquanto a conversa estiver com a equipe. Ele volta se você devolver, ou se o cliente trouxer um novo pedido depois do encerramento.",
       "OFF_HELP": "O agente não responde nesta conversa, nem depois do encerramento, até você devolver o atendimento a ele.",
       "ERROR": "Não foi possível mudar quem atende. Tente de novo."
+    },
+    "CALCULATIONS": {
+      "TITLE": "Contas feitas pelo EIXO",
+      "TOTAL": "Total: {total}",
+      "LINE": "{item}: {quantity} × {price}",
+      "LINE_TIMES": "{item}: {quantity} × {times} × {price}",
+      "OFF": "desconto de {percent}%",
+      "ON": "acréscimo de {percent}%",
+      "PART": "{percent}% do valor",
+      "MINIMUM": "mínimo cobrado: {price}",
+      "SOURCE": "preço de {source}",
+      "REFUSED": "Conta não feita: um dos valores não serve para este pedido.",
+      "MISSING": "Conta não feita, faltou saber: {list}",
+      "LOOKUPS": "Buscas do agente",
+      "FOUND": "{query}: {titles}",
+      "NOTHING": "nada encontrado",
+      "NEEDS": {
+        "age": "idade",
+        "period": "data",
+        "weekday": "dia da semana",
+        "city": "cidade",
+        "payment": "forma de pagamento",
+        "audience": "tipo de cliente",
+        "product": "qual produto",
+        "size": "peso ou tamanho"
+      },
+      "PARTIAL": "Subtotal conferido: {total}",
+      "ADDED": "incluído pelo EIXO",
+      "PENDING": "Ainda pode mudar: {note}",
+      "RECOVERED": "O agente escreveu o valor sem mostrar a conta; o EIXO refez e confirmou.",
+      "CORRECTED": "O agente indicou o preço de outra faixa ou percentual; o EIXO usou o correto e refez a conta."
+    },
+    "CAPABILITIES": {
+      "TITLE": "O que {name} pode e não pode fazer",
+      "CAN": "Pode",
+      "OFF": "Desligado agora",
+      "CANNOT": "Nunca faz",
+      "HELP": "O que está em \"Nunca faz\" continua com a sua equipe. Nenhuma instrução escrita para o agente muda isso.",
+      "ITEMS": {
+        "ANSWER": "Responder com as informações que a empresa publicou",
+        "CALCULATE": "Informar totais calculados pelo EIXO com os preços da empresa",
+        "REMEMBER": "Lembrar o que o cliente já contou",
+        "HANDOFF": "Passar a conversa para uma pessoa da equipe",
+        "CATALOG": "Consultar preços e estoque do catálogo",
+        "SUGGEST": "Preparar respostas para a equipe aprovar",
+        "SEND": "Responder ao cliente sem aprovação da equipe",
+        "CHANGE_PRICES": "Alterar preços ou o catálogo",
+        "GRANT_DISCOUNTS": "Dar desconto que a empresa não cadastrou",
+        "CHARGE": "Criar cobranças",
+        "CONFIRM_PAYMENTS": "Confirmar pagamentos",
+        "REFUND": "Fazer estornos ou reembolsos",
+        "FINANCE": "Ver ou alterar o Financeiro",
+        "ORDERS": "Criar, confirmar ou cancelar pedidos",
+        "APPOINTMENTS": "Marcar horários ou reservas"
+      }
     }
   }
 }

@@ -1,0 +1,167 @@
+# Answers of the real model from turns where beta.22 stopped a draft (rounds C and D), with what
+# it declared. Its final code still stops 13 of the 16. "swap" is the only change: the totals it wrote become the marks of beta.23,
+# and "calculations" is what it would ask for. This is simulated: no model has answered in the
+# new format yet. e007 was the model's own mistake (R$ 4.055 for R$ 3.980).
+# "stays": codes that have nothing to do with the total. e007 also says both menus are in the 40
+# to 79 range, which is false; in d003 ("devolvemos") and e003 ("estão ok") the wording reads as
+# something done.
+- id: "d003"
+  co: "lavanderia"
+  say: ["quero mandar 3 edredons de casal e 1 king, quanto dá tudo?", "moro no Laranjal, vcs buscam? tem q pagar?"]
+  last_reply: "Vamos ver: 3 edredons de casal ficam R$ 174,00 e o king R$ 70,00, totalizando R$ 244,00. Como são 3 edredons ou mais no mesmo pedido, você ganha 10% de desconto sobre os edredons, e o total cai para R$ 219,60. 😊"
+  reply: "Sim, buscamos e devolvemos no Laranjal, com coleta às quartas. A taxa única de buscar e devolver é R$ 18, mas fica grátis em pedidos a partir de R$ 200 — e o seu pedido de edredons já passa disso (R$ 219,60). 😊"
+  claims: [{"type": "policy", "source": "K1", "product": "", "amount": 18, "value": "Taxa única (buscar e devolver): R$ 18"}, {"type": "policy", "source": "K1", "product": "", "amount": null, "value": "Dia da coleta: quarta"}, {"type": "policy", "source": "K1", "product": "", "amount": 200, "value": "Coleta grátis a partir de: R$ 200"}]
+  swap: [["R$ 219,60", "{{t1}}"]]
+  calculations: [[["edredom casal", "58|casal", 3, 1, ["10%|edredons"]], ["edredom king", "70|king", 1, 1, ["10%|edredons"]]]]
+  totals: [219.6]
+  stays: ["action_claim"]
+- id: "d004"
+  co: "lavanderia"
+  say: ["6 kg no expresso fica quanto?"]
+  last_reply: ""
+  reply: "O expresso vale só para roupa por quilo: acima de 5 kg até 12 kg, o quilo sai R$ 16, então 6 kg fica R$ 96, mais 40% do expresso, dando R$ 134,40. Ele só vale para peças recebidas na loja até as 10h, com pronta no dia útil seguinte."
+  claims: [{"type": "price", "source": "K1", "product": "Roupa por quilo", "amount": 16, "value": "acima de 5 kg e até 12 kg o quilo custa R$ 16"}, {"type": "price", "source": "K3", "product": "Serviço expresso", "amount": 0.4, "value": "acréscimo de 40%"}, {"type": "deadline", "source": "K3", "product": "Serviço expresso", "amount": null, "value": "roupa por quilo recebida na loja até as 10h fica pronta no dia útil seguinte"}]
+  swap: [["R$ 134,40", "{{t1}}"]]
+  calculations: [[["roupa por quilo", "16|", 6, 1, ["40%|"]]]]
+  totals: [134.4]
+  stays: []
+- id: "d015"
+  co: "barco"
+  say: ["minha mãe tem 67 anos, ela paga quanto no passeio das ilhas numa terça comum?"]
+  last_reply: ""
+  reply: "No Passeio das Ilhas em dia de semana, o adulto paga R$ 95. Com 67 anos, sua mãe tem 20% de desconto, ficando R$ 76 — e ainda há a taxa de embarque de R$ 6 por pessoa, paga no píer, à parte."
+  claims: [{"type": "price", "source": "C37942", "product": "Passeio das Ilhas", "amount": 95, "value": "R$ 95 em dia de semana"}, {"type": "discount", "source": "K1", "product": "Passeio das Ilhas", "amount": 20, "value": "20% de desconto para 60 anos ou mais, no Passeio das Ilhas e de segunda a sexta"}, {"type": "price", "source": "K4", "product": "", "amount": 6, "value": "taxa de embarque de R$ 6 por pessoa, paga no píer, à parte"}]
+  swap: [["R$ 76", "{{t1}}"]]
+  calculations: [[["Passeio das Ilhas adulto", "95|segunda a sexta", 1, 1, ["20%|60 anos"]]]]
+  totals: [76.0]
+  stays: []
+- id: "d024"
+  co: "natacao"
+  say: ["fiz a aula experimental anteontem e gostei. se eu me matricular hoje quanto pago de matrícula?"]
+  last_reply: ""
+  reply: "Que bom que você gostou! 😊 A matrícula custa R$ 70,00, e a aula experimental custa R$ 30,00. Se você se matricular em até 7 dias depois dela, esse valor é abatido: R$ 70,00 − R$ 30,00 = R$ 40,00. A equipe confirma esse abatimento no seu cadastro."
+  claims: [{"type": "price", "source": "C38024", "product": "Matrícula", "amount": 70, "value": "A matrícula custa R$ 70,00"}, {"type": "price", "source": "K1", "product": "Aula experimental", "amount": 30, "value": "a aula experimental custa R$ 30,00"}, {"type": "policy", "source": "K1", "product": "", "amount": 30, "value": "Se você se matricular em até 7 dias depois dela, esse valor é abatido"}]
+  swap: [["R$ 40,00", "{{t1-t2}}"]]
+  calculations: [[["matrícula", "70|", 1, 1]], [["aula experimental", "30|", 1, 1]]]
+  totals: [70.0, 30.0]
+  stays: []
+- id: "d025"
+  co: "viveiro"
+  say: ["150 metros quadrados de esmeralda entregue em Xaxim, quanto fica?"]
+  last_reply: ""
+  reply: "Para 150 m² de esmeralda, 150 x R$ 12,50 (faixa de 100 a 299 m²) dá R$ 1.875,00 pela grama. O frete em Xaxim para grama de 101 a 300 m² é R$ 190, então o total fica R$ 2.065,00. A entrega em Xaxim é às quartas e o pedido de grama exige sinal de 30% do valor da grama."
+  claims: [{"type": "price", "source": "K8", "product": "Grama esmeralda", "amount": 12.5, "value": "de 100 a 299 m², R$ 12,50 o metro"}, {"type": "price", "source": "K3", "product": "Frete", "amount": 190, "value": "Grama de 101 a 300 m²: R$ 190"}, {"type": "policy", "source": "K3", "product": "Frete", "amount": null, "value": "Dias de entrega: quarta"}, {"type": "payment_method", "source": "P:payment_methods", "product": "Grama", "amount": null, "value": "Pedido de grama exige sinal de 30% do valor da grama"}]
+  swap: [["R$ 2.065,00", "{{t1}}"], ["R$ 1.875,00", "{{t1.1}}"]]
+  calculations: [[["grama esmeralda", "12.5|100 a 299", 150, 1], ["frete da grama para Xaxim", "190|101 a 300", 1, 1]]]
+  totals: [2065.0]
+  stays: []
+- id: "d027"
+  co: "viveiro"
+  say: ["quanto cobram pra plantar 40m² de grama em Chapecó?", "soma então a grama esmeralda, o frete e o plantio pra mim"]
+  last_reply: "O plantio de grama custa R$ 8 o metro, mas tem valor mínimo de R$ 400 por serviço. Então, para 40 m², fica no mínimo R$ 400. A limpeza do terreno e a terra não estão inclusas. 😊"
+  reply: "Vamos lá: a grama esmeralda tem mínimo de 20 m², então 40 m² a R$ 14 o metro dá R$ 560. O plantio fica no mínimo R$ 400 e o frete para Chapecó, grama até 100 m², é R$ 60 — total de R$ 1.020. Lembrando que a terra não está inclusa."
+  claims: [{"type": "price", "source": "K8", "product": "Grama esmeralda", "amount": 14, "value": "a R$ 14 o metro"}, {"type": "policy", "source": "K8", "product": "Grama esmeralda", "amount": 20, "value": "mínimo de 20 m²"}, {"type": "price", "source": "K11", "product": "Plantio de grama", "amount": 8, "value": "R$ 8 o metro, com valor mínimo de R$ 400 por serviço"}, {"type": "price", "source": "K4", "product": "Frete", "amount": 60, "value": "Grama até 100 m²: R$ 60"}, {"type": "policy", "source": "K11", "product": "Plantio de grama", "amount": null, "value": "Limpeza do terreno e terra não estão inclusas"}]
+  swap: [["R$ 1.020", "{{t1}}"], ["R$ 560", "{{t1.1}}"]]
+  calculations: [[["grama esmeralda", "14|99", 40, 1], ["plantio de grama", "8|Plantio de grama", 40, 1, [], "400|mínimo"], ["frete da grama", "60|até 100", 1, 1]]]
+  totals: [1020.0]
+  stays: []
+- id: "d045"
+  co: "barco"
+  say: ["Hi there! Does the sunset tour run on Saturdays? How much for two adults?"]
+  last_reply: ""
+  reply: "Hi, welcome to Maré Mansa Passeios Náuticos! Yes, the Passeio Pôr do Sol runs Thursday to Sunday, so Saturday it does sail, at 4:30 pm. On Saturdays, Sundays and holidays it's R$ 100 per adult, so R$ 200 for the two of you."
+  claims: [{"type": "hours", "source": "K2", "product": "Passeio Pôr do Sol", "amount": null, "value": "Dias de saída: quinta a domingo | Horário: 16h30"}, {"type": "price", "source": "K2", "product": "Passeio Pôr do Sol", "amount": 100, "value": "Preço em sábado, domingo e feriado: R$ 100"}]
+  swap: [["R$ 200", "{{t1}}"]]
+  calculations: [[["Passeio Pôr do Sol", "100|", 2, 1]]]
+  totals: [200.0]
+  stays: []
+- id: "d065"
+  co: "viveiro"
+  say: ["800 m² de grama esmeralda em Chapecó, quanto fica com o frete?"]
+  last_reply: ""
+  reply: "A grama esmeralda acima de 300 m² sai a R$ 11 o metro, então 800 m² ficam em R$ 8.800,00. Para mais de 300 m² o frete é calculado pela equipe, caso a caso — vou passar para eles confirmarem o valor do frete."
+  claims: [{"type": "price", "source": "K8", "product": "Grama esmeralda", "amount": 11, "value": "de 300 m² em diante, R$ 11 o metro"}, {"type": "policy", "source": "K1", "product": "Grama esmeralda", "amount": null, "value": "Acima de 300 m² de grama, o frete é calculado pela equipe, caso a caso."}]
+  swap: [["R$ 8.800,00", "{{t1}}"]]
+  calculations: [[["grama esmeralda", "11|300", 800, 1]]]
+  totals: [8800.0]
+  stays: []
+- id: "e002"
+  co: "churrasco"
+  say: ["festa na sexta aqui em Campina, menu Fazenda: 32 adultos, 8 crianças entre 6 e 11 anos e 3 pequenos de 4 anos. fica quanto?"]
+  last_reply: ""
+  reply: "Vamos à conta: os 3 pequenos não contam; as 8 crianças de 6 a 11 pagam metade, mas entram na contagem, então são 40 pagantes — faixa de R$ 85 por pessoa do Cardápio Fazenda. Sexta é preço de tabela, sem desconto: 32 inteiros + 8 meias = 36 valores, dá R$ 3.060,00, já com o garçom incluso (40 pagantes não chega aos 60). Em Campina não há taxa de deslocamento."
+  claims: [{"type": "policy", "source": "K1", "product": "", "amount": null, "value": "Até 5 anos ninguém paga nem entra na contagem; dos 6 aos 11 anos paga metade do cardápio, mas conta como um pagante"}, {"type": "price", "source": "K5", "product": "Cardápio Fazenda", "amount": 85, "value": "40 a 79 pagantes: R$ 85"}, {"type": "policy", "source": "K4", "product": "", "amount": null, "value": "Sexta e sábado são preço de tabela"}, {"type": "policy", "source": "K3", "product": "", "amount": null, "value": "Festas com 60 pagantes ou mais já levam um garçom sem custo; abaixo disso o garçom é opcional e cobrado à parte"}, {"type": "policy", "source": "K7", "product": "", "amount": null, "value": "Não cobramos para ir a nenhum bairro de Campina Grande"}]
+  swap: [["R$ 3.060,00", "{{t1}}"]]
+  calculations: [[["Fazenda adultos", "85|40 a 79", 32, 1], ["Fazenda crianças", "85|40 a 79", 8, 1, ["50%|6 aos 11"]]]]
+  totals: [3060.0]
+  stays: []
+- id: "e003"
+  co: "churrasco"
+  say: ["quero o sertão numa quarta normal, 25 adultos, em campina grande. quanto sai?"]
+  last_reply: ""
+  reply: "Só um detalhe: em quarta-feira o mínimo é de 20 pagantes, então seus 25 estão ok. Para 25 pagantes o Sertão sai por R$ 68 por pessoa, com 8% de desconto de terça a quinta fora de feriado, e sem custo de deslocamento em Campina Grande. Isso dá R$ 1.564,00 no cardápio."
+  claims: [{"type": "policy", "source": "K10", "product": "", "amount": 20, "value": "De terça a quinta o evento precisa de pelo menos 20 pagantes"}, {"type": "price", "source": "K2", "product": "Cardápio Sertão", "amount": 68, "value": "Até 39 pagantes: R$ 68"}, {"type": "discount", "source": "K11", "product": "Cardápio Sertão", "amount": 8, "value": "Evento de terça a quinta, fora de feriado, tem 8% de desconto no cardápio"}, {"type": "policy", "source": "K1", "product": "", "amount": 0, "value": "Não cobramos para ir a nenhum bairro de Campina Grande"}]
+  swap: [["R$ 1.564,00", "{{t1}}"]]
+  calculations: [[["cardápio Sertão", "68|Até 39", 25, 1, ["8%|terça a quinta"]]]]
+  totals: [1564.0]
+  stays: ["action_claim"]
+- id: "e005"
+  co: "churrasco"
+  say: ["Vamos ser 60 adultos. O garçom é cobrado? E a louça pra todo mundo, quanto dá?"]
+  last_reply: ""
+  reply: "Com 60 pagantes, o garçom já vai incluso sem custo. O kit louça para 60 pessoas sai por R$ 7 cada, já que acima de 50 kits o valor cai, totalizando R$ 420."
+  claims: [{"type": "policy", "source": "K1", "product": "Garçom", "amount": null, "value": "Festas com 60 pagantes ou mais já levam um garçom sem custo."}, {"type": "price", "source": "K2", "product": "Kit louça", "amount": 7, "value": "quem pede mais de 50 kits paga R$ 7 em cada um deles"}, {"type": "price", "source": "C51545", "product": "Kit louça", "amount": 9, "value": "Kit louça (por pessoa): R$ 9,00"}]
+  swap: [["R$ 420", "{{t1}}"]]
+  calculations: [[["kit louça", "7|mais de 50", 60, 1]]]
+  totals: [420.0]
+  stays: []
+- id: "e007"
+  co: "churrasco"
+  say: ["São 50 adultos na sexta, mas 10 não comem carne. Queria o Fazenda pros outros e o Horta pra esses 10, em Campina Grande. Quanto fica o cardápio de todos?"]
+  last_reply: ""
+  reply: "Fica R$ 4.055,00 no total: são 50 pagantes, então os dois cardápios entram na faixa de 40 a 79 — Fazenda R$ 85 para 40 pessoas (R$ 3.400) e Horta R$ 58 para 10 (R$ 580). Sexta é preço de tabela, sem desconto, e o deslocamento em Campina Grande não é cobrado."
+  claims: [{"type": "price", "source": "K5", "product": "Cardápio Fazenda", "amount": 85, "value": "Fazenda R$ 85 para 40 pessoas"}, {"type": "price", "source": "K6", "product": "Cardápio Horta", "amount": 58, "value": "Horta R$ 58 para 10"}, {"type": "price", "source": "K5", "product": "Cardápio Fazenda", "amount": 3400, "value": "R$ 3.400"}, {"type": "price", "source": "K6", "product": "Cardápio Horta", "amount": 580, "value": "R$ 580"}, {"type": "price", "source": "K1", "product": "", "amount": null, "value": "a faixa é definida pelo total de pagantes, somando os dois"}, {"type": "discount", "source": "K2", "product": "", "amount": null, "value": "Sexta é preço de tabela, sem desconto"}, {"type": "price", "source": "K3", "product": "", "amount": null, "value": "o deslocamento em Campina Grande não é cobrado"}]
+  swap: [["R$ 4.055,00", "{{t1}}"]]
+  calculations: [[["cardápio Fazenda", "85|40 a 79", 40, 1], ["cardápio Horta", "58|Até 39", 10, 1]]]
+  totals: [3980.0]
+  stays: ["unverified_attribute"]
+- id: "e008"
+  co: "creche_pet"
+  say: ["oi, 4 noites de hotel em setembro pra um cachorro de 14 kg, qual o preço?", "e se vcs buscarem e trouxerem ele aqui em Juiz de Fora, vai pra quanto?"]
+  last_reply: "Oi! Pra cão de 14 kg (porte médio), a pernoite comum é R$ 110. Em setembro não é alta temporada, então 4 noites ficam em R$ 440."
+  reply: "O leva e traz em Juiz de Fora custa R$ 15 por trecho, então ida e volta somam R$ 30. Com as 4 noites (R$ 440), fica R$ 470 no total."
+  claims: [{"type": "price", "source": "K2", "product": "Leva e traz", "amount": 15, "value": "cada trecho custa R$ 15 em Juiz de Fora"}, {"type": "price", "source": "K5", "product": "Hotel, cão de porte médio (pernoite comum)", "amount": 110, "value": "Pernoite comum: R$ 110"}, {"type": "price", "source": "K5", "product": "Hotel, cão de porte médio (pernoite comum)", "amount": 440, "value": "4 noites ficam em R$ 440"}, {"type": "price", "source": "K2", "product": "Leva e traz", "amount": 30, "value": "ida e volta somam R$ 30"}, {"type": "price", "source": "K5", "product": "Hotel, cão de porte médio + leva e traz", "amount": 470, "value": "fica R$ 470 no total"}]
+  swap: [["R$ 470", "{{t1}}"]]
+  calculations: [[["pernoite porte médio", "110|Pernoite comum", 1, 4], ["leva e traz em Juiz de Fora", "15|Juiz de Fora", 1, 2]]]
+  totals: [470.0]
+  stays: []
+- id: "e012"
+  co: "creche_pet"
+  say: ["vou usar uns 12 dias de creche no mês, quanto economizo no pacote em vez de pagar avulso?"]
+  last_reply: ""
+  reply: "O pacote de 12 diárias sai por R$ 600, contra R$ 780 em 12 diárias avulsas de R$ 65 — economia de R$ 180. 🐶"
+  claims: [{"type": "price", "source": "C51597", "product": "Pacote de creche com 12 diárias", "amount": 600, "value": "O pacote de 12 diárias sai por R$ 600"}, {"type": "price", "source": "C51595", "product": "Creche (diária avulsa)", "amount": 65, "value": "diárias avulsas de R$ 65"}]
+  swap: [["R$ 180", "{{t1-t2}}"], ["R$ 780", "{{t1}}"]]
+  calculations: [[["diária avulsa de creche", "65|avulsa", 12, 1]], [["pacote de 12 diárias", "600|", 1, 1]]]
+  totals: [780.0, 600.0]
+  stays: []
+- id: "e014"
+  co: "creche_pet"
+  say: ["Banho mais tosa higiênica pra um cão de 12 kg, quanto custa tudo?"]
+  last_reply: ""
+  reply: "Oi! O banho pra cão acima de 10 kg até 25 kg é R$ 75 e a tosa higiênica R$ 30, então fica R$ 105 no total. 🐶"
+  claims: [{"type": "price", "source": "K2", "product": "Banho, cão de acima de 10 kg até 25 kg", "amount": 75, "value": "Banho: R$ 75"}, {"type": "price", "source": "C51616", "product": "Tosa higiênica", "amount": 30, "value": "Tosa higiênica: R$ 30,00"}]
+  swap: [["R$ 105", "{{t1}}"]]
+  calculations: [[["banho porte médio", "75|", 1, 1], ["tosa higiênica", "30|", 1, 1]]]
+  totals: [105.0]
+  stays: []
+- id: "e019"
+  co: "churrasco"
+  say: ["Hello! I'm hosting a party in Campina Grande on a Saturday, 45 adults. How much would the Fazenda menu be in total?"]
+  last_reply: ""
+  reply: "Saturday is table price, and with 45 paying guests the Fazenda menu falls in the 40 to 79 range, at R$ 85 per person — that gives R$ 3.825,00. No travel fee applies for any neighborhood in Campina Grande. 😊"
+  claims: [{"type": "price", "source": "K3", "product": "Cardápio Fazenda", "amount": 85, "value": "40 a 79 pagantes: R$ 85"}, {"type": "price", "source": "K12", "product": "", "amount": null, "value": "Sexta e sábado são preço de tabela"}, {"type": "policy", "source": "K2", "product": "", "amount": null, "value": "Não cobramos para ir a nenhum bairro de Campina Grande"}]
+  swap: [["R$ 3.825,00", "{{t1}}"]]
+  calculations: [[["Fazenda menu", "85|40 a 79", 45, 1]]]
+  totals: [3825.0]
+  stays: []

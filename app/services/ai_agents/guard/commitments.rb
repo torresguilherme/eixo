@@ -19,7 +19,7 @@ class AiAgents::Guard::Commitments
     /\bcaiu (?:o |a )?(?:seu |sua )?#{MONEY_IN}\b/,
     /\b(?:recebi|recebemos|identificamos|confirmei|confirmamos|localizei|identifiquei) (?:o |a )?(?:seu |sua )?#{MONEY_IN}\b/,
     /\bcomprovante\b.{0,20}\b(?:valido|confirmado|aprovado|confere)\b|\brecebi\b.{0,30}\bcomprovante\b.{0,20}\bconfirmad/,
-    /\b(?:esta|ja|foi|consta|consta como) (?:esta )?(?:pag[oa]|quitad[oa])\b/
+    /\b(?:esta|ja|foi|consta|consta como) (?:esta )?(?:pag[oa]|quitad[oa])\b(?! (?:como|metade|inteir[oa]|meia|adulto|o valor|a partir)\b)/
   )
   # Telling a price, not money that arrived: "te passo o valor certinho".
   QUOTES = /\b(?:confirmo|passo|digo|informo|falo|mostro)(?: \w+){0,2} valor (?:cert\w+|corret\w+|exat\w+)\b/

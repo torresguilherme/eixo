@@ -30,4 +30,5 @@ end
 readiness = (@readiness ||= AiAgents::Readiness.new(ai_agent.account)).for(ai_agent)
 json.readiness readiness
 json.on_duty readiness[:blockers].empty? && readiness[:channels].first&.fetch(:state) == 'answering'
+json.capabilities AiAgents::Capabilities.new(ai_agent).as_json
 json.updated_at ai_agent.updated_at.to_i

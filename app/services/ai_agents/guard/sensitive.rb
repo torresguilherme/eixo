@@ -15,7 +15,7 @@ class AiAgents::Guard::Sensitive
   SETTLED = '(?:confirm\w+|chegou|saiu|cade|onde|status|andamento|pront\w+|feit\w+|marcad\w+|aprovad\w+|cert\w+|foi|esta|vem|vai)'.freeze
   MATTERS = {
     payment: Regexp.union(
-      /\b(?:ja )?(?:paguei|transferi|depositei|pago)\b(?! (?:em|no|na|com|quant[oa]s?)\b)/,
+      /\b(?:ja )?(?:paguei|transferi|depositei|(?<!\be )pago)\b(?! (?:em|no|na|com|quant[oa]s?)\b)/,
       /\b(?:fiz|mandei|enviei|segue|caiu|recebeu|receberam|entrou|compensou|confirm\w+)\b.{0,20}\b#{MONEY}\b/,
       /\b#{MONEY}\b.{0,20}\b(?:caiu|chegou|entrou|compensou|confirm\w+|feito|enviado|ok)\b/
     ),
@@ -32,7 +32,9 @@ class AiAgents::Guard::Sensitive
   WRITTEN = { undo: /devol|reembols|estorn|cancel/, bargain: /descont|promoc|cupom|abat/ }.freeze
   LEAVES = Regexp.union(DEFERRED, NEGATED, /\b(?:depende|infelizmente|alguem|atendente|pessoa|gerente|responsavel)\b/)
 
-  def initialize(sources:, customer_text:)
+  # discounted: EIXO worked out a discount the company wrote, which answers who asked for one.
+  def initialize(sources:, customer_text:, discounted: false)
+    @discounted = discounted
     @sources = sources.values
     @customer = sentences(standing(customer_text.to_s).gsub('?', ' ?')).join(' ')
   end
@@ -47,6 +49,7 @@ class AiAgents::Guard::Sensitive
   private
 
   def settled_by_team?
-    MATTERS.any? { |matter, words| @customer.match?(words) && !(WRITTEN[matter] && supported?(WRITTEN[matter])) }
+    matters = @discounted ? MATTERS.except(:bargain) : MATTERS
+    matters.any? { |matter, words| @customer.match?(words) && !(WRITTEN[matter] && supported?(WRITTEN[matter])) }
   end
 end

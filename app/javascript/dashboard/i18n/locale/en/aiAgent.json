@@ -93,6 +93,7 @@
       "REJECTED": "The edited reply did not pass the agent's checks."
     },
     "RUNS": {
+      "LOAD_ERROR": "This could not be completed. Check your connection and try again.",
       "TITLE": "Agent activity",
       "PUBLICATIONS": "Published versions",
       "PERIOD": "Period",
@@ -192,7 +193,11 @@
         "REPEATED_ASK": "insisted on a question",
         "PERSONAL_BEFORE_ANSWER": "asked for data before answering",
         "TOO_LONG": "text shortened",
-        "NEEDS_TEAM": "settled something only the team can"
+        "NEEDS_TEAM": "settled something only the team can",
+        "CALCULATION_REFUSED": "calculation with a value that is not for the case",
+        "ALTERED_TOTAL": "total that is not the calculated one",
+        "WRONG_CONTEXT": "true information for another case",
+        "UNCALCULATED_TOTAL": "total EIXO did not work out"
       },
       "CHECKED": "Stopped by the checks: {list}"
     },
@@ -1054,6 +1059,61 @@
       "TEAM_RESUMES_HELP": "The agent does not answer while the team has the conversation. It returns if you give it back, or if the customer brings a new request after the closing.",
       "OFF_HELP": "The agent does not answer in this conversation, not even after closing, until you give it back.",
       "ERROR": "Could not change who answers. Try again."
+    },
+    "CALCULATIONS": {
+      "TITLE": "Totals worked out by EIXO",
+      "TOTAL": "Total: {total}",
+      "LINE": "{item}: {quantity} × {price}",
+      "LINE_TIMES": "{item}: {quantity} × {times} × {price}",
+      "OFF": "{percent}% off",
+      "ON": "{percent}% extra",
+      "PART": "{percent}% of the amount",
+      "MINIMUM": "minimum charge: {price}",
+      "SOURCE": "price from {source}",
+      "REFUSED": "Not worked out: one of the values is not for this request.",
+      "MISSING": "Not worked out, still to know: {list}",
+      "LOOKUPS": "Lookups by the agent",
+      "FOUND": "{query}: {titles}",
+      "NOTHING": "nothing found",
+      "NEEDS": {
+        "age": "age",
+        "period": "date",
+        "weekday": "day of the week",
+        "city": "city",
+        "payment": "payment method",
+        "audience": "kind of customer",
+        "product": "which product",
+        "size": "weight or size"
+      },
+      "PARTIAL": "Checked subtotal: {total}",
+      "ADDED": "included by EIXO",
+      "PENDING": "May still change: {note}",
+      "RECOVERED": "The agent wrote the amount without showing the calculation; EIXO redid it and confirmed it.",
+      "CORRECTED": "The agent pointed at the price of another range or percentage; EIXO used the right one and redid the calculation."
+    },
+    "CAPABILITIES": {
+      "TITLE": "What {name} can and cannot do",
+      "CAN": "Can",
+      "OFF": "Off right now",
+      "CANNOT": "Never does",
+      "HELP": "What is under \"Never does\" stays with your team. No instruction written for the agent changes this.",
+      "ITEMS": {
+        "ANSWER": "Answer with the information the company published",
+        "CALCULATE": "Give totals EIXO works out with the company's prices",
+        "REMEMBER": "Remember what the customer already said",
+        "HANDOFF": "Hand the conversation to someone on the team",
+        "CATALOG": "Look up prices and stock in the catalog",
+        "SUGGEST": "Prepare answers for the team to approve",
+        "SEND": "Answer the customer without the team's approval",
+        "CHANGE_PRICES": "Change prices or the catalog",
+        "GRANT_DISCOUNTS": "Give a discount the company did not register",
+        "CHARGE": "Create charges",
+        "CONFIRM_PAYMENTS": "Confirm payments",
+        "REFUND": "Make refunds",
+        "FINANCE": "See or change Finance",
+        "ORDERS": "Create, confirm or cancel orders",
+        "APPOINTMENTS": "Book times or reservations"
+      }
     }
   }
 }

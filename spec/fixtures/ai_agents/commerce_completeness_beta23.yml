@@ -1,0 +1,45 @@
+# Completude (seção 3): o que entra no total sem o modelo pedir, o que vira aviso e o que não
+# é cobrado. Escrito e corrigido por quem desenvolveu. Mesma notação de commerce_beta23.yml.
+# total: com o que o EIXO acrescentou; added: quantas linhas ou percentuais ele incluiu;
+# warns: palavra que o aviso precisa trazer; quiet: nenhum aviso; refused: por que não há total.
+companies:
+  piscina:
+    name: Piscina Limpa Serviços
+    about: "Limpeza de piscinas em domicílio em Uberaba - MG."
+    settings: {service_area: "Uberaba, Delta e Conquista.", payment_methods: "Pix e cartão. No cartão há acréscimo de 4%."}
+    faq: [["Vendem cloro?", "Sim, o balde de cloro custa R$ 160."]]
+    products: [["Limpeza de piscina pequena", 130, null], ["Limpeza de piscina grande", 220, null], ["Troca de areia do filtro", 280, null], ["Balde de cloro", 160, null]]
+    files:
+      - ["taxas.txt", "Deslocamento\n\nUberaba: sem custo de deslocamento. Delta: R$ 30. Conquista: R$ 55.\n\nAos sábados a limpeza tem acréscimo de 20%.\n\nO atendimento mínimo é de R$ 120.\n\nCapa protetora é opcional: R$ 90."]
+  curso:
+    name: Ateliê Barro Vivo
+    about: "Aulas de cerâmica em Diamantina - MG."
+    settings: {payment_methods: "Pix ou cartão em até 3x sem juros."}
+    faq: [["Tem taxa de inscrição?", "Sim, a taxa de inscrição custa R$ 60 e é cobrada uma vez de todos os alunos."]]
+    products: [["Curso de torno (mensalidade)", 310, null], ["Curso de modelagem (mensalidade)", 240, null], ["Avental", 45, null]]
+    files:
+      - ["condicoes.txt", "Condições\n\nQuem fecha 3 meses ou mais tem 10% de desconto na mensalidade.\n\nA taxa de queima é de R$ 8 por peça e é cobrada à parte."]
+  obra:
+    name: Locadora Serra Azul
+    about: "Locação de equipamentos em Bauru - SP."
+    settings: {payment_methods: "Pix ou cartão."}
+    faq: [["Tem taxa além da diária?", "Sim. Toda locação de andaime tem uma taxa de montagem obrigatória de R$ 70, cobrada uma vez."]]
+    products: [["Lixadeira de teto (diária)", 65, null], ["Andaime tubular, peça (diária)", 4, null]]
+    files: []
+cases:
+  - {id: k01, co: piscina, say: ["limpeza de 2 piscinas pequenas em Delta, quanto fica?"], lines: [["Limpeza de piscina pequena", "130|pequena", 2, 1]], reply: "As 2 limpezas ficam em {{t1}}.", total: 290, added: 1}
+  - {id: k02, co: piscina, say: ["limpeza de 2 piscinas pequenas em Uberaba, quanto fica?"], lines: [["Limpeza de piscina pequena", "130|pequena", 2, 1]], reply: "As 2 limpezas ficam em {{t1}}.", total: 260, added: 0}
+  - {id: k03, co: piscina, say: ["limpar a piscina grande num sábado em Conquista"], lines: [["Limpeza de piscina grande", "220|grande", 1, 1]], reply: "A limpeza da piscina grande fica em {{t1}}.", total: 319, added: 2}
+  - {id: k04, co: piscina, say: ["quanto fica limpar 2 piscinas grandes na quarta em Uberaba?"], lines: [["Limpeza de piscina grande", "220|grande", 2, 1]], reply: "Fica em {{t1}}.", total: 440, added: 0, quiet: true}
+  - {id: k05, co: piscina, say: ["quanto fica limpar 2 piscinas grandes?"], lines: [["Limpeza de piscina grande", "220|grande", 2, 1]], reply: "Fica em {{t1}}.", total: 440, added: 0, warns: Delta}
+  - {id: k06, co: piscina, say: ["3 baldes de cloro, vou buscar aí"], lines: [["Balde de cloro", "160|Balde", 3, 1]], reply: "Os 3 baldes ficam em {{t1}}.", total: 480, added: 0, quiet: true}
+  - {id: k07, co: piscina, say: ["limpeza de 2 piscinas pequenas em Delta numa terça, quanto fica?"], lines: [["Limpeza de piscina pequena", "130|pequena", 2, 1]], reply: "As 2 limpezas ficam em {{t1}}, mais R$ 30,00 de deslocamento.", total: 260, added: 0, quiet: true}
+  - {id: k08, co: curso, say: ["quanto fica o primeiro mês do curso de torno?"], lines: [["Curso de torno", "310|torno", 1, 1]], reply: "O primeiro mês do curso de torno fica em {{t1}}.", total: 310, added: 0, warns: inscrição}
+  - {id: k09, co: curso, say: ["curso de torno por 4 meses, qual o total?"], lines: [["Curso de torno", "310|torno", 4, 1]], reply: "Fica em {{t1}}.", refused: dá o desconto}
+  - {id: k10, co: curso, say: ["curso de torno por 4 meses, qual o total?"], lines: [["Curso de torno", "310|torno", 4, 1, ["10%|3 meses"]]], reply: "Fica em {{t1}}.", total: 1116, added: 0, warns: inscrição}
+  - {id: k11, co: curso, say: ["só a mensalidade do torno, por 2 meses"], lines: [["Curso de torno", "310|torno", 2, 1]], reply: "Fica em {{t1}}.", total: 620, added: 0, quiet: true}
+  - {id: k12, co: curso, say: ["2 aventais, quanto?"], lines: [["Avental", "45|Avental", 2, 1]], reply: "Os 2 aventais ficam em {{t1}}.", total: 90, added: 0}
+  - {id: k13, co: curso, say: ["quanto fica o curso por 2 meses?"], lines: [["Curso de torno", "310|torno", 2, 1]], reply: "Fica em {{t1}}.", asks: produto}
+  - {id: k14, co: curso, say: ["torno por 1 mês e 2 aventais"], lines: [["Curso de torno", "310|torno", 1, 1]], reply: "O curso de torno fica em {{t1}}.", refused: o cliente também pediu 2 avental}
+  - {id: k15, co: obra, say: ["lixadeira de teto por 2 dias, quanto fica?"], lines: [["Lixadeira de teto", "65|Lixadeira", 1, 2]], reply: "Fica em {{t1}}.", total: 130, added: 0, quiet: true}
+  - {id: k16, co: obra, say: ["20 peças de andaime por 5 dias, quanto fica?"], lines: [["Andaime tubular, peça", "4|Andaime", 20, 5]], reply: "Fica em {{t1}}.", total: 470, added: 1, quiet: true}

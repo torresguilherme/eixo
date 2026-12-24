@@ -78,7 +78,7 @@ class AiAgents::ResponseParser
       summary: text(data['summary'], 400), introduces_self: boolean(data['introduces_self']) || false,
       asks: Array(data['asks']).map(&:to_s).select { |key| ASK_KEYS.include?(key) }.uniq,
       facts: facts(data['facts']), claims: claims(data['claims'])
-    }
+    }.merge(AiAgents::Commerce::Contract.read(data))
   end
 
   def extract

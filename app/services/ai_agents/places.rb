@@ -9,6 +9,8 @@ module AiAgents::Places
   # "Sidrolândia e Terenos R$ 60,00", "Votorantim: R$ 85,00": in a list of values the place
   # comes with no preposition.
   LISTED = /(?:\A\s*|[;.\n(]\s*)(#{NAME}(?:(?:,\s|\se\s)#{NAME})*)(?=\s*[:,–—-]?\s*(?:R\$|gr[aá]tis|gratuit|sem custo))/
+  # "João Pessoa sai por R$ 350,00": only a name already known as a place.
+  PRICED = /(?:\A\s*|[;.\n(]\s*)(#{NAME})(?=\s(?:sai|custa|fica|paga|cobramos)\s(?:por|em|a)?\s*R\$)/
   # "Nas outras cidades, R$ 100,00": every place but the ones just named.
   OTHERS = /\b(?:outr[ao]s|demais|restantes) (?:cidades|regioes|bairros|localidades|locais|municipios|enderecos|destinos)\b|\bfora (?:de|da|do) \w+/
   # Typed in chat, only next to a word about delivering, going or living there.
@@ -28,7 +30,18 @@ module AiAgents::Places
   NOT_PLACES = /\A(?:pix|boleto|cartao|segunda|terca|quarta|quinta|sexta|sabado|domingo|natal|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|
                 setembro|outubro|novembro|dezembro|instagram|whatsapp|google|brasil|r|p|mei|cnpj|cpf|nota|plano|kit|pacote|combo|procon)\b/x
 
+  PART_OF = /\A(?:(?:centro|zona \w+|regiao central|cidade) d[eoa]|bairro(?: d[eoa])?) /
+
   module_function
+
+  # "Caxias" for Caxias do Sul, "Curitiba PR" for Curitiba, "centro de Curitiba"; never
+  # Aparecida de Goiânia for Goiânia.
+  def within?(place, written)
+    place = place.sub(PART_OF, '')
+    written.any? do |name|
+      place == name || place.match?(/\A#{Regexp.escape(name)} [a-z]{2}\z/) || (place.length > 3 && name.start_with?("#{place} "))
+    end
+  end
 
   # Normalized names, in the order they appear.
   def in(text, except: [])
@@ -69,13 +82,20 @@ module AiAgents::Places
   end
 
   def named(text)
-    lists = [AFTER, LABEL].flat_map { |pattern| matches(text, pattern) }.reject { |_, start| inside_name?(text, start) }
+    lists = [AFTER, LABEL].flat_map { |pattern| matches(text, pattern) }
+    lists = lists.reject { |list, start| inside_name?(text, start) || made_of?(text, list, start) }
     lists.flat_map { |list, start| split_list(list, start) }
+  end
+
+  # "Refletor de LED", "cano de PVC": what a thing is made of.
+  def made_of?(text, list, start)
+    list.match?(/\A\p{Lu}{2,5}\z/) && !SHORT.key?(list.downcase) && text[0...start].match?(/\sde\s+\z/)
   end
 
   # Without a preposition, only a name already known as a place, or one of a list of them.
   def listed(text, known)
-    matches(text, LISTED).flat_map do |list, start|
+    priced = matches(text, PRICED).flat_map { |name, start| split_list(name, start) }.select { |name, _, _| known.include?(name) }
+    priced + matches(text, LISTED).flat_map do |list, start|
       names = split_list(list, start)
       names.many? || names.any? { |name, _, _| known.include?(name) } ? names : []
     end
