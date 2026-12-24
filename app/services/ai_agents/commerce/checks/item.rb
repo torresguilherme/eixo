@@ -64,10 +64,14 @@ class AiAgents::Commerce::Checks::Item
 
   def better_price(line, lines)
     rival = @conditions.rival(line.price, line, lines)
-    return misfit("para esta quantidade o preço é o {#{rival.code}}", rival.row ? rival.line : rival.clause) if rival
+    return Problem.of(:misfit, "para esta quantidade o preço é o {#{rival.code}}", rival, fix: change(line, rival)) if rival
 
     dated = @conditions.dated_rival(line.price)
-    misfit("para esta data o preço é o {#{dated.code}}", dated.line) if dated
+    Problem.of(:misfit, "para esta data o preço é o {#{dated.code}}", dated, fix: change(line, dated)) if dated
+  end
+
+  def change(line, value)
+    { from: line.price.code, value: value.code }
   end
 
   def misfit(reason, written)

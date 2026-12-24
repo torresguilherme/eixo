@@ -39,7 +39,8 @@ class AiAgents::Commerce::Case
   def counts(text = @said)
     plain = AiAgents::TextMatch.normalize(text.gsub(AiAgents::Guard::Money::PATTERN, ' ').gsub(/(\d)\.(\d{3})\b/, '\1\2').gsub(/(\d),(\d)/, '\1v\2')
                                               .gsub(%r{\b\d{1,2}[:/]\d{1,2}(?:/\d+)?|\d+\s?%}, ' ').gsub(/m²/i, 'm'))
-    plain = plain.gsub(/\bmeia duzia\b/, '6').gsub(DOZENS) { "#{(NUMBERS[Regexp.last_match(1)] || Regexp.last_match(1)).to_i * 12} " }
+    plain = plain.gsub('horinha', 'hora').gsub(/\bmeia duzia\b/, '6')
+    plain = plain.gsub(DOZENS) { "#{(NUMBERS[Regexp.last_match(1)] || Regexp.last_match(1)).to_i * 12} " }
     plain.gsub(/\buma? (?=par|casal|dupla|quinzena\b)/, '').scan(/\b(\d+(?:v\d+)?|(?:#{NUMBERS.keys.join('|')})\b)\s?([a-z]*)/).map do |number, word|
       [(NUMBERS[number] || number.tr('v', '.')).to_d, unit(word)]
     end

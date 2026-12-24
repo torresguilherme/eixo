@@ -3,7 +3,7 @@
 # says nothing of Colombo. Read from the texts the company already keeps (profile, FAQ,
 # documents, rules), so nothing new has to be filled in.
 #
-# Conditions: place, payment, minimum, audience, period. A value said twice, with and
+# Conditions: place, payment, minimum, count, audience, period. A value said twice, with and
 # without a condition, is two facts.
 class AiAgents::CommercialFacts
   # values: [[kind, number]]; conditions: { place: ['curitiba'], ... } or, for "nas outras
@@ -16,6 +16,7 @@ class AiAgents::CommercialFacts
   CONDITIONS = {
     payment: /\b(?:pix|boleto|dinheiro|debito|credito|cartao|a vista)\b/,
     minimum: /\b(?:acima de|a partir de|minim[oa] de|mais de|maiores que|superiores a)\s(?:r\$\s?)?\d[\d.,]*/,
+    count: /\b\d[\d.,]* [a-z]+ ou mais\b/,
     audience: Regexp.union(
       /\b(?:primeira (?:compra|consulta|visita)|clientes? nov[oa]s?|nov[oa]s? (?:clientes?|alun[oa]s?))\b/,
       /\b(?:para|pra) (?:os |as )?(?:alun[oa]s|estudantes|idosos|aposentados|empresas|revendedores|assinantes|associados|convenios?|mensalistas)\b/

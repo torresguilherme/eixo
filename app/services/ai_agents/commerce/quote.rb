@@ -9,7 +9,8 @@ class AiAgents::Commerce::Quote
   attr_reader :id, :lines, :problems
   # recovered: found by EIXO behind a total the model wrote; pending: values the total still
   # depends on (AiAgents::Commerce::Completeness).
-  attr_accessor :recovered, :pending
+  # instead_of: what the model had asked for, when EIXO changed it (AiAgents::Commerce::Correction).
+  attr_accessor :recovered, :pending, :instead_of
 
   def initialize(request, values:, kase:, conditions:, earlier: {})
     @id = request[:id]
@@ -82,11 +83,13 @@ class AiAgents::Commerce::Quote
     cases + AiAgents::Commerce::Checks::Item.new(values, kase, conditions).problems(of_company) +
       AiAgents::Commerce::Checks::Count.new(values, kase, conditions.reply).problems(of_company) +
       AiAgents::Commerce::Checks::Duration.new(values, kase).problems(of_company) +
-      AiAgents::Commerce::Checks::Discounts.new.problems(@lines) + check_amounts(values)
+      AiAgents::Commerce::Checks::Discounts.new.problems(@lines) + check_amounts(values, kase, conditions.reply)
   end
 
   # What is taken off or paid in advance, and never added.
-  def check_amounts(values)
-    [AiAgents::Commerce::Checks::Credit, AiAgents::Commerce::Checks::Deposit].flat_map { |check| check.new(values).problems(@lines) }
+  def check_amounts(values, kase, reply)
+    checks = [AiAgents::Commerce::Checks::Credit.new(values), AiAgents::Commerce::Checks::PerPerson.new(values),
+              AiAgents::Commerce::Checks::Deposit.new(values, kase, reply)]
+    checks.flat_map { |check| check.problems(@lines) }
   end
 end

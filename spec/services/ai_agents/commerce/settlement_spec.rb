@@ -21,10 +21,13 @@ RSpec.describe AiAgents::Commerce::Settlement do
         it "#{entry['id']}: #{entry['total'] || entry['refused'] || "asks #{entry['asks']}"}" do
           settlement = settle(companies.fetch(entry['co']), entry)
           quote = settlement.quotes['t1']
+          total = entry['total'] || entry['corrected']
+          # Refused as asked, and worked out again with the only value that is right.
+          expect(quote.instead_of.problems.map(&:reason).join).to include(entry['refused']) if entry['corrected']
           reasons = quote.problems.map(&:reason).join('; ')
 
-          if entry['total']
-            expect([reasons, quote.total]).to eq(['', entry['total'].to_d])
+          if total
+            expect([reasons, quote.total]).to eq(['', total.to_d])
             expect(settlement.reply).not_to include('{')
           else
             expect(reasons).to include(entry['refused'] || entry['asks'])

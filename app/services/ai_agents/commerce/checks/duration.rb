@@ -42,8 +42,8 @@ class AiAgents::Commerce::Checks::Duration
     misfit("o cliente pediu #{@days.to_i} dias e a conta cobre #{covered.to_i}", timed.first.price)
   end
 
-  def misfit(reason, value)
-    AiAgents::Commerce::Conditions::Problem.new(kind: :misfit, reason: reason, written: value.line)
+  def misfit(reason, value, **)
+    AiAgents::Commerce::Conditions::Problem.new(kind: :misfit, reason: reason, written: value.line, **)
   end
 
   def unit(value)
@@ -68,7 +68,11 @@ class AiAgents::Commerce::Checks::Duration
     return unless timed.one? && unit(line.price) == 1 && capped?
 
     longer = cheaper_period(line)
-    misfit("a empresa não cobra mais que o {#{longer.code}}", longer) if longer
+    return if longer.nil?
+
+    many = line.times > 1 ? line.quantity : 1.to_d
+    misfit("a empresa não cobra mais que o {#{longer.code}}", longer,
+           fix: { from: line.price.code, value: longer.code, quantity: many, times: 1.to_d })
   end
 
   def cheaper_period(line)

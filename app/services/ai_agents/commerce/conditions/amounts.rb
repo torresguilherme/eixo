@@ -4,6 +4,7 @@ class AiAgents::Commerce::Conditions::Amounts
   # "A partir de R$ 200" is a condition; "R$ 7 cada" is the value itself.
   OWN_AMOUNT = /(?<!de |que |a )r\$\s?\d[\d.,]*(?=\s(?!em diante))/
   OLDEST = 120
+  MEASURE = 'medida'.freeze
 
   def initialize(kase)
     @case = kase
@@ -13,7 +14,7 @@ class AiAgents::Commerce::Conditions::Amounts
     wrong = ranges(value).find { |range| !fits?(range, line, lines) }
     return refused(wrong, value) if wrong
 
-    Problem.of(:misfit, 'medida', value) if row_ranges(value).any? { |range| measured(range, line).any? && !fits?(range, line, lines) }
+    Problem.of(:misfit, MEASURE, value) if row_ranges(value).any? { |range| measured(range, line).any? && !fits?(range, line, lines) }
   end
 
   # The quantities a value is written for: its column for a cell, else its sentence.

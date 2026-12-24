@@ -52,7 +52,8 @@ class AiAgents::Guard::WrittenAmounts
     after = found[:after].split(SENTENCE_END).first.to_s
     last = AiAgents::Guard::Money.scan(before).last
     following = AiAgents::Guard::Money.scan(after).first
-    [last ? last[:after] : before, following ? following[:before] : after, sentence(found)]
+    # "R$ 250,00 a semana, com caução de R$ 200,00": what comes right after goes first.
+    [last ? last[:after] : before, after[/\A[^,;(]*/], following ? following[:before] : after, sentence(found)]
   end
 
   def in_reply

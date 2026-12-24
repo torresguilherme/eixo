@@ -1086,7 +1086,8 @@
       "PARTIAL": "Subtotal conferido: {total}",
       "ADDED": "incluído pelo EIXO",
       "PENDING": "Ainda pode mudar: {note}",
-      "RECOVERED": "O agente escreveu o valor sem mostrar a conta; o EIXO refez e confirmou."
+      "RECOVERED": "O agente escreveu o valor sem mostrar a conta; o EIXO refez e confirmou.",
+      "CORRECTED": "O agente indicou o preço de outra faixa ou percentual; o EIXO usou o correto e refez a conta."
     },
     "CAPABILITIES": {
       "TITLE": "O que {name} pode e não pode fazer",

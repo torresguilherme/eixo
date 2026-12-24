@@ -15,13 +15,20 @@ class AiAgents::Guard::Included
   end
 
   # "O garçom já vai incluso", from "60 pagantes ou mais já levam um garçom sem custo".
-  def given?(products, text)
+  # numbers: what the sentence counts, which has to get to those 60.
+  def given?(products, numbers, text)
     names = products.map { |product| AiAgents::TextMatch.stems(product.name).first(1) }
     given = text.to_s.split(/[.;\n]/).select { |line| AiAgents::TextMatch.normalize(line).match?(AiAgents::CommercialFacts::FREE) }
+    given.select! { |line| reached?(line, numbers) }
     given.any? { |line| names.any? { |name| AiAgents::TextMatch.stems(line).intersect?(name) } }
   end
 
   private
+
+  def reached?(line, numbers)
+    range = AiAgents::Commerce::AmountRange.in(AiAgents::TextMatch.normalize_keeping_marks(line))
+    range.nil? || range.money? || numbers.any? { |number| range.cover?(number.to_i) }
+  end
 
   # Included when the calculation has it; left out when it does not.
   def as_charged?(text, fee)

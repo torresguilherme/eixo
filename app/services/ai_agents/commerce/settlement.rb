@@ -40,7 +40,12 @@ class AiAgents::Commerce::Settlement
   # Amounts EIXO worked out: totals, their parts, and the difference between two of them.
   def computed
     totals = verified.map(&:total)
-    (totals + verified.flat_map(&:parts) + totals.combination(2).flat_map { |a, b| [(a - b).abs, a + b] } + @marks.parts).uniq
+    (totals + verified.flat_map(&:parts) + replaced + totals.combination(2).flat_map { |a, b| [(a - b).abs, a + b] } + @marks.parts).uniq
+  end
+
+  # "5 diárias dariam R$ 375,00, então vale a semana".
+  def replaced
+    verified.filter_map(&:instead_of).flat_map { |quote| quote.lines.map(&:gross) }
   end
 
   def values_used
@@ -103,7 +108,13 @@ class AiAgents::Commerce::Settlement
   private
 
   def quote(request)
-    AiAgents::Commerce::Quote.new(request, values: @values, kase: @case, conditions: @conditions, earlier: @quotes)
+    asked = AiAgents::Commerce::Quote.new(request, values: @values, kase: @case, conditions: @conditions, earlier: @quotes)
+    changed = AiAgents::Commerce::Correction.new(@values, @reply).apply(request, asked) unless asked.ok?
+    return asked if changed.nil?
+
+    corrected = AiAgents::Commerce::Quote.new(changed, values: @values, kase: @case, conditions: @conditions, earlier: @quotes)
+    corrected.instead_of = asked
+    corrected.ok? ? corrected : asked
   end
 
   def refusals

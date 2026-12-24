@@ -167,9 +167,18 @@ class AiAgents::Guard::Applicability
   def told?(kind, written)
     texts = [@reply, @customer_text].map { |text| AiAgents::Weekdays.in_portuguese(AiAgents::TextMatch.normalize_keeping_marks(text)) }
     written.any? do |condition|
-      mark = kind == :minimum ? condition[/\d[\d.,]*\d|\d/] : condition.split.last
-      texts.any? { |text| text.match?(/\b#{Regexp.escape(mark)}/) }
+      mark = kind.in?(%i[minimum count]) ? condition[/\d[\d.,]*\d|\d/] : condition.split.last
+      texts.any? { |text| text.match?(/\b#{Regexp.escape(mark)}/) } || reached?(kind, condition)
     end
+  end
+
+  # "60 pagantes ou mais já levam um garçom", to somebody who said 70 people.
+  def reached?(kind, condition)
+    return false unless kind == :count
+
+    range = AiAgents::Commerce::AmountRange.in(condition)
+    counts = AiAgents::Commerce::Case.new(text: @customer_text, said: @said).counts
+    counts.any? { |number, unit| AiAgents::Commerce::AmountRange.unit_of(unit) == range&.unit && range.cover?(number) }
   end
 
   NEW = /\bnov[oa]s?\b|\bprimeira\b/

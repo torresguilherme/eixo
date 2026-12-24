@@ -5,9 +5,10 @@
 # can tell is unsure: the agent asks, or says for which case the value is. Neither lets the
 # calculation through.
 class AiAgents::Commerce::Conditions
-  Problem = Struct.new(:kind, :reason, :written, keyword_init: true) do
-    def self.of(kind, reason, value)
-      new(kind: kind, reason: reason, written: value.row ? value.line : value.clause)
+  # fix: the only change that makes the line right, for AiAgents::Commerce::Correction.
+  Problem = Struct.new(:kind, :reason, :written, :fix, keyword_init: true) do
+    def self.of(kind, reason, value, **extra)
+      new(kind: kind, reason: reason, written: value.row ? value.line : value.clause, **extra)
     end
 
     def misfit?
@@ -27,7 +28,7 @@ class AiAgents::Commerce::Conditions
 
   # value: the price or a percentage of the line. nil when it is for this case.
   def problem(value, line, lines)
-    @amounts.problem(value, line, lines) || @moments.problem(value, lines.map { |other| other.price.amount }) || @people.problem(value, line)
+    of_amounts(value, line, lines) || @moments.problem(value, lines.map { |other| other.price.amount }) || @people.problem(value, line)
   end
 
   # Written for a date, a season or a day of the week.
@@ -62,6 +63,14 @@ class AiAgents::Commerce::Conditions
     end
   end
 
+  # The row of the same table for what the customer measured: 30 kg is no "até 25 kg".
+  def row_for_measure(value, line, lines)
+    fitting = others(value).select do |other|
+      other.row && other.header == value.header && other.source.title == value.source.title && @amounts.problem(other, line, lines).nil?
+    end
+    fitting.first if fitting.uniq(&:amount).one?
+  end
+
   # Another column of the same row, for the season or the day the customer said.
   def dated_rival(value)
     others(value).find { |other| other.row == value.row && @moments.made_for?(other) } if value.row
@@ -75,6 +84,30 @@ class AiAgents::Commerce::Conditions
   end
 
   private
+
+  def of_amounts(value, line, lines)
+    problem = @amounts.problem(value, line, lines)
+    return problem unless problem&.misfit? && value.row
+
+    measure = problem.reason == AiAgents::Commerce::Conditions::Amounts::MEASURE
+    measure ? other_row(problem, row_for_measure(value, line, lines)) : other_column(problem, value, line, lines)
+  end
+
+  # The name of the row is in the text, so only the model can change it.
+  def other_row(problem, right)
+    problem.reason = "essa medida é de outra linha: o preço é o {#{right.code}} (#{right.subject})" if right
+    problem
+  end
+
+  # "Até 39 pagantes" for 40: the price is in the next column of the same row.
+  def other_column(problem, value, line, lines)
+    right = others(value).select { |other| other.row == value.row && @amounts.made_for?(other, line, lines) }.uniq(&:amount)
+    return problem unless right.one?
+
+    problem.reason = "para esta quantidade o preço é o {#{right.first.code}}"
+    problem.fix = { from: value.code, value: right.first.code }
+    problem
+  end
 
   # "Grama até 100 m²", beside "Só mudas, terra e adubo", for somebody buying a tree.
   def of_other_goods?(other, value, lines)

@@ -7,6 +7,7 @@ class AiAgents::Commerce::Completeness
   # The reply says itself that it is not in the total.
   LEFT_OUT = /\b(?:sem|nao inclu\w+|nao esta\w*|a parte|por fora|fora|mais|alem|acrescent\w+|falta\w*|ainda|depende\w*|varia\w*|se for|caso)\b/
   FOREIGN_FEE = /\b(?:fees?|surcharge|extra|delivery|shipping|tarifa|recargo|envio)\b/
+  EXTRA = /\b(?:hora|dia|pessoa|unidade)s? (?:extras?|a mais|adiciona(?:l|is))\b/
   MAX_PENDING = 2
 
   attr_reader :pending, :problems
@@ -30,10 +31,15 @@ class AiAgents::Commerce::Completeness
     missing_age(others)
     return if @charges.part_only?
 
-    others.each { |value| standing(value) }
+    others.each { |value| standing(value) } unless extra?
     minimum
     @pending = @pending.uniq { |value| [value.source.id, value.line] }.first(MAX_PENDING)
     leave_to_the_model if @foreign
+  end
+
+  # An extra by itself ("mais 2 horas") is not the order the fees go with.
+  def extra?
+    @quote.lines.all? { |line| AiAgents::TextMatch.normalize("#{line.item} #{line.price.clause}").match?(EXTRA) }
   end
 
   def standing(value)

@@ -27,6 +27,7 @@ RSpec.describe AiAgents::Guard::Included do
 
   it 'takes what the company gives for included, and only that' do
     expect(codes(sources, 'Com 60 pagantes, o garçom já vai incluso.')).to eq([])
+    expect(codes(sources, 'Com 48 pagantes, o garçom já vai incluso.')).to eq(['unverified_attribute'])
     expect(codes(sources.except('K1'), 'Com 60 pagantes, o garçom já vai incluso.')).to eq(['unverified_attribute'])
   end
 end

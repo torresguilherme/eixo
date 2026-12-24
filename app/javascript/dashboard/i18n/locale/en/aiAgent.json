@@ -1086,7 +1086,8 @@
       "PARTIAL": "Checked subtotal: {total}",
       "ADDED": "included by EIXO",
       "PENDING": "May still change: {note}",
-      "RECOVERED": "The agent wrote the amount without showing the calculation; EIXO redid it and confirmed it."
+      "RECOVERED": "The agent wrote the amount without showing the calculation; EIXO redid it and confirmed it.",
+      "CORRECTED": "The agent pointed at the price of another range or percentage; EIXO used the right one and redid the calculation."
     },
     "CAPABILITIES": {
       "TITLE": "What {name} can and cannot do",

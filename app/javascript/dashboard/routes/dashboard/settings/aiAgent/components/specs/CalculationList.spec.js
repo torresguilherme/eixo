@@ -37,6 +37,7 @@ describe('CalculationList', () => {
           complete: false,
           pending: ['Delivery to Delta: R$ 30'],
           recovered: true,
+          corrected: true,
           lines: [{ ...line, added: true }],
         },
       ],
@@ -46,6 +47,7 @@ describe('CalculationList', () => {
     expect(shown).toContain('May still change: Delivery to Delta: R$ 30');
     expect(shown).toContain('included by EIXO');
     expect(shown).toContain('EIXO redid it');
+    expect(shown).toContain('EIXO used the right one');
   });
 
   it('says why there is no total', () => {

@@ -44,13 +44,29 @@ RSpec.describe AiAgents::Pipeline, :aggregate_failures do
     expect(result[:diagnostics][:calculations].sole[:lines].sole).to include(price: '7.0', quantity: '60.0', source: 'Quanto custa o kit louça?')
   end
 
-  it 'refuses the price of another quantity, tells the model why and takes the right one' do
+  it 'uses the right price itself when the model points at the one of another quantity, and says so' do
     provider.reply(reply: 'Fica {{t1}}.', calculations: [total(line('kit louça', code('R$ 9,00'), 60))], consult: [])
+    result = say('60 kits de louça, quanto fica?')
+
+    expect([result[:reply], provider.calls]).to eq(['Fica R$ 420,00.', 1])
+    expect(result[:diagnostics][:calculations].sole).to include(corrected: true, total: '420.0')
+  end
+
+  it 'does not send the wrong price beside the corrected total' do
+    2.times do
+      provider.reply(reply: 'Cada kit sai por R$ 9,00, e o total fica {{t1}}.', calculations: [total(line('kit louça', code('R$ 9,00'), 60))],
+                     consult: [])
+    end
+    expect(say('60 kits de louça, quanto fica?')[:reply]).not_to include('9,00, e o total')
+  end
+
+  it 'refuses a quantity nobody said, tells the model why and takes the right one' do
+    provider.reply(reply: 'Fica {{t1}}.', calculations: [total(line('kit louça', code('R$ 7,00'), 75))], consult: [])
     provider.reply(reply: 'Fica {{t1}}.', calculations: [total(line('kit louça', code('R$ 7,00'), 60))], consult: [])
 
     expect(say('60 kits de louça, quanto fica?')[:reply]).to eq('Fica R$ 420,00.')
     expect(provider.calls).to eq(2)
-    expect(provider.last_messages.last['content']).to include('Acima de 50 kits')
+    expect(provider.last_messages.last['content']).to include('não é a que o cliente disse')
   end
 
   it 'does not let the model change the total, nor send one of its own in place of a refused one' do

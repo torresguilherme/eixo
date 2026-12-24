@@ -28,7 +28,8 @@ class AiAgents::Commerce::Evidence
 
   # pending: what the total still depends on, as the company wrote it.
   def calculated
-    { status: 'calculated', total: decimal(@quote.total), lines: lines, complete: @quote.complete?, recovered: @quote.recovered.present?,
+    { status: 'calculated', total: decimal(@quote.total), lines: lines, complete: @quote.complete?,
+      recovered: @quote.recovered.present?, corrected: @quote.instead_of.present?,
       pending: Array(@quote.pending).map { |value| self.class.text(value.line.truncate(240)) }.uniq }
   end
 

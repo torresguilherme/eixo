@@ -194,10 +194,20 @@ class AiAgents::Guard::Grounding
 
   # In the customer's words, and the same time in weeks or months: 9 days are 1 week and 2 days.
   def customer_durations
-    words = AiAgents::TextMatch.normalize(@said).scan(/\b(#{SPELLED.keys.join('|')}) (dia|hora|semana|mes)(?:e?s)?\b/)
     days = @said.scan(/\b(\d+)\s*dias?\b/i).flatten.map(&:to_i)
-    durations(@customer_text) | words.map { |number, unit| "#{SPELLED[number]} #{unit}" } | ages | calculated_durations |
+    durations(@customer_text.gsub(/horinha/i, 'hora')) | spelled_durations | yesterday | ages | calculated_durations |
       days.flat_map { |count| ["#{count / 7} semana", "#{count / 30} mes"] }.reject { |text| text.start_with?('0 ') }
+  end
+
+  def spelled_durations
+    words = AiAgents::TextMatch.normalize(@said).gsub('horinha', 'hora').scan(/\b(#{SPELLED.keys.join('|')}) (dia|hora|semana|mes)(?:e?s)?\b/)
+    words.map { |number, unit| "#{SPELLED[number]} #{unit}" }
+  end
+
+  # "Anteontem" is two days ago.
+  def yesterday
+    said = AiAgents::TextMatch.normalize(@said)
+    { /\bontem\b/ => '1 dia', /\banteontem\b/ => '2 dia' }.filter_map { |word, days| days if said.match?(word) }
   end
 
   # "Errei, são 3", after "2 furadeiras por 4 dias": the calculation is for those 4 days. Not a

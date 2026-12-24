@@ -87,6 +87,9 @@ const outcome = ({ status, total, missing, complete }) => {
         <li v-if="calculation.recovered">
           {{ t('AI_AGENT.CALCULATIONS.RECOVERED') }}
         </li>
+        <li v-if="calculation.corrected">
+          {{ t('AI_AGENT.CALCULATIONS.CORRECTED') }}
+        </li>
       </ul>
     </template>
     <template v-if="lookups.length">

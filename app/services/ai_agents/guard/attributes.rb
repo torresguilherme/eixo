@@ -13,7 +13,7 @@
 #
 # Codes: unverified_attribute, unverified_coverage.
 class AiAgents::Guard::Attributes
-  Statement = Struct.new(:quantities, :families, :diet, :products, :contents, keyword_init: true) do
+  Statement = Struct.new(:quantities, :families, :diet, :products, :contents, :numbers, keyword_init: true) do
     def characteristic?
       families.any? || diet.any?
     end
@@ -161,7 +161,7 @@ class AiAgents::Guard::Attributes
     plain = plain.gsub(IDIOMS, ' ') if quantities.none? { |_, kind| kind == :people }
     words = AiAgents::TextMatch.tokens(@included.without_charges(plain))
     Statement.new(quantities: quantities, families: families(words, quantities), diet: words & DIET, products: mentions.products(sentence),
-                  contents: AiAgents::TextMatch.content_tokens(plain[INCLUDES, 1]))
+                  contents: AiAgents::TextMatch.content_tokens(plain[INCLUDES, 1]), numbers: sentence.scan(/\d+/).presence)
   end
 
   # Without a characteristic word, a number only states something about a
@@ -199,7 +199,7 @@ class AiAgents::Guard::Attributes
   # ("não inclui a integração" and "integração somente no Pro").
   def comes_with?(statement, family, text)
     listed = statement.contents.presence&.all? { |word| AiAgents::TextMatch.tokens(text).include?(word) }
-    family == :contents && (listed || (!@denies && @included.given?(statement.products, text)))
+    family == :contents && (listed || (!@denies && @included.given?(statement.products, statement.numbers || @said.scan(/\d+/), text)))
   end
 
   # [number, unit kind] pairs: "20 pessoas" and "20 convidados" are the same quantity.
