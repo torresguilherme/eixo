@@ -9,7 +9,6 @@
 # Code: wrong_context.
 class AiAgents::Guard::Applicability
   SENTENCE = AiAgents::CommercialFacts::SENTENCE
-  FEMININE = %w[ilha capital zona regiao].freeze
 
   def initialize(sources:, customer_text:, said:, city: nil, names: [])
     @facts = AiAgents::CommercialFacts.new(sources.values).all
@@ -24,21 +23,32 @@ class AiAgents::Guard::Applicability
     misapplied(reply).any? ? ['wrong_context'] : []
   end
 
-  # The reply with what was missing, in the company's own terms: for which place the value is,
-  # or its whole sentence. Used when the model does not write the condition itself.
+  # The reply with what was missing, always in the company's own sentence: the system never
+  # writes a fact of its own (a condition read wrong would become a false statement).
   def complete(reply)
-    facts = misapplied(reply)
-    return if facts.empty? || AiAgents::TextMatch.normalize(reply).match?(AiAgents::Wording::FOREIGN)
+    notes = evidence(reply)
+    return if notes.empty? || AiAgents::TextMatch.normalize(reply).match?(AiAgents::Wording::FOREIGN)
 
     sentences = reply.strip.split(SENTENCE)
     # A question stays last.
     asked = sentences.pop if sentences.many? && sentences.last.strip.end_with?('?')
-    [sentences.join.strip, *notes(facts, reply), asked&.strip].compact.join(' ')
+    [sentences.join.strip, *notes.map { |note| "A condição completa é: \"#{note}\"." }, asked&.strip].compact.join(' ')
+  end
+
+  # What the company wrote about the values said out of place.
+  def evidence(reply)
+    misapplied(reply).map { |fact| fact.text.delete_suffix('.') }.uniq
+  end
+
+  # Charged a fee the company waives on that purchase: every total of the reply is wrong.
+  def missed_exemption?(reply)
+    @reply = reply.to_s
+    missed_exemptions.any?
   end
 
   # Whether the customer is known to be in another place, so the value may not be theirs.
   def elsewhere?(reply)
-    misapplied(reply).any? { |fact| fact.conditions[:place] && customer_places(reply).any? }
+    misapplied(reply).any? { |fact| fact.conditions.keys.intersect?(%i[place outside audience]) && known_case?(fact, reply) }
   end
 
   private
@@ -53,47 +63,35 @@ class AiAgents::Guard::Applicability
       found = sentence.strip.end_with?('?') ? [] : misapplied_in(sentence, before)
       before << sentence
       found
+    end + missed_exemptions
+  end
+
+  # The fee charged on a purchase the company exempts: "entrega grátis acima de R$ 250,00" and
+  # a reply with R$ 320,00 in goods plus the fee.
+  def missed_exemptions
+    return [] if AiAgents::TextMatch.normalize(@reply).match?(AiAgents::CommercialFacts::FREE)
+
+    amounts = AiAgents::Guard::Money.scan(@reply).pluck(:amount).uniq
+    @facts.select { |fact| fact.value.first == :free && fact.conditions[:minimum] && exempts?(fact, amounts) }
+  end
+
+  def exempts?(fact, amounts)
+    minimum = AiAgents::Guard::Money.parse(fact.conditions[:minimum].first[/\d[\d.,]*\d|\d/])
+    fees = amounts.select { |amount| fee_of?(fact, amount) }
+    goods = amounts - fees - amounts.product(fees).map(&:sum)
+    fees.any? && minimum && goods.any? { |amount| amount > minimum }
+  end
+
+  # Another value the company wrote for the same place and in the same text.
+  def fee_of?(fact, amount)
+    @facts.any? do |other|
+      other.value == [:money, amount] && other.source_id == fact.source_id && other.conditions[:place] == fact.conditions[:place] &&
+        !list_price?(other.value)
     end
   end
 
-  # Values for the same place share one sentence; any other condition goes in the company's words.
-  def notes(facts, reply)
-    placed, others = facts.uniq.partition { |fact| fact.conditions.keys == [:place] }
-    placed.group_by { |fact| fact.conditions[:place] }.map { |places, group| place_note(places, group, reply) } +
-      others.map { |fact| "A condição completa é: \"#{fact.text.delete_suffix('.')}\"." }.uniq
-  end
-
-  def place_note(written, facts, reply)
-    values = facts.map { |fact| value_text(fact.value) }.uniq
-    verb = values.one? ? 'vale' : 'valem'
-    note = "#{values.join(' e ').upcase_first} #{verb} para #{written.map { |place| titled(place) }.join(' e ')}"
-    others = customer_places(reply).reject { |place| within?(place, written) }.map { |place| titled(place) }
-    others.any? ? "#{note}; para #{others.first}, a equipe confirma." : "#{note}."
-  end
-
-  def value_text(value)
-    kind, number = value
-    case kind
-    when :money then "o valor de #{ActiveSupport::NumberHelper.number_to_currency(number, unit: 'R$ ', separator: ',', delimiter: '.')}"
-    when :percent then "o percentual de #{number.to_s('F').delete_suffix('.0').tr('.', ',')}%"
-    when :free then 'a gratuidade'
-    else 'o prazo'
-    end
-  end
-
-  # As someone wrote it, with its accents and capitals.
-  def titled(place)
-    return "#{place.start_with?(*FEMININE) ? 'a' : 'o'} #{place}" if place.match?(/\A#{AiAgents::Places::AREA}\z/o)
-
-    written_names.find { |name| AiAgents::TextMatch.normalize(name) == place } || capitalized(place)
-  end
-
-  def written_names
-    [@reply, @said, *@facts.map(&:text)].flat_map { |text| text.scan(AiAgents::Places::NAME) }
-  end
-
-  def capitalized(place)
-    place.split.map { |word| word.length < 4 ? word : word.capitalize }.join(' ')
+  def known_case?(fact, reply)
+    fact.conditions[:audience] ? returning? : customer_places(reply).any?
   end
 
   def misapplied_in(sentence, before)
@@ -124,7 +122,14 @@ class AiAgents::Guard::Applicability
   end
 
   def applies?(fact, value, sentence, before)
-    fact.conditions.all? { |kind, written| kind == :place ? place_ok?(fact, written, value, sentence, before) : told?(kind, written) }
+    fact.conditions.all? do |kind, written|
+      case kind
+      when :place then place_ok?(fact, written, value, sentence, before)
+      when :outside then outside_ok?(written, value, sentence, before)
+      when :audience then told?(kind, written) && !denied_to_customer?(written)
+      else told?(kind, written)
+      end
+    end
   end
 
   # Said in the reply, or already the customer's case.
@@ -136,15 +141,45 @@ class AiAgents::Guard::Applicability
     end
   end
 
+  NEW = /\bnov[oa]s?\b|\bprimeira\b/
+  RETURNING = Regexp.union(/\bja (?:me |eu |te |sou|fui|era|estive|usei|comprei|fiz|contratei|aluguei|treinei|estudei|hospedei|frequentei|conhec)/,
+                           /\bnao sou (?:\w+ )?nov[oa]\b|\b(?:sou|fui) \w+ (?:antig[oa]|ha|faz|desde)\b/)
+  RESTRICTS = /\b(?:nao|so|somente|apenas|exclusiv\w*|infelizmente)\b/
+
+  # For new customers, asked by someone who already is one: repeating the condition after
+  # "é sim!" is not an answer. The reply has to say it is not for them, or leave it to the team.
+  def denied_to_customer?(written)
+    written.any? { |condition| condition.match?(NEW) } && returning? &&
+      !AiAgents::TextMatch.normalize(@reply).match?(RESTRICTS) && !AiAgents::TeamPromise.leaves_to_team?(@reply)
+  end
+
+  def returning?
+    AiAgents::TextMatch.normalize(@said).match?(RETURNING)
+  end
+
+  # "Nas outras cidades, R$ 100,00": any place but the ones left out.
+  def outside_ok?(left_out, value, sentence, before)
+    here = AiAgents::Places.bound(sentence, value) - names_in(sentence)
+    places = here.presence || customer_places(before)
+    return AiAgents::TextMatch.normalize(sentence).match?(AiAgents::Places::OTHERS) if places.empty?
+
+    places.none? { |place| within?(place, left_out) }
+  end
+
   # The place written next to the value decides; with none, where the customer is.
   def place_ok?(fact, written, value, sentence, before)
-    here = AiAgents::Places.nearest(sentence, value) - names_in(sentence)
-    return here.intersect?(written) if here.any?
+    here = AiAgents::Places.bound(sentence, value, known: written) - names_in(sentence)
+    here = AiAgents::Places.in(sentence).select { |place| within?(place, written) } if here.empty?
+    return any_within?(here, written) if here.any?
 
     targets = customer_places(before)
     return fact.inherited if targets.empty?
 
     targets.all? { |place| within?(place, written) || left_to_team?(place) }
+  end
+
+  def any_within?(places, written)
+    places.any? { |place| within?(place, written) }
   end
 
   # "A equipe confirma a entrega na Savassi."
@@ -162,8 +197,15 @@ class AiAgents::Guard::Applicability
     [AiAgents::Places.typed(@said).last || (AiAgents::Places.canonical(@city) if @city.present?)].compact
   end
 
+  PART_OF = /\A(?:centro|zona \w+|regiao central) d[eoa] /
+
+  # "Caxias" for Caxias do Sul, "Curitiba PR" for Curitiba, "centro de Curitiba"; never
+  # Aparecida de Goiânia for Goiânia.
   def within?(place, written)
-    written.any? { |name| place == name || place.include?(name) || (name.include?(place) && place.length > 3) }
+    place = place.sub(PART_OF, '')
+    written.any? do |name|
+      place == name || place.match?(/\A#{Regexp.escape(name)} [a-z]{2}\z/) || (place.length > 3 && name.start_with?("#{place} "))
+    end
   end
 
   def names_in(sentence)

@@ -53,10 +53,10 @@ RSpec.describe 'AI agent commercial reliability' do # rubocop:disable RSpec/Desc
   describe 'a value said without its condition' do
     let(:company) { battery['commercial'].first }
 
-    it 'is completed with the place it is for, before the question' do
+    it 'is completed with the sentence of the company, before the question' do
       guard = guard_for(company, 'moro em vinhedo, quanto fica pra instalar?')
       expect(guard.completed('A instalação fica em R$ 120,00. Quer seguir?'))
-        .to eq('A instalação fica em R$ 120,00. O valor de R$ 120,00 vale para Campinas; para Vinhedo, a equipe confirma. Quer seguir?')
+        .to eq('A instalação fica em R$ 120,00. A condição completa é: "Instalação R$ 120,00 em Campinas". Quer seguir?')
     end
 
     it 'is completed with the sentence of the company for any other condition' do

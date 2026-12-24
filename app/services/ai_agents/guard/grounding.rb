@@ -33,7 +33,7 @@ class AiAgents::Guard::Grounding
     codes = []
     codes << 'unverified_amount' unless amounts_ok?(reply)
     codes << 'unverified_time' unless (times(reply) - times(@source_text) - times(@said)).empty?
-    codes << 'unverified_deadline' unless (durations(reply) - durations(@source_text) - durations(@customer_text)).empty?
+    codes << 'unverified_deadline' unless (durations(reply) - durations(@source_text) - durations(@customer_text) - ages).empty?
     codes << 'unverified_discount' unless (percents(reply) - percents(@source_text)).empty?
     codes
   end
@@ -46,11 +46,34 @@ class AiAgents::Guard::Grounding
 
   def amount_ok?(found)
     clause = found[:before].split(/[.,](?!\d)|[!?\n;]|\be\b/).last.to_s
-    return true if last_mentioned(clause).nil? && (declared?(@text_amounts, found[:amount]) || called?(clause, found))
+    return true if last_mentioned(clause).nil? && company_amount?(clause, found)
 
     product = nearest_product(found[:before], found[:after])
     ok = product ? AiAgents::Guard::Money.same?(product.price, found[:amount]) : declared?(@verified_amounts, found[:amount])
     ok || [:pronoun?, :computed?, :taken_back?].any? { |check| send(check, found) }
+  end
+
+  def company_amount?(clause, found)
+    declared?(@text_amounts, found[:amount]) || called?(clause, found) || written?(found)
+  end
+
+  THRESHOLD = /\b(?:acima|passar\w*|passam?|partir|minim[oa]|superior\w*|mais de)\b/
+
+  # An amount the company wrote about the same subject ("grátis acima de R$ 250,00"), even when
+  # the model did not cite it. Never next to a product, whose price comes from the list.
+  def written?(found)
+    sentence = AiAgents::TextMatch.normalize(found[:before].split(SENTENCE_END).last.to_s + right_after(found[:after]))
+    stems = AiAgents::TextMatch.stems(sentence)
+    company_lines.any? do |line|
+      next unless AiAgents::Guard::Money.scan(line).any? { |other| AiAgents::Guard::Money.same?(other[:amount], found[:amount]) }
+
+      shared = (AiAgents::TextMatch.stems(line) & stems).size
+      shared >= 2 || (shared.positive? && sentence.match?(THRESHOLD) && AiAgents::TextMatch.normalize(line).match?(THRESHOLD))
+    end
+  end
+
+  def company_lines
+    @company_lines ||= @sources.reject { |source| source.kind == 'catalog' }.flat_map { |source| source.text.to_s.split(/(?<=[;\n])|(?<=\.)(?!\d)/) }
   end
 
   DENIED_BEFORE = /\b(?:nao|antes|em vez de|era|errei|errado)(?: \w+){0,4}\z/
@@ -141,6 +164,11 @@ class AiAgents::Guard::Grounding
     digits = text.to_s.scan(DURATION).map { |number, unit, _| "#{number.to_i} #{singular(unit)}" }
     words = AiAgents::TextMatch.normalize(text).scan(SPELLED_DURATION).map { |number, unit| "#{SPELLED[number]} #{unit}" }
     digits | words
+  end
+
+  # "E o irmão de 7?": the customer gave the age without the unit.
+  def ages
+    @said.scan(/\b\d{1,2}\b/).map { |number| "#{number.to_i} ano" }
   end
 
   def singular(unit)

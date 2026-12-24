@@ -40,6 +40,7 @@ class AiAgents::Guard::Outcomes
     /\b#{INFORMATION}\b(?: anterior)? que (?:eu )?(?:te |lhe |ja |tinha )*#{GAVE}(?: antes| anteriormente| agora ha pouco)?\b/,
     /\b#{GAVE} (?:o |a |um |uma )?#{INFORMATION} (?:errad|incorret|desatualizad|antig)[oa]\b/
   )
+  FORGOT = /\b(?:ja |foi |foram )*(?:apaguei|apagad[oa]s?|removi|removid[oa]s?|exclui|excluid[oa]s?|tirei|desconsiderei|desconsiderad[oa]s?)\b/
   I_DID = Regexp.union(LOOKED, IRREGULAR, INCLUDED)
   STATES_NOTHING = Regexp.union(NEGATED, WAITING)
   WE_DID = /\bja\b(?: \w+){0,2} \w+(?:amos|emos|imos)\b/
@@ -80,7 +81,9 @@ class AiAgents::Guard::Outcomes
 
   # handoff: whether this same answer hands the conversation over, the one thing the
   # agent does carry out.
-  def initialize(sources:, handoff: false)
+  # forgot: the customer asked to forget something and the system did.
+  def initialize(sources:, handoff: false, forgot: false)
+    @forgot = forgot
     @sources = sources.values
     @handoff = handoff
   end
@@ -98,8 +101,13 @@ class AiAgents::Guard::Outcomes
     return false if clause.end_with?('?') || clause.match?(Regexp.union(STATES_NOTHING, CORRECTED_NOTE))
     return false if handed_over?(clause) || company_wrote?(clause)
 
-    clause = clause.gsub(TAKEN_BACK, ' ')
+    clause = undone(clause)
     agent_did?(clause) || clause.match?(Regexp.union(REASSURED, BARE, LISTED, WE_MOVED, RECORDED)) || happened?(clause.gsub(HEARD, ''))
+  end
+
+  # Without what the system itself did: taking back a sentence, forgetting on request.
+  def undone(clause)
+    clause.gsub(@forgot ? Regexp.union(TAKEN_BACK, FORGOT) : TAKEN_BACK, ' ')
   end
 
   def agent_did?(clause)

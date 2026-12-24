@@ -62,13 +62,18 @@ class AiAgents::ContextBuilder
   # What the customer asked to forget does not come back from old messages. The messages
   # being answered stay as written: the customer may be saying it again.
   def cover_forgotten
+    current, earlier = @history.partition { |entry| answering?(entry) }
+    said = earlier.select { |entry| entry[:role] == 'user' }.pluck(:content)
+    @facts.forget_requested(AiAgents::Memory::ForgetRequest.new(current.pluck(:content).join("\n"), earlier: said), now: @now)
     forgotten = @facts.forgotten
     return unless forgotten.any?
 
-    current = customer_batch
-    @history = @history.map do |entry|
-      current.any? { |message| message.equal?(entry) } ? entry : entry.merge(content: forgotten.cover(entry[:content], at: entry[:at]))
-    end
+    @state.cover(forgotten)
+    @history = @history.map { |entry| answering?(entry) ? entry : entry.merge(content: forgotten.cover(entry[:content], at: entry[:at])) }
+  end
+
+  def answering?(entry)
+    customer_batch.any? { |message| message.equal?(entry) }
   end
 
   # The knowledge-base pieces that answer what the customer just asked, so the
@@ -183,7 +188,8 @@ class AiAgents::ContextBuilder
   end
 
   def state_section
-    AiAgents::StateSection.new(state: @state, facts: @facts, stamps: @history.pluck(:at), introduced: introduced?, returned_from: @returned_from).text
+    AiAgents::StateSection.new(state: @state, facts: @facts, stamps: @history.pluck(:at), introduced: introduced?, returned_from: @returned_from,
+                               customer_text: customer_text).text
   end
 
   def introduced?

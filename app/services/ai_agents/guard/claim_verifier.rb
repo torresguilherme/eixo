@@ -14,7 +14,9 @@ class AiAgents::Guard::ClaimVerifier
                               /\bpara a equipe (?:confirmar|verificar|conferir|cuidar)\b/,
                               /\b(?:pass|repass|encaminh)(?:ar|ando)\b.{0,40}\b(?:equipe|time|eles)\b/)
   # What a company says of itself ("a gente faz revisão") adds nothing to prove: the goods do.
-  SELF_WORDS = %w[faz fazem fazemos trabalha trabalhamos oferece oferecemos atendo atendemos servico servicos assistente virtual esta fica].freeze
+  SELF_WORDS = %w[faz fazem fazemos trabalha trabalhamos oferece oferecemos atendo atendemos servico servicos assistente virtual esta fica
+                  ficam ela ele elas eles feita feito custa custam vale valem valor nesse nessa neste desse feira feiras apenas somente].freeze
+  FREE = /\b(?:de graca|sem custo|gratuit[oa]s?|cortesia)\b/
 
   REFUSAL = /\bnao\s(?:consigo|posso|tenho\scomo|da\spara|e\spossivel)\s
              (?:confirmar|verificar|ver|fazer|reservar|agendar|registrar|emitir|garantir|prometer)\b/x
@@ -88,14 +90,39 @@ class AiAgents::Guard::ClaimVerifier
 
   def check_against(claim, source)
     case claim[:type]
-    when 'price' then price_ok?(claim, source) ? nil : 'price_mismatch'
+    when 'price' then 'price_mismatch' unless priced?(claim, source)
     when 'availability' then availability_ok?(claim, source) ? nil : 'availability_mismatch'
     else statement_ok?(claim, source) ? nil : 'unverified_claim'
     end
   end
 
+  def priced?(claim, source)
+    figure?(claim) ? statement_ok?(claim, source) : price_ok?(claim, source)
+  end
+
+  # Filed as a price without being one: "acréscimo de 15%", "mínimo de 10 jogos", "é gratuita".
+  def figure?(claim)
+    return false if source_price?(claim)
+    return true if claim[:amount].nil?
+    return false if AiAgents::Guard::Money.scan(claim[:value]).any?
+
+    claim[:amount].to_d.zero? || claim[:value].to_s.match?(/\b#{claim[:amount].to_i}\s?(?:%|[[:alpha:]]{4,})/)
+  end
+
+  def source_price?(claim)
+    source_for(claim)&.kind == 'catalog'
+  end
+
+  # Two facts in one statement may come from two texts.
   def statement_ok?(claim, source)
-    supports?(claim, source) || texts.any? { |other| other != source && supports?(claim, other) } || left_out?(claim) || reads_back?(claim)
+    parts = claim[:value].to_s.split(/;\s|(?<=[[:alpha:]])\.\s/).compact_blank
+    return true if parts.many? && parts.all? { |part| written_somewhere?(claim.merge(value: part), source) }
+
+    written_somewhere?(claim, source) || left_out?(claim) || reads_back?(claim)
+  end
+
+  def written_somewhere?(claim, source)
+    supports?(claim, source) || texts.any? { |other| other != source && supports?(claim, other) }
   end
 
   # "O Essencial não inclui essa integração", from "integração somente no Plano Pro".
@@ -179,11 +206,12 @@ class AiAgents::Guard::ClaimVerifier
 
     # With its numbers already found in the source, a statement may carry a
     # bit more wording ("entregamos em até 8 km da loja").
-    shared_words(value, "#{source.title} #{source.text}") >= (value.match?(/\d/) ? 0.5 : 0.7)
+    shared_words(value, "#{source.title} #{source.text}") >= (value.match?(/\d/) ? 0.5 : 0.65)
   end
 
   # Share of the statement's content words (3+ letters) that are in the source.
   def shared_words(value, text)
+    value, text = [value, text].map { |part| AiAgents::TextMatch.normalize(part).gsub(FREE, 'gratis') }
     words = AiAgents::TextMatch.content_tokens(value).reject { |word| word.length < 3 }
     words = (words - SELF_WORDS).presence || words
     return 1.0 if words.empty?

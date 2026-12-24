@@ -40,7 +40,8 @@ module AiAgents::Guard::Statements
   # only send the subject to the team ("Se pedirem desconto, passe para a equipe").
   def statements
     @statements ||= begin
-      lines = @sources.flat_map { |source| source.text.to_s.split(/[.!;\n]/) }.map { |text| text.strip.delete_prefix('- ') }
+      texts = @sources.flat_map { |source| [(source.title if source.kind == 'document'), *source.text.to_s.split(/[.!;\n]/)] }
+      lines = texts.compact.map { |text| text.strip.delete_prefix('- ') }
       lines.reject { |text| ready_rule?(text) }.map { |text| AiAgents::TextMatch.normalize_keeping_marks(text) }.grep_v(/\bequipe\b/)
     end
   end

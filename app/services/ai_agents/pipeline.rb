@@ -80,15 +80,15 @@ class AiAgents::Pipeline
       break unless regenerate?
 
       @usage[:regenerations] += 1
-      messages += AiAgents::Guard::Feedback.retry_messages(response.content, codes)
+      messages += AiAgents::Guard::Feedback.retry_messages(response.content, codes, written: written_about(parsed, codes))
     end
-    without_question(parsed) || with_condition(parsed) || safe_handoff
+    salvage(parsed) || safe_handoff
   end
 
   # A handover whose text was refused gets another try too: the customer deserves a real
   # sentence instead of the ready-made one.
   def acceptable?(parsed, verdict)
-    verdict && (parsed[:no_reply] || verdict.ok? || (parsed[:handoff] && !regenerate?))
+    verdict && (parsed[:no_reply] || verdict.ok? || (parsed[:handoff] && !regenerate? && !forgetting?))
   end
 
   def evaluate(content)
@@ -217,7 +217,7 @@ class AiAgents::Pipeline
 
   def result(action, reply:, reason: nil, parsed: nil, changed: [])
     Result.new(action: action, reply: reply, handoff_reason: reason, codes: @codes, parsed: parsed, facts: @facts,
-               state: @state, changed_keys: changed, usage: @usage, accepted_source_ids: @accepted_source_ids || [])
+               state: @state, changed_keys: changed | @facts.requested_keys, usage: @usage, accepted_source_ids: @accepted_source_ids || [])
   end
 
   def request_timeout

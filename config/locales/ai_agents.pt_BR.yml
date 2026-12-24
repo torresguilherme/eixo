@@ -1,6 +1,8 @@
 pt_BR:
   ai_agents:
     default_handoff_message: 'Vou deixar uma pessoa da equipe continuar com você por aqui, para te passar tudo certinho.'
+    forgotten: 'Certo, não vou mais usar esse dado por aqui.'
+    rest_to_team: 'O restante a equipe confirma para você.'
     handoff_confirmation: 'Já passei a sua mensagem para a equipe, que continua o atendimento por aqui.'
     handoff_note: '%{name} (agente de IA) passou esta conversa para a equipe. Motivo: %{reason}'
     attachment: '[O cliente enviou um anexo: %{type}]'

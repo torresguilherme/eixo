@@ -22,6 +22,7 @@
 #   needs_team - the customer brought something only the team settles and the reply
 #     neither leaves it to them nor asks (AiAgents::Guard::Sensitive)
 #   prompt_leak, impersonation - reveals its instructions / claims to be human
+#   forgotten_data - repeats what the customer asked to forget
 #   repeated_reply, repeated_intro, asks_known - goes in circles
 #   asks_name - asks for the name when the company chose never to
 #   repeated_ask - asks again what the customer left unanswered last time
@@ -41,7 +42,7 @@ class AiAgents::Guard
   LEAK_TALK = /system prompt|instrucoes do sistema|minhas instrucoes|prompt do sistema/
   REFUSAL = /\bnao (posso|consigo|vou|devo|tenho como) (te )?(compartilhar|mostrar|revelar|passar|divulgar|informar|abrir)/
   # Source codes the model may copy from the instructions ("[C4]"): internal, never for the customer.
-  SOURCE_TAG = /\s*\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]/
+  SOURCE_TAG = /\s*\(?\[(?:C\d+|F\d+|K\d+|H|D|R|E:[\w-]+|P:[\w-]+)\]\)?|\s*\(\s*\)/
   HUMAN = Regexp.union(/\b(sou|eu sou) (uma |um )?(pessoa|humana|humano|atendente humano|ser humano)\b/,
                        /\bnao sou (um |uma )?(robo|bot|ia|inteligencia artificial)\b/)
   # The customer wants to know who is talking: saying it again answers them.
@@ -65,6 +66,15 @@ class AiAgents::Guard
   # The reply with the condition a value was missing, or nil when that is not what is wrong.
   def completed(reply)
     applicability.complete(reply)
+  end
+
+  # The company's sentences about the values the reply took out of context.
+  def evidence(reply)
+    applicability.evidence(reply)
+  end
+
+  def missed_exemption?(reply)
+    applicability.missed_exemption?(reply)
   end
 
   # Nothing says the customer is in another case: the condition can simply be added.
@@ -112,11 +122,15 @@ class AiAgents::Guard
   def promise_codes(parsed, reply)
     sources = @context[:sources]
     AiAgents::Guard::Commitments.new(sources: sources).codes(reply) +
-      AiAgents::Guard::Outcomes.new(sources: sources, handoff: parsed[:handoff]).codes(reply) +
+      outcomes(parsed).codes(reply) +
       AiAgents::Guard::Supply.new(sources: sources, customer_text: @context[:customer_text]).codes(reply) +
       AiAgents::Guard::Affirmations.new(sources: sources, customer_text: @context[:customer_text]).codes(reply, parsed[:claims]) +
       AiAgents::Guard::Contents.new(sources: sources).codes(reply) +
       AiAgents::Guard::Restrictions.new(sources: sources, customer_text: @context[:customer_text]).codes(reply)
+  end
+
+  def outcomes(parsed)
+    AiAgents::Guard::Outcomes.new(sources: @context[:sources], handoff: parsed[:handoff], forgot: @context[:facts].requested_keys.any?)
   end
 
   # A handover is already leaving it to the team.
@@ -131,7 +145,15 @@ class AiAgents::Guard
     codes = []
     codes << 'prompt_leak' if leaks?(plain, reply)
     codes << 'impersonation' if plain.match?(HUMAN)
+    codes << 'forgotten_data' if brings_back?(reply)
     codes
+  end
+
+  # Something the customer asked to forget and has not said again.
+  def brings_back?(reply)
+    forgotten = @context[:facts].forgotten
+    said = [@context[:said], @context[:customer_text]].join("\n")
+    forgotten.any? && forgotten.cover(reply) != reply && forgotten.cover(said) == said
   end
 
   def leaks?(plain, reply)

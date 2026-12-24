@@ -52,7 +52,7 @@ class AiAgents::Guard::Commitments
     /\b(?:pag\w+|dinheiro|cartao|pix|maquininha)\b.{0,30}\b(?:na|no ato da|contra) (?:entrega|retirada)\b/ =>
       /\b(?:na|no ato da|contra) (?:entrega|retirada)\b/,
     /\bvitalici\w+/ => /vitalici/,
-    /\bgarantia\b/ => /garantia/,
+    /\bgarantia\b/ => /garantia|\bcobr(?:e|em)\b/,
     /\bdevolvemos\b|\breembols(?:o|amos)\b|\bdinheiro de volta\b/ => /devol|reembols|dinheiro de volta/,
     /\b(?:pode trocar|trocamos|aceitamos trocas?|a gente troca|troca na hora)\b/ => /\btroc/
   }.freeze

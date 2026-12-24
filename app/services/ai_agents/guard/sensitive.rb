@@ -25,7 +25,7 @@ class AiAgents::Guard::Sensitive
     ),
     undo: /\b(?:estorn|reembols|devolv|cancel)\w*\b|\bmeu dinheiro de volta\b/,
     hold: /\b(?:reserv\w+|separ[ae]\w*|guard[ae]\w*|segur[ae]|marc[ae]|agend[ae])\b.{0,30}\b(?:pra|para|mim|um|uma|o|a|esse|essa|dia|hora)\b/,
-    bargain: Regexp.union(/\b(?:descont\w+|abat\w+|mais barato|faz por|fecha por|condicao especial|precinho)\b/,
+    bargain: Regexp.union(/\b(?:descont\w+|abat\w+|(?<!o )(?<!a )(?<!qual )(?<!eh )mais barato|faz por|fecha por|condicao especial|precinho)\b/,
                           /\bmelhor\w* (?:o |esse )?(?:preco|valor)\b|\bcobre\w* a oferta\b/)
   }.freeze
   # The company may have written its answer to these.

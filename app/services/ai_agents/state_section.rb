@@ -4,12 +4,13 @@ class AiAgents::StateSection
   GAP = 3.hours
 
   # stamps: when each message of the history was written (nil in the laboratory).
-  def initialize(state:, facts:, stamps:, introduced:, returned_from: nil)
+  def initialize(state:, facts:, stamps:, introduced:, returned_from: nil, customer_text: '') # rubocop:disable Metrics/ParameterLists
     @state = state
     @facts = facts
     @stamps = stamps
     @introduced = introduced
     @returned_from = returned_from
+    @customer_text = customer_text
   end
 
   def text
@@ -19,6 +20,8 @@ class AiAgents::StateSection
       pending_line,
       questions_line,
       return_line,
+      forget_line,
+      language_line,
       ("- Resumo da conversa até aqui: #{@state.summary.to_json}" if @state.summary.present?),
       ("- O cliente voltou depois de #{gap_text} sem mensagens: retome o atendimento com naturalidade." if gap_text)
     ].compact
@@ -36,6 +39,19 @@ class AiAgents::StateSection
     "- O atendimento anterior foi encerrado em #{@returned_from.strftime('%d/%m/%Y')} e o cliente voltou. Ele já é conhecido: não o trate " \
       'como novo. Responda ao que ele traz agora; do assunto anterior, fale só se ele tocar nele e sem afirmar como a equipe o resolveu. ' \
       'Se a mensagem apenas agradece, concorda ou se despede, sem pedir nada, responda com no_reply true e reply vazio.'
+  end
+
+  # Erased by the system before the model reads anything (AiAgents::Memory::ForgetRequest).
+  def forget_line
+    return if @facts.requested_keys.empty?
+
+    '- O cliente pediu para esquecer um dado, e o sistema já deixou de usá-lo neste atendimento. Confirme em uma frase, sem repetir o dado ' \
+      'nem perguntar por ele; não passe para a equipe por isso. Se ele falar do cadastro da empresa, a equipe cuida.'
+  end
+
+  def language_line
+    language = AiAgents::Language.of(@customer_text)
+    "- O cliente está escrevendo em #{language}: escreva o reply em #{language}." if language
   end
 
   def pending_line

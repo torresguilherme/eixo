@@ -3,9 +3,14 @@
 module AiAgents::Places
   NAME = /\p{Lu}[\p{L}'-]+(?:\s(?:(?:de|do|da|dos|das)\s)?\p{Lu}[\p{L}'-]+)*/
   AFTER = /(?<![[:alpha:]])(?i:em|no|na|nos|nas|para|pra|pro|até|ate|de|do|da|como)\s+(#{NAME}(?:(?:,\s|\se\s)#{NAME})*)/
-  LABEL = /\b(?:cidade|bairro|regi[aã]o|local|munic[ií]pio)[^:|\n]{0,12}:\s*([^|\n;.]+)/i
+  LABEL = /\b(?:cidade|bairro|regi[aã]o|local|munic[ií]pio|destino|localidade)[^:|\n]{0,12}:\s*([^|\n;.]+)/i
   AREA = /\b(?:ilha|continente|centro|interior|litoral|capital|zona (?:norte|sul|leste|oeste|rural)|regiao metropolitana)\b/
   AREA_NAMED = /(#{AREA})/
+  # "Sidrolândia e Terenos R$ 60,00", "Votorantim: R$ 85,00": in a list of values the place
+  # comes with no preposition.
+  LISTED = /(?:\A\s*|[;.\n(]\s*)(#{NAME}(?:(?:,\s|\se\s)#{NAME})*)(?=\s*[:,–—-]?\s*(?:R\$|gr[aá]tis|gratuit|sem custo))/
+  # "Nas outras cidades, R$ 100,00": every place but the ones just named.
+  OTHERS = /\b(?:outr[ao]s|demais|restantes) (?:cidades|regioes|bairros|localidades|locais|municipios|enderecos|destinos)\b|\bfora (?:de|da|do) \w+/
   # Typed in chat, only next to a word about delivering, going or living there.
   MOVING = '(?:entreg\w+|frete|atend\w+|cheg\w+|instal\w+|visit\w+|moro|fico|estou|vao|envi\w+|lev\w+|aqui)'.freeze
   NOT_TYPED = '(?:casa|mim|voce|hoje|amanha|que|semana|manha|tarde|noite|loja|cartao|pix|boleto|graca|novo|verdade|onde|qual|quem|' \
@@ -34,15 +39,22 @@ module AiAgents::Places
     AiAgents::TextMatch.normalize(text).scan(TYPED).flatten.compact.map { |place| canonical(place) }.uniq
   end
 
-  # The place written closest to a value in the sentence.
-  def nearest(sentence, value)
+  # The places a value of the sentence is for. known: names proven to be places elsewhere.
+  def bound(sentence, value, known: [])
     at = position(sentence, value)
-    names = found(sentence)
-    return [] if at.nil? || names.empty?
+    at ? AiAgents::PlaceBinding.new(sentence, groups(sentence, known), value_positions(sentence)).of(at) : []
+  end
 
-    closest = names.min_by { |_, start, finish| [start - at, at - finish, 0].max }
-    # "Curitiba e Região Metropolitana" is one answer to "where".
-    names.select { |_, start, finish| group(sentence, closest, [start, finish]) }.map(&:first)
+  # "Curitiba e Região Metropolitana" is one answer to "where": [[names, start, end]].
+  def groups(sentence, known = [])
+    found(sentence, known).each_with_object([]) do |(name, start, finish), groups|
+      joined = groups.any? && sentence[groups.last[2]...start].to_s.match?(/\A(?:,\s|\s?e\s)(?:n[oa]\s|em\s)?\z/)
+      joined ? (groups.last[0] << name) && (groups.last[2] = finish) : groups << [[name], start, finish]
+    end
+  end
+
+  def value_positions(sentence)
+    AiAgents::CommercialFacts.values(sentence).filter_map { |value| position(sentence, value) }.sort
   end
 
   def canonical(place)
@@ -50,9 +62,30 @@ module AiAgents::Places
   end
 
   # [[name, start, end]]
-  def found(text)
-    named = [AFTER, LABEL].flat_map { |pattern| matches(text.to_s, pattern) }.flat_map { |list, start| split_list(list, start) }
-    (named + areas(text.to_s)).reject { |name, _, _| name.blank? || name.match?(NOT_PLACES) }.uniq(&:first).sort_by { |_, start, _| start }
+  def found(text, known = [])
+    text = text.to_s
+    names = named(text) + listed(text, known) + areas(text)
+    names.reject { |name, _, _| name.blank? || name.match?(NOT_PLACES) }.uniq(&:first).sort_by { |_, start, _| start }
+  end
+
+  def named(text)
+    lists = [AFTER, LABEL].flat_map { |pattern| matches(text, pattern) }.reject { |_, start| inside_name?(text, start) }
+    lists.flat_map { |list, start| split_list(list, start) }
+  end
+
+  # Without a preposition, only a name already known as a place, or one of a list of them.
+  def listed(text, known)
+    matches(text, LISTED).flat_map do |list, start|
+      names = split_list(list, start)
+      names.many? || names.any? { |name, _, _| known.include?(name) } ? names : []
+    end
+  end
+
+  # The "Sul" of "Destino: Caxias do Sul" is no place of its own; the "Curitiba" of
+  # "Entrega de Curitiba" is.
+  def inside_name?(text, start)
+    before = text[0...start].match(/(\p{Lu}[\p{L}'-]+)\s(?:do|da|de|dos|das)\s\z/)
+    before.present? && !before.pre_match.match?(/(?:\A|[.!?\n]\s*)\z/)
   end
 
   def areas(text)
@@ -80,11 +113,5 @@ module AiAgents::Places
 
   def money_position(sentence, amount)
     AiAgents::Guard::Money.scan(sentence).find { |found| AiAgents::Guard::Money.same?(found[:amount], amount) }&.dig(:before)&.length
-  end
-
-  def group(sentence, closest, span)
-    _, start, finish = closest
-    low, high = [[start, finish], span].sort
-    high.first <= low.last || sentence[low.last...high.first].match?(/\A(?:,\s|\s?e\s)(?:n[oa]\s|em\s)?\z/)
   end
 end

@@ -16,9 +16,17 @@ class AiAgents::Memory::Forgotten
     @entries = Array(entries)
   end
 
+  # A long number is known by its last digits, however it is typed ("79 98123-4567").
+  NUMBER = /\d(?:[\s().+-]{0,2}\d){7,}/
+  LAST_DIGITS = 8
+
   def self.entry(value, now)
     words = AiAgents::TextMatch.tokens(value)
-    { 'digest' => digest(words), 'words' => words.size, 'at' => now.utc.iso8601 } if words.any?
+    digits = value.to_s.gsub(/\D/, '')
+    stamp = { 'at' => now.utc.iso8601 }
+    return stamp.merge('digest' => digest([digits.last(LAST_DIGITS)]), 'words' => 0) if value.to_s.strip.match?(/\A\+?\(?#{NUMBER}\z/o)
+
+    stamp.merge('digest' => digest(words), 'words' => words.size) if words.any?
   end
 
   def self.digest(words)
@@ -38,11 +46,23 @@ class AiAgents::Memory::Forgotten
   private
 
   def cover_one(text, entry)
+    return cover_number(text, entry) if entry['words'].to_i.zero?
+
+    hits = groups(text, entry['words']).select do |start, finish|
+      self.class.digest(AiAgents::TextMatch.tokens(text[start...finish])) == entry['digest']
+    end
+    hits = hits.each_with_object([]) { |group, kept| kept << group if kept.empty? || group.first >= kept.last.last }
+    hits.reverse_each.with_object(text.dup) { |(start, finish), result| result[start...finish] = COVER }
+  end
+
+  # Where each run of that many words starts and ends.
+  def groups(text, size)
     spans = []
     text.scan(WORD) { spans << [Regexp.last_match.begin(0), Regexp.last_match.end(0)] }
-    hits = spans.each_cons(entry['words']).select do |group|
-      self.class.digest(group.flat_map { |start, finish| AiAgents::TextMatch.tokens(text[start...finish]) }) == entry['digest']
-    end
-    hits.reverse_each.with_object(text.dup) { |group, result| result[group.first.first...group.last.last] = COVER }
+    spans.each_cons(size).map { |group| [group.first.first, group.last.last] }
+  end
+
+  def cover_number(text, entry)
+    text.gsub(NUMBER) { |number| self.class.digest([number.gsub(/\D/, '').last(LAST_DIGITS)]) == entry['digest'] ? COVER : number }
   end
 end

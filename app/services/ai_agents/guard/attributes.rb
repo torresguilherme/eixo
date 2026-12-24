@@ -20,7 +20,7 @@ class AiAgents::Guard::Attributes
   end
 
   UNITS = {
-    people: %w[pessoa pessoas convidado convidados usuario usuarios],
+    people: %w[pessoa pessoas convidado convidados usuario usuarios crianca criancas aluno alunos adulto adultos hospede hospedes],
     portions: %w[fatia fatias pedaco pedacos porcao porcoes],
     count: %w[unidade unidades un peca pecas item itens],
     weight: %w[kg g grama gramas quilo quilos],
@@ -32,6 +32,8 @@ class AiAgents::Guard::Attributes
   QUANTITY = /\b(\d+(?:[.,]\d+)?)\s?(#{UNIT_KIND.keys.sort_by { |unit| -unit.length }.join('|')})\b/
   LIMIT = /\b(?:ate|maxim[oa] de|limite de|no maximo) #{QUANTITY.source.delete_prefix('\b')}/
   OF_SOMETHING = /#{LIMIT.source} de \w+/
+  # "Pode sim: aceita até 50 kg, então 58 kg passa do limite" opens with the wrong answer.
+  YES = /\A(?:\w+[!,.] )?(?:pode sim|da sim|cabe sim|serve sim|aceitamos sim|sim)\b/
   OVER = /\b(?:nao|acima|passa|passaria|ultrapassa|excede|infelizmente|so|somente|apenas|equipe|outro|maior|mais de um|dois|duas)\b/
   SCALE = {
     'g' => BigDecimal('0.001'), 'grama' => BigDecimal('0.001'), 'gramas' => BigDecimal('0.001'), 'ml' => BigDecimal('0.001'),
@@ -46,7 +48,8 @@ class AiAgents::Guard::Attributes
     size: { words: %w[tamanho mede medem medida medidas diametro altura largura comprimento], units: %i[length area] },
     weight: { words: %w[pesa pesam peso], units: %i[weight] },
     load: { words: %w[suporta suportam aguenta aguentam], units: %i[weight people] },
-    contents: { words: %w[acompanha acompanham inclui incluem incluso inclusa ingrediente ingredientes recheio cobertura],
+    contents: { words: %w[acompanha acompanham inclui incluem incluso inclusa inclusos inclusas incluido incluida incluidos incluidas
+                          coberto coberta cobertos cobertas ingrediente ingredientes recheio cobertura],
                 units: [] }
   }.freeze
   # "Atende" is about the team as often as about a product: a capacity word
@@ -62,7 +65,10 @@ class AiAgents::Guard::Attributes
   COVERAGE = /\b(entregamos|entrega|entregam|atendemos|cobrimos|chegamos|levamos)\b/
   PLACE = /\b(?:em|no|na|nos|nas|para|pra|ate|até|ao)\s+((?:\p{Lu}[\p{L}'-]+)(?:\s+(?:de|do|da)?\s*\p{Lu}[\p{L}'-]+)*)/
   # Sentences that ask, or say the agent will check, state nothing.
-  HEDGE = /\b(confirm\w*|verific\w*|consult\w*|nao (sei|tenho|temos|encontrei|consigo)|preciso ver|vou ver|depend\w+|sem saber|nao opin\w+)\b/
+  HEDGE = /\b(confirm\w*|verific\w*|consult\w*|nao\s(sei|tenho|temos|encontrei|consigo|diz|informa|especifica|fala)|
+             preciso\sver|vou\sver|depend\w+|sem\ssaber|nao\sopin\w+)\b/x
+
+  RESTATED = 0.7
 
   # sources: the prompt registry (AiAgents::PromptBuilder#sources); known_names:
   # names that are not places (customer, agent, company).
@@ -93,8 +99,13 @@ class AiAgents::Guard::Attributes
   # nothing in the reply says so: "pode sim, aceitamos até 25 kg". Whatever the verb.
   def ignores_limit?(reply)
     plain = AiAgents::TextMatch.normalize_keeping_marks(reply)
+    return over_limit?(plain) if plain.match?(YES)
     return false if plain.match?(OVER) || plain.match?(HEDGE)
 
+    over_limit?(plain)
+  end
+
+  def over_limit?(plain)
     limits = limits_in(plain)
     measures(AiAgents::TextMatch.normalize_keeping_marks(@customer_text), QUANTITY).any? { |number, kind| number > limits.fetch(kind, number) }
   end
@@ -127,7 +138,16 @@ class AiAgents::Guard::Attributes
     stated = stated_quantities(statement)
     return true unless statement.characteristic? || (statement.products.any? && stated.any?)
 
-    supported?(statement, stated, support_texts(statement.products))
+    texts = support_texts(statement.products)
+    supported?(statement, stated, texts) || texts.any? { |text| restates?(sentence, text) }
+  end
+
+  # The same information in other words: every number is in that text, and most of the words.
+  def restates?(sentence, text)
+    return false unless (sentence.scan(/\d+/) - text.to_s.scan(/\d+/)).empty?
+
+    words = AiAgents::TextMatch.stems(sentence)
+    words.size >= 3 && (words & AiAgents::TextMatch.stems(text)).size >= words.size * RESTATED
   end
 
   def statement(sentence)

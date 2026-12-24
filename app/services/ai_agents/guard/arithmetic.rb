@@ -5,7 +5,7 @@
 # by the customer or the reply, and fees verified in a company text.
 class AiAgents::Guard::Arithmetic
   WORKED_OUT = Regexp.union(
-    /diferenca|total|ao todo|somando|\bsomam?\b|\bjunt[oa]s?\b|\bconjunto\b|\btudo\b|\b(?:ficam?|saem) (?:em|por)\b|\bcustam\b/,
+    /diferenca|total|ao todo|\bou seja\b|somando|\bsomam?\b|\bjunt[oa]s?\b|\bconjunto\b|\btudo\b|\b(?:ficam?|saem) (?:em|por)\b|\bcustam\b/,
     /\bmais\b.*\b(?:da|dao|ficam?|ficaria|sai)\b/, /\b\d{1,2} ?x\b|\bparcela\b|\bsinal\b|\bentrada\b/
   )
   # Just as good when the sentence also says how many ("6 cadeiras ficam R$ 1.920,00").
@@ -14,7 +14,10 @@ class AiAgents::Guard::Arithmetic
   NUMBERS = AiAgents::Guard::Grounding::SPELLED
   MAX_ITEMS = 5
 
+  # sentence: with the amounts written; "R$ 140,00 dos jogos + R$ 60,00 de entrega" is a sum.
   def self.stated?(sentence)
+    return true if sentence.to_s.match?(/[+=]/)
+
     plain = AiAgents::TextMatch.normalize(sentence.to_s.gsub(AiAgents::Guard::Money::PATTERN, ' '))
     plain.match?(WORKED_OUT) || (plain.match?(MULTIPLIED) && plain.match?(COUNTED))
   end
@@ -48,11 +51,42 @@ class AiAgents::Guard::Arithmetic
   private
 
   def results
-    @results ||= @earlier + begin
-      prices = @mentions.all(@reply).map { |source, _| source.price.to_d }
-      pairs = prices.combination(2).flat_map { |first, second| [first + second, (first - second).abs] }
-      pairs + baskets + sums_of(@declared, from: 2) + prices.product(quantities).map { |price, quantity| price * quantity } + instalments + shares
-    end
+    @results ||= @earlier + worked + named_prices + baskets + sums_of(@declared, from: 2) + instalments + shares
+  end
+
+  # Pairs and multiples of the products the reply names.
+  def named_prices
+    prices = @mentions.all(@reply).map { |source, _| source.price.to_d }
+    pairs = prices.combination(2).flat_map { |first, second| [first + second, (first - second).abs] }
+    pairs + prices.product(quantities).map { |price, quantity| price * quantity }
+  end
+
+  # In steps, as a person would do it: each value with the increase or the discount the reply
+  # gives, times how many, plus the fees, and the percentage of that ("20% das 6 parcelas").
+  def worked
+    units = (products.map { |source| source.price.to_d } + @declared + @fees).uniq.first(MAX_ITEMS + 2)
+    changed = adjusted(units)
+    times = (units | changed).product(quantities).map { |unit, quantity| unit * quantity }
+    changed + times + adjusted(times) + parts_of(units + times) + times.product(@fees).map(&:sum)
+  end
+
+  def adjusted(amounts)
+    amounts.product(factors).map { |amount, factor| (amount * factor).round(2) }
+  end
+
+  def parts_of(amounts)
+    amounts.product(percents).map { |amount, percent| (amount * percent / 100).round(2) }
+  end
+
+  # Up or down as the reply says; whether the company wrote the percentage is checked apart.
+  def factors
+    plain = AiAgents::TextMatch.normalize(@reply)
+    signs = [(1 if plain.match?(/\b(?:acresc|adicion|a mais)/)), (-1 if plain.match?(/\b(?:descont|abat|a menos)/))].compact
+    percents.product(signs).map { |percent, sign| 1 + (sign * percent.to_d / 100) }
+  end
+
+  def percents
+    @reply.scan(/(\d{1,2})\s?%/).flatten.map(&:to_i).uniq
   end
 
   # Every product at the quantity written next to its name, or alone when none is; with
@@ -110,7 +144,6 @@ class AiAgents::Guard::Arithmetic
 
   # "O sinal é de 30%: R$ 780,00". Guard::Grounding checks that the company wrote the percentage.
   def shares
-    percents = @reply.scan(/(\d{1,2})\s?%/).flatten.map(&:to_i)
     bases = (products.map { |source| source.price.to_d } + @declared + @earlier).uniq
     bases.product(percents).map { |price, percent| (price * percent / 100).round(2) }
   end

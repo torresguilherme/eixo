@@ -6,9 +6,10 @@
 # Conditions: place, payment, minimum, audience, period. A value said twice, with and
 # without a condition, is two facts.
 class AiAgents::CommercialFacts
-  # values: [[kind, number]]; conditions: { place: ['curitiba'], ... }; inherited: the place
-  # comes from the sentence before; stems: what the text is about.
-  Fact = Struct.new(:value, :conditions, :inherited, :stems, :text, keyword_init: true)
+  # values: [[kind, number]]; conditions: { place: ['curitiba'], ... } or, for "nas outras
+  # cidades", { outside: ['curitiba'] }; inherited: the place comes from the sentence before;
+  # stems: what the text is about.
+  Fact = Struct.new(:value, :conditions, :inherited, :stems, :text, :source_id, keyword_init: true)
 
   WEEKDAYS = '(?:segunda|terca|quarta|quinta|sexta|sabado|domingo|feriado)s?'.freeze
   MONTHS = '(?:janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)'.freeze
@@ -50,23 +51,39 @@ class AiAgents::CommercialFacts
 
   # The question of an FAQ entry is part of what its answer is about.
   def read(source)
-    question, answer = source.kind == 'faq' ? source.text.split(/(?<=\?)\s*R:\s*/, 2) : [source.title.to_s, source.text]
+    question, answer, asked = parts(source)
     places = []
     answer.to_s.split(SENTENCE).compact_blank.flat_map do |sentence|
-      own = AiAgents::Places.in(sentence).presence || AiAgents::Places.in(source.kind == 'faq' ? question : '')
-      facts = facts_of(sentence, own.presence || places, question, inherited: own.empty?)
+      own = AiAgents::Places.found(sentence, known).map(&:first).presence || asked
       places = own if own.any?
-      facts
+      facts_of(sentence, places, question, inherited: own.empty?).each { |fact| fact.source_id = source.id }
     end
+  end
+
+  # [what it is about, the text, the places the question names]
+  def parts(source)
+    return [source.title.to_s, source.text, []] unless source.kind == 'faq'
+
+    question, answer = source.text.split(/(?<=\?)\s*R:\s*/, 2)
+    [question, answer, AiAgents::Places.in(question)]
+  end
+
+  # Places the company names anywhere, the area it works in first of all.
+  def known
+    @known ||= @sources.flat_map do |source|
+      area = source.id == 'P:service_area' ? source.text.scan(AiAgents::Places::NAME).map { |name| AiAgents::Places.canonical(name) } : []
+      area + AiAgents::Places.in(source.text)
+    end.uniq
   end
 
   def facts_of(sentence, places, topic, inherited:)
     values = self.class.values(sentence)
+    others = AiAgents::TextMatch.normalize(sentence).match?(AiAgents::Places::OTHERS)
     values.map do |value|
       part = values.many? ? part_of(sentence, value) : sentence
-      near = inherited ? places : (AiAgents::Places.nearest(sentence, value).presence || places)
+      near = inherited ? places : (AiAgents::Places.bound(sentence, value, known: known).presence || places)
       conditions = self.class.conditions(part)
-      conditions[:place] = near if near.any?
+      conditions[others ? :outside : :place] = near if near.any?
       Fact.new(value: value, conditions: conditions, inherited: inherited, text: sentence.strip,
                stems: AiAgents::TextMatch.stems("#{topic} #{sentence}"))
     end
