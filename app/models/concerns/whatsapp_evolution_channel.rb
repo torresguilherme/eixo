@@ -63,7 +63,7 @@ module WhatsappEvolutionChannel
   # their config unchanged for backward compatibility.
   def provider_config_for_display
     config = (provider_config || {}).to_h
-    return config unless provider == 'evolution'
+    return CredentialMask.mask_config(config) unless provider == 'evolution'
 
     config.except('api_url', 'api_key', 'webhook_token')
   end
