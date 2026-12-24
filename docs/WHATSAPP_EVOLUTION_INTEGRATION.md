@@ -60,11 +60,10 @@ Never expose the API key to the browser.
 ## Creating the inbox
 
 1. Go to **Settings → Inboxes → Add Inbox → WhatsApp**.
-2. Pick **Evolution API**.
-3. Enter only the inbox name. The Evolution **API URL** and **API key** come from
+2. Pick **WhatsApp via QR code**.
+3. Enter the inbox name and confirm the risks (`risk_acknowledged: true`, required by the API too). The Evolution **API URL** and **API key** come from
    the deployment (`EVOLUTION_API_URL` / `EVOLUTION_API_KEY`), so the pairing flow
-   never asks for them and the dashboard shows a warning about the risks of the
-   unofficial connection.
+   never asks for them.
 4. Submit. Chatwoot creates the Evolution instance, registers the webhook and
    returns a QR code. The WhatsApp phone number is not requested: Evolution only
    reports the paired number once the session is `open`, so Chatwoot captures it
@@ -75,7 +74,9 @@ Never expose the API key to the browser.
 
 The API key is stored in `Channel::Whatsapp#provider_config` and is never
 serialized back to the browser (`Channel::Whatsapp#provider_config_for_display`
-removes `api_key` and `webhook_token`).
+removes `api_key`, `webhook_token` and `api_url`). It is stored as plain JSON in the
+database. The generic inbox endpoints refuse to create an Evolution channel or to
+change its provider, number or connection data.
 
 ## Provider configuration keys
 
@@ -88,6 +89,7 @@ removes `api_key` and `webhook_token`).
 | `instance_name`  | Evolution instance name (`chatwoot-<account_id>-<random>`)     |
 | `webhook_token`  | Shared secret Chatwoot requires on inbound webhook requests    |
 | `connection_state` | Last connection state observed (`open`/`connecting`/`close`) |
+| `connection_state_at`, `connection_reason` | When it was observed and the reason code Evolution sent |
 
 ## Outbound (Chatwoot → WhatsApp)
 
@@ -160,6 +162,14 @@ message throughput does not turn into one profile request per message.
   instance-creation endpoint is admin-only and account-scoped
   (`Api::V1::Accounts::Evolution::InstancesController`).
 - The Evolution API key is never written to logs.
+
+## Failures and duplicates
+
+- Every request has a timeout. When a send gets no answer, the message is marked as
+  failed instead of being retried, because the server may already have delivered it.
+- A 401 close means the session was logged out; a 403 means WhatsApp denied access,
+  and EIXO pauses the inbox. See
+  [WHATSAPP_CONSENTIMENTO_E_CONTROLES.md](WHATSAPP_CONSENTIMENTO_E_CONTROLES.md).
 
 ## Limitations
 

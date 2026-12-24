@@ -6,6 +6,33 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+### Adicionado
+
+- WhatsApp: cada canal mostra se a conexão é oficial ou não oficial. O QR Code pede uma confirmação
+  dos riscos e traz o guia de [boas práticas](docs/CONECTAR_WHATSAPP_QR_CODE.md).
+- Aba **Conexão e envios** em cada canal de WhatsApp: estado da conexão, contagens do dia, limites,
+  horário, pausa manual e pausa por falhas, com aviso por e-mail aos administradores.
+- Consentimento para mensagens comerciais na ficha do contato e na conversa, com histórico e lista de
+  não contatar. Quem responde "sair" deixa de receber campanhas e automações
+  ([detalhes](docs/WHATSAPP_CONSENTIMENTO_E_CONTROLES.md)).
+
+### Alterado
+
+- Telas de acesso redesenhadas: entrar, criar conta, recuperar senha e confirmar e-mail. Os erros
+  aparecem junto ao formulário e separam senha incorreta, falta de conexão e excesso de tentativas.
+- Na escolha do WhatsApp, as conexões oficiais aparecem primeiro.
+- A Evolution API que não responde a tempo marca a mensagem como não enviada, em vez de repetir o
+  envio e arriscar uma mensagem duplicada.
+
+### Segurança
+
+- Entrar e criar conta não revelam mais se um e-mail já tem cadastro.
+- O endereço e a sessão da Evolution só vêm do servidor. Antes, um administrador podia apontar um
+  canal para um endereço interno ou para a sessão de outra empresa.
+- Os registros do servidor não guardam mais nome, telefone nem texto das mensagens de campanha.
+
+### Informações públicas
+
 - Site e README mostram a versão que está no ar em produção, com telas reais e uma página de
   [novidades](https://eixocrm.cv/novidades/).
 - Publicações terminam com `deploy/encerrar-publicacao.sh`, que atualiza e confere GitHub e site.
