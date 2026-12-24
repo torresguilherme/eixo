@@ -149,13 +149,20 @@ class AiAgents::Commerce::Values
   def direction(place)
     after, before = [place[:after][0, 40], "#{place[:header]} #{place[:before]}"].map { |text| AiAgents::TextMatch.normalize(text) }
     (nearest { |pattern| after.index(pattern) } || nearest { |pattern| before.rindex(pattern)&.then { |at| before.length - at } } ||
-      under(place[:heading]))&.first
+      under(place[:heading]) || alone_in(place[:line]))&.first
   end
 
   # "Descontos", over "Paisagista cadastrado tem 12% nas mudas".
   def under(heading)
     title = AiAgents::TextMatch.normalize(heading)
     nearest { |pattern| title.index(pattern) } if title.split.size <= 3
+  end
+
+  # A long text is read in passages, and the title may be in another one. "Os dois descontos não
+  # se somam", in the same paragraph, says it as well when nothing there says otherwise.
+  def alone_in(line)
+    plain = AiAgents::TextMatch.normalize(line)
+    [:off, 0] if plain.match?(/\bdescontos?\b/) && !plain.match?(ON) && !plain.match?(PART)
   end
 
   # [kind, how far]

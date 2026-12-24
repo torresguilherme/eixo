@@ -92,7 +92,7 @@ class AiAgents::Commerce::Settlement
   def codes(text)
     own = verified.any? ? 'altered_total' : 'uncalculated_total'
     { 'calculation_refused' => states_refused?(text), own => bypass.unproven(text).any? || contradicted?(text),
-      'wrong_context' => out_of_date(text).any? }
+      'wrong_context' => out_of_date(text).any? || calendar.misplaces_a_season?(text) }
       .compact_blank.keys | (bypass.price_as_total(text).any? ? ['uncalculated_total'] : [])
   end
 
@@ -103,7 +103,7 @@ class AiAgents::Commerce::Settlement
   # In words, for the model's second draft.
   def notes
     late = out_of_date(@reply).map { |value| "o valor de #{value.line.truncate(240).to_json} não é o do período do cliente" }
-    (refusals + late + bypass_notes + (contradicted?(reply) ? [CONTRADICTED] : [])).uniq.first(4)
+    (refusals + late + bypass_notes + (contradicted?(reply) ? [CONTRADICTED] : []) + season_notes).uniq.first(4)
   end
 
   # What to ask the customer, when that is all that is missing.
@@ -167,8 +167,16 @@ class AiAgents::Commerce::Settlement
     end
   end
 
+  def season_notes
+    calendar.misplaces_a_season?(@reply) ? ['o texto chama de temporada um mês que não é da temporada escrita pela empresa'] : []
+  end
+
   def closing
     AiAgents::Commerce::Closing.new(fill(@reply), verified: verified, marks: @marks, kase: @case).text
+  end
+
+  def calendar
+    @calendar ||= AiAgents::Commerce::Calendar.new(@values.texts)
   end
 
   def bypass

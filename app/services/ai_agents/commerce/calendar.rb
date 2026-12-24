@@ -24,6 +24,7 @@ class AiAgents::Commerce::Calendar
     DATE => ->(found) { [day(*found), day(*found)] },
     MONTH_ALONE => ->(found) { [day(1, found.first), day(31, found.first)] }
   }.freeze
+  SAID_TO_BE = /\b#{MONTH}\b[^.!?]{0,30}\b(?:e|sao|conta\w*|entra\w*|cai|caem|esta|estao)\b[^.!?]{0,15}#{SEASON}/
   DAY_SPAN = /\b#{DAY} (?:a|ate) (?:o |a )?#{DAY}\b/
   DAY_ALONE = /\b#{DAY}\b/
 
@@ -107,6 +108,15 @@ class AiAgents::Commerce::Calendar
   def days_of(season)
     @days ||= {}
     @days[season] ||= defined(season) || opposite(season)
+  end
+
+  # "Março e julho são alta temporada", when the company's is only in July.
+  def misplaces_a_season?(text)
+    AiAgents::TextMatch.normalize_keeping_marks(text).split(/(?<=[.;!?])\s/).any? do |sentence|
+      said = sentence[SAID_TO_BE]
+      days = days_of(said[SEASON]) if said && !said.match?(/\b(?:nao|fora|antes|depois)\b/)
+      days && said.scan(MONTH_ALONE).flatten.any? { |month| !self.class.dates(month).intersect?(days) }
+    end
   end
 
   private
