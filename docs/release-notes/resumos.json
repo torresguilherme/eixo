@@ -1,0 +1,23 @@
+{
+  "0.8.0-beta.21": "Segurança financeira: permissões e histórico no Financeiro, valores consistentes, Salesbot em página própria e avaliação do agente de IA com modelo real.",
+  "0.8.0-beta.20": "Maturidade do produto: primeiro acesso guiado até o primeiro Pix, permissões revistas, acessibilidade e português do Brasil.",
+  "0.8.0-beta.19": "Produtividade comercial: busca global, visões salvas e compartilhadas, campos personalizados, colunas, edição em massa e atalhos.",
+  "0.8.0-beta.18": "Unificação visual: componentes, cores e estados padronizados em todas as telas.",
+  "0.8.0-beta.17": "Continuidade comercial: da conversa à proposta, ao Pix e ao financeiro, com histórico no contato.",
+  "0.8.0-beta.16": "Central do agente de IA e revisão das sugestões pela equipe, para piloto controlado.",
+  "0.8.0-beta.15": "Agente de IA confiável: memória, conferência das respostas e testes com o modelo real.",
+  "0.8.0-beta.14": "Correção emergencial: o agente de IA não perde mais o fio da conversa.",
+  "0.8.0-beta.13": "Conversa legível a 1024 px e no celular; endereços inválidos sem tela em branco.",
+  "0.8.0-beta.12": "Botão principal visível no login, no cadastro e na recuperação de senha.",
+  "0.8.0-beta.11": "Painel abre quase duas vezes mais rápido (idiomas sob demanda, compressão Brotli); correções no recebível previsto e na exclusão de negociação.",
+  "0.8.0-beta.10": "Negociação com ações no topo, funil sem rolagem lateral, sugestões de próximo passo e menu em seções.",
+  "0.8.0-beta.9": "Formulários mais calmos, financeiro mais rápido, Início sem repetição e contraste no tema escuro.",
+  "0.8.0-beta.8": "Início com o trabalho do dia primeiro, funil mais denso, carregamento com esqueleto.",
+  "0.8.0-beta.7": "Cabeçalho único, telas vazias diretas, cantos e filtros padronizados.",
+  "0.8.0-beta.6": "Agente de IA respondendo no WhatsApp, modelos prontos por ramo, perguntas frequentes, jeito de falar e regras prontas; ícones mais concretos.",
+  "0.8.0-beta.5": "IA de qualquer provedor (OpenRouter, Claude, Gemini…) com modelo por autocompletar, sugestões nos campos de configuração e visual mais moderno.",
+  "0.8.0-beta.4": "Funil que segue o dinheiro (proposta aceita / Pix pago), Pix com um clique na conversa, linha do tempo única com resumo por IA, visões salvas, busca Ctrl+K de negociações e permissão por agente.",
+  "0.8.0-beta.3": "Negociação dentro da conversa, adição rápida, fechar arrastando, conversa nova vira negociação e telas vazias que explicam cada módulo.",
+  "0.8.0-beta.2": "Conexão de páginas do Facebook em apps Meta novos (Login do Facebook para Empresas).",
+  "0.8.0-beta.1": "Salesbot no CRM, robô de vendas visual, pacote por segmento no cadastro, baixa do Pix pelo padrão do Banco Central, guia do WhatsApp oficial e dependências sem vulnerabilidades conhecidas."
+}

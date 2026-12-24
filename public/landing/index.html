@@ -25,6 +25,9 @@
   <link rel="preload" href="assets/fontes/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fontes/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="landing.css">
+  <!-- dados:inicio (gerado por script/publico/sincronizar.mjs) -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"EIXO","applicationCategory":"BusinessApplication","operatingSystem":"Linux, Docker","softwareVersion":"0.8.0-beta.21","datePublished":"2026-12-23","url":"https://eixocrm.cv/","downloadUrl":"https://github.com/torresguilherme/eixo","releaseNotes":"https://eixocrm.cv/novidades/","license":"https://github.com/torresguilherme/eixo/blob/main/LICENSE","inLanguage":"pt-BR","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"}}</script>
+  <!-- dados:fim -->
   <script>document.documentElement.classList.add('ex-js');</script>
 </head>
 <body>
@@ -41,6 +44,7 @@
         <a href="#comparativo" data-i18n="nav.comparativo">Comparativo</a>
         <a href="#aberto" data-i18n="nav.aberto">Código aberto</a>
         <a href="#duvidas" data-i18n="nav.duvidas">Dúvidas</a>
+        <a href="/novidades/" data-i18n="nav.novidades">Novidades</a>
       </nav>
       <div class="ex-topo-acoes">
         <div class="ex-idiomas" role="group" aria-label="Idioma" data-i18n-attr="aria-label:idioma.rotulo">
@@ -73,6 +77,12 @@
             </a>
             <a href="#jornada" class="ex-btn ex-btn-contorno ex-btn-grande" data-i18n="hero.comoFunciona">Como funciona</a>
           </div>
+          <p class="ex-versao">
+            <!-- versao:inicio (gerado por script/publico/sincronizar.mjs) -->
+            <span data-i18n="versao.atual">Versão atual:</span> <a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.21" target="_blank" rel="noopener">0.8.0-beta.21</a> <span data-i18n="versao.beta">(beta, para pilotos)</span>
+            <!-- versao:fim -->
+            <a href="/novidades/" data-i18n="versao.novidades">Ver as novidades</a>
+          </p>
           <div class="ex-canais">
             <p class="ex-canais-rotulo" data-i18n="hero.canais">Conecta</p>
             <ul data-cascata>
@@ -83,7 +93,7 @@
         <div class="ex-hero-visual">
           <div class="ex-janela">
             <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.inbox">EIXO · caixa de entrada</span></div>
-            <img src="assets/app-inbox.webp" fetchpriority="high" alt="Caixa de entrada do EIXO com conversas de WhatsApp e e-mail e, ao lado, os dados do contato" width="1366" height="768" data-i18n-alt="alt.inbox">
+            <img src="assets/tela-conversas.webp" fetchpriority="high" alt="Caixa de entrada do EIXO com conversas de WhatsApp, chat do site e e-mail e, ao lado, os dados do contato e a negociação" width="1366" height="768" data-i18n-alt="alt.inbox">
           </div>
         </div>
       </div>
@@ -121,7 +131,7 @@
             <span class="ex-passo-num" aria-hidden="true">3</span><span class="ex-passo-nome" data-i18n="jor.3.nome">Proponha</span><span class="ex-passo-resumo" data-i18n="jor.3.resumo">Aceite por link, sem login</span>
           </button>
           <button type="button" role="tab" id="passo-cobre" aria-controls="etapa-cobre" aria-selected="false" tabindex="-1" class="ex-passo" data-aba="cobre">
-            <span class="ex-passo-num" aria-hidden="true">4</span><span class="ex-passo-nome" data-i18n="jor.4.nome">Cobre</span><span class="ex-passo-resumo" data-i18n="jor.4.resumo">Pix gerado pela proposta</span>
+            <span class="ex-passo-num" aria-hidden="true">4</span><span class="ex-passo-nome" data-i18n="jor.4.nome">Cobre</span><span class="ex-passo-resumo" data-i18n="jor.4.resumo">Pix a partir da proposta</span>
           </button>
           <button type="button" role="tab" id="passo-acompanhe" aria-controls="etapa-acompanhe" aria-selected="false" tabindex="-1" class="ex-passo" data-aba="acompanhe">
             <span class="ex-passo-num" aria-hidden="true">5</span><span class="ex-passo-nome" data-i18n="jor.5.nome">Acompanhe</span><span class="ex-passo-resumo" data-i18n="jor.5.resumo">Agenda, financeiro e relatórios</span>
@@ -141,12 +151,12 @@
             <ul class="ex-checks">
               <li data-i18n="jor.1.l1">Distribuição automática entre os atendentes</li>
               <li data-i18n="jor.1.l2">Respostas salvas e notas internas com @menção</li>
-              <li data-i18n="jor.1.l3">Agente de IA para as perguntas que se repetem</li>
+              <li data-i18n="jor.1.l3">Agente de IA que sugere respostas para a equipe revisar</li>
             </ul>
           </div>
           <div class="ex-janela">
             <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.inbox">EIXO · caixa de entrada</span></div>
-            <div class="ex-etapa-img"><img src="assets/app-inbox.webp" alt="Caixa de entrada com a lista de conversas, a conversa aberta e os dados do contato" loading="lazy" data-i18n-alt="alt.inbox2"></div>
+            <div class="ex-etapa-img"><img src="assets/tela-conversas.webp" alt="Caixa de entrada com a lista de conversas, a conversa aberta e os dados do contato" loading="lazy" data-i18n-alt="alt.inbox2"></div>
           </div>
         </div>
 
@@ -162,7 +172,7 @@
           </div>
           <div class="ex-janela">
             <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.funil">EIXO · funil de vendas</span></div>
-            <div class="ex-etapa-img"><img src="assets/app-pipeline.webp" alt="Quadro do funil com uma coluna por etapa, o total em reais e os cartões das negociações" loading="lazy" data-i18n-alt="alt.funil"></div>
+            <div class="ex-etapa-img"><img src="assets/tela-funil.webp" alt="Quadro do funil com uma coluna por etapa, o total em reais e os cartões das negociações" loading="lazy" data-i18n-alt="alt.funil"></div>
           </div>
         </div>
 
@@ -178,14 +188,14 @@
           </div>
           <div class="ex-janela">
             <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.proposta">EIXO · proposta</span></div>
-            <div class="ex-etapa-img ex-retrato"><img src="assets/app-proposta.webp" alt="Proposta comercial com os itens, o total e os botões de aprovar e recusar" loading="lazy" data-i18n-alt="alt.proposta"></div>
+            <div class="ex-etapa-img ex-retrato"><img src="assets/tela-proposta.webp" alt="Proposta comercial com os itens, o total e os botões de aprovar e recusar" loading="lazy" data-i18n-alt="alt.proposta"></div>
           </div>
         </div>
 
         <div class="ex-etapa" role="tabpanel" id="etapa-cobre" aria-labelledby="passo-cobre" data-painel="cobre" hidden>
           <div class="ex-etapa-texto">
-            <h3 data-i18n="jor.4.h">Aprovou? O Pix sai junto</h3>
-            <p data-i18n="jor.4.p">A proposta aceita gera um Pix copia-e-cola com QR Code e prazo de validade. A confirmação do pagamento chega por webhook ou pode ser marcada à mão.</p>
+            <h3 data-i18n="jor.4.h">Aprovou? O Pix sai da própria proposta</h3>
+            <p data-i18n="jor.4.p">Da proposta aceita você gera um Pix copia-e-cola com QR Code e prazo de validade, já ligado ao cliente e à negociação. A confirmação do pagamento chega por webhook ou pode ser marcada à mão.</p>
             <ul class="ex-checks">
               <li data-i18n="jor.4.l1">Cobrança enviada na conversa com o cliente</li>
               <li data-i18n="jor.4.l2">Validade e situação de cada Pix à vista</li>
@@ -194,7 +204,7 @@
           </div>
           <div class="ex-janela">
             <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.negocio">EIXO · negociação</span></div>
-            <div class="ex-etapa-img ex-recorte"><img src="assets/app-negocio.webp" alt="Negociação com a proposta aprovada, o andamento por etapa e os dados do cliente" loading="lazy" data-i18n-alt="alt.negocio"></div>
+            <div class="ex-etapa-img ex-recorte"><img src="assets/tela-pagamentos.webp" alt="Aba de propostas e pagamentos de uma negociação, com a proposta enviada e o Pix pendente" loading="lazy" data-i18n-alt="alt.negocio"></div>
           </div>
         </div>
 
@@ -210,7 +220,7 @@
           </div>
           <div class="ex-janela">
             <div class="ex-janela-barra" aria-hidden="true"><span class="ex-janela-url" data-i18n="janela.relatorios">EIXO · relatórios</span></div>
-            <div class="ex-etapa-img"><img src="assets/app-relatorios.webp" alt="Painel de relatórios com conversas, tempo de resposta, satisfação e gráficos" loading="lazy" data-i18n-alt="alt.relatorios"></div>
+            <div class="ex-etapa-img"><img src="assets/tela-relatorios.webp" alt="Relatórios de vendas com as metas do mês, a conversão por etapa e o resultado de cada vendedor" loading="lazy" data-i18n-alt="alt.relatorios"></div>
           </div>
         </div>
       </div>
@@ -239,7 +249,7 @@
             </li>
             <li>
               <p class="ex-antes"><span class="ex-sr" data-i18n="dif.antesSr">Com ferramentas soltas:</span> <span data-i18n="dif.3a">O cliente aprova por mensagem e alguém ainda precisa montar a cobrança.</span></p>
-              <p class="ex-depois"><span class="ex-sr" data-i18n="dif.depoisSr">Com o EIXO:</span> <span data-i18n="dif.3b">A proposta aprovada gera o Pix, e o pagamento entra sozinho no financeiro.</span></p>
+              <p class="ex-depois"><span class="ex-sr" data-i18n="dif.depoisSr">Com o EIXO:</span> <span data-i18n="dif.3b">O Pix sai da própria proposta, e o pagamento confirmado entra sozinho no financeiro.</span></p>
             </li>
             <li>
               <p class="ex-antes"><span class="ex-sr" data-i18n="dif.antesSr">Com ferramentas soltas:</span> <span data-i18n="dif.4a">Quando alguém sai da equipe, os contatos vão embora junto.</span></p>
@@ -264,9 +274,9 @@
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b data-i18n="mod.13.h">Tarefas</b><span data-i18n="mod.13.d">Prazo e responsável em cada negociação, com aviso na tela quando vence.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="m9 15 2 2 4-4"/></svg><b data-i18n="mod.3.h">Propostas</b><span data-i18n="mod.3.d">Aceite por link ou e-mail, com PDF e validade.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12Z"/><path d="M8.5 12h7"/></svg><b data-i18n="mod.4.h">Cobrança por Pix</b><span data-i18n="mod.4.d">Copia-e-cola e QR Code gerados a partir da proposta.</span></li>
-          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg><b data-i18n="mod.5.h">Financeiro</b><span data-i18n="mod.5.d">Contas, categorias e lançamentos, com totais por moeda.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg><b data-i18n="mod.5.h">Financeiro</b><span data-i18n="mod.5.d">Contas, categorias e lançamentos, com histórico de alterações e permissões por pessoa.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><b data-i18n="mod.6.h">Agenda</b><span data-i18n="mod.6.d">Compromissos do time, lembretes por e-mail e sincronia com o Google Agenda.</span></li>
-          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="m12 8 1.4 2.6L16 12l-2.6 1.4L12 16l-1.4-2.6L8 12l2.6-1.4Z"/></svg><b data-i18n="mod.7.h">Agente de IA</b><span data-i18n="mod.7.d">Responde o que se repete e passa o resto para uma pessoa.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="m12 8 1.4 2.6L16 12l-2.6 1.4L12 16l-1.4-2.6L8 12l2.6-1.4Z"/></svg><b data-i18n="mod.7.h">Agente de IA</b><span data-i18n="mod.7.d">Sugere respostas para a equipe revisar e enviar. O modo que responde sozinho ainda está em avaliação.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg><b data-i18n="mod.8.h">Automações e Salesbot</b><span data-i18n="mod.8.d">Robô de vendas visual: pergunta com botões, guarda a resposta, decide o caminho, espera e move a negociação. Para quando um atendente assume.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg><b data-i18n="mod.9.h">Relatórios</b><span data-i18n="mod.9.d">Atendimento, satisfação, conversão por etapa e resultado de cada vendedor.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><b data-i18n="mod.14.h">Metas de vendas</b><span data-i18n="mod.14.d">Meta mensal da equipe e de cada vendedor, com o progresso à vista.</span></li>
@@ -275,6 +285,10 @@
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4"/><circle cx="17" cy="16" r="4"/><path d="M17 14.2V16l1.2 1"/></svg><b data-i18n="mod.11.h">Consultas</b><span data-i18n="mod.11.d">Horários por profissional, ligados à ficha do cliente.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19V5"/><path d="M9 7h7"/></svg><b data-i18n="mod.12.h">Central de ajuda</b><span data-i18n="mod.12.d">Artigos públicos para o cliente resolver sozinho.</span></li>
           <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><b data-i18n="mod.16.h">API e webhooks</b><span data-i18n="mod.16.d">Avisam outros sistemas quando uma negociação é criada, ganha ou perdida.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><path d="M16 11h5M16 15h5M16 7h5"/></svg><b data-i18n="mod.17.h">Contatos e empresas</b><span data-i18n="mod.17.d">Ficha única com conversas, negociações, propostas e pagamentos.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><b data-i18n="mod.18.h">Busca global</b><span data-i18n="mod.18.d">Ctrl+K encontra contatos, negociações, propostas e páginas.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><b data-i18n="mod.19.h">Campos e visões próprias</b><span data-i18n="mod.19.d">Crie campos do seu negócio e salve filtros para você ou para a equipe.</span></li>
+          <li><svg class="ex-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0ZM12 16v5"/></svg><b data-i18n="mod.20.h">Integrações</b><span data-i18n="mod.20.d">Google Agenda, Slack, Shopify, Linear e aplicativos internos.</span></li>
         </ul>
 
         <div class="ex-movel" data-animar>
@@ -283,8 +297,8 @@
             <p data-i18n="mov.p">O EIXO abre no navegador do telefone. Numa visita, dá para consultar o histórico, responder o cliente e mudar a etapa da negociação ali mesmo.</p>
           </div>
           <div class="ex-movel-telas">
-            <img src="assets/phone-painel.webp" alt="Tela inicial no celular, com valores, tarefas e relatórios" loading="lazy" data-i18n-alt="alt.celPainel">
-            <img src="assets/phone-negocio.webp" alt="Negociação no celular, com os avisos e o andamento no funil" loading="lazy" data-i18n-alt="alt.celNegocio">
+            <img src="assets/celular-inicio.webp" alt="Tela inicial no celular, com as tarefas do dia e as conversas recentes" loading="lazy" data-i18n-alt="alt.celPainel">
+            <img src="assets/celular-conversa.webp" alt="Conversa com um cliente no celular" loading="lazy" data-i18n-alt="alt.celNegocio">
           </div>
         </div>
       </div>
@@ -455,7 +469,8 @@
           <div class="ex-terminal" role="img" aria-label="Comandos para instalar o EIXO com Docker" data-i18n-attr="aria-label:ab.terminal">
             <div class="ex-terminal-barra" aria-hidden="true"><span></span><span></span><span></span></div>
             <pre aria-hidden="true"><code><span class="ex-cmd">git clone https://github.com/torresguilherme/eixo.git &amp;&amp; cd eixo</span>
-<span class="ex-cmd">cp .env.example .env</span>   <span class="ex-cmt" data-i18n="ab.cmt">#  preencha domínio, e-mail e senhas</span>
+<span class="ex-cmd">cp .env.example .env</span>   <span class="ex-cmt" data-i18n="ab.cmt">#  preencha domínio, senhas e EIXO_IMAGE</span>
+<span class="ex-cmd">docker compose -f docker-compose.production.yaml run --rm rails bundle exec rails db:chatwoot_prepare</span>
 <span class="ex-cmd">docker compose -f docker-compose.production.yaml up -d</span></code></pre>
           </div>
           <a href="https://github.com/torresguilherme/eixo/blob/main/docs/DEPLOY_VPS.md" target="_blank" rel="noopener" class="ex-link-seta" data-i18n="ab.guia">Ler o guia de instalação na VPS</a>
@@ -463,9 +478,9 @@
         <div data-animar>
           <ul class="ex-controles" data-cascata>
             <li><b data-i18n="ab.1.h">Os dados ficam com você</b><span data-i18n="ab.1.d">Conversas, contatos e valores moram no seu servidor. Exporte quando quiser.</span></li>
-            <li><b data-i18n="ab.2.h">Cada pessoa vê o que precisa</b><span data-i18n="ab.2.d">Perfis de administrador, supervisor e operador, separados por time.</span></li>
-            <li><b data-i18n="ab.3.h">Ações registradas</b><span data-i18n="ab.3.d">Acessos e mudanças importantes ficam numa trilha de auditoria.</span></li>
-            <li><b data-i18n="ab.4.h">Pronto para a LGPD</b><span data-i18n="ab.4.d">O consentimento de cada contato fica guardado junto da ficha.</span></li>
+            <li><b data-i18n="ab.2.h">Cada pessoa vê o que precisa</b><span data-i18n="ab.2.d">Administradores e atendentes, com permissões próprias para o financeiro e as negociações.</span></li>
+            <li><b data-i18n="ab.3.h">Dinheiro com histórico</b><span data-i18n="ab.3.d">Cada lançamento guarda quem mudou, quando, e os valores de antes e depois.</span></li>
+            <li><b data-i18n="ab.4.h">Exportar e apagar</b><span data-i18n="ab.4.d">Baixe os contatos em planilha e apague o cadastro quando o cliente pedir.</span></li>
             <li><b data-i18n="ab.5.h">Código que pode ser auditado</b><span data-i18n="ab.5.d">Licença MIT: leia, adapte e contribua. Nada fica escondido.</span></li>
           </ul>
           <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener" class="ex-autor">
@@ -502,7 +517,7 @@
           </details>
           <details>
             <summary><span data-i18n="faq.5.q">Como funciona a cobrança por Pix?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.5.a">Quando o cliente aprova a proposta, o EIXO gera o Pix copia-e-cola e o QR Code com validade. A confirmação chega pelo webhook do seu banco no padrão da API Pix do Banco Central (Efí, Inter, Sicoob e outros) ou pode ser marcada à mão, e o valor entra no financeiro. A cobrança funciona sem banco integrado; a baixa automática exige cadastrar o endereço do EIXO como webhook da sua chave Pix.</p>
+            <p data-i18n="faq.5.a">Da proposta aprovada, você gera o Pix copia-e-cola e o QR Code com validade. A confirmação chega pelo webhook do seu banco no padrão da API Pix do Banco Central (Efí, Inter, Sicoob e outros) ou pode ser marcada à mão, e o valor entra no financeiro. A cobrança funciona sem banco integrado; a baixa automática exige cadastrar o endereço do EIXO como webhook da sua chave Pix.</p>
           </details>
           <details>
             <summary><span data-i18n="faq.6.q">Consigo trazer meus contatos?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
@@ -510,7 +525,7 @@
           </details>
           <details>
             <summary><span data-i18n="faq.7.q">Todo mundo vê todas as conversas?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
-            <p data-i18n="faq.7.a">Só se você quiser. Perfis de acesso e times definem o que cada pessoa enxerga.</p>
+            <p data-i18n="faq.7.a">Só se você quiser. Cada atendente vê as caixas de entrada de que participa. No funil, dá para mostrar só as próprias negociações.</p>
           </details>
           <details>
             <summary><span data-i18n="faq.9.q">Dá para ligar com outros sistemas?</span><span class="ex-mais" aria-hidden="true">+</span></summary>
@@ -553,7 +568,10 @@
         <a href="#comparativo" data-i18n="nav.comparativo">Comparativo</a>
         <a href="#aberto" data-i18n="nav.aberto">Código aberto</a>
         <a href="#duvidas" data-i18n="nav.duvidas">Dúvidas</a>
+        <a href="/novidades/" data-i18n="nav.novidades">Novidades</a>
+        <a href="https://github.com/torresguilherme/eixo/blob/main/docs/DEPLOY_VPS.md" target="_blank" rel="noopener" data-i18n="rodape.docs">Guia de instalação</a>
         <a href="https://github.com/torresguilherme/eixo" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/torresguilherme/eixo/releases" target="_blank" rel="noopener" data-i18n="rodape.versoes">Versões</a>
         <a href="https://www.linkedin.com/in/torresguilherme1/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://github.com/torresguilherme/eixo/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="rodape.licenca">Licença MIT</a>
         <a href="/privacidade/">Privacidade</a>

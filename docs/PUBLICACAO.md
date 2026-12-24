@@ -1,0 +1,59 @@
+# Publicar uma versão
+
+Uma publicação só termina quando GitHub e site mostram a versão que está no ar.
+
+## O que cada versão significa
+
+| Situação | Onde se vê |
+|---|---|
+| Em desenvolvimento | `package.json` e "Não lançado" no CHANGELOG |
+| Candidata | PR ou tag ainda fora de produção |
+| Disponível no GitHub | Tag `v*` com imagem no GHCR |
+| **Em produção** | `https://app.eixocrm.cv/api`. **É a fonte da verdade** |
+| Estável | Selo *Latest* do GitHub: última release sem `-beta` |
+
+Criar uma tag não muda README nem site. Eles só apresentam a versão que a aplicação diz estar
+rodando. Se o deploy falha, nada muda; se há rollback, a informação volta junto.
+
+## Passo a passo
+
+1. **Testes e CI** verdes no commit da versão. Escreva `docs/release-notes/vX.md`, para quem usa o
+   CRM, e a seção do CHANGELOG com a data.
+2. **Backup** do banco e dos anexos, com restauração testada.
+3. **Migrações** ensaiadas em uma cópia do banco.
+4. **Publicação controlada**, com autorização. Tag, imagem no GHCR e `deploy/app/atualizar.sh X`,
+   ou o roteiro próprio da versão.
+5. **Testes de fumaça:** login, telas principais, filas e logs.
+6. **Versão em produção** conferida em `/api`.
+7. a 11. **GitHub Releases, README, site, novidades e links:**
+   ```bash
+   ./deploy/encerrar-publicacao.sh
+   ```
+   O `atualizar.sh` já roda este passo. Em um roteiro próprio, rode à mão.
+12. **Registro** em `docs/BETA_XX_PUBLICACAO_CONTROLADA.md`.
+13. **Limpeza** do Docker, se preciso (abaixo).
+
+## O que é automático
+
+| Peça | Faz |
+|---|---|
+| `script/publico/sincronizar.mjs` | Escreve versão, selos, novidades e `versao.json` a partir da produção |
+| Workflow **Informações públicas** | Roda o script e grava na `main`. Todo dia confere tudo e falha se algo divergir |
+| `deploy/encerrar-publicacao.sh` | Cria a release que faltar, roda o workflow, publica o site da `main` e confere |
+| `script/publico/conferir.mjs` | Compara produção, GitHub e site e abre todos os links. Só lê |
+
+O GitHub não guarda credencial da VPS. O texto entre marcas `:inicio` e `:fim` é gerado: não edite à
+mão. O GitHub não dá o selo *Latest* a uma pré-release; por isso ele mostra a última estável, e o
+README e o site apontam a beta atual.
+
+## Limpeza segura do Docker
+
+Nunca use `docker system prune -a --volumes`. Na VPS há outros sistemas.
+
+- **Ficam sempre:** volumes, bancos, backups, a imagem no ar, a do rollback e tudo que não é do EIXO.
+- **Podem sair:** contêineres encerrados do `eixoapp`, imagens do EIXO anteriores ao rollback e cache
+  de build antigo (`docker builder prune --filter until=336h`).
+- Antes de apagar uma imagem, confirme que ela ainda existe no GHCR:
+  `docker manifest inspect ghcr.io/torresguilherme/eixo:X`. As versões 0.5.0, 0.6.0 e 0.7.0 **não
+  existem mais lá**: a única cópia está na VPS.
+- Apague pelo nome, uma a uma, e confira depois se os contêineres ativos são os mesmos.

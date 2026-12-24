@@ -1,0 +1,76 @@
+name: Informações públicas
+
+# Mantém README e arquivos do site com a versão que está no ar em produção.
+# A versão vem de app.eixocrm.cv/api, nunca de uma tag: criar a tag ou a release
+# não muda nada aqui. Sem credencial de deploy: o site é enviado pelo
+# deploy/encerrar-publicacao.sh, no computador de quem publica.
+#
+# O commit usa o GITHUB_TOKEN, que não dispara outros workflows (sem laço), e só
+# acontece quando algum arquivo muda.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 11 * * *'
+  pull_request:
+    paths:
+      - 'script/publico/**'
+      - 'public/landing/**'
+      - '.github/workflows/informacoes-publicas.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: informacoes-publicas-${{ github.ref }}
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node --test script/publico/
+
+  sincronizar:
+    needs: testes
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Atualizar com a versão em produção
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node script/publico/sincronizar.mjs
+      - name: Gravar na main, se mudou
+        run: |
+          git add README.md public/landing
+          git diff --cached --quiet && exit 0
+          versao=$(node -p "require('./public/landing/versao.json').producao")
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "docs(publico): apresentar a versão $versao, no ar em produção"
+          git push origin HEAD:main
+
+  # Todo dia, avisa por e-mail se site, GitHub e produção divergirem.
+  conferir:
+    needs: sincronizar
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node script/publico/conferir.mjs

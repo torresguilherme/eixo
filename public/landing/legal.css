@@ -12,3 +12,22 @@
 .ex-legal strong { color: var(--tinta); }
 .ex-legal-aviso { background: var(--concreto); border-radius: var(--raio); padding: 20px 24px; margin-top: 24px; }
 .ex-rodape-base a { color: inherit; }
+
+/* Novidades: uma versão por linha, a atual aberta. */
+.ex-novas { border-top: 1px solid var(--linha); }
+.ex-nova { border-bottom: 1px solid var(--linha); scroll-margin-top: 88px; }
+.ex-nova summary { position: relative; display: block; padding: 20px 32px 20px 0; cursor: pointer; list-style: none; }
+.ex-nova summary::-webkit-details-marker { display: none; }
+.ex-nova summary::after { content: '+'; position: absolute; right: 4px; top: 18px; font-size: 22px; line-height: 1; color: var(--suave); }
+.ex-nova[open] summary::after { content: '−'; }
+.ex-nova summary:focus-visible { outline: 2px solid var(--laranja-texto); outline-offset: 2px; border-radius: 4px; }
+.ex-nova-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ex-nova-titulo b { font-family: var(--f-titulo); font-size: 20px; font-weight: 600; color: var(--tinta); }
+.ex-nova-titulo time { font-size: 15px; color: var(--suave); }
+.ex-nova-resumo { display: block; margin-top: 4px; font-size: 16px; line-height: 1.6; color: var(--texto); }
+.ex-nova-corpo { padding-bottom: 32px; overflow-wrap: anywhere; }
+.ex-nova[open] .ex-nova-resumo { display: none; }
+.ex-nova-corpo h3 { font-family: var(--f-titulo); font-size: 18px; margin: 28px 0 8px; color: var(--tinta); }
+.ex-nova-corpo > p { margin-top: 12px; }
+.ex-nova-corpo code { font-size: .9em; }
+.ex-novas-antes { margin-top: 32px !important; }

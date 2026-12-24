@@ -75,6 +75,9 @@ A imagem é publicada pelo workflow **Publish Docker image** a cada tag `v*`, ou
 quando ele é disparado manualmente no GitHub. Se o pacote no GHCR for privado,
 rode antes `docker login ghcr.io` com um token que tenha `read:packages`.
 
+`latest` é a última versão **estável**. Para usar a beta atual, escreva o número
+dela no lugar de `latest`; ele está na [tabela de versões](../README.md#versões).
+
 **Servidor com 4 GB ou mais:** dá para compilar no próprio servidor:
 
 ```sh
@@ -172,8 +175,8 @@ restaurado não é garantia.
 
 Antes de atualizar, anote a versão em uso (`EIXO_IMAGE` no `.env`) e faça um
 backup na hora (`run --rm backup now`). Prefira fixar a versão em vez de
-`latest`. As imagens publicadas recebem o número da versão, por exemplo
-`ghcr.io/torresguilherme/eixo:0.8.0-beta.19`.
+`latest`. As imagens publicadas recebem o número da versão, como na
+[tabela de versões](../README.md#versões).
 
 Se a versão nova der problema:
 

@@ -6,6 +6,11 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+- Site e README mostram a versão que está no ar em produção, com telas reais e uma página de
+  [novidades](https://eixocrm.cv/novidades/).
+- Publicações terminam com `deploy/encerrar-publicacao.sh`, que atualiza e confere GitHub e site.
+  Passo a passo em [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
+
 ## [0.8.0-beta.21] — 2026-12-23
 
 Mais segurança para o dinheiro da empresa, Salesbot em página própria e uma
