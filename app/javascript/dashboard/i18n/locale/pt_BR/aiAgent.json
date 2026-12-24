@@ -1081,7 +1081,8 @@
         "city": "cidade",
         "payment": "forma de pagamento",
         "audience": "tipo de cliente",
-        "product": "qual produto"
+        "product": "qual produto",
+        "size": "peso ou tamanho"
       },
       "PARTIAL": "Subtotal conferido: {total}",
       "ADDED": "incluído pelo EIXO",

@@ -12,6 +12,7 @@ en:
         audience: 'So I can work it out, are you already a customer or registered with us?'
         age: 'So I can work it out, what is the age?'
         product: 'So I can work it out, which of the options do you want?'
+        size: 'So I can work it out, what is the weight or the size?'
       pending: 'This amount may still change: %{written}'
       total: 'The total is %{total}.'
       so_far: 'So far, it comes to %{total}.'

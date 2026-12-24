@@ -12,6 +12,7 @@ pt_BR:
         audience: 'Para calcular certinho, você já é nosso cliente ou tem algum cadastro com a gente?'
         age: 'Para calcular certinho, qual é a idade?'
         product: 'Para calcular certinho, qual das opções você quer?'
+        size: 'Para calcular certinho, qual é o peso ou o tamanho?'
       pending: 'Esse valor ainda pode mudar: %{written}'
       total: 'O total fica em %{total}.'
       so_far: 'Até aqui, o valor fica em %{total}.'

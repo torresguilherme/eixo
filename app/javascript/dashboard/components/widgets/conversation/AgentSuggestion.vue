@@ -6,6 +6,7 @@ import { BUS_EVENTS } from 'shared/constants/busEvents';
 import ConversationAPI from 'dashboard/api/conversations';
 import Button from 'dashboard/components-next/button/Button.vue';
 import CalculationList from 'dashboard/routes/dashboard/settings/aiAgent/components/CalculationList.vue';
+import { useRunLabels } from 'dashboard/routes/dashboard/settings/aiAgent/useRunLabels';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 
 const props = defineProps({
@@ -14,6 +15,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const { checksText } = useRunLabels();
 const { run, abort } = useAbortableRequest();
 const available = ref(false);
 const suggestion = ref(null);
@@ -181,7 +183,13 @@ onUnmounted(() => {
         <li v-for="source in suggestion.sources" :key="source.code">
           {{ source.title }}
         </li>
-        <li v-for="code in suggestion.guard_codes" :key="code">{{ code }}</li>
+        <li v-if="suggestion.guard_codes?.length">
+          {{
+            t('AI_AGENT.RUNS.CHECKED', {
+              list: checksText(suggestion.guard_codes),
+            })
+          }}
+        </li>
       </ul>
     </details>
     <div v-if="!generating" class="flex flex-wrap gap-2">

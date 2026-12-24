@@ -3,7 +3,7 @@
 class AiAgents::Commerce::Evidence
   # What the customer still had to say, as the screens and the ready questions name it.
   MISSING = { 'idade' => 'age', 'periodo' => 'period', 'dia da semana' => 'weekday', 'cidade' => 'city', 'forma de pagamento' => 'payment',
-              'tipo de cliente' => 'audience', 'produto' => 'product' }.freeze
+              'tipo de cliente' => 'audience', 'produto' => 'product', 'medida' => 'size' }.freeze
 
   def self.of(result)
     { calculations: Array(result.settlement&.quotes&.values).map { |quote| new(quote).as_json }, lookups: Array(result.lookups) }.compact_blank

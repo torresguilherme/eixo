@@ -1081,7 +1081,8 @@
         "city": "city",
         "payment": "payment method",
         "audience": "kind of customer",
-        "product": "which product"
+        "product": "which product",
+        "size": "weight or size"
       },
       "PARTIAL": "Checked subtotal: {total}",
       "ADDED": "included by EIXO",

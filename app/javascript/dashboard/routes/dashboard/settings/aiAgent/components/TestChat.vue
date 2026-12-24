@@ -15,7 +15,7 @@ const props = defineProps({
 
 const emit = defineEmits(['restart']);
 const { t } = useI18n();
-const { reasonText } = useRunLabels();
+const { reasonText, checksText } = useRunLabels();
 const messages = ref([]);
 const draft = ref('');
 const thinking = ref(false);
@@ -305,7 +305,7 @@ watch(() => props.resetKey, restart);
             </template>
             <template v-if="message.diagnostics.codes?.length">
               <dt>{{ t('AI_AGENT.TEST.DIAG.BLOCKED') }}</dt>
-              <dd>{{ message.diagnostics.codes.join(', ') }}</dd>
+              <dd>{{ checksText(message.diagnostics.codes) }}</dd>
             </template>
           </dl>
           <CalculationList

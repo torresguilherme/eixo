@@ -4,6 +4,7 @@ import TestChat from '../TestChat.vue';
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     t: (key, params) => (params ? `${key}:${JSON.stringify(params)}` : key),
+    te: () => true,
   }),
 }));
 
@@ -141,6 +142,6 @@ describe('TestChat', () => {
     expect(details).toContain('"input":900');
     expect(details).toContain('"count":1');
     expect(details).toContain('C1');
-    expect(details).toContain('unverified_amount');
+    expect(details).toContain('AI_AGENT.RUNS.CHECKS.UNVERIFIED_AMOUNT');
   });
 });

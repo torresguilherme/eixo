@@ -160,6 +160,9 @@ const review = async () => {
 
 const { reasonText, checksText } = useRunLabels();
 
+// One document gives several passages: its name is shown once.
+const titlesOf = sources =>
+  [...new Set(sources.map(source => source.title))].join(', ');
 const timestamp = value => new Date(value).toLocaleString(interfaceLocale());
 onMounted(() => load());
 </script>
@@ -302,22 +305,14 @@ onMounted(() => load());
             class="m-0 break-words"
           >
             {{ t('AI_AGENT.CENTRAL.LAB.RETRIEVED') }} ·
-            {{
-              detail.evidence.retrieved_sources
-                .map(source => source.title)
-                .join(', ')
-            }}
+            {{ titlesOf(detail.evidence.retrieved_sources) }}
           </p>
           <p
             v-if="detail.evidence.cited_sources?.length"
             class="m-0 break-words"
           >
             {{ t('AI_AGENT.CENTRAL.LAB.CITED') }} ·
-            {{
-              detail.evidence.cited_sources
-                .map(source => source.title)
-                .join(', ')
-            }}
+            {{ titlesOf(detail.evidence.cited_sources) }}
           </p>
           <CalculationList
             :calculations="detail.evidence.calculations"

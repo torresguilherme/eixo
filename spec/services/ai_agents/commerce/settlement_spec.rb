@@ -33,10 +33,16 @@ RSpec.describe AiAgents::Commerce::Settlement do
             expect(reasons).to include(entry['refused'] || entry['asks'])
             expect(settlement.reply).to include('{{t1}}')
             expect(settlement.missing).to(include(entry['asks'])) if entry['asks']
+            expect(AiAgents::Commerce::Evidence::MISSING).to(include(entry['asks'])) if entry['asks']
           end
         end
       end
     end
+  end
+
+  it 'has a question ready for each thing that may be missing' do
+    questions = AiAgents::Commerce::Evidence::MISSING.values.product(%i[pt_BR en])
+    expect(questions.reject { |key, locale| I18n.exists?("ai_agents.commerce.ask.#{key}", locale) }).to be_empty
   end
 
   it 'tells beside the total what the company charges from everybody' do
