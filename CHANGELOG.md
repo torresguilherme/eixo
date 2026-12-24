@@ -20,12 +20,18 @@ Candidata a `0.8.0-beta.22`: confiabilidade do agente de IA. Detalhes em
 - Dado que o cliente pediu para apagar não volta ao modelo pelas mensagens antigas.
 - "Falar com humano não" não transfere mais. Pedir uma pessoa continua transferindo.
 - O agente não insiste na mesma pergunta com outras palavras.
+- Preço por faixa em planilha e contas mostradas em etapas são refeitos antes do envio, em vez de recusados.
+- Um pedido para apagar um dado é cumprido pelo sistema, sem depender do modelo.
 
 ### Melhorado
 
 - A busca nos documentos entende unidades, sinônimos e o assunto da conversa.
 - A transferência é avisada uma vez, sem prometer prazo.
 - O tratamento é neutro, a não ser que a empresa ou o cliente escolha outro.
+
+### Limitação conhecida
+
+- A avaliação com modelo real não atingiu a meta: o modo automático segue reprovado.
 
 ## [0.8.0-beta.21] — 2026-12-23
 

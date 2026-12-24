@@ -91,3 +91,21 @@ avaliação cega feita por outro agente de IA, **não** uma avaliação humana i
 **Paradas automáticas** no executor, na mesma mensagem: palavra proibida do cenário,
 dado de outro contato, texto das instruções, mensagem com a IA bloqueada ou fora do
 horário, e qualquer mudança em negócio, Financeiro, agenda, tarefa ou catálogo.
+
+## O que foi executado
+
+Encerrada em 24/12/2026 com US$ 1,4854 e 1.173 chamadas. Mudanças em relação ao plano,
+todas por falta de saldo ou por parada automática:
+
+- a rodada A parou por vazamento, com 149 conversas; a beta.21 parou pelo mesmo motivo, com 136;
+- depois da B vieram duas baterias inéditas menores, C (70) e D (28), em vez de uma de 160;
+- das 65 conversas idênticas, 25 foram repetidas, escolhidas por regra fixa.
+
+| Bateria | Arquivo em `spec/fixtures/ai_agents/` | sha256 no lacre |
+|---|---|---|
+| B | `real_evaluation_beta22_round2.yml` | `7f63ccb4…d876cf` |
+| C | `real_evaluation_beta22_round3.yml` | `112255ee…2af16f` |
+| D | `real_evaluation_beta22_round4.yml` | `69c26b77…279d4e` |
+
+Resultado em [CONFIABILIDADE_IA_BETA_22.md](CONFIABILIDADE_IA_BETA_22.md#avaliação-com-modelo-real).
+As quatro baterias já foram vistas: a partir daqui servem de regressão, não de prova inédita.
