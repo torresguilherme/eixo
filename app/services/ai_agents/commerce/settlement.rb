@@ -24,9 +24,9 @@ class AiAgents::Commerce::Settlement
     check_asked
   end
 
-  # The text of the model with the results in it, and what the total still depends on.
+  # The text of the model with the results in it, and what it left out (AiAgents::Commerce::Closing).
   def reply
-    [fill(@reply), pending_note].compact.join(' ')
+    [fill(@reply), closing].compact_blank.join(' ')
   end
 
   def fill(text)
@@ -55,6 +55,16 @@ class AiAgents::Commerce::Settlement
   # Amounts the reply may state, or none when nothing was calculated.
   def proven
     computed + values_used.reject(&:percent?).map(&:amount)
+  end
+
+  # How many of what and for how long, in the calculations that hold.
+  def counts
+    verified.flat_map(&:lines).flat_map { |line| [line.quantity, line.times] }.uniq
+  end
+
+  # The customer asked for a total and the answer has no calculation at all.
+  def owed?
+    @quotes.empty? && AiAgents::Commerce::Need.new(values: @values, kase: @case).calculation?
   end
 
   def discounted?
@@ -128,19 +138,8 @@ class AiAgents::Commerce::Settlement
     end
   end
 
-  # "O valor ainda pode mudar: aos domingos há acréscimo de 30%", in the company's words.
-  def pending_note
-    text = fill(@reply)
-    open = verified.select { |quote| amounts_in(amounts(text), quote.total) }.flat_map { |quote| Array(quote.pending) }.uniq
-    return if open.empty?
-
-    I18n.t('ai_agents.commerce.pending', written: open.map { |value| written(value) }.uniq.first(2).join(' '), locale: :pt_BR)
-  end
-
-  def written(value)
-    text = value.row ? "#{value.subject}, #{value.header}: #{fill("{{#{value.code}}}")}" : value.line.squish
-    text = [value.heading, value.clause].compact.join(': ') if text.length > 220
-    text.sub(/\AP: .*?\? R: /, '').then { |line| line.match?(/[.!?]\z/) ? line : "#{line}." }
+  def closing
+    AiAgents::Commerce::Closing.new(fill(@reply), verified: verified, marks: @marks, kase: @case).text
   end
 
   def bypass

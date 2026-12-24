@@ -13,6 +13,8 @@ en:
         age: 'So I can work it out, what is the age?'
         product: 'So I can work it out, which of the options do you want?'
       pending: 'This amount may still change: %{written}'
+      total: 'The total is %{total}.'
+      so_far: 'So far, it comes to %{total}.'
     handoff_confirmation: 'I have passed your message to our team, who will continue from here.'
     handoff_note: '%{name} (AI agent) handed this conversation to the team. Reason: %{reason}'
     attachment: '[The customer sent an attachment: %{type}]'

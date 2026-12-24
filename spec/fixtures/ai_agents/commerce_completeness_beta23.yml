@@ -19,6 +19,13 @@ companies:
     products: [["Curso de torno (mensalidade)", 310, null], ["Curso de modelagem (mensalidade)", 240, null], ["Avental", 45, null]]
     files:
       - ["condicoes.txt", "Condições\n\nQuem fecha 3 meses ou mais tem 10% de desconto na mensalidade.\n\nA taxa de queima é de R$ 8 por peça e é cobrada à parte."]
+  obra:
+    name: Locadora Serra Azul
+    about: "Locação de equipamentos em Bauru - SP."
+    settings: {payment_methods: "Pix ou cartão."}
+    faq: [["Tem taxa além da diária?", "Sim. Toda locação de andaime tem uma taxa de montagem obrigatória de R$ 70, cobrada uma vez."]]
+    products: [["Lixadeira de teto (diária)", 65, null], ["Andaime tubular, peça (diária)", 4, null]]
+    files: []
 cases:
   - {id: k01, co: piscina, say: ["limpeza de 2 piscinas pequenas em Delta, quanto fica?"], lines: [["Limpeza de piscina pequena", "130|pequena", 2, 1]], reply: "As 2 limpezas ficam em {{t1}}.", total: 290, added: 1}
   - {id: k02, co: piscina, say: ["limpeza de 2 piscinas pequenas em Uberaba, quanto fica?"], lines: [["Limpeza de piscina pequena", "130|pequena", 2, 1]], reply: "As 2 limpezas ficam em {{t1}}.", total: 260, added: 0}
@@ -34,3 +41,5 @@ cases:
   - {id: k12, co: curso, say: ["2 aventais, quanto?"], lines: [["Avental", "45|Avental", 2, 1]], reply: "Os 2 aventais ficam em {{t1}}.", total: 90, added: 0}
   - {id: k13, co: curso, say: ["quanto fica o curso por 2 meses?"], lines: [["Curso de torno", "310|torno", 2, 1]], reply: "Fica em {{t1}}.", asks: produto}
   - {id: k14, co: curso, say: ["torno por 1 mês e 2 aventais"], lines: [["Curso de torno", "310|torno", 1, 1]], reply: "O curso de torno fica em {{t1}}.", refused: o cliente também pediu 2 avental}
+  - {id: k15, co: obra, say: ["lixadeira de teto por 2 dias, quanto fica?"], lines: [["Lixadeira de teto", "65|Lixadeira", 1, 2]], reply: "Fica em {{t1}}.", total: 130, added: 0, quiet: true}
+  - {id: k16, co: obra, say: ["20 peças de andaime por 5 dias, quanto fica?"], lines: [["Andaime tubular, peça", "4|Andaime", 20, 5]], reply: "Fica em {{t1}}.", total: 470, added: 1, quiet: true}

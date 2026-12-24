@@ -123,6 +123,27 @@ RSpec.describe AiAgents::Pipeline, :aggregate_failures do
     expect(result[:diagnostics][:calculations].sole[:lines].last).to include(added: true, price: '60.0')
   end
 
+  it 'shows the total the model asked for and did not write' do
+    provider.reply(reply: 'Oi! Deixa eu calcular pra você.', calculations: [total(line('kit louça', code('R$ 7,00'), 60))], consult: [])
+    expect(say('60 kits de louça, quanto fica?')[:reply]).to eq('Oi! Deixa eu calcular pra você. O total fica em R$ 420,00.')
+  end
+
+  it 'repeats the period of the calculation, said in an earlier message' do
+    provider.reply(reply: 'Os 80 kits por 4 dias ficam em {{t1}}.', consult: [],
+                   calculations: [total(line('kit louça', code('R$ 7,00'), 80, times: 4))])
+    messages = [['user', '60 kits de louça por 4 dias'], ['assistant', 'Certo!'], ['user', 'errei, são 80 kits']]
+    result = AiAgents::Sandbox.new(agent: agent, messages: messages.map { |role, text| { role: role, content: text } }, memory: {}).perform
+    expect(result[:reply]).to eq('Os 80 kits por 4 dias ficam em R$ 2.240,00.')
+    expect(result[:diagnostics][:codes]).to eq([])
+  end
+
+  it 'gives the total before asking who the customer is' do
+    provider.reply(reply: 'Consigo sim! Qual o nome completo de quem vai retirar?', asks: ['name'], calculations: [], consult: [],
+                   claims: [{ type: 'price', source: 'F1', product: 'kit louça', amount: 7.0, value: 'R$ 7,00' }])
+    provider.reply(reply: 'Fica {{t1}}.', calculations: [total(line('kit louça', code('R$ 7,00'), 60))], consult: [])
+    expect(say('60 kits de louça, me passa o valor total')[:reply]).to eq('Fica R$ 420,00.')
+  end
+
   it 'takes the quantity the customer corrected, also over two messages in a row' do
     old = [total(line('kit louça', code('R$ 7,00'), 60))]
     2.times { provider.reply(reply: 'Fica {{t1}}.', calculations: old, consult: []) }

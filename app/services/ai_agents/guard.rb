@@ -126,7 +126,11 @@ class AiAgents::Guard
     AiAgents::Guard::Grounding.new(sources: @context[:sources], customer_text: @context[:customer_text],
                                    verified_amounts: amounts, text_amounts: text_amounts,
                                    talk: { said: @context[:said], last_reply: Array(@context[:recent_replies]).last,
-                                           computed: settlement&.proven }).codes(reply)
+                                           computed: settlement&.proven, counts: settlement&.counts }).codes(names_written_out(reply))
+  end
+
+  def names_written_out(reply)
+    AiAgents::Guard::ShortNames.new(sources: @context[:sources], said: [@context[:said], @context[:customer_text]].join(' ')).expand(reply)
   end
 
   # A mark left in the text is refused in any conversation, priced or not.
@@ -144,7 +148,7 @@ class AiAgents::Guard
 
   def attribute_codes(parsed, reply)
     AiAgents::Guard::Attributes.new(sources: @context[:sources], customer_text: @context[:customer_text],
-                                    known_names: known_names(parsed), said: @context[:said]).codes(reply)
+                                    known_names: known_names(parsed), said: @context[:said]).codes(names_written_out(reply))
   end
 
   # What the reply commits the company to, says is done and says it has.

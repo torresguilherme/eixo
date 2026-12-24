@@ -19,6 +19,14 @@ class AiAgents::Commerce::Recorded
     lines.flat_map { |line| [[:money, line['price'].to_d], *line['adjust'].map { |adjust| [:percent, adjust['percent'].to_d] }] }.uniq
   end
 
+  def counts
+    lines.flat_map { |line| [line['quantity'], line['times']] }.compact.map(&:to_d).uniq
+  end
+
+  def owed?
+    false
+  end
+
   def discounted?
     lines.any? { |line| line['adjust'].any? { |adjust| adjust['kind'] == 'off' } }
   end

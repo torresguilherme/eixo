@@ -20,7 +20,7 @@ class AiAgents::Guard::Grounding
   SENTENCE_END = /(?<=[!?\n])|(?<=\.)(?!\d)/
 
   # talk: what was written before — said (by the customer, so far) and last_reply (the agent's);
-  # computed: amounts EIXO worked out itself (AiAgents::Commerce::Settlement).
+  # computed: amounts EIXO worked out itself, and counts: for how many (AiAgents::Commerce::Settlement).
   def initialize(sources:, customer_text:, verified_amounts:, text_amounts: [], talk: {})
     @sources = sources.values
     @source_text = @sources.map(&:text).join("\n")
@@ -30,6 +30,7 @@ class AiAgents::Guard::Grounding
     @text_amounts = text_amounts
     @last_reply = talk[:last_reply].to_s
     @computed = Array(talk[:computed])
+    @counts = Array(talk[:counts])
   end
 
   def codes(reply)
@@ -194,8 +195,13 @@ class AiAgents::Guard::Grounding
   def customer_durations
     words = AiAgents::TextMatch.normalize(@said).scan(/\b(#{SPELLED.keys.join('|')}) (dia|hora|semana|mes)(?:e?s)?\b/)
     days = @said.scan(/\b(\d+)\s*dias?\b/i).flatten.map(&:to_i)
-    durations(@customer_text) | words.map { |number, unit| "#{SPELLED[number]} #{unit}" } | ages |
+    durations(@customer_text) | words.map { |number, unit| "#{SPELLED[number]} #{unit}" } | ages | calculated_durations |
       days.flat_map { |count| ["#{count / 7} semana", "#{count / 30} mes"] }.reject { |text| text.start_with?('0 ') }
+  end
+
+  # "Errei, são 3", after "2 furadeiras por 4 dias": the calculation is for those 4 days.
+  def calculated_durations
+    durations(@said).select { |text| @counts.include?(text.to_i) }
   end
 
   # "E o irmão de 7?": the customer gave the age without the unit.

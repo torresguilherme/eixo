@@ -13,6 +13,8 @@ pt_BR:
         age: 'Para calcular certinho, qual é a idade?'
         product: 'Para calcular certinho, qual das opções você quer?'
       pending: 'Esse valor ainda pode mudar: %{written}'
+      total: 'O total fica em %{total}.'
+      so_far: 'Até aqui, o valor fica em %{total}.'
     handoff_confirmation: 'Já passei a sua mensagem para a equipe, que continua o atendimento por aqui.'
     handoff_note: '%{name} (agente de IA) passou esta conversa para a equipe. Motivo: %{reason}'
     attachment: '[O cliente enviou um anexo: %{type}]'

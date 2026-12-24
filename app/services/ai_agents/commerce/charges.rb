@@ -26,6 +26,8 @@ class AiAgents::Commerce::Charges
     obrigatória obrigatório todos pagam paga pago sempre parte fora vez única incluída inclusa incluso custa custo valor preço reais pedido
     evento conta sobre inscrição visita
   WORDS
+  # "Tem taxa além da diária?" is not about whatever is rented by the day.
+  PERIOD = AiAgents::TextMatch.stems('diária dia semana mês mensal mensalidade noite hora unidade peça pessoa casal').freeze
   LONGEST_NAME = 8
 
   def initialize(values:, kase:, conditions:)
@@ -87,9 +89,21 @@ class AiAgents::Commerce::Charges
   def fee(value, quote, own)
     problem = @conditions.problem(value, AiAgents::Commerce::Line.of(value), quote.lines)
     return (:possible if problem.kind == :unsure) if problem
-    return (:possible if own.match?(UNIVERSAL)) if someones_own?(value, quote)
+    return special(value, quote, own) if someones_own?(value, quote)
 
     own.match?(EACH) ? :possible : :certain
+  end
+
+  # With words of its own, it counts only when it is for everybody.
+  def special(value, quote, own)
+    return unless own.match?(UNIVERSAL)
+
+    of_these_goods?(value, quote) && !own.match?(EACH) ? :certain : :possible
+  end
+
+  # "Toda locação de andaime tem uma taxa obrigatória", in a calculation of an andaime.
+  def of_these_goods?(value, quote)
+    (AiAgents::TextMatch.stems(value.clause) - PLAIN - PERIOD).intersect?(quote.lines.flat_map(&:stems))
   end
 
   # "Pet paga taxa única": a case of its own, which nobody brought up.
@@ -123,7 +137,7 @@ class AiAgents::Commerce::Charges
   def of_another_product?(value, lines)
     named = AiAgents::TextMatch.stems([value.name, value.subject, value.heading, value.line].compact.join(' '))
     here = lines.flat_map { |line| line.stems + line.price.owner }
-    return false if named.intersect?(here.grep_v(/\A\d+\z/) - PLAIN)
+    return false if named.intersect?(here.grep_v(/\A\d+\z/) - PLAIN - PERIOD)
 
     owners.any? { |owner| (owner - here).intersect?(named) && owner.first(2).intersect?(named) }
   end
