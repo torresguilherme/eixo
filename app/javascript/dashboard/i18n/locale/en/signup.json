@@ -52,6 +52,24 @@
       "RESEND": "Resend verification email",
       "RESEND_SUCCESS": "Verification email sent. Please check your inbox.",
       "RESEND_ERROR": "Could not send verification email. Please try again."
+    },
+    "CONFIRMATION": {
+      "ALREADY_CONFIRMED": {
+        "TITLE": "Your email is already confirmed",
+        "DESCRIPTION": "Sign in with your email and password.",
+        "ACTION": "Sign in"
+      },
+      "INVALID": {
+        "TITLE": "This link no longer works",
+        "DESCRIPTION": "It may have expired or been replaced by a newer one. Enter your email to get another link.",
+        "ACTION": "Send a new link",
+        "SENT": "If this email is waiting for confirmation, a new link is on its way. Check your spam folder too."
+      },
+      "CONNECTION": {
+        "TITLE": "Could not confirm your email",
+        "DESCRIPTION": "The server did not answer. Check your connection and try again.",
+        "ACTION": "Try again"
+      }
     }
   }
 }

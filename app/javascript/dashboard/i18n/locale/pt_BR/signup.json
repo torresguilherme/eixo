@@ -52,6 +52,24 @@
       "RESEND": "Enviar novamente",
       "RESEND_SUCCESS": "Enviamos outra mensagem. Veja também a caixa de spam.",
       "RESEND_ERROR": "Não foi possível enviar agora. Tente novamente em instantes."
+    },
+    "CONFIRMATION": {
+      "ALREADY_CONFIRMED": {
+        "TITLE": "Seu e-mail já está confirmado",
+        "DESCRIPTION": "Entre com seu e-mail e sua senha.",
+        "ACTION": "Entrar"
+      },
+      "INVALID": {
+        "TITLE": "Este link não funciona mais",
+        "DESCRIPTION": "Ele pode ter expirado ou sido trocado por outro mais novo. Digite seu e-mail para receber um novo link.",
+        "ACTION": "Enviar novo link",
+        "SENT": "Se este e-mail estiver aguardando confirmação, um novo link chegará em instantes. Veja também a caixa de spam."
+      },
+      "CONNECTION": {
+        "TITLE": "Não foi possível confirmar seu e-mail",
+        "DESCRIPTION": "O servidor não respondeu. Verifique sua internet e tente novamente.",
+        "ACTION": "Tentar novamente"
+      }
     }
   }
 }

@@ -131,7 +131,9 @@ export const verifyPasswordToken = async ({ confirmationToken }) => {
     setAuthCredentials(response);
     return response.data.data;
   } catch (error) {
-    return throwErrorMessage(error);
+    const failure = new Error(parseAPIErrorResponse(error), { cause: error });
+    failure.errorCode = error.response?.data?.error_code;
+    throw failure;
   }
 };
 
