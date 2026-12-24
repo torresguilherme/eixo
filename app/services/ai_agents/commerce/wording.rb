@@ -81,12 +81,13 @@ class AiAgents::Commerce::Wording
     end
   end
 
-  # What it is worth, so far, with the word that says it is not the total.
+  # What it is worth, so far, with the word that says it is not the total. A fee or delivery already
+  # known is said too: left out, the customer would take the subtotal for everything there is.
   def so_far
     return [] if @quote.subtotal.nil?
     return [say('subtotal_one', line: single)] if single?
 
-    [*lines, *adjustments.first(discounts), say('subtotal', value: money(@quote.subtotal))]
+    [*lines, *adjustments.first(discounts), say('subtotal', value: money(@quote.subtotal)), *adjustments.drop(discounts)]
   end
 
   def discounts

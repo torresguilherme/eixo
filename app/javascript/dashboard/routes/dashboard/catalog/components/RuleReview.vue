@@ -170,10 +170,43 @@ const another = () => {
       <p v-if="current?.sourceChanged" class="m-0 mt-2 text-sm text-n-amber-11">
         {{ t('CATALOG.RULES.REVIEW.SOURCE_CHANGED') }}
       </p>
+      <Button
+        v-if="editing && canEdit && !rejecting && status === 'suggested'"
+        variant="link"
+        size="sm"
+        class="mt-3"
+        :label="t('CATALOG.RULES.REVIEW.DISMISS')"
+        @click="rejecting = true"
+      />
+    </section>
+
+    <section v-if="rejecting" class="grid gap-2 pt-4 border-t border-n-weak">
+      <h4 class="m-0 text-sm font-medium text-n-slate-12">
+        {{ t('CATALOG.RULES.REVIEW.WHY') }}
+      </h4>
+      <p v-if="message" role="alert" class="m-0 text-sm text-n-ruby-11">
+        {{ message }}
+      </p>
+      <Button
+        v-for="reason in ['outdated', 'duplicate', 'not_a_rule']"
+        :key="reason"
+        variant="outline"
+        color="slate"
+        justify="start"
+        :disabled="store.saving"
+        :label="t(`CATALOG.RULES.REJECT.${reason.toUpperCase()}`)"
+        @click="reject(reason)"
+      />
+      <Button
+        variant="ghost"
+        color="slate"
+        :label="t('CATALOG.COMMON.CANCEL')"
+        @click="rejecting = false"
+      />
     </section>
 
     <RuleForm
-      v-if="editing"
+      v-else-if="editing"
       :rule="current"
       :products="products"
       :categories="categories"
@@ -242,29 +275,8 @@ const another = () => {
         {{ message }}
       </p>
 
-      <section v-if="rejecting" class="grid gap-2 pt-4 border-t border-n-weak">
-        <h4 class="m-0 text-sm font-medium text-n-slate-12">
-          {{ t('CATALOG.RULES.REVIEW.WHY') }}
-        </h4>
-        <Button
-          v-for="reason in ['outdated', 'duplicate', 'not_a_rule']"
-          :key="reason"
-          variant="outline"
-          color="slate"
-          justify="start"
-          :disabled="store.saving"
-          :label="t(`CATALOG.RULES.REJECT.${reason.toUpperCase()}`)"
-          @click="reject(reason)"
-        />
-        <Button
-          variant="ghost"
-          color="slate"
-          :label="t('CATALOG.COMMON.CANCEL')"
-          @click="rejecting = false"
-        />
-      </section>
       <div
-        v-else-if="canEdit"
+        v-if="canEdit"
         class="flex flex-wrap gap-2 pt-4 border-t border-n-weak"
       >
         <Button

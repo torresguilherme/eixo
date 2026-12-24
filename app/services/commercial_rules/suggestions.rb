@@ -63,9 +63,9 @@ class CommercialRules::Suggestions
   def retire(origin, prints)
     from = @account.commercial_rule_revisions.where(arel_origin.eq(origin))
     from.where(status: 'suggested').where.not(fingerprint: prints).find_each do |revision|
-      revision.update!(status: 'rejected', closed_at: Time.current, source: revision.source.merge('rejected_as' => 'outdated'))
+      revision.update!(status: 'rejected', closed_at: Time.current, source: revision.source.merge('rejected_as' => 'left_document'))
     end
-    from.where(status: 'published').find_each do |revision|
+    from.where.not(status: 'suggested').find_each do |revision|
       print = revision.fingerprint || first_print(revision)
       gone = print.present? && prints.exclude?(print)
       revision.update!(source: revision.source.merge('gone' => gone)) if gone != (revision.source['gone'] == true)

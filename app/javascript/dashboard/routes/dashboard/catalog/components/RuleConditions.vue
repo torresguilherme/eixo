@@ -6,6 +6,7 @@ import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import MoneyInput from 'dashboard/components-next/input/MoneyInput.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
+import RuleSelect from './RuleSelect.vue';
 import {
   COMPARISONS,
   CONDITIONS,
@@ -55,7 +56,7 @@ const choices = computed(() => ({
 }));
 
 const add = field => {
-  if (field) conditions.value = [...conditions.value, blankCondition(field)];
+  conditions.value = [...conditions.value, blankCondition(field)];
 };
 const remove = field => {
   conditions.value = conditions.value.filter(
@@ -211,14 +212,13 @@ const errorOf = condition => props.errorFor(`conditions.${condition.field}`);
       </p>
     </fieldset>
 
-    <Select
+    <RuleSelect
       v-if="available.length"
-      model-value=""
-      class="w-full"
+      adds
       :options="available"
       :placeholder="t('CATALOG.RULES.FORM.ADD_CONDITION')"
       :aria-label="t('CATALOG.RULES.FORM.ADD_CONDITION')"
-      @update:model-value="add"
+      @add="add"
     />
   </section>
 </template>

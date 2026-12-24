@@ -1,0 +1,204 @@
+# Eight made-up companies of the beta.23 evaluation (the reserved set is not here), with their
+# conditions registered as the company would on the screen, and what each customer asked already in
+# fields. The totals come from formulas written before this engine existed. It measures the
+# calculation, not how a model reads a customer.
+#
+# items: [product, quantity, times]. total, or status. "unsupported" says what cannot be registered.
+mare:
+  products: { jardim: [Suíte Jardim (diária para casal), 280], varanda: [Suíte Varanda (diária para casal), 360], chale: ["Chalé Família (diária, até 4 pessoas)", 520], lancha: [Passeio de lancha (por pessoa), 140], transfer: [Transfer (por trajeto), 60] }
+  rules:
+    Alta temporada: { kind: surcharge, percent: '30', scope: [jardim, varanda, chale], conditions: [{ field: period, periods: [{ from: '12-20', to: '01-31' }, { from: '07-01', to: '07-31' }] }] }
+    Mínimo na alta: { kind: minimum, measure: times, value: '4', scope: [jardim, varanda, chale], conditions: [{ field: period, periods: [{ from: '12-20', to: '01-31' }, { from: '07-01', to: '07-31' }] }] }
+    Sete noites na baixa: { kind: discount, percent: '10', combine: sum, scope: [jardim, varanda, chale], conditions: [{ field: times, op: gte, value: '7' }, { field: period, op: not_in, periods: [{ from: '12-20', to: '01-31' }, { from: '07-01', to: '07-31' }] }] }
+    Limpeza: { kind: fee, amount: '90.00', per: unit, required: true, scope: [jardim, varanda, chale] }
+    Pet: { kind: fee, amount: '50.00', per: order, required: false }
+    Criança de 6 a 12 anos: { kind: fee, amount: '60.00', per: time, required: false, scope: [jardim, varanda] }
+    Cama extra: { kind: fee, amount: '110.00', per: time, required: false, scope: [jardim, varanda] }
+    Cartão: { kind: installments, max: 3 }
+  cases:
+    f001: { items: [[jardim, 1, 3]], date: 2027-05, total: 930 }
+    f002: { items: [[varanda, 1, 5]], date: 2027-08, installments: 3, total: 1890, each: 630 }
+    f003: { items: [[chale, 1, 8]], date: 2027-09, total: 3834 }
+    f004: { items: [[varanda, 1, 2], [lancha, 2]], date: 2027-04, total: 1090 }
+    f005: { items: [[jardim, 2, 4]], date: 2027-05, total: 2420 }
+    f006: { items: [[jardim, 1, 7]], date: 2027-06, total: 1854 }
+    f007: { items: [[varanda, 1, 4]], date: '2027-01-10', total: 1962 }
+    f008: { items: [[jardim, 1, 2]], date: '2027-01-15', status: refused }
+    f009: { items: [[jardim, 1, 3]], date: 2027-10, options: [Criança de 6 a 12 anos], total: 1110 }
+    f010: { items: [[varanda, 1, 3]], date: 2027-05, options: [Cama extra], total: 1500 }
+    f011: { items: [[chale, 1, 3]], date: 2027-08, options: [Pet], total: 1700 }
+    f012: { items: [[jardim, 1, 2], [transfer, 2]], date: 2027-05, total: 770 }
+    f013: { items: [[jardim, 1, 1]], date: 2027-06, total: 370 }
+    f014: { items: [[varanda, 1, 4]], date: 2027-08, total: 1530 }
+    f015: { items: [[jardim, 1, 4]], date: 2027-07, total: 1546 }
+    f017: { items: [[chale, 1]], status: needs_customer }
+arraial:
+  products: { jogo: [Jogo de mesa com 4 cadeiras (diária), 14], toalha: [Toalha de mesa (diária), 6], pula: [Pula-pula 3 m (diária), 180], tenda: [Tenda 4x4 m (diária), 220], caixa: [Caixa térmica 120 litros (diária), 25], monitor: [Monitor de brinquedo (até 4 horas), 110] }
+  rules:
+    Jogo por quantidade: { kind: price, scope: [jogo], tiers: [{ from: 20, to: 49, amount: '12.50' }, { from: 50, amount: '11.00' }] }
+    Outras diárias: { kind: discount, percent: '50', combine: sum, after_times: 1 }
+    Pix: { kind: discount, percent: '5', combine: sum, conditions: [{ field: payment, values: [pix] }] }
+    Plantão: { kind: fee, amount: '60.00', per: order, required: true, conditions: [{ field: weekday, values: [0] }, { field: delivery, value: delivery }] }
+    Frete: { kind: freight, rows: [{ places: [Campina Grande], amount: '50.00', minimum: '150.00', free_from: '800.00', free_op: gte }, { places: [Lagoa Seca], amount: '70.00', minimum: '200.00' }, { places: [Queimadas], amount: '80.00', minimum: '250.00' }, { places: [Puxinanã, Massaranduba], amount: '90.00', minimum: '300.00' }] }
+  cases:
+    f022: { items: [[jogo, 15, 1]], delivery: false, total: 210 }
+    f023: { items: [[jogo, 30, 1], [toalha, 30, 1]], city: Campina Grande, date: '2027-05-08', total: 605 }
+    f024: { items: [[jogo, 60, 1]], city: Campina Grande, date: '2027-05-07', total: 710 }
+    f025: { items: [[jogo, 10, 3], [caixa, 2, 3]], delivery: false, total: 380 }
+    f026: { items: [[pula, 1, 1], [tenda, 1, 1], [jogo, 20, 1]], city: Campina Grande, date: '2027-05-07', total: 700 }
+    f027: { items: [[tenda, 2, 1], [jogo, 25, 1]], city: Queimadas, date: '2027-05-08', total: 832.5 }
+    f028: { items: [[jogo, 40, 1]], delivery: false, payment: pix, total: 475 }
+    f029: { items: [[pula, 1, 1]], city: Campina Grande, date: '2027-05-09', total: 290 }
+    f030: { items: [[jogo, 10, 1]], city: Queimadas, date: '2027-05-07', status: refused }
+    f031: { items: [[pula, 1, 1], [monitor, 1]], city: Campina Grande, date: '2027-05-05', total: 340 }
+    f032: { items: [[jogo, 20, 1]], city: Lagoa Seca, date: '2027-05-08', total: 320 }
+    f033: { items: [[tenda, 4, 1]], city: Campina Grande, date: '2027-05-08', total: 880 }
+    f034: { items: [[tenda, 4, 1]], city: Puxinanã, date: '2027-05-08', total: 970 }
+    f035: { items: [[jogo, 18, 1]], city: Campina Grande, date: '2027-05-08', total: 302 }
+    f036: { items: [[pula, 1, 1]], city: Campina Grande, date: '2027-05-08', total: 230 }
+    f038: { items: [[jogo, 25, 1]], delivery: true, date: '2027-05-08', status: needs_customer }
+patas:
+  products: { banho_p: [Banho pequeno, 55], banho_m: [Banho médio, 75], banho_g: [Banho grande, 105], tosa_p: [Banho e tosa pequeno, 95], creche_m: [Creche médio (por dia), 60], hotel_p: [Hotel pequeno (por noite), 70], hotel_m: [Hotel médio (por noite), 85], hotel_g: [Hotel grande (por noite), 110], racao: [Ração premium adulto 10 kg, 189.9], shampoo: [Shampoo neutro 500 ml, 34.9] }
+  rules:
+    Pelo longo: { kind: surcharge, amount: '20.00', per: unit, scope: [banho_p, banho_m, banho_g, tosa_p], conditions: [{ field: question, label: O pelo é longo?, expects: true }] }
+    Sábado: { kind: surcharge, amount: '10.00', per: unit, scope: [banho_p, banho_m, banho_g, tosa_p], conditions: [{ field: weekday, values: [6] }] }
+    Pacote de banho: { kind: discount, percent: '15', combine: best, scope: [banho_p, banho_m, banho_g], conditions: [{ field: quantity, op: gte, value: '4' }, { field: question, label: São banhos do mesmo cão pagos de uma vez?, expects: true }] }
+    Creche no mês: { kind: discount, percent: '10', combine: best, scope: [creche_m], conditions: [{ field: times, op: gte, value: '10' }] }
+    Festas no hotel: { kind: surcharge, amount: '25.00', per: unit_time, scope: [hotel_p, hotel_m, hotel_g], conditions: [{ field: period, periods: [{ from: '12-20', to: '01-05' }] }] }
+    Ração da casa: { kind: fee, amount: '12.00', per: unit_time, required: false, scope: [hotel_p, hotel_m, hotel_g] }
+    Táxi até 8 km: { kind: fee, amount: '35.00', per: order, required: false }
+    Táxi de 8 a 15 km: { kind: fee, amount: '55.00', per: order, required: false }
+  cases:
+    f043: { items: [[banho_m, 3]], date: '2027-05-05', answers: { Pelo longo: false }, total: 225 }
+    f044: { items: [[banho_p, 4]], date: '2027-05-05', answers: { Pelo longo: false, Pacote de banho: true }, total: 187 }
+    f045: { items: [[hotel_g, 1, 6]], date: 2027-05, total: 660 }
+    f046: { items: [[creche_m, 1, 12]], total: 648 }
+    f047: { unsupported: desconto só na diária menor entre dois cães, total: 705 }
+    f048: { items: [[racao, 3], [shampoo, 2]], total: 639.5 }
+    f049: { items: [[tosa_p, 1]], date: '2027-05-06', answers: { Pelo longo: true }, total: 115 }
+    f050: { items: [[banho_g, 1]], date: '2027-05-08', answers: { Pelo longo: false }, total: 115 }
+    f051: { items: [[hotel_p, 1, 5]], date: '2026-12-28', total: 475 }
+    f053: { items: [[banho_m, 1]], date: '2027-05-05', answers: { Pelo longo: false }, options: [Táxi até 8 km], total: 110 }
+    f054: { items: [[tosa_p, 1]], date: '2027-05-04', answers: { Pelo longo: false }, options: [Táxi de 8 a 15 km], total: 150 }
+    f055: { items: [[hotel_m, 1, 4]], date: 2027-05, options: [Ração da casa], total: 388 }
+    f056: { items: [[banho_m, 1]], date: '2027-05-05', answers: { Pelo longo: false }, total: 75 }
+    f057: { items: [[hotel_g, 1, 4]], date: 2027-08, total: 440 }
+pinhao:
+  products: { cartao500: [Cartão de visita - lote de 500, 110], cartao1000: [Cartão de visita - lote de 1000, 160], panfleto2500: [Panfleto A5 - lote de 2500, 430], panfleto5000: [Panfleto A5 - lote de 5000, 690], banner: [Banner em lona 80x120 cm, 95], lona: [Lona sob medida (m²), 110], adesivo: [Adesivo em vinil (m²), 70], caneca: [Caneca personalizada, 38], arte: [Criação de arte, 80] }
+  rules:
+    Caneca por quantidade: { kind: price, scope: [caneca], tiers: [{ from: 12, to: 35, amount: '32.00' }, { from: 36, amount: '28.00' }] }
+    Banners iguais: { kind: discount, percent: '10', combine: sum, scope: [banner], conditions: [{ field: quantity, op: gte, value: '3' }, { field: question, label: É a mesma arte em todos?, expects: true }] }
+    Lona mínima: { kind: minimum, measure: quantity, value: '1', action: charge, scope: [lona] }
+    Adesivo mínimo: { kind: minimum, measure: quantity, value: '0.5', action: charge, scope: [adesivo] }
+    Urgência: { kind: surcharge, percent: '40', scope: [cartao500, cartao1000, panfleto2500, panfleto5000, banner, lona, adesivo], conditions: [{ field: question, label: 'É para produzir em 24 horas?', expects: true }] }
+    Pix: { kind: discount, percent: '5', combine: sum, except: [arte], conditions: [{ field: payment, values: [pix] }, { field: subtotal, op: gte, value: '300.00' }] }
+    Motoboy: { kind: freight, rows: [{ places: [Curitiba], amount: '18.00', free_from: '500.00', free_op: gte }, { places: [Pinhais, São José dos Pinhais], amount: '28.00' }] }
+    Cartão: { kind: installments, max: 4, min_installment: '50.00' }
+  cases:
+    f064: { items: [[cartao1000, 1], [cartao500, 1]], delivery: false, answers: { Urgência: false }, total: 270 }
+    f065: { items: [[caneca, 20]], delivery: false, total: 640 }
+    f066: { items: [[caneca, 40]], delivery: false, installments: 4, total: 1120, each: 280 }
+    f067: { items: [[adesivo, 3]], delivery: false, answers: { Urgência: false }, total: 210 }
+    f068: { items: [[panfleto5000, 1], [cartao500, 1]], delivery: false, answers: { Urgência: false }, total: 800 }
+    f069: { items: [[lona, 6]], delivery: false, answers: { Urgência: false }, total: 660 }
+    f070: { items: [[banner, 4]], delivery: false, answers: { Urgência: false, Banners iguais: true }, total: 342 }
+    f071: { items: [[cartao1000, 1]], delivery: false, answers: { Urgência: true }, total: 224 }
+    f072: { items: [[panfleto2500, 1]], delivery: false, payment: pix, answers: { Urgência: false }, total: 408.5 }
+    f073: { items: [[cartao1000, 1]], delivery: false, installments: 4, answers: { Urgência: false }, total: 160, each: null }
+    f074: { items: [[cartao500, 1], [arte, 1]], city: Curitiba, answers: { Urgência: false }, total: 208 }
+    f075: { items: [[caneca, 15]], city: Pinhais, total: 508 }
+    f076: { items: [[caneca, 20]], city: Curitiba, total: 640 }
+    f077: { items: [[caneca, 12]], delivery: false, total: 384 }
+    f078: { items: [[panfleto2500, 1]], city: São José dos Pinhais, answers: { Urgência: false }, total: 458 }
+panela:
+  products: { fit: [Marmita fit 300 g, 22], trad: [Marmita tradicional 500 g, 26], sopa: [Sopa 400 ml, 17], suco: [Suco natural 300 ml, 9], feijoada: [Feijoada de sábado (serve 2), 58] }
+  rules:
+    Congeladas de 10 a 19: { kind: discount, percent: '8', combine: best, together: true, scope: [fit, trad], conditions: [{ field: quantity, op: between, value: '10', max: '19' }, { field: question, label: São congeladas?, expects: true }] }
+    Congeladas de 20 em diante: { kind: discount, percent: '12', combine: best, together: true, scope: [fit, trad], conditions: [{ field: quantity, op: gte, value: '20' }, { field: question, label: As marmitas são congeladas?, expects: true }] }
+    Embalagem térmica: { kind: fee, amount: '5.00', per: order, required: true, conditions: [{ field: delivery, value: delivery }] }
+    Troca do arroz: { kind: fee, amount: '3.00', per: unit, required: false, scope: [fit, trad] }
+    Contrato mensal: { kind: price, amount: '23.00', scope: [trad], conditions: [{ field: question, label: É contrato mensal de empresa?, expects: true }] }
+    Entrega: { kind: freight, rows: [{ places: [Pina, Boa Viagem], amount: '8.00', minimum: '40.00', free_from: '250.00', free_op: gte }, { places: [Imbiribeira], amount: '10.00', minimum: '50.00', free_from: '250.00', free_op: gte }, { places: [Madalena], amount: '12.00', minimum: '60.00' }, { places: [Casa Forte], amount: '15.00', minimum: '70.00' }, { places: [Várzea], amount: '18.00', minimum: '80.00' }] }
+  cases:
+    f085: { items: [[trad, 3], [suco, 2]], delivery: false, answers: { Contrato mensal: false }, total: 96 }
+    f086: { items: [[fit, 12]], delivery: false, answers: { Congeladas de 10 a 19: true }, total: 242.88 }
+    f087: { items: [[fit, 10], [trad, 10]], delivery: false, answers: { Contrato mensal: false, Congeladas de 20 em diante: true }, total: 422.4 }
+    f088: { items: [[trad, 132]], delivery: false, answers: { Contrato mensal: true, Congeladas de 20 em diante: false }, total: 3036 }
+    f089: { items: [[sopa, 10], [suco, 5]], delivery: false, total: 215 }
+    f090: { items: [[feijoada, 2], [suco, 4]], delivery: false, total: 152 }
+    f091: { items: [[trad, 8]], delivery: false, answers: { Contrato mensal: false, Congeladas de 10 a 19: true }, total: 208 }
+    f092: { items: [[trad, 4]], delivery: false, answers: { Contrato mensal: false }, options: [Troca do arroz], total: 116 }
+    f093: { items: [[fit, 2]], city: Casa Forte, status: refused }
+    f095: { items: [[trad, 2]], city: Boa Viagem, answers: { Contrato mensal: false }, total: 65 }
+    f096: { items: [[trad, 10]], city: Pina, answers: { Contrato mensal: false, Congeladas de 10 a 19: true }, total: 252.2 }
+    f097: { items: [[trad, 14]], city: Imbiribeira, answers: { Contrato mensal: false, Congeladas de 10 a 19: true }, total: 339.88 }
+    f098: { items: [[fit, 4]], city: Madalena, total: 105 }
+    f099: { items: [[trad, 4]], city: Várzea, answers: { Contrato mensal: false }, total: 127 }
+raia:
+  products: { inf2: [Natação infantil 2x por semana (mensalidade), 210], inf3: [Natação infantil 3x por semana (mensalidade), 270], ad2: [Natação adulto 2x por semana (mensalidade), 230], ad3: [Natação adulto 3x por semana (mensalidade), 290], hidro: [Hidroginástica 2x por semana (mensalidade), 190], avulsa: [Aula avulsa de natação, 60] }
+  rules:
+    Matrícula: { kind: fee, amount: '90.00', per: unit, required: true, scope: [inf2, inf3, ad2, ad3, hidro], conditions: [{ field: times, op: lt, value: '6' }, { field: question, label: Já é aluno da escola?, expects: false }] }
+    Exame: { kind: fee, amount: '35.00', per: unit, required: true, scope: [inf2, inf3, ad2, ad3, hidro], conditions: [{ field: question, label: Já tem o exame da escola em dia?, expects: false }] }
+    Exame da aula avulsa: { kind: fee, amount: '35.00', per: order, required: true, scope: [avulsa], conditions: [{ field: question, label: Já fez o exame da escola nos últimos 6 meses?, expects: false }] }
+    Trimestral: { kind: discount, percent: '5', combine: best, scope: [inf2, inf3, ad2, ad3, hidro], conditions: [{ field: times, op: eq, value: '3' }] }
+    Semestral: { kind: discount, percent: '10', combine: best, scope: [inf2, inf3, ad2, ad3, hidro], conditions: [{ field: times, op: eq, value: '6' }] }
+    Anual: { kind: discount, percent: '15', combine: best, scope: [inf2, inf3, ad2, ad3, hidro], conditions: [{ field: times, op: eq, value: '12' }] }
+    Sessenta anos ou mais: { kind: price, amount: '150.00', scope: [hidro], conditions: [{ field: question, label: Tem 60 anos ou mais e vai nas turmas das 13h às 16h?, expects: true }] }
+    Multa: { kind: fee, amount: '15.00', per: order, required: false }
+  cases:
+    f106: { items: [[ad2, 1, 1]], answers: { Matrícula: false, Exame: false }, total: 355 }
+    f107: { items: [[ad3, 1, 6]], answers: { Exame: false }, total: 1601 }
+    f108: { items: [[inf2, 1, 3]], answers: { Matrícula: false, Exame: false }, total: 723.5 }
+    f109: { items: [[avulsa, 4]], answers: { Exame da aula avulsa: false }, total: 275 }
+    f110: { items: [[hidro, 1, 12]], answers: { Exame: false, Sessenta anos ou mais: false }, total: 1973 }
+    f111: { items: [[hidro, 1, 1]], answers: { Matrícula: false, Exame: false, Sessenta anos ou mais: true }, total: 275 }
+    f112: { items: [[ad2, 1, 1]], answers: { Matrícula: true, Exame: true }, total: 230 }
+    f113: { unsupported: desconto só na mensalidade menor da família, total: 399 }
+    f115: { items: [[inf3, 1, 6]], answers: { Exame: false }, total: 1493 }
+    f116: { items: [[inf2, 1, 1]], answers: { Matrícula: true, Exame: true }, options: [Multa], total: 225 }
+    f117: { unsupported: só as taxas sem a mensalidade, total: 250 }
+    f118: { items: [[ad3, 1, 1]], answers: { Matrícula: false, Exame: false }, total: 415 }
+    f119: { items: [[hidro, 1, 1]], answers: { Matrícula: true, Exame: true, Sessenta anos ou mais: true }, total: 150 }
+clima:
+  products: { split12: [Instalação de split de 9.000 a 12.000 BTUs, 450], split24: [Instalação de split de 18.000 a 24.000 BTUs, 620], metro: [Metro a mais de tubulação, 70], parede: [Limpeza de split de parede, 160], cassete: [Limpeza de ar cassete, 280], gas: [Recarga de gás, 320], visita: [Visita técnica para diagnóstico, 90], suporte: [Suporte externo, 75] }
+  rules:
+    Limpeza por quantidade: { kind: price, scope: [parede], tiers: [{ from: 3, to: 5, amount: '140.00' }, { from: 6, amount: '125.00' }] }
+    Trabalho em altura: { kind: fee, amount: '150.00', per: unit, required: true, scope: [split12, split24], conditions: [{ field: question, label: A condensadora fica na fachada do 3º andar para cima?, expects: true }] }
+    Plantão: { kind: surcharge, percent: '25', scope: [split12, split24, parede, cassete, gas, visita], conditions: [{ field: question, label: 'É à noite, domingo ou feriado?', expects: true }] }
+    Deslocamento: { kind: freight, rows: [{ places: [Belém], amount: '0' }, { places: [Ananindeua], amount: '30.00' }, { places: [Marituba], amount: '45.00' }, { places: [Benevides], amount: '60.00' }] }
+    Cartão: { kind: installments, max: 5, min_total: '500.00', min_total_op: gt }
+  cases:
+    f127: { items: [[split12, 1], [metro, 2]], city: Belém, answers: { Trabalho em altura: false, Plantão: false }, total: 590 }
+    f128: { items: [[parede, 4]], city: Belém, answers: { Plantão: false }, total: 560 }
+    f129: { items: [[split12, 2], [split24, 1]], city: Belém, installments: 5, answers: { Trabalho em altura: false, Plantão: false }, total: 1520, each: 304 }
+    f130: { items: [[parede, 7], [cassete, 1]], city: Belém, answers: { Plantão: false }, total: 1155 }
+    f131: { items: [[split24, 1], [suporte, 1], [metro, 2]], city: Belém, answers: { Trabalho em altura: false, Plantão: false }, total: 835 }
+    f132: { items: [[parede, 2]], city: Belém, answers: { Plantão: true }, total: 400 }
+    f133: { items: [[split12, 1]], city: Belém, answers: { Trabalho em altura: true, Plantão: false }, total: 600 }
+    f134: { items: [[parede, 3]], city: Belém, installments: 5, answers: { Plantão: false }, total: 420, each: null }
+    f135: { items: [[parede, 2]], city: Ananindeua, answers: { Plantão: false }, total: 350 }
+    f136: { items: [[visita, 1]], city: Marituba, answers: { Plantão: false }, total: 135 }
+    f137: { items: [[parede, 3]], city: Belém, answers: { Plantão: false }, total: 420 }
+    f138: { items: [[split12, 1]], city: Benevides, answers: { Trabalho em altura: false, Plantão: false }, total: 510 }
+    f142: { items: [[gas, 1]], city: Belém, answers: { Plantão: false }, total: 320 }
+piso:
+  products: { grafite: [Porcelanato Grafite 60x60 (caixa), 108], areia: [Porcelanato Areia 80x80 (caixa), 172.8], nogueira: [Piso cerâmico Nogueira 45x45 (caixa), 59.8], argamassa: [Argamassa AC-III 20 kg, 42], mao: [Assentamento de porcelanato (m²), 55], subida: [Subida de escada (caixa por andar), 3] }
+  rules:
+    Trinta caixas: { kind: discount, percent: '7', combine: best, scope: [grafite, areia], conditions: [{ field: quantity, op: gte, value: '30' }] }
+    Pix: { kind: discount, percent: '4', combine: best, except: [mao, subida], conditions: [{ field: payment, values: [pix] }] }
+    Assentamento mínimo: { kind: minimum, measure: quantity, value: '10', action: charge, scope: [mao] }
+    Frete: { kind: freight, rows: [{ places: [Caxias do Sul], amount: '60.00', free_from: '1500.00', free_op: gte }, { places: [Flores da Cunha], amount: '80.00', free_from: '2000.00', free_op: gte }, { places: [Farroupilha], amount: '90.00', free_from: '2500.00', free_op: gte }, { places: [Bento Gonçalves], amount: '120.00', free_from: '3000.00', free_op: gte }, { places: [Gramado], amount: '180.00' }] }
+    Cartão: { kind: installments, max: 6, min_total: '600.00', min_total_op: gte }
+  cases:
+    f148: { items: [[grafite, 10], [argamassa, 4]], delivery: false, total: 1248 }
+    f149: { items: [[areia, 11]], delivery: false, total: 1900.8 }
+    f150: { items: [[nogueira, 9]], delivery: false, total: 538.2 }
+    f151: { items: [[grafite, 12]], delivery: false, installments: 6, total: 1296, each: 216 }
+    f152: { items: [[grafite, 35]], delivery: false, payment: boleto, total: 3515.4 }
+    f153: { items: [[areia, 8]], delivery: false, payment: pix, total: 1327.1 }
+    f154: { items: [[mao, 8]], delivery: false, total: 550 }
+    f155: { items: [[areia, 30]], delivery: false, payment: pix, total: 4821.12 }
+    f156: { items: [[grafite, 6]], city: Farroupilha, payment: credit, total: 738 }
+    f157: { items: [[grafite, 15], [subida, 30]], city: Caxias do Sul, payment: credit, total: 1710 }
+    f158: { items: [[areia, 12]], delivery: false, payment: credit, total: 2073.6 }
+    f159: { items: [[grafite, 10]], city: Flores da Cunha, payment: credit, total: 1160 }

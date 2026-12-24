@@ -3,6 +3,9 @@
 class CommercialRules::TableReader
   PLACE = /\A(?:cidade|bairro|regiao|local|localidade|municipio)/
   COLUMNS = { 'free_from' => /gratis|gratuit|isen/, 'minimum' => /minim/, 'amount' => /frete|taxa|valor|preco|entrega|desloc/ }.freeze
+  # A class schedule or a stock list has numbers and no price.
+  MONEY = /r\$|frete|taxa|valor|preco|tarifa|mensalidade/
+  COUNT = /\b(?:alunos?|turmas?|vagas?|pessoas?|idade|quantidades?|qtde?|estoque|unidades|prazo|dias|horas?|horarios?)\b/
   SAMPLE = 8
 
   # chunks: the 'row' pieces of one sheet.
@@ -29,7 +32,12 @@ class CommercialRules::TableReader
   end
 
   def money?
-    @rows.any? { |row| row.drop(1).any? { |cell| value(cell) } }
+    @rows.any? { |row| row.each_with_index.drop(1).any? { |cell, index| value(cell) && !counts?(index) } }
+  end
+
+  def counts?(index)
+    header = AiAgents::TextMatch.normalize(@headers[index])
+    header.match?(COUNT) && !header.match?(MONEY)
   end
 
   # A list of products that are all in the catalog at the same price adds nothing.

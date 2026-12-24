@@ -21,7 +21,7 @@ const labelOf = id =>
   props.options.find(option => option.value === id)?.label ||
   t('CATALOG.RULES.FORM.MISSING_RECORD');
 const add = value => {
-  if (value !== '') model.value = [...model.value, Number(value)];
+  model.value = [...model.value, Number(value)];
 };
 </script>
 
@@ -46,12 +46,12 @@ const add = value => {
     </ul>
     <RuleSelect
       v-if="left.length"
-      model-value=""
+      adds
       :options="left"
       :placeholder="placeholder"
       :aria-label="placeholder"
       :error="error"
-      @update:model-value="add"
+      @add="add"
     />
   </div>
 </template>

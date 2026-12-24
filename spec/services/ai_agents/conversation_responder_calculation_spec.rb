@@ -88,6 +88,16 @@ RSpec.describe AiAgents::ConversationResponder do
     expect(reply).not_to match(/^Total/)
   end
 
+  it 'says the fee already known when the delivery is still open' do
+    publish_rule(account, 'freight', rows: [{ places: ['Itu'], amount: '50.00' }])
+    publish_rule(account, 'fee', 'Higienização', amount: '1.00', per: 'unit', required: true)
+    provider.reply(reply: '', quotes: [ask(city: 'Sorocaba', delivery: true)])
+
+    reply = customer_says('Quanto ficam 10 jogos com entrega em Sorocaba?')
+    expect(reply).to include("Subtotal dos itens: R$ 140,00\n+ Higienização: R$ 10,00\nA entrega em Sorocaba a equipe confirma")
+    expect(reply).not_to match(/^Total/)
+  end
+
   it 'asks again when the model does the math by itself, and never sends it' do
     provider.reply(reply: 'Os 10 jogos ficam em R$ 140,00 no total.').reply(reply: 'Vamos lá:', quotes: [ask])
 

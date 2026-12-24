@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { withFullI18n } from 'test-i18n';
 import RuleForm from '../RuleForm.vue';
 
@@ -76,5 +76,21 @@ describe('RuleForm', () => {
     const wrapper = show({ rule: discount({ amount: '10.00', per: 'order' }) });
     const { terms } = await submit(wrapper);
     expect(terms).toMatchObject({ amount: '10.00', percent: '' });
+  });
+
+  it('goes back to the invitation after each product or situation added', async () => {
+    const wrapper = show({ rule: discount({ scope: { products: [] } }) });
+    const adding = text =>
+      wrapper.findAll('select').find(select => select.text().includes(text));
+    const target = wrapper
+      .findAll('select')
+      .find(select => select.find('option[value="products"]').exists());
+    await target.setValue('products');
+    await adding('Table').setValue(1);
+    await adding('Payment').setValue('payment');
+    await flushPromises();
+
+    expect(adding('Table').element.value).toBe('');
+    expect((await submit(wrapper)).terms.scope.products).toEqual([1]);
   });
 });

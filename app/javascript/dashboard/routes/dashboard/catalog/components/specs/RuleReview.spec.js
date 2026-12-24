@@ -97,6 +97,16 @@ describe('RuleReview', () => {
     expect(button(wrapper, 'It is right, confirm')).toBeUndefined();
   });
 
+  it('turns down a wrong reading without asking to complete it', async () => {
+    CommercialRulesAPI.reject.mockResolvedValue({
+      data: { payload: { ...suggestion, status: 'rejected' } },
+    });
+    const wrapper = await show({ rule: { ...suggestion, sentence: null } });
+    await button(wrapper, 'Do not use').trigger('click');
+    await button(wrapper, 'It is not a charging condition').trigger('click');
+    expect(CommercialRulesAPI.reject).toHaveBeenCalledWith(7, 3, 'not_a_rule');
+  });
+
   it('lets who cannot edit only read', async () => {
     const wrapper = await show({ canEdit: false });
     expect(wrapper.findAll('button')).toHaveLength(0);

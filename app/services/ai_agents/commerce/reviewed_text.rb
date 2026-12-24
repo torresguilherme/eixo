@@ -15,7 +15,7 @@ class AiAgents::Commerce::ReviewedText
     return false unless chunk.kind == 'row'
 
     @revisions.any? do |revision|
-      revision.source['table'] && revision.source['source_id'] == chunk.ai_knowledge_revision.ai_knowledge_source_id &&
+      revision.source['table'] && current?(revision) && revision.source['source_id'] == chunk.ai_knowledge_revision.ai_knowledge_source_id &&
         revision.source['sheet'] == chunk.sheet
     end
   end
@@ -24,6 +24,11 @@ class AiAgents::Commerce::ReviewedText
 
   def settled?(revision)
     revision.source['rejected_as'] == 'outdated' || revision.status.in?(%w[published archived disabled])
+  end
+
+  # A new table in the same document is only kept from the agent while the condition is in force.
+  def current?(revision)
+    revision.status == 'published' || revision.source['gone'] != true
   end
 
   def without(text, sentence)
