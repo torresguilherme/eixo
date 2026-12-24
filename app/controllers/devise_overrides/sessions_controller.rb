@@ -38,6 +38,9 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   private
 
   def render_create_error_not_confirmed
+    # Only whoever knows the password learns that the account exists and still waits for confirmation.
+    return render_create_error_bad_credentials unless @resource.valid_password?(params[:password].to_s)
+
     render_error(
       :unauthorized,
       I18n.t('devise_token_auth.sessions.not_confirmed', email: @resource.email),
