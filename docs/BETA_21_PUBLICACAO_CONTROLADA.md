@@ -1,10 +1,69 @@
-# Beta.21 — plano de publicação controlada
+# Beta.21 — publicação controlada
 
-**Não publicada.** Merge, tag, release, deploy e qualquer acesso à VPS dependem
-de autorização. Produção segue na `0.8.0-beta.20`.
+A versão `0.8.0-beta.21` está em produção desde 23/12/2026, às 21h18 (horário de
+Brasília), em <https://app.eixocrm.cv>. A IA continua pausada. Antes rodava a
+`0.8.0-beta.20` (`a59d865967`).
 
-O roteiro da beta.20 **não serve**: ele para se houver migração pendente. Esta
-versão tem cinco.
+| Item | Valor |
+|---|---|
+| Revisão | `cbb136678e57c1e16a1c17523d456b62b28ade2d` (merge do PR #62) |
+| Tag | `v0.8.0-beta.21`, pré-release no GitHub |
+| Índice OCI | `sha256:96aa0e0a180ddb37c6dc9593a369b22a7878ecde22a1000151b2084dd66d7ad3` |
+| Imagem amd64 (em produção) | `sha256:b7fb2fe231d72831b435f0df8267ff22ea6788b3cde674fc40fcf60d3d8bb8e1` |
+| Imagem arm64 | `sha256:cf397dd556479671454d023bb4aed0fc61332daf17d00ab23f2047b464c75dff` |
+| Workflow das imagens | Publish Docker image, execução 51464428734 |
+| Migrações | cinco novas; 282 no total, a última é `20261223211208` |
+| Rollback | imagem `eixo-rollback:0.8.0-beta.20`, **mantendo o banco atualizado** |
+| Backup | `/opt/eixo-app/backups/beta21-20261223-203317` |
+
+## Como foi
+
+1. **CI**: 17/17 checks verdes no PR (`6541f65158`) e, depois do merge, backend,
+   frontend e E2E verdes no `main`. A árvore do merge é idêntica à da branch.
+2. **Backup** com restauração num Postgres isolado: contagens e valores iguais, e
+   os 6 anexos conferidos por checksum.
+3. **Ensaio na cópia**: cinco migrações em 18 s, valores iguais, smoke da beta.21 e
+   da **beta.20 sobre o banco atualizado**, ambos aprovados.
+4. **Corte**: Sidekiq drenado, migrações uma única vez com a beta.20 no ar, web e
+   depois worker trocados, smoke em transação desfeita, contagens e valores iguais.
+5. **Conferência à parte**: revisão certa nos dois serviços, 0 reinícios, 0 erros
+   nos logs, filas, retry e dead em 0, 0 índices inválidos. Só os dois serviços do
+   EIXO mudaram entre os 43 da VPS; n8n intacto.
+
+Duas tentativas pararam antes de tocar em qualquer coisa:
+
+- o primeiro ensaio falhou porque o roteiro passava `DATABASE_URL` vazia, que o
+  Rails recusa nas duas versões. O roteiro foi corrigido;
+- o primeiro corte parou na trava de swap: uma das cinco leituras mostrou 16 KB/s.
+  A trava ficou como estava, e o corte rodou depois de uma janela com zero.
+
+## Saúde depois do corte
+
+| Verificação | Resultado |
+|---|---|
+| Memória | 2,4 GB disponíveis; swap cheia (2 GB), sem troca ativa |
+| Rails / Sidekiq | 440 MB / 462 MB, de 1 GB cada |
+| Disco | 44% |
+| Carga | 1,58 em 1 min, 1,11 em 15 min |
+
+A swap cheia é anterior a esta versão e continua sendo o ponto fraco da máquina.
+
+## Inteligência artificial
+
+Conta pausada, nenhuma execução nas últimas 24 horas. O modelo configurado é
+`deepseek-ai/DeepSeek-V4.1-Flash`, num provedor personalizado. Não é o
+`deepseek-chat`, que foi desativado. Nada foi alterado. Para conferir se o modelo
+ainda existe, foi feita uma consulta gratuita à lista de modelos do provedor, de
+dentro do sistema e sem exibir a chave. A caixa de entrada ligada ao agente está no
+modo automático: **antes de tirar a pausa, mudar para sugestão**.
+
+## Vulnerabilidades restantes
+
+- **`bundle-audit`**: só a exceção registrada do jwt (baixa, revisão até
+  21/01/2027).
+- **Dependabot**: 8 alertas, 6 médios e 2 baixos (fast-uri, minimatch e
+  brace-expansion), todos em `tests/playwright`. São ferramentas de teste e não vão
+  para a imagem: `/app/tests` não existe nela. Os outros 6 fecharam com o merge.
 
 ## Migrações
 
@@ -29,7 +88,7 @@ Só acrescentam. Cada uma roda numa transação: ou entra inteira ou não entra.
 - Planilhas em português saem com `;`.
 - Quem salvou o modelo `deepseek-chat` precisa escolher outro.
 
-## Ordem
+## Roteiro usado
 
 1. **Pré-voo** (só leitura): serviços 1/1, filas vazias, disco, memória, agente
    de IA pausado, imagem da beta.20 marcada como `eixo-rollback:0.8.0-beta.20`.

@@ -776,8 +776,8 @@ visíveis a todos os agentes da empresa, também por desenho.
 
 ## Etapa H: homologação integrada
 
-Candidata **0.8.0-beta.21**, no PR #62. Sem merge, tag, imagem publicada ou
-acesso à VPS.
+Versão **0.8.0-beta.21**, do PR #62. Estes testes são anteriores à publicação, feita em
+23/12/2026 ([registro](BETA_21_PUBLICACAO_CONTROLADA.md)).
 
 | Verificação | Resultado |
 |---|---|
@@ -810,8 +810,9 @@ dos valores em [VALORES_EM_DINHEIRO.md](VALORES_EM_DINHEIRO.md).
 
 ## Próxima ação
 
-Decidir sobre a publicação da beta.21 com a IA desligada. Para o modo automático,
+A beta.21 foi publicada com a IA desligada. A confiabilidade do agente segue na
+candidata beta.22 (PR #63), sem publicação autorizada. Para o modo automático,
 ver o fim de [AVALIACAO_REAL_IA_BETA_21.md](AVALIACAO_REAL_IA_BETA_21.md).
 Classificação por área em
 [PRONTIDAO_COMERCIAL_BETA_21.md](PRONTIDAO_COMERCIAL_BETA_21.md).
-Merge, tag, publicação e reativação da IA continuam sem autorização.
+A reativação da IA continua sem autorização.
