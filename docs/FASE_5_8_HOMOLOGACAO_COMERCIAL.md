@@ -816,6 +816,13 @@ críticas: automático reprovado, sugestão apta a piloto controlado. PR #63 em 
 merge. Próximo passo proposto: cálculo estruturado de totais pelo EIXO. Ver
 [CONFIABILIDADE_IA_BETA_22.md](CONFIABILIDADE_IA_BETA_22.md#avaliação-com-modelo-real).
 
+**Beta.23 (24/12/2026):** reprovada na avaliação real, com regressão sobre a beta.22. PR #65 em
+rascunho, não deve ser publicada.
+
+**Beta.24 (24/12/2026):** candidata a partir da beta.22. A empresa confirma as condições
+comerciais e o EIXO calcula. Sem chamadas pagas: a qualidade com modelo real ainda não foi medida.
+Ver [CONHECIMENTO_COMERCIAL_BETA_24.md](CONHECIMENTO_COMERCIAL_BETA_24.md).
+
 A beta.21 foi publicada com a IA desligada. A confiabilidade do agente segue na
 candidata beta.22 (PR #63), sem publicação autorizada. Para o modo automático,
 ver o fim de [AVALIACAO_REAL_IA_BETA_21.md](AVALIACAO_REAL_IA_BETA_21.md).

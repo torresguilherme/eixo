@@ -3,6 +3,56 @@ en:
     default_handoff_message: 'Someone from our team will take it from here, so you get the right information.'
     forgotten: 'All right, I will no longer use that information here.'
     rest_to_team: 'Our team will confirm the rest for you.'
+    commerce:
+      team: 'Our team will confirm that amount for you.'
+      one: '%{name}: %{amount}'
+      line: '%{count} × %{name}: %{amount}'
+      periods:
+        daily: {one: '1 day', other: '%{count} days'}
+        night: {one: '1 night', other: '%{count} nights'}
+        day: {one: '1 day', other: '%{count} days'}
+        hour: {one: '1 hour', other: '%{count} hours'}
+        session: {one: '1 session', other: '%{count} sessions'}
+        month: {one: '1 month', other: '%{count} months'}
+        period: {one: '1 period', other: '%{count} periods'}
+      for_periods: '%{name} for %{periods}'
+      considering: 'Considering %{text}'
+      minimum_charged: 'charged as the minimum, instead of %{asked}'
+      delivery: 'Delivery to %{city}'
+      free_delivery: 'Delivery: free'
+      plus: '+ %{name}: %{amount}'
+      less: '− %{name}: %{amount}'
+      total: 'Total: %{value}'
+      total_without_delivery: 'Total without delivery: %{value}'
+      without_delivery: '(without delivery)'
+      subtotal: 'Items subtotal: %{value}'
+      subtotal_one: 'Subtotal: %{line}'
+      installments: 'In %{count} interest-free instalments of %{value}.'
+      installments_uneven: 'In 1 instalment of %{first} and %{rest} of %{value}, interest-free.'
+      installments_refused: 'Instalments work like this: %{rule}.'
+      possible: 'There is also %{text}.'
+      for_date: 'For %{date}:'
+      for_month: 'For %{date}:'
+      pending:
+        no_freight: 'Our team will confirm the delivery to %{city} for you.'
+        no_price: 'Our team will confirm the price of %{product} for you.'
+        unreviewed: 'Our team will confirm whether any other fee or condition applies before closing the total.'
+        no_installments: 'Our team will confirm the instalments for you.'
+        crosses_period: 'The dates fall in two periods with different prices, so our team will confirm the total for you.'
+      ask:
+        times: 'For how many days would it be?'
+        quantity: 'How many units would it be?'
+        city: 'Which city or neighbourhood would it be for?'
+        period: 'Which date would it be for?'
+        weekday: 'Which day would it be for?'
+        payment: 'How would you like to pay?'
+        delivery: 'Would it be delivered or picked up?'
+      refused:
+        quantity: 'The minimum quantity of %{product} is %{value}.'
+        times: 'The minimum period for %{product} is %{value} days.'
+        subtotal: 'The minimum order is %{value} in products.'
+        delivery_minimum: 'To deliver to %{city}, the minimum order is %{value} in products.'
+        only_packages: '%{product} is only sold in whole packages of %{value}.'
     handoff_confirmation: 'I have passed your message to our team, who will continue from here.'
     handoff_note: '%{name} (AI agent) handed this conversation to the team. Reason: %{reason}'
     attachment: '[The customer sent an attachment: %{type}]'
@@ -13,6 +63,7 @@ en:
       agent: '%{user} gave the conversation back to %{agent} (AI agent), who answers from the next customer message.'
       'off': '%{user} turned %{agent} (AI agent) off in this conversation.'
     reasons:
+      prices_changed: 'a price or commercial condition changed while the agent was answering'
       no_progress: 'the conversation was not moving forward (repeated answers or questions)'
       limit_conversation: 'daily AI reply limit for this conversation reached'
       limit_account: 'daily AI reply limit for the company reached'

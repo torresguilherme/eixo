@@ -275,6 +275,18 @@ Rails.application.routes.draw do
           namespace :catalog do
             resources :categories, only: [:index, :create, :show, :update, :destroy]
             resources :suppliers, only: [:index, :create, :show, :update, :destroy]
+            resources :commercial_rules, only: [:index, :create, :show, :update] do
+              collection do
+                post :publish
+                post :simulate
+                post :scan
+              end
+              member do
+                post :confirm
+                post :disable
+                post :reject
+              end
+            end
             resources :products, only: [:index, :create, :show, :update, :destroy] do
               scope module: :products do
                 resources :variants, only: [:index, :create, :update, :destroy]

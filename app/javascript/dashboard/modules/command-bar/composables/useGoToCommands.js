@@ -105,6 +105,13 @@ const GO_TO_COMMANDS = [
     routeName: 'catalog_products_index',
   },
   {
+    id: 'goto_commercial_rules',
+    title: 'CATALOG.NAV.RULES',
+    section: SECTION_GENERAL,
+    icon: 'i-lucide-scroll-text',
+    routeName: 'catalog_rules_index',
+  },
+  {
     id: 'goto_captain',
     title: 'COMMAND_BAR.COMMANDS.GO_TO_CAPTAIN',
     section: SECTION_CAPTAIN,

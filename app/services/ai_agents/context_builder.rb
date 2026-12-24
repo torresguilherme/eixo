@@ -11,7 +11,7 @@
 # text length (no tokenizer download or extra call).
 class AiAgents::ContextBuilder
   Context = Struct.new(:messages, :sources, :rule_lines, :customer_text, :recent_replies, :customer_repeated,
-                       :system_tokens, :memory_keys, :returning, keyword_init: true) do
+                       :system_tokens, :memory_keys, :returning, :conditions_version, keyword_init: true) do
     # Everything the customer wrote that the model sees.
     def said
       messages.select { |message| message[:role] == 'user' }.pluck(:content).join("\n")
@@ -22,7 +22,7 @@ class AiAgents::ContextBuilder
   MESSAGE_CHAR_LIMIT = 1500
   RECENT_REPLIES = 3
   FORMAT_REMINDER = 'Responda agora com o objeto JSON completo, com todas as chaves do formato (reply, handoff, ' \
-                    'handoff_reason, no_reply, knowledge_gap, intent, summary, introduces_self, asks, facts, claims).'.freeze
+                    'handoff_reason, no_reply, knowledge_gap, intent, summary, introduces_self, asks, facts, claims, quotes).'.freeze
 
   # history: [{ role: 'user' | 'assistant', content:, at: Time or nil }], oldest first
   # profile: { name:, email:, phone_known: } from the channel / CRM
@@ -45,10 +45,10 @@ class AiAgents::ContextBuilder
     prompt = AiAgents::PromptBuilder.new(@agent, documents: retrieved_documents, query: recent_customer_text)
     system = [prompt.perform, memory_section, state_section].compact.join("\n\n")
     system_tokens = estimate(system)
-    Context.new(messages: [{ role: 'system', content: system }] + fitted_history(system_tokens) + format_reminder,
+    Context.new(messages: messages_with(system, system_tokens),
                 sources: prompt.sources, rule_lines: prompt.rule_lines, customer_text: customer_text,
                 recent_replies: recent_replies, customer_repeated: customer_repeated?, system_tokens: system_tokens, memory_keys: visible_facts.keys,
-                returning: @returned_from.present?)
+                returning: @returned_from.present?, conditions_version: prompt.conditions_version)
   end
 
   # The customer's messages being answered: everything after the agent's last reply.
@@ -58,6 +58,10 @@ class AiAgents::ContextBuilder
   end
 
   private
+
+  def messages_with(system, system_tokens)
+    [{ role: 'system', content: system }] + fitted_history(system_tokens) + format_reminder
+  end
 
   # What the customer asked to forget does not come back from old messages. The messages
   # being answered stay as written: the customer may be saying it again.

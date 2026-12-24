@@ -39,8 +39,8 @@ class AiAgents::Sandbox
   private
 
   def pipeline(config, run)
-    context = AiAgents::ContextBuilder.new(agent: @agent, history: @messages, facts: facts, state: state).build
-    AiAgents::Pipeline.new(agent: @agent, config: config, context: context, facts: facts, state: state, usage_run: run).perform
+    @context = AiAgents::ContextBuilder.new(agent: @agent, history: @messages, facts: facts, state: state).build
+    AiAgents::Pipeline.new(agent: @agent, config: config, context: @context, facts: facts, state: state, usage_run: run).perform
   end
 
   def facts
@@ -77,6 +77,6 @@ class AiAgents::Sandbox
     { codes: result.codes, sources: Array(result.parsed&.dig(:claims)).pluck(:source).compact_blank.uniq,
       changed_facts: result.changed_keys, calls: usage[:calls], regenerations: usage[:regenerations],
       input_tokens: usage[:input_tokens], output_tokens: usage[:output_tokens], latency_ms: usage[:latency_ms],
-      model: usage[:model], provider: usage[:provider] }
+      model: usage[:model], provider: usage[:provider] }.merge(AiAgents::Commerce::Evidence.of(result, @context))
   end
 end

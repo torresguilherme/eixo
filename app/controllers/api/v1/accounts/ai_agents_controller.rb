@@ -32,6 +32,7 @@ class Api::V1::Accounts::AiAgentsController < Api::V1::Accounts::BaseController
 
   def publish
     AiAgents::Versions.new(@ai_agent, user: Current.user).publish!(note: params[:note].to_s.truncate(500), revision: params[:revision].to_s)
+    CommercialRules::ScanJob.perform_later(Current.account)
     @ai_agent.reload
     render :update
   rescue AiAgents::Versions::NoDraftError

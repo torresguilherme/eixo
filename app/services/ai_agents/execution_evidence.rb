@@ -10,6 +10,11 @@ class AiAgents::ExecutionEvidence
     @context.sources.values.filter_map(&:origin)
   end
 
+  # The prices and conditions behind the answer (AiAgents::Commerce::Freshness).
+  def commercial(result)
+    AiAgents::Commerce::Evidence.of(result, @context)
+  end
+
   def self.with_live_knowledge(account_id, origins)
     return yield if origins.blank?
 
@@ -40,7 +45,8 @@ class AiAgents::ExecutionEvidence
 
   def for_result(result)
     diagnostics = AiAgents::LabDiagnostics.new(nil, @agent, @context, result).as_json
-    evidence = diagnostics.slice(:retrieved_sources, :cited_sources, :memory_keys, :rules, :emoji_mode, :name_timing)
+    evidence = diagnostics.slice(:retrieved_sources, :cited_sources, :memory_keys, :rules, :emoji_mode, :name_timing, :calculations,
+                                 :prices, :conditions_version)
     evidence.merge(AiAgents::Knowledge::GapEvidence.new(result, @context).as_json)
   end
 end

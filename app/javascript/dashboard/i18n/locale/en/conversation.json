@@ -208,6 +208,7 @@
       }
     },
     "RESOLVE_DROPDOWN": {
+      "LABEL": "More conversation options",
       "MARK_PENDING": "Mark as pending",
       "SNOOZE_UNTIL": "Snooze",
       "SNOOZE": {

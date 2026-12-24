@@ -35,6 +35,14 @@ class AiAgents::Knowledge::Ingestion
 
   private
 
+  # Possible fees, discounts and freight go for the company to review (nothing is put in use). The
+  # document is ready either way.
+  def suggest_conditions
+    I18n.with_locale(@account.locale || I18n.default_locale) { CommercialRules::Suggestions.new(@account).from_document(@revision) }
+  rescue StandardError => e
+    Rails.logger.error("[AiKnowledge #{@source.id}] conditions not read: #{e.class}")
+  end
+
   def mark_processing
     @revision.update!(status: 'processing', failure_reason: nil)
     @source.update!(status: 'processing', failure_reason: nil)
@@ -59,6 +67,7 @@ class AiAgents::Knowledge::Ingestion
     records.each { |record| create_row(record, position += 1) }
     result.extraction.passages.each { |passage| create_passage(passage, position += 1) }
     AiAgents::Knowledge::ConflictDetector.new(@source, records).call
+    suggest_conditions
   end
 
   def create_row(record, position)

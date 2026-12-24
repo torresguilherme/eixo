@@ -13,7 +13,7 @@ class AiAgents::ResponseParser
   SCHEMA = {
     type: 'object',
     additionalProperties: false,
-    required: %w[reply handoff handoff_reason no_reply knowledge_gap intent summary introduces_self asks facts claims],
+    required: %w[reply handoff handoff_reason no_reply knowledge_gap intent summary introduces_self asks facts claims quotes],
     properties: {
       reply: { type: 'string' },
       handoff: { type: 'boolean' },
@@ -39,7 +39,8 @@ class AiAgents::ResponseParser
           properties: { type: { type: 'string', enum: CLAIM_TYPES }, source: { type: 'string' }, product: { type: 'string' },
                         amount: { type: %w[number null] }, value: { type: 'string' } }
         }
-      }
+      },
+      quotes: AiAgents::Commerce::Contract::SCHEMA
     }
   }.freeze
 
@@ -58,14 +59,18 @@ class AiAgents::ResponseParser
 
     handoff = boolean(data['handoff'])
     reply = data['reply']
-    return if handoff.nil? || !usable?(reply, silent: handoff || boolean(data['no_reply']))
+    return if handoff.nil? || !usable?(reply, silent: handoff || boolean(data['no_reply']) || quotes?(data))
 
     build(data, reply.strip, handoff)
   end
 
   private
 
-  # Only a handover or a deliberate silence may come without a text.
+  def quotes?(data)
+    AiAgents::Commerce::Contract.parse(data['quotes']).any?
+  end
+
+  # Only a handover, a calculation or a deliberate silence may come without a text.
   def usable?(reply, silent:)
     reply.is_a?(String) && reply.length <= REPLY_LIMIT && (silent || reply.present?)
   end
@@ -77,7 +82,8 @@ class AiAgents::ResponseParser
       handoff_reason: text(data['handoff_reason'], 300), intent: text(data['intent'], 80),
       summary: text(data['summary'], 400), introduces_self: boolean(data['introduces_self']) || false,
       asks: Array(data['asks']).map(&:to_s).select { |key| ASK_KEYS.include?(key) }.uniq,
-      facts: facts(data['facts']), claims: claims(data['claims'])
+      facts: facts(data['facts']), claims: claims(data['claims']),
+      quotes: AiAgents::Commerce::Contract.parse(data['quotes'])
     }
   end
 

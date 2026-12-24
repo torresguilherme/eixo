@@ -117,6 +117,11 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   # Typed text needs no reading: it becomes a ready source and revision with one
   # passage at once, and reaches the draft like a file.
   def store_text(text)
+    save_text(text)
+    CommercialRules::ScanJob.perform_later(Current.account)
+  end
+
+  def save_text(text)
     ActiveRecord::Base.transaction do
       @source.update!(kind: 'text', status: 'ready')
       revision = @source.revisions.create!(account: Current.account, number: 1, status: 'ready', byte_size: text.bytesize)

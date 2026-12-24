@@ -4,6 +4,7 @@
 # account through its feature flag.
 module AccountBusinessModules
   extend ActiveSupport::Concern
+  include AccountCommercialRules
   include AccountPix
   include AccountAiAgents
   include AccountAiKnowledge

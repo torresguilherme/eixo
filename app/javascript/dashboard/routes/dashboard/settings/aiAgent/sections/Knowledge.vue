@@ -13,6 +13,7 @@ import Switch from 'dashboard/components-next/switch/Switch.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import DropdownFloating from 'dashboard/components-next/dropdown-menu/base/DropdownFloating.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import ConditionsLink from '../components/ConditionsLink.vue';
 import KnowledgeStatus from '../components/KnowledgeStatus.vue';
 import KnowledgePreviewPanel from '../components/KnowledgePreviewPanel.vue';
 
@@ -284,6 +285,8 @@ defineExpose({ reload: load });
       <span class="i-lucide-clock size-4 flex-shrink-0" />
       {{ t('AI_AGENT.CENTRAL.KNOWLEDGE.PENDING_PUBLISH') }}
     </p>
+
+    <ConditionsLink />
 
     <!-- Add typed text -->
     <div

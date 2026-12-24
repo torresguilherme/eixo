@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_211208) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_142637) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1322,6 +1322,48 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_211208) do
     t.string "phone_number_health_error", limit: 500
     t.index ["phone_number"], name: "index_channel_whatsapp_on_phone_number", unique: true
     t.index ["phone_number_health_checked_at"], name: "index_channel_whatsapp_on_phone_number_health_checked_at"
+  end
+
+  create_table "commercial_rule_books", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.integer "version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_commercial_rule_books_on_account_id", unique: true
+  end
+
+  create_table "commercial_rule_revisions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "commercial_rule_id", null: false
+    t.integer "number", null: false
+    t.string "status", default: "draft", null: false
+    t.string "kind"
+    t.string "name", default: "", null: false
+    t.jsonb "terms", default: {}, null: false
+    t.jsonb "source", default: {}, null: false
+    t.string "fingerprint"
+    t.bigint "created_by_id"
+    t.bigint "confirmed_by_id"
+    t.bigint "published_by_id"
+    t.bigint "closed_by_id"
+    t.datetime "confirmed_at"
+    t.datetime "published_at"
+    t.datetime "closed_at"
+    t.integer "lock_version", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "fingerprint"], name: "index_commercial_rule_revisions_on_fingerprint", unique: true, where: "(fingerprint IS NOT NULL)"
+    t.index ["account_id", "status"], name: "index_commercial_rule_revisions_on_account_id_and_status"
+    t.index ["commercial_rule_id", "number"], name: "index_commercial_rule_revisions_on_number", unique: true
+    t.index ["commercial_rule_id"], name: "index_commercial_rule_revisions_published", unique: true, where: "((status)::text = 'published'::text)"
+    t.index ["commercial_rule_id"], name: "index_commercial_rule_revisions_working", unique: true, where: "((status)::text = ANY ((ARRAY['suggested'::character varying, 'draft'::character varying, 'confirmed'::character varying])::text[]))"
+  end
+
+  create_table "commercial_rules", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_commercial_rules_on_account_id"
   end
 
   create_table "companies", force: :cascade do |t|
