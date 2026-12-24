@@ -1,8 +1,7 @@
 # Prontidão comercial da beta.21
 
-Situação em 23/12/2026. Candidata **0.8.0-beta.21**, no
-[PR #62](https://github.com/torresguilherme/eixo/pull/62). Sem merge, tag,
-publicação ou acesso à VPS. A IA continua desligada em produção.
+Situação em 23/12/2026. Versão **0.8.0-beta.21**, em produção desde 21h18
+([publicação](BETA_21_PUBLICACAO_CONTROLADA.md)). A IA continua desligada.
 
 ## Resposta curta
 
