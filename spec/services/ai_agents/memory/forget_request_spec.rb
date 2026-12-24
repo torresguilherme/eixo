@@ -12,7 +12,8 @@ RSpec.describe AiAgents::Memory::ForgetRequest do
     forgotten = forgotten_after('pode apagar meu número daí?', ['me liga no 85 97777-1234'])
 
     expect(forgotten.cover('Seu número é (85) 97777 1234.')).not_to match(/7777|1234/)
-    expect(facts.facts.to_json).not_to match(/7777|1234/)
+    # The fingerprint is random hexadecimal, which may have these digits by chance.
+    expect(facts.facts.to_json.gsub(/"digest":"\h{64}"/, '')).not_to match(/7777|1234/)
     expect(facts.requested_keys).to eq([AiAgents::Memory::FactSet::OTHER_DATA])
   end
 
