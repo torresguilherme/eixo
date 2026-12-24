@@ -6,11 +6,12 @@ import { required, minLength, email } from '@vuelidate/validators';
 import { useStore } from 'vuex';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import { useAlert } from 'dashboard/composables';
 import VueHcaptcha from '@hcaptcha/vue3-hcaptcha';
 import FormInput from '../../../../../components/Form/Input.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
-import PasswordRequirements from './PasswordRequirements.vue';
+import Notice from '../../../../../components/Form/Notice.vue';
+import PasswordRequirements from '../../../../../components/Form/PasswordRequirements.vue';
+import { AUTH_FAILURE, authFailure } from '../../../../../helpers/authErrors';
 import { isValidPassword } from 'shared/helpers/Validators';
 import GoogleOAuthButton from '../../../../../components/GoogleOauth/Button.vue';
 import { register } from '../../../../../api/auth';
@@ -30,7 +31,7 @@ const { t } = useI18n();
 const router = useRouter();
 
 const hCaptcha = ref(null);
-const isPasswordFocused = ref(false);
+const formError = ref('');
 const isSignupInProgress = ref(false);
 
 const credentials = reactive({
@@ -82,7 +83,14 @@ const showGoogleOAuth = computed(
     Boolean(window.chatwootConfig.googleOAuthClientId)
 );
 
-const isFormValid = computed(() => !v$.value.$invalid);
+const failureMessage = error => {
+  const failure = authFailure(error);
+  if (failure === AUTH_FAILURE.RATE_LIMIT) return t('LOGIN.API.RATE_LIMIT');
+  if (failure === AUTH_FAILURE.CONNECTION) {
+    return t('REGISTER.API.ERROR_MESSAGE');
+  }
+  return error?.message || t('REGISTER.API.ERROR_MESSAGE');
+};
 
 const performRegistration = async () => {
   isSignupInProgress.value = true;
@@ -96,12 +104,11 @@ const performRegistration = async () => {
       state: { email: credentials.email },
     });
   } catch (error) {
-    const errorMessage = error?.message || t('REGISTER.API.ERROR_MESSAGE');
     if (globalConfig.value.hCaptchaSiteKey) {
       hCaptcha.value.reset();
       credentials.hCaptchaClientResponse = '';
     }
-    useAlert(errorMessage);
+    formError.value = failureMessage(error);
   } finally {
     isSignupInProgress.value = false;
   }
@@ -109,8 +116,15 @@ const performRegistration = async () => {
 
 const submit = () => {
   if (isSignupInProgress.value) return;
+  formError.value = '';
   v$.value.$touch();
-  if (v$.value.$invalid) return;
+  if (v$.value.$invalid) {
+    const field = v$.value.credentials.email.$invalid
+      ? 'email_address'
+      : 'password';
+    document.getElementById(field)?.focus();
+    return;
+  }
   isSignupInProgress.value = true;
   if (globalConfig.value.hCaptchaSiteKey) {
     hCaptcha.value.execute();
@@ -132,47 +146,38 @@ const onCaptchaError = () => {
 </script>
 
 <template>
-  <div class="flex-1">
-    <form class="space-y-3" @submit.prevent="submit">
+  <div>
+    <GoogleOAuthButton v-if="showGoogleOAuth" class="mb-5">
+      {{ $t('REGISTER.OAUTH.GOOGLE_SIGNUP') }}
+    </GoogleOAuthButton>
+    <form class="flex flex-col gap-5" novalidate @submit.prevent="submit">
       <FormInput
         v-model="credentials.email"
         type="email"
         name="email_address"
-        :class="{ error: v$.credentials.email.$error }"
+        autocomplete="username"
+        required
         :label="$t('REGISTER.EMAIL.LABEL')"
-        :placeholder="$t('REGISTER.EMAIL.PLACEHOLDER')"
+        :placeholder="$t('LOGIN.EMAIL.PLACEHOLDER')"
         :has-error="v$.credentials.email.$error"
         :error-message="$t('REGISTER.EMAIL.ERROR')"
-        @blur="v$.credentials.email.$touch"
       />
-      <div class="relative">
+      <div class="flex flex-col gap-2.5">
         <FormInput
           v-model="credentials.password"
           type="password"
           name="password"
-          :class="{ error: v$.credentials.password.$error }"
+          autocomplete="new-password"
+          aria-describedby="password_requirements"
+          required
           :label="$t('LOGIN.PASSWORD.LABEL')"
-          :placeholder="$t('SET_NEW_PASSWORD.PASSWORD.PLACEHOLDER')"
           :has-error="v$.credentials.password.$error"
-          @focus="isPasswordFocused = true"
-          @blur="
-            isPasswordFocused = false;
-            v$.credentials.password.$touch();
-          "
         />
-        <Transition
-          enter-active-class="transition duration-200 ease-out origin-left"
-          enter-from-class="opacity-0 scale-90 translate-x-1"
-          enter-to-class="opacity-100 scale-100 translate-x-0"
-          leave-active-class="transition duration-150 ease-in origin-left"
-          leave-from-class="opacity-100 scale-100 translate-x-0"
-          leave-to-class="opacity-0 scale-90 translate-x-1"
-        >
-          <PasswordRequirements
-            v-if="isPasswordFocused"
-            :password="credentials.password"
-          />
-        </Transition>
+        <PasswordRequirements
+          id="password_requirements"
+          :password="credentials.password"
+          :show-missing="v$.credentials.password.$error"
+        />
       </div>
       <VueHcaptcha
         v-if="globalConfig.hCaptchaSiteKey"
@@ -185,21 +190,19 @@ const onCaptchaError = () => {
         @challenge-expired="onCaptchaError"
         @closed="onCaptchaError"
       />
+      <Notice :message="formError" />
       <NextButton
         lg
         type="submit"
         data-testid="submit_button"
-        class="w-full font-medium"
+        class="w-full"
         :label="$t('REGISTER.SUBMIT')"
-        :disabled="isSignupInProgress || !isFormValid"
+        :disabled="isSignupInProgress"
         :is-loading="isSignupInProgress"
       />
     </form>
-    <GoogleOAuthButton v-if="showGoogleOAuth" class="mt-3">
-      {{ $t('REGISTER.OAUTH.GOOGLE_SIGNUP') }}
-    </GoogleOAuthButton>
     <p
-      class="text-sm mt-5 mb-0 text-n-slate-11 [&>a]:text-n-blue-10 [&>a]:font-medium [&>a]:hover:text-n-blue-11"
+      class="mt-5 mb-0 text-xs leading-5 text-n-slate-11 [&>a]:text-n-slate-12 [&>a]:underline [&>a]:underline-offset-2"
       v-html="sanitizedTermsLink"
     />
   </div>

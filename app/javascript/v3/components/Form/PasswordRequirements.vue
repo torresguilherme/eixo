@@ -5,6 +5,8 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 
 const props = defineProps({
   password: { type: String, default: '' },
+  // After a refused submit, what is still missing stands out.
+  showMissing: { type: Boolean, default: false },
 });
 const MIN_PASSWORD_LENGTH = 6;
 const SPECIAL_CHAR_REGEX = /[!@#$%^&*()_+\-=[\]{}|'"/\\.,`<>:;?~]/;
@@ -46,24 +48,26 @@ const requirements = computed(() => {
 </script>
 
 <template>
-  <div
-    class="absolute top-0 z-50 w-64 text-xs rounded-lg px-4 py-3 bg-white dark:bg-n-solid-3 shadow-lg outline outline-1 outline-n-weak start-full ms-4"
+  <ul
+    role="list"
+    class="grid grid-cols-1 gap-x-4 gap-y-1 p-0 m-0 text-xs list-none sm:grid-cols-2"
   >
-    <ul role="list" class="space-y-1.5">
-      <li
-        v-for="item in requirements"
-        :key="item.id"
-        class="inline-flex gap-1.5 items-start"
-      >
-        <Icon
-          class="flex-none flex-shrink-0 w-3 mt-0.5"
-          :icon="item.met ? 'i-lucide-circle-check-big' : 'i-lucide-circle'"
-          :class="item.met ? 'text-n-teal-10' : 'text-n-slate-10'"
-        />
-        <span :class="item.met ? 'text-n-slate-11' : 'text-n-slate-10'">
-          {{ item.label }}
-        </span>
-      </li>
-    </ul>
-  </div>
+    <li
+      v-for="item in requirements"
+      :key="item.id"
+      class="flex items-start gap-1.5 leading-5"
+      :class="{
+        'text-n-slate-12': item.met,
+        'text-n-slate-11': !item.met && !showMissing,
+        'text-n-ruby-11': !item.met && showMissing,
+      }"
+    >
+      <Icon
+        class="flex-none size-3 mt-1"
+        :icon="item.met ? 'i-lucide-check' : 'i-lucide-minus'"
+        aria-hidden="true"
+      />
+      <span>{{ item.label }}</span>
+    </li>
+  </ul>
 </template>

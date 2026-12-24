@@ -10,7 +10,6 @@ import {
 } from 'dashboard/store/utils/api';
 import { useAccount } from 'dashboard/composables/useAccount';
 
-import Icon from 'dashboard/components-next/icon/Icon.vue';
 import FormInput from 'v3/components/Form/Input.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
@@ -162,18 +161,13 @@ const handleTryAnotherMethod = () => {
 </script>
 
 <template>
-  <div class="w-full max-w-md mx-auto">
-    <div
-      class="bg-white shadow sm:mx-auto sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-11 sm:shadow-lg sm:rounded-lg"
-    >
+  <div class="w-full">
+    <div>
       <!-- Header -->
-      <div class="text-center mb-6">
-        <div
-          class="inline-flex items-center justify-center size-14 bg-n-solid-1 outline outline-n-weak rounded-full mb-4"
+      <div class="mb-6">
+        <h1
+          class="text-2xl font-medium tracking-tight font-interDisplay text-n-slate-12"
         >
-          <Icon icon="i-lucide-lock-keyhole" class="size-6 text-n-slate-10" />
-        </div>
-        <h2 class="text-2xl font-semibold text-n-slate-12">
           {{
             $t(
               isEmailChannel
@@ -181,7 +175,7 @@ const handleTryAnotherMethod = () => {
                 : 'MFA_VERIFICATION.TITLE'
             )
           }}
-        </h2>
+        </h1>
         <p class="text-sm text-n-slate-11 mt-2">
           {{
             $t(
@@ -240,7 +234,7 @@ const handleTryAnotherMethod = () => {
               maxlength="1"
               pattern="[0-9]"
               inputmode="numeric"
-              class="w-12 h-12 text-center text-lg font-semibold border-2 border-n-weak hover:border-n-strong rounded-lg focus:border-n-brand bg-n-alpha-black2 text-n-slate-12 placeholder:text-n-slate-10"
+              class="flex-1 w-full min-w-0 h-12 p-0 text-center text-lg font-medium tabular-nums border border-n-strong hover:border-n-strong rounded-lg focus:border-n-brand bg-n-alpha-black2 text-n-slate-12 placeholder:text-n-slate-10"
               @input="handleOtpInput(i)"
               @keydown.left.prevent="focusInput(i - 1)"
               @keydown.right.prevent="focusInput(i + 1)"

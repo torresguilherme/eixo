@@ -32,9 +32,7 @@ test.describe('Login page', () => {
     const passwordInput = loginComponent.getPasswordInput();
     await expect(passwordInput).toBeVisible();
     await expect(passwordInput).toHaveAttribute('type', 'password');
-    await expect(page.getByText(
-        `${copy('login', 'LOGIN.PASSWORD.LABEL')}${copy('login', 'LOGIN.FORGOT_PASSWORD')}`
-      )).toBeVisible();
+    await expect(page.getByText(copy('login', 'LOGIN.PASSWORD.LABEL'), { exact: true })).toBeVisible();
 
     const togglePasswordButton = page.getByRole('button', {
       name: copy('generalSettings', 'COMMON.SHOW_PASSWORD'),

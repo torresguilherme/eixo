@@ -4,46 +4,40 @@
     "EMAIL": {
       "LABEL": "E-mail",
       "PLACEHOLDER": "nome{'@'}empresa.com.br",
-      "ERROR": "Por favor, insira um endereço de e-mail válido"
+      "ERROR": "Digite um e-mail válido, como nome{'@'}empresa.com.br."
     },
     "PASSWORD": {
       "LABEL": "Senha",
-      "PLACEHOLDER": "Senha"
+      "ERROR": "Digite sua senha."
     },
     "API": {
-      "SUCCESS_MESSAGE": "Acesso bem-sucedido",
-      "ERROR_MESSAGE": "Não foi possível conectar ao servidor. Tente novamente em instantes.",
-      "UNAUTH": "Usuário ou senha incorretos. Por favor, tente novamente."
+      "ERROR_MESSAGE": "Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.",
+      "RATE_LIMIT": "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.",
+      "UNAUTH": "E-mail ou senha incorretos."
     },
     "OAUTH": {
       "GOOGLE_LOGIN": "Entrar com o Google",
       "BUSINESS_ACCOUNTS_ONLY": "Você não pode criar uma nova conta com um endereço de e-mail pessoal. Cadastre-se usando seu e-mail profissional.",
-      "NO_ACCOUNT_FOUND": "Não encontramos uma conta para seu endereço de correio eletrônico.",
+      "NO_ACCOUNT_FOUND": "Não foi possível entrar com esta conta do Google. Use o mesmo e-mail do convite ou fale com quem administra o EIXO na sua empresa.",
       "SHOPIFY_INSTALLATION_FAILED": "Não foi possível concluir a instalação da Shopify. Por favor, reinicie a instalação pela Shopify."
     },
-    "FORGOT_PASSWORD": "Esqueceu-se da sua senha?",
-    "CREATE_NEW_ACCOUNT": "Criar nova conta",
+    "FORGOT_PASSWORD": "Esqueci minha senha",
+    "CREATE_NEW_ACCOUNT": "Criar uma conta",
     "SUBMIT": "Entrar",
     "BRAND": {
-      "TAGLINE": "Toda conversa, negociação e pagamento dos seus clientes em um só lugar.",
-      "FOOTER": "Atendimento, CRM e gestão financeira em uma única plataforma.",
-      "FEATURE_CONVERSATIONS": "Conversas omnichannel no WhatsApp e muito mais",
-      "FEATURE_CRM": "CRM com pipelines e negociações",
-      "FEATURE_FINANCE": "Propostas, cobranças Pix e acompanhamento financeiro",
-      "FEATURE_SCHEDULE": "Calendário, agendamentos e consultas"
+      "TAGLINE": "Toda conversa, negociação e pagamento dos seus clientes em um só lugar."
     },
     "SAML": {
       "LABEL": "Entrar com SSO",
-      "TITLE": "Iniciar Single Sign-on (SSO)",
-      "SUBTITLE": "Digite seu e-mail de trabalho para acessar sua organização",
-      "BACK_TO_LOGIN": "Login com senha",
+      "TITLE": "Entrar com SSO",
+      "SUBTITLE": "Digite seu e-mail de trabalho para continuar na página de acesso da sua empresa.",
+      "BACK_TO_LOGIN": "Entrar com senha",
       "WORK_EMAIL": {
-        "LABEL": "E-mail de trabalho",
-        "PLACEHOLDER": "Digite seu e-mail de trabalho"
+        "LABEL": "E-mail de trabalho"
       },
       "SUBMIT": "Continuar com SSO",
       "API": {
-        "ERROR_MESSAGE": "A autenticação SSO falhou. Verifique suas credenciais e tente novamente."
+        "ERROR_MESSAGE": "Não foi possível entrar com SSO. Tente novamente ou fale com quem administra o acesso na sua empresa."
       }
     }
   }

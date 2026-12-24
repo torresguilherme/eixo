@@ -1,10 +1,7 @@
 {
   "REGISTER": {
     "TRY_WOOT": "Create an account",
-    "GET_STARTED": "Get started with Chatwoot",
     "TITLE": "Register",
-    "TESTIMONIAL_HEADER": "All it takes is one step to move forward",
-    "TESTIMONIAL_CONTENT": "You're one step away from engaging your customers, retaining them and finding new ones.",
     "TERMS_ACCEPT": "By creating an account, you agree to our <a href=\"{termsUrl}\">T & C</a> and <a href=\"{privacyUrl}\">Privacy policy</a>",
     "OAUTH": {
       "GOOGLE_SIGNUP": "Sign up with Google"
@@ -25,19 +22,18 @@
     },
     "EMAIL": {
       "LABEL": "Work email",
-      "PLACEHOLDER": "Enter your work email address. E.g., bruce{'@'}wayne{'.'}enterprises",
-      "ERROR": "Please enter a valid work email address."
+      "ERROR": "Use your company email. Personal addresses such as Gmail are not accepted."
     },
     "PASSWORD": {
       "LABEL": "Password",
       "PLACEHOLDER": "Password",
       "ERROR": "Password is too short.",
       "IS_INVALID_PASSWORD": "Password should contain atleast 1 uppercase letter, 1 lowercase letter, 1 number and 1 special character.",
-      "REQUIREMENTS_LENGTH": "At least 6 characters long",
-      "REQUIREMENTS_UPPERCASE": "At least one uppercase letter",
-      "REQUIREMENTS_LOWERCASE": "At least one lowercase letter",
-      "REQUIREMENTS_NUMBER": "At least one number",
-      "REQUIREMENTS_SPECIAL": "At least one special character"
+      "REQUIREMENTS_LENGTH": "6 characters or more",
+      "REQUIREMENTS_UPPERCASE": "An uppercase letter",
+      "REQUIREMENTS_LOWERCASE": "A lowercase letter",
+      "REQUIREMENTS_NUMBER": "A number",
+      "REQUIREMENTS_SPECIAL": "A symbol, such as ! or #"
     },
     "CONFIRM_PASSWORD": {
       "LABEL": "Confirm password",
@@ -46,13 +42,13 @@
     },
     "API": {
       "SUCCESS_MESSAGE": "Registration Successful",
-      "ERROR_MESSAGE": "Could not connect to Woot server. Please try again."
+      "ERROR_MESSAGE": "Could not reach the server. Check your connection and try again."
     },
     "SUBMIT": "Create account",
     "HAVE_AN_ACCOUNT": "Already have an account?",
     "VERIFY_EMAIL": {
       "TITLE": "Check your inbox",
-      "DESCRIPTION": "We sent a verification link to {email}. Click the link to verify your email and get started.",
+      "DESCRIPTION": "We sent a message to {email}. Open the link in it to continue.",
       "RESEND": "Resend verification email",
       "RESEND_SUCCESS": "Verification email sent. Please check your inbox.",
       "RESEND_ERROR": "Could not send verification email. Please try again."

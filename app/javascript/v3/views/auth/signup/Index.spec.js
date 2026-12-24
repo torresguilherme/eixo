@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils';
 
 import Signup from './Index.vue';
 import SignupForm from './components/Signup/Form.vue';
+import AuthLayout from '../../../components/Layout/AuthLayout.vue';
 
 vi.mock('vuex', () => ({
   useStore: () => ({
@@ -35,6 +36,7 @@ const mountComponent = props =>
         },
       },
       stubs: {
+        AuthLayout,
         RouterLink: {
           template: '<a><slot /></a>',
         },
@@ -70,7 +72,7 @@ describe('Shopify signup', () => {
     expect(
       wrapper.findComponent(SignupForm).props('shopifyPendingInstall')
     ).toBe('');
-    expect(wrapper.text()).toContain('REGISTER.GET_STARTED');
+    expect(wrapper.text()).toContain('REGISTER.TRY_WOOT');
     expect(wrapper.find('a').exists()).toBe(true);
   });
 });

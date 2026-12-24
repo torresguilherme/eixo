@@ -77,7 +77,9 @@ export const login = async ({
         sessions: error.response.data.sessions,
       };
     }
-    const loginError = new Error(parseAPIErrorResponse(error));
+    const loginError = new Error(parseAPIErrorResponse(error), {
+      cause: error,
+    });
     loginError.errorCode = error.response?.data?.error_code;
     throw loginError;
   }

@@ -50,10 +50,10 @@ export default {
   <div class="flex flex-col">
     <a
       :href="getGoogleAuthUrl()"
-      class="inline-flex justify-center w-full px-4 py-3 bg-n-background dark:bg-n-solid-3 items-center rounded-md shadow-sm ring-1 ring-inset ring-n-container dark:ring-n-container focus:outline-offset-0 hover:bg-n-alpha-2 dark:hover:bg-n-alpha-2"
+      class="inline-flex items-center justify-center w-full h-11 gap-2 px-4 text-sm font-medium border rounded-lg border-n-strong text-n-slate-12 hover:bg-n-alpha-1"
     >
-      <span class="i-logos-google-icon h-6" />
-      <span class="ml-2 text-base font-medium text-n-slate-12">
+      <span class="i-logos-google-icon size-4" aria-hidden="true" />
+      <span>
         {{ $t('LOGIN.OAUTH.GOOGLE_LOGIN') }}
       </span>
     </a>

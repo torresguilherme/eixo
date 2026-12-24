@@ -21,3 +21,26 @@ describe('v3 FormInput', () => {
     expect(wrapper.find('input').attributes('id')).toBe('custom-id');
   });
 });
+
+describe('v3 FormInput accessibility', () => {
+  it('links the field to its error', () => {
+    const wrapper = mountInput({ hasError: true, errorMessage: 'Required' });
+
+    expect(wrapper.find('input').attributes('aria-invalid')).toBe('true');
+    expect(wrapper.find('input').attributes('aria-describedby')).toBe(
+      'title_error'
+    );
+    expect(wrapper.find('#title_error').text()).toBe('Required');
+  });
+
+  it('shows and hides the password without leaving the form', async () => {
+    const wrapper = mountInput({ type: 'password' });
+    const toggle = wrapper.find('button');
+
+    expect(toggle.attributes('type')).toBe('button');
+    expect(wrapper.find('input').attributes('type')).toBe('password');
+    await toggle.trigger('click');
+    expect(wrapper.find('input').attributes('type')).toBe('text');
+    expect(toggle.attributes('aria-pressed')).toBe('true');
+  });
+});

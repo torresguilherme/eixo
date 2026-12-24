@@ -3,8 +3,9 @@ import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useStore } from 'vuex';
-import { useAlert } from 'dashboard/composables';
 import VueHcaptcha from '@hcaptcha/vue3-hcaptcha';
+import AuthLayout from '../../../components/Layout/AuthLayout.vue';
+import Notice from '../../../components/Form/Notice.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import { resendConfirmation } from '../../../api/auth';
 
@@ -30,6 +31,7 @@ if (!props.email) {
 const globalConfig = computed(() => store.getters['globalConfig/get']);
 const isResendingEmail = ref(false);
 const hCaptcha = ref(null);
+const notice = ref({ message: '', tone: 'info' });
 let captchaToken = '';
 
 const performResend = async () => {
@@ -40,9 +42,15 @@ const performResend = async () => {
       hCaptchaClientResponse: captchaToken,
       redirectUrl: props.redirectUrl,
     });
-    useAlert(t('REGISTER.VERIFY_EMAIL.RESEND_SUCCESS'));
+    notice.value = {
+      message: t('REGISTER.VERIFY_EMAIL.RESEND_SUCCESS'),
+      tone: 'info',
+    };
   } catch {
-    useAlert(t('REGISTER.VERIFY_EMAIL.RESEND_ERROR'));
+    notice.value = {
+      message: t('REGISTER.VERIFY_EMAIL.RESEND_ERROR'),
+      tone: 'error',
+    };
   } finally {
     isResendingEmail.value = false;
     captchaToken = '';
@@ -74,42 +82,37 @@ const onCaptchaError = () => {
 </script>
 
 <template>
-  <main
-    class="flex flex-col w-full min-h-screen py-20 bg-n-brand/5 dark:bg-n-background sm:px-6 lg:px-8"
+  <AuthLayout
+    :title="$t('REGISTER.VERIFY_EMAIL.TITLE')"
+    :description="$t('REGISTER.VERIFY_EMAIL.DESCRIPTION', { email })"
   >
-    <section
-      class="bg-white shadow sm:mx-auto mt-11 sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-11 sm:shadow-lg sm:rounded-lg"
-    >
-      <div class="mb-6">
-        <h2 class="text-2xl font-semibold text-n-slate-12">
-          {{ $t('REGISTER.VERIFY_EMAIL.TITLE') }}
-        </h2>
-        <p class="mt-2 text-sm text-n-slate-11">
-          {{ $t('REGISTER.VERIFY_EMAIL.DESCRIPTION', { email }) }}
-        </p>
-      </div>
-      <div class="space-y-4">
-        <VueHcaptcha
-          v-if="globalConfig.hCaptchaSiteKey"
-          ref="hCaptcha"
-          size="invisible"
-          :sitekey="globalConfig.hCaptchaSiteKey"
-          @verify="onCaptchaVerified"
-          @error="onCaptchaError"
-          @expired="onCaptchaError"
-          @challenge-expired="onCaptchaError"
-          @closed="onCaptchaError"
-        />
-        <NextButton
-          lg
-          type="button"
-          data-testid="resend_email_button"
-          class="w-full"
-          :label="$t('REGISTER.VERIFY_EMAIL.RESEND')"
-          :is-loading="isResendingEmail"
-          @click="handleResendEmail"
-        />
-      </div>
-    </section>
-  </main>
+    <div class="flex flex-col gap-5">
+      <VueHcaptcha
+        v-if="globalConfig.hCaptchaSiteKey"
+        ref="hCaptcha"
+        size="invisible"
+        :sitekey="globalConfig.hCaptchaSiteKey"
+        @verify="onCaptchaVerified"
+        @error="onCaptchaError"
+        @expired="onCaptchaError"
+        @challenge-expired="onCaptchaError"
+        @closed="onCaptchaError"
+      />
+      <Notice :message="notice.message" :tone="notice.tone" />
+      <NextButton
+        lg
+        type="button"
+        data-testid="resend_email_button"
+        class="w-full"
+        :label="$t('REGISTER.VERIFY_EMAIL.RESEND')"
+        :is-loading="isResendingEmail"
+        @click="handleResendEmail"
+      />
+    </div>
+    <p class="mt-6 mb-0 text-sm">
+      <router-link :to="{ name: 'login' }" class="inline-block py-1 text-link">
+        {{ $t('RESET_PASSWORD.GO_BACK_TO_LOGIN') }}
+      </router-link>
+    </p>
+  </AuthLayout>
 </template>
