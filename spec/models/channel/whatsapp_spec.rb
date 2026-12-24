@@ -555,12 +555,12 @@ RSpec.describe Channel::Whatsapp do
   end
 
   describe '#provider_config_for_display' do
-    it 'redacts the Evolution API key and webhook token' do
+    it 'redacts the Evolution server address, API key and webhook token' do
       channel = build(:channel_whatsapp, provider: 'evolution',
                                          provider_config: { 'api_url' => 'https://evolution.example.com', 'api_key' => 'secret',
                                                             'instance_name' => 'i', 'webhook_token' => 'token' })
 
-      expect(channel.provider_config_for_display).to eq('api_url' => 'https://evolution.example.com', 'instance_name' => 'i')
+      expect(channel.provider_config_for_display).to eq('instance_name' => 'i')
     end
 
     it 'keeps the config of other providers unchanged' do

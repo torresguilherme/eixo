@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_211208) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_201327) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -1359,6 +1359,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_211208) do
     t.index ["professional_id"], name: "index_consultations_on_professional_id"
   end
 
+  create_table "contact_communication_preferences", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id", null: false
+    t.string "marketing_status", default: "unknown", null: false
+    t.datetime "marketing_changed_at"
+    t.boolean "do_not_contact", default: false, null: false
+    t.datetime "do_not_contact_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_contact_communication_preferences_on_account_id"
+    t.index ["contact_id"], name: "index_contact_communication_preferences_on_contact_id", unique: true
+  end
+
+  create_table "contact_consent_events", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "contact_id", null: false
+    t.string "decision", null: false
+    t.string "purpose", null: false
+    t.string "source", null: false
+    t.string "note", limit: 500
+    t.bigint "recorded_by_id"
+    t.bigint "message_id"
+    t.bigint "inbox_id"
+    t.datetime "created_at", null: false
+    t.index ["account_id"], name: "index_contact_consent_events_on_account_id"
+    t.index ["contact_id"], name: "index_contact_consent_events_on_contact_id"
+  end
+
   create_table "contact_identity_signing_keys", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "inbox_id", null: false
@@ -2155,6 +2183,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_211208) do
     t.index ["inbox_id"], name: "index_inbox_members_on_inbox_id"
   end
 
+  create_table "inbox_outreach_policies", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "inbox_id", null: false
+    t.integer "daily_proactive_limit"
+    t.integer "daily_new_contact_limit"
+    t.boolean "hours_enabled", default: false, null: false
+    t.string "hours_start", default: "09:00", null: false
+    t.string "hours_end", default: "18:00", null: false
+    t.integer "hours_days", default: [1, 2, 3, 4, 5], null: false, array: true
+    t.boolean "require_consent", default: false, null: false
+    t.integer "failure_pause_threshold", default: 5
+    t.integer "consecutive_failures", default: 0, null: false
+    t.datetime "paused_at"
+    t.string "pause_reason"
+    t.bigint "paused_by_id"
+    t.datetime "risk_acknowledged_at"
+    t.bigint "risk_acknowledged_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_inbox_outreach_policies_on_account_id"
+    t.index ["inbox_id"], name: "index_inbox_outreach_policies_on_inbox_id", unique: true
+  end
+
   create_table "inboxes", id: :serial, force: :cascade do |t|
     t.integer "channel_id", null: false
     t.integer "account_id", null: false
@@ -2350,6 +2401,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_211208) do
     t.index ["secondary_actor_type", "secondary_actor_id"], name: "uniq_secondary_actor_per_account_notifications"
     t.index ["user_id", "account_id", "snoozed_until", "read_at"], name: "idx_notifications_performance"
     t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
+  create_table "outreach_dispatches", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "inbox_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "message_id"
+    t.bigint "campaign_id"
+    t.boolean "proactive", default: false, null: false
+    t.boolean "new_contact", default: false, null: false
+    t.datetime "created_at", null: false
+    t.index ["account_id"], name: "index_outreach_dispatches_on_account_id"
+    t.index ["campaign_id", "contact_id"], name: "index_outreach_dispatches_on_campaign_id_and_contact_id", unique: true
+    t.index ["inbox_id", "contact_id"], name: "index_outreach_dispatches_on_inbox_id_and_contact_id"
+    t.index ["inbox_id", "created_at"], name: "index_outreach_dispatches_on_inbox_id_and_created_at"
+    t.index ["message_id"], name: "index_outreach_dispatches_on_message_id", unique: true
   end
 
   create_table "pipeline_stages", force: :cascade do |t|

@@ -19,6 +19,10 @@ class Whatsapp::OneoffCampaignService
   delegate :inbox, to: :campaign
   delegate :channel, to: :inbox
 
+  def gate
+    @gate ||= Outreach::CampaignGate.new(campaign: campaign)
+  end
+
   def validate_campaign_type!
     raise "Invalid campaign #{campaign.id}" unless whatsapp_campaign? && campaign.one_off?
   end
@@ -52,7 +56,7 @@ class Whatsapp::OneoffCampaignService
   end
 
   def process_contact(contact)
-    Rails.logger.info "Processing contact: #{contact.name} (#{contact.phone_number})"
+    Rails.logger.info "Processing campaign contact #{contact.id}"
 
     recipient, recipient_error = campaign_destination(contact)
     if recipient.blank?
@@ -67,6 +71,7 @@ class Whatsapp::OneoffCampaignService
 
     processed_template_params = process_liquid_template_params(contact)
     return if processed_template_params.nil?
+    return unless gate.pass?(contact)
 
     send_whatsapp_template_message(to: recipient, template_params: processed_template_params)
   end
@@ -111,7 +116,7 @@ class Whatsapp::OneoffCampaignService
                           }, nil)
 
   rescue StandardError => e
-    Rails.logger.error "Failed to send WhatsApp template message to #{to}: #{e.message}"
+    Rails.logger.error "Failed to send WhatsApp template message for campaign #{campaign.id}: #{e.message}"
     Rails.logger.error "Backtrace: #{e.backtrace.first(5).join('\n')}"
     # continue processing remaining contacts
     nil

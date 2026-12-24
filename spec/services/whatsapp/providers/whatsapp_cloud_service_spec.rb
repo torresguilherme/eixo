@@ -697,7 +697,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
     let(:error_response_object) do
       instance_double(
         HTTParty::Response,
-        body: error_response.to_json,
+        code: 400,
         parsed_response: error_response
       )
     end
@@ -720,7 +720,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
       let(:error_response_object) do
         instance_double(
           HTTParty::Response,
-          body: '{}',
+          code: 500,
           parsed_response: {}
         )
       end

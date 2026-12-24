@@ -8,6 +8,8 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   include Api::V1::Accounts::Concerns::InboxHealthManagement
   include Api::V1::Accounts::Concerns::InboxSecretManagement
   include Api::V1::Accounts::Concerns::BandwidthConfiguration
+  include Api::V1::Accounts::Concerns::EvolutionConnectionProtection
+  before_action :protect_evolution_connection, only: [:create, :update]
   before_action :prepare_bandwidth_configuration, only: [:create, :update]
 
   def index

@@ -19,6 +19,12 @@ class AdministratorNotifications::ChannelNotificationsMailer < AdministratorNoti
     send_notification(subject, action_url: inbox_url(inbox))
   end
 
+  def whatsapp_attention(inbox, reason)
+    subject = I18n.t("outreach.alerts.#{reason}.subject", inbox: inbox.name, locale: :pt_BR)
+    send_notification(subject, action_url: "#{inbox_url(inbox)}/whatsapp-connection",
+                               meta: { 'body' => I18n.t("outreach.alerts.#{reason}.body", locale: :pt_BR), 'inbox' => inbox.name })
+  end
+
   def email_disconnect(inbox)
     subject = 'Sua caixa de entrada de e-mail foi desconectada. Atualize as credenciais de SMTP/IMAP'
     send_notification(subject, action_url: inbox_url(inbox))

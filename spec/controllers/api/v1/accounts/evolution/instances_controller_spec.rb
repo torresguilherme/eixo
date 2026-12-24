@@ -13,7 +13,7 @@ RSpec.describe 'Api::V1::Accounts::Evolution::InstancesController', type: :reque
   end
 
   describe 'POST /api/v1/accounts/:account_id/evolution/instances' do
-    let(:params) { { inbox_name: 'Sales WhatsApp' } }
+    let(:params) { { inbox_name: 'Sales WhatsApp', risk_acknowledged: true } }
 
     before do
       stub_request(:post, 'https://evolution.example.com/instance/create')
@@ -41,6 +41,17 @@ RSpec.describe 'Api::V1::Accounts::Evolution::InstancesController', type: :reque
            params: params, headers: administrator.create_new_auth_token, as: :json
 
       expect(response.body).not_to include('evolution-key')
+    end
+
+    it 'needs the confirmation about the unofficial connection and records who gave it' do
+      post "/api/v1/accounts/#{account.id}/evolution/instances",
+           params: params.except(:risk_acknowledged), headers: administrator.create_new_auth_token, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(Channel::Whatsapp.count).to eq(0)
+
+      post "/api/v1/accounts/#{account.id}/evolution/instances",
+           params: params, headers: administrator.create_new_auth_token, as: :json
+      expect(InboxOutreachPolicy.last).to have_attributes(risk_acknowledged_by_id: administrator.id, risk_acknowledged_at: be_present)
     end
 
     it 'refuses non-administrators' do

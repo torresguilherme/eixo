@@ -42,7 +42,8 @@ class Whatsapp::Providers::BaseService
   end
 
   def handle_error(response, message)
-    Rails.logger.error response.body
+    # The body can carry the customer's number and text; the reason stays on the message itself.
+    Rails.logger.error "[WHATSAPP] Send refused status=#{response.code} channel=#{whatsapp_channel.id} message=#{message&.id}"
     return if message.blank?
 
     # https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes/#sample-response

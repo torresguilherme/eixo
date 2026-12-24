@@ -59,7 +59,8 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
       message = channel.inbox.messages.find_by(source_id: source_id)
       next if message.blank?
 
-      Messages::StatusUpdateService.new(message, status).perform
+      error = I18n.t('outreach.provider_refused', locale: channel.account.locale) if status == 'failed'
+      Messages::StatusUpdateService.new(message, status, error).perform
     end
   end
 
@@ -83,7 +84,9 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
     state = params.dig(:data, :state) || params.dig(:data, :connection)
     return if state.blank?
 
-    update_connection_state(channel, state.to_s)
+    reason = params.dig(:data, :statusReason).presence
+    changed = channel.record_connection_state!(state, reason: reason)
+    Outreach::ConnectionAlertJob.follow(channel) if changed && state.to_s == 'close'
     # The number is only known after the device is paired.
     channel.sync_evolution_phone_number! if state.to_s == 'open'
   end
@@ -91,17 +94,7 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
   # A new QR means the session is still waiting to be paired. The pairing UI reads
   # the QR from the REST API, so here we only refresh the observable state.
   def process_qrcode_update(channel, _params)
-    update_connection_state(channel, 'connecting')
-  end
-
-  # update_column skips validations (which would call Evolution) and keeps the
-  # connection state observable by the settings UI; the guard avoids rewriting
-  # the same state when Evolution repeats an event.
-  def update_connection_state(channel, state)
-    config = channel.provider_config || {}
-    return if config['connection_state'] == state
-
-    channel.update_column(:provider_config, config.merge('connection_state' => state)) # rubocop:disable Rails/SkipsModelValidations
+    channel.record_connection_state!('connecting', reason: 'qrcode')
   end
 
   # Evolution reports the message id differently per event and release: upsert
@@ -115,6 +108,7 @@ class Webhooks::EvolutionEventsJob < ApplicationJob
     case status.to_s.upcase
     when 'READ', 'PLAYED' then 'read'
     when 'DELIVERY_ACK', 'SERVER_ACK' then 'delivered'
+    when 'ERROR' then 'failed'
     end
   end
 end

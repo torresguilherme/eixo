@@ -18,6 +18,7 @@ class SendReplyJob < ApplicationJob
   def perform(message_id)
     message = Message.find(message_id)
     return refuse_suspended(message) if message.account.suspended?
+    return unless Outreach::MessageGate.new(message: message).pass?
 
     channel_name = message.conversation.inbox.channel.class.to_s
 

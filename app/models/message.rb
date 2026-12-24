@@ -157,7 +157,9 @@ class Message < ApplicationRecord
   before_commit :set_conversation_activity, on: :create
   after_create_commit :execute_after_create_commit_callbacks
 
+  before_create :mark_api_origin
   after_update_commit :dispatch_update_event
+  after_update_commit :watch_delivery
   after_commit :reindex_for_search, if: :should_index?, on: [:create, :update]
 
   def self.preload_payload(messages, available_records: [])
@@ -403,10 +405,28 @@ class Message < ApplicationRecord
     # rails issue with order of active record callbacks being executed https://github.com/rails/rails/issues/20911
     reopen_conversation
     mark_pending_conversation_as_open_for_human_response
+    record_opt_out
     dispatch_create_events
     send_reply
     execute_message_template_hooks
     update_contact_activity
+  end
+
+  # Before the events, so no automation answers a customer who has just asked to stop.
+  def record_opt_out
+    Contacts::OptOutDetector.new(message: self).perform
+  rescue StandardError => e
+    ChatwootExceptionTracker.new(e, account: account).capture_exception
+  end
+
+  def mark_api_origin
+    self.additional_attributes = additional_attributes.to_h.merge('via_api' => true) if Current.via_api && outgoing? && !private?
+  end
+
+  def watch_delivery
+    return unless saved_change_to_source_id? || (saved_change_to_status? && failed?)
+
+    Outreach::DeliveryMonitor.new(message: self).perform
   end
 
   def update_contact_activity

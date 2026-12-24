@@ -20,7 +20,14 @@ class CsatSurveyService
   delegate :inbox, :contact, to: :conversation
 
   def should_send_csat_survey?
-    conversation_allows_csat? && csat_enabled? && !csat_already_sent? && csat_allowed_by_survey_rules?
+    conversation_allows_csat? && csat_enabled? && !csat_already_sent? && csat_allowed_by_survey_rules? && accepts_survey?
+  end
+
+  # Approved templates go straight to the provider, so the survey checks the refusal and the pause here.
+  def accepts_survey?
+    return false if ContactCommunicationPreference.for(contact).refuses_marketing?
+
+    !Outreach::ChannelRules.applies_to?(inbox) || Outreach::ChannelRules.new(inbox).stopped.nil?
   end
 
   def conversation_allows_csat?
