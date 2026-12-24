@@ -68,15 +68,8 @@ const shouldUseManualSetup = computed(
     isWhatsappEmbeddedSignupDisabled.value || !hasWhatsappEmbeddedSignup.value
 );
 
-// The QR code (Evolution) comes first: it is the one a small business can do
-// alone, with the number it already has.
+// Official connections come first: they are the recommended ones for a business.
 const availableProviders = computed(() => [
-  {
-    key: PROVIDER_TYPES.EVOLUTION,
-    title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION'),
-    description: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION_DESC'),
-    icon: 'i-lucide-qr-code',
-  },
   {
     key: PROVIDER_TYPES.WHATSAPP,
     title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.WHATSAPP_CLOUD'),
@@ -84,12 +77,22 @@ const availableProviders = computed(() => [
       ? t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.WHATSAPP_CLOUD_MANUAL_SETUP_DESC')
       : t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.WHATSAPP_CLOUD_DESC'),
     icon: 'i-woot-whatsapp',
+    tag: t('WHATSAPP_CONNECTION.KIND.OFFICIAL'),
   },
   {
     key: PROVIDER_TYPES.TWILIO,
     title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.TWILIO'),
     description: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.TWILIO_DESC'),
     icon: 'i-woot-twilio',
+    tag: t('WHATSAPP_CONNECTION.KIND.OFFICIAL_PARTNER'),
+  },
+  {
+    key: PROVIDER_TYPES.EVOLUTION,
+    title: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION'),
+    description: t('INBOX_MGMT.ADD.WHATSAPP.PROVIDERS.EVOLUTION_DESC'),
+    icon: 'i-lucide-qr-code',
+    tag: t('WHATSAPP_CONNECTION.KIND.UNOFFICIAL'),
+    tagColor: 'amber',
   },
 ]);
 
@@ -172,20 +175,22 @@ const handleManualLinkClick = () => {
         </p>
       </div>
 
-      <div class="flex gap-6 justify-start">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <ChannelSelector
           v-for="provider in availableProviders"
           :key="provider.key"
           :title="provider.title"
           :description="provider.description"
           :icon="provider.icon"
+          :tag="provider.tag"
+          :tag-color="provider.tagColor"
           @click="selectProvider(provider.key)"
         />
       </div>
     </div>
 
     <div v-else-if="showConfiguration">
-      <div class="px-6 py-5 rounded-2xl border border-n-weak">
+      <div class="px-4 py-5 border rounded-xl sm:px-6 border-n-weak">
         <div v-if="shouldShowWhatsappEmbeddedSignup">
           <WhatsappEmbeddedSignup
             :is-disabled="isWhatsappEmbeddedSignupDisabled"

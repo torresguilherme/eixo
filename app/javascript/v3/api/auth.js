@@ -77,7 +77,9 @@ export const login = async ({
         sessions: error.response.data.sessions,
       };
     }
-    const loginError = new Error(parseAPIErrorResponse(error));
+    const loginError = new Error(parseAPIErrorResponse(error), {
+      cause: error,
+    });
     loginError.errorCode = error.response?.data?.error_code;
     throw loginError;
   }
@@ -129,7 +131,9 @@ export const verifyPasswordToken = async ({ confirmationToken }) => {
     setAuthCredentials(response);
     return response.data.data;
   } catch (error) {
-    return throwErrorMessage(error);
+    const failure = new Error(parseAPIErrorResponse(error), { cause: error });
+    failure.errorCode = error.response?.data?.error_code;
+    throw failure;
   }
 };
 

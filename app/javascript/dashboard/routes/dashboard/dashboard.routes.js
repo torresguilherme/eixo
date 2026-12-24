@@ -25,6 +25,7 @@ import ShopifySelectAccount from './shopify/SelectAccount.vue';
 import OnboardingAccountDetails from './onboarding/Index.vue';
 import OnboardingInboxSetup from './onboarding/InboxSetup.vue';
 import SetupGuide from './gettingStarted/Index.vue';
+import WhatsappGuide from './whatsappGuide/Index.vue';
 import { routes as homeRoutes } from './home/home.routes';
 
 export default {
@@ -45,6 +46,14 @@ export default {
             permissions: ['administrator'],
           },
           component: SetupGuide,
+        },
+        {
+          path: frontendURL('accounts/:accountId/whatsapp-guide'),
+          name: 'whatsapp_guide_index',
+          meta: {
+            permissions: ['administrator', 'agent', 'custom_role'],
+          },
+          component: WhatsappGuide,
         },
         ...homeRoutes,
         ...captainRoutes,

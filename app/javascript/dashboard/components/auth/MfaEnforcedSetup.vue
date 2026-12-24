@@ -57,13 +57,13 @@ const onVerify = async otpCode => {
 </script>
 
 <template>
-  <div
-    class="bg-white shadow sm:mx-auto sm:w-full sm:max-w-lg dark:bg-n-solid-2 p-8 sm:shadow-lg sm:rounded-lg"
-  >
-    <div class="mb-6 text-center">
-      <h2 class="text-lg font-medium text-n-slate-12 mb-2">
+  <div class="w-full">
+    <div class="mb-6">
+      <h1
+        class="mb-2 text-2xl font-medium tracking-tight font-interDisplay text-n-slate-12"
+      >
         {{ $t('MFA_ENFORCED_SETUP.TITLE') }}
-      </h2>
+      </h1>
       <p class="text-sm text-n-slate-11">
         {{ $t('MFA_ENFORCED_SETUP.DESCRIPTION') }}
       </p>

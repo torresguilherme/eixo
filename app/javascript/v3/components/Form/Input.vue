@@ -1,9 +1,8 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useToggle } from '@vueuse/core';
 
-import Button from 'dashboard/components-next/button/Button.vue';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
 import WithLabel from './WithLabel.vue';
 
 const props = defineProps({
@@ -51,7 +50,7 @@ const model = defineModel({
 
 const { t } = useI18n();
 
-const [isPasswordVisible, togglePasswordVisibility] = useToggle();
+const isPasswordVisible = ref(false);
 
 const isPasswordField = computed(() => props.type === FIELDS.PASSWORD);
 
@@ -71,7 +70,7 @@ const currentInputType = computed(() => {
     :has-error="hasError"
     :error-message="errorMessage"
   >
-    <template #rightOfLabel>
+    <template v-if="$slots.default" #rightOfLabel>
       <slot />
     </template>
     <input
@@ -80,33 +79,49 @@ const currentInputType = computed(() => {
       v-model="model"
       :name="name"
       :type="currentInputType"
-      class="block w-full border-none rounded-md shadow-sm bg-n-alpha-black2 appearance-none outline outline-1 focus:outline focus:outline-1 text-n-slate-12 placeholder:text-n-slate-10 sm:text-sm sm:leading-6 px-3 py-3"
+      :aria-invalid="hasError || undefined"
+      :aria-describedby="
+        hasError && errorMessage ? `${name}_error` : $attrs['aria-describedby']
+      "
+      class="auth-input block w-full m-0 border-none rounded-lg bg-n-alpha-black2 appearance-none outline outline-1 -outline-offset-1 focus:outline focus:outline-2 focus:-outline-offset-2 text-n-slate-12 placeholder:text-n-slate-10 text-base sm:text-sm"
       :class="{
         'error outline-n-ruby-8 dark:outline-n-ruby-8 hover:outline-n-ruby-9 dark:hover:outline-n-ruby-9 disabled:outline-n-ruby-8 dark:disabled:outline-n-ruby-8':
           hasError,
-        'outline-n-weak dark:outline-n-weak hover:outline-n-slate-6 dark:hover:outline-n-slate-6 focus:outline-n-brand dark:focus:outline-n-brand':
+        'outline-n-strong hover:outline-n-slate-7 focus:outline-n-brand':
           !hasError,
-        'px-3 py-3': spacing === 'base',
-        'px-3 py-2 mb-0': spacing === 'compact',
+        'h-11 px-3 py-2': spacing === 'base',
+        'px-3 py-2 mb-0 sm:leading-6': spacing === 'compact',
         'pl-9': icon,
-        'pr-10': isPasswordField,
+        'pr-11': isPasswordField,
       }"
     />
-    <Button
+    <button
       v-if="isPasswordField"
       type="button"
-      slate
-      sm
-      link
-      :icon="isPasswordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-      class="absolute inset-y-0 right-0 pr-3"
+      class="absolute inset-y-0 grid w-11 p-0 rounded-lg end-0 place-items-center text-n-slate-11 hover:text-n-slate-12 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
       :aria-label="
         isPasswordVisible
           ? t('COMMON.HIDE_PASSWORD')
           : t('COMMON.SHOW_PASSWORD')
       "
       :aria-pressed="isPasswordVisible"
-      @click="togglePasswordVisibility()"
-    />
+      @click="isPasswordVisible = !isPasswordVisible"
+    >
+      <Icon
+        class="size-4"
+        :icon="isPasswordVisible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
+      />
+    </button>
   </WithLabel>
 </template>
+
+<style scoped>
+/* Browsers paint an autofilled field their own colour, unreadable in dark mode. */
+.auth-input:-webkit-autofill,
+.auth-input:-webkit-autofill:hover,
+.auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: rgb(var(--slate-12));
+  caret-color: rgb(var(--slate-12));
+  box-shadow: 0 0 0 100px rgb(var(--slate-3)) inset;
+}
+</style>

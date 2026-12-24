@@ -221,7 +221,7 @@ describe Twilio::SendOnTwilioService do
 
         result = service.send_csat_template_message(**test_params)
 
-        expect(result).to eq({ success: false, error: 'Invalid phone number' })
+        expect(result).to eq({ success: false, error: 'Invalid phone number', failure_kind: :unknown })
         expect(Rails.logger).to have_received(:error).with('Failed to send Twilio template message: Invalid phone number')
       end
 
@@ -230,7 +230,7 @@ describe Twilio::SendOnTwilioService do
 
         result = service.send_csat_template_message(**test_params)
 
-        expect(result).to eq({ success: false, error: 'Content template not found' })
+        expect(result).to eq({ success: false, error: 'Content template not found', failure_kind: :unknown })
         expect(Rails.logger).to have_received(:error).with('Failed to send Twilio template message: Content template not found')
       end
     end

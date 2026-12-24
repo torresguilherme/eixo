@@ -50,12 +50,18 @@ class Whatsapp::IncomingMessageBaseService
 
   def process_statuses
     status = @processed_params[:statuses].first
-    return unless find_message_by_source_id(status[:id])
+    return report_without_message(status) unless find_message_by_source_id(status[:id])
 
     update_whatsapp_identifiers_from_status(status)
     update_message_with_status(@message, status)
   rescue ArgumentError => e
     Rails.logger.error "Error while processing whatsapp status update #{e.message}"
+  end
+
+  # Campaigns have no message in EIXO, only the record of the dispatch.
+  def report_without_message(status)
+    error = status[:errors]&.first || {}
+    Outreach::Delivery.report(inbox, source_id: status[:id], status: status[:status], error: error[:title], code: error[:code])
   end
 
   def update_message_with_status(message, status)

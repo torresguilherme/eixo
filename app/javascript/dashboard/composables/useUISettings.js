@@ -8,6 +8,7 @@ export const DEFAULT_CONVERSATION_SIDEBAR_ITEMS_ORDER = Object.freeze([
   { name: 'crm_deals' },
   { name: 'macros' },
   { name: 'conversation_info' },
+  { name: 'contact_consent' },
   { name: 'contact_attributes' },
   { name: 'contact_notes' },
   { name: 'shared_files' },

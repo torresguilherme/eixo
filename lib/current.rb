@@ -5,6 +5,8 @@ module Current
   thread_mattr_accessor :executed_by
   thread_mattr_accessor :contact
   thread_mattr_accessor :inbox
+  # Set when the request came with an access token: an integration, not someone at the dashboard.
+  thread_mattr_accessor :via_api
 
   def self.reset
     Current.user = nil
@@ -13,5 +15,6 @@ module Current
     Current.executed_by = nil
     Current.contact = nil
     Current.inbox = nil
+    Current.via_api = nil
   end
 end

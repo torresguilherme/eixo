@@ -10,18 +10,22 @@ defineProps({
 </script>
 
 <template>
-  <div class="space-y-1">
-    <label
-      v-if="label"
-      :for="name"
-      class="flex justify-between text-sm font-medium leading-6 text-n-slate-12"
-      :class="{ 'text-n-ruby-12': hasError }"
+  <div class="flex flex-col gap-1.5">
+    <div
+      v-if="label || $slots.rightOfLabel"
+      class="flex items-baseline justify-between gap-3"
     >
-      <slot name="label">
-        {{ label }}
-      </slot>
+      <label
+        v-if="label"
+        :for="name"
+        class="m-0 text-sm font-medium leading-5 text-n-slate-12"
+      >
+        <slot name="label">
+          {{ label }}
+        </slot>
+      </label>
       <slot name="rightOfLabel" />
-    </label>
+    </div>
     <div class="w-full">
       <div class="flex items-center relative w-full">
         <fluent-icon
@@ -32,15 +36,16 @@ defineProps({
         />
         <slot />
       </div>
-      <div
+      <p
         v-if="errorMessage && hasError"
-        class="text-sm mt-1.5 ml-px text-n-ruby-9 leading-tight"
+        :id="`${name}_error`"
+        class="text-sm mt-1.5 mb-0 text-n-ruby-11 leading-5"
       >
         {{ errorMessage }}
-      </div>
+      </p>
       <div
         v-else-if="helpMessage || $slots.help"
-        class="text-sm mt-1.5 ml-px text-n-slate-10 leading-tight"
+        class="text-sm mt-1.5 text-n-slate-11 leading-5"
       >
         <slot name="help">
           {{ helpMessage }}

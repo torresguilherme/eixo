@@ -6,10 +6,60 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+### Informações públicas
+
 - Site e README mostram a versão que está no ar em produção, com telas reais e uma página de
   [novidades](https://eixocrm.cv/novidades/).
 - Publicações terminam com `deploy/encerrar-publicacao.sh`, que atualiza e confere GitHub e site.
   Passo a passo em [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
+
+## [0.8.0-beta.25] — em preparação
+
+Credenciais protegidas, uso responsável do WhatsApp e novas telas de acesso. **Ainda não publicada.** As
+betas 22, 23 e 24 são experimentos do agente de IA que não foram lançados e não fazem parte desta versão.
+
+### Adicionado
+
+- WhatsApp: cada canal mostra se a conexão é oficial ou não oficial. O QR Code pede uma confirmação
+  dos riscos e traz o guia de [boas práticas](docs/CONECTAR_WHATSAPP_QR_CODE.md).
+- Aba **Conexão e envios** em cada canal de WhatsApp: estado da conexão, limites, horário, pausa manual e
+  pausa por falhas, com aviso por e-mail aos administradores.
+- Contagem de todos os envios, inclusive campanhas e pesquisas de satisfação: tentativas, aceitas,
+  entregues, falhas e retidas.
+- Consentimento para mensagens comerciais na ficha do contato e na conversa, com histórico e lista de
+  não contatar. Quem responde "sair" deixa de receber campanhas e automações
+  ([detalhes](docs/WHATSAPP_CONSENTIMENTO_E_CONTROLES.md)).
+- Criptografia das credenciais de canais e integrações, com ativação à parte, troca de chave e volta à
+  versão anterior ([como ativar](docs/CRIPTOGRAFIA_CREDENCIAIS.md)).
+
+### Alterado
+
+- Telas de acesso redesenhadas: entrar, criar conta, recuperar senha e confirmar e-mail. Os erros
+  aparecem junto ao formulário e separam senha incorreta, falta de conexão e excesso de tentativas.
+- O link de confirmação de e-mail vale por três dias. Um link vencido ou já usado explica o que houve e
+  oferece outro.
+- Na escolha do WhatsApp, as conexões oficiais aparecem primeiro.
+- Um envio sem resposta do provedor fica marcado como não enviado, em vez de se repetir e arriscar uma
+  mensagem duplicada.
+
+### Corrigido
+
+- Uma campanha em andamento agora para quando o canal é pausado por falhas.
+- Mensagens aceitas e recusadas depois pelo provedor passam a contar para a pausa. Números sem WhatsApp e
+  modelos inválidos não contam.
+- No QR Code, "aceita pelo servidor" não aparece mais como entregue.
+
+### Segurança
+
+- As telas e a API mostram só os últimos caracteres das credenciais dos canais.
+- Mudar o servidor de e-mail de um canal exige digitar a senha de novo.
+- Entrar e criar conta não revelam mais se um e-mail já tem cadastro. O tempo de resposta do login também
+  é o mesmo nos dois casos.
+- O endereço e a sessão da Evolution só vêm do servidor. Antes, um administrador podia apontar um
+  canal para um endereço interno ou para a sessão de outra empresa.
+- Os registros do servidor não guardam mais nome, telefone nem texto das mensagens de campanha.
+- Corrigidos os avisos das ferramentas de teste. Das sete exceções da auditoria, seis já não eram
+  necessárias e saíram ([registro](docs/EXCECOES_DE_SEGURANCA.md)).
 
 ## [0.8.0-beta.21] — 2026-12-23
 

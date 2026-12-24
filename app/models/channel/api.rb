@@ -26,6 +26,7 @@ class Channel::Api < ApplicationRecord
   EDITABLE_ATTRS = [:webhook_url, :hmac_mandatory, { additional_attributes: {} }].freeze
 
   has_secure_token :identifier
+  attribute :hmac_token, SealedString.new
   has_secure_token :hmac_token
   include WebhookSecretable
   validate :ensure_valid_agent_reply_time_window

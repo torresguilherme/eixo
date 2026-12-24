@@ -8,38 +8,32 @@
     },
     "PASSWORD": {
       "LABEL": "Password",
-      "PLACEHOLDER": "Password"
+      "ERROR": "Enter your password."
     },
     "API": {
-      "SUCCESS_MESSAGE": "Login successful",
-      "ERROR_MESSAGE": "Could not connect to Woot server. Please try again.",
-      "UNAUTH": "Username or password is incorrect. Please try again."
+      "ERROR_MESSAGE": "Could not reach the server. Check your connection and try again.",
+      "RATE_LIMIT": "Too many attempts. Wait a few minutes and try again.",
+      "UNAUTH": "Incorrect email or password."
     },
     "OAUTH": {
       "GOOGLE_LOGIN": "Login with Google",
       "BUSINESS_ACCOUNTS_ONLY": "You can't create a new account with a personal email address. Please sign up using your work email.",
-      "NO_ACCOUNT_FOUND": "We couldn't find an account for your email address.",
+      "NO_ACCOUNT_FOUND": "Could not sign in with this Google account. Use the email you were invited with, or ask whoever manages your workspace.",
       "SHOPIFY_INSTALLATION_FAILED": "We couldn't complete your Shopify installation. Please restart installation from Shopify."
     },
     "FORGOT_PASSWORD": "Forgot your password?",
     "CREATE_NEW_ACCOUNT": "Create a new account",
     "SUBMIT": "Login",
     "BRAND": {
-      "TAGLINE": "Every customer conversation, deal and payment in one single place.",
-      "FOOTER": "Customer service, CRM and financial management in one platform.",
-      "FEATURE_CONVERSATIONS": "Omnichannel conversations on WhatsApp and more",
-      "FEATURE_CRM": "CRM with pipelines and deals",
-      "FEATURE_FINANCE": "Proposals, Pix charges and financial follow-up",
-      "FEATURE_SCHEDULE": "Calendar, schedules and appointments"
+      "TAGLINE": "Every customer conversation, deal and payment in one single place."
     },
     "SAML": {
       "LABEL": "Login via SSO",
-      "TITLE": "Initiate Single Sign-on (SSO)",
-      "SUBTITLE": "Enter your work email to access your organization",
+      "TITLE": "Sign in with SSO",
+      "SUBTITLE": "Enter your work email to continue on your company's sign-in page.",
       "BACK_TO_LOGIN": "Login via Password",
       "WORK_EMAIL": {
-        "LABEL": "Work Email",
-        "PLACEHOLDER": "Enter your work email"
+        "LABEL": "Work Email"
       },
       "SUBMIT": "Continue with SSO",
       "API": {

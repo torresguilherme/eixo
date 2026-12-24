@@ -45,6 +45,7 @@ class Channel::WebWidget < ApplicationRecord
   has_many :portals, foreign_key: 'channel_web_widget_id', dependent: :nullify, inverse_of: :channel_web_widget
 
   has_secure_token :website_token
+  attribute :hmac_token, SealedString.new
   has_secure_token :hmac_token
 
   has_flags 1 => :attachments,

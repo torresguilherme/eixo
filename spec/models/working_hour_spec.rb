@@ -3,6 +3,9 @@
 require 'rails_helper'
 
 RSpec.describe WorkingHour do
+  # The examples change Time.zone, which would leak into the next spec files.
+  around { |example| Time.use_zone(Time.zone) { example.run } }
+
   context 'when on monday 10am' do
     before do
       Time.zone = 'UTC'

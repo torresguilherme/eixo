@@ -1,11 +1,12 @@
 # Ligar o WhatsApp oficial (API Cloud da Meta) no EIXO
 
-O EIXO conecta o WhatsApp de duas formas:
+O EIXO recomenda a API oficial para operações comerciais. A conexão por QR Code é uma alternativa não
+oficial, com riscos descritos em [CONECTAR_WHATSAPP_QR_CODE.md](CONECTAR_WHATSAPP_QR_CODE.md):
 
 | | Evolution API (QR Code) | API oficial da Meta (Cloud API) |
 | --- | --- | --- |
 | Como liga | Lê o QR Code com o celular | Cadastro na Meta, sem celular |
-| Risco de bloqueio | Existe (não oficial) | Não, é o caminho da Meta |
+| Risco de bloqueio | Existe: a conexão não é oficial | Menor, mas a Meta também restringe quem descumpre as políticas |
 | Custo | Só o servidor | Tarifa da Meta por conversa iniciada pela empresa |
 | Mensagem depois de 24 h sem resposta | Envia texto livre | Só com **modelo aprovado** (HSM) |
 | Botões no Salesbot | Depende da versão do WhatsApp do cliente | Botões e listas nativos |

@@ -32,7 +32,7 @@ RSpec.describe 'Token Confirmation', type: :request do
       end
 
       it 'returns message "Invalid token"' do
-        expect(response_json).to eq({ message: 'Invalid token', redirect_url: '/' })
+        expect(response_json).to eq({ message: 'Invalid token', error_code: 'invalid_token', redirect_url: '/' })
       end
     end
 
@@ -45,7 +45,7 @@ RSpec.describe 'Token Confirmation', type: :request do
       end
 
       it 'returns message "Already confirmed"' do
-        expect(response_json).to eq({ message: 'Already confirmed', redirect_url: '/' })
+        expect(response_json).to eq({ message: 'Already confirmed', error_code: 'already_confirmed', redirect_url: '/' })
       end
     end
   end

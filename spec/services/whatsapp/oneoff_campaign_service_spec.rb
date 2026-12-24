@@ -350,7 +350,7 @@ describe Whatsapp::OneoffCampaignService do
         expect(whatsapp_channel).to receive(:send_template).with(contact_success.phone_number, anything, nil).once
 
         expect(Rails.logger).to receive(:error)
-          .with("Failed to send WhatsApp template message to #{contact_error.phone_number}: #{error_message}")
+          .with("Failed to send WhatsApp template message for campaign #{campaign.id}: #{error_message}")
         expect(Rails.logger).to receive(:error).with(/Backtrace:/)
 
         perform_enqueued_jobs do

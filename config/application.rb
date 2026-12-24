@@ -82,7 +82,11 @@ module Chatwoot
     # Active Record Encryption configuration
     # Required for MFA/2FA features - skip if not using encryption
     if ENV['ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY'].present?
-      config.active_record.encryption.primary_key = ENV['ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY']
+      # Rotation: the last key encrypts, the previous ones still decrypt.
+      config.active_record.encryption.primary_key = [
+        *ENV.fetch('ACTIVE_RECORD_ENCRYPTION_PREVIOUS_PRIMARY_KEYS', '').split(',').map(&:strip).compact_blank,
+        ENV.fetch('ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY')
+      ]
       config.active_record.encryption.deterministic_key = ENV.fetch('ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY', nil)
       config.active_record.encryption.key_derivation_salt = ENV.fetch('ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT', nil)
       # TODO: Remove once encryption is mandatory and legacy plaintext is migrated.

@@ -293,12 +293,12 @@
           "TWILIO_DESC": "If you already have a WhatsApp number at Twilio.",
           "360_DIALOG": "360Dialog",
           "EVOLUTION": "WhatsApp via QR code",
-          "EVOLUTION_DESC": "The easiest way: scan a QR code with your phone, like WhatsApp Web."
+          "EVOLUTION_DESC": "Scans a QR code with the phone, like WhatsApp Web. The number may be blocked."
         },
         "SELECT_PROVIDER": {
           "TITLE": "How do you want to connect WhatsApp?",
-          "DESCRIPTION": "To start quickly, use the QR code with the number you already have. The official Meta API suits businesses with a verified Meta account.",
-          "RESTRICTION_DESCRIPTION": "To start quickly, use the QR code with the number you already have. The official Meta API and Twilio require an account and credentials with those services."
+          "DESCRIPTION": "We recommend the official Meta API for business operations. The QR code is an unofficial alternative, with more risks.",
+          "RESTRICTION_DESCRIPTION": "We recommend an official connection, through Meta or Twilio, which requires an account and credentials there. The QR code is an unofficial alternative, with more risks."
         },
         "INBOX_NAME": {
           "LABEL": "Inbox Name",
@@ -483,7 +483,7 @@
         "EVOLUTION": {
           "TITLE": "Evolution API",
           "DESC": "Connect a WhatsApp number through the Evolution API server configured for this installation.",
-          "WARNING": "Unofficial connection. Scanning the QR code links your number through WhatsApp Web, not the official WhatsApp Business API. This can violate WhatsApp's Terms of Service and get your number banned, and there is no official support. Use a dedicated number and proceed at your own risk.",
+          "WARNING": "The number is connected as in WhatsApp Web, without the official API. Meta does not endorse this kind of connection.",
           "SUBMIT": "Generate QR code",
           "ERROR_MESSAGE": "We were not able to create the Evolution instance",
           "QRCODE": {
@@ -492,6 +492,8 @@
             "WAITING": "Waiting for the connection…",
             "CONNECTED": "WhatsApp connected.",
             "REFRESH": "Refresh QR code",
+            "ALT": "QR code to connect WhatsApp",
+            "LOADING": "Generating the QR code…",
             "CONTINUE": "Continue",
             "ERROR": "Could not generate the QR code."
           }
@@ -1335,13 +1337,10 @@
       "FORWARD_EMAIL_NOT_CONFIGURED": "Forwarding emails to your inbox is currently disabled on this installation. To use this feature, it must be enabled by your administrator. Please get in touch with them to proceed.",
       "ALLOW_MESSAGES_AFTER_RESOLVED": "Allow messages after conversation resolved",
       "ALLOW_MESSAGES_AFTER_RESOLVED_SUB_TEXT": "Allow the end-users to send messages even after the conversation is resolved.",
-      "WHATSAPP_SECTION_SUBHEADER": "This API Key is used for the integration with the WhatsApp APIs.",
+      "WHATSAPP_SECTION_SUBHEADER": "This API Key is used for the integration with the WhatsApp APIs. For security, only the last characters are shown.",
       "WHATSAPP_SECTION_UPDATE_SUBHEADER": "Enter the new API key to be used for the integration with the WhatsApp APIs.",
-      "WHATSAPP_EVOLUTION_API_URL_TITLE": "Evolution API URL",
-      "WHATSAPP_EVOLUTION_API_URL_SUBHEADER": "Base URL of the Evolution API instance bound to this inbox.",
       "WHATSAPP_EVOLUTION_INSTANCE_TITLE": "Evolution instance",
-      "WHATSAPP_EVOLUTION_STATE_TITLE": "Connection state",
-      "WHATSAPP_EVOLUTION_STATE_SUBHEADER": "Last connection state reported by Evolution. If it is not open, re-pair the device through the Evolution API.",
+      "WHATSAPP_EVOLUTION_INSTANCE_SUBHEADER": "Name of this connection on the server. The state and controls are in the Connection and sending tab.",
       "WHATSAPP_SECTION_TITLE": "API Key",
       "WHATSAPP_SECTION_UPDATE_TITLE": "Update API Key",
       "WHATSAPP_SECTION_UPDATE_PLACEHOLDER": "Enter the new API Key here",

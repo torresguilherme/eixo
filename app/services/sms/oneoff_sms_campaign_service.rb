@@ -16,9 +16,14 @@ class Sms::OneoffSmsCampaignService
   delegate :inbox, to: :campaign
   delegate :channel, to: :inbox
 
+  def gate
+    @gate ||= Outreach::CampaignGate.new(campaign: campaign)
+  end
+
   def process_audience(audience_labels)
     campaign.account.contacts.tagged_with(audience_labels, any: true).each do |contact|
       next if contact.phone_number.blank?
+      next unless gate.pass?(contact)
 
       content = Liquid::CampaignTemplateService.new(campaign: campaign, contact: contact).call(campaign.message)
       send_message(to: contact.phone_number, content: content)

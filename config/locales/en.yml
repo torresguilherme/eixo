@@ -327,6 +327,7 @@ en:
       invalid_api_key: 'OpenAI API key is invalid or revoked. Please check your key in your OpenAI dashboard.'
     inboxes:
       bot_provider_conflict: 'Disconnect %{current_provider} before connecting %{requested_provider}'
+      password_required: 'The server or the login changed. Type the password again to save.'
       imap:
         socket_error: Please check the network connection, IMAP address and try again.
         no_response_error: Please check the IMAP credentials and try again.
@@ -1686,3 +1687,32 @@ en:
             greeting: 'Hi %{recipient_name},'
             message: "Our support team sent this to check that emails from %{brand_name} reach your inbox. It arrived, so you're all set. No action is needed."
             footer: "You're receiving this because someone at %{brand_name} sent a test email to this address."
+  outreach:
+    opt_out_activity: 'The customer asked to stop receiving marketing. Campaigns and automations will not send new messages to this contact. Support continues as usual if they write again.'
+    no_provider_answer: 'The WhatsApp provider did not answer. Before sending again, check whether the message reached the customer.'
+    provider_refused: 'WhatsApp did not accept the message.'
+    instance_creation_failed: 'The connection could not be created now. Try again in a few minutes.'
+    risk_acknowledgement_required: 'Confirm that you have read about the unofficial connection before continuing.'
+    evolution_needs_pairing: 'This connection can only be created by scanning the QR code.'
+    reasons:
+      do_not_contact: 'Not sent: the contact is on the do-not-contact list.'
+      opted_out: 'Not sent: the contact asked not to receive marketing.'
+      no_consent: 'Not sent: this channel requires recorded consent for messages the company starts.'
+      paused: 'Not sent: automatic and company-started messages are paused on this channel.'
+      disconnected: 'Not sent: the WhatsApp of this channel is disconnected.'
+      outside_hours: 'Not sent: outside the hours the company set for starting conversations.'
+      daily_limit: 'Not sent: this channel reached its daily limit of company-started messages.'
+      new_contact_limit: 'Not sent: this channel reached its daily limit of new contacts.'
+    alerts:
+      failures:
+        subject: 'Sending paused on %{inbox}'
+        body: 'Several messages in a row failed. EIXO paused automatic and company-started messages on this channel. The team can still reply to customers. Check the connection and resume when everything is right.'
+      disconnected:
+        subject: 'WhatsApp disconnected on %{inbox}'
+        body: 'The connection has been down for a few minutes. Check that the phone is on and online. Scan the QR code again if needed.'
+      auth_required:
+        subject: 'The WhatsApp of %{inbox} must be connected again'
+        body: 'The session was closed on the phone. Scan the QR code again to send and receive messages.'
+      restricted:
+        subject: 'WhatsApp refused access on %{inbox}'
+        body: 'EIXO paused sending on this channel. Open WhatsApp on the phone, read the notice and, if there is a restriction, ask for a review in the app itself. Do not switch numbers or reconnect repeatedly to get around the block.'

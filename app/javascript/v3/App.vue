@@ -55,12 +55,23 @@ export default {
 @tailwind components;
 @tailwind utilities;
 
+@import 'shared/assets/fonts/InterDisplay/inter-display';
+@import 'shared/assets/fonts/inter';
 @import '../dashboard/assets/scss/next-colors';
 
 html,
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Oxygen-Sans,
+    Ubuntu,
+    Cantarell,
+    'Helvetica Neue',
+    sans-serif;
   @apply h-full w-full;
 
   input,
@@ -70,7 +81,7 @@ body {
 }
 
 .text-link {
-  @apply text-n-brand font-medium hover:opacity-80;
+  @apply text-n-slate-12 font-medium rounded-sm hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-n-brand;
 }
 
 .v-popper--theme-tooltip .v-popper__inner {

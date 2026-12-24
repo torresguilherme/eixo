@@ -460,6 +460,7 @@ Rails.application.routes.draw do
               resources :notes
               get :attachments, to: 'attachments#index'
               resource :commercial_context, only: [:show]
+              resource :communication_preference, only: [:show, :update]
               resource :history, only: [:show]
               post :call, on: :member, to: 'calls#create' if ChatwootApp.enterprise?
             end
@@ -550,6 +551,10 @@ Rails.application.routes.draw do
               resource :whatsapp_call_hours, only: [:show, :update], controller: 'inboxes/whatsapp_call_hours'
             end
 
+            resource :outreach_policy, only: [:show, :update], controller: 'inboxes/outreach_policies' do
+              post :pause
+              post :resume
+            end
             resource :csat_template, only: [:show, :create], controller: 'inbox_csat_templates' do
               post :analyze, on: :collection
             end

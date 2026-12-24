@@ -300,6 +300,7 @@ pt_BR:
       invalid_api_key: 'A chave da API da OpenAI é inválida ou revogada. Por favor, verifique sua chave no seu painel da OpenAI.'
     inboxes:
       bot_provider_conflict: 'Desconecte %{current_provider} antes de conectar %{requested_provider}'
+      password_required: 'O servidor ou o login mudou. Digite a senha de novo para salvar.'
       imap:
         socket_error: Por favor, verifique a conexão de rede, endereço IMAP e tente novamente.
         no_response_error: Por favor, verifique as credenciais de IMAP e tente novamente.
@@ -1787,3 +1788,32 @@ pt_BR:
             greeting: 'Olá %{recipient_name},'
             message: 'Nossa equipe de suporte enviou este e-mail para verificar se as mensagens de %{brand_name} chegam à sua caixa de entrada. Ele chegou, então está tudo certo. Nenhuma ação é necessária.'
             footer: 'Você recebeu este e-mail porque alguém da equipe de %{brand_name} enviou um e-mail de teste para este endereço.'
+  outreach:
+    opt_out_activity: 'O cliente pediu para não receber mais comunicações comerciais. Campanhas e automações não enviarão novas mensagens a este contato. O atendimento continua normal se ele voltar a escrever.'
+    no_provider_answer: 'O provedor do WhatsApp não respondeu. Antes de reenviar, confira se a mensagem chegou ao cliente.'
+    provider_refused: 'O WhatsApp não aceitou a mensagem.'
+    instance_creation_failed: 'Não foi possível criar a conexão agora. Tente novamente em alguns minutos.'
+    risk_acknowledgement_required: 'Confirme que leu as informações sobre a conexão não oficial antes de continuar.'
+    evolution_needs_pairing: 'Esta conexão é criada somente pela leitura do QR Code.'
+    reasons:
+      do_not_contact: 'Não enviada: o contato está na lista de não contatar.'
+      opted_out: 'Não enviada: o contato pediu para não receber comunicações comerciais.'
+      no_consent: 'Não enviada: este canal exige consentimento registrado para comunicações iniciadas pela empresa.'
+      paused: 'Não enviada: os envios automáticos e iniciados pela empresa estão pausados neste canal.'
+      disconnected: 'Não enviada: o WhatsApp deste canal está desconectado.'
+      outside_hours: 'Não enviada: fora do horário que a empresa definiu para iniciar conversas.'
+      daily_limit: 'Não enviada: o limite diário de comunicações iniciadas pela empresa foi atingido neste canal.'
+      new_contact_limit: 'Não enviada: o limite diário de novos contatos foi atingido neste canal.'
+    alerts:
+      failures:
+        subject: 'Envios pausados no canal %{inbox}'
+        body: 'Várias mensagens seguidas falharam. O EIXO pausou os envios automáticos e os iniciados pela empresa neste canal. A equipe ainda pode responder aos clientes. Verifique a conexão e retome os envios quando estiver tudo certo.'
+      disconnected:
+        subject: 'WhatsApp desconectado no canal %{inbox}'
+        body: 'A conexão está fora do ar há alguns minutos. Verifique se o aparelho está ligado e com internet. Se precisar, leia o QR Code novamente.'
+      auth_required:
+        subject: 'O WhatsApp do canal %{inbox} precisa ser conectado novamente'
+        body: 'A sessão foi encerrada no aparelho. Leia o QR Code novamente para voltar a receber e enviar mensagens.'
+      restricted:
+        subject: 'O WhatsApp recusou o acesso do canal %{inbox}'
+        body: 'O EIXO pausou os envios deste canal. Abra o WhatsApp no aparelho, leia o aviso da plataforma e, se houver restrição, peça a análise pelo próprio aplicativo. Não troque de número nem tente reconectar várias vezes para contornar o bloqueio.'

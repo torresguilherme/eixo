@@ -48,6 +48,7 @@ class Inbox < ApplicationRecord
   include InboxBrandedEmailLayoutable
   include InboxBotStatus
   include InboxCsat
+  include InboxOutreach
 
   # Not allowing characters:
   validates :name, presence: true
@@ -63,7 +64,6 @@ class Inbox < ApplicationRecord
 
   belongs_to :channel, polymorphic: true, dependent: :destroy
 
-  has_many :campaigns, dependent: :destroy_async
   has_many :contact_inboxes, dependent: :destroy_async
   has_many :contact_identity_signing_keys, class_name: 'ContactIdentity::SigningKey', dependent: :destroy_async
   has_many :contacts, through: :contact_inboxes

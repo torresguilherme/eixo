@@ -13,6 +13,8 @@ class Whatsapp::Evolution::InstanceService
   # WhatsApp Web engine (Baileys). The Cloud API engine is a different integration
   # and is not what this adapter targets.
   INTEGRATION = 'WHATSAPP-BAILEYS'.freeze
+  # Admins wait on these calls, so a stuck server must not hold a web worker.
+  TIMEOUT = 20
 
   def initialize(api_url:, api_key:, instance_name: nil)
     @api_url = api_url.to_s.chomp('/')
@@ -71,14 +73,14 @@ class Whatsapp::Evolution::InstanceService
   end
 
   def http_get(path)
-    HTTParty.get("#{@api_url}#{path}", headers: headers)
+    HTTParty.get("#{@api_url}#{path}", headers: headers, timeout: TIMEOUT)
   end
 
   def http_post(path, body)
-    HTTParty.post("#{@api_url}#{path}", headers: headers, body: body.to_json)
+    HTTParty.post("#{@api_url}#{path}", headers: headers, body: body.to_json, timeout: TIMEOUT)
   end
 
   def http_delete(path)
-    HTTParty.delete("#{@api_url}#{path}", headers: headers)
+    HTTParty.delete("#{@api_url}#{path}", headers: headers, timeout: TIMEOUT)
   end
 end

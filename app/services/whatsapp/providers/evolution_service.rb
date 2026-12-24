@@ -8,16 +8,27 @@
 #   api_key       - Evolution global API key (sent in the `apikey` header)
 #   instance_name - Evolution instance bound to this inbox
 #
-# The provider never persists the API key anywhere except the encrypted channel
-# provider_config, and never returns it to the frontend (see Channel::Whatsapp).
+# The API key lives in the channel's provider_config, which is not encrypted in the database, and is
+# never returned to the frontend (see WhatsappEvolutionChannel#provider_config_for_display).
 class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
   # The profile lookup only enriches the contact, so it must never hold an inbound
   # message for Net::HTTP's 60s default when Evolution is slow or still unpaired.
   PROFILE_LOOKUP_TIMEOUT = 10
+  STATE_TIMEOUT = 10
+  SEND_TIMEOUT = 45
 
   def send_message(phone_number, message)
     @message = message
+    deliver(phone_number, message)
+  rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError => e
+    # The server may have sent it before the connection dropped. Failing here, instead of letting the
+    # job run again, keeps the customer from receiving the same message twice.
+    Rails.logger.error "[EVOLUTION] No answer while sending message #{message.id}: #{e.class}"
+    message.update!(status: :failed, external_error: I18n.t('outreach.no_provider_answer', locale: message.account.locale))
+    nil
+  end
 
+  def deliver(phone_number, message)
     if message.attachments.present?
       send_attachment_message(phone_number, message)
     elsif message.content_type == 'input_select'
@@ -52,7 +63,7 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
   def validate_provider_config?
     return false if api_base_path.blank? || instance_name.blank? || api_headers['apikey'].blank?
 
-    HTTParty.get("#{api_base_path}/instance/connectionState/#{instance_name}", headers: api_headers).success?
+    HTTParty.get("#{api_base_path}/instance/connectionState/#{instance_name}", headers: api_headers, timeout: STATE_TIMEOUT).success?
   rescue StandardError => e
     Rails.logger.error "[EVOLUTION] Connection state check failed: #{e.message}"
     false
@@ -68,7 +79,8 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
   # Reads the number paired with the instance. Evolution only returns it on
   # `/instance/fetchInstances` once the connection is `open`.
   def owner_number
-    response = HTTParty.get("#{api_base_path}/instance/fetchInstances?instanceName=#{instance_name}", headers: api_headers)
+    url = "#{api_base_path}/instance/fetchInstances?instanceName=#{instance_name}"
+    response = HTTParty.get(url, headers: api_headers, timeout: STATE_TIMEOUT)
     return unless response.success?
 
     instance = Array.wrap(response.parsed_response).first
@@ -98,7 +110,7 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
 
     { name: parsed['name'].presence, picture: parsed['picture'].presence || parsed['profilePictureUrl'].presence }.compact.presence
   rescue StandardError => e
-    Rails.logger.error "[EVOLUTION] Could not fetch the contact profile for #{number}: #{e.message}"
+    Rails.logger.error "[EVOLUTION] Could not fetch the contact profile on channel #{whatsapp_channel.id}: #{e.class}"
     nil
   end
 
@@ -127,12 +139,12 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
     provider_config['instance_name']
   end
 
+  def post_message(endpoint, body)
+    HTTParty.post("#{api_base_path}/message/#{endpoint}/#{instance_name}", headers: api_headers, timeout: SEND_TIMEOUT, body: body.to_json)
+  end
+
   def send_text_message(phone_number, message)
-    response = HTTParty.post(
-      "#{api_base_path}/message/sendText/#{instance_name}",
-      headers: api_headers,
-      body: { number: normalized_number(phone_number), text: message.outgoing_content }.to_json
-    )
+    response = post_message('sendText', number: normalized_number(phone_number), text: message.outgoing_content)
 
     process_response(response, message)
   end
@@ -149,11 +161,7 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
     caption = message.outgoing_content
     body[:caption] = caption if media_type != 'audio' && caption.present?
 
-    response = HTTParty.post(
-      "#{api_base_path}/message/sendMedia/#{instance_name}",
-      headers: api_headers,
-      body: body.to_json
-    )
+    response = post_message('sendMedia', body)
 
     process_response(response, message)
   end
@@ -184,15 +192,12 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
       { type: 'reply', displayText: item['title'] || item[:title], id: item['value'] || item[:value] }
     end
 
-    HTTParty.post(
-      "#{api_base_path}/message/sendButtons/#{instance_name}",
-      headers: api_headers,
-      body: {
-        number: normalized_number(phone_number),
-        title: I18n.t('conversations.messages.whatsapp.list_button_label'),
-        description: message.outgoing_content,
-        buttons: buttons
-      }.to_json
+    post_message(
+      'sendButtons',
+      number: normalized_number(phone_number),
+      title: I18n.t('conversations.messages.whatsapp.list_button_label'),
+      description: message.outgoing_content,
+      buttons: buttons
     )
   end
 
@@ -201,16 +206,13 @@ class Whatsapp::Providers::EvolutionService < Whatsapp::Providers::BaseService
       { title: row['title'], description: row['description'], rowId: row['id'] }
     end
 
-    HTTParty.post(
-      "#{api_base_path}/message/sendList/#{instance_name}",
-      headers: api_headers,
-      body: {
-        number: normalized_number(phone_number),
-        title: I18n.t('conversations.messages.whatsapp.list_button_label'),
-        description: message.outgoing_content,
-        buttonText: I18n.t('conversations.messages.whatsapp.list_button_label'),
-        sections: [{ title: message.outgoing_content, rows: rows }]
-      }.to_json
+    post_message(
+      'sendList',
+      number: normalized_number(phone_number),
+      title: I18n.t('conversations.messages.whatsapp.list_button_label'),
+      description: message.outgoing_content,
+      buttonText: I18n.t('conversations.messages.whatsapp.list_button_label'),
+      sections: [{ title: message.outgoing_content, rows: rows }]
     )
   end
 

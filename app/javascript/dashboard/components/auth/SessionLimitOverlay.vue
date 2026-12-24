@@ -67,16 +67,16 @@ const handleRevokeAll = () => {
 </script>
 
 <template>
-  <div class="w-full max-w-lg mx-auto">
-    <div
-      class="p-6 bg-white shadow dark:bg-n-solid-2 sm:p-11 sm:shadow-lg sm:rounded-lg"
-    >
+  <div class="w-full">
+    <div>
       <!-- Header: the button wraps below the text on narrow screens -->
       <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
         <div class="flex-1 min-w-[14rem]">
-          <h2 class="text-2xl font-semibold text-n-slate-12">
+          <h1
+            class="text-2xl font-medium tracking-tight font-interDisplay text-n-slate-12"
+          >
             {{ $t('SESSION_LIMIT.TITLE') }}
-          </h2>
+          </h1>
           <p class="text-sm text-n-slate-11 mt-2">
             {{ $t('SESSION_LIMIT.DESCRIPTION') }}
           </p>
@@ -98,7 +98,7 @@ const handleRevokeAll = () => {
         <div
           v-for="session in sortedSessions"
           :key="session.id"
-          class="flex items-center justify-between gap-4 rounded-xl border border-n-slate-4 bg-n-background px-4 py-3"
+          class="flex items-center justify-between gap-4 rounded-lg border border-n-weak px-4 py-3"
         >
           <div class="flex items-center gap-3 min-w-0">
             <Icon

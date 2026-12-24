@@ -25,6 +25,44 @@ RSpec.describe 'Confirmations API', type: :request do
       expect(Current.user).to be_nil
     end
 
+    context 'when the link does not work' do
+      def expect_refusal(code)
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.headers['access-token']).to be_nil
+        expect(response.parsed_body['error_code']).to eq(code)
+      end
+
+      it 'refuses a used link without signing anyone in' do
+        2.times { confirm_user(user) }
+        expect_refusal('already_confirmed')
+      end
+
+      it 'refuses an expired link, and a new e-mail brings one that works' do
+        old_token = user.confirmation_token
+
+        travel_to 4.days.from_now do
+          confirm_user(user)
+          expect_refusal('expired_token')
+          expect(user.reload).not_to be_confirmed
+
+          post '/resend_confirmation', params: { email: user.email }, as: :json
+          expect(user.reload.confirmation_token).not_to eq(old_token)
+          confirm_user(user)
+          expect(user.reload).to be_confirmed
+        end
+      end
+
+      it 'never matches an account without a token' do
+        user.update_columns(confirmation_token: nil) # rubocop:disable Rails/SkipsModelValidations
+
+        [nil, '', [nil], { a: 1 }].each do |token|
+          post user_confirmation_path, params: { confirmation_token: token }, as: :json
+          expect_refusal('invalid_token')
+        end
+        expect(user.reload).not_to be_confirmed
+      end
+    end
+
     context 'when account enforces MFA' do
       before do
         skip('Skipping since MFA is not configured in this environment') unless Chatwoot.encryption_configured?

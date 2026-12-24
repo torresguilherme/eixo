@@ -42,9 +42,13 @@ class Whatsapp::Providers::BaseService
   end
 
   def handle_error(response, message)
-    Rails.logger.error response.body
+    # The body can carry the customer's number and text; the reason stays on the message itself.
+    Rails.logger.error "[WHATSAPP] Send refused status=#{response.code} channel=#{whatsapp_channel.id} message=#{message&.id}"
+    kind = Outreach::FailureKind.from_response(text: error_message(response), code: error_code(response), http: response.code)
+    whatsapp_channel.send_failure_kind = kind
     return if message.blank?
 
+    message.failure_kind = kind
     # https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes/#sample-response
     error_message = error_message(response)
     return if error_message.blank?
@@ -52,6 +56,11 @@ class Whatsapp::Providers::BaseService
     message.external_error = error_message
     message.status = :failed
     message.save!
+  end
+
+  def error_code(response)
+    error = response.parsed_response['error'] if response.parsed_response.is_a?(Hash)
+    error['code'] if error.is_a?(Hash)
   end
 
   # WhatsApp coexistence / username migration: a contact may become addressable only by a Business-Scoped

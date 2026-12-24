@@ -20,6 +20,15 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  // Short note beside the title, such as whether the connection is official.
+  tag: {
+    type: String,
+    default: '',
+  },
+  tagColor: {
+    type: String,
+    default: 'slate',
+  },
   hasVoiceBadge: {
     type: Boolean,
     default: false,
@@ -48,7 +57,7 @@ const { t } = useI18n();
     </div>
 
     <div class="flex flex-col items-start gap-1.5">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <h3 class="text-n-slate-12 text-sm text-start font-medium">
           {{ title }}
         </h3>
@@ -59,6 +68,7 @@ const { t } = useI18n();
           color="blue"
           compact
         />
+        <Label v-if="tag" :label="tag" :color="tagColor" compact />
       </div>
       <p class="text-n-slate-11 text-start text-sm">
         {{ description }}

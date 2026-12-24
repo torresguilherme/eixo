@@ -1,5 +1,9 @@
 class SendReplyJob < ApplicationJob
+  # The provider was never reached, so trying again cannot deliver twice.
+  class Unreachable < StandardError; end
+
   queue_as :high
+  retry_on(Unreachable, wait: 15.seconds, attempts: 3) { |job, _error| job.fail_without_answer(Message.find(job.arguments.first)) }
 
   CHANNEL_SERVICES = {
     'Channel::TwitterProfile' => ::Twitter::SendOnTwitterService,
@@ -17,7 +21,10 @@ class SendReplyJob < ApplicationJob
 
   def perform(message_id)
     message = Message.find(message_id)
+    # Already refused, by a rule or by the provider. Trying again starts by clearing the failure.
+    return if message.failed?
     return refuse_suspended(message) if message.account.suspended?
+    return unless Outreach::MessageGate.new(message: message).pass?
 
     channel_name = message.conversation.inbox.channel.class.to_s
 
@@ -28,10 +35,26 @@ class SendReplyJob < ApplicationJob
     service_class = CHANNEL_SERVICES[channel_name]
     return unless service_class
 
-    service_class.new(message: message).perform
+    deliver(message) { service_class.new(message: message).perform }
+  end
+
+  def fail_without_answer(message)
+    Messages::StatusUpdateService.new(message, 'failed', I18n.t('outreach.no_provider_answer', locale: message.account.locale)).perform
   end
 
   private
+
+  # On WhatsApp, a send without an answer may have arrived. It fails for a person to decide, instead of
+  # running again and reaching the customer twice.
+  def deliver(message, &)
+    return yield unless Outreach::ChannelRules.applies_to?(message.inbox)
+
+    yield
+  rescue *Outreach::FailureKind::NOT_SENT
+    raise Unreachable
+  rescue *Outreach::FailureKind::NO_ANSWER
+    fail_without_answer(message)
+  end
 
   # Last gate before the customer: covers greetings, bots and anything queued before the suspension.
   def refuse_suspended(message)

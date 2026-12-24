@@ -6,6 +6,10 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   # Prevent session parameter from being passed
   # Unpermitted parameter: session
   wrap_parameters format: []
+
+  # How many times a refused sign in checks the password: once before MFA and once in Devise Token Auth.
+  PASSWORD_CHECKS = 2
+
   # DTA's params_for_resource copies these headers into params during super.
   # Mirror that up front so every pre-authentication check in create sees the
   # same credentials a header-only request would authenticate with.
@@ -21,6 +25,7 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
     return handle_mfa_verification if mfa_verification_request?
     return handle_sso_authentication if sso_authentication_request?
     return if password_pre_auth_intercepted?
+    return render_create_error_bad_credentials if params[:password].blank?
 
     # Only proceed with standard authentication if no MFA is required
     super
@@ -37,7 +42,17 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
 
   private
 
+  # Checking a password is slow on purpose. Without an account there is nothing to check, and a faster
+  # refusal would tell that the address has no account.
+  def render_create_error_bad_credentials
+    PASSWORD_CHECKS.times { Devise::Encryptor.digest(User, params[:password].to_s) } if @resource.nil? && params[:password].present?
+    super
+  end
+
   def render_create_error_not_confirmed
+    # Only whoever knows the password learns that the account exists and still waits for confirmation.
+    return render_create_error_bad_credentials unless @resource.valid_password?(params[:password].to_s)
+
     render_error(
       :unauthorized,
       I18n.t('devise_token_auth.sessions.not_confirmed', email: @resource.email),

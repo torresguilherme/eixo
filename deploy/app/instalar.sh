@@ -57,6 +57,11 @@ if [[ ! -f \$CONF/.env ]]; then
 # Configuração do EIXO. Gerado pelo deploy/app/instalar.sh; edite à vontade e
 # rode o atualizar.sh para aplicar. Veja as demais opções no .env.example do repositório.
 SECRET_KEY_BASE=\$(senha 64)
+# Chaves que protegem as credenciais dos canais. Guarde uma cópia fora da VPS (criptografar.sh --copiar-chaves).
+ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY=\$(senha 32)
+ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY=\$(senha 32)
+ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT=\$(senha 32)
+ENCRYPT_CHANNEL_CREDENTIALS=true
 FRONTEND_URL=https://\$DOMINIO
 DEFAULT_LOCALE=pt_BR
 ENABLE_ACCOUNT_SIGNUP=false

@@ -34,6 +34,7 @@ class Channel::TwilioSms < ApplicationRecord
 
   # TODO: Remove guard once encryption keys become mandatory (target 3-4 releases out).
   encrypts :auth_token if Chatwoot.encryption_configured?
+  attribute :api_key_secret, SealedString.new
 
   validates :account_sid, presence: true
   # The same parameter is used to store api_key_secret if api_key authentication is opted

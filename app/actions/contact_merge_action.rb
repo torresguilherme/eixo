@@ -20,6 +20,7 @@ class ContactMergeAction
       merge_contact_notes
       merge_calls
       merge_business_records
+      Contacts::ConsentMerge.new(@base_contact, @mergee_contact).perform
       AiAgents::ContactMemoryMerge.new(@base_contact, @mergee_contact).perform
       merge_and_remove_mergee_contact
     end

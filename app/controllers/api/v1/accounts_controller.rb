@@ -29,22 +29,15 @@ class Api::V1::AccountsController < Api::BaseController
     builder_class = account_params[:shopify_pending_install_token].present? ? Shopify::SignupService : AccountBuilder
     @user, @account = builder_class.new(**account_builder_params).perform
     enqueue_branding_enrichment
-    if @user
-      # Authenticated users (dashboard "add account") and api_only signups
-      # need the full response with account_id. API-only deployments have no
-      # frontend to handle the email confirmation flow, so they need auth
-      # tokens to proceed.
-      # Unauthenticated web signup returns only the email — no session is
-      # created until the user confirms via the email link.
-      if current_user || api_only_signup?
-        send_auth_headers(@user)
-        render 'api/v1/accounts/create', format: :json, locals: { resource: @user }
-      else
-        render json: { email: @user.email }
-      end
-    else
-      render_error_response(CustomExceptions::Account::SignupFailed.new({}))
-    end
+    return render_error_response(CustomExceptions::Account::SignupFailed.new({})) unless @user
+
+    render_signup
+  rescue CustomExceptions::Account::UserExists
+    raise if signs_in_after_signup? || account_params[:shopify_pending_install_token].present?
+
+    # Same answer as a new signup, so the form does not tell who has an account. The owner gets a link to get back in.
+    User.from_email(account_params[:email])&.send_reset_password_instructions
+    render json: { email: account_params[:email] }
   end
 
   def cache_keys
@@ -67,6 +60,23 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   private
+
+  # Authenticated users (dashboard "add account") and api_only signups
+  # need the full response with account_id. API-only deployments have no
+  # frontend to handle the email confirmation flow, so they need auth
+  # tokens to proceed.
+  # Unauthenticated web signup returns only the email — no session is
+  # created until the user confirms via the email link.
+  def render_signup
+    return render json: { email: @user.email } unless signs_in_after_signup?
+
+    send_auth_headers(@user)
+    render 'api/v1/accounts/create', format: :json, locals: { resource: @user }
+  end
+
+  def signs_in_after_signup?
+    current_user.present? || api_only_signup?
+  end
 
   def latest_chatwoot_version
     Redis::Alfred.get(Redis::Alfred::LATEST_CHATWOOT_VERSION)

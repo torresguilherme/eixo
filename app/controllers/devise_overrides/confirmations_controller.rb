@@ -5,13 +5,18 @@ class DeviseOverrides::ConfirmationsController < Devise::ConfirmationsController
   skip_before_action :authenticate_user!, raise: false
 
   def create
-    @confirmable = User.find_by(confirmation_token: params[:confirmation_token])
+    @confirmable = find_by_token(params[:confirmation_token])
     render_confirmation_success and return if @confirmable&.confirm
 
     render_confirmation_error
   end
 
   private
+
+  # Accounts created without a confirmation e-mail have no token, so an empty one must not match them.
+  def find_by_token(token)
+    User.find_by(confirmation_token: token) if token.is_a?(String) && token.present?
+  end
 
   def render_confirmation_success
     return render_mfa_sign_in_required if mfa_sign_in_required?(@confirmable)
@@ -22,11 +27,11 @@ class DeviseOverrides::ConfirmationsController < Devise::ConfirmationsController
 
   def render_confirmation_error
     if @confirmable.blank?
-      render json: { message: 'Invalid token', redirect_url: '/' }, status: :unprocessable_entity
+      render json: { message: 'Invalid token', error_code: 'invalid_token', redirect_url: '/' }, status: :unprocessable_entity
     elsif @confirmable.confirmed_at
-      render json: { message: 'Already confirmed', redirect_url: '/' }, status: :unprocessable_entity
+      render json: { message: 'Already confirmed', error_code: 'already_confirmed', redirect_url: '/' }, status: :unprocessable_entity
     else
-      render json: { message: 'Failure', redirect_url: '/' }, status: :unprocessable_entity
+      render json: { message: 'Failure', error_code: 'expired_token', redirect_url: '/' }, status: :unprocessable_entity
     end
   end
 
