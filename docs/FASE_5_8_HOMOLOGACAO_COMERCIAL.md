@@ -816,6 +816,11 @@ críticas: automático reprovado, sugestão apta a piloto controlado. PR #63 em 
 merge. Próximo passo proposto: cálculo estruturado de totais pelo EIXO. Ver
 [CONFIABILIDADE_IA_BETA_22.md](CONFIABILIDADE_IA_BETA_22.md#avaliação-com-modelo-real).
 
+**Beta.23 (24/12/2026):** motor comercial desenvolvido localmente, no branch
+`feat/ia-motor-comercial-beta-23` (worktree `tmp/f23-worktree`), sobre o PR #63. O EIXO calcula
+os totais; falta a avaliação com modelo real, não autorizada. Ver
+[MOTOR_COMERCIAL_IA_BETA_23.md](MOTOR_COMERCIAL_IA_BETA_23.md).
+
 A beta.21 foi publicada com a IA desligada. A confiabilidade do agente segue na
 candidata beta.22 (PR #63), sem publicação autorizada. Para o modo automático,
 ver o fim de [AVALIACAO_REAL_IA_BETA_21.md](AVALIACAO_REAL_IA_BETA_21.md).

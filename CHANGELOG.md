@@ -8,6 +8,24 @@ e o versionamento semântico.
 
 ## [Não publicado]
 
+Candidata a `0.8.0-beta.23`: motor comercial do agente de IA, sobre a beta.22. Detalhes em
+[MOTOR_COMERCIAL_IA_BETA_23.md](docs/MOTOR_COMERCIAL_IA_BETA_23.md).
+
+### Adicionado
+
+- O EIXO calcula os totais do agente com os preços e condições da empresa; o modelo não
+  fornece preço.
+- Laboratório, Atividade e Sugestão mostram a conta, a origem do preço ou por que não há total.
+
+### Corrigido
+
+- Preço de outra data, dia, cidade ou quantidade não entra mais na conta.
+- Horário escrito como "4:30 pm" é reconhecido.
+
+### Limitação conhecida
+
+- O formato novo ainda não foi avaliado com um modelo real. O modo automático segue reprovado.
+
 Candidata a `0.8.0-beta.22`: confiabilidade do agente de IA. Detalhes em
 [CONFIABILIDADE_IA_BETA_22.md](docs/CONFIABILIDADE_IA_BETA_22.md).
 

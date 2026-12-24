@@ -1,5 +1,5 @@
-# Correct answers of the real model that the final code of beta.22 stopped (rounds C and D), with
-# what it declared. "swap" is the only change: the totals it wrote become the marks of beta.23,
+# Answers of the real model from turns where beta.22 stopped a draft (rounds C and D), with what
+# it declared. Its final code still stops 13 of the 16. "swap" is the only change: the totals it wrote become the marks of beta.23,
 # and "calculations" is what it would ask for. This is simulated: no model has answered in the
 # new format yet. e007 was the model's own mistake (R$ 4.055 for R$ 3.980).
 # "stays": codes that have nothing to do with the total. e007 also says both menus are in the 40
