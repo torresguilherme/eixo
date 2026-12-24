@@ -4,7 +4,9 @@ class AiAgents::Commerce::Conditions::People
   Problem = AiAgents::Commerce::Conditions::Problem
   TOLD = { payment: 'forma de pagamento', audience: 'tipo de cliente' }.freeze
   LABEL = /\A\s*([[:alpha:]][[:alpha:] ]{2,24}):/
-  LEFT_OUT = /\b(?:ficam? (?:de )?fora|nao entram?|nao (?:tem|tem nenhum|vale para|alcanca|se aplica))\b/
+  # "Não entra em sopa nem suco": what is left out comes after.
+  AFTER = /\A\s*(?:em|n[oa]s?|para|pra|ao?s?)\b/
+  LEFT_OUT = /\b(?:ficam? (?:de )?fora|nao entram?|nao (?:tem|tem nenhum|vale(?= para)|alcanca|se aplica))\b/
 
   def initialize(kase, values:, reply:)
     @case = kase
@@ -12,6 +14,7 @@ class AiAgents::Commerce::Conditions::People
     @reply = reply
     @company = AiAgents::CommercialFacts.new(values.sources)
     @facts = @company.all
+    @listed = AiAgents::Commerce::Conditions::ListedPlaces.new(kase, values)
     kase.company_places = @company.places_named_by_customer(kase.said)
   end
 
@@ -21,6 +24,8 @@ class AiAgents::Commerce::Conditions::People
 
   # The value itself is written for a city.
   def of_a_place?(value)
+    return @listed.only?(value) if @listed.of(value)
+
     named_in(value, conditions(value)[:place]).any? || places_in([value.subject, value.clause].compact.join(' ')).any?
   end
 
@@ -38,11 +43,22 @@ class AiAgents::Commerce::Conditions::People
   end
 
   def place_problem(value, line)
+    @listed.of(value) ? row_problem(value) : written_place_problem(value, line)
+  end
+
+  def written_place_problem(value, line)
     here, left_out = conditions(value).values_at(:place, :outside).map { |places| named_in(value, places) }
     return listed_place_problem(value, line) if here.empty? && left_out.empty?
     return unknown_place(value, here) if @case.places.empty?
 
     Problem.of(:misfit, 'cidade', value) if here.any? ? none_within?(here) : !none_within?(left_out)
+  end
+
+  def row_problem(value)
+    return if @listed.here?(value)
+    return unknown_place(value, [@listed.of(value)]) if @listed.named(value).empty? && @case.places.empty?
+
+    Problem.of(:misfit, 'cidade', value)
   end
 
   # The value may go when the reply says for which city it is.
@@ -123,7 +139,7 @@ class AiAgents::Commerce::Conditions::People
     item = AiAgents::TextMatch.stems(line.item)
     excluded = about_the_discount(value).split(/[.;]/).any? do |sentence|
       match = AiAgents::TextMatch.normalize(sentence).match(LEFT_OUT)
-      match && AiAgents::TextMatch.stems(match.pre_match).intersect?(item)
+      match && AiAgents::TextMatch.stems(match.post_match.match?(AFTER) ? match.post_match : match.pre_match).intersect?(item)
     end
     return unless excluded || AiAgents::TextMatch.normalize(line.price.clause).include?('sem desconto')
 

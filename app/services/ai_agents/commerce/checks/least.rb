@@ -2,7 +2,9 @@
 # the company bills, when the customer wants less. How the reply tells it is up to the model, so
 # the calculation is refused with the company's sentence and not changed.
 class AiAgents::Commerce::Checks::Least
-  MINIMUM = /\bminim[oa]s?\b|\bpelo menos\b|\bequivalente a\b/
+  MINIMUM = /\bminim[oa]s?\b|\bpelo menos\b|\bequivalente a\b|\bcobrad\w+ como\b/
+  # "Obras com menos de 10 m² são cobradas como 10 m²": of the work priced there, not of the goods.
+  BILLED_AS = /\bcobrad\w+ como\b/
   # A minimum stay or age is no amount of goods.
   OTHER = /\b(?:idade|anos?|noites?|dias?|horas?|meses|semanas?|estadia|pedido)\b/
   NUMBER = /(?<![\d,.])(\d{1,4})\b(?! ?%| ?h\b)/
@@ -45,7 +47,7 @@ class AiAgents::Commerce::Checks::Least
   # An amount of money after the word is a minimum charge (Values::FLOOR).
   def number_in(said)
     if said.match?(MINIMUM)
-      said[/(?:minim\w+|pelo menos|equivalente a)[^\d$]{0,20}(\d{1,4})\b/, 1]&.to_i
+      said[/(?:minim\w+|pelo menos|equivalente a|cobrad\w+ como)[^\d$]{0,20}(\d{1,4})\b/, 1]&.to_i
     elsif AiAgents::Commerce::Calendar.weekdays(said).any? && said.exclude?('$')
       said.scan(NUMBER).flatten.last&.to_i
     end
@@ -63,7 +65,7 @@ class AiAgents::Commerce::Checks::Least
     return plain(line.price.header).include?(least.unit) if least.unit
 
     owner = line.price.owner.first(2)
-    return least.paragraph.include?(line.price.line) if owner.empty?
+    return least.paragraph.include?(line.price.line) if owner.empty? || plain(least.sentence).match?(BILLED_AS)
 
     [least.sentence, least.paragraph].any? { |text| (owner - AiAgents::TextMatch.stems(text)).empty? }
   end

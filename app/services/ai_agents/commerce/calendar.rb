@@ -6,7 +6,9 @@ class AiAgents::Commerce::Calendar
   MONTH = "(#{MONTHS.join('|')})".freeze
   ENGLISH = %w[january february march april may june july august september october november december].freeze
   DAYS = %w[domingo segunda terca quarta quinta sexta sabado].freeze
-  DAY = "(#{DAYS.join('|')})s?(?:[ -]feiras?)?".freeze
+  # "Da segunda diária em diante" is no Monday.
+  ORDINAL = '(?:diaria|noite|unidade|peca|pessoa|parcela|mensalidade|via|vez|compra|hora|semana|aula|sessao|visita)\b'.freeze
+  DAY = "(#{DAYS.join('|')})(?! #{ORDINAL})s?(?:[ -]feiras?)?".freeze
   SEASON = /\b(?:alta|baixa|meia) (?:temporada|estacao)\b/
   OUTSIDE = /\bfora d[ao] (?=(?:alta|baixa|meia) (?:temporada|estacao))/
   WORKDAYS = /\b(?:dias? (?:de semana|uteis|util)|meio de semana)\b/

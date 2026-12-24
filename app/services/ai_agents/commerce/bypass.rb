@@ -52,7 +52,11 @@ class AiAgents::Commerce::Bypass
   # "3x de R$ 60,00": a part of an amount that checks out.
   def instalment?(found)
     counts = found[:before].last(30).scan(INSTALMENTS).flatten.map(&:to_i).select(&:positive?)
-    counts.product(@proven + @written).any? { |count, whole| close?(whole / count, found[:amount]) }
+    counts.product(@proven + @written).any? { |count, whole| close?(whole / count, found[:amount]) && instalments.allow?(whole, count) }
+  end
+
+  def instalments
+    @instalments ||= AiAgents::Commerce::Instalments.new(@values.texts)
   end
 
   # "R$ 55,00 cada diária", of the package with eight.

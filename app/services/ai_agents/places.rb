@@ -82,8 +82,14 @@ module AiAgents::Places
   end
 
   def named(text)
-    lists = [AFTER, LABEL].flat_map { |pattern| matches(text, pattern) }.reject { |_, start| inside_name?(text, start) }
+    lists = [AFTER, LABEL].flat_map { |pattern| matches(text, pattern) }
+    lists = lists.reject { |list, start| inside_name?(text, start) || made_of?(text, list, start) }
     lists.flat_map { |list, start| split_list(list, start) }
+  end
+
+  # "Refletor de LED", "cano de PVC": what a thing is made of.
+  def made_of?(text, list, start)
+    list.match?(/\A\p{Lu}{2,5}\z/) && !SHORT.key?(list.downcase) && text[0...start].match?(/\sde\s+\z/)
   end
 
   # Without a preposition, only a name already known as a place, or one of a list of them.

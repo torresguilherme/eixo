@@ -53,13 +53,16 @@ class AiAgents::Commerce::Conditions
     @people.places_in(text)
   end
 
+  ADDED = /\b(?:taxas?|adiciona\w+|acrescim\w+|a mais|multa)\b/
+
   # Another price of the company written for this very quantity.
   def rival(value, line, lines)
     subject = value.owner.presence || AiAgents::TextMatch.stems(line.item)
     return if subject.empty? || @amounts.ranges(value).any?
 
-    others(value).find do |other|
-      (subject - AiAgents::TextMatch.stems(other.about)).empty? && !of_other_goods?(other, value, lines) && @amounts.made_for?(other, line, lines)
+    about = others(value).select { |other| (subject - AiAgents::TextMatch.stems(other.about)).empty? }
+    about.find do |other|
+      !of_something_else?(other, value, line, lines) && @amounts.made_for?(other, line, lines)
     end
   end
 
@@ -121,6 +124,15 @@ class AiAgents::Commerce::Conditions
 
     goods = lines.flat_map(&:stems)
     AiAgents::TextMatch.stems(value.header).intersect?(goods) && !AiAgents::TextMatch.stems(other.header).intersect?(goods)
+  end
+
+  def of_something_else?(other, value, line, lines)
+    of_other_goods?(other, value, lines) || added_to?(other, line)
+  end
+
+  # "Com taxa de R$ 50 por estadia" goes with the price, and does not take its place.
+  def added_to?(other, line)
+    [other.clause, line.item].map { |text| AiAgents::TextMatch.normalize(text).match?(ADDED) } == [true, false]
   end
 
   def others(value)

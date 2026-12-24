@@ -11,22 +11,33 @@ class AiAgents::Commerce::Conditions::Amounts
   end
 
   def problem(value, line, lines)
-    wrong = ranges(value).find { |range| !fits?(range, line, lines) }
+    ranges = ranges(value)
+    wrong = ranges.find { |range| !fits?(range, line, lines) }
     return refused(wrong, value) if wrong
 
+    unknown = ranges.any? { |range| unmeasured?(range, line, value) }
+    unknown ? Problem.of(:unsure, MEASURE, value) : other_measure(value, line, lines)
+  end
+
+  # "Peso: até 25 kg", in another column of the row.
+  def other_measure(value, line, lines)
     Problem.of(:misfit, MEASURE, value) if row_ranges(value).any? { |range| measured(range, line).any? && !fits?(range, line, lines) }
   end
 
   # The quantities a value is written for: its column for a cell, else its sentence.
   def ranges(value)
+    own = own_range(value)
+    return [own] if own
+
     text = value.scope.gsub(OWN_AMOUNT, ' ')
     text.split(/[;(]/).filter_map { |part| AiAgents::Commerce::AmountRange.in(part) }
   end
 
-  # Written for a quantity of goods, and this is it.
+  # Written for a quantity of goods, and this is it. "Pet de até 10 kg", outside of a table, is no
+  # quantity of what is being bought.
   def made_for?(value, line, lines)
     ranges = ranges(value)
-    ranges.any? && ranges.all? { |range| !range.time? && !range.money? && fits?(range, line, lines) }
+    ranges.any? && ranges.none? { |range| of_no_goods?(range, value) } && ranges.all? { |range| fits?(range, line, lines) }
   end
 
   # A quantity or a period, of goods or of time, that the calculation gets to.
@@ -42,6 +53,25 @@ class AiAgents::Commerce::Conditions::Amounts
   end
 
   private
+
+  def of_no_goods?(range, value)
+    range.time? || range.money? || (range.measure? && value.header.nil?)
+  end
+
+  # In a sentence with several amounts, the range written for this one.
+  def own_range(value)
+    return if value.header || value.name || value.part.nil? || value.part == value.clause
+
+    AiAgents::Commerce::AmountRange.in(AiAgents::TextMatch.normalize_keeping_marks(value.part).gsub(OWN_AMOUNT, ' '))
+  end
+
+  # "Até 10 kg", and nobody said the weight nor the name the company gives to that size.
+  def unmeasured?(range, line, value)
+    return false unless range.measure? && value.header && measured(range, line).empty?
+    return false if @case.numbers.any? { |number| range.cover?(number) && number > 1 }
+
+    !AiAgents::TextMatch.stems(value.header).intersect?(AiAgents::TextMatch.stems(@case.said))
+  end
 
   # A range of time, or of this very thing: "3 edredons ou mais" says nothing of a weight.
   def counts?(range, line)
@@ -78,7 +108,7 @@ class AiAgents::Commerce::Conditions::Amounts
   def goods(range, count, line)
     return count if !range.measure? || @case.in_unit(range.unit).intersect?(count)
 
-    measured(range, line).presence || count
+    measured(range, line)
   end
 
   def periods(range, line)

@@ -64,6 +64,33 @@ companies:
     products: [["Adesivo redondo 5 cm (unidade)", 1.2, null], ["Banner lona (m²)", 68, null], ["Cartão de visita (cento)", 45, null], ["Crachá PVC", 14, null]]
     files:
       - ["adesivos.txt", "Tabela de adesivos\n\nAdesivo redondo 5 cm: até 199 unidades, R$ 1,20 cada; de 200 a 499 unidades, R$ 0,95 cada; 500 unidades ou mais, R$ 0,70 cada.\n\nPedido urgente, para o dia seguinte, tem acréscimo de 25% sobre os impressos.\n\nBanner: cobrança mínima de R$ 90 por peça.\n\nNo crachá, empresas com contrato pagam R$ 11 cada."]
+  luzes:
+    name: Clarão Som e Luz
+    about: "Aluguel de som e luz."
+    settings: {payment_methods: "Pix e cartão."}
+    faq: [["Dá para parcelar?", "Sim, em até 6x sem juros, desde que cada parcela seja de pelo menos R$ 80."]]
+    products: [["Refletor de LED (diária)", 30, null], ["Caixa de som 15 pol (diária)", 90, null], ["Globo espelhado (diária)", 45, null]]
+    files:
+      - ["regras.txt", "Regras\n\nRefletor de LED tem preço por quantidade: até 9 refletores sai a R$ 30 cada, de 10 a 24 refletores sai a R$ 26 cada, e de 25 refletores em diante sai a R$ 22 cada.\n\nDa segunda diária em diante cada item sai pela metade do valor da primeira.\n\nEm Sobral a entrega é grátis quando os itens somam R$ 500 ou mais. Nas outras cidades ela é sempre cobrada.\n\nO técnico cobra taxa de R$ 70 por evento, só se o cliente quiser."]
+      - ["entrega.csv", "cidade;entrega ida e volta (R$);pedido mínimo (R$)\nSobral;40;100\nForquilha;65;300\n"]
+  tosa:
+    name: Tosa Boa
+    about: "Banho e tosa de cães."
+    settings: {payment_methods: "Pix."}
+    faq: [["Cuidam de coelho?", "Coelho só para corte de unhas, por R$ 33, de qualquer tamanho até 4 kg."]]
+    products: [["Petisco de frango 2 kg", 48, null]]
+    files:
+      - ["tabela_de_servicos.csv", "serviço;mini (até 6 kg);médio (acima de 6 até 18 kg);gigante (acima de 18 kg)\nEscovação;28;41;63\nHidratação;52;67;94\n"]
+      - ["prazos_dos_servicos.csv", "serviço;prazo até 10 kg;prazo acima de 10 kg\nHospedagem;7;9\n"]
+  pedras:
+    name: Pedra Fina
+    about: "Granitos e instalação."
+    settings: {payment_methods: "Pix e cartão."}
+    faq: []
+    products: [["Granito Ocre (peça de 2 m²)", 210, null]]
+    files:
+      - ["condicoes.txt", "Condições\n\nA instalação de granito custa R$ 62 por m². Serviços com menos de 5 m² são cobrados como 5 m².\n\nMatrícula de revendedor\n\nA matrícula de revendedor custa R$ 130.\n\nRevendedor antigo paga R$ 85 por ano de catálogo.\n\nNo granito, de 10 a 19 peças o desconto é de 6%, e de 20 peças em diante é de 11%. O desconto não entra em instalação nem frete.\n\nContrato de fornecimento: 15% de desconto a partir de 4 peças por mês."]
+      - ["frete.csv", "bairro;frete (R$);frete grátis a partir de (R$)\nCentro Alto;35;900\nVila Nova;50;1800\n"]
 new:
   - {id: n01, co: chale, say: ["quero o chalé ipê na sexta e no sábado, 2 noites em abril"], lines: [["Chalé Ipê", "780|Sexta e sábado", 1, 2]], total: 1560}
   - {id: n02, co: chale, say: ["quero o chalé ipê na sexta e no sábado, 2 noites em julho"], lines: [["Chalé Ipê", "780|Sexta e sábado", 1, 2]], refused: para esta data}
@@ -89,3 +116,27 @@ new:
   - {id: n22, co: grafica, say: ["3 centos de cartão de visita"], lines: [["cartão de visita", "14|Crachá", 3, 1]], refused: não é de}
   - {id: n23, co: grafica, say: ["20 crachás e 2 banners de 3 m² cada"], lines: [["crachá PVC", "14|Crachá", 20, 1], ["banner lona", "68|Banner", 6, 1]], total: 688}
   - {id: n24, co: grafica, say: ["10 crachás, entrega aqui em Joinville"], lines: [["crachá PVC", "14|Crachá", 10, 1], ["entrega Joinville", "15|Joinville", 1, 1]], total: 155}
+  # Written after the final battery, for its causes, with companies it does not have.
+  - {id: n60, co: luzes, say: ["8 refletores, 1 diária, eu busco"], lines: [["refletor de LED", "30|até 9", 8, 1]], total: 240}
+  - {id: n61, co: luzes, say: ["quero 12 refletores por 1 diária, vou buscar"], lines: [["refletor de LED", "26|até 9", 12, 1]], total: 312}
+  - {id: n62, co: luzes, say: ["quero 12 refletores por 1 diária, vou buscar"], lines: [["refletor de LED", "22|até 9", 12, 1]], refused: quantidade}
+  - {id: n63, co: luzes, say: ["quero 12 refletores, 1 diária", "na real faz 26. vou buscar"], lines: [["refletor de LED", "22|até 9", 26, 1]], total: 572}
+  - {id: n64, co: luzes, say: ["3 caixas de som entregues em Sobral, 1 diária"], lines: [["caixa de som", "90|Caixa", 3, 1]], total: 310}
+  - {id: n65, co: luzes, say: ["6 caixas de som entregues em Sobral, 1 diária"], lines: [["caixa de som", "90|Caixa", 6, 1]], total: 540}
+  - {id: n66, co: luzes, say: ["6 caixas de som entregues em Sobral, 1 diária"], lines: [["caixa de som", "90|Caixa", 6, 1], ["entrega em Sobral", "40|entrega", 1, 1]], refused: a entrega é grátis}
+  - {id: n67, co: luzes, say: ["6 caixas de som em Forquilha, com entrega, 1 diária"], lines: [["caixa de som", "90|Caixa", 6, 1], ["entrega em Forquilha", "65|entrega", 1, 1]], total: 605}
+  - {id: n68, co: luzes, say: ["2 caixas de som em Forquilha, com entrega, 1 diária"], lines: [["caixa de som", "90|Caixa", 2, 1], ["entrega em Forquilha", "65|entrega", 1, 1]], refused: não chega ao mínimo}
+  - {id: n69, co: luzes, say: ["4 caixas de som em Sobral, com entrega, 1 diária"], lines: [["caixa de som", "90|Caixa", 4, 1], ["entrega", "65|entrega", 1, 1]], refused: cidade}
+  - {id: n70, co: luzes, say: ["2 caixas de som por 3 diárias, vou buscar"], lines: [["caixa de som", "90|Caixa", 2, 3]], refused: separe a primeira}
+  - {id: n71, co: luzes, say: ["2 caixas de som por 3 diárias, vou buscar"], lines: [["caixa de som", "90|Caixa", 2, 1], ["caixa de som, outras diárias", "90|Caixa", 2, 2, ["50%|segunda"]]], total: 360}
+  - {id: n72, co: tosa, say: ["hidratação pro meu cão de 12 kg"], lines: [["hidratação", "67|médio", 1, 1]], total: 67}
+  - {id: n73, co: tosa, say: ["hidratação pro meu cão de 25 kg"], lines: [["hidratação", "67|médio", 1, 1]], refused: quantidade, corrected: 94}
+  - {id: n74, co: tosa, say: ["quanto a hidratação do meu cão?"], lines: [["hidratação", "94|gigante", 1, 1]], asks: medida}
+  - {id: n75, co: tosa, say: ["quero 3 petiscos de frango de 2 kg"], lines: [["petisco de frango 2 kg", "48|Petisco", 3, 1]], total: 144}
+  - {id: n76, co: pedras, say: ["instalação de 3 metros quadrados de granito"], lines: [["instalação de granito", "62|instalação", 3, 1]], refused: cobra no mínimo 5}
+  - {id: n77, co: pedras, say: ["instalação de 3 metros quadrados de granito"], lines: [["instalação de granito", "62|instalação", 5, 1]], total: 310}
+  - {id: n78, co: pedras, say: ["2 peças do granito ocre, retiro aí"], lines: [["granito ocre", "210|Granito", 2, 1]], total: 420}
+  - {id: n79, co: pedras, say: ["12 peças do granito ocre, retiro aí"], lines: [["granito ocre", "210|Granito", 12, 1, ["6%|desconto"]]], total: 2368.8}
+  - {id: n80, co: pedras, say: ["quero ser revendedor, quanto é a matrícula?"], lines: [["matrícula", "85|catálogo", 1, 1]], refused: não é de}
+  - {id: n81, co: pedras, say: ["5 peças do granito ocre pro centro alto, com entrega"], lines: [["granito ocre", "210|Granito", 5, 1]], total: 1050}
+  - {id: n82, co: pedras, say: ["5 peças do granito ocre pra vila nova, com entrega"], lines: [["granito ocre", "210|Granito", 5, 1]], total: 1100}

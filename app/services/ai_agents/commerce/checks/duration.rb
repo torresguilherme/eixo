@@ -7,14 +7,22 @@ class AiAgents::Commerce::Checks::Duration
   PACKAGE = /\b(?:pacote|plano|combo|com \d+)\b/
   CAP = /\bmais que (?:a semana|o mes|o valor d[ao] (?:semana|mes))\b|\bnunca passa do valor d[ao] (?:semana|mes)\b/
 
+  # Paid once, however long it is.
+  ONCE = /\b(?:uma vez|taxa unica|por (?:estadia|hospedagem|pedido|evento|visita|entrega|trajeto))\b/
+
   # From the column, the qualifier of the name or the sentence.
   def self.unit(value)
-    text = AiAgents::TextMatch.normalize(value.header || value.name || value.clause)
-    return if text.match?(PACKAGE)
+    column = value.header || value.name
+    text = AiAgents::TextMatch.normalize(column || value.clause)
+    return if text.match?(column ? PACKAGE : Regexp.union(PACKAGE, ONCE))
 
     text = text.gsub(OTHER_SENSE, ' ')
     UNITS.find { |pattern, _| text.match?(pattern) }&.last
   end
+
+  # "Da segunda diária em diante cada item sai pela metade": the days do not cost the same.
+  LATER = /\b(?:segund[ao]|2a|terceir[ao]|3a) (?:diaria|dia|noite|semana|mes|mensalidade) em diante\b/
+  EVERY = /cada item|tod[oa]s/i
 
   def initialize(values, kase)
     @values = values
@@ -25,14 +33,41 @@ class AiAgents::Commerce::Checks::Duration
     timed = lines.select { |line| unit(line.price) }
     return [] if @days.nil? || timed.empty?
 
-    [as_asked?(timed) ? over_the_cap(timed) : other_time(timed)].compact
+    [later_days(timed), as_asked?(timed) ? over_the_cap(timed) : other_time(timed)].compact.first(1)
   end
 
   private
 
+  def later_days(timed)
+    return if @days <= 1 || timed.any? { |line| line.adjust.any? }
+
+    rule = later_rules.find { |value| value.clause.match?(EVERY) || line_of?(value, timed) }
+    misfit("depois da primeira diária o preço muda: separe a primeira e as outras com o {#{rule.code}} (adjust)", rule) if rule
+  end
+
+  def line_of?(value, timed)
+    timed.flat_map(&:stems).intersect?(AiAgents::TextMatch.stems(value.line))
+  end
+
+  def later_rules
+    @values.all.select { |value| value.percent? && AiAgents::TextMatch.normalize(value.clause).match?(LATER) }
+  end
+
   def as_asked?(timed)
+    return true if one_day?(timed) || by_parts?(timed)
+
     covered = timed.map { |line| covered(line) }
     covered.sum == @days || covered.uniq == [@days]
+  end
+
+  # "30 toalhas, 1 diária", written as thirty of the price of a day.
+  def one_day?(timed)
+    @days == 1 && timed.all? { |line| line.times == 1 && unit(line.price) == 1 }
+  end
+
+  # The first day at one price and the others at another, of each thing.
+  def by_parts?(timed)
+    timed.group_by { |line| line.price.code }.values.all? { |lines| lines.sum(&:times) == @days }
   end
 
   def other_time(timed)

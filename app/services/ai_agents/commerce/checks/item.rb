@@ -20,9 +20,19 @@ class AiAgents::Commerce::Checks::Item
   def wrong_product(line)
     price = line.price
     shared = (AiAgents::TextMatch.stems(price.about) & line.stems).size
-    return misfit("o valor #{price.code} não é de \"#{line.item}\"", price.line) if shared.zero?
+    return misfit("o valor #{price.code} não é de \"#{line.item}\"", price.line) if shared.zero? || only_by_the_title?(line)
 
     misfit("o valor #{price.code} é de outro produto", price.line) if closer_product?(line, shared) || asked_another?(price)
+  end
+
+  # "Matrícula", and an amount that only has it in the title of the text, where another sentence
+  # says how much the matrícula is.
+  def only_by_the_title?(line)
+    price = line.price
+    return false if price.row || price.name || AiAgents::TextMatch.stems(price.line).intersect?(line.stems)
+
+    beside = @values.all.select { |other| other.price? && other.source == price.source }
+    beside.any? { |other| AiAgents::TextMatch.stems(other.line).intersect?(line.stems) }
   end
 
   def closer_product?(line, shared)

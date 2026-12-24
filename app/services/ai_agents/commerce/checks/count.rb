@@ -1,7 +1,7 @@
 # The quantities have to be the customer's: written next to the item in their latest message
 # about it, or worked out from what they said the way a person would.
 class AiAgents::Commerce::Checks::Count
-  MINIMUM = /\bminim[oa]\b|\bpelo menos\b|\bequivalente a\b/
+  MINIMUM = /\bminim[oa]\b|\bpelo menos\b|\bequivalente a\b|\bcobrad\w+ como\b/
   PACKAGE = /\b(?:pacote|combo|kit) (?:\w+ ){0,3}\d/
   MAX_WRITTEN = 12
 
@@ -22,12 +22,17 @@ class AiAgents::Commerce::Checks::Count
   private
 
   def said?(line, lines)
-    counted = @case.counted(line.stems)
+    counted = counted(line)
     return [line.quantity, line.times].all? { |number| @case.quantity?(number.abs, company: written(line)) } if counted.empty?
 
     same = lines.select { |other| other.price == line.price }.sum(&:quantity)
     given = [line.quantity, line.times, line.quantity * line.times, same]
     counted.intersect?(given) || counted.any? { |count| worked_from?(count, line) }
+  end
+
+  # The "10 kg" of "ração de 10 kg" is part of the name, not how many.
+  def counted(line)
+    @case.counted(line.stems, except: @case.counts([line.item, line.price.name, line.price.subject].join(' ')))
   end
 
   # "2 sessões por semana, 3 semanas", "32 adultos e 8 crianças".

@@ -28,4 +28,10 @@ RSpec.describe AiAgents::Commerce::Contradictions do
     expect(any?('As 2 jabuticabeiras com o desconto de paisagista saem por R$ 360,00.', *lines)).to be(true)
     expect(any?('As 2 jabuticabeiras saem por R$ 360,00, sem o desconto.', *lines)).to be(false)
   end
+
+  it 'knows the delivery by any of its names' do
+    lines = [line('Tenda', 220, 2), line('Entrega em Sobral', 40, 1)]
+    expect(any?('Fica em R$ 480,00. O frete sai grátis porque os itens passam de R$ 500.', *lines)).to be(true)
+    expect(any?('Fica em R$ 480,00, com o desconto de 3 a 5 tendas.', *lines)).to be(false)
+  end
 end

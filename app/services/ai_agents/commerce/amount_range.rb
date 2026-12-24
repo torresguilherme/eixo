@@ -4,11 +4,11 @@
 class AiAgents::Commerce::AmountRange
   NUMBER = '(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)'.freeze
   UNIT = '(?:\s?([a-z]+))?'.freeze
-  BETWEEN = Regexp.union(%r{(?<![\d,./])#{NUMBER}(?:\s?[a-z]+)?\s(?:a|aos|ate)\s(?:os |as )?#{NUMBER}#{UNIT}},
+  BETWEEN = Regexp.union(%r{(?<![\d,./])#{NUMBER}(?:\s?[a-z]+)?\s(?:a|aos|ate|ou)\s(?:os |as )?#{NUMBER}#{UNIT}},
                          /\bentre (?:os |as )?#{NUMBER}(?:\s?[a-z]+)?\se\s(?:os |as )?#{NUMBER}#{UNIT}/)
-  ABOVE = /\b(?:acima de|mais de|passando de|passar de|passou de|superior(?:es)? a|maior(?:es)? que)\s(r\$\s?)?#{NUMBER}#{UNIT}/
+  ABOVE = /\b(?:acima de|mais de|passando de|passar de|pass(?:a|am|ou) de|superior(?:es)? a|maior(?:es)? que)\s(r\$\s?)?#{NUMBER}#{UNIT}/
   FROM = /\b(?:a partir d[eao]s?|pelo menos|no minimo|minimo de)\s(r\$\s?)?#{NUMBER}#{UNIT}/
-  OR_MORE = /(?<![\d,.])#{NUMBER}#{UNIT}(?:\s\w+)?\s(?:ou mais|em diante|para cima)\b/
+  OR_MORE = /(?<![\d,.])(r\$\s?)?(?<![\d,.])#{NUMBER}#{UNIT}(?:\s\w+)?\s(?:ou mais|em diante|para cima)\b/
   BELOW = /\b(?:menos de|abaixo de|menor(?:es)? que)\s(r\$\s?)?#{NUMBER}#{UNIT}/
   UP_TO = /\b(?:ate|no maximo|maximo de)\s(?:os |as )?(r\$\s?)?#{NUMBER}#{UNIT}/
   # Different ways to write one unit.
@@ -16,7 +16,7 @@ class AiAgents::Commerce::AmountRange
             'pagante' => 'pessoa', 'convidado' => 'pessoa', 'adulto' => 'pessoa', 'participante' => 'pessoa', 'aluno' => 'pessoa' }.freeze
   TIME_UNITS = %w[dia noite semana mes hora].freeze
   # Measured on the goods, and not a count of them: "até 25 kg".
-  MEASURES = %w[kg g m cm km l litro ml].freeze
+  MEASURES = %w[kg g m cm mm km l litro ml btu watt w volt v kva hp polegada].freeze
   NOT_UNITS = %w[a ate e ou de do da em por com cada o os as que pagam paga custa sai fica ganha tem].freeze
 
   attr_reader :unit
@@ -32,11 +32,14 @@ class AiAgents::Commerce::AmountRange
   end
 
   def self.lower(plain)
-    if (found = between(plain)) then [number(found.first), false, unit_of(found[2])]
-    elsif (found = plain.match(ABOVE)) then [number(found[2]), true, found[1] ? 'r$' : unit_of(found[3])]
-    elsif (found = plain.match(FROM)) then [number(found[2]), false, found[1] ? 'r$' : unit_of(found[3])]
-    elsif (found = plain.match(OR_MORE)) then [number(found[1]), false, unit_of(found[2])]
-    end
+    found = between(plain)
+    return [number(found.first), false, unit_of(found[2])] if found
+
+    pattern = [ABOVE, FROM, OR_MORE].find { |written| plain.match?(written) }
+    return if pattern.nil?
+
+    found = plain.match(pattern)
+    [number(found[2]), pattern == ABOVE, found[1] ? 'r$' : unit_of(found[3])]
   end
 
   def self.upper(plain, low)

@@ -16,6 +16,8 @@ class AiAgents::Commerce::Charges
   # Charged for each person or piece: how many is not for the system to decide.
   EACH = %r{\b(?:cada|por (?!pedido|evento|conta)\w+)\b|/|\(}
   PAYING = /\b(?:pix|boleto|cartao|credito|debito|dinheiro|parcel\w+|atraso|multa|juros)\b/
+  # Of who takes on something longer than this order.
+  COMMITMENT = /\b(?:assinatura|pacote|plano|contrato|mensalista|fidelidade)\b/
   WORKDAY = /\bdias? ut(?:il|eis)\b/
   URGENT = /\b(?:urgen|express|domicili|feriad)/
   # "Só o passeio", "sem o frete": the customer asked for a part.
@@ -36,8 +38,11 @@ class AiAgents::Commerce::Charges
     @values = values
     @case = kase
     @conditions = conditions
-    @freight = AiAgents::Commerce::Freight.new(kase, conditions)
+    @freight = AiAgents::Commerce::Freight.new(kase, conditions, values)
   end
+
+  # The delivery charged when it is free, and the least the company delivers there.
+  delegate :needless, :least_for, to: :@freight
 
   def part_only?
     AiAgents::TextMatch.normalize(@case.text).match?(PART)
@@ -53,7 +58,7 @@ class AiAgents::Commerce::Charges
 
   # A discount for this quantity or period, with nothing else to be told.
   def discount?(value, line, lines)
-    return false if value.kind != :off || own(value).match?(PAYING) || of_another_product?(value, lines)
+    return false if value.kind != :off || own(value).match?(PAYING) || of_another_product?(value, lines) || unasked_commitment?(value)
     return false if AiAgents::TextMatch.normalize(value.line).match?(AiAgents::Commerce::Checks::Discounts::NOT_TOGETHER)
 
     @conditions.dated_or_ranged?(value, line, lines) && @conditions.problem(value, line, lines).nil?
@@ -95,6 +100,11 @@ class AiAgents::Commerce::Charges
   end
 
   private
+
+  def unasked_commitment?(value)
+    word = AiAgents::TextMatch.normalize(value.clause)[COMMITMENT]
+    word.present? && AiAgents::TextMatch.normalize(@case.said).exclude?(word)
+  end
 
   def added(value, quote, own)
     words = fee_words(value)
@@ -150,7 +160,7 @@ class AiAgents::Commerce::Charges
 
   # The sentence, or the column and the row.
   def own(value)
-    AiAgents::TextMatch.normalize_keeping_marks([value.name, value.header, value.clause].compact.join(' '))
+    AiAgents::TextMatch.normalize_keeping_marks([value.name, value.header, value.clause].compact.join(' ')).gsub('(r$)', ' ')
   end
 
   # "Entrega" may be only the title of the paragraph: "Sorocaba: R$ 12".

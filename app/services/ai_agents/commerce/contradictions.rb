@@ -3,8 +3,10 @@
 class AiAgents::Commerce::Contradictions
   FEES = 'transporte|frete|entrega|matricula|taxa|deslocamento'.freeze
   WAIVED = /\b(#{FEES})\b[^.!?]{0,40}\b(?:gratis|gratuit[oa]|de graca|sem custo|por nossa conta|isent[oa])\b/
+  # Names of one and the same fee.
+  DELIVERY = AiAgents::TextMatch.stems('transporte frete entrega deslocamento').freeze
   CONDITIONAL = /\b(?:nao|so|somente|apenas|se|caso|a partir|acima|para quem|quando)\b/
-  DISCOUNTED = /\b(?:ja |agora )?com (?:o |os |seu |o seu |um )?(?:\d+ (?:de )?)?descontos?\b(?! (?:no|na|se|para quem|a partir)\b)/
+  DISCOUNTED = /\b(?:ja |agora )?com (?:o |os |seu |o seu |um )?(?:\d+ (?:de )?)?descontos?\b(?! (?:no|na|se|para quem|a partir|de \d+ a \d+)\b)/
   PERSON = 'pessoa|adulto|crianca|aluno|peca|unidade|dia|noite|mes'.freeze
   EACH = /\A\s*(?:(?:para |por )?cada\b|por (?:#{PERSON})\b|(?:per|each) (?:adult|person|child|night|day)\b|each\b)/
 
@@ -38,7 +40,11 @@ class AiAgents::Commerce::Contradictions
   end
 
   def charged?(fee)
-    @lines.any? { |line| line.total.positive? && line.stems.intersect?(AiAgents::TextMatch.stems(fee)) }
+    names = AiAgents::TextMatch.stems(fee)
+    names |= DELIVERY if names.intersect?(DELIVERY)
+    @lines.any? do |line|
+      line.total.positive? && (line.stems | AiAgents::TextMatch.stems([line.price.header, line.price.heading].join(' '))).intersect?(names)
+    end
   end
 
   def each_misstated?(text)

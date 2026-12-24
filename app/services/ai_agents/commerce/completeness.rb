@@ -30,12 +30,22 @@ class AiAgents::Commerce::Completeness
     missing_discount(others)
     missing_age(others)
     missing_stated(others)
+    delivery
     return if @charges.part_only?
 
     others.each { |value| standing(value) } unless extra?
     minimum
     @pending = @pending.uniq { |value| [value.source.id, value.line] }.first(MAX_PENDING)
     leave_to_the_model if @foreign
+  end
+
+  def delivery
+    free = @charges.needless(@quote)
+    @problems << Problem.of(:misfit, "neste caso a entrega é grátis: tire a linha do {#{free.code}} e diga isso", free) if free
+    least = @charges.least_for(@quote)
+    return if least.nil? || told?(least)
+
+    @problems << Problem.of(:misfit, "o pedido não chega ao mínimo de {#{least.code}} para entregar aí: diga o mínimo ao cliente", least)
   end
 
   # An extra by itself ("mais 2 horas") is not the order the fees go with.

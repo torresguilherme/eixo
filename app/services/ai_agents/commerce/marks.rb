@@ -32,12 +32,11 @@ class AiAgents::Commerce::Marks
     return false if parts.zero?
 
     said = before.last(40).scan(AiAgents::Commerce::Bypass::INSTALMENTS).flatten.map(&:to_i)
-    said.last != parts || instalments < parts
+    said.last != parts || !instalments.allow?(@quotes[reference[/\At\d+/]]&.total.to_d, parts)
   end
 
-  # The most the company divides in: "em até 4x sem juros".
   def instalments
-    @instalments ||= @values.texts.flat_map { |text| text.scan(AiAgents::Commerce::Bypass::INSTALMENTS).flatten.map(&:to_i) }.max.to_i
+    @instalments ||= AiAgents::Commerce::Instalments.new(@values.texts)
   end
 
   def amount_of(reference)

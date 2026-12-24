@@ -19,9 +19,10 @@ class AiAgents::Commerce::Case
   PEOPLE = /\b(?:adult\w+|crianc\w+|pesso\w+|filh\w+|bebes?|anos)\b/
   RELATIVE = 'crianc\w+|filh\w+|menin\w+|bebes?|net[oa]s?|sobrinh\w+|irma\w*|mae|pai|avo|idos\w+'.freeze
   AGE = /\b(?:#{RELATIVE}) (?:\w+ ){0,2}?(?:de|com|tem) (\d{1,2})\b(?! (?:kg|quilos?|mes\w*|dias?))/
-  CORRECTING = /\b(?:na verdade|errei|me enganei|corrigindo|minto|quer dizer|ali[aá]s|mudei de ideia)\b/i
+  CORRECTING = /\b(?:na verdade|errei|me enganei|corrigindo|minto|quer dizer|ali[aá]s|mudei de ideia|na real|na vdd|falei errado|desculpa|ops)\b/i
   # "na verdade 500.": the number alone, of the only thing counted so far.
-  BARE = /\A[\s,:]*(?:s[aã]o |[eé] )?(\d{1,6})\s*(?:[.,!?;]|\z)/i
+  MAKE_IT = 's[aã]o|ser[aã]o|v[aã]o ser|[eé]|faz|faça|fazer|bota|p[oõ]e|manda|quero'.freeze
+  BARE = /\A[\s,:]*(?:(?:#{MAKE_IT}) )?(\d{1,6}|#{NUMBERS.keys.join('|')})\s*(?:[.,!?;]|\z)/i
   NIGHTS = /\bnoites?\b|\bpernoites?\b|\bnights?\b/
   MAX_NUMBERS = 16
 
@@ -40,8 +41,7 @@ class AiAgents::Commerce::Case
 
   # [[number, the word after it]], the latest message last. "2 kits" => [2, "kit"].
   def counts(text = @said)
-    plain = AiAgents::TextMatch.normalize(text.gsub(AiAgents::Guard::Money::PATTERN, ' ').gsub(/(\d)\.(\d{3})\b/, '\1\2').gsub(/(\d),(\d)/, '\1v\2')
-                                              .gsub(%r{\b\d{1,2}[:/]\d{1,2}(?:/\d+)?|\d+\s?%}, ' ').gsub(/m²/i, 'm'))
+    plain = without_amounts(text).gsub(/\b(\d{1,3}) ?mil\b/) { "#{Regexp.last_match(1).to_i * 1000} " }
     plain = plain.gsub('horinha', 'hora').gsub(/\bmeia duzia\b/, '6')
     plain = plain.gsub(DOZENS) { "#{(NUMBERS[Regexp.last_match(1)] || Regexp.last_match(1)).to_i * 12} " }
     plain.gsub(/\buma? (?=par|casal|dupla|quinzena\b)/, '').scan(/\b(\d+(?:v\d+)?|(?:#{NUMBERS.keys.join('|')})\b)\s?([a-z]*)/).map do |number, word|
@@ -115,14 +115,20 @@ class AiAgents::Commerce::Case
 
   # The counts written next to one of these words, the last time the customer said it: "60
   # kits... errei, são 80 kits" is 80.
-  def counted(stems)
+  def counted(stems, except: [])
     parts = @said.split("\n").flat_map { |message| message.split(CORRECTING) }
     return [corrected_to(parts)] if corrected_to(parts) && only_counted?(parts[0...-1], stems)
 
-    latest(parts) { |part| counts(part).select { |_, word| word.present? && stems.include?(word[0, 5]) }.map(&:first) }
+    latest(parts) { |part| (counts(part) - except).select { |_, word| word.present? && stems.include?(word[0, 5]) }.map(&:first) }
   end
 
   private
+
+  # Neither money, nor hours and dates, nor percentages; "1.000" and "1,5" as one word.
+  def without_amounts(text)
+    AiAgents::TextMatch.normalize(text.gsub(AiAgents::Guard::Money::PATTERN, ' ').gsub(/(\d)\.(\d{3})\b/, '\1\2').gsub(/(\d),(\d)/, '\1v\2')
+                                      .gsub(%r{\b\d{1,2}[:/]\d{1,2}(?:/\d+)?|\d+\s?%}, ' ').gsub(/m²/i, 'm'))
+  end
 
   # [[ages]], or nothing when the message is about no people.
   def people(message)
@@ -155,11 +161,14 @@ class AiAgents::Commerce::Case
   end
 
   def corrected_to(parts)
-    parts.last[BARE, 1]&.to_d if parts.many? && @text.match?(CORRECTING)
+    written = parts.last[BARE, 1]&.downcase if parts.many? && @text.match?(CORRECTING)
+    (NUMBERS[written] || written).to_d if written
   end
 
   def only_counted?(parts, stems)
-    words = parts.grep_v(BARE).flat_map { |part| counts(part).filter_map { |_, word| word.presence && word[0, 5] } }.uniq
+    # "12 refletores, 1 diária... faz 26" is about the refletores.
+    counted = parts.grep_v(BARE).flat_map { |part| counts(part) }.reject { |number, word| word.blank? || (number == 1 && PERIODS.key?(word)) }
+    words = counted.map { |_, word| word[0, 5] }.uniq
     words.one? && stems.include?(words.first)
   end
 
