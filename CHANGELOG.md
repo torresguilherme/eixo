@@ -6,6 +6,27 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+## [Não publicado]
+
+Candidata a `0.8.0-beta.22`: confiabilidade do agente de IA. Detalhes em
+[CONFIABILIDADE_IA_BETA_22.md](docs/CONFIABILIDADE_IA_BETA_22.md).
+
+### Corrigido
+
+- Frete, prazo, desconto ou gratuidade só são ditos no caso em que valem: cidade,
+  forma de pagamento, pedido mínimo, público ou período.
+- O agente compara o número do cliente com o limite da empresa ("até 25 kg").
+- Corrigir um preço informado antes e somar várias sessões não é mais barrado.
+- Dado que o cliente pediu para apagar não volta ao modelo pelas mensagens antigas.
+- "Falar com humano não" não transfere mais. Pedir uma pessoa continua transferindo.
+- O agente não insiste na mesma pergunta com outras palavras.
+
+### Melhorado
+
+- A busca nos documentos entende unidades, sinônimos e o assunto da conversa.
+- A transferência é avisada uma vez, sem prometer prazo.
+- O tratamento é neutro, a não ser que a empresa ou o cliente escolha outro.
+
 ## [0.8.0-beta.21] — 2026-12-23
 
 Mais segurança para o dinheiro da empresa, Salesbot em página própria e uma
