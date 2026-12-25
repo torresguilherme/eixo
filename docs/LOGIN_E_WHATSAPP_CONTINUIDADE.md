@@ -66,7 +66,7 @@ a máscara.
 |---|---|
 | Conexão por QR Code, aba **Conexão e envios** e menu do perfil | Pronto |
 | [Documentação pública](CONECTAR_WHATSAPP_QR_CODE.md) | Pronto |
-| Site | [Página pronta](rascunhos/site/boas-praticas-whatsapp/index.html), a copiar para `public/landing/` só depois do deploy |
+| Site | [Página](../public/landing/boas-praticas-whatsapp/index.html), publicada junto com a versão |
 | Central de Ajuda | Não se aplica: no EIXO ela pertence a cada empresa e mostra os artigos dela aos clientes. Não existe uma central do próprio EIXO |
 
 ## Limites conhecidos

@@ -10,13 +10,15 @@ e o versionamento semântico.
 
 - Site e README mostram a versão que está no ar em produção, com telas reais e uma página de
   [novidades](https://eixocrm.cv/novidades/).
+- Nova página de [boas práticas para o WhatsApp](https://eixocrm.cv/boas-praticas-whatsapp/).
+- Política de privacidade corrigida: a criptografia no banco ainda não cobre todos os canais.
 - Publicações terminam com `deploy/encerrar-publicacao.sh`, que atualiza e confere GitHub e site.
   Passo a passo em [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
 
-## [0.8.0-beta.25] — em preparação
+## [0.8.0-beta.25] — 2026-12-24
 
-Credenciais protegidas, uso responsável do WhatsApp e novas telas de acesso. **Ainda não publicada.** As
-betas 22, 23 e 24 são experimentos do agente de IA que não foram lançados e não fazem parte desta versão.
+Credenciais protegidas, uso responsável do WhatsApp e novas telas de acesso. As betas 22,
+23 e 24 são experimentos do agente de IA que não foram lançados e não fazem parte desta versão.
 
 ### Adicionado
 

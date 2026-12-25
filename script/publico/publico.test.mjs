@@ -65,6 +65,10 @@ test('escreve HTML seguro a partir das notas', () => {
     saida,
     '<h3>Novo</h3>\n<ul>\n<li><strong>Um</strong> &lt;b&gt; segue <a href="https://github.com/torresguilherme/eixo/blob/main/docs/A.md">doc</a></li>\n<li>x</li>\n</ul>\n<p>Fim <code>a&lt;b</code>.</p>'
   );
+  assert.equal(
+    html('![Tela "nova"](https://a.b/t.webp) ![x](javascript:alert)'),
+    '<p><img src="https://a.b/t.webp" alt="Tela &quot;nova&quot;" loading="lazy"> !x</p>'
+  );
   assert.equal(resumo('### T\n\nPrimeira [frase](x). Segunda.'), 'Primeira frase.');
 });
 

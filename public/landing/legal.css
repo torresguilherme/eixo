@@ -29,5 +29,6 @@
 .ex-nova[open] .ex-nova-resumo { display: none; }
 .ex-nova-corpo h3 { font-family: var(--f-titulo); font-size: 18px; margin: 28px 0 8px; color: var(--tinta); }
 .ex-nova-corpo > p { margin-top: 12px; }
+.ex-nova-corpo img { display: block; width: 100%; height: auto; border: 1px solid var(--linha); border-radius: var(--raio); }
 .ex-nova-corpo code { font-size: .9em; }
 .ex-novas-antes { margin-top: 32px !important; }

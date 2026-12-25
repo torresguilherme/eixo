@@ -4,6 +4,7 @@
 window.EIXO_IDIOMAS = {
   en: {
     "rodape.versoes": "Versions",
+    "rodape.whatsapp": "WhatsApp best practices",
     "rodape.docs": "Installation guide",
     "nav.novidades": "What’s new",
     "versao.beta": "(beta, for pilots)",
@@ -251,6 +252,7 @@ window.EIXO_IDIOMAS = {
   },
   es: {
     "rodape.versoes": "Versiones",
+    "rodape.whatsapp": "Buenas prácticas en WhatsApp",
     "rodape.docs": "Guía de instalación",
     "nav.novidades": "Novedades",
     "versao.beta": "(beta, para pilotos)",
