@@ -153,6 +153,7 @@ function linha(texto) {
   const codigos = [];
   return escapa(texto)
     .replace(/`([^`]+)`/g, (_, codigo) => `\u0000${codigos.push(codigo) - 1}\u0000`)
+    .replace(/!\[([^\]]*)\]\((https:[^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, rotulo, alvo) => {
       const url = endereco(alvo);
       return url ? `<a href="${url}">${rotulo}</a>` : rotulo;
@@ -163,7 +164,7 @@ function linha(texto) {
     .join('');
 }
 
-// O bastante do Markdown das nossas notas: títulos, parágrafos e listas.
+// O bastante do Markdown das nossas notas: títulos, parágrafos, listas e imagens.
 export function html(markdown) {
   const saida = [];
   let lista = null;

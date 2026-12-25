@@ -87,7 +87,7 @@ async function conferir() {
     ...linksDe(inicio, `${SITE}/`),
     ...linksDe(novidades, `${SITE}/novidades/`),
     ...linksDe(leiame, `https://github.com/${REPO}/blob/main/`),
-    ...['privacidade', 'termos', 'exclusao-de-dados', 'robots.txt', 'sitemap.xml'].map(
+    ...['boas-praticas-whatsapp', 'privacidade', 'termos', 'exclusao-de-dados', 'robots.txt', 'sitemap.xml'].map(
       nome => `${SITE}/${nome}${nome.includes('.') ? '' : '/'}`
     ),
   ]);
