@@ -1,8 +1,8 @@
 # Telas de acesso e uso responsável do WhatsApp
 
-**Situação em 24/12/2026:** candidata **0.8.0-beta.25**, no PR #68. Não está em produção e não tem tag nem
-release. A versão no ar continua sendo a 0.8.0-beta.21, com a IA em pausa. Publicar depende de autorização e
-segue [BETA_25_PUBLICACAO_CONTROLADA.md](BETA_25_PUBLICACAO_CONTROLADA.md).
+**Situação em 25/12/2026:** em produção na **0.8.0-beta.25**, com a IA em pausa e a criptografia das credenciais ainda
+desligada. Registro: [BETA_25_PUBLICACAO_CONTROLADA.md](BETA_25_PUBLICACAO_CONTROLADA.md). Próxima etapa:
+[ativar a criptografia](BETA_25_ETAPA_2_CRIPTOGRAFIA.md).
 
 As betas 22 (PR #63), 23 (PR #65) e 24 (PR #66) são da IA, seguem em rascunho e não fazem parte desta versão:
 nenhum commit delas está aqui.
@@ -57,7 +57,7 @@ Uso e regras: [CONECTAR_WHATSAPP_QR_CODE.md](CONECTAR_WHATSAPP_QR_CODE.md) e
 ## Credenciais
 
 Cifradas com o Active Record Encryption, com as chaves fora do banco. A gravação cifrada é uma etapa à
-parte, depois da publicação: [CRIPTOGRAFIA_CREDENCIAIS.md](CRIPTOGRAFIA_CREDENCIAIS.md). O navegador só recebe
+parte, ainda não ativada: [CRIPTOGRAFIA_CREDENCIAIS.md](CRIPTOGRAFIA_CREDENCIAIS.md). O navegador só recebe
 a máscara.
 
 ## Guia de boas práticas
@@ -66,7 +66,7 @@ a máscara.
 |---|---|
 | Conexão por QR Code, aba **Conexão e envios** e menu do perfil | Pronto |
 | [Documentação pública](CONECTAR_WHATSAPP_QR_CODE.md) | Pronto |
-| Site | [Página](../public/landing/boas-praticas-whatsapp/index.html), publicada junto com a versão |
+| Site | [Página publicada](https://eixocrm.cv/boas-praticas-whatsapp/) |
 | Central de Ajuda | Não se aplica: no EIXO ela pertence a cada empresa e mostra os artigos dela aos clientes. Não existe uma central do próprio EIXO |
 
 ## Limites conhecidos

@@ -28,6 +28,8 @@ O EIXO é um CRM gratuito e de código aberto que reúne **atendimento, vendas, 
 #### Atendimento
 - Uma caixa de entrada para WhatsApp, Instagram, Facebook, Telegram, TikTok, LINE, SMS, e-mail, chat do site e canais próprios pela API.
 - Notas internas com @menção, respostas prontas, distribuição automática e horário de atendimento.
+- WhatsApp com uso responsável: estado da conexão, contagem dos envios, limites, horário e pausa por falhas, à mão ou automática ([guia](https://eixocrm.cv/boas-praticas-whatsapp/)).
+- Consentimento e descadastro por contato, com histórico. Quem responde "sair" deixa de receber campanhas e automações.
 - Central de ajuda com artigos públicos.
 
 #### CRM e vendas
@@ -47,6 +49,12 @@ O EIXO é um CRM gratuito e de código aberto que reúne **atendimento, vendas, 
 - Agenda com Google Agenda, consultas por profissional e importação de planilhas.
 - Integrações com Slack, Shopify e Linear, API e webhooks.
 
+#### Acesso e segurança
+- Permissões por pessoa, verificação em duas etapas e limite de tentativas de entrada.
+- Credenciais dos canais mascaradas nas telas e na API. A criptografia delas no banco é uma [etapa à parte](./docs/CRIPTOGRAFIA_CREDENCIAIS.md).
+
+<img src="./public/landing/assets/tela-login.webp" width="100%" alt="Tela de entrada do EIXO, com o formulário à esquerda e a caixa de entrada à direita"/>
+
 #### Central do Agente de IA
 - Comportamento, conhecimento, laboratório de testes e histórico em um só lugar, com o provedor de IA que você escolher.
 - Indicada hoje para **sugerir respostas que a equipe revisa e envia**. O modo que responde sozinho **ainda não foi aprovado** nas nossas avaliações com modelo real ([relatório](./docs/AVALIACAO_REAL_IA_BETA_21.md)).
@@ -60,7 +68,8 @@ Para não prometer o que o EIXO ainda não faz:
   mensagem aprovados (HSM), vem do Chatwoot e está pronta para uso, mas **ainda
   não foi validada pelo EIXO com um número real** (passo a passo em
   [`docs/CONECTAR_WHATSAPP_OFICIAL.md`](./docs/CONECTAR_WHATSAPP_OFICIAL.md)).
-  Chamadas de voz **não** são suportadas.
+  Chamadas de voz **não** são suportadas. Conexões não oficiais podem ser
+  bloqueadas pelo WhatsApp, e nenhum controle do EIXO garante o contrário.
 - **Pix:** a cobrança (copia-e-cola e QR Code) funciona sem banco integrado. A
   baixa automática recebe o webhook no **padrão da API Pix do Banco Central**
   (Efí, Inter, Sicoob e outros), casando pelo `txid`; ainda **não foi validada
