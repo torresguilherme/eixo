@@ -15,7 +15,7 @@ e o versionamento semântico.
 - Publicações terminam com `deploy/encerrar-publicacao.sh`, que atualiza e confere GitHub e site.
   Passo a passo em [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
 
-## [0.8.0-beta.25] — 2026-12-24
+## [0.8.0-beta.25] — 2026-12-25
 
 Credenciais protegidas, uso responsável do WhatsApp e novas telas de acesso. As betas 22,
 23 e 24 são experimentos do agente de IA que não foram lançados e não fazem parte desta versão.
