@@ -346,3 +346,44 @@ A suíte Vitest passou 6.336/6.336 em 726 arquivos com Node 24.22.1 após execut
 A imagem intermediária `91543dad7a` restaurou o login e o anexo da Casa Ipê em Chromium. A jornada HTTP passou com proposta de R$ 18.000,00, endereço inválido preservando Rascunho, envio interno confirmado, aceite, PDF da proposta, Pix simultâneo gerando receita única de R$ 5.000,00, saldo de R$ 13.000,00 quitado, despesa de R$ 349,90, estorno concorrente único de R$ 100,00, cancelamento e exportação. A comparação em memória encontrou zero tokens de callback nos logs Rails. Esses caminhos serão repetidos no pacote `40a2697cea`. O trabalho no GitHub segue local. Os PRs #63, #65 e #66 permanecem abertos em rascunho, com seus heads consultados em leitura.
 
 **Retomada.** A imagem `eixo-b26-audit:40a2697cea` usa o Dockerfile oficial. O log está em `%TEMP%/eixo-b26-official-40a2697cea.log`. A bancada fica na rede interna `eixo-b26-40a`, proxy de loopback na porta 34977. Os resultados de Chromium, financeiro, SMTP e recuperação ficam em `%TEMP%/eixo-b26-40a/`. O RSpec focado e Ruby lint escrevem `%TEMP%/eixo-b26-focused-40a2697cea.log`. Os quatro primeiros shards finais chamam-se `eixo-b26-40a-full-0` a `-3` e os quatro restantes `eixo-b26-40a-shard-4` a `-7`. Cada resultado completo é gravado em `/tmp/rspec-result.json` no contêiner correspondente.
+
+
+## J. Evidências confirmadas e cobertura
+
+- **Revisão de aplicação** `40a2697ceaafce98596ff0cebd054ff4afe26960`. Commits posteriores são documentação. O RSpec focado executou 289 exemplos, com zero falhas. RuboCop passou em 43 arquivos. Vitest passou em 726 arquivos e 6.336 testes no Node 24.22.1, com frontend idêntico entre `91543dad7a` e `40a2697cea`. ESLint completo em checkout LF terminou com zero erros, 791 avisos e 3.022 arquivos. A primeira execução em CRLF falhou por finais de linha. Os locks da candidata passaram nas duas auditorias. A exceção documentada de JWT `GHSA-gp6v-qjfx-hrxc` continua no arquivo de configuração e deve ser reavaliada até 21/01/2027. Não houve auditoria independente dos pacotes do sistema da imagem.
+- **Playwright em 91543dad7a.** Secretária API e Continuidade Comercial passaram. Sete testes falharam. O roteiro de vendedor não encontrou o estado vazio esperado. Onboarding, login e criação de caixa tiveram falhas de rota ou carregamento. O teste de contato não recebeu as variáveis E2E de login. Houve 19 pulados e seis não executados. Parte da suíte exige fixtures adicionais. Não há aprovação do conjunto. O log e o JSON estão em `%TEMP%/eixo-b26-fechamento/`.
+- **Casa Ipê em 91543dad7a.** Login e download do anexo após restauração no Chromium. HTTP e Sidekiq confirmaram a proposta de R$ 18.000,00, a recusa de endereço inválido ainda em Rascunho, Enviada após a mensagem interna, aceite e geração de PDF. A jornada liquidou R$ 5.000,00 e R$ 13.000,00 em lançamentos únicos. Também criou despesa de R$ 349,90, estorno concorrente único de R$ 100,00, cancelamento e download CSV. O callback da entrada respondeu duas vezes HTTP 200, com zero tokens fictícios literais no log Rails. A alteração posterior de código é restrita ao conhecimento e tem regressões específicas. A execução integral na imagem final segue identificada separadamente.
+- **Publicação e privacidade.** O site local abriu em 320, 390, 768, 1024, 1440 e 1920 px. Canonical e metadado Open Graph estavam presentes. Termos, exclusão, privacidade e boas práticas abriram localmente. Em produção, as três primeiras páginas retornaram 200 e boas práticas retornou 404. A política pública ainda afirma cifragem dos tokens. O texto local corresponde ao registro operacional da etapa desligada. [Roteiro de regularização](PUBLICACAO.md).
+- **Docker.** Preservados volumes, backups, imagens históricas, serviços existentes, bancos e PRs experimentais. O acumulado recuperado permanece aproximadamente **1,2 GB**. A primeira tentativa oficial em `40a2697cea` perdeu o daemon durante a compilação Vite. Depois de o Docker voltar sem reinício assistido, iniciou-se a repetição com as execuções pesadas em etapas. A primeira bateria RSpec completa em oito bancos perdeu o carregamento do esquema por timeout/cancelamento. Ela não é evidência de suíte verde nem de falha de comportamento.
+
+### Matriz retomada
+
+A [matriz beta.26](auditoria-prontidao-comercial/MATRIZ_BETA_26.csv) conserva os 170 IDs da
+[matriz beta.25](auditoria-prontidao-comercial/MATRIZ.csv) e discrimina revisão, escopo e ressalvas.
+A rodada histórica registrou 85/170 resultados e 47 aprovações integrais, ou 55,3% das executadas.
+Nesta retomada, há 50/170 ações com alguma execução verificável, **29,4%**, incluindo evidência
+compatível de laboratório e leituras públicas explicitadas por linha. Onze dessas ações não tinham
+resultado anteriormente. A cobertura cumulativa entre as duas rodadas é **96/170 (56,5%)** e não
+representa execução do pacote final.
+
+| Classificação na retomada | Ações |
+| --- | ---: |
+| Aprovada | 19 |
+| Aprovada com ressalvas | 29 |
+| Reprovada | 2 |
+| Não executada | 106 |
+| Dependente de integração externa | 11 |
+| Temporariamente indisponível | 3 |
+| Total classificado | 170 |
+
+Classificação **170/170 (100%)**. Aprovação integral **19/50 (38,0%)** das ações com execução na
+retomada. Incluindo ressalvas, **48/50 (96,0%)**. Há casos com cobertura parcial por perfil, variante,
+canal ou ambiente. As 106 não executadas nesta retomada incluem linhas com resultado histórico,
+que continua no CSV original.
+
+| Prioridade | Situação |
+| --- | --- |
+| P0 | Nenhum demonstrado. Evidência incompleta de concorrência, isolamento, restauração e CI mantém a verificação aberta. |
+| P1 | SMTP do piloto sem entrega homologada, política hospedada incompatível com o registro da cifra, redação Pix no ingress/APM pendente, PDF alto presente no pacote antigo e suspenso na candidata. Faltam aceites de recuperação no ambiente alvo e isolamento amplo. |
+| P2 | Release beta.25 ausente, metadados públicos desatualizados, roteiro de vendedor pendente, avisos de lint, limites de funil e lacunas de usabilidade documentadas nos achados originais. |
+| P3 | Nenhum achado novo classificado. Os ajustes de acabamento seguem subordinados ao escopo e às evidências da auditoria original. |
