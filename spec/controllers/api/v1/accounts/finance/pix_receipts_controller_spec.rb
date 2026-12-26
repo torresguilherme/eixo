@@ -59,6 +59,7 @@ RSpec.describe 'Finance Pix receipts API', type: :request do
 
   it 'lets a delegate reconcile a paid Pix without granting access to the ledger or manual settlement' do
     agent.account_users.first.update!(finance_permissions: ['finance_confirm'])
+    create(:finance_account, account: account, currency: 'USD')
     paid = create(:pix_charge, account: account, status: :paid)
     pending = create(:pix_charge, account: account, created_by: agent)
     create(:finance_account, account: account, currency: 'BRL')

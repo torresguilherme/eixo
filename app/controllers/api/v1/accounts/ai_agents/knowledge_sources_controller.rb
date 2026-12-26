@@ -75,9 +75,7 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
     prior_file = @source.revisions.order(number: :desc).first&.file
     return render_could_not_create_error(I18n.t('ai_agents.knowledge.no_file')) unless prior_file&.attached?
 
-    if prior_file.blob.content_type == 'application/pdf' || prior_file.blob.filename.extension.downcase == 'pdf'
-      return render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unknown_type'))
-    end
+    return render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unknown_type')) if pdf_blob?(prior_file.blob)
 
     revision = nil
     ActiveRecord::Base.transaction do
@@ -91,6 +89,10 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   end
 
   private
+
+  def pdf_blob?(blob)
+    blob.content_type == 'application/pdf' || blob.filename.extension.casecmp?('pdf')
+  end
 
   def fetch_source
     @source = kept_sources.find(params[:id])
