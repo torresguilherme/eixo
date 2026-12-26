@@ -9,7 +9,7 @@
 # Turning a source off, renaming it, giving it a validity date and deleting it
 # take effect at once, for every version — retrieval filters at query time.
 class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Accounts::AiAgents::BaseController
-  FILE_TYPES = %w[.pdf .docx .xlsx .csv .txt .md].freeze
+  FILE_TYPES = %w[.docx .xlsx .csv .txt .md].freeze
 
   before_action :refuse_file_type, only: [:create, :update]
   before_action :fetch_source, only: [:show, :update, :destroy, :reprocess, :content, :conflicts]
@@ -72,13 +72,18 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   # Reads the stored file again (after a failure or a reader fix). Keeps the
   # same revision when it failed; a ready source starts a new one.
   def reprocess
-    return render_could_not_create_error(I18n.t('ai_agents.knowledge.no_file')) unless processable?
+    prior_file = @source.revisions.order(number: :desc).first&.file
+    return render_could_not_create_error(I18n.t('ai_agents.knowledge.no_file')) unless prior_file&.attached?
+
+    if prior_file.blob.content_type == 'application/pdf' || prior_file.blob.filename.extension.downcase == 'pdf'
+      return render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unknown_type'))
+    end
 
     revision = nil
     ActiveRecord::Base.transaction do
       revision = @source.revisions.create!(account: Current.account,
                                            number: (@source.revisions.maximum(:number) || 0) + 1, status: 'pending')
-      copy_previous_file(revision)
+      revision.file.attach(prior_file.blob)
     end
     AiAgents::Knowledge::ProcessJob.perform_later(@source.id)
     @source.update!(status: 'pending', failure_reason: nil)
@@ -155,18 +160,6 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
     revision.update!(byte_size: revision.file.blob.byte_size)
     @source.update!(status: 'pending', failure_reason: nil, **source_params.except(:kind))
     AiAgents::Knowledge::ProcessJob.perform_later(@source.id)
-  end
-
-  # A reprocess needs a stored file (a typed text has none).
-  def processable?
-    @source.revisions.order(number: :desc).first&.file&.attached?
-  end
-
-  def copy_previous_file(revision)
-    previous = @source.revisions.where.not(id: revision.id).order(number: :desc).detect { |r| r.file.attached? }
-    return if previous.nil?
-
-    revision.file.attach(previous.file.blob)
   end
 
   def limit_reached?

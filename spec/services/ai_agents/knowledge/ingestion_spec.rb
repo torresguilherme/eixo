@@ -50,12 +50,12 @@ RSpec.describe AiAgents::Knowledge::Ingestion do
     expect(source.metadata['detail']).to eq('doc')
   end
 
-  it 'refuses a scanned PDF with a reason the screen can show' do
+  it 'refuses a previously queued PDF with a reason the screen can show' do
     source = source_with_file(name: 'digitalizado.pdf', path: KnowledgeFixtures.scanned_pdf)
 
     described_class.new(source).perform
 
-    expect(source.reload.failure_reason).to eq('scanned_pdf')
+    expect(source.reload.failure_reason).to eq('unknown_type')
   end
 
   it 'opens a conflict when a spreadsheet disagrees with the catalog' do

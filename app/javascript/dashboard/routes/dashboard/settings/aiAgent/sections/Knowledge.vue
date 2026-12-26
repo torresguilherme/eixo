@@ -23,7 +23,7 @@ const emit = defineEmits(['changed']);
 const { t } = useI18n();
 const store = useAiAgentsStore();
 
-const ACCEPT = '.pdf,.docx,.xlsx,.csv,.txt,.md';
+const ACCEPT = '.docx,.xlsx,.csv,.txt,.md';
 const sources = ref([]);
 const pending = ref(false);
 const loading = ref(true);

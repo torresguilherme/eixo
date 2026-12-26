@@ -78,6 +78,16 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
       expect(ai_agent.knowledge_sources).to be_empty
     end
 
+    it 'refuses a PDF upload before enqueuing extraction' do
+      file = Rack::Test::UploadedFile.new(Rails.root.join('spec/assets/sample.pdf'), 'application/pdf')
+
+      expect do
+        post base_url, params: { file: file }, headers: auth
+      end.not_to have_enqueued_job(AiAgents::Knowledge::ProcessJob)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(ai_agent.knowledge_sources).to be_empty
+    end
+
     it 'accepts typed text with a name' do
       post base_url, params: { knowledge_source: { kind: 'text', name: 'Politica', text: 'Entrega em 8 km.' } },
                      headers: auth, as: :json
@@ -162,6 +172,21 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
   end
 
   describe 'reprocess' do
+    it 'keeps a previously indexed PDF intact and does not reprocess it' do
+      source = ai_agent.knowledge_sources.create!(account: account, name: 'Manual', kind: 'document', status: 'ready')
+      revision = source.revisions.create!(account: account, number: 1, status: 'ready')
+      File.open(Rails.root.join('spec/assets/sample.pdf')) do |pdf|
+        revision.file.attach(io: pdf, filename: 'manual.pdf', content_type: 'application/pdf')
+      end
+
+      expect do
+        post "#{base_url}/#{source.id}/reprocess", headers: auth
+      end.not_to have_enqueued_job(AiAgents::Knowledge::ProcessJob)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(source.reload.status).to eq('ready')
+      expect(source.revisions).to contain_exactly(revision)
+    end
+
     it 'queues a new reading of the stored file' do
       source = ai_agent.knowledge_sources.create!(account: account, name: 'Doc', kind: 'document', status: 'ready')
       revision = source.revisions.create!(account: account, number: 1, status: 'ready')

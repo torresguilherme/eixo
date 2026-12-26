@@ -54,7 +54,6 @@ gem 'csv-safe'
 gem 'rubyzip', '~> 3.7', require: false
 # Read the text of PDF knowledge-base documents. Pure Ruby (no system binary),
 # MIT; pages without extractable text are reported as a scanned file.
-gem 'pdf-reader', '~> 2.16', require: false
 
 ##-- for active storage --##
 gem 'aws-sdk-s3', require: false
@@ -264,7 +263,6 @@ group :test do
   gem 'webmock'
   # test profiling
   gem 'test-prof'
-  gem 'simplecov_json_formatter', require: false
 end
 
 group :development, :test do
@@ -287,6 +285,6 @@ group :development, :test do
   gem 'rubocop-factory_bot', require: false
   gem 'seed_dump'
   gem 'shoulda-matchers'
-  gem 'simplecov', '>= 0.21', require: false
+  gem 'simplecov', '~> 1.3.3', require: false
   gem 'skooma'
 end

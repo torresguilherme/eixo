@@ -134,23 +134,10 @@ RSpec.describe AiAgents::Knowledge::Extractor do
   end
 
   describe 'pdf' do
-    it 'reads text per page' do
+    it 'refuses a PDF by content even when its filename says text' do
       path = KnowledgeFixtures.pdf(Rails.root.join('spec/assets/sample.pdf').to_s)
-      result = extract(path, 'exemplo.pdf')
 
-      expect(result.format).to eq(:pdf)
-      expect(result.extraction.page_count).to be >= 1
-      expect(result.extraction.passages.first.text).to be_present
-    end
-
-    it 'refuses a PDF with no extractable text (a scan)' do
-      path = KnowledgeFixtures.scanned_pdf
-      expect(refusal(path, 'digitalizado.pdf')).to eq('scanned_pdf')
-    end
-
-    it 'refuses a corrupt PDF without raising' do
-      path = KnowledgeFixtures.path('quebrado.pdf', "%PDF-1.4\nnot a real pdf\n")
-      expect(refusal(path, 'quebrado.pdf')).to eq('corrupt_file')
+      expect(refusal(path, 'exemplo.txt')).to start_with('unknown_type')
     end
   end
 end

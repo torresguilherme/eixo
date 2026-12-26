@@ -16,7 +16,6 @@ class AiAgents::Knowledge::Security
   # Real content types the knowledge base accepts, by extension the customer
   # used (only to pick the reader, never to trust the file).
   ACCEPTED = {
-    'application/pdf' => :pdf,
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => :docx,
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => :xlsx,
     'text/csv' => :csv,
