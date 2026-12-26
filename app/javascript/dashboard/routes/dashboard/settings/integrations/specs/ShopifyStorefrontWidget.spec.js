@@ -97,7 +97,7 @@ describe('Shopify storefront widget setup', () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain('Store support');
-    expect(wrapper.findComponent(ComboBox).exists()).toBe(false);
+    expect(wrapper.get('dialog').attributes('open')).toBeUndefined();
     expect(wrapper.get('a').attributes('href')).toBe(themeEditorUrl);
 
     await openInboxDialog(wrapper);
@@ -118,7 +118,7 @@ describe('Shopify storefront widget setup', () => {
     );
     await wrapper.get('dialog button[type="button"]').trigger('click');
 
-    expect(wrapper.findComponent(ComboBox).exists()).toBe(false);
+    expect(wrapper.get('dialog').attributes('open')).toBeUndefined();
     expect(wrapper.get('a').attributes('href')).toBe(themeEditorUrl);
     expect(shopifyAPI.saveStorefrontWidget).not.toHaveBeenCalled();
     await openInboxDialog(wrapper);
