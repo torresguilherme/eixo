@@ -72,7 +72,7 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   # Reads the stored file again (after a failure or a reader fix). Keeps the
   # same revision when it failed; a ready source starts a new one.
   def reprocess
-    prior_file = @source.revisions.order(number: :desc).first&.file
+    prior_file = @source.revisions.reorder(number: :desc).first&.file
     return render_could_not_create_error(I18n.t('ai_agents.knowledge.no_file')) unless prior_file&.attached?
 
     return render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.pdf_disabled')) if pdf_blob?(prior_file.blob)
@@ -152,7 +152,7 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   end
 
   def pin_revision
-    revision = @source.revisions.ready.order(number: :desc).first
+    revision = @source.revisions.ready.reorder(number: :desc).first
     AiAgents::Knowledge::Pin.new(@ai_agent).add(revision) if revision
   end
 

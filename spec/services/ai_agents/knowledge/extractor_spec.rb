@@ -137,7 +137,7 @@ RSpec.describe AiAgents::Knowledge::Extractor do
     it 'refuses a PDF by content even when its filename says text' do
       path = KnowledgeFixtures.pdf(Rails.root.join('spec/assets/sample.pdf').to_s)
 
-      expect(refusal(path, 'exemplo.txt')).to start_with('unknown_type')
+      expect(refusal(path, 'exemplo.txt')).to eq('pdf_disabled')
     end
   end
 end

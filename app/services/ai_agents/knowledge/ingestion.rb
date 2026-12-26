@@ -12,7 +12,7 @@ class AiAgents::Knowledge::Ingestion
   def initialize(source, revision: nil)
     @source = source
     @account = source.account
-    @revision = revision || source.revisions.order(number: :desc).first
+    @revision = revision || source.revisions.reorder(number: :desc).first
   end
 
   # Returns the revision it processed (ready or failed), so the caller can pin
@@ -23,10 +23,7 @@ class AiAgents::Knowledge::Ingestion
     mark_processing
     result = download { |path| extract_at(path) }
     store(result)
-    @revision.update!(status: 'ready', failure_reason: nil, page_count: result.extraction.page_count,
-                      record_count: result.extraction.record_count, chunk_count: @revision.chunks.count,
-                      metadata: @revision.metadata.merge('warnings' => result.extraction.warnings))
-    @source.update!(status: 'ready', failure_reason: nil)
+    mark_ready(result.extraction)
     @revision
   rescue AiAgents::Knowledge::UnsupportedFileError => e
     fail_revision(e.code, e.detail)
@@ -42,8 +39,14 @@ class AiAgents::Knowledge::Ingestion
     @source.update!(status: 'processing', failure_reason: nil)
   end
 
-  # Active Storage download to a real file: the readers need a path to seek in
-  # within the archive, and the file is removed when the block ends.
+  def mark_ready(extraction)
+    @revision.update!(status: 'ready', failure_reason: nil, page_count: extraction.page_count,
+                      record_count: extraction.record_count, chunk_count: @revision.chunks.count,
+                      metadata: @revision.metadata.merge('warnings' => extraction.warnings))
+    @source.update!(status: 'ready', failure_reason: nil)
+  end
+
+  # Readers seek within a temporary file removed at the end of this block.
   def download
     @revision.file.blob.open do |file|
       yield file.path
