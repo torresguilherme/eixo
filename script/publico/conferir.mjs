@@ -63,8 +63,11 @@ async function abre(url) {
   }
 }
 
-async function conferir() {
+async function conferir(versaoEsperada) {
   const versao = await versaoEmProducao();
+  if (versaoEsperada && versao !== versaoEsperada) {
+    throw new Error(`A produção mudou de ${versaoEsperada} para ${versao}.`);
+  }
   console.log(`Em produção (${APP}): ${versao}\n`);
   const [release, estavel, imagem, dados, inicio, novidades, leiame] = await Promise.all([
     releaseDe(versao).catch(erro => {
@@ -114,11 +117,14 @@ async function conferir() {
     })
   );
   confere(!quebrados.length, `Links: ${links.size} conferidos${quebrados.map(url => `\n       ${url}`).join('')}`);
+  if (versaoEsperada) {
+    confere((await versaoEmProducao()) === versaoEsperada, 'Produção continua na versão que está sendo encerrada');
+  }
   if (problemas.length) process.exit(1);
 }
 
 if (process.argv[1]?.endsWith('conferir.mjs')) {
-  conferir().catch(erro => {
+  conferir(process.argv[2]).catch(erro => {
     console.error(`Não deu para conferir. ${erro.message}`);
     process.exit(1);
   });

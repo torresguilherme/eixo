@@ -66,5 +66,5 @@ git archive origin/main public/landing | tar -x -C "$PASTA"
 EIXO_SITE_ORIGEM="$PASTA/public/landing" ./deploy/site/publicar.sh
 
 # 4. Confere produção, GitHub, site e links.
-node script/publico/conferir.mjs
+node script/publico/conferir.mjs "$VERSAO"
 echo "Publicação da $VERSAO encerrada."
