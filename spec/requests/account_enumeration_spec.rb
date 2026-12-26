@@ -45,11 +45,11 @@ RSpec.describe 'Account enumeration', type: :request do
   describe 'signup' do
     let(:existing) { create(:user, email: 'owner@acme.test') }
 
-    def sign_up(email)
+    def sign_up(email, secret = password, url: api_v1_accounts_url)
       with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true' do
-        post api_v1_accounts_url, params: { account_name: 'Acme', email: email, user_full_name: 'Ana', password: password }, as: :json
+        post url, params: { account_name: 'Acme', email: email, user_full_name: 'Ana', password: secret }, as: :json
       end
-      [response.status, response.parsed_body.keys]
+      [response.status, response.parsed_body]
     end
 
     before do
@@ -58,12 +58,32 @@ RSpec.describe 'Account enumeration', type: :request do
     end
 
     it 'answers an address in use like a new one and creates nothing' do
-      new_answer = sign_up('someone@acme.test')
+      expect(sign_up('Someone@acme.test')).to eq([200, { 'email' => 'Someone@acme.test' }])
 
-      existing
-      expect { expect(sign_up(existing.email)).to eq(new_answer) }.to not_change(Account, :count).and not_change(User, :count)
+      email = existing.email.upcase
+      expect { expect(sign_up(email)).to eq([200, { 'email' => email }]) }.to not_change(Account, :count).and not_change(User, :count)
       expect(response.headers['access-token']).to be_nil
       expect(existing.reload.reset_password_token).to be_present
+    end
+
+    it 'does one password hash per request for both addresses' do
+      email = existing.email
+      allow(BCrypt::Engine).to receive(:hash_secret).and_call_original
+
+      sign_up('someone@acme.test')
+      expect(BCrypt::Engine).to have_received(:hash_secret).once
+      sign_up(email)
+      expect(BCrypt::Engine).to have_received(:hash_secret).twice
+    end
+
+    it 'validates the submitted password the same way for either address' do
+      expect(sign_up(existing.email, 'x')).to eq(sign_up('someone@acme.test', 'x'))
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it 'refuses anonymous v2 signup on web installations' do
+      expect(sign_up(existing.email, url: api_v2_accounts_url).first).to eq(404)
+      expect(sign_up('someone@acme.test', url: api_v2_accounts_url).first).to eq(404)
     end
   end
 end

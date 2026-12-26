@@ -55,6 +55,16 @@ RSpec.describe DataExports::NotificationJob do
     expect(record.reload.notification_sent_at).to be_present
   end
 
+  it 'retries delivery when outgoing SMTP was configured in Super Admin' do
+    DataExports::ContactsJob.perform_now(record, record.active_run_id)
+    clear_enqueued_jobs
+    create(:installation_config, name: 'SMTP_ADDRESS', value: 'smtp.admin.test')
+
+    with_modified_env(SMTP_ADDRESS: nil) do
+      expect { described_class.enqueue_pending }.to have_enqueued_job(described_class).with(record)
+    end
+  end
+
   it 'does not send a completion email to a removed requester' do
     DataExports::ContactsJob.perform_now(record, record.active_run_id)
     account.account_users.find_by!(user: admin).destroy!

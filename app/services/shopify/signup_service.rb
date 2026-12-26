@@ -8,11 +8,9 @@ class Shopify::SignupService < AccountBuilder
 
   def perform
     reject_existing_user_for_shopify_signup
-    if @user.nil?
-      validate_email
-      validate_user
-    end
     claim_shopify_installation
+    validate_email
+    validate_user
 
     transaction_succeeded = @pending_installation.with_current_installation { create_shopify_signup }
     raise ActiveRecord::Rollback unless transaction_succeeded

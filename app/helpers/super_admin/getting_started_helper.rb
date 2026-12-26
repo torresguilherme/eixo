@@ -5,7 +5,7 @@ module SuperAdmin::GettingStartedHelper
     [
       { key: :account, done: Account.exists?, url: super_admin_accounts_path },
       { key: :branding, done: GlobalConfig.get_value('BRAND_NAME').present?, url: getting_started_config_path('custom_branding') },
-      { key: :smtp, done: GlobalConfig.get_value('SMTP_ADDRESS').present?, url: getting_started_config_path('smtp') },
+      { key: :smtp, done: GlobalSmtpConfig.configured?, url: getting_started_config_path('smtp') },
       { key: :channel, done: Inbox.exists?, url: '/' },
       { key: :team, done: AccountUser.agent.exists?, url: super_admin_users_path }
     ]

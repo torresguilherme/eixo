@@ -1,5 +1,6 @@
 class Api::V1::AccountsController < Api::BaseController
   include AuthHelper
+  include ApiOnlySignup
   include MfaEnforcementGuard
 
   skip_before_action :authenticate_user!, :set_current_user, :handle_with_exception,
@@ -36,7 +37,7 @@ class Api::V1::AccountsController < Api::BaseController
     raise if signs_in_after_signup? || account_params[:shopify_pending_install_token].present?
 
     # Same answer as a new signup, so the form does not tell who has an account. The owner gets a link to get back in.
-    User.from_email(account_params[:email])&.send_reset_password_instructions
+    User.from_email(account_params[:email].strip)&.send_reset_password_instructions
     render json: { email: account_params[:email] }
   end
 
@@ -68,7 +69,7 @@ class Api::V1::AccountsController < Api::BaseController
   # Unauthenticated web signup returns only the email — no session is
   # created until the user confirms via the email link.
   def render_signup
-    return render json: { email: @user.email } unless signs_in_after_signup?
+    return render json: { email: account_params[:email] } unless signs_in_after_signup?
 
     send_auth_headers(@user)
     render 'api/v1/accounts/create', format: :json, locals: { resource: @user }
@@ -172,15 +173,6 @@ class Api::V1::AccountsController < Api::BaseController
   def pending_shopify_signup?
     token = account_params[:shopify_pending_install_token]
     Shopify::FeatureGate.enabled? && Shopify::PendingInstallation.pending?(token: token)
-  end
-
-  def api_only_signup?
-    # CW_API_ONLY_SERVER is the canonical flag for API-only deployments.
-    # ENABLE_ACCOUNT_SIGNUP='api_only' is a legacy sentinel for the same purpose.
-    # Read ENABLE_ACCOUNT_SIGNUP raw from InstallationConfig because GlobalConfig.get
-    # typecasts it to boolean, coercing 'api_only' to true.
-    ActiveModel::Type::Boolean.new.cast(ENV.fetch('CW_API_ONLY_SERVER', false)) ||
-      InstallationConfig.find_by(name: 'ENABLE_ACCOUNT_SIGNUP')&.value.to_s == 'api_only'
   end
 
   def validate_captcha

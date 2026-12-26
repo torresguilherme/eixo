@@ -7,6 +7,7 @@ class AccountBuilder
   def perform
     if @user.nil?
       validate_email
+      @new_user = build_user
       validate_user
     end
     ActiveRecord::Base.transaction do
@@ -36,11 +37,15 @@ class AccountBuilder
   end
 
   def validate_user
-    if User.exists?(email: @email)
-      raise UserExists.new(email: @email)
-    else
-      true
+    return unless User.exists?(email: @email.strip.downcase)
+
+    if @new_user
+      @new_user.valid?
+      @new_user.errors.delete(:email, :taken)
+      raise ActiveRecord::RecordInvalid, @new_user if @new_user.errors.any?
     end
+
+    raise UserExists.new(email: @email)
   end
 
   def create_account
@@ -70,17 +75,17 @@ class AccountBuilder
   end
 
   def create_user
-    @user = build_user
+    @user = @new_user || build_user
+    @user.confirm if @confirmed
     @user.save!
   end
 
   def build_user
-    @user = User.new(email: @email,
-                     password: user_password,
-                     password_confirmation: user_password,
-                     name: user_full_name)
-    @user.type = 'SuperAdmin' if @super_admin
-    @user.confirm if @confirmed
-    @user
+    user = User.new(email: @email.strip.downcase,
+                    password: user_password,
+                    password_confirmation: user_password,
+                    name: user_full_name)
+    user.type = 'SuperAdmin' if @super_admin
+    user
   end
 end

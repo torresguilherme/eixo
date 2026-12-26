@@ -26,7 +26,11 @@ RSpec.describe 'Accounts API', type: :request do
       end
     end
 
-    context 'when posting to accounts with correct parameters' do
+    context 'when posting to accounts on an API-only installation' do
+      around do |example|
+        with_modified_env(CW_API_ONLY_SERVER: 'true') { example.run }
+      end
+
       let(:account_builder) { double }
       let(:account) { create(:account) }
       let(:user) { create(:user, email: email, account: account) }
