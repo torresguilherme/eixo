@@ -110,7 +110,9 @@ test('seller reviews and sends a proposal and two Pix links from the commercial 
   const proposal = (await proposalResponse.json()).payload;
   const proposalURL = `${dashboard}/proposals/${proposal.id}?conversationId=${conversation_id}`;
   await page.waitForURL(proposalURL);
-  await expect(page.getByText('Rascunho', { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByRole('combobox', { name: /Alterar situa|Change status/i })
+  ).toHaveValue('draft');
 
   const prepareAndSend = async (
     publicPath: string,

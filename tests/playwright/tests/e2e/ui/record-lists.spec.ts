@@ -86,7 +86,7 @@ test('leaves large, negative and zero finance amounts readable', async ({
     .getByRole('row')
     .filter({ hasText: 'F3 Recebimento zerado' });
   await expect(zero).toContainText(/R\$\s*0,00/);
-  await expect(zero).toContainText(/Previsto|Planned|Vencido|Overdue/i);
+  await expect(zero).toContainText(/A receber|Receivable|Previsto|Planned|Vencido|Overdue/i);
   const small = page
     .getByRole('row')
     .filter({ hasText: 'F3 Recebimento pequeno' });
