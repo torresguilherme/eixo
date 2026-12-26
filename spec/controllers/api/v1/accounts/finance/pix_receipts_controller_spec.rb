@@ -57,7 +57,7 @@ RSpec.describe 'Finance Pix receipts API', type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
-  it 'lets a delegate reconcile a paid Pix without granting access to the ledger or manual settlement' do
+  it 'lets a delegate reconcile a paid Pix without granting export or manual settlement' do
     agent.account_users.first.update!(finance_permissions: ['finance_confirm'])
     create(:finance_account, account: account, currency: 'USD')
     paid = create(:pix_charge, account: account, status: :paid)
@@ -70,6 +70,8 @@ RSpec.describe 'Finance Pix receipts API', type: :request do
     expect(FinanceTransaction.find_by!(pix_charge_id: paid.id).amount).to eq(paid.amount)
 
     get path, headers: headers
+    expect(response).to have_http_status(:ok)
+    get "/api/v1/accounts/#{account.id}/finance/transactions/export", headers: headers
     expect(response).to have_http_status(:unauthorized)
 
     patch "/api/v1/accounts/#{account.id}/pix_charges/#{pending.id}",
