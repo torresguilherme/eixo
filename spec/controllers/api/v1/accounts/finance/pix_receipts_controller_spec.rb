@@ -57,6 +57,26 @@ RSpec.describe 'Finance Pix receipts API', type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
+  it 'lets a delegate reconcile a paid Pix without granting access to the ledger or manual settlement' do
+    agent.account_users.first.update!(finance_permissions: ['finance_confirm'])
+    paid = create(:pix_charge, account: account, status: :paid)
+    pending = create(:pix_charge, account: account, created_by: agent)
+    create(:finance_account, account: account, currency: 'BRL')
+    headers = agent.create_new_auth_token
+
+    expect { post "#{path}/#{paid.id}/reconcile", headers: headers }.to change(FinanceTransaction, :count).by(1)
+    expect(response).to have_http_status(:ok)
+    expect(FinanceTransaction.find_by!(pix_charge_id: paid.id).amount).to eq(paid.amount)
+
+    get path, headers: headers
+    expect(response).to have_http_status(:unauthorized)
+
+    patch "/api/v1/accounts/#{account.id}/pix_charges/#{pending.id}",
+          params: { pix_charge: { status: 'paid' } }, headers: headers, as: :json
+    expect(pending.reload).to be_pending
+    expect(FinanceTransaction.exists?(pix_charge_id: pending.id)).to be(false)
+  end
+
   it 'totals payable Pix and this month’s receipts independently for the account' do
     travel_to(Time.zone.local(2026, 12, 16, 12)) do
       create(:pix_charge, account: account, amount: 100, expires_at: 1.day.from_now)
