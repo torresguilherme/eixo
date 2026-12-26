@@ -25,13 +25,15 @@ rodando. Se o deploy falha, nada muda; se há rollback, a informação volta jun
    ou o roteiro próprio da versão.
 5. **Testes de fumaça:** login, telas principais, filas e logs.
 6. **Versão em produção** conferida em `/api`.
-7. a 11. **GitHub Releases, README, site, novidades e links:**
+7. **GitHub Releases, README, site, novidades e links:**
    ```bash
    ./deploy/encerrar-publicacao.sh
    ```
-   O `atualizar.sh` já roda este passo. Em um roteiro próprio, rode à mão.
-12. **Registro** em `docs/BETA_XX_PUBLICACAO_CONTROLADA.md`.
-13. **Limpeza** do Docker, se preciso (abaixo).
+   O `atualizar.sh` já roda este passo. Em um roteiro próprio, inclua a chamada depois do teste de
+   fumaça e registre o código de saída no mesmo procedimento. A publicação fica aberta até a checagem
+   terminar com sucesso.
+8. **Registro** em `docs/BETA_XX_PUBLICACAO_CONTROLADA.md`, incluindo a release e o resultado da conferência.
+9. **Limpeza** do Docker, se preciso (abaixo).
 
 ## O que é automático
 
@@ -45,6 +47,12 @@ rodando. Se o deploy falha, nada muda; se há rollback, a informação volta jun
 O GitHub não guarda credencial da VPS. O texto entre marcas `:inicio` e `:fim` é gerado: não edite à
 mão. O GitHub não dá o selo *Latest* a uma pré-release; por isso ele mostra a última estável, e o
 README e o site apontam a beta atual.
+
+Na beta.25, o corte controlado foi registrado no PR #70 e a etapa pública ficou para depois. A tag e
+a imagem existiam, mas a ausência da release fez a sincronização diária parar. A rotina de conferência
+diária deve exibir cada divergência mesmo quando a sincronização falhar. A criação da release e a
+publicação do site dependem do operador autorizado, que pode repetir o encerramento depois de corrigir
+o erro.
 
 ## Limpeza segura do Docker
 

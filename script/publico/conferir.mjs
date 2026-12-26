@@ -10,6 +10,8 @@ import {
   SITE,
   api,
   buscar,
+  ehBeta,
+  linkDaVersao,
   releaseDe,
   versaoEmProducao,
   versaoEstavel,
@@ -65,7 +67,10 @@ async function conferir() {
   const versao = await versaoEmProducao();
   console.log(`Em produção (${APP}): ${versao}\n`);
   const [release, estavel, imagem, dados, inicio, novidades, leiame] = await Promise.all([
-    releaseDe(versao).catch(erro => confere(false, erro.message)),
+    releaseDe(versao).catch(erro => {
+      confere(false, erro.message);
+      return null;
+    }),
     versaoEstavel().catch(erro => confere(false, erro.message)),
     imagemNoRegistro(versao),
     pagina('/versao.json').then(texto => (texto ? JSON.parse(texto) : {})),
@@ -75,13 +80,19 @@ async function conferir() {
       .then(resposta => resposta.json())
       .then(arquivo => Buffer.from(arquivo.content, 'base64').toString()),
   ]);
-  confere(!!release, 'GitHub: release publicada e classificada certo');
+  if (release) confere(true, 'GitHub: release publicada e classificada certo');
   confere(estavel !== undefined, `GitHub: "Latest" é uma versão estável (${estavel})`);
   confere(imagem, 'GitHub: imagem Docker disponível');
-  confere(dados.producao === versao, `Site: versao.json diz ${dados.producao}`);
-  confere(inicio.includes(`/v${versao}"`), 'Site: página inicial mostra a versão');
+  confere(
+    dados.producao === versao && dados.beta === ehBeta(versao) && dados.notas === linkDaVersao(versao),
+    `Site: versao.json informa versão, classificação e notas coerentes (${dados.producao})`
+  );
+  confere(inicio.includes(`href="${linkDaVersao(versao)}"`), 'Site: página inicial aponta para a versão');
+  confere(inicio.includes(`"softwareVersion":"${versao}"`), 'Site: metadados apontam para a versão');
   confere(novidades.includes(`id="v${versao}" open`), 'Site: novidades abre na versão');
-  confere(leiame.includes(`| [${versao}](`), 'README: mostra a versão');
+  confere(leiame.includes(`| [${versao}](${linkDaVersao(versao)})`), 'README: mostra a versão');
+  const selo = ehBeta(versao) ? 'beta atual' : 'versão';
+  confere(leiame.includes(`![${selo}: ${versao}]`), 'README: selo mostra a versão');
 
   const links = new Set([
     ...linksDe(inicio, `${SITE}/`),

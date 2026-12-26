@@ -18,9 +18,22 @@ VERSAO="$(node script/publico/sincronizar.mjs --mostrar)"
 echo "Em produção: $VERSAO"
 git fetch -q origin main
 
+# Verifica os insumos antes de criar a release. Um roteiro de deploy separado
+# precisa deixá-los na main antes do corte.
+git show origin/main:CHANGELOG.md | node --input-type=module -e '
+  import { readFileSync } from "node:fs";
+  import { secoesDoChangelog } from "./script/publico/publico.mjs";
+  const changelog = readFileSync(0, "utf8");
+  process.exitCode = secoesDoChangelog(changelog).some(secao => secao.versao === process.argv[1]) ? 0 : 1;
+' "$VERSAO" || {
+  echo "Falta uma seção datada para $VERSAO no CHANGELOG.md da main."
+  exit 1
+}
+
 # 1. Release. As notas vêm da main; versão com hífen é sempre pré-release.
 if ! gh release view "v$VERSAO" -R "$REPO" >/dev/null 2>&1; then
   NOTAS="$(mktemp)"
+  trap 'rm -f "$NOTAS"' EXIT
   git show "origin/main:docs/release-notes/v$VERSAO.md" > "$NOTAS" || {
     echo "Faltam as notas em docs/release-notes/v$VERSAO.md, na main."
     exit 1

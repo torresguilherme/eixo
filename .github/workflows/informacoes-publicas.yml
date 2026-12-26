@@ -16,6 +16,7 @@ on:
     paths:
       - 'script/publico/**'
       - 'public/landing/**'
+      - 'deploy/encerrar-publicacao.sh'
       - '.github/workflows/informacoes-publicas.yml'
 
 permissions:
@@ -64,7 +65,7 @@ jobs:
   # Todo dia, avisa por e-mail se site, GitHub e produção divergirem.
   conferir:
     needs: sincronizar
-    if: github.event_name == 'schedule'
+    if: ${{ !cancelled() && github.event_name == 'schedule' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

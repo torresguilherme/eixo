@@ -144,7 +144,7 @@ body { margin: 0; background: var(--papel); color: var(--tinta); font-family: va
 @media (min-width: 961px) and (max-width: 1240px) { .ex-topo-nav { gap: 14px; } .ex-topo-nav a { font-size: 14px; } }
 @media (max-width: 480px) { .ex-versao a[href='/novidades/'] { display: block; margin: 4px 0 0; } }
 .ex-canais { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--linha); max-width: 540px; }
-.ex-canais-rotulo { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--suave); }
+.ex-canais-rotulo { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--tinta); }
 .ex-canais ul { display: flex; flex-wrap: wrap; gap: 6px; }
 .ex-canais li { padding: 4px 10px; border: 1px solid var(--linha); border-radius: 6px; background: var(--papel); font-size: 13px; font-weight: 600; color: var(--tinta); }
 /* Dois eixos cruzam atrás do canto da tela, com o ponto laranja no cruzamento. */

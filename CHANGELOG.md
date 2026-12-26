@@ -6,6 +6,11 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+### Prontidão comercial da candidata 0.8.0-beta.26
+
+- Revisão da política de privacidade e verificações adicionais na sincronização da divulgação.
+- Correção de foco e fechamento em seletores dentro de formulários comerciais.
+
 ### Informações públicas
 
 - Site e README mostram a versão que está no ar em produção, com telas reais e uma página de
@@ -15,7 +20,7 @@ e o versionamento semântico.
 - Publicações terminam com `deploy/encerrar-publicacao.sh`, que atualiza e confere GitHub e site.
   Passo a passo em [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
 
-## [0.8.0-beta.25] — 2026-12-24
+## [0.8.0-beta.25] — 2026-12-25
 
 Credenciais protegidas, uso responsável do WhatsApp e novas telas de acesso. As betas 22,
 23 e 24 são experimentos do agente de IA que não foram lançados e não fazem parte desta versão.

@@ -56,9 +56,9 @@ Uso e regras: [CONECTAR_WHATSAPP_QR_CODE.md](CONECTAR_WHATSAPP_QR_CODE.md) e
 
 ## Credenciais
 
-Cifradas com o Active Record Encryption, com as chaves fora do banco. A gravação cifrada é uma etapa à
-parte, depois da publicação: [CRIPTOGRAFIA_CREDENCIAIS.md](CRIPTOGRAFIA_CREDENCIAIS.md). O navegador só recebe
-a máscara.
+A cifra dos campos cobertos usa Active Record Encryption com as chaves fora do banco. A gravação cifrada
+exige ativação separada e consta como desligada no registro do deploy da beta.25. As telas de configuração
+recebem a máscara desses campos. [Escopo e ativação](CRIPTOGRAFIA_CREDENCIAIS.md).
 
 ## Guia de boas práticas
 
