@@ -30,6 +30,10 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  proposals:
+    preview:
+      status:
+        canceled: Canceled
   ai_agents:
     usage:
       invalid_input: Check the usage filters and pricing fields.

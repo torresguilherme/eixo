@@ -7,6 +7,7 @@ import { createPendingMessage } from 'dashboard/helper/commons';
 import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
 import { usePixChargesStore } from 'dashboard/stores/pix/charges';
 import {
+  proposalShareOrigin,
   proposalShareParams,
   pixChargeShareParams,
 } from 'dashboard/helper/sharing/linkMessages';
@@ -39,8 +40,11 @@ const proposalSource = {
       proposal.total,
       proposal.currency
     )}`,
-  buildMessage: (record, origin) =>
-    t('PROPOSALS.SHARE.MESSAGE', proposalShareParams(record, origin)),
+  buildMessage: record =>
+    t(
+      'PROPOSALS.SHARE.MESSAGE',
+      proposalShareParams(record, proposalShareOrigin())
+    ),
 };
 
 const pixSource = {
@@ -85,7 +89,7 @@ const source = computed(() =>
         messageLabel: t('PROPOSALS.SHARE.MESSAGE_LABEL'),
         send: t('PROPOSALS.SHARE.SEND'),
         cancel: t('PROPOSALS.COMMON.CANCEL'),
-        success: t('PROPOSALS.SHARE.SUCCESS'),
+        success: t('PROPOSALS.SHARE.SUBMITTED'),
         sendError: t('PROPOSALS.SHARE.SEND_ERROR'),
         loadError: t('PROPOSALS.SHARE.LOAD_ERROR'),
       }

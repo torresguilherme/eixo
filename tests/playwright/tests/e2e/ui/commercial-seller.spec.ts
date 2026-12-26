@@ -110,17 +110,13 @@ test('seller reviews and sends a proposal and two Pix links from the commercial 
   const proposal = (await proposalResponse.json()).payload;
   const proposalURL = `${dashboard}/proposals/${proposal.id}?conversationId=${conversation_id}`;
   await page.waitForURL(proposalURL);
-  await page
-    .getByRole('combobox', { name: 'Alterar situação' })
-    .selectOption('sent');
-  await expect(
-    page.getByText('Enviada', { exact: true }).first()
-  ).toBeVisible();
+  await expect(page.getByText('Rascunho', { exact: true }).first()).toBeVisible();
 
   const prepareAndSend = async (
     publicPath: string,
     screenshotName: string,
-    preserveDraft = false
+    preserveDraft = false,
+    beforeSend?: () => Promise<void>
   ) => {
     const messages: string[] = [];
     const onRequest = (request: import('@playwright/test').Request) => {
@@ -138,6 +134,7 @@ test('seller reviews and sends a proposal and two Pix links from the commercial 
     if (preserveDraft) await expect(editor).toContainText(draftText);
     expect(messages).toHaveLength(0);
     await screenshot(screenshotName);
+    await beforeSend?.();
     const sent = page.waitForResponse(
       response =>
         response.request().method() === 'POST' &&
@@ -149,13 +146,25 @@ test('seller reviews and sends a proposal and two Pix links from the commercial 
     page.off('request', onRequest);
   };
 
+  const customer = await context.newPage();
   await prepareAndSend(
     proposal.public_path,
     'proposta-rascunho-na-conversa',
-    true
+    true,
+    async () => {
+      await customer.goto(origin + proposal.public_path);
+      await expect(customer.getByText(/^(Rascunho|Draft)$/)).toBeVisible();
+    }
   );
-  const customer = await context.newPage();
-  await customer.goto(origin + proposal.public_path);
+  await expect(async () => {
+    await customer.reload();
+    await expect(customer.getByText(/^(Enviada|Sent)$/)).toBeVisible({
+      timeout: 500,
+    });
+  }).toPass({ timeout: 15_000 });
+  await customer.screenshot({
+    path: testInfo.outputPath('proposta-enviada.png'),
+  });
   await customer.getByRole('button', { name: /Aceitar|Accept/ }).click();
   await expect(
     customer.getByRole('button', { name: /Aceitar|Accept/ })

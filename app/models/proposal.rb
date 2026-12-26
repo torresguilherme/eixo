@@ -4,7 +4,7 @@ class Proposal < ApplicationRecord
 
   canonical_money :discount_value
 
-  STATUSES = { draft: 0, sent: 1, accepted: 2, rejected: 3, expired: 4 }.freeze
+  STATUSES = { draft: 0, sent: 1, accepted: 2, rejected: 3, expired: 4, canceled: 5 }.freeze
   DISCOUNT_TYPES = { percentage: 0, fixed: 1 }.freeze
   CURRENCY_UNITS = { 'BRL' => 'R$', 'USD' => 'US$', 'EUR' => '€' }.freeze
 
@@ -61,8 +61,24 @@ class Proposal < ApplicationRecord
     CURRENCY_UNITS.fetch(currency.to_s.upcase, currency.to_s)
   end
 
+  def awaiting_decision?
+    draft? || sent?
+  end
+
   def validity_elapsed?
-    valid_until.present? && valid_until < Date.current && !accepted? && !rejected?
+    (awaiting_decision? || expired?) && valid_until.present? && valid_until < Date.current
+  end
+
+  def record_send!
+    with_lock do
+      update!(status: :sent) if draft? && !validity_elapsed?
+    end
+  end
+
+  def record_recipient_decision!(decision)
+    with_lock do
+      update!(status: validity_elapsed? ? :expired : decision) if awaiting_decision?
+    end
   end
 
   def discount_amount

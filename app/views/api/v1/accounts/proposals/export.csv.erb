@@ -14,7 +14,7 @@
       proposal.number,
       proposal.title,
       proposal.contact&.name,
-      I18n.t("proposals.preview.status.#{proposal.status}"),
+      I18n.t("proposals.preview.status.#{proposal.status}", default: :"pix.statuses.#{proposal.status}"),
       proposal.currency,
       SpreadsheetFormat.decimal(proposal.total),
       proposal.valid_until,

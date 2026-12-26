@@ -1,5 +1,6 @@
 import {
   publicShareUrl,
+  proposalShareOrigin,
   proposalShareParams,
   pixChargeShareParams,
 } from '../linkMessages';
@@ -14,6 +15,20 @@ describe('sharing link messages', () => {
 
     it('returns an empty string when there is no public path', () => {
       expect(publicShareUrl(undefined, 'https://app.test')).toBe('');
+    });
+  });
+
+  describe('proposalShareOrigin', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('uses the public host when the dashboard is open on another host', () => {
+      vi.stubGlobal('chatwootConfig', { hostURL: 'https://crm.example.test/' });
+      expect(proposalShareOrigin()).toBe('https://crm.example.test');
+    });
+
+    it('falls back to the dashboard origin when no host is configured', () => {
+      vi.stubGlobal('chatwootConfig', {});
+      expect(proposalShareOrigin()).toBe(window.location.origin);
     });
   });
 

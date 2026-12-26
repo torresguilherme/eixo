@@ -43,11 +43,7 @@ class Public::Api::V1::ProposalPreviewsController < PublicController
   def decide(new_status)
     return render_not_found if @proposal.blank?
 
-    if @proposal.validity_elapsed?
-      @proposal.update!(status: :expired) if @proposal.draft? || @proposal.sent?
-    elsif @proposal.draft? || @proposal.sent?
-      @proposal.update!(status: new_status)
-    end
+    @proposal.record_recipient_decision!(new_status)
     redirect_to public_proposal_path(@proposal.public_token), status: :see_other
   end
 

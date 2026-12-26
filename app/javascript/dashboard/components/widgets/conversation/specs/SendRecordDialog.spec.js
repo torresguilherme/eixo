@@ -166,7 +166,7 @@ describe('SendRecordDialog', () => {
         conversationId: 1,
       })
     );
-    expect(useAlert).toHaveBeenCalledWith('PROPOSALS.SHARE.SUCCESS');
+    expect(useAlert).toHaveBeenCalledWith('PROPOSALS.SHARE.SUBMITTED');
   });
 
   it('surfaces the backend error when sending fails', async () => {

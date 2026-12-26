@@ -174,7 +174,33 @@ RSpec.describe 'Proposals API', type: :request do
       expect(sent.reload.notes).not_to eq('Alterado')
     end
 
-    it 'lets an administrator edit a proposal that is no longer a draft' do
+    it 'does not let an administrator rewrite the terms of a sent proposal' do
+      sent = create(:proposal, account: account, status: 'sent')
+      put "/api/v1/accounts/#{account.id}/proposals/#{sent.id}",
+          params: { proposal: { notes: 'Alterado', status: 'accepted' } }, headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(sent.reload).to be_sent
+      expect(sent.notes).not_to eq('Alterado')
+    end
+
+    it 'lets an administrator cancel a sent proposal once' do
+      sent = create(:proposal, account: account, status: 'sent')
+      path = "/api/v1/accounts/#{account.id}/proposals/#{sent.id}"
+      headers = administrator.create_new_auth_token
+      original_sent_at = sent.sent_at
+
+      put path, params: { proposal: { status: 'canceled' } }, headers: headers, as: :json
+      expect(response).to have_http_status(:success)
+      expect(sent.reload).to be_canceled
+      expect(sent.sent_at).to eq(original_sent_at)
+
+      put path, params: { proposal: { status: 'accepted' } }, headers: headers, as: :json
+      expect(response).to have_http_status(:unauthorized)
+      expect(sent.reload).to be_canceled
+    end
+
+    it 'lets an administrator record acceptance of a sent proposal' do
       sent = create(:proposal, account: account, status: 'sent')
 
       put "/api/v1/accounts/#{account.id}/proposals/#{sent.id}",
