@@ -1,0 +1,288 @@
+# Fechamento da prontidão comercial — candidata 0.8.0-beta.26
+
+**Decisão em 26/12/2026:** a beta.25 continua em produção. A beta.26 é uma
+candidata local em validação. A demonstração restrita da jornada fictícia segue
+viável. Divulgação ampla, admissão de empresas e cadastro público permanecem bloqueados.
+
+| Pergunta | Decisão |
+| --- | --- |
+| Pode ser divulgado? | A divulgação pública aguarda o fechamento da beta.25 no GitHub e no site, com política verdadeira e verificação após publicação autorizada. |
+| Pode ser demonstrado? | Sim, em ambiente isolado com dados fictícios, baixa Pix simulada e IA pausada. |
+| Pode receber empresas piloto? | Ainda não. Faltam SMTP no ambiente do piloto, regressão completa de autorização, integridade e recuperação e o aceite dos limites de segurança. |
+| Pode abrir cadastro público? | Não. A oferta hospedada continua com cadastro fechado. Entrega de e-mail, termos, recuperação e fluxo autônomo precisam de homologação. |
+| O que falta? | Fechar os bloqueadores da tabela abaixo, completar os testes restantes e obter as autorizações operacionais específicas. |
+| O que pode esperar? | Integrações opcionais de bancos e canais, IA automática, refinamentos visuais e otimização de funis grandes que excedam o perfil admitido no piloto. |
+
+## Comparação e origem
+
+- **Produção:** `/api` responde 0.8.0-beta.25. A tag anotada aponta para
+  `b0744f152f9f64fba565c04aed9ea53f6ad0f44c`, revisão da main remota e da imagem
+  registrada no PR #70. A resposta pública não informa o SHA efetivamente em memória na VPS.
+  [API](https://app.eixocrm.cv/api) · [Tag](https://github.com/torresguilherme/eixo/tree/v0.8.0-beta.25) ·
+  [Registro de produção](https://github.com/torresguilherme/eixo/pull/70).
+- **Inconsistência pública reproduzida:** faltava a Release da beta.25. O workflow diário
+  falhou nessa dependência, enquanto README, home, Novidades e `versao.json` ainda exibiam beta.21.
+  A última estável é 0.7.3. O roteiro especial de corte deixou o encerramento para depois.
+  [Execução do workflow](https://github.com/torresguilherme/eixo/actions/runs/51978493903) ·
+  [Releases](https://github.com/torresguilherme/eixo/releases).
+- **Git:** trabalho no worktree da branch `audit/prontidao-comercial-eixo-20261226`,
+  com `31cc21392d`, `ccf09f6960` e `fd411f841c` preservados. Os PRs #63, #65 e #66
+  seguem como rascunhos de IA independentes. O checkout original permanece na branch de IA
+  com as duas edições que já existiam.
+- **Nota:** beta.25 publicada **5,9/10**, com a escala e os nove pesos da
+  [auditoria executiva](AUDITORIA_PRONTIDAO_COMERCIAL_EIXO.md). A nota da candidata depende da
+  evidência ainda pendente. **8,5/10** permanece a meta do piloto.
+- **Base da cobertura:** 85/170 resultados, **50,0%**. Das 85 ações avaliadas,
+  47 foram aprovadas integralmente (**55,3%**), 30 com ressalvas e oito reprovadas.
+  As restantes incluem 74 não testadas, dez com dependência externa e uma experimental.
+  [Matriz original](auditoria-prontidao-comercial/MATRIZ.csv) ·
+  [98 capturas](auditoria-prontidao-comercial/capturas) ·
+  [Oito pareceres originais](auditoria-prontidao-comercial/agentes).
+
+## A. Segurança e privacidade
+
+- Política e página de exclusão revisadas no site local. A política descreve HTTPS,
+  mascaramento das telas, a fase de cifragem desligada no hospedado e o escopo dos tokens
+  fora da cifra. Mostra a natureza não oficial do WhatsApp por QR, o papel dos webhooks e a
+  disponibilidade da IA registrada. O Chromium abriu política, exclusão e jornada a 390 e 1440 px.
+- Pix em laboratório usa rotas dedicadas no Traefik, filtro de caminhos e parâmetros do
+  Active Record, filtragem na trilha de erro e exclusão dos eventos de tracing do Sentry.
+  A rota de pagamento público envia `no-store` e `no-referrer`. Em Traefik 3.3.7 e Rails
+  com nível DEBUG, cinco valores fictícios tiveram zero ocorrências nos logs do Rails e
+  contêiner de proxy. O log de controle comum continuou presente. Lograge, transporte simulado
+  do Sentry e coletor OTLP local foram exercitados. A validação do ingress compartilhado,
+  APM externo, arquivos históricos e cabeçalhos de logs em produção permanece pendente.
+- O token de callback por cobrança aparece no detalhe administrativo autorizado. O segredo
+  de assinatura e a URL Bacen aparecem na configuração administrativa. CSV financeiro e eventos
+  comerciais revisados não incluem esses tokens. Um link de pagamento compartilhado pode
+  permanecer no histórico e em exportações autorizadas da conversa.
+- O achado histórico do laboratório usou tokens fictícios. Antes de decidir sobre substituição,
+  o proprietário deve identificar rotas afetadas, janela temporal, retenção e pessoas com acesso
+  aos logs, mantendo os valores fora do relatório. Se houver exposição Bacen confirmada, planejar
+  troca autorizada do segredo e atualização do endpoint no provedor. Se houver exposição de
+  links de pagador, avaliar revogação ou reemissão preservando o histórico financeiro. Manter
+  a retenção normal e restringir acesso aos arquivos.
+- **Fase 2:** o registro indica gravação cifrada desligada. A disponibilidade das chaves e
+  o cofre da VPS aguardam conferência autorizada. Credenciais de canais, segredos de assinatura
+  e tokens usados em chamadas externas precisam de leitura posterior. Tokens pessoais, de
+  consulta pública e de callback por cobrança podem migrar para verificação por resumo quando
+  o contrato de exibição, reemissão e compatibilidade estiver definido. A chave de assinatura
+  Bacen permanece recuperável. A migração atual não transforma esses tokens de busca.
+  [Runbook de cifra, backup, restauração e rollback](CRIPTOGRAFIA_CREDENCIAIS.md).
+- A auditoria de dependências sinalizou cinco avisos do Puma 7.2.3, resolvidos no lockfile
+  com 7.2.5 sem alteração das dependências transitivas. O `pdf-reader` ainda tem aviso de
+  alta severidade sem release corrigida. O uso identificado está na extração de conhecimento
+  do agente de IA, caminho que fica fora do piloto. O SimpleCov também foi sinalizado no
+  grupo de teste. A CI de segurança segue aberta até disposição desses avisos.
+  [Puma 7.2.4](https://github.com/puma/puma/releases/tag/v7.2.4) ·
+  [Puma 7.2.5](https://github.com/puma/puma/releases/tag/v7.2.5) ·
+  [PDF](https://github.com/yob/pdf-reader/security/advisories/GHSA-ch63-h7wf-rxf2) ·
+  [SimpleCov](https://github.com/simplecov-ruby/simplecov/security/advisories/GHSA-v34c-wjr3-v6v9).
+
+## B. Acesso e operação
+
+- **SMTP:** laboratório isolado com capturador local. A caixa fictícia e o navegador foram
+  usados para confirmação e redefinição de senha. A captura também recebeu aviso
+  administrativo e notificação operacional. A entrega do ambiente do piloto está pendente.
+- **O que o proprietário precisa fornecer:** provedor SMTP já contratado ou conta existente
+  autorizada a enviar, host, porta, método de autenticação, modo TLS, remetente e caixa de
+  validação sob seu controle. Inserir senha de aplicação ou credencial no ambiente seguro.
+  Se o provedor exigir, autorizar SPF, DKIM e DMARC do domínio escolhido. Configurar
+  `TERMS_URL` e `PRIVACY_URL` para as páginas do serviço. Depois de autorização específica,
+  validar chegada de convite, confirmação, recuperação e aviso na caixa controlada, abrir
+  os links, testar expiração e registrar horário e resultado sem conteúdo sensível.
+- **Recuperação:** dump de banco e tar do storage em volumes separados de destino, Rails e
+  Sidekiq reiniciados com Postgres e Redis independentes. Foram restaurados nove tenants
+  fictícios, 28 usuários, 13.112 contatos, 2.456 conversas, 6.539 negociações, sete propostas,
+  dez cobranças, onze lançamentos, uma automação e um anexo. Após o reinício, o Chromium
+  autenticou a Casa Ipê, localizou Marina Ribeiro e recuperou o conteúdo do anexo da conversa.
+  Uma mensagem fictícia enfileirada depois da retomada levou o worker a aplicar a etiqueta
+  `visita-tecnica`. O primeiro HTTP 200 veio em 25,7 s e ainda tinha `data_services: failing`.
+  A seção de retomada registra a separação entre liveness e a prontidão de banco e fila.
+  Jobs que já estavam enfileirados, Redis persistido, storage remoto e Evolution exigem outro ensaio.
+
+## C. Confiabilidade comercial e financeira
+
+- Uma proposta preparada para envio continua em rascunho até existir confirmação de envio
+  no canal, aceite do SMTP ou registro explícito de compartilhamento manual. A mera geração
+  do link segue sem efeito no estado. A abertura pública anônima não identifica quem visualizou.
+  Aceite, recusa, expiração e cancelamento precisam preservar os estados terminais.
+- Para a Casa Ipê, o cálculo de referência permanece R$ 18.000,00 em proposta
+  (2 × R$ 8.490,50 + R$ 1.019,00), entrada de R$ 5.000,00, restante de R$ 13.000,00,
+  despesa de R$ 349,90 e estorno parcial de R$ 100,00. O saldo esperado é R$ 17.650,10
+  antes do estorno e R$ 17.750,10 depois dele. A [jornada da beta.25](auditoria-prontidao-comercial/JORNADAS.md)
+  contém a trilha e as capturas anteriores.
+- O piloto mantém baixa manual com administrador. A permissão de confirmação financeira
+  permite a conciliação de um Pix já pago. A baixa manual no próprio Pix e a leitura
+  da visão financeira geral são permissões distintas. Vendedor opera pagamentos vinculados
+  ao negócio dentro da política de visibilidade. A matriz completa de leitura e escrita
+  por papel, concorrência entre usuários e estorno simultâneo segue necessária.
+
+## D. Cobertura, experiência e desempenho
+
+- As 170 linhas originais e os pareceres divergentes ficam preservados. Regressões de
+  componente, operações pela API e navegação por persona são evidências diferentes.
+  As dependências de integração continuam identificadas.
+- O seletor de responsável fica dentro de um `label`. Ao clicar numa opção, a propagação
+  era interrompida, mas a ação padrão do rótulo ainda podia reativar o botão. O seletor passa
+  a cancelar a ação padrão, fechar e devolver o foco ao botão. Escape fecha primeiro a
+  lista. A correção tem teste de regressão de seleção e Escape.
+- O funil carrega até 20 páginas de 25 negociações em sequência e repete contagem e
+  montagem de dados de cartão por página. A base anterior mediu medianas de 705 ms e
+  4.275 ms em contas de 30 e 5.000 negociações. O limite de 500 cartões e o filtro aplicado
+  aos cartões carregados precisam ser explícitos ao admitir contas maiores.
+  [Método e resultados de base](auditoria-prontidao-comercial/DESEMPENHO.md).
+
+## E. Demonstração, piloto e publicação
+
+**Demonstração de cinco minutos.** Na Casa Ipê Interiores fictícia, comece por Marina Ribeiro
+pedindo orçamento de cozinha e instalação. Mostre caixa de entrada e histórico, abra a
+negociação vinculada e a proposta de dois itens, confira o aceite e mostre os Pix fictícios
+de R$ 5.000,00 e R$ 13.000,00. Abra o Financeiro para explicar as entradas, a despesa e o
+estorno. Use o catálogo de marcenaria para explicar de onde vêm valores e itens. O ambiente
+de retomada usa a imagem beta.25 e os dados restaurados. Para a apresentação da candidata,
+reexecutar com a imagem final e revisar as capturas antes do uso público.
+
+**Piloto de duas ou três PMEs.** O perfil inicial é uma equipe pequena de atendimento
+e venda consultiva, com operação manual disponível e um administrador identificável.
+Antes de convidar, assinar o escopo, escolher canal homologado e acordar suporte,
+responsabilidade pelos dados, backup, RPO e RTO. Após os bloqueadores, criar acesso
+controlado, validar os convites, testar importação de contatos com amostra consentida,
+configurar caixas, operadores e catálogo e treinar do primeiro atendimento à baixa Pix.
+Manter IA automática desligada, Pix manual e acompanhamento do proprietário. Testar
+exportação de contatos, histórico e financeiro antes da entrada. Combinar com cada empresa
+quem recebe os arquivos e como solicitar encerramento e exclusão.
+[Checklist da auditoria](auditoria-prontidao-comercial/CHECKLISTS.md).
+
+| Bloqueador de aceite | Condição para avançar |
+| --- | --- |
+| Divulgação | Aprovar o texto operacional, encerrar a beta.25 ou a versão autorizada, revisar site/release/badges/changelog e obter a conferência pública verde. |
+| SMTP do piloto | Obter configuração autorizada e testar entrega e uso dos links na caixa controlada do proprietário. |
+| Segurança | Validar matriz de isolamento e permissão, disposição dos avisos de dependências, redação no ingress efetivo, backup e ativação de cifra se aprovada. |
+| Jornadas essenciais | Confirmar envio/aceite, baixa manual e simulada, exportação e concorrência na imagem final. Resolver P0 e P1 que afetam essas jornadas. |
+| Recuperação e release | Concluir rollback e ensaio com a imagem final, completar a matriz e obter CI verde. |
+| GitHub | Associar o ticket exigido pelo AGENTS.md antes de abrir o PR em rascunho. |
+
+Depois do aceite, confirmar versão e revisão, executar o teste de fumaça e o
+[encerramento da publicação](PUBLICACAO.md). Registrar a Release, o resultado da
+checagem e o ponto de rollback antes de divulgar. Manter cadastro fechado até uma
+decisão de abertura independente.
+
+## F. Retomada da auditoria
+
+O worktree `eixo-auditoria-comercial` já estava na branch `audit/prontidao-comercial-eixo-20261226`.
+O HEAD era `278cbb9abe`, sem mudanças no índice, com 40 arquivos rastreados alterados e sete
+arquivos ainda não rastreados. Os commits anteriores preservados incluem `fd411f841c` (auditoria
+e evidências), `02f73e608c` (conferência pública), `e14c92f8eb` (seletor) e `278cbb9abe` (lock do Puma).
+A matriz original contém 170 registros e os oito pareceres permanecem em `agentes/`.
+
+| Área | Evidência e revisão | Pendência |
+| --- | --- | --- |
+| Publicação | A API pública informou beta.25, Postgres e Redis em `ok`. A conferência leu 81 links, confirmou imagem disponível e estável 0.7.3 e falhou por release beta.25 ausente, versões antigas no README e site e link de boas práticas inacessível. Os nove testes locais dos scripts passaram. `3d0ef40e07` vincula o encerramento à versão no início e no fim da conferência. | Criar a release beta.25 e sincronizar somente em uma etapa de publicação autorizada. |
+| Pix e financeiro | Playwright `secretary-flow`: 1/1 no laboratório interno 34938, imagem `b2afb3a50ed8` que declara beta.25. Dois HTTP 200, cobrança paga e um único lançamento de R$ 250,50. O processo anterior de carga do esquema e cinco arquivos de RSpec de finanças/credenciais encerrou com código 0 segundo os eventos Docker. `83082efb59` registra o teste Playwright e a rechecagem da chave de estorno sob lock. | Validar a regressão de estorno e repetir na imagem final. Verificar o ingress e o coletor de produção antes de declarar encerrada a proteção dos logs. |
+| Propostas e seletor | `846c95d122` consolida a transição após envio e a origem pública para compartilhamento. Dois arquivos focados de Vitest passaram (sete testes antes do novo teste de origem). Chromium como vendedora fictícia viu o problema de foco na instância 34948 com asset `dashboard-B4a1fUC_.js`; o vínculo desse asset à correção está pendente. Copiar o link e reabrir proposta fictícia preservou Rascunho. | Repetir com assets e worker da candidata. A revisão automática bloqueou a ação persistida de marcar Enviada no laboratório 34948. |
+| Prontidão | `c44ff27ec8` separa `/health` do gate de publicação. Em laboratório isolado com imagem parcial `48f546a8d4a7` (beta.25 no `/api`), falha de banco e de Redis rejeitaram o gate; o Rails manteve o mesmo ID e zero reinicializações. A recuperação liberou o gate e web e worker subiram em reinício controlado. `6091064b8a` corrige falso negativo do pool frio medido até sem proxy. | Repetir na imagem final com a nova verificação de conexão. O gate cobre HTTP, banco e Redis. Fila ainda exige um job de fumaça de Sidekiq. |
+| Restauração | Na bancada isolada, uma tarefa fictícia persistiu após reinício de Redis. Um dump de 678.365 bytes restaurado em outro Postgres produziu a empresa fictícia esperada. Ao voltar, Sidekiq processou a tarefa apenas na origem. Um ensaio anterior recuperou anexo e conversa da Casa Ipê. | Atualização e rollback completos no Swarm local, restauração de armazenamento remoto e componentes opcionais. O script comum atual produz dump SQL; o plano de publicação precisa cobrir também os anexos. |
+| Acesso e SMTP | `1cae7c4c54`. Foram recuperados três resultados do RSpec anterior: 90 exemplos com dois erros e seis pendentes em uma execução, 90 exemplos sem falhas e seis pendentes na revisão mais rápida, e seis exemplos de MFA sem falhas. O artefato local `invite-acceptance-result.json` registra convite capturado e aceito. `invitation-result.json` registra primeiro login com senha. | A identificação da imagem final e a entrega no relay autorizado do piloto seguem pendentes. |
+| Dependências e CI | `7e422ff343` ajusta o mínimo de Puma ao 7.2.5 do lock. Contêineres legados ainda trazem Puma 7.2.3 e não provam execução da atualização. A verificação de CI do PR #70 é de outra revisão e contém falha em `audit`. | Validar build com Puma 7.2.5. Leitura de PDF ainda é alcançável por administradores de tenant com o recurso disponível mesmo com a IA automática pausada. Tratar o aviso de PDF e verificar a migração de SimpleCov. |
+| Linear e PR | `AGENTS.md` exige ticket. O plugin Linear está disponível para conexão e não está instalado nesta sessão. | Confirmar ticket real antes de abrir PR em rascunho. O PR deve ligar o ticket a este relatório e incluir teste pela UI para responsável, proposta, acesso e pelo laboratório para recuperação. |
+
+A limpeza local removeu 12 proxies parados com camadas graváveis abaixo de 50 KB cada.
+O cache de build com mais de 14 dias devolveu 0 B. Uma bancada nova liberou cerca de 148 MB
+ao remover seus próprios cinco contêineres depois do ensaio. Foram preservados os volumes e
+backups, inclusive o dump fictício no diretório `tmp/` do checkout original. O contêiner histórico
+`eixo-f42-dev` tem uma cópia de trabalho própria de 16,4 GB e foi preservado para evitar perda de alterações.
+
+A referência continua **85/170** ações avaliadas na beta.25, com **47 aprovações**, **30 ressalvas**
+e **8 reprovações**. Entre as ações restantes, 74 não foram executadas, dez têm dependência
+externa e uma é experimental. Os ensaios deste registro não mudam retroativamente os resultados
+da beta.25 nem constituem uma pontuação da imagem final da candidata.
+
+**Próxima ação.** Fechar os resultados do build local iniciado em `6091064b8a` e da suíte Node 24.
+Depois validar RSpec/RuboCop, executar as jornadas na imagem correspondente e vincular o resultado
+às linhas da matriz. Antes de qualquer deploy autorizado, conferir migrações, rollback, restauração e
+bloqueadores de dependência.
+
+## G. Segurança, rollback e validação por revisão
+
+- `0312b49c7b` atualiza SimpleCov de 0.22.0 para 1.3.3 e remove os formatters separados que
+  passaram a vir na própria gem. O Bundler reproduziu o lock com `bundle lock --local` e a
+  execução Ruby 3.4.13 produziu e conferiu `coverage/coverage.json` para uma fonte fictícia.
+  O consumo por um serviço externo de cobertura segue sem ensaio nesta rodada.
+- A auditoria do lock com Puma 7.2.5 e SimpleCov 1.3.3 deixou somente `pdf-reader` 2.17.0, sem
+  patch upstream. Como o upload e o job de extração são alcançáveis com a IA automática
+  pausada, `0312b49c7b` também remove o leitor, bloqueia novas fontes PDF e recusa
+  reprocessar o PDF já armazenado. O conteúdo histórico indexado permanece disponível.
+  A geração de propostas em PDF continua usando Prawn.
+- O lock atual passou em `bundle-audit check` com a base `61b180c61f9129e9428c13ad5eb0518305d17294`.
+  `pnpm audit --json` retornou zero avisos. A CI remota da candidata ainda não existe.
+- `578e772dbb` impede gravar a versão como atual antes de migrar, iniciar e confirmar a prontidão.
+  O script de atualização passou com SSH e Docker simulados. Falta de backup, falha de migração
+  e rollback do Swarm mantiveram o registro anterior. Atualização e `--voltar` bem-sucedidos
+  gravaram as versões corrente e anterior esperadas.
+- Restauração da Casa Ipê em banco Docker próprio com `pg_restore --exit-on-error`. A revisão
+  `67ecd44b9b` do código candidato rodou `rails db:migrate` e inicializou em modo de produção.
+  Depois a imagem de rollback `eixo-lab:0.8.0-beta.25` abriu o mesmo banco. Ambas leram nove
+  empresas fictícias, 28 usuários, 2.456 conversas, sete propostas, dez Pix, onze lançamentos
+  e um anexo. Não há migração própria da candidata entre a base publicada e esta branch.
+  Esse ensaio valida a leitura após troca de revisão em banco isolado. O failover real do Swarm,
+  storage remoto e Evolution ficaram fora dele.
+- No Node 24.22.1, o Vitest completo anterior contou 6.335 aprovados e uma falha no teste Shopify.
+  O seletor passou a declarar `type=button` e o teste selecionava o primeiro botão desse tipo
+  em vez de Cancelar. `91d339f7be` seleciona o rótulo e verifica se o diálogo fechou. A rodada
+  focada na revisão corrigida passou 28 testes em cinco arquivos. Uma nova rodada completa
+  foi iniciada com a correção.
+- A limpeza descartou também quatro contêineres parados de instalação e auditoria, com
+  **126.885.888 bytes** de camadas graváveis. O lock gerado no contêiner antigo ficou guardado
+  em `%TEMP%/eixo-b26-acesso-gems-resolved.Gemfile.lock`. As cópias históricas `eixo-f42-dev` e
+  `eixo-b19-static` têm árvores próprias de código e storage, então seguem preservadas.
+
+### Rascunho para abertura do PR
+
+Corrige o fechamento da publicação, evita registrar uma proposta como rascunho após envio
+confirmado e preserva a consistência financeira em reenvios. Separa prontidão de liveness,
+reforça a proteção dos tokens Pix e corrige os avisos de dependências tratados nesta rodada.
+
+**Como verificar.** Em ambiente fictício, selecionar um responsável por clique e teclado, enviar
+uma proposta pela conversa, conferir o estado e aceitar pelo link público. Confirmar o mesmo Pix
+duas vezes simultaneamente e conferir lançamento único. Convidar uma pessoa de teste, confirmar
+a conta e recuperar a senha. Simular indisponibilidade de banco e fila e confirmar a recuperação
+sem reiniciar o processo web por perda transitória de dependência.
+
+**Closes.** Preencher somente com o ticket do Linear confirmado. O ticket e o PR devem vincular
+este relatório. A revisão completa e a configuração autorizada de SMTP continuam como critérios
+antes de receber empresas.
+
+### Relação com a matriz de 170 ações
+
+As linhas abaixo se referem ao [CSV original](auditoria-prontidao-comercial/MATRIZ.csv),
+contando o cabeçalho. A matriz registra a baseline da beta.25. Esta tabela reúne apenas a
+evidência recuperada ou reexecutada que pode mudar a classificação de uma linha.
+
+| Linhas | Nova evidência | Situação na candidata |
+| --- | --- | --- |
+| 4–5, 10 | O site e o README públicos ainda mostram a beta.21. A API mostra beta.25 e falta a release correspondente. O site local já contém o texto corrigido. | Aguardando publicação autorizada e conferência pública. |
+| 17–19, 27 | Cadastro fechado no hospedado. Captura SMTP e Chromium registraram confirmação, convite, primeiro login e recuperação fictícios. | Fluxos de laboratório evidenciados. Entrega externa pendente. |
+| 89–90 | A correção de transição após envio tem regressões no serviço, job e mailer. Copiar o link preservou Rascunho no navegador do laboratório. | Envio completo pela UI da candidata e entrega SMTP externa pendentes. |
+| 104–105 | Callbacks simultâneos no laboratório beta.25 passaram. Redação de tokens em Rails, Traefik, Lograge, Sentry e OTLP foi ensaiada anteriormente de forma isolada. | Reexecutar na revisão da candidata e conferir o ingress efetivo após autorização. |
+| 116 | Nova regressão registra o reaproveitamento do mesmo estorno após o lock. | Cenário com dois operadores e exportação final pendentes. |
+| 157–160 | Banco e anexo restaurados e comparados com o checksum armazenado. A beta.26 local migrou a cópia e a beta.25 abriu a mesma base. Redis reteve uma tarefa fictícia até a volta do Sidekiq. | Cobertura parcial. Faltam failover real, storage remoto e Evolution. |
+| 164 | A matriz histórica contém evidência parcial. A regressão de autorização financeira cobre permissões delegadas e fronteira por conta em RSpec. | Falta reexecutar a matriz ampla de isolamento no navegador. |
+
+Os testes de frontend na revisão com o ajuste de Shopify concluíram **726 arquivos e 6.336 testes**
+sem falhas no Node 24.22.1. ESLint encerrou sem erros, com seis avisos no frontend e oito avisos no
+cenário Playwright. O primeiro RSpec focado registrou 287 exemplos, quatro falhas e uma pendência de MFA.
+Três falhas de página Pix eram falta de manifesto Vite no contêiner. A falha de conciliação vinha de
+uma receita automática criada pelo próprio fixture. `460602a75b` ajusta o fixture e as duas ocorrências
+do RuboCop. A repetição utiliza o manifesto pré-compilado e a base de testes isolada.
+
+### Condições de publicação
+
+1. Concluir a verificação da imagem candidata e dos bloqueadores de piloto. Vincular PR em rascunho ao
+   ticket real e verificar a CI na revisão apresentada.
+2. Antes de autorizar um corte, verificar backup de banco e anexos, ensaiar restauração, definir o ponto de
+   rollback e confirmar a configuração efetiva do SMTP e da pausa da IA.
+3. Com autorização, o operador valida a imagem e a revisão, faz o corte e executa fumaça de web, banco,
+   Redis e Sidekiq. Só então encerra com `deploy/encerrar-publicacao.sh` e registra os resultados de API,
+   release, README, site e links. Se preservar beta.25 for o objetivo, a mesma conferência encerra
+   a beta.25 sem anunciar a candidata. Um rollback também requer a conferência pública.
