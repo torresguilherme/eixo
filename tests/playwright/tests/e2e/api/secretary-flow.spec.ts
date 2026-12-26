@@ -126,7 +126,7 @@ test('Secretary flow - from a contact to received payment', async ({ request }) 
     expect(chargeWebhookToken).toBeTruthy();
   });
 
-  await test.step('the provider confirms the payment through the signed webhook', async () => {
+  await test.step('the provider delivers two simultaneous confirmations for one payment', async () => {
     const secret = (await apiOk(request, 'get', accountPath('/pix_charges/webhook'))).payload.secret;
     expect(secret, 'the account must have a Pix webhook secret').toBeTruthy();
 
@@ -135,15 +135,19 @@ test('Secretary flow - from a contact to received payment', async ({ request }) 
     const { createHmac } = await import('crypto');
     const signature = createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex');
 
-    const response = await request.post(`${baseUrl()}/webhooks/pix/${chargeWebhookToken}`, {
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Pix-Timestamp': timestamp,
-        'X-Pix-Signature': signature,
-      },
-      data: rawBody,
-    });
-    expect(response.status(), await response.text()).toBe(200);
+    const confirm = () =>
+      request.post(`${baseUrl()}/webhooks/pix/${chargeWebhookToken}`, {
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Pix-Timestamp': timestamp,
+          'X-Pix-Signature': signature,
+        },
+        data: rawBody,
+      });
+    const responses = await Promise.all([confirm(), confirm()]);
+    for (const response of responses) {
+      expect(response.status()).toBe(200);
+    }
 
     const charge = await apiOk(request, 'get', accountPath(`/pix_charges/${chargeId}`));
     expect(charge.payload.status).toBe('paid');
@@ -156,12 +160,11 @@ test('Secretary flow - from a contact to received payment', async ({ request }) 
       'get',
       accountPath(`/finance/transactions?contact_id=${contactId}`)
     );
-    const income = transactions.payload.find(
+    const incomes = transactions.payload.filter(
       (t: { deal_id: number; kind: string }) => t.deal_id === dealId && t.kind === 'income'
     );
-    expect(income, 'a paid Pix must create an income entry').toBeTruthy();
-    expect(income.status).toBe('paid');
-    expect(income.amount).toBe(250.5);
+    expect(incomes).toHaveLength(1);
+    expect(incomes[0]).toMatchObject({ status: 'paid', amount: 250.5 });
   });
 });
 
