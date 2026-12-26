@@ -32,7 +32,8 @@ services:
       - interno
       - VPSportainer
     healthcheck:
-      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/api || exit 1']
+      # Swarm can replace an unhealthy task. Keep dependency checks in the rollout gate.
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/health']
       interval: 30s
       timeout: 5s
       retries: 3
@@ -67,6 +68,16 @@ services:
         - traefik.http.middlewares.eixo_compress.compress=true
         - traefik.http.middlewares.eixo_compress.compress.encodings=br,gzip
         - traefik.http.routers.eixo_app.middlewares=eixo_compress
+        # Pix links carry credentials in the URL. Keep the same HTTPS service
+        # and compression while excluding these requests from logs and traces.
+        - traefik.http.routers.eixo_pix.rule=Host(`${DOMINIO:?defina DOMINIO}`) && (PathPrefix(`/webhooks/pix/`) || PathPrefix(`/pix/`))
+        - traefik.http.routers.eixo_pix.entrypoints=websecure
+        - traefik.http.routers.eixo_pix.tls=true
+        - traefik.http.routers.eixo_pix.tls.certresolver=${CERT_RESOLVER-letsencryptresolver}
+        - traefik.http.routers.eixo_pix.service=eixo_app
+        - traefik.http.routers.eixo_pix.middlewares=eixo_compress
+        - traefik.http.routers.eixo_pix.observability.accesslogs=false
+        - traefik.http.routers.eixo_pix.observability.tracing=false
 
   eixo-sidekiq:
     <<: *app

@@ -2,6 +2,8 @@ class Public::Api::V1::PixChargesController < PublicController
   include SwitchLocale
 
   def show
+    no_store
+    response.set_header('Referrer-Policy', 'no-referrer')
     @pix_charge = PixCharge.includes(:account, :contact).find_by(public_token: params[:token])
     return render_not_found if @pix_charge.blank?
 

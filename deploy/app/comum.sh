@@ -89,7 +89,18 @@ reinicia() {
   docker service update --force --detach=true ${STACK}_eixo-sidekiq >/dev/null
 }
 
-# Espera o rails responder pelo healthcheck do container.
+# /health sinaliza liveness ao Swarm. A liberação da versão exige Postgres e Redis.
+rails_pronto() {
+  docker exec "$1" wget -q -T 4 -O - http://127.0.0.1:3000/api |
+    docker exec -i "$1" ruby -rjson -e '
+      health = JSON.parse(STDIN.read)
+      dependencies_ready = health.values_at("data_services", "queue_services") == ["ok", "ok"]
+      expected_version = ARGV.fetch(0)
+      exit(dependencies_ready && (expected_version == "latest" || health["version"] == expected_version))
+    ' "$2" 2>/dev/null
+}
+
+# Espera o Rails da versão desejada ficar pronto para o teste de fumaça.
 espera_rails() {
   echo -n "Esperando o EIXO responder"
   for _ in $(seq 1 60); do
@@ -101,11 +112,12 @@ espera_rails() {
       echo; echo "A atualização do rails falhou e o Swarm voltou o container anterior ($estado)."
       echo "Veja: docker service logs ${STACK}_eixo-rails --tail 100"; return 1
     fi
-    id="$(docker ps -f name=${STACK}_eixo-rails -f health=healthy --format '{{.Image}}' | grep -F ":$(conf VERSAO)" | head -n1 || true)"
-    if [[ -n "$id" ]]; then echo " ok."; return 0; fi
+    id="$(docker ps -q -f "label=com.docker.swarm.service.name=${STACK}_eixo-rails" \
+      -f "ancestor=$(conf IMAGEM):$(conf VERSAO)" -f health=healthy | head -n1 || true)"
+    if [[ -n "$id" ]] && rails_pronto "$id" "$(conf VERSAO)"; then echo " ok."; return 0; fi
     echo -n "."; sleep 10
   done
-  echo; echo "O rails não ficou saudável em 10 minutos. Veja: docker service logs ${STACK}_eixo-rails --tail 100"
+  echo; echo "O Rails da versão esperada não ficou pronto em 10 minutos (HTTP, Postgres e Redis). Veja: docker service logs ${STACK}_eixo-rails --tail 100"
   return 1
 }
 FIM
