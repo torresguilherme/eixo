@@ -1099,7 +1099,7 @@ DEPENDENCIES
   prawn
   prawn-table
   procore-sift
-  puma (~> 7.2, >= 7.2.4)
+  puma (~> 7.2, >= 7.2.5)
   pundit
   rack-attack (>= 6.7.0)
   rack-cors (= 2.0.0)
