@@ -387,3 +387,37 @@ que continua no CSV original.
 | P1 | SMTP do piloto sem entrega homologada, política hospedada incompatível com o registro da cifra, redação Pix no ingress/APM pendente, PDF alto presente no pacote antigo e suspenso na candidata. Faltam aceites de recuperação no ambiente alvo e isolamento amplo. |
 | P2 | Release beta.25 ausente, metadados públicos desatualizados, roteiro de vendedor pendente, avisos de lint, limites de funil e lacunas de usabilidade documentadas nos achados originais. |
 | P3 | Nenhum achado novo classificado. Os ajustes de acabamento seguem subordinados ao escopo e às evidências da auditoria original. |
+
+
+## K. Imagem final e ensaios na revisão exata
+
+- **Pacote local** `eixo-b26-audit:40a2697cea`, Linux amd64. Índice OCI `sha256:905efd0bc30267c8304485303263c0f4edafd6b54b72c3f0d19938fe5512c768`, manifesto amd64 `sha256:a00661feb34ac19d9f8d3539cb35d79556e0cb34122c9c88d56663c13a3b93a5`. O build oficial foi concluído na segunda tentativa e preservou os dez avisos de sintaxe do Dockerfile. O rótulo OCI e `/app/.git_sha` conferem com `40a2697ceaafce98596ff0cebd054ff4afe26960`. O processo web e o Sidekiq usam o mesmo índice sem montar código. Ambos rodaram na rede interna `eixo-b26-40a`. `/api` informou `0.8.0-beta.26`. O manifesto Vite tem 272 entradas, 279 arquivos referenciados e zero ausências. O dashboard retornou HTTP 200, e a imagem inclui entradas para widget, SDK, portal e Pix.
+- **Casa Ipê exata.** Na cópia independente do dump, `db:migrate` terminou com código 0. O Chromium autenticou, recuperou o anexo da conversa e abriu a automação restaurada. A jornada financeira HTTP repetiu a proposta de R$ 18 mil, o envio interno e o aceite, R$ 5 mil de entrada com dois HTTP 200 concorrentes e única receita, R$ 13 mil de saldo, despesa de R$ 349,90, estorno concorrente único de R$ 100,00, cancelamento e exportação. A comparação em memória retornou zero ocorrências de tokens Pix nos logs Rails. A verificação do ingress real e APM continua pendente. O ensaio concorrente usou a mesma chave de idempotência e o mesmo perfil administrador.
+- **Dois tenants.** A API recusou leitura financeira, exportação, contatos, propostas, consulta de mensagens e escrita financeira cruzadas. A mesma sessão perdeu acesso depois da revogação. A concessão de conciliação permitiu leitura financeira e não autorizou escrita arbitrária ou exportação. A exportação foi liberada e removida com sua permissão própria. O caminho padrão de baixa manual continua administrativo conforme a regressão Ruby.
+- **Recuperação.** Durante falha de Postgres, `/health` respondeu 200 e o gate rejeitou a prontidão. Uma requisição a `/api` atingiu o timeout Rack de 15 s e outra registrou banco em `failing`. O Postgres levou cerca de dois minutos para sincronizar e concluir a recuperação no host que também executava os testes. Rails manteve ID e zero reinícios. Com Redis parado, `/health` respondeu 200 e `/api` marcou fila em `failing`. Após reiniciar Redis, os dois jobs de conhecimento que aguardavam Sidekiq continuavam na fila. O worker do pacote final leu somente o texto permitido, recusou bytes PDF mesmo com nome .txt, preservou o arquivo da nova revisão e o conteúdo já pronto. A verificação de bytes do anexo restaurado correspondeu ao checksum no banco, e a credencial fictícia do canal continuou disponível. Web, Postgres, Redis e Sidekiq voltaram à operação. Não se mediu RPO/RTO do ambiente do piloto.
+- **Rollback de aplicação.** A imagem beta.25 `b2afb3a50ed8` com SHA `b0744f152f9f64fba565c04aed9ea53f6ad0f44c` abriu a mesma cópia migrada, usando outro banco lógico de Redis. Liveness, prontidão, login HTTP, leitura da conversa com anexo e lançamentos passaram. O Swarm real, storage remoto e Evolution continuam fora desse ensaio. O rollback não habilitou um worker antigo para consumir PDF.
+- **SMTP e cadastro.** Na imagem final, a captura SMTP recebeu a confirmação, o convite, o link de recuperação e o alerta administrativo. O Chromium usou a confirmação, o convite e a redefinição. O cadastro público permaneceu fechado. A regressão confirma resposta equivalente e trabalho de derivação de senha para contas existentes e novas. A equivalência de latência ponta a ponta ainda precisa ser medida antes de abrir cadastro. O relay externo precisa do host, porta, modo TLS, remetente autorizado, autenticação se exigida e caixa de recepção controlada. Priorizar o relay já incluído no serviço de e-mail ou na VPS, conferir a precedência das configurações e validar entrega e links. [Checklist SMTP](auditoria-prontidao-comercial/ACESSO_E_SMTP_BETA_26.md).
+
+### Comparação comercial
+
+| Dimensão | Peso | Beta.25 publicada | Beta.26 candidata | Evidência da diferença |
+| --- | ---: | ---: | ---: | --- |
+| Qualidade funcional | 20% | 6,5 | 7,0 | Proposta saiu do rascunho após envio, aceite e operação após restauração. |
+| Segurança e privacidade | 15% | 5,0 | 5,5 | Máscara Pix no Rails, restrição PDF, isolamento financeiro amostral e política local corrigida. Ingress e estado público pendentes. |
+| UX/UI | 15% | 6,5 | 6,75 | Foco corrigido e layout institucional local; testes UI preexistentes ainda têm lacunas. |
+| Confiabilidade financeira | 15% | 7,5 | 8,0 | Baixas parciais, idempotência, estorno, cancelamento e exportação no pacote exato. |
+| Onboarding | 10% | 4,0 | 4,5 | Captura e uso de convite, confirmação e redefinição. Entrega do piloto pendente. |
+| Desempenho | 10% | 6,0 | 6,0 | Mesmas restrições de volume, sem nova comparação de desempenho comercial. |
+| Integrações | 5% | 4,0 | 4,0 | Integrações reais continuam fora do aceite. |
+| Documentação e suporte | 5% | 6,0 | 6,5 | Roteiro de envio, recuperação, regularização, trava de publicação e reativação PDF. |
+| Apresentação comercial | 5% | 5,0 | 5,0 | Inconsistências públicas ainda abertas. |
+| **Total ponderado** | **100%** | **5,9/10** | **6,3/10** | Nota comercial de evidência, sujeita às lacunas da matriz. |
+
+| Decisão | Beta.25 publicada | Beta.26 local |
+| --- | --- | --- |
+| Divulgação institucional | Aguarda regularização da release, site, README e política. | Aguarda publicação autorizada e a conferência da versão no ar. |
+| Demonstração | Sim, com roteiro assistido no laboratório fictício. | Sim, no laboratório isolado, com os limites de PDF, IA e integrações descritos. |
+| Piloto acompanhado | Pendente. | Pendente de SMTP real, CI e aceite operacional dos bloqueadores P1. |
+| Cadastro público | Fechado. | Fechado. |
+| Uso comercial sem acompanhamento | Pendente. | Pendente. |
+| Versão 1.0 | Pendente. | Pendente. |
