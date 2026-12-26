@@ -286,3 +286,50 @@ do RuboCop. A repetição utiliza o manifesto pré-compilado e a base de testes 
    Redis e Sidekiq. Só então encerra com `deploy/encerrar-publicacao.sh` e registra os resultados de API,
    release, README, site e links. Se preservar beta.25 for o objetivo, a mesma conferência encerra
    a beta.25 sem anunciar a candidata. Um rollback também requer a conferência pública.
+
+## H. Registros verificados ao final da retomada
+
+- **RSpec e lint Ruby.** `2f474d5ca7`: 287 exemplos, zero falhas, incluindo o cenário MFA com
+  chaves fictícias. RuboCop aprovou 41 arquivos. As falhas iniciais das páginas Pix foram resolvidas
+  ao fornecer o manifesto Vite ao laboratório. A regressão financeira confirmou o contrato
+  vigente: delegar conciliação concede também leitura de financeiro. Exportação e baixa manual
+  continuam separadas. Nenhuma mudança de política foi necessária para esse teste.
+- **Frontend.** Vitest no Node 24.22.1 aprovou 726 arquivos e 6.336 testes. No Chromium, o
+  componente atual dentro de um formulário real fechou a lista com clique, devolveu foco ao
+  botão, manteve o diálogo aberto no primeiro Escape e fechou no segundo. Os assets do dashboard
+  também foram compilados localmente no Node 24. O teste isolado da UI não salva negociações.
+- **Pix na candidata local.** Rails e Sidekiq do código de `67ecd44b9b` iniciaram na rede interna.
+  A API informou beta.26, Postgres e Redis em `ok`. O Playwright passou 1/1 nessa bancada, com
+  dois callbacks HTTP 200 e exatamente uma receita paga de R$ 250,50. Nenhum callback foi
+  enviado a um provedor externo.
+- **Anexo e rollback.** O arquivo do tar fictício correspondeu ao checksum guardado na base
+  restaurada. A leitura de banco por beta.25 após a migração do código beta.26 preservou as
+  contagens registradas na seção anterior.
+- **Build Docker.** O Dockerfile oficial concluiu para `578e772dbb` em Linux amd64, com
+  manifesto `sha256:4cea4829995f2e0b76930f28399e2e485e0de2796862e7d5399fcc2d5f5c0e55`.
+  O histórico de build inclui dez avisos de sintaxe preexistente do Dockerfile. A imagem local
+  da revisão `2f474d5ca7` foi iniciada depois do RSpec para repetir a fumaça no pacote exato.
+- **Docker.** A remoção das quatro execuções descartáveis após preservar logs liberou mais
+  **920.633.344 bytes** de camadas graváveis. A operação foi por nome, sem apagar volumes.
+- **PR.** A consulta pelo head da branch retornou lista vazia. Falta acesso ao Linear ou
+  indicação de um ticket relacionado. O rascunho está na seção G.
+
+A aprovação de piloto depende da validação do SMTP autorizado, da jornada restante de propostas
+no navegador, do ingress real e de um ensaio de recuperação compatível com as integrações
+oferecidas. A divulgação institucional depende do encerramento público da versão no ar.
+A cobertura e a nota da beta.25 seguem como a referência histórica. A rodada da candidata
+ainda não tem evidência suficiente para recalcular a nota pelos nove pesos originais.
+
+
+## I. Retomada e revisão do pacote
+
+- Worktree `eixo-auditoria-comercial`, branch `audit/prontidao-comercial-eixo-20261226`. O HEAD recuperado era `2f474d5ca7510b1dd4f373415deebd443d338242`. Fora deste documento, duas alterações preexistentes de finais de linha em snapshots foram preservadas. Não havia arquivos não rastreados nem mudanças no índice.
+- O build que parecia interrompido terminou em `qrqkivzaj6at5bec4skiucb0o`. O índice local é `sha256:f725dccfd27fa4a21a4d1d28b04dd9d188eb2544c6a6e4ad6e011420220aff16`, e o manifesto amd64 é `sha256:a8ec17c30f90ef455a7860f150b077dce6f7dd82b82bd4ef0bbf8e881ec57cca`. A imagem gravou esse HEAD em `/app/.git_sha`; `/health` e `/api` responderam HTTP 200, versão 0.8.0-beta.26, banco e fila em `ok`. O web e o worker usam esse digest sem montar código. O build `578e772dbb` continua histórico.
+- Os logs recuperados confirmam 287 exemplos RSpec e 41 arquivos RuboCop em `2f474d5ca7`. O Vitest completo passou 6.336 testes em 726 arquivos na árvore de frontend equivalente antes do ajuste de PDF desta retomada. O arquivo de estado do Playwright anterior registra sucesso sem identificar o cenário, então a evidência isolada não certifica a suíte.
+- `91543dad7a` fecha uma lacuna de PDF. A restrição precisa aparecer ao subir, substituir e reprocessar. A ingestão registra a recusa de bytes PDF, preserva a revisão pronta anterior e ignora repetição de um job para revisão já pronta. A imagem histórica beta.25, examinada localmente, contém `pdf-reader` 2.17.0. O advisory alto informa versões afetadas até 2.17.0 e nenhuma versão corrigida. O risco é esgotamento de CPU ao extrair texto de um PDF não confiável. Nenhum arquivo de exploração foi criado ou executado. [Advisory](https://github.com/yob/pdf-reader/security/advisories/GHSA-ch63-h7wf-rxf2).
+- A leitura pública confirmou beta.25 no app, beta.21 no site/README e HTTP 404 para a Release da beta.25 na API do GitHub. A conferência inspecionou 81 links e registrou a URL de boas práticas do WhatsApp inacessível. Os nove testes de publicação passaram. O diretório de plugins confirmou Linear disponível para conexão, ainda sem instalação. A consulta do PR pela branch retornou vazia.
+- Próxima ação exata. Conferir o build de `91543dad7a` em `%TEMP%/eixo-b26-official-91543dad7a.log`, o Vitest e o RSpec focado de mesmo sufixo. Os quatro shards completos da revisão anterior são `eixo-b26-full-0` a `eixo-b26-full-3`. A cópia do dump da Casa Ipê está no Postgres dedicado `eixo-b26-fechamento-pg` e o tar foi extraído no volume `eixo-b26-fechamento-storage`. Iniciar web e worker com o novo digest nessa rede interna para executar migração, fumaça, jornadas, perda de banco e fila e rollback.
+
+### Reativação de PDF
+
+Manter a restrição até existir uma versão corrigida pelo mantenedor ou um extrator mantido com avaliação equivalente. Antes de reativar, auditar a dependência e confirmar cobertura contra regressões, limites de CPU, memória e tempo e isolamento do processamento em relação ao worker principal. Ensaiar upload, substituição, versões antigas, fila e retomada com arquivos benignos em laboratório. Reprocessar arquivos existentes somente por solicitação explícita e com a versão corrigida. Até lá, usar DOCX, XLSX, CSV, texto simples ou Markdown. A geração de propostas usa Prawn.
