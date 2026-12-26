@@ -54,6 +54,19 @@ diária deve exibir cada divergência mesmo quando a sincronização falhar. A c
 publicação do site dependem do operador autorizado, que pode repetir o encerramento depois de corrigir
 o erro.
 
+## Conferência da política e regularização da versão hospedada
+
+O operador responsável pela publicação abre a política em produção e compara seu texto com a
+configuração efetiva, incluindo HTTPS, cifragem de credenciais, escopo dos tokens e backups.
+A conferência automática verifica a disponibilidade da política e dos links. A revisão do
+conteúdo fica registrada no encerramento da versão.
+
+Enquanto a API informar beta.25, use a tag e as notas da beta.25. Confira a seção datada no
+changelog e o destino das páginas de privacidade, termos, exclusão e boas práticas. A Release
+da beta.25 é um pré-release. A sincronização do README, dos selos, da página inicial, de
+Novidades e de versao.json segue a versão da API. Execute o encerramento somente no
+procedimento autorizado. A candidata permanece em Não lançado até o corte autorizado.
+
 ## Limpeza segura do Docker
 
 Nunca use `docker system prune -a --volumes`. Na VPS há outros sistemas.
