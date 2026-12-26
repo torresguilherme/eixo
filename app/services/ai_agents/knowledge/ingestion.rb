@@ -18,6 +18,8 @@ class AiAgents::Knowledge::Ingestion
   # Returns the revision it processed (ready or failed), so the caller can pin
   # a successful one into the agent's draft.
   def perform
+    return if @revision.ready?
+
     mark_processing
     result = download { |path| extract_at(path) }
     store(result)
@@ -41,7 +43,7 @@ class AiAgents::Knowledge::Ingestion
   end
 
   # Active Storage download to a real file: the readers need a path to seek in
-  # (PDF, zip), and the file is removed when the block ends.
+  # within the archive, and the file is removed when the block ends.
   def download
     @revision.file.blob.open do |file|
       yield file.path
@@ -79,7 +81,8 @@ class AiAgents::Knowledge::Ingestion
 
   def fail_revision(code, detail = nil)
     @revision.update!(status: 'failed', failure_reason: code)
-    @source.update!(status: 'failed', failure_reason: code, metadata: @source.metadata.merge('detail' => detail))
+    status = code == 'pdf_disabled' && @source.revisions.ready.exists? ? 'ready' : 'failed'
+    @source.update!(status: status, failure_reason: code, metadata: @source.metadata.merge('detail' => detail))
     @revision
   end
 end

@@ -35,6 +35,10 @@ en:
       status:
         canceled: Canceled
   ai_agents:
+    knowledge:
+      failure:
+        pdf_disabled: 'PDF imports are temporarily unavailable. Upload a DOCX, XLSX, CSV or text file instead.'
+        unsupported_format: 'Upload a DOCX, XLSX, CSV or text file.'
     usage:
       invalid_input: Check the usage filters and pricing fields.
       limit_reached: The agent has reached a usage limit.

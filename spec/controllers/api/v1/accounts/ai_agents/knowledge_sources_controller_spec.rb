@@ -74,7 +74,7 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
       post base_url, params: { file: uploaded('programa.exe') }, headers: auth
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['error']).to include(I18n.t('ai_agents.knowledge.failure.unknown_type'))
+      expect(response.parsed_body['error']).to include(I18n.t('ai_agents.knowledge.failure.unsupported_format'))
       expect(ai_agent.knowledge_sources).to be_empty
     end
 
@@ -85,6 +85,7 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
         post base_url, params: { file: file }, headers: auth
       end.not_to have_enqueued_job(AiAgents::Knowledge::ProcessJob)
       expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('ai_agents.knowledge.failure.pdf_disabled'))
       expect(ai_agent.knowledge_sources).to be_empty
     end
 
@@ -184,6 +185,7 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
       end.not_to have_enqueued_job(AiAgents::Knowledge::ProcessJob)
       expect(response).to have_http_status(:unprocessable_entity)
       expect(source.reload.status).to eq('ready')
+      expect(response.parsed_body['error']).to eq(I18n.t('ai_agents.knowledge.failure.pdf_disabled'))
       expect(source.revisions).to contain_exactly(revision)
     end
 

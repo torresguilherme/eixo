@@ -49,6 +49,7 @@ class AiAgents::Knowledge::Security
   def call
     check_size!
     content_type = detect_content_type
+    unsupported('pdf_disabled') if content_type == 'application/pdf'
     check_not_macro!(content_type)
     check_not_legacy!(content_type)
     format = ACCEPTED[content_type] || detect_by_extension(content_type)

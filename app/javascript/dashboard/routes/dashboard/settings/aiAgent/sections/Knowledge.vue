@@ -472,7 +472,7 @@ defineExpose({ reload: load });
     />
 
     <p class="m-0 text-xs text-n-slate-10">
-      {{ t('AI_AGENT.CENTRAL.KNOWLEDGE.DROP_HELP') }}
+      {{ t('AI_AGENT.CENTRAL.KNOWLEDGE.IMPORT_HELP') }}
     </p>
 
     <KnowledgePreviewPanel

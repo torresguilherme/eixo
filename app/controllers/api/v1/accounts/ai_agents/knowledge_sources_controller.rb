@@ -75,7 +75,7 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
     prior_file = @source.revisions.order(number: :desc).first&.file
     return render_could_not_create_error(I18n.t('ai_agents.knowledge.no_file')) unless prior_file&.attached?
 
-    return render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unknown_type')) if pdf_blob?(prior_file.blob)
+    return render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.pdf_disabled')) if pdf_blob?(prior_file.blob)
 
     revision = nil
     ActiveRecord::Base.transaction do
@@ -104,9 +104,16 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
 
   # Refused at once by its name; what is really inside is checked while reading.
   def refuse_file_type
-    return if params[:file].blank? || File.extname(params[:file].original_filename).downcase.in?(FILE_TYPES)
+    file = params[:file]
+    return if file.blank?
 
-    render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unknown_type'))
+    extension = File.extname(file.original_filename).downcase
+    if extension == '.pdf' || file.content_type == 'application/pdf'
+      return render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.pdf_disabled'))
+    end
+    return if extension.in?(FILE_TYPES)
+
+    render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unsupported_format'))
   end
 
   def source_params

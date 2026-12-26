@@ -55,7 +55,42 @@ RSpec.describe AiAgents::Knowledge::Ingestion do
 
     described_class.new(source).perform
 
-    expect(source.reload.failure_reason).to eq('unknown_type')
+    revision = source.revisions.last
+    expect(source.reload.failure_reason).to eq('pdf_disabled')
+    expect(revision.reload).to have_attributes(status: 'failed', failure_reason: 'pdf_disabled')
+    expect(revision.file).to be_attached
+  end
+
+  it 'keeps indexed knowledge available when a queued PDF replacement is refused' do
+    source = source_with_file(name: 'manual.txt', content: 'Original text')
+    described_class.new(source).perform
+    original = source.revisions.last
+    replacement = source.revisions.create!(account: account, number: 2)
+    File.open(KnowledgeFixtures.scanned_pdf) do |file|
+      replacement.file.attach(io: file, filename: 'manual.txt')
+    end
+    replacement.update!(byte_size: replacement.file.byte_size)
+
+    AiAgents::Knowledge::ProcessJob.perform_now(source.id)
+
+    expect(source.reload).to have_attributes(status: 'ready', failure_reason: 'pdf_disabled')
+    expect(original.reload).to be_ready
+    expect(original.chunks.first.data).to eq('text' => 'Original text')
+    expect(replacement.reload).to have_attributes(status: 'failed', failure_reason: 'pdf_disabled')
+    expect(replacement.file).to be_attached
+  end
+
+  it 'leaves a completed PDF revision intact when an old job runs again' do
+    source = source_with_file(name: 'manual.pdf', path: KnowledgeFixtures.scanned_pdf)
+    revision = source.revisions.last
+    revision.update!(status: 'ready')
+    source.update!(status: 'ready')
+
+    AiAgents::Knowledge::ProcessJob.perform_now(source.id)
+
+    expect(source.reload).to have_attributes(status: 'ready')
+    expect(revision.reload).to be_ready
+    expect(revision.file).to be_attached
   end
 
   it 'opens a conflict when a spreadsheet disagrees with the catalog' do
