@@ -646,7 +646,7 @@ GEM
     procore-sift (1.0.0)
       activerecord (>= 6.1)
     public_suffix (7.0.5)
-    puma (7.2.3)
+    puma (7.2.5)
       nio4r (~> 2.0)
     pundit (2.3.0)
       activesupport (>= 3.0.0)
@@ -1099,7 +1099,7 @@ DEPENDENCIES
   prawn
   prawn-table
   procore-sift
-  puma (~> 7.2, >= 7.2.1)
+  puma (~> 7.2, >= 7.2.4)
   pundit
   rack-attack (>= 6.7.0)
   rack-cors (= 2.0.0)
