@@ -421,3 +421,51 @@ que continua no CSV original.
 | Cadastro público | Fechado. | Fechado. |
 | Uso comercial sem acompanhamento | Pendente. | Pendente. |
 | Versão 1.0 | Pendente. | Pendente. |
+
+
+## L. Fechamento da candidata local
+
+**Pacote de referência** `eixo-b26-audit:4764f48d7e` em Linux amd64, com o SHA
+`4764f48d7ed46b96c3e3b0b8ba910f8e2827c449` no rótulo OCI e em `/app/.git_sha`.
+O índice OCI é `sha256:23093d3e75c24e2737ea5e513ac44dd289dc794ac0760ced4f65683f3fbe119a`
+e o manifesto amd64 é `sha256:8b4b05b664453ce0225a2636a997816a079d2e02f7d42e70ba7bae110209bfc5`.
+O pacote oficial anterior, `40a2697cea`, permanece preservado como referência intermediária.
+Entre ambos, mudaram quatro arquivos de teste e a documentação. A árvore da aplicação e os locks
+são idênticos. Os testes específicos modificados, a fumaça, as jornadas de vendedor e Casa Ipê e
+os ensaios operacionais abaixo usam o pacote mais recente ou seu snapshot de testes.
+
+- **Fumaça e correlação.** A API da porta local 34982 informou beta.26, Postgres e Redis em ok. Rails e Sidekiq usam o mesmo índice. Vite conferiu 272 entradas, 279 arquivos e zero ausências. Migração, login, conversa, anexo, automação, envio e aceite de proposta, Pix parcial e integral, concorrência, estorno, cancelamento e exportação foram repetidos no pacote final. O cenário Secretária voltou a passar com dois callbacks simultâneos e um único lançamento de R$ 250,50. O caso de estorno sobre receita verificou saldo de R$ 17.550,10. A rodada histórica estornou uma despesa, operação de sentido inverso. A amostra com ambos os estornos ficou em R$ 17.650,10.
+- **PDF e SMTP.** A imagem final usa Puma 7.2.5 e não contém `pdf-reader`. A beta.25 de rollback contém a gem 2.17.0. A candidata bloqueia upload e reprocessamento de PDF, inclusive no worker após reinício de Redis, preservando dados e aceitando texto benigno. A captura SMTP confirmou convite, verificação, recuperação, redefinição e alerta administrativo. A proposta enviada por SMTP de captura mudou para Enviada e trouxe PDF anexo. Um relay recusado preservou Rascunho no pacote intermediário com a mesma árvore da aplicação. A entrega em produção e a equivalência temporal ponta a ponta do cadastro permanecem pendentes. Cadastro público fechado.
+- **Falhas e retorno.** Na imagem final, `/health` permaneceu HTTP 200 com Postgres parado e a verificação de prontidão excedeu o limite de cinco segundos. Depois de iniciar o banco, a prontidão voltou. Com Redis parado, liveness continuou e a API marcou a fila em failing. Ambos os jobs pendentes persistiram, Sidekiq consumiu os dois e Rails manteve o mesmo ID e zero reinícios. A comparação dos bytes do anexo restaurado com checksum e a leitura da credencial fictícia passaram. A beta.25 informou banco em failing quando reaproveitou a conexão anterior à queda de Postgres. Após reiniciar apenas o contêiner de rollback, essa imagem abriu o banco atualizado, autenticou e leu conversa com anexo e lançamentos. Nenhuma troca foi feita fora do laboratório.
+- **RSpec.** Os quatro grupos do snapshot `40a2697cea` executaram **11.002 exemplos**. A rodada teve 14 falhas de ambiente e duas pendências do módulo Enterprise ausente na edição CE. Os 14 casos que falharam foram rechecados no snapshot `4764f48d7e` junto com três casos do mesmo conjunto, **17/17**. As falhas iniciais foram Bash ausente na imagem Alpine de teste, DNS de example.com indisponível na rede interna mesmo com HTTP simulado, e FRONTEND_URL ausente no spec Shopify. O teste isolado recebeu Bash e os dois specs passaram a configurar seus insumos. O conjunto focado anterior passou 289/289. RuboCop do snapshot final passou em 45 arquivos.
+- **Frontend.** Vitest passou **6.336 testes em 726 arquivos** no Node 24.22.1, com árvore de frontend idêntica. ESLint completo passou em 3.022 arquivos, zero erros e 791 avisos. O lint dos dois roteiros Playwright alterados tem zero erros e dez avisos. As primeiras rodadas Playwright tiveram falhas de fixtures, limites do proxy e asserções inadequadas. Com os ajustes, **34 cenários distintos passaram**. O roteiro completo do vendedor passou no pacote final quando o proxy passou a encaminhar WebSocket. A repetição da Secretária API também passou na imagem final.
+- **Auditorias.** Nove testes dos scripts de publicação, auditorias Ruby e npm passaram nos locks. A exceção de baixa gravidade do JWT `GHSA-gp6v-qjfx-hrxc` continua documentada. O advisory alto do PDF permanece registrado para a beta.25. Auditoria do sistema operacional da imagem e validação do ingress/APM efetivo continuam pendentes. O registro da hospedagem mantém a etapa 2 de cifra desligada. Nenhuma ativação foi feita.
+
+
+### Cobertura consolidada
+
+| Resultado na retomada | Ações |
+| --- | ---: |
+| Aprovada | 39 |
+| Aprovada com ressalvas | 66 |
+| Reprovada | 2 |
+| Não executada nesta retomada | 50 |
+| Dependente de integração externa | 10 |
+| Temporariamente indisponível | 3 |
+| Total | 170 |
+
+A [matriz de fechamento](auditoria-prontidao-comercial/MATRIZ_BETA_26.csv) tem **170/170 classificações**.
+Houve execução total ou parcial em **107/170 (62,9%)** nesta retomada, com contexto de HTTP, Chromium,
+regressão automatizada ou leitura pública em cada linha. Aprovação integral foi **39/107 (36,4%)**.
+Com ressalvas, a taxa foi **105/107 (98,1%)**. Somadas à baseline histórica, as execuções cobrem
+**143/170 (84,1%)** ações distintas. **27** ainda estão sem execução registrada em ambas as rodadas.
+Os limites de evidência, as ações de integração e as temporariamente indisponíveis permanecem explícitos.
+A nota comercial de **6,3/10** da candidata e **5,9/10** da beta.25 publicada usa os pesos da seção K.
+
+### Operação, PR e retomada
+
+- **Estado comercial**. Demonstração assistida local aprovada. Divulgação institucional, piloto acompanhado, cadastro público, uso comercial autônomo e versão 1.0 seguem sem aceite. Os problemas P1 são SMTP do piloto, política pública incompatível com o registro de cifragem, PDF da beta.25, validação do ingress/APM e a aceitação operacional do escopo piloto. Sem P0 demonstrado e sem P3 novo confirmado.
+- **Docker**. Aproximadamente **1,2 GB** recuperados no acumulado anterior. Imagens da produção, rollback, candidatas, volumes, n8n, backups, bancos e laboratórios foram preservados. Não houve limpeza adicional nesta retomada.
+- **PR preparado**. Título proposto `fix(beta): fechar bloqueadores da candidata 0.8.0-beta.26`. Descrição proposta na seção G, acrescida da suspensão do PDF e da preservação da revisão indexada. Teste pelo navegador em ambiente fictício com envio de proposta, aceite, dois Pix e retomada operacional. O registro operacional e os resultados ficam neste documento. O bloco `Closes` depende do ticket real do Linear. O plugin está disponível, com conexão pendente. Nenhuma CI remota foi atribuída à candidata. Os PRs #63, #65 e #66 seguem intactos.
+- **Publicação preparada**. Regularizar primeiro a informação pública da versão beta.25 em uso, com a tag existente, pré-release, README, site, changelog e checagem de links e conteúdo da política. O procedimento está em [PUBLICACAO.md](PUBLICACAO.md). As [notas da beta.26](release-notes/v0.8.0-beta.26.md) e o changelog permanecem locais até o corte autorizado.
+- **Ponto exato para continuidade**. Worktree `eixo-auditoria-comercial`. Branch `audit/prontidao-comercial-eixo-20261226`. Candidata executável `4764f48d7e` e imagem da seção L. Bancada final `eixo-b26-4764-web` e `eixo-b26-4764-worker` no proxy de loopback 34982. Capturas e logs em `%TEMP%/eixo-b26-4764/` e `%TEMP%/eixo-b26-40a/`. Os quatro relatórios iniciais do RSpec completo são `rspec-shard-0.json` a `rspec-shard-3.json` na segunda pasta. A rechecagem está em `rspec-rechecked-4764.json`. Usar o ticket autorizado do Linear para o PR e a CI da revisão apresentada. Continuar a matriz pelas linhas sem execução e validar o relay, o ingress e a recuperação no ambiente piloto autorizado antes de convidar uma empresa.
