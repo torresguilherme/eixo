@@ -47,20 +47,20 @@ if [[ "\$(env_eixo ENCRYPT_CHANNEL_CREDENTIALS)" == "true" ]] && mais_antiga "\$
   grava_env ENCRYPT_CHANNEL_CREDENTIALS false
   credenciais decrypt "\$ATUAL"
 fi
-[[ "\$ALVO" != "\$ATUAL" ]] && grava_conf VERSAO_ANTERIOR "\$ATUAL"
-grava_conf VERSAO "\$ALVO"
-migra
-implanta
+migra "\$ALVO"
+implanta "\$ALVO"
 # Com a mesma tag (latest, ou só uma mudança no .env), força os containers novos.
 if [[ "\$ALVO" == "\$ATUAL" ]]; then
   reinicia
 fi
-espera_rails
+espera_rails "\$ALVO"
 # O que a versão nova gravou enquanto saía do ar.
 if [[ "\$ABRIR" == "sim" ]]; then
   credenciais decrypt "\$ATUAL"
   echo "As credenciais ficaram em texto no banco. Ao voltar para uma versão nova, rode o criptografar.sh."
 fi
+[[ "\$ALVO" != "\$ATUAL" ]] && grava_conf VERSAO_ANTERIOR "\$ATUAL"
+grava_conf VERSAO "\$ALVO"
 echo "EIXO na versão \$ALVO."
 EOF
 
