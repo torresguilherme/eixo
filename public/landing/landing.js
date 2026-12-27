@@ -1,5 +1,5 @@
 // Landing do EIXO: troca de idioma (PT/EN/ES) e melhorias progressivas
-// (jornada em abas, calculadora de custo, revelação ao rolar e topo fixo).
+// (jornada em abas, revelação ao rolar e topo fixo).
 // Sem JavaScript, o conteúdo em português continua completo e utilizável.
 //
 // O português é lido da própria página na carga: o HTML é a fonte única do
@@ -12,7 +12,6 @@
   Object.keys(traducoes).forEach(function (codigo) { IDIOMAS[codigo] = traducoes[codigo]; });
 
   var idiomaAtual = 'pt';
-  var aoTrocarIdioma = [];
 
   function texto(chave) {
     var dic = IDIOMAS[idiomaAtual] || IDIOMAS.pt;
@@ -79,7 +78,6 @@
     });
 
     try { localStorage.setItem('eixo-idioma', codigo); } catch (erro) { /* modo privado */ }
-    aoTrocarIdioma.forEach(function (fn) { fn(); });
   }
 
   function initIdiomas() {
@@ -180,37 +178,6 @@
     }, { threshold: 0.35 }).observe(raiz);
   }
 
-  // Números da faixa sobem de zero até o valor quando aparecem na tela.
-  function initContagem() {
-    if (!movimentoLiberado() || !('IntersectionObserver' in window)) return;
-    var alvos = document.querySelectorAll('[data-contar]');
-    if (!alvos.length) return;
-    var observador = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (entrada) {
-        if (!entrada.isIntersecting) return;
-        observador.unobserve(entrada.target);
-        contar(entrada.target);
-      });
-    }, { threshold: 0.6 });
-    alvos.forEach(function (alvo) { observador.observe(alvo); });
-
-    function contar(el) {
-      var partes = /^(\D*)(\d+)(\D*)$/.exec(el.textContent.trim());
-      if (!partes) return;
-      var alvo = Number(partes[2]);
-      var inicio = null;
-      var duracao = 1200;
-      function quadro(agora) {
-        if (inicio === null) inicio = agora;
-        var t = Math.min((agora - inicio) / duracao, 1);
-        var suave = 1 - Math.pow(1 - t, 3);
-        el.textContent = partes[1] + Math.round(alvo * suave) + partes[3];
-        if (t < 1) requestAnimationFrame(quadro);
-      }
-      requestAnimationFrame(quadro);
-    }
-  }
-
   // Listas em cascata: cada item recebe a sua posição (--i) para o atraso no CSS.
   function initCascata() {
     document.querySelectorAll('[data-cascata]').forEach(function (lista) {
@@ -222,54 +189,6 @@
 
   function movimentoLiberado() {
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-
-  // Comparativo: custo de 12 meses de um CRM cobrado por usuário contra o EIXO
-  // numa VPS, cujo custo não depende do número de pessoas na equipe.
-  function initCusto() {
-    var raiz = document.querySelector('[data-custo]');
-    if (!raiz) return;
-    var saida = {};
-    raiz.querySelectorAll('[data-custo-saida]').forEach(function (el) {
-      saida[el.getAttribute('data-custo-saida')] = el;
-    });
-    var brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-
-    function valorDe(nome) {
-      var campo = raiz.querySelector('[data-custo-campo="' + nome + '"]');
-      return campo ? Number(campo.value) : 0;
-    }
-    function escrever(nome, valor) {
-      if (saida[nome]) saida[nome].textContent = valor;
-    }
-    function atualizar() {
-      var usuarios = valorDe('usuarios');
-      var preco = valorDe('preco');
-      var vps = valorDe('vps');
-      var assinatura = usuarios * preco * 12;
-      var eixo = vps * 12;
-      escrever('usuarios', usuarios);
-      escrever('preco', brl.format(preco));
-      escrever('vps', brl.format(vps));
-      escrever('assinatura', brl.format(assinatura));
-      escrever('eixo', brl.format(eixo));
-      escrever('diferenca', brl.format(Math.max(assinatura - eixo, 0)));
-    }
-
-    // O quadro da economia dá um pulso a cada mudança, para o olho seguir o valor.
-    var destaque = saida.diferenca ? saida.diferenca.parentElement : null;
-    function pulsar() {
-      if (!destaque) return;
-      destaque.classList.remove('ex-pulsa');
-      void destaque.offsetWidth;
-      destaque.classList.add('ex-pulsa');
-    }
-
-    aoTrocarIdioma.push(atualizar);
-    raiz.querySelectorAll('[data-custo-campo]').forEach(function (campo) {
-      campo.addEventListener('input', function () { atualizar(); pulsar(); });
-    });
-    atualizar();
   }
 
   // Revelação ao rolar: o bloco aparece e sobe ao entrar na tela. A classe
@@ -320,8 +239,6 @@
   function pronto() {
     initCascata();
     initAbas();
-    initCusto();
-    initContagem();
     initRevelar();
     initTopo();
     initIdiomas();

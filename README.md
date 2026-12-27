@@ -5,7 +5,7 @@ ___
 
 # EIXO
 
-**Todas as conexões passam por aqui.**
+**Do primeiro contato ao pagamento, sem perder o fio da venda.**
 
 <!-- selos:inicio (gerado por script/publico/sincronizar.mjs) -->
 [![beta atual: 0.8.0-beta.21](https://img.shields.io/badge/beta%20atual-0.8.0--beta.21-B4691F)](https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.21)
@@ -14,14 +14,26 @@ ___
 [![site: eixocrm.cv](https://img.shields.io/badge/site-eixocrm.cv-172A3B)](https://eixocrm.cv)
 <!-- selos:fim -->
 
-O EIXO é um CRM gratuito e de código aberto que reúne **atendimento, vendas, propostas, Pix e financeiro** em um só lugar. Você instala no seu servidor, os dados ficam com a sua empresa e não há cobrança por usuário.
+O EIXO é um CRM gratuito e de código aberto que reúne **atendimento, vendas, propostas, Pix e financeiro** em um só lugar. A edição Community pode ser instalada no seu servidor sem assinatura, cobrança por usuário ou prazo de validade.
 
 [Site](https://eixocrm.cv) · [Novidades](https://eixocrm.cv/novidades/) · [Instalar em uma VPS](./docs/DEPLOY_VPS.md) · [Versões](https://github.com/torresguilherme/eixo/releases)
 
-<img src="./.github/screenshots/dashboard.png#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>
-<img src="./.github/screenshots/dashboard-dark.png#gh-dark-mode-only" width="100%" alt="Painel do EIXO"/>
+<img src="./.github/screenshots/dashboard.png#gh-light-mode-only" width="100%" alt="Painel do EIXO com dados fictícios"/>
+<img src="./.github/screenshots/dashboard-dark.png#gh-dark-mode-only" width="100%" alt="Painel do EIXO com dados fictícios"/>
 
 ---
+
+## Como usar
+
+| Opção | Disponibilidade | Responsabilidade |
+|---|---|---|
+| **Instalação própria** | Disponível. R$ 0 de licença. | Sua equipe configura a VPS, as atualizações e os backups. |
+| **Demonstração hospedada** | Em preparação. O cadastro público está fechado. | A experiência prevista começa após a confirmação do e-mail e dura 10 dias, sem cartão ou cobrança automática. |
+| **Hospedagem e manutenção** | Oferta em preparação. | A proposta vai descrever infraestrutura, operação, backups e suporte. |
+
+VPS, domínio, armazenamento, e-mail, WhatsApp oficial e provedores de IA podem ter custos próprios. A gratuidade cobre o software da edição Community.
+
+A exportação de contatos está disponível. O pacote de migração individual da demonstração e o centro de exportações estão em homologação. O administrador de uma instalação própria pode seguir o procedimento de backup e restauração da instalação. [Guia Docker Compose](./docs/DEPLOY_VPS.md) · [Privacidade](https://eixocrm.cv/privacidade/) · [Segurança](./SECURITY.md).
 
 ### O que já está disponível
 
@@ -88,7 +100,7 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 | **Última estável** | [0.7.3](https://github.com/torresguilherme/eixo/releases/tag/v0.7.3) | `ghcr.io/torresguilherme/eixo:0.7.3` |
 <!-- versao:fim -->
 
-As versões beta são para pilotos: recebem mudanças grandes e pedem backup em dia. Uma versão só aparece aqui depois de estar no ar em produção. O que mudou em cada uma está em [Novidades](https://eixocrm.cv/novidades/) e no [CHANGELOG](./CHANGELOG.md).
+As versões beta são para pilotos e pedem backups recentes. O GitHub destaca a última versão estável e exibe as betas publicadas como pré-releases. As candidatas de laboratório entram na lista pública depois da publicação. Os detalhes de cada versão estão em [Novidades](https://eixocrm.cv/novidades/) e no [CHANGELOG](./CHANGELOG.md).
 
 ## Início rápido (desenvolvimento)
 
@@ -117,7 +129,7 @@ As variáveis de ambiente e as configurações de instalação estão documentad
 
 Para desenvolvimento e produção com Docker, utilize os arquivos `docker-compose.yaml`, `docker-compose.production.yaml` e os manifestos em [`docker/`](./docker).
 
-Para colocar no ar em uma VPS (a partir de 2 GB de RAM, x86 ou ARM), siga o guia [Deploy do EIXO em uma VPS](./docs/DEPLOY_VPS.md).
+Para colocar no ar em uma VPS com Docker Compose, siga o guia [Deploy do EIXO em uma VPS](./docs/DEPLOY_VPS.md).
 
 ## Segurança
 
