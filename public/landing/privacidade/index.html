@@ -53,16 +53,17 @@
 
     <h2>5. Com quem compartilhamos</h2>
     <ul>
-      <li><strong>Provedores dos canais</strong> (Meta, WhatsApp e outros), para entregar as mensagens que a empresa envia.</li>
+      <li><strong>Provedores dos canais</strong>, como a Meta para Facebook e Instagram. No WhatsApp, o serviço conectado pela empresa pode usar a API oficial ou uma ponte por QR Code. A ponte por QR Code é uma integração não oficial.</li>
+      <li><strong>Integrações habilitadas pela empresa</strong>, como webhooks e serviços de automação. Os dados compartilhados dependem da integração e dos eventos configurados. O agente de IA está pausado na instância hospedada conforme o registro operacional da beta.25.</li>
       <li><strong>Infraestrutura</strong>: o servidor onde o EIXO fica hospedado.</li>
       <li><strong>Autoridades</strong>, quando a lei exigir.</li>
     </ul>
 
     <h2>6. Armazenamento e segurança</h2>
-    <p>Os dados ficam no servidor do EIXO, com acesso protegido por senha e conexões cifradas (HTTPS). Os tokens de acesso dos canais ficam no banco de dados desse servidor, com acesso restrito. A criptografia deles no próprio banco está em implantação e ainda não cobre todos os canais. As cópias de segurança ficam no mesmo servidor, com acesso restrito.</p>
+    <p>O acesso público à aplicação hospedada usa HTTPS. Os tokens dos canais são armazenados no banco e as telas de configuração mascaram os valores exibidos. A criptografia das credenciais no banco é opcional e está desativada na instância hospedada. O recurso de cifragem também tem limites de cobertura, incluindo os tokens pessoais de API e os tokens de callback Pix. Em uma instalação própria, a configuração e os backups ficam sob responsabilidade de quem opera o servidor.</p>
 
     <h2>7. Por quanto tempo guardamos</h2>
-    <p>Enquanto a conta da empresa estiver ativa ou enquanto a empresa mantiver o canal conectado. Quando um canal é desconectado ou a conta é encerrada, os dados podem ser excluídos a pedido, conforme a <a href="/exclusao-de-dados/">página de exclusão de dados</a>. Registros técnicos são guardados pelo prazo exigido em lei.</p>
+    <p>Os dados de conta e atendimento são mantidos para operar o serviço enquanto necessários. Encerrar a conta ou desconectar um canal pode exigir um pedido de exclusão pelo procedimento da <a href="/exclusao-de-dados/">página de exclusão de dados</a>. Registros técnicos e cópias de segurança seguem seus próprios ciclos de retenção. Uma exclusão dos dados ativos pode levar mais tempo para deixar de constar das cópias de segurança.</p>
 
     <h2>8. Seus direitos</h2>
     <p>Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados, e saber com quem eles foram compartilhados, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018). Se você conversou com uma empresa que usa o EIXO, o pedido pode ser feito diretamente a ela ou a nós, pelo e-mail <a href="mailto:guilherme7.josebr@gmail.com">guilherme7.josebr@gmail.com</a>. Respondemos em até 15 dias.</p>

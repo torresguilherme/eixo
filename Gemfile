@@ -54,7 +54,7 @@ gem 'csv-safe'
 gem 'rubyzip', '~> 3.7', require: false
 # Read the text of PDF knowledge-base documents. Pure Ruby (no system binary),
 # MIT; pages without extractable text are reported as a scanned file.
-gem 'pdf-reader', '~> 2.16', require: false
+gem 'pdf-reader', '~> 2.18.0', require: false
 
 ##-- for active storage --##
 gem 'aws-sdk-s3', require: false
@@ -83,7 +83,7 @@ gem 'faraday_middleware-aws-sigv4'
 ##--- gems for server & infra configuration ---##
 gem 'dotenv-rails', '>= 3.0.0'
 gem 'foreman'
-gem 'puma', '~> 7.2', '>= 7.2.1'
+gem 'puma', '~> 7.2', '>= 7.2.5'
 gem 'vite_rails'
 # metrics on heroku
 gem 'barnes'
@@ -98,7 +98,7 @@ gem 'rails-i18n', '~> 8.1'
 # two-factor authentication
 gem 'devise-two-factor', '>= 5.0.0'
 # authorization
-gem 'jwt', '~> 2.10', '>= 2.10.3'
+gem 'jwt', '~> 2.10', '>= 2.10.4'
 gem 'pundit'
 
 # super admin
@@ -264,7 +264,6 @@ group :test do
   gem 'webmock'
   # test profiling
   gem 'test-prof'
-  gem 'simplecov_json_formatter', require: false
 end
 
 group :development, :test do
@@ -287,6 +286,6 @@ group :development, :test do
   gem 'rubocop-factory_bot', require: false
   gem 'seed_dump'
   gem 'shoulda-matchers'
-  gem 'simplecov', '>= 0.21', require: false
+  gem 'simplecov', '~> 1.3.3', require: false
   gem 'skooma'
 end
