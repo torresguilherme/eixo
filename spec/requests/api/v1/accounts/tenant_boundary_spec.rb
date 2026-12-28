@@ -62,6 +62,20 @@ RSpec.describe 'Account tenant boundaries', type: :request do
     expect(response.parsed_body.fetch('payload').pluck('id')).to eq([foreign.id])
   end
 
+  it 'limits contact filters with alternative conditions to the requested account' do
+    north = create(:contact, :with_email, account: account, name: 'Norte')
+    south = create(:contact, :with_email, account: account, name: 'Sul')
+    create(:contact, :with_email, account: other_account, name: 'Sul')
+    filters = [
+      { attribute_key: 'name', filter_operator: 'equal_to', values: ['Norte'], query_operator: 'OR' },
+      { attribute_key: 'name', filter_operator: 'equal_to', values: ['Sul'] }
+    ]
+
+    post "#{base}/contacts/filter", params: { payload: filters }, headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.fetch('payload').pluck('id')).to contain_exactly(north.id, south.id)
+  end
+
   it 'denies another tenant the export metadata and download' do
     post "#{other_base}/data_exports", params: {}, headers: other_administrator.create_new_auth_token, as: :json
     expect(response).to have_http_status(:ok)

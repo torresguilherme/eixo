@@ -223,10 +223,11 @@ em ambientes externos, inclusive integrações, notificações e recuperação.
   clientes locais e não tem smarthost configurado. O TLS da VPS até o Brevo foi validado
   com SNI, verificação de hostname e certificado. Faltam conta, credencial, DNS do remetente,
   caixa controlada, entrega, cabeçalhos e retentativas. Esses itens antecedem o aceite de cadastro.
-- **Recuperação.** Um novo dump do PostgreSQL de produção passou nos checksums e no catálogo.
-  O restore em contêiner sem rede na VPS levou dois segundos e encontrou 172 tabelas públicas
-  e 283 versões de migração. A janela de corte ainda requer backup coordenado de banco,
-  storage e configuração, restore com anexo e aceitação de RPO e RTO.
+- **Recuperação.** O backup de banco, storage e configuração passou nos três checksums.
+  O PostgreSQL foi restaurado em contêiner sem rede na VPS. Os seis objetos locais do banco
+  restaurado correspondiam ao tamanho e ao checksum do arquivo de anexos. A janela de corte
+  ainda requer novo backup com escritas coordenadas, leitura de anexo pelo aplicativo e
+  aceitação de RPO e RTO.
 - **Divulgação.** A pré-release da beta.25 usa a tag existente, com SHA
   `b0744f152f9f64fba565c04aed9ea53f6ad0f44c`. O encerramento sincronizou README e site
   e conferiu 85 links. A correção adicional da política segue no PR #75.
@@ -257,3 +258,25 @@ do serviço. Antes de retirar a proteção de log, avalie a suspensão dos camin
 retenção de callbacks pelo PSP. Depois do rollback, confira `/health`, `/api`, HSTS e os
 marcadores fictícios. Para a beta.26, remova a montagem temporária quando a imagem com filtro
 nativo estiver pronta e mantenha os rótulos do ingress.
+
+### Revisão dos avisos de segurança
+
+| Alertas Brakeman | Quantidade | Parecer de revisão |
+| --- | ---: | --- |
+| Despacho de relatórios | 2 | A lista de métricas e agrupamentos delimita o despacho. |
+| Alterações de perfil | 4 | O usuário vem da sessão. Preferências de conta consultam a associação do próprio usuário. |
+| Recursos da API de plataforma | 2 | Agentes e associações passam pelas permissões da aplicação de plataforma. Revisar também o encaminhamento de URLs de avatar. |
+| Filtros de contatos, conversas e empresas | 3 | As chaves e operadores passam por validação antes do SQL. A regressão de contatos verifica o escopo da conta com condições alternativas. |
+| Parâmetros de agentes | 1 | A atualização separa lista de atributos do usuário e vínculo com a conta. |
+| Criação de conversa | 2 | A conta, a caixa e o contato vêm da associação resolvida pelo controller. A entrada pública só admite atributos personalizados. A entrada autenticada valida equipe e responsável. |
+| Consultas de busca | 2 | Os nomes de coluna são definidos no serviço. Datas seguem como parâmetros ligados à consulta. |
+| SQL do filtro genérico e de IMAP | 2 | O filtro valida operadores e usa parâmetros. O lock IMAP usa valores inteiros. |
+| Renderização do widget e plano | 2 | O widget combina a URL configurada na instalação e o token gerado no servidor. A página de plano passa a escapar as interpolações antes de renderizar a tradução com formatação. |
+| Sandbox de IA | 1 | O chamado apontado executa o pipeline Ruby, com limites e configuração aplicados antes da execução. |
+
+Os cinco achados de inventário permanecem registrados. RDoc refere-se ao servidor `ri`
+no Windows, ausente do fluxo de execução Linux. O bundle resolve JSON 2.21.2 e RDoc 8.2.0,
+embora outras versões permaneçam instaladas no Ruby. As três entradas de Psych exigem
+revisão do runtime. Os usos encontrados de YAML carregam configuração local ou estruturas
+persistidas. A leitura estática não substitui a varredura do digest final, a revisão de
+configuração da instalação ou a homologação das integrações.
