@@ -42,6 +42,8 @@
       "EXPORT": "Download my data",
       "EXPORT_DESCRIPTION": "Download contacts as CSV or request a ZIP containing conversations and message history, where available. The message export contains attachment metadata.",
       "CONTACTS_CSV": "Export contacts (CSV)",
+      "CONTACTS_XLSX": "Export contacts (Excel)",
+      "CONTACTS_PDF": "Export contacts (PDF)",
       "CONVERSATIONS_ZIP": "Export conversations (ZIP)",
       "NO_PERMISSION": "Your current role does not allow you to export this workspace.",
       "LOADING": "Loading your demo…",

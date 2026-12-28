@@ -12,6 +12,7 @@ class DataExports::ContactsJob < ApplicationJob
     contacts = selection.contacts
     contacts = contacts.where(id: ..(contacts.maximum(:id) || 0))
     total = contacts.count
+    check_formatted_size!(total)
     data_export.with_lock { data_export.update!(total_records: total) if owned? }
     Tempfile.create(['contacts-export', '.csv']) do |file|
       write_csv(file, contacts, selection.columns)
@@ -24,11 +25,17 @@ class DataExports::ContactsJob < ApplicationJob
 
   private
 
+  def check_formatted_size!(total)
+    return unless formatted_export? && total > DataExports::ContactFormats::MAX_ROWS
+
+    raise DataExports::InvalidOptions, 'Use CSV to export more than 1,000 contacts.'
+  end
+
   def fail_export(error)
-    message = if error.is_a?(Pundit::NotAuthorizedError)
-                ACCESS_REVOKED_MESSAGE
-              else
-                'The export could not finish. Run the export again to retry.'
+    message = case error
+              when Pundit::NotAuthorizedError then ACCESS_REVOKED_MESSAGE
+              when DataExports::InvalidOptions then error.message
+              else 'The export could not finish. Run the export again to retry.'
               end
     @data_export&.with_lock do
       if owned?
@@ -89,6 +96,20 @@ class DataExports::ContactsJob < ApplicationJob
   end
 
   def publish(file)
-    DataExports::Publication.new(@data_export, @run_id).publish!(file, "contacts-#{@data_export.id}.csv", 'text/csv')
+    publication = DataExports::Publication.new(@data_export, @run_id)
+    return publication.publish!(file, "contacts-#{@data_export.id}.csv", 'text/csv') unless formatted_export?
+
+    format = @data_export.export_options.fetch('file_format')
+    Tempfile.create(['contacts-export', ".#{format}"]) do |artifact|
+      DataExports::ContactFormats.new(format).convert(
+        file, artifact.path, separator: SpreadsheetFormat.separator(@data_export.account.locale)
+      )
+      artifact.rewind
+      publication.publish!(artifact, "contacts-#{@data_export.id}.#{format}", DataExports::ContactFormats::TYPES.fetch(format))
+    end
+  end
+
+  def formatted_export?
+    DataExports::ContactFormats::TYPES.key?(@data_export.export_options['file_format'])
   end
 end

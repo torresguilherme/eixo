@@ -150,6 +150,23 @@ RSpec.describe 'Hosted demonstrations', type: :request do
       end
     end
 
+    %w[csv xlsx pdf].each do |format|
+      it "creates a #{format} contact export during the retention window" do
+        create(:contact, :with_email, account: account, name: 'João')
+        travel_to(deadline) do
+          perform_enqueued_jobs(only: DataExports::ContactsJob) do
+            post "/api/v1/accounts/#{account.id}/data_exports", params: { file_format: format }, headers: user.create_new_auth_token, as: :json
+          end
+        end
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['file_format']).to eq(format)
+        export = account.data_exports.sole
+        expect(export).to be_completed
+        expect(export.export_file.filename.extension_without_delimiter).to eq(format)
+      end
+    end
+
     it 'blocks integration and file creation in the active workspace' do
       travel_to(deadline - 1.second) do
         prefix = "/api/v1/accounts/#{account.id}"

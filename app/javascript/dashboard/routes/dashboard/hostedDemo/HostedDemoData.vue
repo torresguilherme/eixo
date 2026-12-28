@@ -80,14 +80,21 @@ watch(
 const openExport = dataExportId =>
   router.push({ name: 'settings_data_export_show', params: { dataExportId } });
 
-const createExport = async dataType => {
+const contactFormats = computed(() => [
+  { format: 'csv', label: t('HOSTED_DEMO.DATA.CONTACTS_CSV') },
+  { format: 'xlsx', label: t('HOSTED_DEMO.DATA.CONTACTS_XLSX') },
+  { format: 'pdf', label: t('HOSTED_DEMO.DATA.CONTACTS_PDF') },
+]);
+
+const createExport = async (dataType, format) => {
   if (creating.value || !canExport.value) return;
   const { accountId } = route.params;
-  creating.value = dataType;
+  creating.value = format || dataType;
   creationError.value = '';
   try {
     const selection = { data_type: dataType };
     if (dataType === 'conversations') selection.include_message_history = true;
+    if (format) selection.file_format = format;
     const { data } = await DataExportsAPI.create(selection);
     if (route.params.accountId === accountId && canExport.value) {
       await openExport(data.id);
@@ -161,11 +168,13 @@ const createExport = async dataType => {
             </p>
             <div v-if="exportAccess" class="flex flex-wrap gap-2">
               <Button
+                v-for="{ format, label } in contactFormats"
+                :key="format"
                 faded
-                :label="$t('HOSTED_DEMO.DATA.CONTACTS_CSV')"
+                :label="label"
                 :disabled="Boolean(creating)"
-                :is-loading="creating === 'contacts'"
-                @click="createExport('contacts')"
+                :is-loading="creating === format"
+                @click="createExport('contacts', format)"
               />
               <Button
                 v-if="canExportConversations"

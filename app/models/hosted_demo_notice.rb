@@ -15,6 +15,7 @@ class HostedDemoNotice < ApplicationRecord
   def claim!(now)
     with_lock do
       return false if attempted_at || due_at > now || attempts >= MAX_ATTEMPTS
+      return false if hosted_demo.retention_ends_at <= now
 
       update!(attempted_at: now, attempts: attempts + 1)
       true

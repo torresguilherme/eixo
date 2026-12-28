@@ -56,6 +56,7 @@ en:
       publish_first: Publish the first version before turning on the agent.
       stale_draft: The draft changed. Review it again before publishing.
   hosted_demo:
+    contacts_pdf_title: Contacts
     registration_invalid: 'Check your name, company, email, password and consent, then try again.'
     capacity_reached: 'New demonstrations are paused. Please try again later.'
     operation_unavailable: 'This operation is unavailable in this demonstration.'

@@ -42,6 +42,8 @@
       "EXPORT": "Baixar meus dados",
       "EXPORT_DESCRIPTION": "Baixe os contatos em CSV ou solicite um ZIP com as conversas e o histórico de mensagens, quando disponível. A exportação das mensagens inclui os metadados dos anexos.",
       "CONTACTS_CSV": "Exportar contatos (CSV)",
+      "CONTACTS_XLSX": "Exportar contatos (Excel)",
+      "CONTACTS_PDF": "Exportar contatos (PDF)",
       "CONVERSATIONS_ZIP": "Exportar conversas (ZIP)",
       "NO_PERMISSION": "Seu perfil atual não tem permissão para exportar dados desta conta.",
       "LOADING": "Carregando sua demonstração…",
