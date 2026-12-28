@@ -1,0 +1,55 @@
+#!/usr/bin/env ruby
+
+require 'io/console'
+require 'optparse'
+require 'tmpdir'
+
+options = { dry_run: true }
+parser = OptionParser.new do |flags|
+  flags.banner = 'Usage: bin/tenant-portability export|restore --file PATH [options]'
+  flags.on('--file PATH') { |path| options[:file] = path }
+  flags.on('--account ID', Integer) { |id| options[:account] = id }
+  flags.on('--user ID', Integer) { |id| options[:user] = id }
+  flags.on('--recipient FINGERPRINT') { |fingerprint| options[:recipient] = fingerprint }
+  flags.on('--apply') { options[:dry_run] = false }
+end
+
+operation = ARGV.shift
+begin
+  parser.parse!(ARGV)
+rescue OptionParser::ParseError
+  abort parser.to_s
+end
+abort parser.to_s unless %w[export restore].include?(operation) && options[:file] && ARGV.empty?
+
+require_relative '../config/environment'
+Rails.logger.silence do
+  Dir.mktmpdir('eixo-transfer-') do |directory|
+    archive = File.join(directory, 'account.zip')
+    result = case operation
+             when 'export'
+               result = TenantPortability::Export.new(account: Account.find(options.fetch(:account)), user: User.find(options.fetch(:user)))
+                                                .call(path: archive)
+               TenantPortability::Encryption.encrypt(path: archive, destination: options.fetch(:file), recipient: options.fetch(:recipient))
+               result
+             when 'restore'
+               unless options[:dry_run]
+                 owner = User.find(options.fetch(:user))
+                 password = IO.console&.getpass('Senha atual do proprietário local: ')
+                 abort 'Reautenticação obrigatória' unless password.present? && owner.valid_password?(password)
+               end
+               TenantPortability::Encryption.decrypt(path: options.fetch(:file), destination: archive)
+               TenantPortability::Restore.new(path: archive).call(owner: owner, dry_run: options[:dry_run])
+             end
+    if result.is_a?(Account)
+      puts JSON.generate(account_id: result.id)
+    else
+      puts JSON.generate(result.slice('format', 'package_id', 'source_version', 'counts', 'reconfigure'))
+    end
+  end
+rescue KeyError, SystemCallError, IOError, ActiveRecord::RecordNotFound, ActiveRecord::RecordInvalid,
+       ActiveRecord::StatementInvalid, Pundit::NotAuthorizedError => e
+  abort "Operation refused (#{e.class.name})"
+rescue TenantPortability::Archive::Invalid => e
+  abort e.message
+end

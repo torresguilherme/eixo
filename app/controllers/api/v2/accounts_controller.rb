@@ -1,5 +1,6 @@
 class Api::V2::AccountsController < Api::BaseController
   include AuthHelper
+  include ApiOnlySignup
   include MfaEnforcementGuard
 
   skip_before_action :authenticate_user!, :set_current_user, :handle_with_exception,
@@ -61,7 +62,11 @@ class Api::V2::AccountsController < Api::BaseController
   end
 
   def check_signup_enabled
-    raise ActionController::RoutingError, 'Not Found' unless GlobalConfigService.account_signup_enabled?
+    raise ActionController::RoutingError, 'Not Found' if HostedDemo::Configuration.enabled?
+
+    return if GlobalConfigService.account_signup_enabled? && (current_user.present? || api_only_signup?)
+
+    raise ActionController::RoutingError, 'Not Found'
   end
 
   def validate_captcha

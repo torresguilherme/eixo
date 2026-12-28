@@ -308,6 +308,10 @@ const tailwindConfig = {
         from: { transform: 'scaleX(0)' },
         to: { transform: 'scaleX(0.9)' },
       },
+      'auth-axis': {
+        from: { transform: 'scaleX(0)' },
+        to: { transform: 'scaleX(1)' },
+      },
     },
     animation: {
       ...defaultTheme.animation,
@@ -324,6 +328,7 @@ const tailwindConfig = {
       'scale-in': 'scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
       'zoom-in': 'zoom-in 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
       'sheet-in': 'sheet-in 0.2s ease-out',
+      'auth-axis': 'auth-axis 700ms cubic-bezier(0.22, 1, 0.36, 1) both',
       'page-progress':
         'page-progress 8s cubic-bezier(0.1, 0.8, 0.2, 1) 0.15s forwards',
     },

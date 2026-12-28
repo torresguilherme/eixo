@@ -11,6 +11,7 @@ import AnalyticsHelper from 'dashboard/helper/AnalyticsHelper';
 import { SESSION_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { getLoginRedirectURL, getSignupRoute } from 'v3/helpers/AuthHelper';
 import { AUTH_FAILURE, authFailure } from 'v3/helpers/authErrors';
+import { HOSTED_DEMO_LINKS } from 'shared/constants/hostedDemo';
 
 // components
 import AuthLayout from '../../components/Layout/AuthLayout.vue';
@@ -63,6 +64,7 @@ export default {
     return {
       replaceInstallationName,
       v$: useVuelidate(),
+      hostedDemoLinks: HOSTED_DEMO_LINKS,
     };
   },
   data() {
@@ -123,6 +125,15 @@ export default {
       return (
         window.chatwootConfig.signupEnabled === 'true' ||
         Boolean(this.signupRoute.query?.shopify_pending_install)
+      );
+    },
+    isHostedDemo() {
+      return window.chatwootConfig.hostedDemoEnabled === true;
+    },
+    showHostedDemoSignup() {
+      return (
+        window.chatwootConfig.hostedDemoSignupEnabled === true &&
+        !this.signupRoute.query?.shopify_pending_install
       );
     },
     signupRoute() {
@@ -395,7 +406,13 @@ export default {
 
 <template>
   <AuthLayout
-    :title="isChallenge ? '' : replaceInstallationName($t('LOGIN.TITLE'))"
+    :title="
+      isChallenge
+        ? ''
+        : isHostedDemo
+          ? $t('HOSTED_DEMO.LOGIN.TITLE')
+          : replaceInstallationName($t('LOGIN.TITLE'))
+    "
   >
     <SessionLimitOverlay
       v-if="sessionsLimitReached"
@@ -445,6 +462,7 @@ export default {
       </div>
       <form
         class="flex flex-col gap-5"
+        :aria-busy="loginApi.showLoading"
         novalidate
         @submit.prevent="submitFormLogin"
       >
@@ -491,12 +509,36 @@ export default {
           {{ $t('LOGIN.FORGOT_PASSWORD') }}
         </router-link>
         <router-link
-          v-if="showSignupLink"
+          v-if="showSignupLink && !showHostedDemoSignup"
           :to="signupRoute"
           class="inline-block py-1 text-link"
         >
           {{ $t('LOGIN.CREATE_NEW_ACCOUNT') }}
         </router-link>
+      </div>
+      <router-link
+        v-if="showHostedDemoSignup"
+        :to="signupRoute"
+        class="mt-5 flex min-h-11 items-center justify-center rounded-lg border border-n-weak px-4 py-2 text-center text-sm font-semibold text-n-slate-12 hover:bg-n-alpha-2"
+      >
+        {{ $t('HOSTED_DEMO.SIGNUP.TITLE') }}
+      </router-link>
+      <div
+        v-if="isHostedDemo"
+        class="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-n-weak pt-4 text-xs"
+      >
+        <a class="text-link" :href="hostedDemoLinks.install">
+          {{ $t('HOSTED_DEMO.LINKS.INSTALL') }}
+        </a>
+        <a class="text-link" :href="hostedDemoLinks.privacy">
+          {{ $t('HOSTED_DEMO.LINKS.PRIVACY') }}
+        </a>
+        <a class="text-link" :href="hostedDemoLinks.docs">
+          {{ $t('HOSTED_DEMO.LINKS.DOCS') }}
+        </a>
+        <a class="text-link" :href="hostedDemoLinks.github">
+          {{ $t('HOSTED_DEMO.LINKS.GITHUB') }}
+        </a>
       </div>
     </template>
   </AuthLayout>

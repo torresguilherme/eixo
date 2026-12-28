@@ -6,6 +6,21 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+### Desenvolvimento da 0.8.0-beta.27
+
+- Cadastro experimental separado para demonstrações hospedadas. O prazo de 10 dias começa na confirmação do e-mail e é seguido por uma janela de exportação.
+- O cadastro permanece fechado por padrão. A instalação própria e as contas existentes não recebem prazo de expiração.
+- Site e README descrevem os caminhos de instalação própria e hospedagem gerenciada.
+
+### Prontidão comercial da candidata 0.8.0-beta.26
+
+- Revisão da política de privacidade e verificações adicionais na sincronização da divulgação.
+- Correção de foco e fechamento em seletores dentro de formulários comerciais.
+- Propostas passam a Enviadas depois da confirmação de envio. A conciliação e o estorno preservam a idempotência.
+- A prontidão verifica Postgres e Redis. O leitor de PDF da base de conhecimento usa a versão corrigida 2.18.0.
+- JWT 2.10.4 corrige a validação temporal de tokens. O cadastro pela web transfere criação e recuperação para a fila.
+- O roteamento preparado para a hospedagem deixa os caminhos Pix com token fora dos logs de acesso e de rastreamento do Traefik.
+
 ### Informações públicas
 
 - Site e README mostram a versão que está no ar em produção, com telas reais e uma página de
@@ -15,7 +30,7 @@ e o versionamento semântico.
 - Publicações terminam com `deploy/encerrar-publicacao.sh`, que atualiza e confere GitHub e site.
   Passo a passo em [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
 
-## [0.8.0-beta.25] — 2026-12-24
+## [0.8.0-beta.25] — 2026-12-25
 
 Credenciais protegidas, uso responsável do WhatsApp e novas telas de acesso. As betas 22,
 23 e 24 são experimentos do agente de IA que não foram lançados e não fazem parte desta versão.

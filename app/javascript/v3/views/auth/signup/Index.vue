@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import SignupForm from './components/Signup/Form.vue';
+import HostedDemoSignupForm from './components/Signup/HostedDemoSignupForm.vue';
 import AuthLayout from '../../../components/Layout/AuthLayout.vue';
 import { useBranding } from 'shared/composables/useBranding';
 
@@ -14,6 +15,11 @@ const props = defineProps({
 const { replaceInstallationName } = useBranding();
 
 const isShopifySignup = computed(() => Boolean(props.shopifyPendingInstall));
+const isHostedDemoSignup = computed(
+  () =>
+    !isShopifySignup.value &&
+    window.chatwootConfig?.hostedDemoSignupEnabled === true
+);
 const loginRoute = computed(() => {
   const route = { name: 'login' };
   if (!isShopifySignup.value) return route;
@@ -28,15 +34,20 @@ const loginRoute = computed(() => {
     :title="
       isShopifySignup
         ? replaceInstallationName($t('REGISTER.SHOPIFY.TITLE'))
-        : $t('REGISTER.TRY_WOOT')
+        : isHostedDemoSignup
+          ? $t('HOSTED_DEMO.SIGNUP.TITLE')
+          : $t('REGISTER.TRY_WOOT')
     "
     :description="
       isShopifySignup
         ? replaceInstallationName($t('REGISTER.SHOPIFY.DESCRIPTION'))
-        : ''
+        : isHostedDemoSignup
+          ? $t('HOSTED_DEMO.SIGNUP.DESCRIPTION')
+          : ''
     "
   >
-    <SignupForm :shopify-pending-install="shopifyPendingInstall" />
+    <HostedDemoSignupForm v-if="isHostedDemoSignup" />
+    <SignupForm v-else :shopify-pending-install="shopifyPendingInstall" />
     <p class="mt-5 mb-0 text-sm text-n-slate-11">
       {{ $t('REGISTER.HAVE_AN_ACCOUNT') }}
       <router-link class="inline-block py-1 text-link" :to="loginRoute">

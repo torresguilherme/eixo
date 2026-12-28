@@ -1,5 +1,15 @@
 <script>
-import { defineAsyncComponent, ref, computed } from 'vue';
+import { defineAsyncComponent, ref, computed, provide, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import HostedDemoBanner from './hostedDemo/HostedDemoBanner.vue';
+import HostedDemoOrientation from './hostedDemo/HostedDemoOrientation.vue';
+import {
+  HOSTED_DEMO_CONTEXT,
+  HOSTED_DEMO_DATA_ROUTE,
+  HOSTED_DEMO_STATUS,
+  canOpenDemoRoute,
+  useHostedDemo,
+} from './hostedDemo/useHostedDemo';
 
 import NextSidebar from 'next/sidebar/Sidebar.vue';
 import WootKeyShortcutModal from 'dashboard/components/widgets/modal/WootKeyShortcutModal.vue';
@@ -36,6 +46,8 @@ export default {
     CopilotContainer,
     FloatingCallWidget,
     MobileSidebarLauncher,
+    HostedDemoBanner,
+    HostedDemoOrientation,
   },
   setup() {
     const upgradePageRef = ref(null);
@@ -44,6 +56,23 @@ export default {
     const { width: windowWidth } = useWindowSize();
     const callsStore = useCallsStore();
     useRingingCallsOnLoad();
+    const route = useRoute();
+    const router = useRouter();
+    const hostedDemo =
+      window.chatwootConfig?.hostedDemoEnabled === true
+        ? useHostedDemo(accountId)
+        : null;
+    provide(HOSTED_DEMO_CONTEXT, hostedDemo);
+    const demo = computed(() => hostedDemo?.demo.value);
+    const isRestrictedDemo = computed(
+      () => demo.value && demo.value.status !== HOSTED_DEMO_STATUS.ACTIVE
+    );
+    const canShowCurrentRoute = computed(() =>
+      canOpenDemoRoute(demo.value?.status, route.name)
+    );
+    watch(canShowCurrentRoute, canShow => {
+      if (!canShow) router.replace({ name: HOSTED_DEMO_DATA_ROUTE });
+    });
 
     return {
       uiSettings,
@@ -51,6 +80,10 @@ export default {
       accountId,
       upgradePageRef,
       windowWidth,
+      demo,
+      hostedDemoEnabled: Boolean(hostedDemo),
+      isRestrictedDemo,
+      canShowCurrentRoute,
       hasActiveCall: computed(() => callsStore.hasActiveCall),
       hasIncomingCall: computed(() => callsStore.hasIncomingCall),
     };
@@ -68,7 +101,7 @@ export default {
       return this.windowWidth < wootConstants.SMALL_SCREEN_BREAKPOINT;
     },
     showUpgradePage() {
-      return this.upgradePageRef?.shouldShowUpgradePage;
+      return !this.demo && this.upgradePageRef?.shouldShowUpgradePage;
     },
     isAccountPaywalled() {
       return this.upgradePageRef?.isAccountPaywalled;
@@ -157,14 +190,33 @@ export default {
         />
       </UpgradePage>
       <template v-if="!showUpgradePage">
-        <router-view />
-        <CopilotLauncher />
+        <div
+          v-if="hostedDemoEnabled"
+          class="flex min-h-0 min-w-0 flex-1 flex-col"
+        >
+          <HostedDemoBanner v-if="demo" :demo="demo" />
+          <HostedDemoOrientation
+            v-if="demo && !isRestrictedDemo && $route.name === 'eixo_home'"
+            :key="accountId"
+            :account-id="accountId"
+          />
+          <div
+            v-if="canShowCurrentRoute"
+            class="relative flex min-h-0 min-w-0 flex-1"
+          >
+            <router-view />
+          </div>
+        </div>
+        <router-view v-else />
+        <CopilotLauncher v-if="!isRestrictedDemo" />
         <MobileSidebarLauncher
           :is-mobile-sidebar-open="isMobileSidebarOpen"
           @toggle="toggleMobileSidebar"
         />
-        <CopilotContainer />
-        <FloatingCallWidget v-if="hasActiveCall || hasIncomingCall" />
+        <CopilotContainer v-if="!isRestrictedDemo" />
+        <FloatingCallWidget
+          v-if="!isRestrictedDemo && (hasActiveCall || hasIncomingCall)"
+        />
       </template>
       <CommandBar :is-paywalled="isAccountPaywalled" />
       <AddAccountModal

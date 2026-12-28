@@ -11,11 +11,9 @@ import Select from 'dashboard/components-next/select/Select.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import ContactAPI from 'dashboard/api/contacts';
 import CrmDealsAPI from 'dashboard/api/crm/deals';
-import { useAdmin } from 'dashboard/composables/useAdmin';
 import {
   DEFAULT_PROPOSAL_CURRENCY,
   DISCOUNT_TYPE_OPTIONS,
-  PROPOSAL_STATUS_OPTIONS,
 } from 'dashboard/helper/proposals/constants';
 import ProposalItemsEditor from './ProposalItemsEditor.vue';
 
@@ -29,7 +27,6 @@ const emit = defineEmits(['submit', 'cancel']);
 
 const { t } = useI18n();
 const { touch, reveal, attempt } = useRevealErrors();
-const { isAdmin } = useAdmin();
 
 const emptyItem = () => ({
   catalogProductId: '',
@@ -45,7 +42,6 @@ const form = reactive({
   title: '',
   currency: DEFAULT_PROPOSAL_CURRENCY,
   validUntil: '',
-  status: 'draft',
   contactId: '',
   dealId: '',
   proposalTemplateId: '',
@@ -67,20 +63,6 @@ const isEdit = computed(() => Boolean(props.proposal?.id));
 
 const titleError = computed(() =>
   form.title.trim() ? '' : t('PROPOSALS.FORM.REQUIRED_TITLE')
-);
-
-// Only an administrator may record the customer decision (accepted/rejected)
-// or reopen an expired proposal; a member moves a draft along to "sent".
-const statusOptions = computed(() =>
-  (isAdmin.value
-    ? PROPOSAL_STATUS_OPTIONS
-    : PROPOSAL_STATUS_OPTIONS.filter(option =>
-        ['draft', 'sent'].includes(option.value)
-      )
-  ).map(option => ({
-    value: option.value,
-    label: t(option.labelKey),
-  }))
 );
 
 const discountTypeOptions = computed(() =>
@@ -147,7 +129,6 @@ const resetForm = () => {
   form.title = proposal.title || '';
   form.currency = proposal.currency || DEFAULT_PROPOSAL_CURRENCY;
   form.validUntil = proposal.validUntil || '';
-  form.status = proposal.status || 'draft';
   form.contactId = proposal.contactId ?? '';
   form.dealId = proposal.dealId ?? '';
   form.proposalTemplateId = proposal.proposalTemplateId ?? '';
@@ -200,7 +181,6 @@ const buildItemsAttributes = () =>
 
 const buildPayload = () => ({
   title: form.title,
-  status: form.status,
   currency: form.currency || DEFAULT_PROPOSAL_CURRENCY,
   valid_until: form.validUntil || null,
   notes: form.notes || null,
@@ -235,7 +215,7 @@ const handleSubmit = () => {
       @blur="touch('title')"
     />
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Input
         v-model="form.currency"
         :label="t('PROPOSALS.FORM.CURRENCY')"
@@ -246,17 +226,6 @@ const handleSubmit = () => {
         type="date"
         :label="t('PROPOSALS.FORM.VALID_UNTIL')"
       />
-      <label class="flex flex-col gap-1">
-        <span class="text-sm font-medium text-n-slate-12">
-          {{ t('PROPOSALS.FORM.STATUS') }}
-        </span>
-        <Select
-          v-model="form.status"
-          :options="statusOptions"
-          :aria-label="t('PROPOSALS.FORM.STATUS')"
-          class="w-full"
-        />
-      </label>
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">

@@ -21,7 +21,7 @@ RSpec.describe PortalInstructionsMailer do
 
           expect(mail.to).to eq([recipient_email])
           expect(mail.subject).to eq("Finish setting up #{portal.custom_domain}")
-          expect(mail.body.encoded).to include('help.example.com CNAME help.chatwoot.com')
+          expect(mail.text_part.body.decoded).to include('help.example.com CNAME help.chatwoot.com')
         end
       end
     end
@@ -32,7 +32,7 @@ RSpec.describe PortalInstructionsMailer do
           mail = described_class.send_cname_instructions(portal: portal, recipient_email: recipient_email).deliver_now
 
           expect(mail.to).to eq([recipient_email])
-          expect(mail.body.encoded).to include('help.example.com CNAME app.chatwoot.com')
+          expect(mail.text_part.body.decoded).to include('help.example.com CNAME app.chatwoot.com')
         end
       end
     end

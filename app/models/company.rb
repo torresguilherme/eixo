@@ -41,7 +41,7 @@ class Company < ApplicationRecord
   has_many :deals, dependent: :nullify
   before_validation :prepare_jsonb_attributes
   before_validation :normalize_domain, if: :will_save_change_to_domain?
-  after_create_commit :fetch_favicon, if: -> { domain.present? }
+  after_create_commit :fetch_favicon, if: -> { domain.present? && !account.hosted_demo_account? }
   after_update_commit :enqueue_contact_company_name_sync, if: :saved_change_to_name?
 
   scope :ordered_by_name, -> { order(:name) }

@@ -1,0 +1,40 @@
+pt_BR:
+  transactional_mail:
+    notification_preferences: "Preferências de notificação"
+    demo_heading: "Sua demonstração do EIXO"
+    auth:
+      confirm:
+        heading: "Confirme seu e-mail"
+        description: "Confirme este endereço para começar a usar sua conta."
+        action: "Confirmar e-mail"
+        note: "Se você não criou uma conta, ignore esta mensagem."
+      reconfirm:
+        heading: "Confirme seu novo e-mail"
+        description: "Você solicitou a troca do e-mail da sua conta para %{email}."
+        action: "Confirmar novo e-mail"
+        note: "Se você não fez esse pedido, ignore esta mensagem."
+      confirmed:
+        heading: "Sua conta está pronta"
+        description: "Você já pode entrar na sua conta."
+        action: "Entrar na minha conta"
+      invite:
+        heading: "Convite para entrar na equipe"
+        description: "%{inviter} convidou você para a equipe %{team}. Defina uma senha para aceitar o convite."
+        action: "Aceitar convite"
+      reset:
+        heading: "Redefina sua senha"
+        description: "Recebemos um pedido para redefinir sua senha. Abra o link para escolher uma nova."
+        action: "Redefinir senha"
+        note: "Se você não fez esse pedido, ignore esta mensagem."
+      unlock:
+        heading: "Desbloqueie sua conta"
+        description: "Sua conta foi bloqueada após várias tentativas de acesso."
+        action: "Desbloquear conta"
+      password_change:
+        heading: "Sua senha foi alterada"
+        description: "A senha da sua conta foi alterada."
+        note: "Se você não fez essa alteração, fale com quem administra sua conta."
+      email_changed:
+        heading: "Alteração do endereço de e-mail"
+        description: "Foi solicitada uma alteração do e-mail da sua conta."
+        note: "Se você não fez esse pedido, fale com quem administra sua conta."

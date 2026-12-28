@@ -1,6 +1,6 @@
 class DataExports::ContactSelection
   DEFAULT_COLUMNS = %w[id name email phone_number labels].freeze
-  OPTION_KEYS = %w[column_names payload label scope_name].freeze
+  OPTION_KEYS = %w[column_names payload label scope_name file_format].freeze
   FILTER_KEYS = %w[attribute_key attribute_model filter_operator query_operator custom_attribute_type values timezone].freeze
 
   attr_reader :options
@@ -44,10 +44,18 @@ class DataExports::ContactSelection
     raise DataExports::InvalidOptions, "Unsupported export options: #{unknown_keys.join(', ')}." if unknown_keys.any?
 
     validate_columns!
+    raise DataExports::InvalidOptions, 'Unsupported contact export format.' if options.key?(:file_format) && !file_format_allowed?
+
     %i[label scope_name].each do |key|
       raise DataExports::InvalidOptions, "#{key} must be a string." if options.key?(key) && !options[key].is_a?(String)
     end
     validate_filters!
+  end
+
+  def file_format_allowed?
+    return true if options[:file_format] == 'csv'
+
+    @account.hosted_demo_account? && DataExports::ContactFormats::TYPES.key?(options[:file_format])
   end
 
   def validate_columns!

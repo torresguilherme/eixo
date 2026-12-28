@@ -27,6 +27,23 @@ RSpec.describe ProposalMailer, type: :mailer do
       expect(body).to include('Orçamento A')
     end
 
+    it 'records the send after delivery through the test mail adapter' do
+      mail = described_class.with(account: account).proposal_email(proposal, 'dest@example.com')
+      expect(proposal).to be_draft
+
+      mail.deliver_now
+
+      expect(proposal.reload).to be_sent
+    end
+
+    it 'leaves the proposal in draft when SMTP is unavailable' do
+      with_modified_env(SMTP_ADDRESS: nil) do
+        described_class.with(account: account).proposal_email(proposal, 'dest@example.com').deliver_now
+      end
+
+      expect(proposal.reload).to be_draft
+    end
+
     it 'uses a custom subject and message' do
       mail = described_class.with(account: account).proposal_email(proposal, 'dest@example.com', 'Mensagem personalizada', 'Assunto')
 

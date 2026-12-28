@@ -27,7 +27,7 @@
       "EMPTY": "This contact has no proposals yet. Link a contact to a proposal to send it here.",
       "MESSAGE": "Hello! Here is proposal {number} — {title}, totaling {amount}.\n\n{link}",
       "SEND": "Send",
-      "SUCCESS": "Proposal sent",
+      "SUBMITTED": "Message submitted for sending",
       "SEND_ERROR": "Could not send the proposal",
       "LOAD_ERROR": "Could not load the proposals"
     },
@@ -36,7 +36,8 @@
       "SENT": "Sent",
       "ACCEPTED": "Accepted",
       "REJECTED": "Rejected",
-      "EXPIRED": "Expired"
+      "EXPIRED": "Expired",
+      "CANCELED": "Canceled"
     },
     "DISCOUNT_TYPES": {
       "PERCENTAGE": "Percentage",
@@ -90,6 +91,7 @@
       "TITLE": "Proposal",
       "LOAD_ERROR": "Could not load the proposal",
       "CHANGE_STATUS": "Change status",
+      "CONFIRM_EXTERNAL_SEND": "Confirm external send",
       "PRINT": "Open public page",
       "OPEN_LINK": "Open public page",
       "VALID_UNTIL": "Valid until",

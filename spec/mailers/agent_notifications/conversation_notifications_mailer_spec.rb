@@ -29,9 +29,11 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
       expect(mail.to).to eq([agent.email])
     end
 
-    it 'renders the manage notification preferences footer link' do
-      expect(mail.body.decoded).to match('Gerenciar preferências de notificação')
-      expect(mail.body.encoded).to include("/app/accounts/#{account.id}/profile/settings")
+    it 'includes the notification preferences link in both alternatives' do
+      settings_path = "/app/accounts/#{account.id}/profile/settings"
+      link = Nokogiri::HTML(mail.html_part.body.decoded).at_css("a[href$='#{settings_path}']")
+      expect(link.text).to eq('Notification preferences')
+      expect(mail.text_part.body.decoded).to include("Notification preferences (#{link['href']})")
     end
 
     context 'when names contain HTML' do
@@ -43,7 +45,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
       end
 
       it 'escapes the agent, inbox and contact names' do
-        body = mail.body.decoded
+        body = mail.html_part.body.decoded
 
         expect(body).not_to include(html_name)
         expect(body).not_to include(agent_html_name)
@@ -59,10 +61,10 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
       end
 
       it 'renders the message as text' do
-        body = mail.body.decoded
+        body = mail.html_part.body.decoded
 
         expect(body).not_to include('<a href="https://example.com/docs"')
-        expect(body).not_to include('<img')
+        expect(body).not_to include('src="https://example.com/p.png"')
         expect(body).to include('<p>See [the docs](https://example.com/docs) ![](https://example.com/p.png)</p>')
         expect(body).to include('<p>Second paragraph</p>')
       end
@@ -85,7 +87,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
       conversation.contact.update!(name: html_name)
       create(:message, conversation: conversation, account: account, sender: conversation.contact)
 
-      body = mail.body.decoded
+      body = mail.html_part.body.decoded
 
       expect(body).not_to include(html_name)
       expect(body).not_to include(agent_html_name)
@@ -116,7 +118,9 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     end
 
     it 'renders the senders name' do
-      expect(mail.body.decoded).to include("Você foi mencionado em uma conversa. <b>#{CGI.escapeHTML(another_agent.display_name)}</b> escreveu:")
+      expect(mail.html_part.body.decoded).to include(
+        "Você foi mencionado em uma conversa. <b>#{CGI.escapeHTML(another_agent.display_name)}</b> escreveu:"
+      )
     end
 
     it 'escapes the agent, sender and contact names' do
@@ -124,7 +128,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
       another_agent.update!(display_name: html_name)
       conversation.contact.update!(name: html_name)
 
-      body = mail.body.decoded
+      body = mail.html_part.body.decoded
 
       expect(body).not_to include(html_name)
       expect(body).not_to include(agent_html_name)
@@ -136,7 +140,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     it 'renders escaped Markdown in the mentioning message as text' do
       message.update!(content: '\\[the docs\\]\\(https://example.com/docs\\)')
 
-      body = mail.body.decoded
+      body = mail.html_part.body.decoded
 
       expect(body).not_to include('<a href="https://example.com/docs"')
       expect(body).to include('<p>[the docs](https://example.com/docs)</p>')
@@ -145,7 +149,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     it 'renders Customer if contacts name not available in the conversation' do
       expect(contact.name).to be_nil
       expect(conversation.recent_messages).not_to be_empty
-      expect(mail.body.encoded).to match('Incoming Message')
+      expect(mail.html_part.body.decoded).to match('Incoming Message')
     end
   end
 
@@ -169,7 +173,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     it 'escapes the agent name' do
       agent.update!(display_name: agent_html_name)
 
-      expect(mail.body.decoded).to include("Olá, #{escaped_agent_html_name}!")
+      expect(mail.html_part.body.decoded).to include("Olá, #{escaped_agent_html_name}!")
     end
   end
 
@@ -194,7 +198,7 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer do
     it 'escapes the agent name' do
       agent.update!(display_name: agent_html_name)
 
-      expect(mail.body.decoded).to include("Olá, #{escaped_agent_html_name}!")
+      expect(mail.html_part.body.decoded).to include("Olá, #{escaped_agent_html_name}!")
     end
   end
 end

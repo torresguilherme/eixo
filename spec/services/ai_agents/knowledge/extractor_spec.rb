@@ -136,7 +136,7 @@ RSpec.describe AiAgents::Knowledge::Extractor do
   describe 'pdf' do
     it 'reads text per page' do
       path = KnowledgeFixtures.pdf(Rails.root.join('spec/assets/sample.pdf').to_s)
-      result = extract(path, 'exemplo.pdf')
+      result = extract(path, 'exemplo.txt')
 
       expect(result.format).to eq(:pdf)
       expect(result.extraction.page_count).to be >= 1

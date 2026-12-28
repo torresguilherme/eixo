@@ -83,7 +83,7 @@ const currentInputType = computed(() => {
       :aria-describedby="
         hasError && errorMessage ? `${name}_error` : $attrs['aria-describedby']
       "
-      class="auth-input block w-full m-0 border-none rounded-lg bg-n-alpha-black2 appearance-none outline outline-1 -outline-offset-1 focus:outline focus:outline-2 focus:-outline-offset-2 text-n-slate-12 placeholder:text-n-slate-10 text-base sm:text-sm"
+      class="auth-input block w-full m-0 border-none rounded-lg bg-n-alpha-black2 appearance-none outline outline-1 -outline-offset-1 focus:outline focus:outline-2 focus:-outline-offset-2 text-n-slate-12 placeholder:text-n-slate-10 text-base motion-safe:transition-colors sm:text-sm"
       :class="{
         'error outline-n-ruby-8 dark:outline-n-ruby-8 hover:outline-n-ruby-9 dark:hover:outline-n-ruby-9 disabled:outline-n-ruby-8 dark:disabled:outline-n-ruby-8':
           hasError,

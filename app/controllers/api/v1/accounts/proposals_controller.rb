@@ -9,16 +9,14 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::BaseController
   SUBJECT_MAX_LENGTH = 255
   MESSAGE_MAX_LENGTH = 5_000
 
-  # A member may only move a proposal along to "sent"; recording the customer's
-  # decision (accepted/rejected) or expiring it is left to the public decision
-  # flow or an administrator.
-  DECISION_STATUSES = %w[accepted rejected expired].freeze
+  # Members can confirm an external send. Recording a decision or closing the
+  # proposal from the dashboard requires an administrator.
+  ADMIN_STATUSES = %w[accepted rejected expired canceled].freeze
 
   filter_values :status, Proposal::STATUSES.keys
 
   before_action -> { check_authorization(Proposal) }
   before_action :fetch_proposal, only: [:show, :update, :destroy, :email]
-  before_action :ensure_editable, only: [:update]
 
   def index
     return render_invalid_filter_value if invalid_filter_value?
@@ -48,7 +46,11 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::BaseController
   end
 
   def update
-    @proposal.update!(permitted_params)
+    attributes = permitted_params
+    @proposal.with_lock do
+      authorize_update!(attributes)
+      @proposal.update!(attributes)
+    end
   end
 
   def destroy
@@ -123,11 +125,14 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::BaseController
     Current.account.proposals.visible_to(Current.account_user)
   end
 
-  # Members may edit a proposal only while it is a draft; once it is sent or
-  # decided, changing it could rewrite what the customer already received.
-  def ensure_editable
-    return if administrator?
-    raise Pundit::NotAuthorizedError unless @proposal.draft?
+  def authorize_update!(attributes)
+    return if @proposal.draft?
+
+    # A sent proposal can be closed without rewriting the terms its recipient saw.
+    return if administrator? && @proposal.sent? && attributes.keys == ['status'] && ADMIN_STATUSES.include?(attributes[:status])
+    return if attributes.to_h == { 'status' => @proposal.status }
+
+    raise Pundit::NotAuthorizedError
   end
 
   def permitted_params
@@ -138,9 +143,7 @@ class Api::V1::Accounts::ProposalsController < Api::V1::Accounts::BaseController
     )
     return attributes if administrator?
 
-    # Only the public decision flow or an administrator may accept, reject or
-    # expire a proposal; a member can still move a draft to "sent".
-    return attributes unless DECISION_STATUSES.include?(attributes[:status].to_s)
+    return attributes unless ADMIN_STATUSES.include?(attributes[:status].to_s)
 
     attributes.except(:status)
   end

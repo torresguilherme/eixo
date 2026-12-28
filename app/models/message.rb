@@ -163,6 +163,7 @@ class Message < ApplicationRecord
   before_create :mark_api_origin
   after_update_commit :dispatch_update_event
   after_update_commit :watch_delivery
+  after_update_commit :record_proposal_delivery, if: :proposal_delivery_confirmed?
   after_commit :reindex_for_search, if: :should_index?, on: [:create, :update]
 
   def self.preload_payload(messages, available_records: [])
@@ -430,6 +431,14 @@ class Message < ApplicationRecord
     return unless saved_change_to_source_id? || saved_change_to_status?
 
     Outreach::DeliveryMonitor.new(message: self).perform
+  end
+
+  def proposal_delivery_confirmed?
+    saved_change_to_status? && (delivered? || read?)
+  end
+
+  def record_proposal_delivery
+    Proposals::RecordMessageSendService.new(self).perform
   end
 
   def update_contact_activity

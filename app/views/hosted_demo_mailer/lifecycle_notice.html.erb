@@ -1,0 +1,5 @@
+<h1 class="eixo-email-heading" style="margin:0 0 14px; color:#172A3B; font-size:29px; line-height:36px; font-weight:700;"><%= t('transactional_mail.demo_heading') %></h1>
+<p><%= @notice_text %></p>
+<p><%= t('hosted_demo.notice_expiry', time: @expiry.iso8601) %></p>
+<p><%= t('hosted_demo.notice_retention', time: @retention_deadline.iso8601) %></p>
+<%= render 'mailer/action', label: t('hosted_demo.notice_open'), url: @url %>

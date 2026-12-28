@@ -11,5 +11,17 @@ if ENV['SENTRY_DSN'].present?
 
     # to track post data in sentry
     config.send_default_pii = true unless ENV['DISABLE_SENTRY_PII']
+
+    # The SDK captures the original URL and headers before Rails filtering.
+    filter_sensitive_request = lambda do |event, _hint|
+      request = event.request
+      next event unless request
+      next if PixWebhookPathLogFilter.sensitive_path?(request.url.to_s)
+
+      request.headers&.except!('Api-Access-Token', 'Authorization')
+      event
+    end
+    config.before_send = filter_sensitive_request
+    config.before_send_transaction = filter_sensitive_request
   end
 end

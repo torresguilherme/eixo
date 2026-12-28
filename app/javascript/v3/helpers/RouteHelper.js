@@ -64,6 +64,7 @@ export const validateRouteAccess = (to, next, chatwootConfig = {}) => {
   const isAnInalidSignupNavigation =
     !isPendingShopifySignup &&
     chatwootConfig.signupEnabled !== 'true' &&
+    chatwootConfig.hostedDemoSignupEnabled !== true &&
     to.meta &&
     to.meta.requireSignupEnabled;
 

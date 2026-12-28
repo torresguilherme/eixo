@@ -1,5 +1,7 @@
 class InstallationWebhookListener < BaseListener
   def account_created(event)
+    return if account(event).hosted_demo_account?
+
     payload = account(event).webhook_data.merge(
       event: __method__.to_s,
       users: users(event)

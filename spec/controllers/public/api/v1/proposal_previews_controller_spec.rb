@@ -19,6 +19,7 @@ RSpec.describe 'Public proposal preview', type: :request do
       get "/p/#{proposal.public_token}"
 
       expect(response.body).to include(I18n.t('proposals.preview.status.draft', locale: proposal.account.locale))
+      expect(proposal.reload).to be_draft
     end
 
     it 'formats quantities with the account locale instead of 1.0' do
@@ -102,6 +103,25 @@ RSpec.describe 'Public proposal preview', type: :request do
       post "/p/#{proposal.public_token}/reject"
 
       expect(proposal.reload).to be_accepted
+    end
+  end
+
+  describe 'a canceled proposal' do
+    let(:proposal) { create(:proposal, status: :canceled, valid_until: 1.day.ago.to_date) }
+
+    it 'displays the cancellation and removes the decision buttons' do
+      proposal.account.update!(locale: 'pt_BR')
+      get "/p/#{proposal.public_token}"
+
+      expect(response.body).to include(I18n.t('pix.statuses.canceled', locale: :pt_BR))
+      expect(response.body).not_to include('class="decision"')
+    end
+
+    it 'keeps the cancellation after an attempt to accept' do
+      post "/p/#{proposal.public_token}/accept"
+
+      expect(response).to have_http_status(:see_other)
+      expect(proposal.reload).to be_canceled
     end
   end
 

@@ -124,6 +124,99 @@ RSpec.describe SendReplyJob do
     end
   end
 
+  describe 'proposal links' do
+    let(:account) { create(:account) }
+    let(:contact) { create(:contact, account: account) }
+    let(:channel) { create(:channel_api, account: account, webhook_url: nil) }
+    let(:conversation) { create(:conversation, account: account, inbox: channel.inbox, contact: contact) }
+    let(:proposal) { create(:proposal, account: account, contact: contact) }
+    let(:link) { "https://app.example.com#{proposal.public_path}" }
+    let(:message) do
+      create(:message, account: account, conversation: conversation, message_type: :outgoing, content: "Here is your proposal: #{link}")
+    end
+
+    before { account.enable_features!('proposals') }
+
+    around do |example|
+      with_modified_env(FRONTEND_URL: 'https://app.example.com') { example.run }
+    end
+
+    it 'records the send only after the outgoing reply is dispatched and keeps its first timestamp' do
+      message
+      expect(proposal.reload).to be_draft
+
+      described_class.perform_now(message.id)
+      expect(proposal.reload).to be_sent
+      sent_at = proposal.sent_at
+
+      travel 1.minute do
+        described_class.perform_now(message.id)
+        expect(proposal.reload.sent_at).to eq(sent_at)
+      end
+    end
+
+    it 'keeps a private note with the link from counting as a send' do
+      message.update!(private: true)
+
+      described_class.perform_now(message.id)
+
+      expect(proposal.reload).to be_draft
+    end
+
+    it 'keeps a draft when the sender removes the link from the reply' do
+      message.update!(content: 'Here is more information.')
+
+      described_class.perform_now(message.id)
+
+      expect(proposal.reload).to be_draft
+    end
+
+    it 'keeps a draft for a proposal belonging to another contact' do
+      proposal.update!(contact: create(:contact, account: account))
+
+      described_class.perform_now(message.id)
+
+      expect(proposal.reload).to be_draft
+    end
+
+    it 'keeps a proposal from another account in draft' do
+      other_proposal = create(:proposal)
+      message.update!(content: "https://app.example.com#{other_proposal.public_path}")
+
+      described_class.perform_now(message.id)
+
+      expect(other_proposal.reload).to be_draft
+    end
+
+    context 'when the API inbox has an external connector' do
+      let(:channel) { create(:channel_api, account: account, webhook_url: 'https://connector.example.com/hook') }
+
+      it 'waits for a delivery update and handles a failed attempt followed by a retry' do
+        described_class.perform_now(message.id)
+        expect(proposal.reload).to be_draft
+
+        Messages::StatusUpdateService.new(message, 'failed', 'Rejected by the test connector').perform
+        expect(proposal.reload).to be_draft
+
+        Messages::StatusUpdateService.new(message, 'sent').perform
+        expect(proposal.reload).to be_draft
+
+        Messages::StatusUpdateService.new(message, 'delivered').perform
+        expect(proposal.reload).to be_sent
+      end
+    end
+
+    context 'when the proposal was accepted before delivery confirmation' do
+      let(:proposal) { create(:proposal, account: account, contact: contact, status: :accepted) }
+
+      it 'preserves the decision' do
+        described_class.perform_now(message.id)
+
+        expect(proposal.reload).to be_accepted
+      end
+    end
+  end
+
   describe 'a WhatsApp provider that does not answer' do
     include ActiveJob::TestHelper
 

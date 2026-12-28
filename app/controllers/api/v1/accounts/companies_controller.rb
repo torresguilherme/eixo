@@ -111,7 +111,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::BaseController
   end
 
   def company_params
-    params.require(:company).permit(
+    attributes = params.require(:company).permit(
       :name,
       :domain,
       :description,
@@ -119,6 +119,7 @@ class Api::V1::Accounts::CompaniesController < Api::V1::Accounts::BaseController
       additional_attributes: {},
       custom_attributes: {}
     )
+    Current.account.hosted_demo_account? ? attributes.except(:avatar) : attributes
   end
 
   def company_custom_attributes

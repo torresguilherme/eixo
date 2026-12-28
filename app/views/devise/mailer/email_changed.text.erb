@@ -1,0 +1,10 @@
+<%= @auth_copy[:heading] %>
+
+<%= @auth_copy[:description] %>
+<% if @auth_copy[:action_url].present? %>
+<%= @auth_copy[:action_label] %>
+<%= @auth_copy[:action_url] %>
+<% end %>
+<% if @auth_copy[:note].present? %>
+<%= @auth_copy[:note] %>
+<% end %>

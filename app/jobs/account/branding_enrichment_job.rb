@@ -1,6 +1,15 @@
 class Account::BrandingEnrichmentJob < ApplicationJob
   queue_as :low
 
+  def self.enqueue(account_id, email)
+    return if email.blank?
+
+    perform_later(account_id, email)
+    Redis::Alfred.set(format(Redis::Alfred::ACCOUNT_ONBOARDING_ENRICHMENT, account_id: account_id), '1', ex: 30)
+  rescue StandardError => e
+    ChatwootExceptionTracker.new(e).capture_exception
+  end
+
   def perform(account_id, email)
     result = WebsiteBrandingService.new(email).perform
     if result.blank?

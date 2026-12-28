@@ -25,7 +25,17 @@
     "CREATE_NEW_ACCOUNT": "Criar uma conta",
     "SUBMIT": "Entrar",
     "BRAND": {
-      "TAGLINE": "Toda conversa, negociação e pagamento dos seus clientes em um só lugar."
+      "TAGLINE": "Toda conversa, negociação e pagamento dos seus clientes em um só lugar.",
+      "JOURNEY": "Da primeira conversa ao pagamento.",
+      "TERMS": "Termos de uso",
+      "PRIVACY": "Política de privacidade",
+      "STAGES": {
+        "SERVICE": "Atendimento",
+        "DEAL": "Negociação",
+        "PROPOSAL": "Proposta",
+        "PAYMENT": "Pagamento",
+        "FINANCE": "Financeiro"
+      }
     },
     "SAML": {
       "LABEL": "Entrar com SSO",

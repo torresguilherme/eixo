@@ -120,15 +120,23 @@ RSpec.describe Shopify::SignupService do
         expect(pending_installation).not_to have_received(:consume!)
       end
 
-      it 'rejects an email that already belongs to a Chatwoot user before claiming the install' do
+      it 'releases a valid install when the email already belongs to a Chatwoot user' do
         create(:user, email: email)
-        expect(Shopify::PendingInstallation).not_to receive(:claim)
 
         expect do
           shopify_account_builder.perform
         end.to raise_error(CustomExceptions::Account::UserExists)
           .and not_change(Account, :count)
           .and not_change(Integrations::Hook, :count)
+
+        expect(pending_installation).to have_received(:release!)
+      end
+
+      it 'rejects an invalid installation even if the email already belongs to a Chatwoot user' do
+        create(:user, email: email)
+        allow(Shopify::PendingInstallation).to receive(:claim).and_raise(Shopify::PendingInstallation::InvalidToken)
+
+        expect { shopify_account_builder.perform }.to raise_error(Shopify::PendingInstallation::InvalidToken)
       end
 
       it 'rolls back and releases the claim when the Shopify shop is already connected' do

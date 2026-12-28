@@ -119,6 +119,7 @@ class User < ApplicationRecord
   # rubocop:enable Rails/HasManyOrHasOneDependent
 
   before_validation :set_password_and_uid, on: :create
+  after_update :activate_hosted_demo, if: :confirmed_during_update?
   after_destroy :remove_macros
   after_save :sync_user_sessions, if: :saved_change_to_tokens?
 
@@ -127,6 +128,16 @@ class User < ApplicationRecord
   before_validation do
     self.email = email.try(:downcase)
   end
+
+  def confirmed_during_update?
+    saved_change_to_confirmed_at?(from: nil) && confirmed?
+  end
+
+  def activate_hosted_demo
+    HostedDemo.find_by(user_id: id)&.activate!
+  end
+
+  private :confirmed_during_update?, :activate_hosted_demo
 
   def send_devise_notification(notification, *)
     mailer_params = { account: Current.account }
@@ -202,6 +213,9 @@ class User < ApplicationRecord
   end
 
   def devise_will_save_change_to_email?
+    # The anonymous request validates syntax separately. Only the worker checks email availability.
+    return false if validation_context == :web_signup
+
     will_save_change_to_email?
   end
 

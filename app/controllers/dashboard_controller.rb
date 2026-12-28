@@ -49,7 +49,7 @@ class DashboardController < ActionController::Base
   end
 
   def set_global_config
-    @global_config = GlobalConfig.get(*GLOBAL_CONFIG_KEYS).merge(app_config)
+    @global_config = GlobalConfig.get(*GLOBAL_CONFIG_KEYS).merge(app_config, hosted_demo_config)
   end
 
   def set_dashboard_scripts
@@ -92,6 +92,13 @@ class DashboardController < ActionController::Base
       ALLOWED_LOGIN_METHODS: allowed_login_methods,
       ACTIVE_PLATFORM_BANNERS: active_platform_banners,
       ACTIVE_FEATURE_ANNOUNCEMENTS: active_feature_announcements
+    }
+  end
+
+  def hosted_demo_config
+    {
+      HOSTED_DEMO_INSTANCE: HostedDemo::Configuration.enabled?,
+      HOSTED_DEMO_SIGNUP: HostedDemo::Configuration.signup_enabled?
     }
   end
 

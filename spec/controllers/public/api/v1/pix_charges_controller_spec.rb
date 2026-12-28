@@ -12,6 +12,8 @@ RSpec.describe 'Public Pix charge', type: :request do
       expect(response.body).to include('br.gov.bcb.pix')
       expect(response.body).to include('id="pix-qr-code"')
       expect(response.body).to include('data-pix-code="')
+      expect(response.headers.fetch('Cache-Control')).to include('no-store')
+      expect(response.headers.fetch('Referrer-Policy')).to eq('no-referrer')
     end
 
     it 'shows the generation time in the account time zone instead of UTC' do

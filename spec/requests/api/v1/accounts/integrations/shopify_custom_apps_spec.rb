@@ -11,6 +11,12 @@ RSpec.describe 'Shopify custom app setup', type: :request do
   let(:install_url) { 'https://admin.shopify.com/store/test-store/oauth/install_custom_app?client_id=test-client&signature=test-signature' }
   let(:configuration) { { shop_domain: shop_domain, client_id: 'test-client', client_secret: client_secret, install_url: install_url } }
 
+  around do |example|
+    with_modified_env FRONTEND_URL: 'http://localhost:3000' do
+      example.run
+    end
+  end
+
   before do
     account.disable_features!('shopify_integration')
     account.enable_features!('shopify_custom_apps')
