@@ -469,3 +469,33 @@ A nota comercial de **6,3/10** da candidata e **5,9/10** da beta.25 publicada us
 - **PR preparado**. Título proposto `fix(beta): fechar bloqueadores da candidata 0.8.0-beta.26`. Descrição proposta na seção G, acrescida da suspensão do PDF e da preservação da revisão indexada. Teste pelo navegador em ambiente fictício com envio de proposta, aceite, dois Pix e retomada operacional. O registro operacional e os resultados ficam neste documento. O bloco `Closes` depende do ticket real do Linear. O plugin está disponível, com conexão pendente. Nenhuma CI remota foi atribuída à candidata. Os PRs #63, #65 e #66 seguem intactos.
 - **Publicação preparada**. Regularizar primeiro a informação pública da versão beta.25 em uso, com a tag existente, pré-release, README, site, changelog e checagem de links e conteúdo da política. O procedimento está em [PUBLICACAO.md](PUBLICACAO.md). As [notas da beta.26](release-notes/v0.8.0-beta.26.md) e o changelog permanecem locais até o corte autorizado.
 - **Ponto exato para continuidade**. Worktree `eixo-auditoria-comercial`. Branch `audit/prontidao-comercial-eixo-20261226`. Candidata executável `4764f48d7e` e imagem da seção L. Bancada final `eixo-b26-4764-web` e `eixo-b26-4764-worker` no proxy de loopback 34982. Capturas e logs em `%TEMP%/eixo-b26-4764/` e `%TEMP%/eixo-b26-40a/`. Os quatro relatórios iniciais do RSpec completo são `rspec-shard-0.json` a `rspec-shard-3.json` na segunda pasta. A rechecagem está em `rspec-rechecked-4764.json`. Usar o ticket autorizado do Linear para o PR e a CI da revisão apresentada. Continuar a matriz pelas linhas sem execução e validar o relay, o ingress e a recuperação no ambiente piloto autorizado antes de convidar uma empresa.
+
+
+## M. Retomada em 28/12/2026
+
+O HEAD recuperado era `45d2c87fe5`. O build reportado como interrompido já estava concluído.
+A imagem da seção L, `4764f48d7e`, voltou a iniciar na bancada original e respondeu beta.26,
+Postgres e Redis em `ok`. Os quatro relatórios RSpec, a rechecagem de 17 exemplos, o log do build
+e as jornadas de vendedor e Secretária foram recuperados. Os dois snapshots com alterações apenas
+de fim de linha permanecem fora dos commits.
+
+A consulta de 28/12 ao mantenedor encontrou uma correção publicada em 27/12. `pdf-reader`
+**2.18.0** corrige o advisory alto `GHSA-ch63-h7wf-rxf2` (CVE-2026-159134) e os avisos
+`GHSA-8pfq-4m37-x9h7` e `GHSA-gw54-prvv-3882`. A beta.25 usa 2.17.0 e permanece afetada.
+A suspensão foi adequada quando aplicada. A revisão `0386bd33475cee9fabb006458a87e0784390eeaa`
+fixa a dependência corrigida, restaura a importação de texto de PDF e mantém a seleção da última
+revisão e a proteção contra repetir uma tarefa concluída. A reextração é manual para arquivos
+já armazenados. O worker faz a detecção por conteúdo. A atividade automática de IA segue pausada.
+[Advisory](https://github.com/yob/pdf-reader/security/advisories/GHSA-ch63-h7wf-rxf2) ·
+[Changelog do leitor](https://raw.githubusercontent.com/yob/pdf-reader/v2.18.0/CHANGELOG).
+
+A API pública informou beta.25, o site informou beta.21, e a API de releases retornou 404 para
+a beta.25. A consulta pelo head do PR retornou lista vazia. O plugin Linear continua disponível
+para instalação, sem conexão nesta sessão. O roteiro de regularização da seção L continua válido.
+
+**Ponto de retomada.** Build oficial `eixo-b26-audit:0386bd3347` em execução. Log em
+`%TEMP%/eixo-b26-official-0386bd3347.log`. Os ensaios da revisão e snapshots de teste ficam em
+`%TEMP%/eixo-b26-0386/`. A bancada nova usa a rede interna `eixo-b26-40a`, a cópia Postgres
+`eixo_b26_0386_restore`, a cópia de armazenamento `eixo-b26-0386-storage`, Redis dedicado
+e loopback 34983. O teste RSpec usa outro Postgres e outro Redis. A limpeza por nomes grava o
+inventário, a lista de remoções e os logs em `%TEMP%/eixo-b26-docker-cleanup-20261228/`.
