@@ -57,12 +57,17 @@ RSpec.describe 'Account enumeration', type: :request do
       allow(Account::SignUpEmailValidationService).to receive(:new).and_return(validation)
     end
 
-    it 'answers an address in use like a new one and creates nothing' do
+    it 'answers both addresses before creating a user or issuing recovery' do
       expect(sign_up('Someone@acme.test')).to eq([200, { 'email' => 'Someone@acme.test' }])
 
       email = existing.email.upcase
       expect { expect(sign_up(email)).to eq([200, { 'email' => email }]) }.to not_change(Account, :count).and not_change(User, :count)
       expect(response.headers['access-token']).to be_nil
+      expect(existing.reload.reset_password_token).to be_nil
+
+      with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true' do
+        perform_enqueued_jobs(only: Account::WebSignupJob)
+      end
       expect(existing.reload.reset_password_token).to be_present
     end
 
