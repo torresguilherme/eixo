@@ -92,8 +92,28 @@ restaure `banco.dump` com `pg_restore --exit-on-error` em um banco vazio e
 `anexos.tar` em um volume novo com os serviços de teste parados. Trate a
 configuração como segredo e use configurações isoladas sem destinos de produção.
 
-Na VPS ficam as 7 cópias mais recentes, em `/opt/eixo-app/backups`. Os anexos
-ficam no volume `eixo_storage`. Para restaurar um backup do banco:
+Para o ensaio, use um contêiner PostgreSQL de laboratório, um nome de banco
+novo e um volume novo. Use uma imagem local confiável com `tar`.
+
+```bash
+./deploy/app/backup-completo.sh verificar "$BACKUP" "$PG_LAB"
+docker exec "$PG_LAB" createdb -U postgres -T template0 "$BANCO_LAB"
+docker exec -i "$PG_LAB" pg_restore --exit-on-error -U postgres -d "$BANCO_LAB" < "$BACKUP/banco.dump"
+docker volume create "$STORAGE_LAB"
+docker run --rm -i --network none \
+  --mount "type=volume,source=$STORAGE_LAB,target=/restore" \
+  --entrypoint tar "$IMAGEM_COM_TAR" -C /restore -xf - < "$BACKUP/anexos.tar"
+```
+
+Antes de executar, confira que `STORAGE_LAB` ainda não existe e que o destino é
+o laboratório. Inicie web e worker com Redis dedicado, env fictício e a rede
+isolada. Valide a leitura dos registros e o checksum de anexos. Registre o
+tempo entre o início da recuperação e a conclusão da fumaça, além da idade do
+último conjunto íntegro.
+
+O backup legado guarda as sete cópias de banco mais recentes em
+`/opt/eixo-app/backups`. Os anexos ficam no volume `eixo_storage`. A restauração
+em produção abaixo requer a janela aprovada e o plano de recuperação dos anexos.
 
 ```bash
 ssh -i ~/.ssh/eixo_vps root@66.94.114.136

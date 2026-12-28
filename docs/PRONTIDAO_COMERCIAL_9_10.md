@@ -177,6 +177,10 @@ As decisões que exigem o proprietário são confirmar o ticket Linear e o envio
 autorizar a caixa e relay de teste com acesso por cofre, confirmar a regularização pública
 da beta.25, aprovar retenção e destinos de logs e backups e, depois dos gates, a janela.
 
+O pré-voo de publicação conferiu a beta.25 pelo /api, a tag anotada e a presença do
+changelog e das notas na main. A mesma verificação recusou a revisão da beta.26 como
+origem da tag beta.25. Nenhuma release, execução remota ou mudança no site foi disparada.
+
 Evidências locais da rodada em `%TEMP%/eixo-9-20261228/`. O pacote da beta.26 de entrada e
 suas evidências permanecem preservados. O próximo passo remoto é abrir o PR vinculado ao
 ticket após autorização e executar `gh pr checks NUMERO --watch` para o head enviado.

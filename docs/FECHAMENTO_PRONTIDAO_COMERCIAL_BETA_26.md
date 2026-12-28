@@ -1,5 +1,8 @@
 # Fechamento da prontidão comercial — candidata 0.8.0-beta.26
 
+A auditoria de continuidade e o build canônico posterior estão registrados em
+[Prontidão comercial do EIXO CRM](PRONTIDAO_COMERCIAL_9_10.md).
+
 **Atualização de 28/12/2026.** A seção N registra a imagem final desta rodada. As seções anteriores preservam o histórico e identificam as revisões ensaiadas.
 
 **Decisão em 26/12/2026:** a beta.25 continua em produção. A beta.26 é uma
