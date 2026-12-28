@@ -541,3 +541,22 @@ revisão indexada. Convites e recuperação usam SMTP de captura.
 
 Preencher com o ticket Linear confirmado e vincular este relatório. CI remota e homologação
 do ambiente piloto continuam como critérios de aceite.
+
+
+### Revisão candidata em homologação
+
+O RSpec focado de `c25f0292c1` executou 580 exemplos. A única falha foi a asserção nova de
+ingestão PDF, que chamou `ready?` em um modelo com estado armazenado em string. O commit
+`5a9e35c453429c9cd1d870ee30fd4756e192ba85` corrige o teste para ler esse estado. A aplicação,
+o schema e os locks são idênticos em relação a `c25f0292c1`. O build oficial com o SHA corrigido
+é `eixo-b26-audit:5a9e35c453`, com log em `%TEMP%/eixo-b26-official-5a9e35c453.log`.
+A bancada e os resultados da rechecagem continuam em `%TEMP%/eixo-b26-c25/`.
+
+Vitest completo com Node 24.22.1 e o `TZ=UTC` do projeto passou 6.336/6.336. A tentativa com
+Node 26 registrou 84 falhas e um erro fora de exemplo. A rodada com Node 24, sem `TZ=UTC`,
+registrou 24 falhas em cenários de data e fuso. RuboCop do snapshot LF passou em 42 arquivos.
+Uma execução inicial com CRLF tinha indicado oito ocorrências de final de linha.
+
+A limpeza por nomes removeu mais 13 contêineres de teste encerrados após arquivar logs. A soma
+desta sessão até esse ponto é 12.456.480.768 bytes de camadas graváveis. O inventário confirma
+os 14 serviços ativos antes da limpeza e todos os volumes preexistentes.
