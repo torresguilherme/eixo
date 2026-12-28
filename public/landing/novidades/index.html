@@ -34,7 +34,53 @@
 
     <div class="ex-novas">
       <!-- novidades:inicio (gerado por script/publico/sincronizar.mjs) -->
-      <details class="ex-nova" id="v0.8.0-beta.21" open>
+      <details class="ex-nova" id="v0.8.0-beta.25" open>
+        <summary>
+          <span class="ex-nova-titulo"><b>0.8.0-beta.25</b> <time datetime="2026-12-24">24/12/2026</time></span>
+          <span class="ex-nova-resumo">Credenciais protegidas, uso responsável do WhatsApp com limites, consentimento e pausa por falhas, e novas telas de acesso.</span>
+        </summary>
+        <div class="ex-nova-corpo">
+<p>Esta pré-release protege as credenciais dos canais, ajuda a usar o WhatsApp com responsabilidade e renova as telas de acesso.</p>
+<h3>Antes de usar</h3>
+<ul>
+<li><strong>Nenhum limite de envio vem ligado.</strong> A única regra ativa é a pausa do canal depois de cinco falhas seguidas do próprio canal.</li>
+<li><strong>As credenciais aparecem mascaradas.</strong> Para trocar uma chave, digite a nova. Se só precisar salvar outra coisa, deixe como está.</li>
+<li><strong>O link de confirmação de e-mail vale por três dias.</strong> Quem tiver um link antigo pode pedir outro na própria tela.</li>
+<li><strong>O agente de IA continua desligado.</strong> As betas 22, 23 e 24 foram experimentos do agente e não fazem parte desta versão.</li>
+</ul>
+<h3>WhatsApp</h3>
+<ul>
+<li>Cada canal mostra se a conexão é oficial ou não oficial.</li>
+<li>A aba <strong>Conexão e envios</strong> traz o estado da conexão e quantas mensagens foram tentadas, aceitas, entregues, recusadas e retidas no dia. Campanhas, automações e pesquisas de satisfação entram na conta.</li>
+<li>Você pode limitar comunicações por dia, novos contatos e horário, e pausar os envios.</li>
+<li>O canal pausa sozinho quando a credencial, a conexão ou o provedor falham várias vezes. Números sem WhatsApp não causam pausa.</li>
+<li>O guia de boas práticas está na conexão por QR Code, na configuração do canal e no menu do perfil, e também <a href="https://eixocrm.cv/boas-praticas-whatsapp/">no site</a>.</li>
+</ul>
+<p>A conexão por QR Code não é oficial. Ela pode ficar instável, contrariar os termos do WhatsApp e levar ao bloqueio do número. Os controles do EIXO ajudam a organizar os envios, mas <strong>não garantem</strong> que isso não aconteça. Para operações críticas, recomendamos a API oficial.</p>
+<h3>Consentimento</h3>
+<ul>
+<li>A ficha do contato guarda quem autorizou, quem recusou e quem não deve ser contatado, com histórico.</li>
+<li>Quem responde &quot;sair&quot;, &quot;me tira dessa lista&quot; ou algo parecido deixa de receber campanhas e automações. O atendimento continua se a pessoa escrever.</li>
+</ul>
+<h3>Acesso</h3>
+<p><img src="https://raw.githubusercontent.com/torresguilherme/eixo/main/public/landing/assets/tela-login.webp" alt="Nova tela de entrada do EIXO" loading="lazy"></p>
+<ul>
+<li>Novas telas para entrar, criar conta, recuperar senha e confirmar e-mail, no computador e no celular.</li>
+<li>Cada erro diz o que houve: senha incorreta, falta de conexão, excesso de tentativas ou link vencido.</li>
+<li>As telas não revelam se um e-mail tem conta.</li>
+</ul>
+<h3>Segurança</h3>
+<ul>
+<li>Credenciais de canais e integrações podem ser guardadas cifradas. Em servidores que já existem, um administrador ativa isso depois da atualização: <a href="https://github.com/torresguilherme/eixo/blob/main/docs/CRIPTOGRAFIA_CREDENCIAIS.md">como fazer</a>.</li>
+<li>O endereço e a sessão da conexão por QR Code só vêm do servidor.</li>
+<li>Resta uma exceção na auditoria de dependências, de severidade baixa, com revisão até 21/01/2027.</li>
+</ul>
+<h3>Atualização</h3>
+<p>Uma migração, que só cria quatro tabelas. Para voltar à beta.21 sem ter ativado a criptografia, troque só a imagem. Se já ativou, use <code>./deploy/app/atualizar.sh --voltar</code>: <a href="https://github.com/torresguilherme/eixo/blob/main/docs/BETA_25_PUBLICACAO_CONTROLADA.md">procedimento</a>.</p>
+<p><a href="https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.25">Ver a versão 0.8.0-beta.25 no GitHub</a></p>
+        </div>
+      </details>
+      <details class="ex-nova" id="v0.8.0-beta.21">
         <summary>
           <span class="ex-nova-titulo"><b>0.8.0-beta.21</b> <time datetime="2026-12-23">23/12/2026</time></span>
           <span class="ex-nova-resumo">Segurança financeira: permissões e histórico no Financeiro, valores consistentes, Salesbot em página própria e avaliação do agente de IA com modelo real.</span>
