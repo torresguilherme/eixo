@@ -54,6 +54,7 @@ gem 'csv-safe'
 gem 'rubyzip', '~> 3.7', require: false
 # Read the text of PDF knowledge-base documents. Pure Ruby (no system binary),
 # MIT; pages without extractable text are reported as a scanned file.
+gem 'pdf-reader', '~> 2.18.0', require: false
 
 ##-- for active storage --##
 gem 'aws-sdk-s3', require: false
@@ -97,7 +98,7 @@ gem 'rails-i18n', '~> 8.1'
 # two-factor authentication
 gem 'devise-two-factor', '>= 5.0.0'
 # authorization
-gem 'jwt', '~> 2.10', '>= 2.10.3'
+gem 'jwt', '~> 2.10', '>= 2.10.4'
 gem 'pundit'
 
 # super admin

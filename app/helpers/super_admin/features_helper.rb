@@ -7,12 +7,13 @@ module SuperAdmin::FeaturesHelper
 
   def self.plan_details
     plan = ChatwootHub.pricing_plan
-    quantity = ChatwootHub.pricing_plan_quantity
+    plan_name = ERB::Util.html_escape(plan.titleize)
 
     if plan == 'premium'
-      I18n.t('super_admin.settings.plan_details.agents', plan: plan.titleize, quantity: quantity)
+      quantity = ERB::Util.html_escape(ChatwootHub.pricing_plan_quantity)
+      I18n.t('super_admin.settings.plan_details.agents', plan: plan_name, quantity: quantity)
     else
-      I18n.t('super_admin.settings.plan_details.edition', plan: plan.titleize)
+      I18n.t('super_admin.settings.plan_details.edition', plan: plan_name)
     end
   end
 

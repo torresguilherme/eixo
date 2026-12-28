@@ -1,5 +1,13 @@
 # Fechamento da prontidão comercial — candidata 0.8.0-beta.26
 
+O rastreamento vigente usa GitHub Issues e Pull Requests. Os registros datados abaixo
+retratam o estado da auditoria no momento de cada rodada.
+
+A auditoria de continuidade e o build canônico posterior estão registrados em
+[Prontidão comercial do EIXO CRM](PRONTIDAO_COMERCIAL_9_10.md).
+
+**Atualização de 28/12/2026.** A seção N registra a imagem final desta rodada. As seções anteriores preservam o histórico e identificam as revisões ensaiadas.
+
 **Decisão em 26/12/2026:** a beta.25 continua em produção. A beta.26 é uma
 candidata local em validação. A demonstração restrita da jornada fictícia segue
 viável. Divulgação ampla, admissão de empresas e cadastro público permanecem bloqueados.
@@ -469,3 +477,256 @@ A nota comercial de **6,3/10** da candidata e **5,9/10** da beta.25 publicada us
 - **PR preparado**. Título proposto `fix(beta): fechar bloqueadores da candidata 0.8.0-beta.26`. Descrição proposta na seção G, acrescida da suspensão do PDF e da preservação da revisão indexada. Teste pelo navegador em ambiente fictício com envio de proposta, aceite, dois Pix e retomada operacional. O registro operacional e os resultados ficam neste documento. O bloco `Closes` depende do ticket real do Linear. O plugin está disponível, com conexão pendente. Nenhuma CI remota foi atribuída à candidata. Os PRs #63, #65 e #66 seguem intactos.
 - **Publicação preparada**. Regularizar primeiro a informação pública da versão beta.25 em uso, com a tag existente, pré-release, README, site, changelog e checagem de links e conteúdo da política. O procedimento está em [PUBLICACAO.md](PUBLICACAO.md). As [notas da beta.26](release-notes/v0.8.0-beta.26.md) e o changelog permanecem locais até o corte autorizado.
 - **Ponto exato para continuidade**. Worktree `eixo-auditoria-comercial`. Branch `audit/prontidao-comercial-eixo-20261226`. Candidata executável `4764f48d7e` e imagem da seção L. Bancada final `eixo-b26-4764-web` e `eixo-b26-4764-worker` no proxy de loopback 34982. Capturas e logs em `%TEMP%/eixo-b26-4764/` e `%TEMP%/eixo-b26-40a/`. Os quatro relatórios iniciais do RSpec completo são `rspec-shard-0.json` a `rspec-shard-3.json` na segunda pasta. A rechecagem está em `rspec-rechecked-4764.json`. Usar o ticket autorizado do Linear para o PR e a CI da revisão apresentada. Continuar a matriz pelas linhas sem execução e validar o relay, o ingress e a recuperação no ambiente piloto autorizado antes de convidar uma empresa.
+
+
+## M. Retomada em 28/12/2026
+
+O HEAD recuperado era `45d2c87fe5`. O build reportado como interrompido já estava concluído.
+A imagem da seção L, `4764f48d7e`, voltou a iniciar na bancada original e respondeu beta.26,
+Postgres e Redis em `ok`. Os quatro relatórios RSpec, a rechecagem de 17 exemplos, o log do build
+e as jornadas de vendedor e Secretária foram recuperados. Os dois snapshots com alterações apenas
+de fim de linha permanecem fora dos commits.
+
+A consulta de 28/12 ao mantenedor encontrou uma correção publicada em 27/12. `pdf-reader`
+**2.18.0** corrige o advisory alto `GHSA-ch63-h7wf-rxf2` (CVE-2026-159134) e os avisos
+`GHSA-8pfq-4m37-x9h7` e `GHSA-gw54-prvv-3882`. A beta.25 usa 2.17.0 e permanece afetada.
+A suspensão foi adequada quando aplicada. A revisão `0386bd33475cee9fabb006458a87e0784390eeaa`
+fixa a dependência corrigida, restaura a importação de texto de PDF e mantém a seleção da última
+revisão e a proteção contra repetir uma tarefa concluída. A reextração é manual para arquivos
+já armazenados. O worker faz a detecção por conteúdo. A atividade automática de IA segue pausada.
+[Advisory](https://github.com/yob/pdf-reader/security/advisories/GHSA-ch63-h7wf-rxf2) ·
+[Changelog do leitor](https://raw.githubusercontent.com/yob/pdf-reader/v2.18.0/CHANGELOG).
+
+A API pública informou beta.25, o site informou beta.21, e a API de releases retornou 404 para
+a beta.25. A consulta pelo head do PR retornou lista vazia. O plugin Linear continua disponível
+para instalação, sem conexão nesta sessão. O roteiro de regularização da seção L continua válido.
+
+**Ponto de retomada.** Build oficial `eixo-b26-audit:0386bd3347` em execução. Log em
+`%TEMP%/eixo-b26-official-0386bd3347.log`. Os ensaios da revisão e snapshots de teste ficam em
+`%TEMP%/eixo-b26-0386/`. A bancada nova usa a rede interna `eixo-b26-40a`, a cópia Postgres
+`eixo_b26_0386_restore`, a cópia de armazenamento `eixo-b26-0386-storage`, Redis dedicado
+e loopback 34983. O teste RSpec usa outro Postgres e outro Redis. A limpeza por nomes grava o
+inventário, a lista de remoções e os logs em `%TEMP%/eixo-b26-docker-cleanup-20261228/`.
+
+
+### Segunda correção de dependência
+
+A base Ruby Advisory DB `7737a8abc8ddce851098c502e4050683ef1fd113` encontrou três avisos para
+Nokogiri 1.19.7 (`GHSA-6hw9-9f4r-6qjx`, `GHSA-gqcm-cgjr-rj43` e `GHSA-m2m9-x8hc-cr69`).
+O portal e a importação do Intercom usam o parser HTML5. `c25f0292c1428df3ef0256171e184b4d63f3b1fe`
+atualiza apenas as quatro variantes de plataforma de Nokogiri para 1.19.8. Ruby e pnpm retornaram
+zero avisos nos locks resultantes, considerando a exceção JWT já registrada. A auditoria não
+abrange o sistema operacional da imagem. O build oficial de `0386bd3347` foi interrompido em
+favor do build com as duas correções. O pacote anterior completo, `4764f48d7e`, segue armazenado.
+[Advisory HTML5](https://github.com/sparklemotion/nokogiri/security/advisories/GHSA-gqcm-cgjr-rj43).
+
+**Ponto de retomada atualizado.** A revisão a empacotar e homologar é `c25f0292c1`.
+Log do build em `%TEMP%/eixo-b26-official-c25f0292c1.log`, relatórios em `%TEMP%/eixo-b26-c25/`.
+O dump fictício foi restaurado no contêiner Postgres dedicado `eixo-b26-0386-pg`. Rails e Sidekiq
+usam a mesma rede interna, Redis dedicado e proxy 34983. A bateria Ruby tem snapshot LF e banco
+de teste descartável em memória, separado da restauração e da produção. ESLint passou com
+zero erros e 791 avisos em 3.021 arquivos do dashboard, cuja árvore é idêntica à da revisão do lock.
+
+A limpeza retirou 27 contêineres de teste encerrados do escopo beta.26, com logs arquivados.
+As camadas graváveis medidas somaram 9.007.357.952 bytes, cerca de 9,0 GB adicionais e
+10,2 GB acumulados com a rodada histórica. Nenhum dos volumes do inventário inicial desapareceu.
+A cifra segue desligada no registro operacional. A nota e o parecer da seção L continuam aplicáveis
+como comparação comercial de evidências até o fechamento das reexecuções.
+
+### Descrição atualizada para o PR
+
+A beta.26 corrige a transição de propostas enviadas, a conciliação concorrente e o retorno da
+aplicação após indisponibilidade de banco ou fila. Atualiza os leitores PDF e HTML e preserva
+documentos e revisões anteriores da base de conhecimento. O roteiro de publicação passa a conferir
+a versão em produção e as informações públicas antes do anúncio.
+
+**Como verificar.** No laboratório fictício, enviar e aceitar uma proposta, registrar uma entrada
+Pix simulada duas vezes em paralelo e conferir um único lançamento. Restaurar banco e anexo,
+entrar como operador e retomar o atendimento. Importar um PDF benigno com texto e conferir a
+revisão indexada. Convites e recuperação usam SMTP de captura.
+
+**Closes**
+
+Preencher com o ticket Linear confirmado e vincular este relatório. CI remota e homologação
+do ambiente piloto continuam como critérios de aceite.
+
+
+### Revisão candidata em homologação
+
+O RSpec focado de `c25f0292c1` executou 580 exemplos. A única falha foi a asserção nova de
+ingestão PDF, que chamou `ready?` em um modelo com estado armazenado em string. O commit
+`5a9e35c453429c9cd1d870ee30fd4756e192ba85` corrige o teste para ler esse estado. A aplicação,
+o schema e os locks são idênticos em relação a `c25f0292c1`. O build oficial com o SHA corrigido
+é `eixo-b26-audit:5a9e35c453`, com log em `%TEMP%/eixo-b26-official-5a9e35c453.log`.
+A bancada e os resultados da rechecagem continuam em `%TEMP%/eixo-b26-c25/`.
+
+Vitest completo com Node 24.22.1 e o `TZ=UTC` do projeto passou 6.336/6.336. A tentativa com
+Node 26 registrou 84 falhas e um erro fora de exemplo. A rodada com Node 24, sem `TZ=UTC`,
+registrou 24 falhas em cenários de data e fuso. RuboCop do snapshot LF passou em 42 arquivos.
+Uma execução inicial com CRLF tinha indicado oito ocorrências de final de linha.
+
+A limpeza por nomes removeu mais 13 contêineres de teste encerrados após arquivar logs. A soma
+desta sessão até esse ponto é 12.456.480.768 bytes de camadas graváveis. O inventário confirma
+os 14 serviços ativos antes da limpeza e todos os volumes preexistentes.
+
+
+## N. Homologação local de 28/12/2026
+
+### Imagem e ambiente
+
+| Campo | Resultado |
+| --- | --- |
+| Revisão executável | `5a9e35c453429c9cd1d870ee30fd4756e192ba85` |
+| Imagem | `eixo-b26-audit:5a9e35c453`, Linux amd64 |
+| Índice OCI | `sha256:dcbd3a433d1afec293d7d0801bf9965ebcc164bfc35d7d37abf532c5ebc61612` |
+| Manifesto amd64 | `sha256:a35d8976da4d6edda1f65aad24adbc562819dedaf9b686ae90722b0f81a99aca` |
+| Identidade em execução | O rótulo OCI, `/app/.git_sha` e o digest de Rails e Sidekiq correspondem à imagem. `/api` informou `0.8.0-beta.26`. |
+| Assets | 272 entradas e 279 arquivos referenciados pelo Vite. Zero arquivos ou importações ausentes. Dashboard aberto pelo Chromium. |
+| Dependências instaladas | `pdf-reader` 2.18.0, Nokogiri 1.19.8 e Puma 7.2.5. O build oficial concluiu com dez avisos preexistentes de sintaxe e avisos de tamanho de chunks do Vite. |
+
+O Docker Desktop estava desligado. Após iniciá-lo, a fumaça foi executada na rede interna
+`eixo-b26-40a`. Postgres e Redis da candidata usam os contêineres isolados `eixo-b26-0386-pg`
+e `eixo-b26-0386-redis`. Rails e Sidekiq usaram `eixo-b26-0386-web` e `eixo-b26-0386-worker`,
+com proxy `127.0.0.1:34983`. O restore usou dump e armazenamento fictícios. Não houve mudança de
+imagem ou parâmetros na produção.
+
+### Resultados verificados
+
+- **RSpec completo.** O snapshot `c25f0292c1` executou **11.005 exemplos**, com **duas falhas e duas pendências**. A aplicação e os locks são idênticos aos de `5a9e35c453`. A asserção incorreta de estado do PDF foi corrigida e a bateria de conhecimento da revisão final passou **49/49**. A expectativa de um intervalo de uma hora oscilou para 3.602 s sob carga. O exemplo passou **3/3** quando repetido isoladamente no snapshot final. As duas pendências são do módulo Enterprise ausente nesta edição. O focado de 580 exemplos teve a mesma falha de asserção de PDF. Os relatórios integrais e as rechecagens ficam em `%TEMP%/eixo-b26-c25/`.
+- **Frontend e publicação.** Vitest **6.336/6.336**, em 726 arquivos, usando Node 24.22.1 e UTC. ESLint do escopo completo de `pnpm eslint` cobriu **3.022 arquivos, zero erros e 791 avisos**. RuboCop **42 arquivos sem ocorrências** no snapshot de aplicação e rechecagem limpa do spec corrigido. Os nove testes de publicação passaram. Auditoria pnpm retornou zero avisos. Ruby Advisory DB `7737a8abc8ddce851098c502e4050683ef1fd113` retornou zero, considerando a exceção JWT de baixa gravidade `GHSA-gp6v-qjfx-hrxc`. A auditoria do sistema operacional da imagem segue pendente.
+- **Casa Ipê na imagem exata.** Proposta de R$ 18.000,00, endereço inválido preservando Rascunho, envio confirmado mudando para Enviada, aceite e geração de PDF. A captura SMTP confirmou a transição após envio aceito. A recusa de conexão do relay fictício preservou Rascunho. Dois callbacks concorrentes retornaram HTTP 200 e produziram uma receita de R$ 5.000,00. O saldo de R$ 13.000,00 foi liquidado em receita única. Despesa de R$ 349,90, estorno concorrente de R$ 100,00, cancelamento e exportação CSV passaram. Zero ocorrências literais dos tokens fictícios nos logs Rails verificados. O ingress e APM de produção seguem pendentes.
+- **Permissões e isolamento.** Dois tenants, leitura, conciliação de Pix já pago, exportação e escrita foram verificados na API. A revogação de privilégios passou na mesma sessão. O vendedor opera pagamentos vinculados ao negócio conforme a política de visibilidade. Marcar Pix manualmente como pago segue reservado ao administrador. O cenário Secretária confirmou callbacks idempotentes e o lançamento único fictício de R$ 250,50.
+- **Restauração e retorno.** Migração, login, conversa, automação e download do anexo passaram na cópia restaurada. Com Redis parado, `/health` respondeu 200 e `/api` excedeu o limite de oito segundos da sonda. Após reiniciar Redis, Sidekiq leu os dois trabalhos persistidos e indexou PDF de texto e TXT. Com Postgres parado, liveness continuou 200 e readiness falhou. Após recuperação, banco e fila voltaram a `ok`, com o mesmo contêiner Rails e zero reinícios. O checksum do anexo e a leitura da credencial fictícia conferiram. Chromium voltou a autenticar e a abrir a conversa restaurada. Após aguardar o boot do contêiner de rollback, a beta.25 autenticou e leu conversa, anexo e financeiro sobre o banco migrado.
+- **Acesso e SMTP.** Convite, confirmação de e-mail, recuperação, redefinição e alerta administrativo passaram com o relay de captura. A unificação do cadastro iguala a resposta e o trabalho de derivação de senha para endereço novo e existente. A equivalência temporal ponta a ponta segue sem comprovação. Cadastro público fechado. O piloto precisa do relay autorizado e de uma caixa de teste controlada, com remetente, host, porta, TLS e autenticação no web e no Sidekiq. Priorizar a cota de uma conta ou relay existente. Conferir SPF, DKIM e DMARC quando exigidos, possíveis configurações antigas no Super Admin e os destinos públicos de termos e privacidade. A entrega real continua pendente. [Configuração detalhada](auditoria-prontidao-comercial/ACESSO_E_SMTP_BETA_26.md).
+- **PDF e cifra.** A importação de PDFs de texto está disponível na candidata com 2.18.0, após suspensão temporária na rodada inicial. Arquivos e revisões existentes foram preservados. O reprocessamento de arquivo indexado é explícito. PDF digitalizado ou protegido continua com recusa explicada na UI. A beta.25 publicada segue com o leitor 2.17.0 e o lock de Nokogiri 1.19.7. A gravação cifrada da hospedagem permanece desligada conforme o registro de operação. O conteúdo da política pública ainda precisa acompanhar a configuração efetiva.
+
+### Armazenamento e CI
+
+Foram removidos **47 contêineres encerrados de teste**, com logs e relatórios preservados. As
+camadas graváveis liberadas somaram **15,412 GB**. O cache privado medido caiu de **8,263 GB a
+zero**. O BuildKit removeu referências para 16,23 GB de cache ao todo, incluindo camadas
+compartilhadas com imagens. A soma conservadora é de **23,7 GB** recuperados no Docker nesta
+rodada e **aproximadamente 24,9 GB acumulados** com a limpeza histórica. O VHDX do Windows
+permaneceu com 77,59 GB. A liberação reportada é do armazenamento interno do Docker.
+O inventário preservou os volumes existentes, os serviços ativos, os ambientes experimentais e
+as imagens da produção, do rollback e da candidata. [Inventário local de retomada](#m-retomada-em-28122026).
+
+O PR está preparado e aguarda ticket do Linear. A consulta por PR desta branch retornou vazia.
+Os PRs #63, #65 e #66 continuam abertos e em rascunho. CI de GitHub segue sem execução atribuível
+à candidata. Os resultados locais têm a identificação da revisão e os relatórios listados acima.
+
+### Playwright e matriz final
+
+Os **34 cenários distintos do Playwright** passaram na imagem `5a9e35c453`. Os resultados estão
+em `playwright-essential.json` e `playwright-group-*.json` no diretório da seção N. A primeira
+execução pulou o vendedor por faltar a fixture no ambiente novo. A repetição em proxy compartilhado
+recebeu a proteção de excesso de tentativas de login. Em proxies de loopback separados, com o mesmo
+limite de login, passaram o vendedor, as listas, os controles, as visões salvas do CRM, login,
+onboarding, criação de inbox e as telas da Secretária. Os proxies temporários foram removidos após
+o ensaio. A bancada da candidata permanece disponível na porta 34983.
+
+| Resultado | Ações |
+| --- | ---: |
+| Aprovada | 39 |
+| Aprovada com ressalvas | 80 |
+| Reprovada | 2 |
+| Não executada nesta rodada | 37 |
+| Dependente de integração externa | 10 |
+| Temporariamente indisponível | 2 |
+| Total | 170 |
+
+- **Classificação** 170/170 (100%). **Execução total ou parcial nesta rodada** 121/170 (71,2%).
+  **Aprovação integral** 39/121 (32,2%). **Aprovação com as ressalvas incluídas** 119/121 (98,3%).
+  A união com a beta.25 cobre 157/170 (92,4%), incluindo as ações com execução parcial.
+- Das **13 sem nenhuma execução registrada**, dez dependem de integração externa, uma é experimental
+  indisponível. As duas restantes são a jornada integrada de transferência humana, pausa e
+  consentimento no Salesbot e o ensaio de acessibilidade com zoom, tela física e leitor de tela.
+  Os limites de escopo por ação estão na [matriz consolidada](auditoria-prontidao-comercial/MATRIZ_BETA_26.csv).
+- Na massa com 10.000 contatos e 2.000 conversas, dois atendentes completaram seis leituras
+  simultâneas em 1,8 s e registraram duas notas privadas concorrentes na mesma conversa.
+  Outra conversa fictícia reteve as duas entradas consecutivas de insatisfação e uma nota privada
+  do atendente. A amostra é da API e não fornece p95, capacidade de produção ou medição de clique.
+- As duas reprovações são públicas. O site e o README ainda apontam à beta.21, e a Release
+  beta.25 continua ausente na API do GitHub. A tag anotada `v0.8.0-beta.25` foi lida no remoto e
+  aponta para `b0744f152f9f64fba565c04aed9ea53f6ad0f44c`. A página pública de boas práticas
+  respondeu 404. [Procedimento de regularização](PUBLICACAO.md).
+
+| Prioridade | Situação final |
+| --- | --- |
+| P0 | Zero demonstrados nos ensaios. |
+| P1 | SMTP do piloto sem entrega homologada, política pública divergente do registro de cifra, avisos de PDF e Nokogiri na beta.25, redação Pix no ingress/APM e aceite operacional de recuperação no ambiente piloto. |
+| P2 | Regularização pública da release e dos links, cobertura incompleta do funil em volume maior, limite de login por IP compartilhado, lacunas da matriz e instabilidade temporal observada no RSpec. |
+| P3 | Zero novos confirmados. |
+
+### Parecer e retomada
+
+Usando os pesos da seção K, a melhora em segurança e privacidade de **5,5 para 6,0** na candidata
+reflete os leitores corrigidos e a fronteira financeira verificada. O restante conserva os valores
+daquela tabela. O total ponderado é **6,34/10**, exibido como **6,3/10**. A beta.25 publicada
+conserva **5,9/10**. A amostra de carga é curta e a nota de desempenho permanece 6,0.
+
+| Decisão | Beta.25 publicada | Beta.26 candidata local |
+| --- | --- | --- |
+| Divulgação institucional | Pendente de regularização da release, README, site, changelog e política. | Pendente de publicação autorizada e conferência da versão no ar. |
+| Demonstrações | Sim, em laboratório fictício e com roteiro assistido. | Sim, com a imagem desta seção, dados fictícios, Pix simulados e IA pausada. |
+| Piloto acompanhado | Pendente. | Pendente de relay autorizado, CI remota e aceite do ingress e do plano de recuperação do ambiente piloto. |
+| Cadastro público | Fechado. | Fechado, com equivalência temporal e entrega SMTP real pendentes. |
+| Uso comercial sem acompanhamento | Pendente. | Pendente. |
+| Versão 1.0 | Pendente. | Pendente. |
+
+**Retomada.** Branch `audit/prontidao-comercial-eixo-20261226`, worktree `eixo-auditoria-comercial`.
+A imagem da seção N é o pacote de demonstração isolado. Commits posteriores a `5a9e35c453` nesta
+branch atualizam documentação e matriz. Logs do build, estados de banco, Redis e Sidekiq,
+incluindo o teste de rollback, estão em `%TEMP%/eixo-b26-c25/`. Reutilizar o ticket Linear
+confirmado para abrir PR em rascunho e obter a CI do head apresentado. Regularizar a beta.25
+publicada na etapa autorizada. Executar o mesmo roteiro após qualquer futuro corte ou rollback.
+
+## O. Encerramento retomado em 28/12/2026
+
+A revisão executável herdada `453ce805e9` já incorporava JWT 2.10.4 e retirava a exceção
+GHSA-gp6v-qjfx-hrxc. A sessão recuperou 131 exemplos focados sem falhas naquela revisão.
+A revisão executável final é `9463951439141463799269f5bc98ec8ebfce4859`. A tag local
+`eixo-b26-audit:9463951439` é Linux amd64, índice OCI
+`sha256:2e0fecb8e4772fe18ba3ee5db827b532649055dea0791c2c64dcd0a8d2214682` e manifesto
+`sha256:69ad17e6fc8040cd08986765b14f3eacddd190b46aa127252260e60b6c6a2b13`. O build
+incremental conserva dependências e assets homologados. A CI deve construir a receita
+canônica do repositório. RuboCop dos seis Ruby alterados sem ocorrências. RSpec focado
+no cadastro e identidade passou 109/109 com MFA configurada no laboratório. A segunda bateria
+passou 114/114 em autenticação, sessões, confirmação, recuperação e base de conhecimento. A imagem
+confirmou `0.8.0-beta.26`, saúde de banco e Redis, página de login, confirmação via
+captura SMTP, login e recuperação de endereço existente via Sidekiq. Sem entrega externa.
+
+Trivy da imagem final registrou zero altas ou críticas, zero em Alpine e Node.js e cinco
+achados no inventário Ruby. RDoc 6.14.0 tem um médio (GHSA-r7hm-9qmr-qfh4), JSON 2.9.1
+tem um baixo (CVE-2026-54696) e Psych 5.2.2 tem três sem severidade atribuída
+(GHSA-cc8r-2g8f-7gh9, GHSA-g66p-mmhj-j648 e GHSA-jq8v-72r3-49jr).
+A auditoria do bundle com Ruby Advisory DB `7737a8abc8ddce851098c502e4050683ef1fd113`
+passou sem exceções. `pnpm audit --json` retornou zero avisos para o lockfile intacto.
+Confirmados na imagem `jwt` 2.10.4, `pdf-reader` 2.18.0, Nokogiri 1.19.8 e Puma 7.2.5.
+
+No Traefik 3.4.0 de laboratório com a imagem final, HTTPS retornou 200 para `/api`
+e 404, 404 e 401 para os três caminhos Pix fictícios. HTTP retornou 301 para GET e 308
+para POST. A rota de controle permaneceu nos logs e houve zero ocorrências dos marcadores
+Pix nos logs de acesso/erro do Traefik e Rails. A leitura da VPS abrangeu os arquivos
+correntes e a amostra de web/worker documentados no plano. A rota dedicada segue pendente
+de aplicação autorizada. Retenção externa e eventual encaminhamento pelo Vector também
+seguem pendentes de verificação com o operador dos destinos.
+
+A matriz atual conserva as duas reprovações públicas e a nota 6,3/10. Dos 13 itens que
+estavam sem execução acumulada, Salesbot e acessibilidade ganharam evidência parcial
+na rodada imediatamente anterior. Continuam 11 sem execução, dez de integrações
+externas e um experimento indisponível. Os 80 itens originais com ressalvas e os
+dois que ganharam evidência foram classificados individualmente. Condições e comandos
+de corte, Pix, SMTP, CI e rollback estão no [plano de encerramento](auditoria-prontidao-comercial/ENCERRAMENTO_BETA_26.md).
+
+| Impacto da ressalva | Ações |
+| --- | ---: |
+| A. Divulgação e confiança pública | 2 |
+| B. Operação do piloto, acesso, finanças e recuperação | 12 |
+| C. Cobertura de jornadas, casos ou perfis com operação assistida | 30 |
+| D. Validação complementar em navegador, interface ou massa de dados | 30 |
+| E. Integrações opcionais, experimentos ou escala acima do piloto | 8 |
+
+Evidências desta rodada em `%TEMP%/eixo-b26-final/`, `%TEMP%/eixo-b26-security-453/`
+e `%TEMP%/eixo-b26-security-5a9/`. O próximo passo externo é confirmar o ticket Linear,
+obter autorização de envio, abrir o PR em rascunho e acompanhar os checks do seu SHA.

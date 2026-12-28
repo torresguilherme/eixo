@@ -1,5 +1,7 @@
 # Publicar uma versão
 
+Use GitHub Issues e Pull Requests para acompanhar mudanças e homologações.
+
 Uma publicação só termina quando GitHub e site mostram a versão que está no ar.
 
 ## O que cada versão significa
@@ -60,6 +62,17 @@ O operador responsável pela publicação abre a política em produção e compa
 configuração efetiva, incluindo HTTPS, cifragem de credenciais, escopo dos tokens e backups.
 A conferência automática verifica a disponibilidade da política e dos links. A revisão do
 conteúdo fica registrada no encerramento da versão.
+
+Antes de encerrar cada publicação, mesmo se a Release já existir, consulte a versão na API e
+confirme a tag remota correspondente com `git ls-remote --exit-code origin "refs/tags/v$VERSAO" "refs/tags/v$VERSAO^{}"`.
+Em uma tag anotada, compare o SHA da linha terminada em `^{}` com o commit presente na imagem
+que está rodando. Registre o identificador da imagem e a revisão obtida no ambiente alvo.
+A API pública informa a versão. A conferência do commit depende do registro ou acesso operacional.
+
+Use `./deploy/encerrar-publicacao.sh --preflight "$SHA_EM_EXECUCAO"` para automatizar essa
+comparação e a checagem da seção datada e das notas remotas. O pré-voo consulta a API,
+a tag e a main; pode atualizar referências Git locais. Release, Actions e site só
+são acionados no encerramento autorizado, sem `--preflight`.
 
 Enquanto a API informar beta.25, use a tag e as notas da beta.25. Confira a seção datada no
 changelog e o destino das páginas de privacidade, termos, exclusão e boas práticas. A Release

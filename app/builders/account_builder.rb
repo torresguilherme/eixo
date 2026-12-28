@@ -20,6 +20,15 @@ class AccountBuilder
     raise e
   end
 
+  def validate_web_signup!
+    validate_email
+    candidate = build_user
+    raise ActiveRecord::RecordInvalid, candidate unless candidate.valid?(:web_signup)
+
+    account = build_account
+    raise ActiveRecord::RecordInvalid, account unless account.valid?
+  end
+
   private
 
   def user_full_name
@@ -49,14 +58,20 @@ class AccountBuilder
   end
 
   def create_account
+    account = build_account
+    account.save!
+    Current.account = account
+  end
+
+  def build_account
     attributes = { 'onboarding_step' => @hosted_demo ? 'completed' : 'account_details' }
     attributes[HostedDemo::MARKER] = true if @hosted_demo
-    @account = Account.create!(
+
+    Account.new(
       name: account_name,
       locale: I18n.locale,
       custom_attributes: attributes
     )
-    Current.account = @account
   end
 
   def create_and_link_user

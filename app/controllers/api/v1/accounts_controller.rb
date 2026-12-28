@@ -28,18 +28,14 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   def create
+    return enqueue_web_signup unless signs_in_after_signup? || account_params[:shopify_pending_install_token].present?
+
     builder_class = account_params[:shopify_pending_install_token].present? ? Shopify::SignupService : AccountBuilder
     @user, @account = builder_class.new(**account_builder_params).perform
-    enqueue_branding_enrichment
     return render_error_response(CustomExceptions::Account::SignupFailed.new({})) unless @user
 
+    Account::BrandingEnrichmentJob.enqueue(@account.id, account_params[:email].presence || @user.email)
     render_signup
-  rescue CustomExceptions::Account::UserExists
-    raise if signs_in_after_signup? || account_params[:shopify_pending_install_token].present?
-
-    # Same answer as a new signup, so the form does not tell who has an account. The owner gets a link to get back in.
-    User.from_email(account_params[:email].strip)&.send_reset_password_instructions
-    render json: { email: account_params[:email] }
   end
 
   def cache_keys
@@ -60,6 +56,15 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   private
+
+  def enqueue_web_signup
+    attributes = account_builder_params.except(:user)
+    AccountBuilder.new(**attributes).validate_web_signup!
+    job = Account::WebSignupJob.enqueue(attributes.merge(locale: I18n.locale.to_s))
+    return render_error_response(CustomExceptions::Account::SignupFailed.new({})) unless job
+
+    render json: { email: attributes[:email] }
+  end
 
   # Authenticated users (dashboard "add account") and api_only signups
   # need the full response with account_id. API-only deployments have no
@@ -94,17 +99,6 @@ class Api::V1::AccountsController < Api::BaseController
     pending_install_token = account_params[:shopify_pending_install_token]
     attributes[:shopify_pending_install_token] = pending_install_token if pending_install_token.present?
     attributes
-  end
-
-  def enqueue_branding_enrichment
-    email = account_params[:email].presence || @user&.email
-    return if email.blank?
-
-    Account::BrandingEnrichmentJob.perform_later(@account.id, email)
-    Redis::Alfred.set(format(Redis::Alfred::ACCOUNT_ONBOARDING_ENRICHMENT, account_id: @account.id), '1', ex: 30)
-  rescue StandardError => e
-    # Enrichment is optional — never let queue/Redis failures abort signup
-    ChatwootExceptionTracker.new(e).capture_exception
   end
 
   def ensure_account_name

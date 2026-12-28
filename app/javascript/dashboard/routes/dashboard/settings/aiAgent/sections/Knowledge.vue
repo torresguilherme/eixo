@@ -23,7 +23,7 @@ const emit = defineEmits(['changed']);
 const { t } = useI18n();
 const store = useAiAgentsStore();
 
-const ACCEPT = '.docx,.xlsx,.csv,.txt,.md';
+const ACCEPT = '.pdf,.docx,.xlsx,.csv,.txt,.md';
 const sources = ref([]);
 const pending = ref(false);
 const loading = ref(true);
@@ -472,7 +472,7 @@ defineExpose({ reload: load });
     />
 
     <p class="m-0 text-xs text-n-slate-10">
-      {{ t('AI_AGENT.CENTRAL.KNOWLEDGE.IMPORT_HELP') }}
+      {{ t('AI_AGENT.CENTRAL.KNOWLEDGE.DROP_HELP') }}
     </p>
 
     <KnowledgePreviewPanel

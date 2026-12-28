@@ -1,4 +1,5 @@
-require 'english'
+require 'English'
+require 'tempfile'
 require 'tmpdir'
 
 # GnuPG is an operator dependency. The application never receives private keys

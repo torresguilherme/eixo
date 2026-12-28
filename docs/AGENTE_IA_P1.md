@@ -1,10 +1,10 @@
 # Agente de IA — P1: decisões técnicas e critérios de aceitação
 
-> **Candidata beta.26:** a importação e o reprocessamento de PDF da base de conhecimento
-> foram suspensos enquanto o leitor não tem uma versão corrigida. O conteúdo já indexado
-> permanece disponível para os fluxos existentes. Use DOCX, XLSX, CSV, Markdown ou texto
-> para novas fontes. A geração de PDFs de propostas usa outra biblioteca.
-
+> **Candidata beta.26:** a importação de PDF de texto usa `pdf-reader` 2.18.0, com a correção
+> do GHSA-ch63-h7wf-rxf2. Os documentos preservados durante a suspensão podem ser reprocessados
+> por solicitação explícita. PDFs digitalizados ou protegidos por senha exigem uma cópia com
+> texto extraível. O processamento de documentos é independente da ativação da IA automática.
+> A geração de PDFs de propostas usa Prawn. [Fechamento da candidata](FECHAMENTO_PRONTIDAO_COMERCIAL_BETA_26.md).
 
 Registro das decisões tomadas antes da implementação do P1 (central do agente de IA), aprovado em
 2026-12-18. A proposta visual aprovada está nos mockups da "Central do agente de IA — proposta P1".

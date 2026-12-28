@@ -9,7 +9,7 @@
 # Turning a source off, renaming it, giving it a validity date and deleting it
 # take effect at once, for every version — retrieval filters at query time.
 class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Accounts::AiAgents::BaseController
-  FILE_TYPES = %w[.docx .xlsx .csv .txt .md].freeze
+  FILE_TYPES = %w[.pdf .docx .xlsx .csv .txt .md].freeze
 
   before_action :refuse_file_type, only: [:create, :update]
   before_action :fetch_source, only: [:show, :update, :destroy, :reprocess, :content, :conflicts]
@@ -69,30 +69,24 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
     head :ok
   end
 
-  # Reads the stored file again (after a failure or a reader fix). Keeps the
-  # same revision when it failed; a ready source starts a new one.
+  # Reads the latest stored file into a new revision, preserving history.
   def reprocess
     prior_file = @source.revisions.reorder(number: :desc).first&.file
     return render_could_not_create_error(I18n.t('ai_agents.knowledge.no_file')) unless prior_file&.attached?
 
-    return render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.pdf_disabled')) if pdf_blob?(prior_file.blob)
-
     revision = nil
     ActiveRecord::Base.transaction do
       revision = @source.revisions.create!(account: Current.account,
-                                           number: (@source.revisions.maximum(:number) || 0) + 1, status: 'pending')
+                                           number: (@source.revisions.maximum(:number) || 0) + 1, status: 'pending',
+                                           byte_size: prior_file.blob.byte_size)
       revision.file.attach(prior_file.blob)
+      @source.update!(status: 'pending', failure_reason: nil)
     end
     AiAgents::Knowledge::ProcessJob.perform_later(@source.id)
-    @source.update!(status: 'pending', failure_reason: nil)
     render :show
   end
 
   private
-
-  def pdf_blob?(blob)
-    blob.content_type == 'application/pdf' || blob.filename.extension.casecmp?('pdf')
-  end
 
   def fetch_source
     @source = kept_sources.find(params[:id])
@@ -108,9 +102,6 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
     return if file.blank?
 
     extension = File.extname(file.original_filename).downcase
-    if extension == '.pdf' || file.content_type == 'application/pdf'
-      return render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.pdf_disabled'))
-    end
     return if extension.in?(FILE_TYPES)
 
     render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unsupported_format'))
