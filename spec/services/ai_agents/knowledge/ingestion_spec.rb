@@ -55,7 +55,7 @@ RSpec.describe AiAgents::Knowledge::Ingestion do
 
     AiAgents::Knowledge::ProcessJob.perform_now(source.id)
 
-    expect(source.reload).to be_ready
+    expect(source.reload.status).to eq('ready')
     expect(source.current_revision.chunks.passages.first.data.fetch('text')).to be_present
   end
 
