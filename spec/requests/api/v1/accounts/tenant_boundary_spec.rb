@@ -72,4 +72,33 @@ RSpec.describe 'Account tenant boundaries', type: :request do
     get "#{base}/data_exports/#{export.id}/download", headers: headers
     expect(response).to have_http_status(:not_found)
   end
+
+  it 'lists and deletes notifications only in the selected account for a user of both accounts' do
+    create(:account_user, account: other_account, user: administrator, role: :administrator)
+    own = create(:notification, account: account, user: administrator)
+    other = create(:notification, account: other_account, user: administrator)
+    peer = create(:notification, account: account, user: agent)
+
+    get "#{base}/notifications", headers: headers
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.dig('data', 'payload').pluck('id')).to eq([own.id])
+
+    perform_enqueued_jobs(only: Notification::DeleteNotificationJob) do
+      post "#{base}/notifications/destroy_all", headers: headers
+    end
+    expect(response).to have_http_status(:ok)
+    expect(Notification.where(id: [own.id, other.id, peer.id]).pluck(:id)).to contain_exactly(other.id, peer.id)
+  end
+
+  it 'invalidates Redis cache keys only for the selected account' do
+    freeze_time do
+      account.update_cache_key('label')
+      first_value = account.cache_keys.fetch(:label)
+      travel 1.second
+      other_account.update_cache_key('label')
+
+      expect(account.cache_keys.fetch(:label)).to eq(first_value)
+      expect(other_account.cache_keys.fetch(:label)).to eq((first_value.to_i + 1).to_s)
+    end
+  end
 end

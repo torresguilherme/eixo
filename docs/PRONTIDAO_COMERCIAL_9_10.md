@@ -198,5 +198,62 @@ O pré-voo de publicação conferiu a beta.25 pelo /api, a tag anotada e a prese
 changelog e das notas na main. A mesma verificação recusou a revisão da beta.26 como
 origem da tag beta.25. Nenhuma release, execução remota ou mudança no site foi disparada.
 
-Evidências locais da rodada em `%TEMP%/eixo-9-20261228/`. O pacote da beta.26 de entrada e
-suas evidências permanecem preservados. O próximo passo remoto é abrir o PR vinculado à GitHub Issue e executar `gh pr checks NUMERO --watch` para o head enviado.
+Evidências locais da rodada em `%TEMP%/eixo-9-20261228/`. A continuidade segue na
+[issue #73](https://github.com/torresguilherme/eixo/issues/73) e no
+[PR #74](https://github.com/torresguilherme/eixo/pull/74).
+
+## Continuidade autorizada
+
+**Nota provisória de 6,4375/10.** Os pesos originais foram mantidos. Segurança e privacidade
+passa de 6,25 para 6,50 pela proteção Pix verificada na hospedagem. Apresentação comercial
+passa de 5,00 para 5,25 pela sincronização pública. As outras sete dimensões conservam
+a nota anterior. Os dois ganhos adicionam 0,0500 ao total. Na comparação anterior, o mesmo
+delta veio de segurança (+0,25 × 15%) e documentação (+0,25 × 5%).
+
+A [matriz de 170 ações](auditoria-prontidao-comercial/MATRIZ_PRONTIDAO_9_10.csv) fica com
+41 aprovadas, 116 aprovadas com ressalvas, 12 bloqueadas externamente e uma não aplicável.
+As duas reprovações da divulgação viraram aprovações. Parte das 116 ressalvas exige aceites
+em ambientes externos, inclusive integrações, notificações e recuperação.
+
+- **Qualidade funcional (20%), segurança, UX e financeiro (15% cada).** Cobrem 65% da nota.
+  O teste focal de fronteira passou 12 exemplos, incluindo invalidação em Redis e limpeza de
+  notificações pela fila com o mesmo usuário em duas contas. O ensaio distribuído de carga,
+  a cobertura por perfil e a homologação das integrações reais continuam pendentes.
+- **Onboarding (10%) e integrações (5%).** O Postfix encontrado na VPS aceita relaying de
+  clientes locais e não tem smarthost configurado. O TLS da VPS até o Brevo foi validado
+  com SNI, verificação de hostname e certificado. Faltam conta, credencial, DNS do remetente,
+  caixa controlada, entrega, cabeçalhos e retentativas. Esses itens antecedem o aceite de cadastro.
+- **Recuperação.** Um novo dump do PostgreSQL de produção passou nos checksums e no catálogo.
+  O restore em contêiner sem rede na VPS levou dois segundos e encontrou 172 tabelas públicas
+  e 283 versões de migração. A janela de corte ainda requer backup coordenado de banco,
+  storage e configuração, restore com anexo e aceitação de RPO e RTO.
+- **Divulgação.** A pré-release da beta.25 usa a tag existente, com SHA
+  `b0744f152f9f64fba565c04aed9ea53f6ad0f44c`. O encerramento sincronizou README e site
+  e conferiu 85 links. A correção adicional da política segue no PR #75.
+
+### Pix na hospedagem
+
+O backup protegido verificou o SHA-256 das especificações dos serviços Traefik e Rails e da
+versão do proxy. O Swarm recebeu a rota `eixo_pix` sem access log e tracing, com HTTPS,
+compressão e HSTS. A beta.25 recebeu temporariamente o inicializador homologado como um
+Docker Config de leitura, com atualização start-first. O aplicativo continuou na mesma imagem.
+
+A fumaça retornou 404 para o link Pix, 404 para callback e 401 para Bacen fictícios. HTTP
+redirecionou com 301 e o controle HTTPS de `/api` retornou 200 e apareceu no access log.
+Houve três linhas mascaradas no Rails e zero ocorrências literais nos logs de acesso e erro
+do Traefik, Rails, Sidekiq e Vector, na janela do teste.
+
+O inventário encontrou 38 arquivos históricos comprimidos de erro no contêiner Traefik.
+A leitura agregada de 11.351.192 linhas entre arquivos atuais e comprimidos não encontrou
+segmentos com os formatos pesquisados. A amostra não cobre tasks removidas e cópias externas.
+Rails e Sidekiq usam `json-file` com 3 arquivos de 10 MB. O Vector consome logs Docker e
+encaminha as rotas nomeadas do Supabase para serviços internos; nenhuma regra encaminha o EIXO.
+O serviço Analytics está em zero réplicas. A retenção histórica fora desse escopo segue pendente.
+
+Em rollback do filtro temporário, preserve os rótulos Pix e restaure a especificação anterior
+do Rails a partir do backup protegido. A reversão imediata da atualização do Docker Config
+usa `docker service update --rollback eixoapp_eixo-rails` enquanto a alteração for a última
+do serviço. Antes de retirar a proteção de log, avalie a suspensão dos caminhos Pix e a
+retenção de callbacks pelo PSP. Depois do rollback, confira `/health`, `/api`, HSTS e os
+marcadores fictícios. Para a beta.26, remova a montagem temporária quando a imagem com filtro
+nativo estiver pronta e mantenha os rótulos do ingress.
