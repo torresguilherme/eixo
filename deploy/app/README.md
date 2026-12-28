@@ -12,6 +12,11 @@ rodam no Git Bash, na raiz do repositório.
 Só o `eixo-rails` fica na rede do Traefik (`VPSportainer`). Os bancos ficam na
 rede interna `eixo_interno` e não abrem porta nenhuma na VPS.
 
+As rotas HTTPS da stack emitem HSTS para o domínio configurado e o Rails marca
+o cookie da sessão administrativa como `Secure`. Esse ajuste da stack não
+exige HTTPS no liveness local. Em outras instalações atrás de proxy TLS, use
+`SECURE_COOKIES=true` para marcar o cookie e configure HSTS no proxy.
+
 ## Antes de instalar
 
 1. **DNS:** crie um registro A do domínio do app (ex.: `app.eixocrm.cv`)
@@ -68,6 +73,24 @@ de cada plataforma: veja o passo a passo em [docs/CONECTAR_META.md](../../docs/C
 ```bash
 ./deploy/app/backup.sh               # copia o banco para ./backups/
 ```
+
+Para validar a recuperação da instalação com storage local, execute no host
+Docker, com escritas suspensas e os workers drenados. Use um diretório novo
+em disco protegido, com espaço para o dump e os anexos.
+
+```bash
+./deploy/app/backup-completo.sh criar "$PG_CONTAINER" chatwoot eixo_storage \
+  /opt/eixo-app/conf "$NOVO_BACKUP"
+./deploy/app/backup-completo.sh verificar "$NOVO_BACKUP" "$PG_CONTAINER"
+```
+
+O conjunto contém dados pessoais e credenciais. Mantenha o diretório de backup
+em armazenamento com controle de acesso e cópia externa protegida, com política
+de retenção e de descarte aprovada pelo operador. Para storage remoto, capture
+um snapshot consistente dos objetos no provedor na mesma janela. Para ensaio,
+restaure `banco.dump` com `pg_restore --exit-on-error` em um banco vazio e
+`anexos.tar` em um volume novo com os serviços de teste parados. Trate a
+configuração como segredo e use configurações isoladas sem destinos de produção.
 
 Na VPS ficam as 7 cópias mais recentes, em `/opt/eixo-app/backups`. Os anexos
 ficam no volume `eixo_storage`. Para restaurar um backup do banco:
