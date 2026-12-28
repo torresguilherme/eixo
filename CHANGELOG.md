@@ -12,6 +12,8 @@ e o versionamento semântico.
 - Correção de foco e fechamento em seletores dentro de formulários comerciais.
 - Propostas passam a Enviadas depois da confirmação de envio. A conciliação e o estorno preservam a idempotência.
 - A prontidão verifica Postgres e Redis. O leitor de PDF da base de conhecimento usa a versão corrigida 2.18.0.
+- JWT 2.10.4 corrige a validação temporal de tokens. O cadastro pela web transfere criação e recuperação para a fila.
+- O roteamento preparado para a hospedagem deixa os caminhos Pix com token fora dos logs de acesso e de rastreamento do Traefik.
 
 ### Informações públicas
 

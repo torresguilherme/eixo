@@ -1,6 +1,8 @@
 # Encerramento e autorização de publicação da beta.26
 
-A revisão da imagem homologada é `5a9e35c453429c9cd1d870ee30fd4756e192ba85`.
+A revisão executável final é `9463951439141463799269f5bc98ec8ebfce4859`, imagem local
+`eixo-b26-audit:9463951439`. A revisão `5a9e35c453` fornece as evidências reaproveitadas
+de migração, rollback e jornadas sem mudanças de comportamento.
 A ordem de decisão é publicação técnica, divulgação institucional e, por último, operação com
 empresas. O [relatório de continuidade](../FECHAMENTO_PRONTIDAO_COMERCIAL_BETA_26.md) mantém as
 evidências por revisão, as falhas originais do RSpec e os retestes.
@@ -94,12 +96,11 @@ endereço SMTP preenchido. A captura em laboratório continua sendo a evidência
    autenticação, host e validade dos links e recuperação efetiva. Registrar horário e resultado
    sem incluir URL com token. Cadastro público permanece fechado.
 
-O cadastro público está fechado na VPS e os endpoints v1/v2 da candidata retornaram 404 na
-bancada. A equivalência de resposta e do custo de derivação de senha cobre o caminho web de
-signup quando habilitado. Os caminhos de criação e recuperação ainda têm gravações e filas
-distintas. A eliminação da distinção temporal com cadastro habilitado segue como condição
-para uma futura abertura. O corte de correções de segurança com o cadastro fechado segue
-independente dessa abertura.
+O cadastro público está fechado na VPS. A revisão final move para o Sidekiq a consulta de
+usuário e as gravações que variam entre criação e recuperação no formulário público. O HTTP
+valida os campos e enfileira uma operação comum, com conteúdo cifrado que expira em 30 minutos.
+O worker respeita o fechamento do cadastro. Abertura futura requer relay validado, worker na
+mesma revisão e com o mesmo `SECRET_KEY_BASE`, latência conferida sob carga e aceite operacional.
 
 ## Pix no ingress, logs e backups
 
@@ -109,20 +110,29 @@ access e error logs, e sem a rota Pix dedicada da candidata aplicada. Rails e Si
 ativação das integrações APM consultadas. Existe um Vector na stack Supabase. O encaminhamento
 do EIXO por ele e cópias externas dos logs exigem inventário próprio.
 
-A amostra de 1.000 linhas por contêiner e dos últimos 2 MiB de cada arquivo do Traefik
-teve zero linhas com formato de token nos três caminhos Pix. Isso delimita a observação
-ao conteúdo amostrado. O ensaio anterior da candidata com tokens fictícios cobre Rails,
-conciliação e concorrência. A correção preparada em `deploy/app/eixo-app.yml` usa rota
-dedicada para Pix com access log e tracing desativados somente para essa rota.
+A leitura integral dos dois arquivos correntes do Traefik examinou 660.645 linhas de acesso e
+172.267 linhas de erro. A amostra de Rails e Sidekiq teve 1.000 linhas de cada. As três classes
+de rota tiveram zero linhas com formato de token dentro do escopo verificado. Os arquivos do
+Traefik não tinham cópias rotacionadas junto aos atuais nem montagem persistente para os logs.
+Não foram identificadas regras do logrotate do host para eles ou entradas com nome de log no
+diretório de backup conhecido. O histórico de tasks encerradas e cópias externas segue sem
+comprovação. O Vector Supabase tem uma fonte Docker cujo filtro de exclusão não inclui o EIXO.
+O encaminhamento efetivo e a retenção dos destinos precisam de aceite em staging.
 
-Antes do piloto, verificar a versão e prioridade do roteamento, o log de erro e as regras
-dos coletores ativos, por meio de tráfego sintético em staging. Inventariar por responsável
-as retenções, cópias e pessoas com acesso. Fazer a comparação no próprio ambiente e guardar
-somente contagens, janela e classe de rota. Se houver URL com segredo exposto, avaliar
-acesso e validade e preparar revogação ou reemissão dos links afetados. Para callback por
-cobrança ou Bacen, considerar ainda a proteção adicional de assinatura existente. Voltar
-qualquer rota somente com tratamento equivalente para logs. Rotação requer decisão separada
-do proprietário.
+Antes do piloto, verificar roteamento e retenções dos coletores por tráfego sintético em
+staging. Inventariar destinos, cópias e acessos autorizados. Comparar em cada origem e guardar
+somente janela, classe de rota e contagem. Validar que HTTP redireciona para HTTPS e que o
+controle `/api` aparece nos logs, enquanto os marcadores fictícios Pix ficam ausentes dos
+logs de erro, acesso, Rails e coletores. A regra dedicada preserva TLS, serviço e compressão.
+
+Se qualquer cópia apontar exposição, restringir o acesso ao artefato e identificar no ambiente
+os registros afetados, escopo e validade, sem exportar URLs. Para link público, reemitir a URL
+por cobrança e revogar a anterior preservando valor, vencimento, estado e trilha da cobrança.
+Para callback por cobrança, atualizar a automação coordenadamente e reconciliar eventos
+pendentes. Para Bacen, alinhar por conta a troca com o PSP, incluir o mecanismo de assinatura
+quando configurado e conferir a idempotência com evento sintético. Usar os identificadores
+internos e as contagens como evidência. Rotação, limpeza de logs e alterações de coletores
+requerem autorização própria.
 
 ## Corte, rollback e criptografia
 
@@ -146,6 +156,43 @@ do proprietário.
   credenciais antes de trocar para uma versão que não as suporte. Preservar o cofre.
   Atualizar a política só após conferência da ativação e do escopo, que exclui os tokens
   Pix e pessoais de busca. [Procedimento detalhado](../CRIPTOGRAFIA_CREDENCIAIS.md).
+
+### Ordem operacional do corte autorizado
+
+1. Confirmar CI e inspecionar os manifestos amd64 no GHCR. Registrar os digests da beta.25 e
+   da beta.26, a versão via `/api` e `/app/.git_sha` em web e worker. Fixar a imagem por digest.
+   Obter a janela, testar espaço, preparar drenagem, confirmar cadastro fechado, IA pausada e
+   a etapa de cifra desativada. Guardar a especificação vigente dos dois serviços e os rótulos
+   do Rails em armazenamento protegido.
+2. Capturar `pg_dump -Fc`, configuração e cópia consistente dos anexos. Para storage local,
+   fazer snapshot ou arquivo da montagem efetiva com escritas coordenadas. Para storage
+   remoto, usar a recuperação consistente de objetos do provedor. Registrar checksums e
+   validar o catálogo com `pg_restore --list`. Restaurar em banco novo e storage separado
+   com `pg_restore --exit-on-error` e conferir login, conversa, anexo por checksum, financeiro,
+   credenciais fictícias e filas. Anotar ponto de recuperação e duração.
+3. Na cópia restaurada, executar o entrypoint Rails da imagem por digest com
+   `bundle exec rails db:chatwoot_prepare` e conferir `bundle exec rails db:migrate:status`.
+   Repetir o mesmo comando em contêiner avulso na rede interna na janela autorizada.
+   Interromper o corte em qualquer erro. Não usar o atualizador genérico nesta janela
+   controlada, pois ele reaplica a stack WhatsApp, expira backups e aciona a etapa pública.
+4. Aplicar somente os rótulos `eixo_pix` de `deploy/app/eixo-app.yml` no serviço Rails e
+   trocar a imagem por digest nos serviços `eixoapp_eixo-rails` e `eixoapp_eixo-sidekiq`.
+   Conferir as tasks e as sondas `/health` e `/api`, a revisão nos dois processos e o worker
+   consumindo a fila esperada. Fazer fumaça da interface, login, anexo, financeiro, cadastro
+   fechado e Pix com tráfego sintético autorizado no ambiente apropriado.
+5. Se falhar, reaplicar o digest da beta.25 nos dois serviços preservando os rótulos Pix.
+   Se a beta.25 ainda registrar URLs no Rails, manter os caminhos Pix suspensos na borda
+   do EIXO durante o rollback até haver redação equivalente. Combinar com o PSP a retenção
+   de callbacks, orientar o atendimento e reconciliar pagamentos antes de reabrir.
+   Conferir leitura sobre o banco migrado, prontidão, login e anexos. Se o banco ou storage
+   perder integridade, interromper novas escritas, reconciliar os dados posteriores ao backup
+   e restaurar o conjunto consistente. Se os dados já tiverem sido anunciados publicamente
+   em beta.26, repetir o encerramento público depois de o `/api` confirmar o rollback.
+6. Somente após a fumaça autorizada e a conferência da versão no ar, datar o changelog,
+   registrar o corte e executar `./deploy/encerrar-publicacao.sh` conforme
+   [PUBLICACAO.md](../PUBLICACAO.md). Verificar o pré-release, README, home, novidades,
+   `versao.json`, guia, termos, privacidade e exclusão. O sincronizador usa a API de
+   produção. Conferir manualmente que a política descreve a cifra e a retenção efetivas.
 
 ## Janela separada para o Docker Desktop
 

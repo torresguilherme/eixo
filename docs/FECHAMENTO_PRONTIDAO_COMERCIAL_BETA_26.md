@@ -674,3 +674,53 @@ branch atualizam documentação e matriz. Logs do build, estados de banco, Redis
 incluindo o teste de rollback, estão em `%TEMP%/eixo-b26-c25/`. Reutilizar o ticket Linear
 confirmado para abrir PR em rascunho e obter a CI do head apresentado. Regularizar a beta.25
 publicada na etapa autorizada. Executar o mesmo roteiro após qualquer futuro corte ou rollback.
+
+## O. Encerramento retomado em 28/12/2026
+
+A revisão executável herdada `453ce805e9` já incorporava JWT 2.10.4 e retirava a exceção
+GHSA-gp6v-qjfx-hrxc. A sessão recuperou 131 exemplos focados sem falhas naquela revisão.
+A revisão executável final é `9463951439141463799269f5bc98ec8ebfce4859`. A tag local
+`eixo-b26-audit:9463951439` é Linux amd64, índice OCI
+`sha256:2e0fecb8e4772fe18ba3ee5db827b532649055dea0791c2c64dcd0a8d2214682` e manifesto
+`sha256:69ad17e6fc8040cd08986765b14f3eacddd190b46aa127252260e60b6c6a2b13`. O build
+incremental conserva dependências e assets homologados. A CI deve construir a receita
+canônica do repositório. RuboCop dos seis Ruby alterados sem ocorrências. RSpec focado
+no cadastro e identidade passou 109/109 com MFA configurada no laboratório. A segunda bateria
+passou 114/114 em autenticação, sessões, confirmação, recuperação e base de conhecimento. A imagem
+confirmou `0.8.0-beta.26`, saúde de banco e Redis, página de login, confirmação via
+captura SMTP, login e recuperação de endereço existente via Sidekiq. Sem entrega externa.
+
+Trivy da imagem final registrou zero altas ou críticas, zero em Alpine e Node.js e cinco
+achados no inventário Ruby. RDoc 6.14.0 tem um médio (GHSA-r7hm-9qmr-qfh4), JSON 2.9.1
+tem um baixo (CVE-2026-54696) e Psych 5.2.2 tem três sem severidade atribuída
+(GHSA-cc8r-2g8f-7gh9, GHSA-g66p-mmhj-j648 e GHSA-jq8v-72r3-49jr).
+A auditoria do bundle com Ruby Advisory DB `7737a8abc8ddce851098c502e4050683ef1fd113`
+passou sem exceções. `pnpm audit --json` retornou zero avisos para o lockfile intacto.
+Confirmados na imagem `jwt` 2.10.4, `pdf-reader` 2.18.0, Nokogiri 1.19.8 e Puma 7.2.5.
+
+No Traefik 3.4.0 de laboratório com a imagem final, HTTPS retornou 200 para `/api`
+e 404, 404 e 401 para os três caminhos Pix fictícios. HTTP retornou 301 para GET e 308
+para POST. A rota de controle permaneceu nos logs e houve zero ocorrências dos marcadores
+Pix nos logs de acesso/erro do Traefik e Rails. A leitura da VPS abrangeu os arquivos
+correntes e a amostra de web/worker documentados no plano. A rota dedicada segue pendente
+de aplicação autorizada. Retenção externa e eventual encaminhamento pelo Vector também
+seguem pendentes de verificação com o operador dos destinos.
+
+A matriz atual conserva as duas reprovações públicas e a nota 6,3/10. Dos 13 itens que
+estavam sem execução acumulada, Salesbot e acessibilidade ganharam evidência parcial
+na rodada imediatamente anterior. Continuam 11 sem execução, dez de integrações
+externas e um experimento indisponível. Os 80 itens originais com ressalvas e os
+dois que ganharam evidência foram classificados individualmente. Condições e comandos
+de corte, Pix, SMTP, CI e rollback estão no [plano de encerramento](auditoria-prontidao-comercial/ENCERRAMENTO_BETA_26.md).
+
+| Impacto da ressalva | Ações |
+| --- | ---: |
+| A. Divulgação e confiança pública | 2 |
+| B. Operação do piloto, acesso, finanças e recuperação | 12 |
+| C. Cobertura de jornadas, casos ou perfis com operação assistida | 30 |
+| D. Validação complementar em navegador, interface ou massa de dados | 30 |
+| E. Integrações opcionais, experimentos ou escala acima do piloto | 8 |
+
+Evidências desta rodada em `%TEMP%/eixo-b26-final/`, `%TEMP%/eixo-b26-security-453/`
+e `%TEMP%/eixo-b26-security-5a9/`. O próximo passo externo é confirmar o ticket Linear,
+obter autorização de envio, abrir o PR em rascunho e acompanhar os checks do seu SHA.
