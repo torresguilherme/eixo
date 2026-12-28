@@ -8,7 +8,7 @@ ___
 **Todas as conexões passam por aqui.**
 
 <!-- selos:inicio (gerado por script/publico/sincronizar.mjs) -->
-[![beta atual: 0.8.0-beta.21](https://img.shields.io/badge/beta%20atual-0.8.0--beta.21-B4691F)](https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.21)
+[![beta atual: 0.8.0-beta.25](https://img.shields.io/badge/beta%20atual-0.8.0--beta.25-B4691F)](https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.25)
 [![estável: 0.7.3](https://img.shields.io/badge/est%C3%A1vel-0.7.3-172A3B)](https://github.com/torresguilherme/eixo/releases/tag/v0.7.3)
 [![licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-172A3B)](./LICENSE)
 [![site: eixocrm.cv](https://img.shields.io/badge/site-eixocrm.cv-172A3B)](https://eixocrm.cv)
@@ -84,7 +84,7 @@ O projeto está em **melhoria contínua**: cada versão corrige problemas reais 
 <!-- versao:inicio (gerado por script/publico/sincronizar.mjs) -->
 | | Versão | Imagem Docker |
 |---|---|---|
-| **Beta atual**, no ar desde 23/12/2026 | [0.8.0-beta.21](https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.21) | `ghcr.io/torresguilherme/eixo:0.8.0-beta.21` |
+| **Beta atual**, no ar desde 24/12/2026 | [0.8.0-beta.25](https://github.com/torresguilherme/eixo/releases/tag/v0.8.0-beta.25) | `ghcr.io/torresguilherme/eixo:0.8.0-beta.25` |
 | **Última estável** | [0.7.3](https://github.com/torresguilherme/eixo/releases/tag/v0.7.3) | `ghcr.io/torresguilherme/eixo:0.7.3` |
 <!-- versao:fim -->
 
