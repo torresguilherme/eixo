@@ -6,44 +6,64 @@ RSpec.describe 'Accounts API', type: :request do
     let(:user_full_name) { Faker::Name.name_with_middle }
 
     context 'when posting to accounts with correct parameters' do
-      let(:account_builder) { double }
-      let(:account) { create(:account) }
-      let(:user) { create(:user, email: email, account: account, name: user_full_name) }
+      let(:params) { { account_name: 'test', email: email, user_full_name: user_full_name, password: 'Password1!' } }
 
-      before do
-        allow(AccountBuilder).to receive(:new).and_return(account_builder)
+      it 'responds before doing address-dependent work for both new and registered addresses' do
+        existing = create(:user, email: 'existing@example.com')
+        with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true' do
+          [email, existing.email.upcase].each do |address|
+            expect do
+              post api_v1_accounts_url, params: params.merge(email: address), as: :json
+            end.to have_enqueued_job(Account::WebSignupJob).exactly(:once)
+            expect(response).to have_http_status(:ok)
+            expect(response.parsed_body).to eq('email' => address)
+            expect(response.headers.keys).not_to include('access-token', 'token-type', 'client', 'expiry', 'uid')
+          end
+
+          expect(User.from_email(email)).to be_nil
+          expect(existing.reload.reset_password_token).to be_nil
+          expect(enqueued_jobs.select { |job| job[:job] == Account::WebSignupJob }.to_s).not_to include(params[:password], existing.email)
+        end
       end
 
-      it 'calls account builder' do
+      it 'provisions a new user and queues recovery for an existing one in the worker' do
+        existing = create(:user, email: 'existing@example.com')
+        allow(Account::BrandingEnrichmentJob).to receive(:enqueue)
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true' do
-          allow(account_builder).to receive(:perform).and_return([user, account])
+          [email, existing.email.upcase].each do |address|
+            post api_v1_accounts_url, params: params.merge(email: address), as: :json
+          end
 
-          params = { account_name: 'test', email: email, user: nil, locale: nil, user_full_name: user_full_name, password: 'Password1!' }
+          perform_enqueued_jobs(only: Account::WebSignupJob)
+          expect(User.from_email(email)).to be_valid_password(params[:password])
+          expect(User.from_email(email)).not_to be_confirmed
+          expect(existing.reload.reset_password_token).to be_present
+        end
+      end
 
-          post api_v1_accounts_url,
-               params: params,
-               as: :json
+      it 'does not provision a queued signup after its payload expires' do
+        with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true' do
+          post api_v1_accounts_url, params: params, as: :json
+          travel 31.minutes do
+            expect { perform_enqueued_jobs(only: Account::WebSignupJob) }.not_to change(User, :count)
+          end
+        end
+      end
 
-          expect(AccountBuilder).to have_received(:new).with(params.except(:password).merge(user_password: params[:password]))
-          expect(account_builder).to have_received(:perform)
-          expect(response.headers.keys).not_to include('access-token', 'token-type', 'client', 'expiry', 'uid')
-          expect(response.parsed_body['email']).to eq(email)
+      it 'does not enqueue a signup when the public form is closed' do
+        with_modified_env ENABLE_ACCOUNT_SIGNUP: 'false' do
+          expect do
+            post api_v1_accounts_url, params: params, as: :json
+          end.not_to have_enqueued_job(Account::WebSignupJob)
+          expect(response).to have_http_status(:not_found)
         end
       end
 
       it 'calls ChatwootCaptcha' do
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true' do
-          captcha = double
-          allow(account_builder).to receive(:perform).and_return([user, account])
+          captcha = instance_double(ChatwootCaptcha, valid?: true)
           allow(ChatwootCaptcha).to receive(:new).and_return(captcha)
-          allow(captcha).to receive(:valid?).and_return(true)
-
-          params = { account_name: 'test', email: email, user: nil, locale: nil, user_full_name: user_full_name, password: 'Password1!',
-                     h_captcha_client_response: '123' }
-
-          post api_v1_accounts_url,
-               params: params,
-               as: :json
+          post api_v1_accounts_url, params: params.merge(h_captcha_client_response: '123'), as: :json
 
           expect(ChatwootCaptcha).to have_received(:new).with('123')
           expect(response.headers.keys).not_to include('access-token', 'token-type', 'client', 'expiry', 'uid')
@@ -53,17 +73,23 @@ RSpec.describe 'Accounts API', type: :request do
 
       it 'renders error response on invalid params' do
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true' do
-          allow(account_builder).to receive(:perform).and_return(nil)
+          post api_v1_accounts_url, params: params.merge(account_name: nil, user_full_name: nil), as: :json
 
-          params = { account_name: nil, email: nil, user: nil, locale: 'en', user_full_name: nil }
-
-          post api_v1_accounts_url,
-               params: params,
-               as: :json
-
-          expect(AccountBuilder).not_to have_received(:new)
           expect(response).to have_http_status(:forbidden)
           expect(response.body).to eq({ message: I18n.t('errors.signup.invalid_params') }.to_json)
+        end
+      end
+
+      it 'validates the password before enqueueing for both new and registered addresses' do
+        existing = create(:user, email: 'existing@example.com')
+        with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true' do
+          [email, existing.email].each do |address|
+            expect do
+              post api_v1_accounts_url, params: params.merge(email: address, password: 'weak'), as: :json
+            end.not_to have_enqueued_job(Account::WebSignupJob)
+            expect(response).to have_http_status(:unprocessable_content)
+            expect(response.parsed_body['attributes']).to include('password')
+          end
         end
       end
     end
