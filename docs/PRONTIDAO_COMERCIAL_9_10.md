@@ -71,6 +71,21 @@ em v1 e v2. Um processo Sidekiq foi registrado no Redis e os 279 assets referido
 272 entradas do manifesto Vite existem. O build e a imagem foram produzidos localmente. A CI remota continua
 sem execução para esta branch.
 
+O Playwright executou `tests/e2e/api/secretary-flow.spec.ts` nessa imagem oficial usando
+um banco e uma conta de laboratório, com uma simulação de confirmação de Pix. O fluxo
+completo de contato, negociação, proposta, aceite, criação da cobrança e lançamento
+financeiro passou. A verificação no banco restaurado encontrou 283 migrações aplicadas
+e zero pendências. Nenhum PSP foi chamado.
+
+A suíte Ruby executou 11.020 exemplos em quatro shards locais. A primeira passagem
+registrou 200 falhas e 147 pendências com auto-build de Vite sem executável disponível
+no contêiner de teste e sem chaves MFA da bancada. Foram reexecutados 815 exemplos,
+incluindo todos os 347 IDs com falha ou pendência, com assets oficiais pré-compilados,
+auto-build desligado e chaves fictícias para MFA. O reteste teve zero falhas e duas
+pendências da edição Enterprise ausente. Pela união dos IDs, **11.018 exemplos passaram,
+dois ficaram pendentes e zero falhas permaneceram**. Esse resultado combina a primeira
+passagem com o reteste direcionado. A CI remota do PR ainda é obrigatória.
+
 O Trivy verificou a configuração OCI `sha256:cc20f67aa61a4b1dc208c4e3db67489c3933efcf9ed823b2e11c4b403828dfb0`
 da imagem canônica. Apontou zero altas ou críticas, zero achados em Alpine e Node.js e
 os mesmos cinco achados do inventário Ruby. `bundle-audit` e `pnpm audit` passaram sem
@@ -138,6 +153,9 @@ extra para o volume representado.
   em JSONL e PDF onde o documento oferece esse formato. XLSX como exportação nativa completa
   e a portabilidade integral da edição hospedada continuam sem aceite. O backup de uma
   instalação inteira tem finalidade diferente de um export limitado a um tenant.
+  No arquivo de teste do protótipo, dez registros estruturados foram verificados e
+  nenhum continha os campos de credencial da lista de verificação. Isso não cobre
+  segredos inseridos em campos livres ou documentos pelos próprios usuários.
 - **Integrações e IA.** A nota de integração permanece limitada por serviços reais.
   O conjunto simulado exercitou limites e falhas do provedor no escopo dos specs,
   sem autorização para enviar mensagens reais, abrir o cadastro ou ativar automação.

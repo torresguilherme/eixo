@@ -25,13 +25,17 @@ Corrige o estado das propostas após envio confirmado e protege a conciliação 
 repetições concorrentes. Aplica redação de credenciais Pix no Rails e no roteamento preparado
 para o ingress. Distingue liveness de prontidão e corrige dependências de leitura de documentos.
 Ajusta a confirmação do cadastro, a resolução de SMTP e a conferência pública da versão no ar.
+Protege o cookie administrativo no Swarm, adiciona HSTS à borda do EIXO e disponibiliza
+um backup completo verificável para instalações com storage local.
 
 **Tipo** — Correção de defeitos e documentação operacional.
 
 **Como reproduzir** — Em uma conta fictícia, envie e aceite proposta, liquide uma cobrança
 de teste duas vezes e confira um lançamento. Restaure um anexo no laboratório, pare e recupere
 Postgres e Redis e verifique login e processamento após a recuperação. Importar um PDF benigno
-com texto. Conferir captura de confirmação e recuperação em relay local.
+com texto. Conferir captura de confirmação e recuperação em relay local. No endereço
+HTTPS do laboratório, abrir o Super Admin e verificar o cookie protegido. Comparar os
+anexos e registros antes e depois da restauração em um destino descartável.
 
 **Closes** — Preencher com a URL real da issue Linear e seu identificador no formato
 `SIGLA-NÚMERO`, no workspace da equipe EIXO. Vincular este plano e o relatório de fechamento
@@ -196,6 +200,13 @@ requerem autorização própria.
    [PUBLICACAO.md](../PUBLICACAO.md). Verificar o pré-release, README, home, novidades,
    `versao.json`, guia, termos, privacidade e exclusão. O sincronizador usa a API de
    produção. Conferir manualmente que a política descreve a cifra e a retenção efetivas.
+
+Durante a janela, acompanhar o baseline de latência e uso de disco, CPU e memória,
+reinícios das tasks, `/health`, `/api` e tarefas em fila, retry e dead set. Registrar
+horários e resultados agregados. Falha de prontidão persistente, divergência de
+versão/SHA, perda de integridade, quebra de isolamento ou falha da fumaça financeira
+acionam a pausa do corte e o passo de rollback. Definir com o operador o período de
+observação e os limites de fila e recursos antes de liberar a janela.
 
 ## Janela separada para o Docker Desktop
 
