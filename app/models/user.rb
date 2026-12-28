@@ -119,8 +119,8 @@ class User < ApplicationRecord
   # rubocop:enable Rails/HasManyOrHasOneDependent
 
   before_validation :set_password_and_uid, on: :create
-  after_destroy :remove_macros
   after_update :activate_hosted_demo, if: :confirmed_during_update?
+  after_destroy :remove_macros
   after_save :sync_user_sessions, if: :saved_change_to_tokens?
 
   scope :order_by_full_name, -> { order('lower(name) ASC') }

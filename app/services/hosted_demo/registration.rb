@@ -4,7 +4,7 @@ class HostedDemo::Registration
   class CapacityReached < StandardError; end
 
   FEATURES = %w[companies crm_pipeline catalog proposals finance calendar reports].freeze
-  ADMISSION_LOCK_CONFIG = 'ENABLE_ACCOUNT_SIGNUP'.freeze
+  ADMISSION_LOCK_CONFIG = 'ENABLE_ACCOUNT_SIGNUP'
 
   def initialize(attributes)
     @attributes = attributes

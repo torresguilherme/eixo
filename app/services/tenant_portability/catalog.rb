@@ -35,7 +35,7 @@ class TenantPortability::Catalog
     'catalog_categories' => entity('CatalogCategory', %w[name description position active]),
     'catalog_suppliers' => entity('CatalogSupplier', %w[name document email phone notes active]),
     'catalog_products' => entity('CatalogProduct', %w[name sku description product_type unit price cost
-                                                       track_inventory stock_quantity minimum_stock active],
+                                                      track_inventory stock_quantity minimum_stock active],
                                  catalog_category_id: 'catalog_categories', catalog_supplier_id: 'catalog_suppliers'),
     'proposal_templates' => entity('ProposalTemplate', %w[name kind body active position]),
     'proposals' => entity('Proposal', %w[title number status currency valid_until discount_type discount_value subtotal total
@@ -49,8 +49,8 @@ class TenantPortability::Catalog
     'finance_accounts' => entity('FinanceAccount', %w[name kind currency opening_balance active]),
     'finance_categories' => entity('FinanceCategory', %w[name kind color active]),
     'finance_transactions' => entity('FinanceTransaction', %w[kind status amount description notes due_date paid_at confirmed_at],
-                                    finance_account_id: 'finance_accounts', finance_category_id: 'finance_categories',
-                                    contact_id: 'contacts', deal_id: 'deals', reversal_of_id: 'finance_transactions'),
+                                     finance_account_id: 'finance_accounts', finance_category_id: 'finance_categories',
+                                     contact_id: 'contacts', deal_id: 'deals', reversal_of_id: 'finance_transactions'),
     'notes' => entity('Note', %w[content], contact_id: 'contacts')
   }.freeze
 

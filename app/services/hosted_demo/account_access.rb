@@ -3,8 +3,8 @@
 # Demo workspaces use an explicit HTTP surface. Expiration leaves only status,
 # profile-independent account discovery and the existing private data exports.
 class HostedDemo::AccountAccess
-  STATUS = 'api/v1/accounts/hosted_demos'.freeze
-  EXPORTS = 'api/v1/accounts/data_exports'.freeze
+  STATUS = 'api/v1/accounts/hosted_demos'
+  EXPORTS = 'api/v1/accounts/data_exports'
   OPERATIONS = %w[
     contacts companies contacts/companies contacts/conversations contacts/notes contacts/labels contacts/commercial_context
     conversations conversations/assignments conversations/labels conversations/messages conversations/draft_messages
@@ -22,7 +22,7 @@ class HostedDemo::AccountAccess
 
   def allowed?
     return true unless @account.hosted_demo_account?
-    return true if @controller == STATUS && @action == 'show'
+    return true if status_request?
 
     case @account.hosted_demo&.status_at
     when 'active'
@@ -35,6 +35,10 @@ class HostedDemo::AccountAccess
   end
 
   private
+
+  def status_request?
+    @controller == STATUS && @action == 'show'
+  end
 
   def operational?
     return INBOX_READS.include?(@action) if @controller == 'api/v1/accounts/inboxes'

@@ -49,6 +49,7 @@ class TenantPortability::Attribute
   def self.structured?(column, value)
     value.is_a?(column.name == 'attribute_values' ? Array : Hash)
   end
+
   def self.decimal?(column, value)
     return false unless value.is_a?(String) && value.match?(/\A-?[0-9]+(?:\.[0-9]+)?\z/)
 

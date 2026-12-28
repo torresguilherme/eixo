@@ -9,9 +9,7 @@ class TenantPortability::Encryption
   MAX_ENCRYPTED_SIZE = Archive::MAX_SIZE + 1.megabyte
 
   def self.encrypt(path:, destination:, recipient:)
-    unless recipient.match?(/\A(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})\z/)
-      raise Archive::Invalid, 'Set the verified fingerprint of the receiving owner'
-    end
+    raise Archive::Invalid, 'Set the verified fingerprint of the receiving owner' unless recipient.match?(/\A(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})\z/)
 
     Dir.mktmpdir('eixo-gpg-') do |directory|
       staged = File.join(directory, 'transfer.gpg')
@@ -24,21 +22,19 @@ class TenantPortability::Encryption
   end
 
   def self.decrypt(path:, destination:)
-    unless File.file?(path) && File.size(path).between?(1, MAX_ENCRYPTED_SIZE)
-      raise Archive::Invalid, 'Invalid encrypted transfer size'
-    end
+    raise Archive::Invalid, 'Invalid encrypted transfer size' unless File.file?(path) && File.size(path).between?(1, MAX_ENCRYPTED_SIZE)
 
     Tempfile.create('eixo-gpg-status-') do |status|
       transform(path, destination, Archive::MAX_SIZE, '--status-fd', '3', '--decrypt', status: status)
       status.rewind
-      raise Archive::Invalid, 'Transfer must be encrypted' unless status.each_line.any? { |line| line.start_with?("[GNUPG:] DECRYPTION_OKAY") }
+      raise Archive::Invalid, 'Transfer must be encrypted' unless status.each_line.any? { |line| line.start_with?('[GNUPG:] DECRYPTION_OKAY') }
     end
   end
 
   def self.transform(path, destination, limit, *operation, status: File::NULL)
     command = ['gpg', '--no-options', '--batch', '--auto-key-locate', 'local', '--no-auto-key-retrieve', '--output', '-', *operation, '--',
                File.expand_path(path)]
-    bytes = IO.popen(command, 'rb', err: File::NULL, 3 => status) do |input|
+    bytes = IO.popen(command, 'rb', :err => File::NULL, 3 => status) do |input|
       File.open(destination, File::WRONLY | File::CREAT | File::EXCL, 0o600) do |output|
         output.binmode
         IO.copy_stream(input, output, limit + 1)

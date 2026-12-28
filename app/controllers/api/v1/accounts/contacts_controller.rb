@@ -219,9 +219,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   end
 
   def process_avatar_from_url
-    return if Current.account.hosted_demo_account?
-
-    ::Avatar::AvatarFromUrlJob.perform_later(@contact, params[:avatar_url]) if params[:avatar_url].present?
+    ::Avatar::AvatarFromUrlJob.perform_later(@contact, params[:avatar_url]) if !Current.account.hosted_demo_account? && params[:avatar_url].present?
   end
 end
 

@@ -41,7 +41,7 @@ class TenantPortability::Restore
 
   def official_installation?
     %w[EIXO_HOSTED_DEMO_INSTANCE EIXO_MANAGED_HOSTING_INSTANCE].any? do |key|
-      ActiveModel::Type::Boolean.new.cast(ENV[key])
+      ActiveModel::Type::Boolean.new.cast(ENV.fetch(key, nil))
     end
   end
 
@@ -111,6 +111,7 @@ class TenantPortability::Restore
     attributes = { record_type: 'ProposalDocument', record_id: id, name: 'file', blob_id: blob.id }
     ActiveStorage::Attachment.insert!(attributes) # rubocop:disable Rails/SkipsModelValidations
   end
+
   def refresh_counts(account)
     contacts = account.contacts.group(:company_id).count
     account.companies.find_each { |company| company.update!(contacts_count: contacts.fetch(company.id, 0)) }

@@ -28,8 +28,8 @@ class TenantPortability::Reader
     end
   end
 
-  def with_document(id, &block)
-    @zip.get_input_stream(Catalog.file_name(id), &block)
+  def with_document(id, &)
+    @zip.get_input_stream(Catalog.file_name(id), &)
   end
 
   private
@@ -81,6 +81,7 @@ class TenantPortability::Reader
     invalid! unless counts.values.all? { |count| count.is_a?(Integer) && count.between?(0, Archive::MAX_ROWS) }
     invalid! unless counts.values.sum <= Archive::MAX_ROWS
   end
+
   def validate_files!(names)
     files = manifest.fetch('files')
     invalid! unless names.sort == (files.keys + [Archive::MANIFEST]).sort
@@ -117,6 +118,7 @@ class TenantPortability::Reader
   def valid_size?(value, limit)
     value.is_a?(Integer) && value.between?(0, limit)
   end
+
   def validate_records!
     @seen = Catalog::ENTITIES.keys.index_with { Set.new }
     @documents = Set.new
@@ -163,6 +165,7 @@ class TenantPortability::Reader
   def valid_filename?(value)
     value.is_a?(String) && value.bytesize.between?(1, 255) && value == ActiveStorage::Filename.new(value).sanitized
   end
+
   def validate_attribute!(definition, key, value)
     model = definition.model
     column = model.columns_hash.fetch(key)

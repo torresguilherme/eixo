@@ -20,6 +20,7 @@ RSpec.describe TenantPortability::Restore do
   let(:path) { File.join(directory, 'account.zip') }
 
   after { FileUtils.remove_entry_secure(directory) }
+
   def export
     TenantPortability::Export.new(account: source, user: administrator).call(path: path)
   end
@@ -32,17 +33,19 @@ RSpec.describe TenantPortability::Restore do
     create(:contact, name: 'Outside account')
     attach_document
     payment = create(:finance_transaction, account: source, finance_account: ledger, deal: deal, contact: contact,
-                    amount: '250.51', status: 'paid')
+                                           amount: '250.51', status: 'paid')
     create(:finance_transaction, account: source, finance_account: ledger, deal: deal, contact: contact,
-           amount: '25.37', kind: 'expense', status: 'paid', reversal_of: payment)
+                                 amount: '25.37', kind: 'expense', status: 'paid', reversal_of: payment)
     export
 
     archive = described_class.new(path: path)
     expect { archive.call }.not_to change(Account, :count)
     account = archive.call(owner: owner, dry_run: false)
-    expect(account.users).to contain_exactly(owner)
-    expect(account.account_users.sole.role).to eq('administrator')
-    expect([account.inboxes.count, account.hooks.count]).to eq([0, 0])
+    expect(account).to have_attributes(
+      users: contain_exactly(owner),
+      account_users: contain_exactly(have_attributes(role: 'administrator')),
+      inboxes: be_empty, hooks: be_empty
+    )
     restored_proposal = account.proposals.sole
     restored_payment = account.finance_transactions.income.sole
     refund = account.finance_transactions.expense.sole

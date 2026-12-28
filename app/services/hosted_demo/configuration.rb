@@ -7,9 +7,7 @@ class HostedDemo::Configuration
     end
 
     def signup_enabled?
-      enabled? && ENV['EIXO_DEMO_SIGNUP_ENABLED'] == 'true' && capacity.positive? &&
-        policy_version.present? && captcha_configured? && GlobalSmtpConfig.configured? &&
-        (!Rails.env.production? || Rack::Attack.enabled)
+      enabled? && ENV['EIXO_DEMO_SIGNUP_ENABLED'] == 'true' && admission_configured?
     end
 
     def notice_email_enabled?
@@ -32,6 +30,11 @@ class HostedDemo::Configuration
     end
 
     private
+
+    def admission_configured?
+      capacity.positive? && policy_version.present? && captcha_configured? &&
+        GlobalSmtpConfig.configured? && (!Rails.env.production? || Rack::Attack.enabled)
+    end
 
     def captcha_configured?
       %w[HCAPTCHA_SERVER_KEY HCAPTCHA_SITE_KEY].all? { |key| GlobalConfigService.load(key, '').present? }
