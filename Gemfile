@@ -98,7 +98,7 @@ gem 'rails-i18n', '~> 8.1'
 # two-factor authentication
 gem 'devise-two-factor', '>= 5.0.0'
 # authorization
-gem 'jwt', '~> 2.10', '>= 2.10.3'
+gem 'jwt', '~> 2.10', '>= 2.10.4'
 gem 'pundit'
 
 # super admin

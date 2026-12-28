@@ -5,7 +5,11 @@ Registro dos avisos de dependências aceitos temporariamente no
 data de revisão e condição de remoção. Nenhuma desativa o
 `bundle-audit` nem muda os critérios do CI.
 
-## GHSA-gp6v-qjfx-hrxc — jwt (aceita em 22/12/2026)
+## GHSA-gp6v-qjfx-hrxc — jwt (exceção retirada em 28/12/2026)
+
+O mantenedor publicou a correção em 2.10.4 em 25/12. O lock da candidata passou a exigir
+2.10.4 ou superior dentro da série 2.x, e a exceção foi retirada do bundle-audit.
+A checagem numérica do EIXO permanece ativa. A análise abaixo registra a decisão original.
 
 | Campo | Valor |
 |---|---|
