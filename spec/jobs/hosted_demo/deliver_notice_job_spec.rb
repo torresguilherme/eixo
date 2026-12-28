@@ -39,7 +39,10 @@ RSpec.describe HostedDemo::DeliverNoticeJob do
     notice_id = notice.id
     allow(HostedDemoMailer).to receive(:with)
 
-    travel_to(demo.reload.retention_ends_at, with_usec: true) { described_class.perform_now(notice_id) }
+    travel_to(demo.reload.retention_ends_at, with_usec: true) do
+      expect(HostedDemoNotice.due(Time.current)).not_to include(notice)
+      described_class.perform_now(notice_id)
+    end
 
     expect(HostedDemoMailer).not_to have_received(:with)
     expect(notice.reload.attempts).to eq(0)

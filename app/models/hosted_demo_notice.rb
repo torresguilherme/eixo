@@ -8,7 +8,9 @@ class HostedDemoNotice < ApplicationRecord
   validates :kind, inclusion: { in: KINDS }
   validates :due_at, presence: true
 
-  scope :due, ->(now) { where(due_at: ..now, attempted_at: nil) }
+  scope :due, lambda { |now|
+    joins(:hosted_demo).where(due_at: ..now, attempted_at: nil).where(HostedDemo.arel_table[:retention_ends_at].gt(now))
+  }
 
   # Claim before SMTP. An accepted message with a lost acknowledgement cannot
   # be distinguished from a failed send, so only a refused connection is retried.

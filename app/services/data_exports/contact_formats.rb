@@ -86,6 +86,6 @@ class DataExports::ContactFormats
   end
 
   def pdf_text(value)
-    value.to_s.each_char.select { |character| character.ord <= 0xFF }.join
+    value.to_s.encode(Encoding::Windows_1252, undef: :replace, invalid: :replace, replace: '?').encode(Encoding::UTF_8)
   end
 end
