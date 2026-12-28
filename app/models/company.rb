@@ -31,7 +31,7 @@ class Company < ApplicationRecord
     with: /\A[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+\z/,
     message: I18n.t('errors.companies.domain.invalid')
   }
-  validates :domain, uniqueness: { scope: :account_id }, if: -> { domain.present? && !account.hosted_demo_account? }
+  validates :domain, uniqueness: { scope: :account_id }, if: -> { domain.present? && account && !account.hosted_demo_account? }
   validates :description, length: { maximum: Limits::COMPANY_DESCRIPTION_LENGTH_LIMIT }
   validates :custom_attributes, jsonb_attributes_length: true
   validates :custom_attributes, crm_attribute_values: { model: :company_attribute }, if: :will_save_change_to_custom_attributes?

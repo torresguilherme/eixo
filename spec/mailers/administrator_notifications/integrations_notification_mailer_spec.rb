@@ -20,7 +20,9 @@ RSpec.describe AdministratorNotifications::IntegrationsNotificationMailer do
     end
 
     it 'includes reconnect instructions in the body' do
-      expect(mail.body.decoded).to include('Para continuar recebendo mensagens no Slack, exclua a integração e conecte seu workspace de novo')
+      expect(mail.text_part.body.decoded).to include(
+        'Para continuar recebendo mensagens no Slack, exclua a integração e conecte seu workspace de novo'
+      )
     end
   end
 
@@ -32,7 +34,7 @@ RSpec.describe AdministratorNotifications::IntegrationsNotificationMailer do
     end
 
     it 'renders the content' do
-      expect(mail.body.decoded).to include('Sua integração com o Dialogflow foi desconectada por problemas de permissão')
+      expect(mail.text_part.body.decoded).to include('Sua integração com o Dialogflow foi desconectada por problemas de permissão')
     end
 
     it 'renders the receiver email' do
@@ -48,7 +50,7 @@ RSpec.describe AdministratorNotifications::IntegrationsNotificationMailer do
     end
 
     it 'renders the content' do
-      expect(mail.body.decoded).to include('a chave de API configurada é inválida ou foi revogada')
+      expect(mail.text_part.body.decoded).to include('a chave de API configurada é inválida ou foi revogada')
     end
 
     it 'renders the receiver email' do

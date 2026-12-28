@@ -18,8 +18,10 @@ RSpec.describe DataExports::NotificationJob do
     expect do
       2.times { described_class.perform_now(record) }
     end.to change { ActionMailer::Base.deliveries.size }.by(1)
-    expect(ActionMailer::Base.deliveries.last.body.encoded).to include("settings/data/exports/#{record.id}")
-    expect(ActionMailer::Base.deliveries.last.body.decoded).to include('Ver a exportação')
+    email = ActionMailer::Base.deliveries.last
+    operation_url = "https://app.example.com/app/accounts/#{account.id}/settings/data/exports/#{record.id}"
+    expect(email.html_part.body.decoded).to include('Ver a exportação', operation_url)
+    expect(email.text_part.body.decoded).to include('Ver a exportação', operation_url)
     expect(record.reload.notification_sent_at).to be_present
   end
 
@@ -28,7 +30,9 @@ RSpec.describe DataExports::NotificationJob do
                             body: '<p>Custom contact export <a href="{{ action_url }}">Open</a></p>')
     DataExports::ContactsJob.perform_now(record, record.active_run_id)
     described_class.perform_now(record)
-    expect(ActionMailer::Base.deliveries.last.body.decoded).to include('Custom contact export', "settings/data/exports/#{record.id}")
+    email = ActionMailer::Base.deliveries.last
+    expect(email.html_part.body.decoded).to include('Custom contact export', "settings/data/exports/#{record.id}")
+    expect(email.text_part.body.decoded).to include('Custom contact export', "settings/data/exports/#{record.id}")
   end
 
   it 'delivers the conversation entry to its requester without a signed file URL' do
@@ -40,9 +44,12 @@ RSpec.describe DataExports::NotificationJob do
     email = ActionMailer::Base.deliveries.last
     expect(email.to).to eq([admin.email])
     expect(email.subject).to eq('Your conversation export is ready')
-    links = Nokogiri::HTML(email.body.decoded).css('a').map { |link| link['href'] }
-    expect(links).to include("https://app.example.com/app/accounts/#{account.id}/settings/data/exports/#{export.id}")
+    operation_url = "https://app.example.com/app/accounts/#{account.id}/settings/data/exports/#{export.id}"
+    links = Nokogiri::HTML(email.html_part.body.decoded).css('a').map { |link| link['href'] }
+    expect(links).to include(operation_url)
     expect(links.join).not_to include('/rails/active_storage', 'X-Amz-Signature')
+    expect(email.text_part.body.decoded).to include(operation_url)
+    expect(email.text_part.body.decoded).not_to include('/rails/active_storage', 'X-Amz-Signature')
   end
 
   it 'recovers a lost contact notification and records delivery only after SMTP is configured' do

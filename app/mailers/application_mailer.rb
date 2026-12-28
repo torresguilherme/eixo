@@ -61,9 +61,18 @@ class ApplicationMailer < ActionMailer::Base
 
   def send_mail_with_liquid(*)
     mail(*) do |format|
-      format.text { EmailPlainText.from_html(render(formats: [:html], layout: false)) }
+      format.text { liquid_text_body }
       format.html { render }
     end
+  end
+
+  def liquid_text_body
+    body = EmailPlainText.from_html(render(formats: [:html], layout: false))
+    locals = liquid_locals
+    settings_url = locals[:notification_settings_url]
+    return body if settings_url.blank?
+
+    "#{body}\n\n#{locals[:mail_notification_preferences]} (#{settings_url})"
   end
 
   def liquid_droppables
