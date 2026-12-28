@@ -1,5 +1,7 @@
 # Publicar uma versão
 
+Use GitHub Issues e Pull Requests para acompanhar mudanças e homologações.
+
 Uma publicação só termina quando GitHub e site mostram a versão que está no ar.
 
 ## O que cada versão significa

@@ -7,42 +7,11 @@ A ordem de decisão é publicação técnica, divulgação institucional e, por 
 empresas. O [relatório de continuidade](../FECHAMENTO_PRONTIDAO_COMERCIAL_BETA_26.md) mantém as
 evidências por revisão, as falhas originais do RSpec e os retestes.
 
-## Linear e PR
+## GitHub Issue e Pull Request
 
-**Título do ticket** — EIXO CRM | Fechar prontidão comercial e publicação segura da beta.26
-
-**Descrição do ticket** — Consolidar as correções de consultas financeiras e logs Pix, acesso,
-recuperação e dependências da beta.26. Vincular a evidência da imagem, a matriz e o plano de
-volta à beta.25. Aceite técnico quando a CI e a revisão de segurança estiverem atribuídas
-à imagem final e o corte controlado estiver preparado. A divulgação requer regularização
-pública. O piloto requer SMTP entregue, operação assistida e aceites de recuperação e Pix.
-
-**Título do PR** — `fix(eixo): fechar a candidata 0.8.0-beta.26`
-
-**Descrição do PR**
-
-Corrige o estado das propostas após envio confirmado e protege a conciliação financeira de
-repetições concorrentes. Aplica redação de credenciais Pix no Rails e no roteamento preparado
-para o ingress. Distingue liveness de prontidão e corrige dependências de leitura de documentos.
-Ajusta a confirmação do cadastro, a resolução de SMTP e a conferência pública da versão no ar.
-Protege o cookie administrativo no Swarm, adiciona HSTS à borda do EIXO e disponibiliza
-um backup completo verificável para instalações com storage local.
-
-**Tipo** — Correção de defeitos e documentação operacional.
-
-**Como reproduzir** — Em uma conta fictícia, envie e aceite proposta, liquide uma cobrança
-de teste duas vezes e confira um lançamento. Restaure um anexo no laboratório, pare e recupere
-Postgres e Redis e verifique login e processamento após a recuperação. Importar um PDF benigno
-com texto. Conferir captura de confirmação e recuperação em relay local. No endereço
-HTTPS do laboratório, abrir o Super Admin e verificar o cookie protegido. Comparar os
-anexos e registros antes e depois da restauração em um destino descartável.
-
-**Closes** — Preencher com a URL real da issue Linear e seu identificador no formato
-`SIGLA-NÚMERO`, no workspace da equipe EIXO. Vincular este plano e o relatório de fechamento
-nos dois lados. Abrir rascunho contra `main` quando houver ticket e autorização de envio.
-Verificar a CI pelo SHA apresentado com `gh pr checks NUMERO --watch`. Confirmar backend,
-frontend, imagem, migração e E2E e manter os artefatos por SHA. O conector Linear está disponível
-para instalação, sem conexão nesta sessão. Referências fictícias não atendem o AGENTS.md.
+Registre o escopo e os crit?rios de aceite em uma GitHub Issue. Abra o PR contra `main` e
+vincule a issue, a matriz e o roteiro de rollback. Use `gh pr checks NUMERO --watch` e
+confirme backend, frontend, imagem, migrations e E2E para o SHA do candidato.
 
 ## Regularizar a beta.25 publicada
 

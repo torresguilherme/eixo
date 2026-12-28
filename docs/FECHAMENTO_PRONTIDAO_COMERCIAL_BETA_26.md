@@ -1,5 +1,8 @@
 # Fechamento da prontidão comercial — candidata 0.8.0-beta.26
 
+O rastreamento vigente usa GitHub Issues e Pull Requests. Os registros datados abaixo
+retratam o estado da auditoria no momento de cada rodada.
+
 A auditoria de continuidade e o build canônico posterior estão registrados em
 [Prontidão comercial do EIXO CRM](PRONTIDAO_COMERCIAL_9_10.md).
 

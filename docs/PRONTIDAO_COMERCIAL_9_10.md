@@ -188,17 +188,15 @@ O [plano de publicação e rollback](auditoria-prontidao-comercial/ENCERRAMENTO_
 permanece a sequência operacional. Na etapa editorial da beta.25, criar somente o pré-release
 da tag existente após conferir commit, digest e /api. Usar o sincronizador canônico para
 README e site, com conferência da política compatível com a cifra efetiva. A beta.26 aguarda
-o ticket, envio autorizado, CI do SHA, aceite do relay, validação de ingress e janela
+o envio, CI do SHA, aceite do relay, validação de ingress e janela
 autorizada. Separar qualquer rotação ou ativação de cifra das duas publicações.
 
-As decisões que exigem o proprietário são confirmar o ticket Linear e o envio do PR,
-autorizar a caixa e relay de teste com acesso por cofre, confirmar a regularização pública
-da beta.25, aprovar retenção e destinos de logs e backups e, depois dos gates, a janela.
+O rastreamento do corte usa GitHub Issues e Pull Requests. A janela depende dos gates
+críticos e da confirmação de acesso ao relay e à caixa de homologação.
 
 O pré-voo de publicação conferiu a beta.25 pelo /api, a tag anotada e a presença do
 changelog e das notas na main. A mesma verificação recusou a revisão da beta.26 como
 origem da tag beta.25. Nenhuma release, execução remota ou mudança no site foi disparada.
 
 Evidências locais da rodada em `%TEMP%/eixo-9-20261228/`. O pacote da beta.26 de entrada e
-suas evidências permanecem preservados. O próximo passo remoto é abrir o PR vinculado ao
-ticket após autorização e executar `gh pr checks NUMERO --watch` para o head enviado.
+suas evidências permanecem preservados. O próximo passo remoto é abrir o PR vinculado à GitHub Issue e executar `gh pr checks NUMERO --watch` para o head enviado.

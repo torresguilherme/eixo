@@ -124,8 +124,8 @@
 ## Commits and Pull Requests
 
 - Prefer Conventional Commits: `type(scope): subject` (scope optional). Do not reference Claude in commit messages.
-- Every PR must link an associated Linear ticket. Confirm an existing ticket or create the appropriate ticket before opening the PR; do not invent issue references.
-- For medium/large features (for example, a new workflow or a change spanning several layers), link the design/PRD/implementation artifact in both the Linear ticket and the PR. Keep those links and the description aligned with the final scope.
-- Start the PR description with a short, user-facing explanation of the change. Add a `Closes` section with the Linear ticket and any relevant GitHub issues.
+- Track project work in GitHub Issues and Pull Requests. Link existing issues where relevant.
+- For medium/large features, link the design or implementation artifact in the PR and in any associated GitHub issue.
+- Start the PR description with a short, user-facing explanation. Use `Closes #123` only when the PR resolves that GitHub issue.
 - Follow applicable repository-template sections. For features, include product/UX `How to test` steps; for bug fixes, include `How to reproduce` when useful. Add `What changed` only when it helps review.
 - Do not add a `How this was tested` section listing specs/commands; report automated validation in the task handoff instead.
