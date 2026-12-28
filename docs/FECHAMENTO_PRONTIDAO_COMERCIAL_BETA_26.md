@@ -1,5 +1,7 @@
 # Fechamento da prontidão comercial — candidata 0.8.0-beta.26
 
+**Atualização de 28/12/2026.** A seção N registra a imagem final desta rodada. As seções anteriores preservam o histórico e identificam as revisões ensaiadas.
+
 **Decisão em 26/12/2026:** a beta.25 continua em produção. A beta.26 é uma
 candidata local em validação. A demonstração restrita da jornada fictícia segue
 viável. Divulgação ampla, admissão de empresas e cadastro público permanecem bloqueados.
@@ -560,3 +562,49 @@ Uma execução inicial com CRLF tinha indicado oito ocorrências de final de lin
 A limpeza por nomes removeu mais 13 contêineres de teste encerrados após arquivar logs. A soma
 desta sessão até esse ponto é 12.456.480.768 bytes de camadas graváveis. O inventário confirma
 os 14 serviços ativos antes da limpeza e todos os volumes preexistentes.
+
+
+## N. Homologação local de 28/12/2026
+
+### Imagem e ambiente
+
+| Campo | Resultado |
+| --- | --- |
+| Revisão executável | `5a9e35c453429c9cd1d870ee30fd4756e192ba85` |
+| Imagem | `eixo-b26-audit:5a9e35c453`, Linux amd64 |
+| Índice OCI | `sha256:dcbd3a433d1afec293d7d0801bf9965ebcc164bfc35d7d37abf532c5ebc61612` |
+| Manifesto amd64 | `sha256:a35d8976da4d6edda1f65aad24adbc562819dedaf9b686ae90722b0f81a99aca` |
+| Identidade em execução | O rótulo OCI, `/app/.git_sha` e o digest de Rails e Sidekiq correspondem à imagem. `/api` informou `0.8.0-beta.26`. |
+| Assets | 272 entradas e 279 arquivos referenciados pelo Vite. Zero arquivos ou importações ausentes. Dashboard aberto pelo Chromium. |
+| Dependências instaladas | `pdf-reader` 2.18.0, Nokogiri 1.19.8 e Puma 7.2.5. O build oficial concluiu com dez avisos preexistentes de sintaxe e avisos de tamanho de chunks do Vite. |
+
+O Docker Desktop estava desligado. Após iniciá-lo, a fumaça foi executada na rede interna
+`eixo-b26-40a`. Postgres e Redis da candidata usam os contêineres isolados `eixo-b26-0386-pg`
+e `eixo-b26-0386-redis`. Rails e Sidekiq usaram `eixo-b26-0386-web` e `eixo-b26-0386-worker`,
+com proxy `127.0.0.1:34983`. O restore usou dump e armazenamento fictícios. Não houve mudança de
+imagem ou parâmetros na produção.
+
+### Resultados verificados
+
+- **RSpec completo.** O snapshot `c25f0292c1` executou **11.005 exemplos**, com **duas falhas e duas pendências**. A aplicação e os locks são idênticos aos de `5a9e35c453`. A asserção incorreta de estado do PDF foi corrigida e a bateria de conhecimento da revisão final passou **49/49**. A expectativa de um intervalo de uma hora oscilou para 3.602 s sob carga. O exemplo passou **3/3** quando repetido isoladamente no snapshot final. As duas pendências são do módulo Enterprise ausente nesta edição. O focado de 580 exemplos teve a mesma falha de asserção de PDF. Os relatórios integrais e as rechecagens ficam em `%TEMP%/eixo-b26-c25/`.
+- **Frontend e publicação.** Vitest **6.336/6.336**, em 726 arquivos, usando Node 24.22.1 e UTC. ESLint do escopo completo de `pnpm eslint` cobriu **3.022 arquivos, zero erros e 791 avisos**. RuboCop **42 arquivos sem ocorrências** no snapshot de aplicação e rechecagem limpa do spec corrigido. Os nove testes de publicação passaram. Auditoria pnpm retornou zero avisos. Ruby Advisory DB `7737a8abc8ddce851098c502e4050683ef1fd113` retornou zero, considerando a exceção JWT de baixa gravidade `GHSA-gp6v-qjfx-hrxc`. A auditoria do sistema operacional da imagem segue pendente.
+- **Casa Ipê na imagem exata.** Proposta de R$ 18.000,00, endereço inválido preservando Rascunho, envio confirmado mudando para Enviada, aceite e geração de PDF. A captura SMTP confirmou a transição após envio aceito. A recusa de conexão do relay fictício preservou Rascunho. Dois callbacks concorrentes retornaram HTTP 200 e produziram uma receita de R$ 5.000,00. O saldo de R$ 13.000,00 foi liquidado em receita única. Despesa de R$ 349,90, estorno concorrente de R$ 100,00, cancelamento e exportação CSV passaram. Zero ocorrências literais dos tokens fictícios nos logs Rails verificados. O ingress e APM de produção seguem pendentes.
+- **Permissões e isolamento.** Dois tenants, leitura, conciliação de Pix já pago, exportação e escrita foram verificados na API. A revogação de privilégios passou na mesma sessão. O vendedor opera pagamentos vinculados ao negócio conforme a política de visibilidade. Marcar Pix manualmente como pago segue reservado ao administrador. O cenário Secretária confirmou callbacks idempotentes e o lançamento único fictício de R$ 250,50.
+- **Restauração e retorno.** Migração, login, conversa, automação e download do anexo passaram na cópia restaurada. Com Redis parado, `/health` respondeu 200 e `/api` excedeu o limite de oito segundos da sonda. Após reiniciar Redis, Sidekiq leu os dois trabalhos persistidos e indexou PDF de texto e TXT. Com Postgres parado, liveness continuou 200 e readiness falhou. Após recuperação, banco e fila voltaram a `ok`, com o mesmo contêiner Rails e zero reinícios. O checksum do anexo e a leitura da credencial fictícia conferiram. Chromium voltou a autenticar e a abrir a conversa restaurada. Após aguardar o boot do contêiner de rollback, a beta.25 autenticou e leu conversa, anexo e financeiro sobre o banco migrado.
+- **Acesso e SMTP.** Convite, confirmação de e-mail, recuperação, redefinição e alerta administrativo passaram com o relay de captura. A unificação do cadastro iguala a resposta e o trabalho de derivação de senha para endereço novo e existente. A equivalência temporal ponta a ponta segue sem comprovação. Cadastro público fechado. O piloto precisa do relay autorizado e de uma caixa de teste controlada, com remetente, host, porta, TLS e autenticação no web e no Sidekiq. Priorizar a cota de uma conta ou relay existente. Conferir SPF, DKIM e DMARC quando exigidos, possíveis configurações antigas no Super Admin e os destinos públicos de termos e privacidade. A entrega real continua pendente. [Configuração detalhada](auditoria-prontidao-comercial/ACESSO_E_SMTP_BETA_26.md).
+- **PDF e cifra.** A importação de PDFs de texto está disponível na candidata com 2.18.0, após suspensão temporária na rodada inicial. Arquivos e revisões existentes foram preservados. O reprocessamento de arquivo indexado é explícito. PDF digitalizado ou protegido continua com recusa explicada na UI. A beta.25 publicada segue com o leitor 2.17.0 e o lock de Nokogiri 1.19.7. A gravação cifrada da hospedagem permanece desligada conforme o registro de operação. O conteúdo da política pública ainda precisa acompanhar a configuração efetiva.
+
+### Armazenamento e CI
+
+Foram removidos **47 contêineres encerrados de teste**, com logs e relatórios preservados. As
+camadas graváveis liberadas somaram **15,412 GB**. O cache privado medido caiu de **8,263 GB a
+zero**. O BuildKit removeu referências para 16,23 GB de cache ao todo, incluindo camadas
+compartilhadas com imagens. A soma conservadora é de **23,7 GB** recuperados no Docker nesta
+rodada e **aproximadamente 24,9 GB acumulados** com a limpeza histórica. O VHDX do Windows
+permaneceu com 77,59 GB. A liberação reportada é do armazenamento interno do Docker.
+O inventário preservou os volumes existentes, os serviços ativos, os ambientes experimentais e
+as imagens da produção, do rollback e da candidata. [Inventário local de retomada](#m-retomada-em-28122026).
+
+O PR está preparado e aguarda ticket do Linear. A consulta por PR desta branch retornou vazia.
+Os PRs #63, #65 e #66 continuam abertos e em rascunho. CI de GitHub segue sem execução atribuível
+à candidata. Os resultados locais têm a identificação da revisão e os relatórios listados acima.
