@@ -26,7 +26,8 @@ class AiAgents::Knowledge::Ingestion
     mark_ready(result.extraction)
     @revision
   rescue AiAgents::Knowledge::UnsupportedFileError => e
-    fail_revision(e.code, e.detail)
+    status = @source.revisions.ready.exists? ? 'ready' : 'failed'
+    fail_revision(e.code, e.detail, source_status: status)
   rescue StandardError => e
     Rails.logger.error("[AiKnowledge #{@source.id}] extraction failed: #{e.class}: #{e.message}")
     fail_revision('internal_error')
@@ -82,10 +83,9 @@ class AiAgents::Knowledge::Ingestion
     record.headers.each_with_index.map { |header, index| "#{header} #{record.cells[index]}".strip }.join(' | ')
   end
 
-  def fail_revision(code, detail = nil)
+  def fail_revision(code, detail = nil, source_status: 'failed')
     @revision.update!(status: 'failed', failure_reason: code)
-    status = code == 'pdf_disabled' && @source.revisions.ready.exists? ? 'ready' : 'failed'
-    @source.update!(status: status, failure_reason: code, metadata: @source.metadata.merge('detail' => detail))
+    @source.update!(status: source_status, failure_reason: code, metadata: @source.metadata.merge('detail' => detail))
     @revision
   end
 end

@@ -7,6 +7,7 @@
 # instruction for the agent.
 class AiAgents::Knowledge::Extractor
   READERS = {
+    pdf: AiAgents::Knowledge::Extractor::Pdf,
     docx: AiAgents::Knowledge::Extractor::Docx,
     xlsx: AiAgents::Knowledge::Extractor::Xlsx,
     csv: AiAgents::Knowledge::Extractor::Csv,

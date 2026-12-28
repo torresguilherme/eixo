@@ -11,7 +11,7 @@ e o versionamento semântico.
 - Revisão da política de privacidade e verificações adicionais na sincronização da divulgação.
 - Correção de foco e fechamento em seletores dentro de formulários comerciais.
 - Propostas passam a Enviadas depois da confirmação de envio. A conciliação e o estorno preservam a idempotência.
-- A prontidão verifica Postgres e Redis. A importação de PDF na base de conhecimento fica suspensa até haver um extrator corrigido.
+- A prontidão verifica Postgres e Redis. O leitor de PDF da base de conhecimento usa a versão corrigida 2.18.0.
 
 ### Informações públicas
 

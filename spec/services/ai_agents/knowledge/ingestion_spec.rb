@@ -50,14 +50,23 @@ RSpec.describe AiAgents::Knowledge::Ingestion do
     expect(source.metadata['detail']).to eq('doc')
   end
 
-  it 'refuses a previously queued PDF with a reason the screen can show' do
+  it 'indexes a queued PDF with readable text' do
+    source = source_with_file(name: 'manual.pdf', path: Rails.root.join('spec/assets/sample.pdf'))
+
+    AiAgents::Knowledge::ProcessJob.perform_now(source.id)
+
+    expect(source.reload).to be_ready
+    expect(source.current_revision.chunks.passages.first.data.fetch('text')).to be_present
+  end
+
+  it 'refuses a scanned PDF from a queued revision' do
     source = source_with_file(name: 'digitalizado.pdf', path: KnowledgeFixtures.scanned_pdf)
 
     described_class.new(source).perform
 
     revision = source.revisions.last
-    expect(source.reload.failure_reason).to eq('pdf_disabled')
-    expect(revision.reload).to have_attributes(status: 'failed', failure_reason: 'pdf_disabled')
+    expect(source.reload.failure_reason).to eq('scanned_pdf')
+    expect(revision.reload).to have_attributes(status: 'failed', failure_reason: 'scanned_pdf')
     expect(revision.file).to be_attached
   end
 
@@ -73,10 +82,10 @@ RSpec.describe AiAgents::Knowledge::Ingestion do
 
     AiAgents::Knowledge::ProcessJob.perform_now(source.id)
 
-    expect(source.reload).to have_attributes(status: 'ready', failure_reason: 'pdf_disabled')
+    expect(source.reload).to have_attributes(status: 'ready', failure_reason: 'scanned_pdf')
     expect(original.reload).to be_ready
     expect(original.chunks.first.data).to eq('text' => 'Original text')
-    expect(replacement.reload).to have_attributes(status: 'failed', failure_reason: 'pdf_disabled')
+    expect(replacement.reload).to have_attributes(status: 'failed', failure_reason: 'scanned_pdf')
     expect(replacement.file).to be_attached
   end
 
