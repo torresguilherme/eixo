@@ -15,6 +15,12 @@ describe EmailTemplates::DbResolverService do
     end
 
     context 'when installation template exist in db' do
+      it 'allows the plain-text renderer to use the file template' do
+        create(:email_template, name: 'test', body: 'HTML override')
+
+        expect(resolver.find_templates('test', '', false, { formats: [:text] })).to be_empty
+      end
+
       it 'return installation template' do
         email_template = create(:email_template, name: 'test', body: 'test')
         handler = ActionView::Template.registered_template_handler(:liquid)
@@ -91,6 +97,15 @@ describe EmailTemplates::DbResolverService do
         Current.inbox = inbox
 
         expect(resolver.find_templates('base', 'layouts/mailer', false, { locale: [:en] }).first.source).to eq(inbox_template.body)
+      end
+
+      it 'uses the installation fallback when the inbox belongs to a different account' do
+        other_account = create(:account)
+        other_account.enable_features!(:branded_email_templates)
+        Current.account = other_account
+        Current.inbox = inbox
+
+        expect(resolver.find_templates('base', 'layouts/mailer', false, { locale: [:en] }).first.source).to eq(installation_template.body)
       end
 
       it 'skips account template when branded email templates feature is disabled' do

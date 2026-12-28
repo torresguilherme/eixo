@@ -59,13 +59,9 @@ class ApplicationMailer < ActionMailer::Base
     Rails.logger.error "Exception: #{message}"
   end
 
-  def send_mail_with_liquid(*args)
-    Rails.logger.info "Email sent to #{args[0][:to]} with subject #{args[0][:subject]}"
-    mail(*args) do |format|
-      # explored sending a multipart email containing both text type and html
-      # parsing the html with nokogiri will remove the links as well
-      # might also remove tags like b,li etc. so lets rethink about this later
-      # format.text { Nokogiri::HTML(render(layout: false)).text }
+  def send_mail_with_liquid(*)
+    mail(*) do |format|
+      format.text { EmailPlainText.from_html(render(formats: [:html], layout: false)) }
       format.html { render }
     end
   end
@@ -82,15 +78,31 @@ class ApplicationMailer < ActionMailer::Base
   end
 
   def liquid_locals
-    # expose variables you want to be exposed in liquid
+    global_config = GlobalConfig.get('BRAND_NAME', 'BRAND_URL')
+    brand_name = global_config['BRAND_NAME'] || 'EIXO'
     locals = {
-      global_config: GlobalConfig.get('BRAND_NAME', 'BRAND_URL'),
+      global_config: global_config,
+      mail_brand_name: brand_name,
+      mail_brand_logo_url: mail_brand_logo_url(brand_name),
+      mail_language: I18n.locale.to_s.tr('_', '-'),
+      mail_notification_preferences: I18n.t('transactional_mail.notification_preferences'),
       action_url: @action_url
     }
 
     locals.merge({ attachment_url: @attachment_url }) if @attachment_url
     locals.merge({ failed_contacts: @failed_contacts, imported_contacts: @imported_contacts })
     locals
+  end
+
+  def mail_brand_logo_url(brand_name)
+    return unless brand_name.match?(/\AEIXO(?: CRM)?\z/i)
+
+    url = URI.parse(ENV.fetch('FRONTEND_URL', ''))
+    return unless url.is_a?(URI::HTTP) && url.host.present?
+
+    url.merge('/brand-assets/logo_email.png').to_s
+  rescue URI::InvalidURIError
+    nil
   end
 
   def locale_from_account(account)

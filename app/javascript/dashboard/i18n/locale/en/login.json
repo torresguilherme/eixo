@@ -25,7 +25,17 @@
     "CREATE_NEW_ACCOUNT": "Create a new account",
     "SUBMIT": "Login",
     "BRAND": {
-      "TAGLINE": "Every customer conversation, deal and payment in one single place."
+      "TAGLINE": "Every customer conversation, deal and payment in one single place.",
+      "JOURNEY": "From the first conversation to payment.",
+      "TERMS": "Terms of use",
+      "PRIVACY": "Privacy policy",
+      "STAGES": {
+        "SERVICE": "Customer service",
+        "DEAL": "Deal",
+        "PROPOSAL": "Proposal",
+        "PAYMENT": "Payment",
+        "FINANCE": "Finance"
+      }
     },
     "SAML": {
       "LABEL": "Login via SSO",

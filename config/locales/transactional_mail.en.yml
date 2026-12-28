@@ -1,0 +1,40 @@
+en:
+  transactional_mail:
+    notification_preferences: "Notification preferences"
+    demo_heading: "Your EIXO demo"
+    auth:
+      confirm:
+        heading: "Confirm your email"
+        description: "Confirm this address to start using your account."
+        action: "Confirm email"
+        note: "If you didn’t create an account, you can ignore this message."
+      reconfirm:
+        heading: "Confirm your new email"
+        description: "You asked to change the email address on your account to %{email}."
+        action: "Confirm new email"
+        note: "If you didn’t request this, you can ignore this message."
+      confirmed:
+        heading: "Your account is ready"
+        description: "You can now sign in to your account."
+        action: "Open my account"
+      invite:
+        heading: "Join your team"
+        description: "%{inviter} invited you to join %{team}. Set a password to accept the invitation."
+        action: "Accept invitation"
+      reset:
+        heading: "Reset your password"
+        description: "We received a request to reset your password. Open the link to choose a new one."
+        action: "Reset password"
+        note: "If you didn’t request this, you can ignore this message."
+      unlock:
+        heading: "Unlock your account"
+        description: "Your account was locked after repeated sign-in attempts."
+        action: "Unlock account"
+      password_change:
+        heading: "Your password changed"
+        description: "The password for your account was changed."
+        note: "If you didn’t make this change, contact your account administrator."
+      email_changed:
+        heading: "Your email address changed"
+        description: "An email change was requested for your account."
+        note: "If you didn’t request this, contact your account administrator."

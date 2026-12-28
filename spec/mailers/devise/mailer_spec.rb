@@ -8,7 +8,7 @@ RSpec.describe Devise::Mailer do
            .with(redirect_url: redirect_url)
            .confirmation_instructions(user, 'confirmation-token')
 
-    expect(CGI.unescapeHTML(mail.body.to_s)).to include(
+    expect(CGI.unescapeHTML(mail.html_part.body.decoded)).to include(
       "route_url=settings%2Fintegrations%2Fshopify%3Fshopify_pending_install%3D#{'a' * 32}"
     )
   end
@@ -20,7 +20,7 @@ RSpec.describe Devise::Mailer do
            .with(redirect_url: redirect_url, sso_account_id: '42')
            .reset_password_instructions(user, 'reset-token')
 
-    expect(CGI.unescapeHTML(mail.body.to_s)).to include(
+    expect(CGI.unescapeHTML(mail.html_part.body.decoded)).to include(
       'route_url=settings%2Fbilling%3Fplan_handle%3Dgrowth',
       'sso_account_id=42'
     )

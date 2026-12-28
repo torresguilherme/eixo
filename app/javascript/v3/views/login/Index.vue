@@ -462,6 +462,7 @@ export default {
       </div>
       <form
         class="flex flex-col gap-5"
+        :aria-busy="loginApi.showLoading"
         novalidate
         @submit.prevent="submitFormLogin"
       >

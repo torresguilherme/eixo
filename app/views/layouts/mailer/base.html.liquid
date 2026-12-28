@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="{{ mail_language | escape }}">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ mail_brand_name | escape }}</title>
+    <style>
+      table { border-collapse: collapse; mso-table-lspace: 0; mso-table-rspace: 0; }
+      img { border: 0; max-width: 100%; height: auto; }
+      a { color: #172A3B; }
+      p { margin: 0 0 16px; }
+      @media only screen and (max-width: 520px) {
+        .eixo-email-content { padding: 24px !important; }
+        .eixo-email-heading { font-size: 24px !important; line-height: 30px !important; }
+      }
+    </style>
+  </head>
+  <body bgcolor="#F4F1EB" style="margin:0; padding:0; background:#F4F1EB; color:#172A3B;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F4F1EB" style="background:#F4F1EB;">
+      <tr>
+        <td align="center" style="padding:24px 12px 32px;">
+          <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%; max-width:560px; text-align:start; font-family:Arial,Helvetica,sans-serif;">
+            <tr>
+              <td bgcolor="#FFFFFF" class="eixo-email-content" style="border-top:3px solid #F2A65A; padding:30px 36px 18px;">
+                {% if mail_brand_logo_url != blank %}
+                  <img src="{{ mail_brand_logo_url | escape }}" width="112" height="31" alt="{{ mail_brand_name | escape }}" style="display:block; width:112px; height:auto; color:#172A3B; font-size:16px;">
+                {% elsif mail_brand_name != blank %}
+                  <span style="font-size:18px; line-height:24px; font-weight:bold; color:#172A3B;">{{ mail_brand_name | escape }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            <tr>
+              <td bgcolor="#FFFFFF" class="eixo-email-content" style="padding:12px 36px 30px; color:#172A3B; font-size:16px; line-height:24px; overflow-wrap:anywhere;">
+                {{ content_for_layout }}
+              </td>
+            </tr>
+            <tr>
+              <td class="eixo-email-content" style="padding:15px 36px 0; border-top:1px solid #E9E5DC; color:#475569; font-size:13px; line-height:20px;">
+                {% if global_config['BRAND_URL'] != blank and mail_brand_name != blank %}
+                  <a href="{{ global_config['BRAND_URL'] | escape }}" style="color:#172A3B; text-decoration:underline;">{{ mail_brand_name | escape }}</a>
+                {% else %}
+                  {{ mail_brand_name | escape }}
+                {% endif %}
+                {% if notification_settings_url != blank %}
+                  <br><a href="{{ notification_settings_url | escape }}" style="color:#172A3B; text-decoration:underline;">{{ mail_notification_preferences | escape }}</a>
+                {% endif %}
+              </td>
+            </tr>
+          </table>
+          <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
