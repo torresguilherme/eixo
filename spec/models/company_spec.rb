@@ -40,6 +40,21 @@ RSpec.describe Company, type: :model do
     end
   end
 
+  describe 'favicon lookup' do
+    it 'queues a lookup when a regular account creates a company with a domain' do
+      expect { create(:company, domain: 'acme.example') }.to have_enqueued_job(Avatar::AvatarFromFaviconJob)
+    end
+
+    it 'validates domains without queuing an external lookup in hosted demonstrations' do
+      demo = create(:account, custom_attributes: { hosted_demo: true })
+
+      expect { create(:company, account: demo, domain: 'acme.example') }.not_to have_enqueued_job(Avatar::AvatarFromFaviconJob)
+      duplicate = build(:company, account: demo, domain: 'ACME.EXAMPLE')
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors.of_kind?(:domain, :taken)).to be true
+    end
+  end
+
   context 'with associations' do
     it { is_expected.to belong_to(:account) }
     it { is_expected.to have_many(:contacts).dependent(:nullify) }
