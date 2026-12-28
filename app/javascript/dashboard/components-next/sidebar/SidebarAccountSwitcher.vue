@@ -25,20 +25,22 @@ const emit = defineEmits(['showCreateAccountModal']);
 
 const { t } = useI18n();
 const { accountId, currentAccount } = useAccount();
-const currentUser = useMapGetter('getCurrentUser');
 const globalConfig = useMapGetter('globalConfig/get');
-
 const userAccounts = useMapGetter('getUserAccounts');
+const getAccount = useMapGetter('accounts/getAccount');
 
 const showAccountSwitcher = computed(
   () => userAccounts.value.length > 1 && currentAccount.value.name
 );
 
-const sortedCurrentUserAccounts = computed(() => {
-  return [...(currentUser.value.accounts || [])].sort((a, b) =>
-    a.name.localeCompare(b.name)
-  );
-});
+const sortedCurrentUserAccounts = computed(() =>
+  userAccounts.value
+    .map(account => ({
+      ...account,
+      name: getAccount.value(account.id).name ?? account.name,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+);
 
 const onChangeAccount = newId => {
   const accountUrl = `/app/accounts/${newId}/dashboard`;
