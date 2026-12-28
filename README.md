@@ -16,6 +16,8 @@ ___
 
 O EIXO é um CRM gratuito e de código aberto que reúne **atendimento, vendas, propostas, Pix e financeiro** em um só lugar. Você instala no seu servidor, os dados ficam com a sua empresa e não há cobrança por usuário.
 
+A instalação própria da edição Community segue os termos da [licença MIT](./LICENSE) e pode ser operada de forma independente. Hospedagem, infraestrutura, manutenção e suporte são serviços opcionais que podem ser contratados à parte.
+
 [Site](https://eixocrm.cv) · [Novidades](https://eixocrm.cv/novidades/) · [Instalar em uma VPS](./docs/DEPLOY_VPS.md) · [Versões](https://github.com/torresguilherme/eixo/releases)
 
 <img src="./.github/screenshots/dashboard.png#gh-light-mode-only" width="100%" alt="Painel do EIXO"/>

@@ -175,11 +175,14 @@ requerem autorização própria.
    Repetir o mesmo comando em contêiner avulso na rede interna na janela autorizada.
    Interromper o corte em qualquer erro. Não usar o atualizador genérico nesta janela
    controlada, pois ele reaplica a stack WhatsApp, expira backups e aciona a etapa pública.
-4. Aplicar somente os rótulos `eixo_pix` de `deploy/app/eixo-app.yml` no serviço Rails e
-   trocar a imagem por digest nos serviços `eixoapp_eixo-rails` e `eixoapp_eixo-sidekiq`.
+4. No serviço Rails, aplicar os rótulos `eixo_pix` e HSTS de `deploy/app/eixo-app.yml`,
+   inclusive o middleware HSTS nas duas rotas HTTPS, e definir `SECURE_COOKIES=true`.
+   Trocar a imagem por digest nos serviços `eixoapp_eixo-rails` e `eixoapp_eixo-sidekiq`.
    Conferir as tasks e as sondas `/health` e `/api`, a revisão nos dois processos e o worker
    consumindo a fila esperada. Fazer fumaça da interface, login, anexo, financeiro, cadastro
-   fechado e Pix com tráfego sintético autorizado no ambiente apropriado.
+   fechado e Pix com tráfego sintético autorizado no ambiente apropriado. Em HTTPS,
+   verificar HSTS e o cookie do formulário do Super Admin com `Secure`, `HttpOnly` e
+   `SameSite=Lax`. A sonda local `/health` continua HTTP.
 5. Se falhar, reaplicar o digest da beta.25 nos dois serviços preservando os rótulos Pix.
    Se a beta.25 ainda registrar URLs no Rails, manter os caminhos Pix suspensos na borda
    do EIXO durante o rollback até haver redação equivalente. Combinar com o PSP a retenção
