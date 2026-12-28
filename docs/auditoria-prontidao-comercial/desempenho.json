@@ -1,0 +1,1028 @@
+[
+  {
+    "volume": 1,
+    "loginMs": 2327,
+    "lines": [
+      {
+        "name": "Conversas",
+        "median": 566,
+        "max": 1127,
+        "samples": [
+          {
+            "ms": 1127,
+            "requests": 52,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 38
+          },
+          {
+            "ms": 773,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          },
+          {
+            "ms": 556,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 52
+          },
+          {
+            "ms": 609,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 33
+          },
+          {
+            "ms": 558,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 25
+          },
+          {
+            "ms": 566,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 51
+          },
+          {
+            "ms": 557,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 32
+          }
+        ]
+      },
+      {
+        "name": "Contatos",
+        "median": 671,
+        "max": 727,
+        "samples": [
+          {
+            "ms": 648,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 701,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 671,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 727,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 707,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 61
+          },
+          {
+            "ms": 666,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 62
+          },
+          {
+            "ms": 657,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 62
+          }
+        ]
+      },
+      {
+        "name": "CRM",
+        "median": 705,
+        "max": 1242,
+        "samples": [
+          {
+            "ms": 705,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 84
+          },
+          {
+            "ms": 735,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 34
+          },
+          {
+            "ms": 559,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          },
+          {
+            "ms": 646,
+            "requests": 52,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 51
+          },
+          {
+            "ms": 550,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 33
+          },
+          {
+            "ms": 749,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          },
+          {
+            "ms": 1242,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 25
+          }
+        ]
+      },
+      {
+        "name": "Financeiro",
+        "median": 556,
+        "max": 988,
+        "samples": [
+          {
+            "ms": 711,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 50
+          },
+          {
+            "ms": 988,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 31
+          },
+          {
+            "ms": 556,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 24
+          },
+          {
+            "ms": 538,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 47
+          },
+          {
+            "ms": 576,
+            "requests": 52,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 30
+          },
+          {
+            "ms": 507,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 51
+          },
+          {
+            "ms": 518,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 32
+          }
+        ]
+      },
+      {
+        "name": "Propostas",
+        "median": 440,
+        "max": 706,
+        "samples": [
+          {
+            "ms": 706,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 24
+          },
+          {
+            "ms": 433,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 46
+          },
+          {
+            "ms": 413,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          },
+          {
+            "ms": 453,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 47
+          },
+          {
+            "ms": 440,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          },
+          {
+            "ms": 464,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 48
+          },
+          {
+            "ms": 435,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          }
+        ]
+      },
+      {
+        "name": "Relatórios",
+        "median": 881,
+        "max": 1376,
+        "samples": [
+          {
+            "ms": 844,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          },
+          {
+            "ms": 881,
+            "requests": 61,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          },
+          {
+            "ms": 1186,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 27
+          },
+          {
+            "ms": 735,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          },
+          {
+            "ms": 1376,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 27
+          },
+          {
+            "ms": 690,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          },
+          {
+            "ms": 1064,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "volume": 2,
+    "loginMs": 1941,
+    "lines": [
+      {
+        "name": "Conversas",
+        "median": 556,
+        "max": 1142,
+        "samples": [
+          {
+            "ms": 1142,
+            "requests": 52,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 59
+          },
+          {
+            "ms": 829,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 32
+          },
+          {
+            "ms": 742,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          },
+          {
+            "ms": 493,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 52
+          },
+          {
+            "ms": 556,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 32
+          },
+          {
+            "ms": 485,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          },
+          {
+            "ms": 489,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 52
+          }
+        ]
+      },
+      {
+        "name": "Contatos",
+        "median": 614,
+        "max": 712,
+        "samples": [
+          {
+            "ms": 596,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 36
+          },
+          {
+            "ms": 663,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 599,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 37
+          },
+          {
+            "ms": 558,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 38
+          },
+          {
+            "ms": 690,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 38
+          },
+          {
+            "ms": 712,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 614,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          }
+        ]
+      },
+      {
+        "name": "CRM",
+        "median": 2364,
+        "max": 5041,
+        "samples": [
+          {
+            "ms": 1728,
+            "requests": 67,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 36
+          },
+          {
+            "ms": 2364,
+            "requests": 67,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 31
+          },
+          {
+            "ms": 1698,
+            "requests": 70,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 38
+          },
+          {
+            "ms": 2061,
+            "requests": 67,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 31
+          },
+          {
+            "ms": 4454,
+            "requests": 67,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 40
+          },
+          {
+            "ms": 5041,
+            "requests": 70,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 49
+          },
+          {
+            "ms": 4121,
+            "requests": 67,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 38
+          }
+        ]
+      },
+      {
+        "name": "Financeiro",
+        "median": 787,
+        "max": 1144,
+        "samples": [
+          {
+            "ms": 787,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 52
+          },
+          {
+            "ms": 971,
+            "requests": 52,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 24
+          },
+          {
+            "ms": 1144,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 49
+          },
+          {
+            "ms": 938,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 32
+          },
+          {
+            "ms": 568,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 24
+          },
+          {
+            "ms": 556,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 47
+          },
+          {
+            "ms": 555,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 57
+          }
+        ]
+      },
+      {
+        "name": "Propostas",
+        "median": 555,
+        "max": 600,
+        "samples": [
+          {
+            "ms": 443,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          },
+          {
+            "ms": 600,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 45
+          },
+          {
+            "ms": 555,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 55
+          },
+          {
+            "ms": 506,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 24
+          },
+          {
+            "ms": 559,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 46
+          },
+          {
+            "ms": 574,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          },
+          {
+            "ms": 440,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 50
+          }
+        ]
+      },
+      {
+        "name": "Relatórios",
+        "median": 770,
+        "max": 1139,
+        "samples": [
+          {
+            "ms": 1139,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 38
+          },
+          {
+            "ms": 683,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 38
+          },
+          {
+            "ms": 755,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 36
+          },
+          {
+            "ms": 721,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 32
+          },
+          {
+            "ms": 770,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          },
+          {
+            "ms": 1113,
+            "requests": 61,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 27
+          },
+          {
+            "ms": 1012,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "volume": 3,
+    "loginMs": 2002,
+    "lines": [
+      {
+        "name": "Conversas",
+        "median": 760,
+        "max": 1053,
+        "samples": [
+          {
+            "ms": 1027,
+            "requests": 59,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 59
+          },
+          {
+            "ms": 812,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 34
+          },
+          {
+            "ms": 610,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 27
+          },
+          {
+            "ms": 555,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 50
+          },
+          {
+            "ms": 523,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 60
+          },
+          {
+            "ms": 760,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 25
+          },
+          {
+            "ms": 1053,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 51
+          }
+        ]
+      },
+      {
+        "name": "Contatos",
+        "median": 832,
+        "max": 987,
+        "samples": [
+          {
+            "ms": 912,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 39
+          },
+          {
+            "ms": 987,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 40
+          },
+          {
+            "ms": 780,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 711,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 742,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 832,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          },
+          {
+            "ms": 923,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 35
+          }
+        ]
+      },
+      {
+        "name": "CRM",
+        "median": 4275,
+        "max": 7606,
+        "samples": [
+          {
+            "ms": 5593,
+            "requests": 67,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 39
+          },
+          {
+            "ms": 7606,
+            "requests": 70,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 31
+          },
+          {
+            "ms": 3479,
+            "requests": 67,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 41
+          },
+          {
+            "ms": 5569,
+            "requests": 70,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 36
+          },
+          {
+            "ms": 3066,
+            "requests": 67,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 31
+          },
+          {
+            "ms": 3161,
+            "requests": 67,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 38
+          },
+          {
+            "ms": 4275,
+            "requests": 70,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 31
+          }
+        ]
+      },
+      {
+        "name": "Financeiro",
+        "median": 900,
+        "max": 1947,
+        "samples": [
+          {
+            "ms": 1065,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 53
+          },
+          {
+            "ms": 842,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 32
+          },
+          {
+            "ms": 700,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 24
+          },
+          {
+            "ms": 763,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 47
+          },
+          {
+            "ms": 900,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 25
+          },
+          {
+            "ms": 998,
+            "requests": 52,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 49
+          },
+          {
+            "ms": 1947,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 32
+          }
+        ]
+      },
+      {
+        "name": "Propostas",
+        "median": 645,
+        "max": 999,
+        "samples": [
+          {
+            "ms": 583,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 24
+          },
+          {
+            "ms": 606,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 49
+          },
+          {
+            "ms": 565,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          },
+          {
+            "ms": 717,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 48
+          },
+          {
+            "ms": 999,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          },
+          {
+            "ms": 645,
+            "requests": 46,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 48
+          },
+          {
+            "ms": 672,
+            "requests": 49,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 29
+          }
+        ]
+      },
+      {
+        "name": "Relatórios",
+        "median": 993,
+        "max": 1804,
+        "samples": [
+          {
+            "ms": 1804,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 33
+          },
+          {
+            "ms": 1029,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 33
+          },
+          {
+            "ms": 948,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 34
+          },
+          {
+            "ms": 1680,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 43
+          },
+          {
+            "ms": 993,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 28
+          },
+          {
+            "ms": 780,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          },
+          {
+            "ms": 748,
+            "requests": 55,
+            "httpErrors": 0,
+            "jsErrors": 0,
+            "heapMB": 26
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -108,7 +108,7 @@ defineExpose({
         }"
         role="option"
         :aria-selected="isSelected(option)"
-        @click.stop="emit('select', option)"
+        @click.stop.prevent="emit('select', option)"
       >
         <span class="flex items-center min-w-0 gap-2">
           <Icon

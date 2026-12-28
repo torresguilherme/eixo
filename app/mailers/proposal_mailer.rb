@@ -1,6 +1,7 @@
 # Emails a proposal to a contact: a short message, the public link and the
 # generated PDF. Triggered by Api::V1::Accounts::ProposalsController#email.
 class ProposalMailer < ApplicationMailer
+  after_deliver :record_send
   def proposal_email(proposal, recipient_email, message = nil, subject = nil)
     return unless smtp_config_set_or_development?
 
@@ -20,6 +21,10 @@ class ProposalMailer < ApplicationMailer
   end
 
   private
+
+  def record_send
+    @proposal.record_send! if @proposal && message.perform_deliveries
+  end
 
   def attach_pdf(proposal)
     attachments["#{proposal.number}.pdf"] = {

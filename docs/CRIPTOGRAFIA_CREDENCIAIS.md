@@ -1,12 +1,10 @@
 # Criptografia das credenciais
 
-O EIXO guarda cifradas as credenciais de canais e integrações. Quem obtiver só o banco, ou só um backup
-dele, não consegue usá-las.
+O EIXO oferece cifragem opcional para os campos de credenciais listados abaixo. A gravação cifrada fica
+**desligada até a ativação**. O registro do deploy da beta.25 indica que essa etapa está desativada na
+instância hospedada. Até o backfill, backups podem conter credenciais em texto.
 
-A gravação cifrada fica **desligada até alguém ativá-la**. Assim a versão nova pode ser publicada, e
-desfeita, sem mudar nenhum registro.
-
-## O que é cifrado
+## Campos abrangidos após a ativação
 
 | Onde | Credencial |
 |---|---|

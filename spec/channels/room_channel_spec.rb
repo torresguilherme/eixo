@@ -46,6 +46,15 @@ RSpec.describe RoomChannel do
       .to raise_error(ActiveRecord::RecordNotFound)
   end
 
+  it 'does not subscribe an authenticated agent to a different organization' do
+    other_account = create(:account)
+    other_agent = create(:user, account: other_account, role: :agent)
+    subscribe(user_id: other_agent.id, pubsub_token: other_agent.pubsub_token, account_id: other_account.id)
+    expect(subscription).to have_stream_for("account_#{other_account.id}")
+
+    expect { subscribe(user_id: user.id, pubsub_token: user.pubsub_token, account_id: other_account.id) }.to raise_error(ActiveRecord::RecordNotFound)
+  end
+
   it 'sends the agent their work preferences with presence' do
     user.account_users.find_by(account: account).update!(accepts_calls: false)
 

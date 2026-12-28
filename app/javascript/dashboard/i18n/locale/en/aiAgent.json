@@ -870,6 +870,7 @@
       "UPLOAD_ERROR": "Could not add the source",
       "FILE_HINT": "PDF, DOCX, XLSX, CSV or text, up to 10 MB.",
       "FAILURE": {
+        "pdf_disabled": "This PDF was skipped while imports were suspended. Reprocess the stored file to try again.",
         "unknown_type": "This file type is not accepted. Send a PDF, a DOCX, an XLSX, a CSV or a text file.",
         "too_large": "This file is too large for the knowledge base.",
         "too_many_entries": "This file has too many parts and was refused.",

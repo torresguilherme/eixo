@@ -69,19 +69,20 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
     head :ok
   end
 
-  # Reads the stored file again (after a failure or a reader fix). Keeps the
-  # same revision when it failed; a ready source starts a new one.
+  # Reads the latest stored file into a new revision, preserving history.
   def reprocess
-    return render_could_not_create_error(I18n.t('ai_agents.knowledge.no_file')) unless processable?
+    prior_file = @source.revisions.reorder(number: :desc).first&.file
+    return render_could_not_create_error(I18n.t('ai_agents.knowledge.no_file')) unless prior_file&.attached?
 
     revision = nil
     ActiveRecord::Base.transaction do
       revision = @source.revisions.create!(account: Current.account,
-                                           number: (@source.revisions.maximum(:number) || 0) + 1, status: 'pending')
-      copy_previous_file(revision)
+                                           number: (@source.revisions.maximum(:number) || 0) + 1, status: 'pending',
+                                           byte_size: prior_file.blob.byte_size)
+      revision.file.attach(prior_file.blob)
+      @source.update!(status: 'pending', failure_reason: nil)
     end
     AiAgents::Knowledge::ProcessJob.perform_later(@source.id)
-    @source.update!(status: 'pending', failure_reason: nil)
     render :show
   end
 
@@ -97,9 +98,13 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
 
   # Refused at once by its name; what is really inside is checked while reading.
   def refuse_file_type
-    return if params[:file].blank? || File.extname(params[:file].original_filename).downcase.in?(FILE_TYPES)
+    file = params[:file]
+    return if file.blank?
 
-    render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unknown_type'))
+    extension = File.extname(file.original_filename).downcase
+    return if extension.in?(FILE_TYPES)
+
+    render_could_not_create_error(I18n.t('ai_agents.knowledge.failure.unsupported_format'))
   end
 
   def source_params
@@ -138,7 +143,7 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
   end
 
   def pin_revision
-    revision = @source.revisions.ready.order(number: :desc).first
+    revision = @source.revisions.ready.reorder(number: :desc).first
     AiAgents::Knowledge::Pin.new(@ai_agent).add(revision) if revision
   end
 
@@ -155,18 +160,6 @@ class Api::V1::Accounts::AiAgents::KnowledgeSourcesController < Api::V1::Account
     revision.update!(byte_size: revision.file.blob.byte_size)
     @source.update!(status: 'pending', failure_reason: nil, **source_params.except(:kind))
     AiAgents::Knowledge::ProcessJob.perform_later(@source.id)
-  end
-
-  # A reprocess needs a stored file (a typed text has none).
-  def processable?
-    @source.revisions.order(number: :desc).first&.file&.attached?
-  end
-
-  def copy_previous_file(revision)
-    previous = @source.revisions.where.not(id: revision.id).order(number: :desc).detect { |r| r.file.attached? }
-    return if previous.nil?
-
-    revision.file.attach(previous.file.blob)
   end
 
   def limit_reached?

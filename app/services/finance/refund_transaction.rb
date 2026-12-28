@@ -8,6 +8,10 @@ class Finance::RefundTransaction
     # The lock keeps two refunds from returning more than was received, and touching the entry
     # makes an edit opened before the refund fail as outdated.
     transaction.with_lock do
+      key = attributes[:idempotency_key]
+      existing = transaction.reversals.find_by(idempotency_key: key) if key
+      return existing if existing
+
       # Read before building: the new refund joins the loaded list of the original.
       refundable = transaction.refundable?
       balance = transaction.amount - transaction.refunded_amount

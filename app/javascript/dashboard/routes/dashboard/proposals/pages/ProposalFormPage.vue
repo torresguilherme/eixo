@@ -102,7 +102,16 @@ const loadTemplates = async () => {
 
 const loadProposal = async () => {
   try {
-    await proposalsStore.getById(proposalId.value);
+    const record = await proposalsStore.getById(proposalId.value);
+    if (record.status !== 'draft') {
+      await router.replace(
+        accountScopedRoute(
+          'proposal_detail_index',
+          { proposalId: record.id },
+          { conversationId: route.query.conversationId }
+        )
+      );
+    }
   } catch (error) {
     if (proposal.value) {
       useAlert(error.message || t('PROPOSALS.DETAIL.LOAD_ERROR'));

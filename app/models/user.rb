@@ -202,6 +202,9 @@ class User < ApplicationRecord
   end
 
   def devise_will_save_change_to_email?
+    # The anonymous request validates syntax separately. Only the worker checks email availability.
+    return false if validation_context == :web_signup
+
     will_save_change_to_email?
   end
 

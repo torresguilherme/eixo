@@ -12,22 +12,22 @@ class AiAgents::Knowledge::Ingestion
   def initialize(source, revision: nil)
     @source = source
     @account = source.account
-    @revision = revision || source.revisions.order(number: :desc).first
+    @revision = revision || source.revisions.reorder(number: :desc).first
   end
 
   # Returns the revision it processed (ready or failed), so the caller can pin
   # a successful one into the agent's draft.
   def perform
+    return if @revision.ready?
+
     mark_processing
     result = download { |path| extract_at(path) }
     store(result)
-    @revision.update!(status: 'ready', failure_reason: nil, page_count: result.extraction.page_count,
-                      record_count: result.extraction.record_count, chunk_count: @revision.chunks.count,
-                      metadata: @revision.metadata.merge('warnings' => result.extraction.warnings))
-    @source.update!(status: 'ready', failure_reason: nil)
+    mark_ready(result.extraction)
     @revision
   rescue AiAgents::Knowledge::UnsupportedFileError => e
-    fail_revision(e.code, e.detail)
+    status = @source.revisions.ready.exists? ? 'ready' : 'failed'
+    fail_revision(e.code, e.detail, source_status: status)
   rescue StandardError => e
     Rails.logger.error("[AiKnowledge #{@source.id}] extraction failed: #{e.class}: #{e.message}")
     fail_revision('internal_error')
@@ -40,8 +40,14 @@ class AiAgents::Knowledge::Ingestion
     @source.update!(status: 'processing', failure_reason: nil)
   end
 
-  # Active Storage download to a real file: the readers need a path to seek in
-  # (PDF, zip), and the file is removed when the block ends.
+  def mark_ready(extraction)
+    @revision.update!(status: 'ready', failure_reason: nil, page_count: extraction.page_count,
+                      record_count: extraction.record_count, chunk_count: @revision.chunks.count,
+                      metadata: @revision.metadata.merge('warnings' => extraction.warnings))
+    @source.update!(status: 'ready', failure_reason: nil)
+  end
+
+  # Readers seek within a temporary file removed at the end of this block.
   def download
     @revision.file.blob.open do |file|
       yield file.path
@@ -77,9 +83,9 @@ class AiAgents::Knowledge::Ingestion
     record.headers.each_with_index.map { |header, index| "#{header} #{record.cells[index]}".strip }.join(' | ')
   end
 
-  def fail_revision(code, detail = nil)
+  def fail_revision(code, detail = nil, source_status: 'failed')
     @revision.update!(status: 'failed', failure_reason: code)
-    @source.update!(status: 'failed', failure_reason: code, metadata: @source.metadata.merge('detail' => detail))
+    @source.update!(status: source_status, failure_reason: code, metadata: @source.metadata.merge('detail' => detail))
     @revision
   end
 end

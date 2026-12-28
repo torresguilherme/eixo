@@ -13,6 +13,7 @@ const { t } = useI18n();
 
 const ERROR_CODES = [
   'unknown_type',
+  'pdf_disabled',
   'too_large',
   'too_many_entries',
   'too_large_uncompressed',

@@ -8,6 +8,7 @@ export const PROPOSAL_STATUS_OPTIONS = [
   { value: 'accepted', labelKey: 'PROPOSALS.STATUSES.ACCEPTED' },
   { value: 'rejected', labelKey: 'PROPOSALS.STATUSES.REJECTED' },
   { value: 'expired', labelKey: 'PROPOSALS.STATUSES.EXPIRED' },
+  { value: 'canceled', labelKey: 'PROPOSALS.STATUSES.CANCELED' },
 ];
 
 // WBadge (Label) only accepts these design-system colors.
@@ -17,6 +18,7 @@ export const PROPOSAL_STATUS_COLORS = {
   accepted: 'teal',
   rejected: 'ruby',
   expired: 'amber',
+  canceled: 'slate',
 };
 
 export const statusLabelKey = status => {

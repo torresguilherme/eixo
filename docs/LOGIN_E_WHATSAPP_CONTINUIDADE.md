@@ -1,8 +1,8 @@
 # Telas de acesso e uso responsável do WhatsApp
 
-**Situação em 24/12/2026:** candidata **0.8.0-beta.25**, no PR #68. Não está em produção e não tem tag nem
-release. A versão no ar continua sendo a 0.8.0-beta.21, com a IA em pausa. Publicar depende de autorização e
-segue [BETA_25_PUBLICACAO_CONTROLADA.md](BETA_25_PUBLICACAO_CONTROLADA.md).
+**Situação verificada em 26/12/2026.** A API pública informa **0.8.0-beta.25**. A tag existe e a
+Release correspondente ainda não aparece no GitHub. A beta.26 segue como candidata local.
+O estado do serviço e o plano de divulgação estão no [relatório de fechamento](FECHAMENTO_PRONTIDAO_COMERCIAL_BETA_26.md).
 
 As betas 22 (PR #63), 23 (PR #65) e 24 (PR #66) são da IA, seguem em rascunho e não fazem parte desta versão:
 nenhum commit delas está aqui.
@@ -22,7 +22,7 @@ nenhum commit delas está aqui.
 - Google, SSO e cadastro só aparecem quando configurados.
 
 **Contas não reveladas.** Senha errada dá a mesma resposta para conta confirmada, conta pendente e e-mail
-sem conta, no mesmo tempo. O cadastro com um e-mail já usado responde como um novo e envia ao dono um link para criar uma
+sem conta. O login sem conta também executa a verificação de senha. O cadastro com um e-mail já usado responde como um novo e envia ao dono um link para criar uma
 nova senha. A recuperação já se comportava assim, e o texto da tela agora também.
 
 **Link de confirmação.** Vale três dias. Vencido, trocado ou já usado, a tela diz o que houve e oferece o
@@ -56,9 +56,9 @@ Uso e regras: [CONECTAR_WHATSAPP_QR_CODE.md](CONECTAR_WHATSAPP_QR_CODE.md) e
 
 ## Credenciais
 
-Cifradas com o Active Record Encryption, com as chaves fora do banco. A gravação cifrada é uma etapa à
-parte, depois da publicação: [CRIPTOGRAFIA_CREDENCIAIS.md](CRIPTOGRAFIA_CREDENCIAIS.md). O navegador só recebe
-a máscara.
+A cifra dos campos cobertos usa Active Record Encryption com as chaves fora do banco. A gravação cifrada
+exige ativação separada e consta como desligada no registro do deploy da beta.25. As telas de configuração
+recebem a máscara desses campos. [Escopo e ativação](CRIPTOGRAFIA_CREDENCIAIS.md).
 
 ## Guia de boas práticas
 

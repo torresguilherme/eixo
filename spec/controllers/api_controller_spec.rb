@@ -10,6 +10,17 @@ RSpec.describe 'API Base', type: :request do
       expect(response.body).to include('data_services')
     end
 
+    it 'verifies the database connection before reporting readiness' do
+      connection = ActiveRecord::Base.connection_pool.lease_connection
+      allow(connection).to receive(:active?).and_return(false)
+      allow(connection).to receive(:verify!)
+
+      get '/api/'
+
+      expect(response.parsed_body['data_services']).to eq('ok')
+      expect(connection).to have_received(:verify!)
+    end
+
     it 'returns null mobile app minimum versions when not configured' do
       get '/api/'
       expect(response.parsed_body['mobile_app']).to eq('min_version' => { 'ios' => nil, 'android' => nil })

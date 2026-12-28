@@ -15,3 +15,9 @@ filter_regex = /\A(?!.*\bwebsite_token\b).*token/i
 
 # Apply the regex for filtering
 Rails.application.config.filter_parameters += [filter_regex]
+
+# Active Record logs SQL bind values at DEBUG independently of request parameters.
+# The account Pix signing secret is stored inside internal_attributes.
+ActiveSupport.on_load(:active_record) do
+  self.filter_attributes += [/\Atoken\z/, :internal_attributes, :public_token, :webhook_token]
+end

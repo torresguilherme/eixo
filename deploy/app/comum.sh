@@ -29,9 +29,9 @@ grava_conf() {
 # Sobe (ou atualiza) as stacks com o domínio e a versão gravados.
 implanta() {
   cd "$CONF"
-  local resolver=letsencryptresolver
+  local resolver=letsencryptresolver versao="${1:-$(conf VERSAO)}"
   [[ "$(conf DOMINIO)" == *.invalid ]] && resolver=""
-  DOMINIO="$(conf DOMINIO)" EIXO_IMAGE="$(conf IMAGEM):$(conf VERSAO)" CERT_RESOLVER="$resolver" \
+  DOMINIO="$(conf DOMINIO)" EIXO_IMAGE="$(conf IMAGEM):$versao" CERT_RESOLVER="$resolver" \
     docker stack deploy --with-registry-auth --detach=true -c eixo-app.yml "$STACK"
   if [[ "$(conf WHATSAPP)" == "sim" ]]; then
     docker stack deploy --resolve-image never --detach=true -c eixo-whatsapp.yml eixowhatsapp
@@ -41,9 +41,10 @@ implanta() {
 # Roda as migrações do banco num container avulso, com a imagem da versão
 # gravada. O entrypoint espera o Postgres responder antes de começar.
 migra() {
-  echo "Migrando o banco para a versão $(conf VERSAO)..."
+  local versao="${1:-$(conf VERSAO)}"
+  echo "Migrando o banco para a versão $versao..."
   timeout 900 docker run --rm --network eixo_interno --env-file "$CONF/.env" \
-    --entrypoint sh "$(conf IMAGEM):$(conf VERSAO)" docker/entrypoints/rails.sh \
+    --entrypoint sh "$(conf IMAGEM):$versao" docker/entrypoints/rails.sh \
     bundle exec rails db:chatwoot_prepare >/tmp/eixo-migracao.log 2>&1 \
     || { tail -n 40 /tmp/eixo-migracao.log; echo "A migração falhou (log completo em /tmp/eixo-migracao.log)."; exit 1; }
   echo "Banco em dia."
@@ -53,7 +54,7 @@ migra() {
 backup() {
   local id
   id="$(docker ps -q -f name=${STACK}_eixo-postgres | head -n1)"
-  [[ -n "$id" ]] || { echo "O Postgres do EIXO não está rodando; sem backup."; return 0; }
+  [[ -n "$id" ]] || { echo "O Postgres do EIXO não está rodando; sem backup."; return 1; }
   mkdir -p /opt/eixo-app/backups
   local arq="/opt/eixo-app/backups/eixo-$(date +%Y%m%d-%H%M%S).dump"
   docker exec "$id" pg_dump -U postgres -Fc chatwoot > "$arq"
@@ -89,8 +90,20 @@ reinicia() {
   docker service update --force --detach=true ${STACK}_eixo-sidekiq >/dev/null
 }
 
-# Espera o rails responder pelo healthcheck do container.
+# /health sinaliza liveness ao Swarm. A liberação da versão exige Postgres e Redis.
+rails_pronto() {
+  docker exec "$1" wget -q -T 4 -O - http://127.0.0.1:3000/api |
+    docker exec -i "$1" ruby -rjson -e '
+      health = JSON.parse(STDIN.read)
+      dependencies_ready = health.values_at("data_services", "queue_services") == ["ok", "ok"]
+      expected_version = ARGV.fetch(0)
+      exit(dependencies_ready && (expected_version == "latest" || health["version"] == expected_version))
+    ' "$2" 2>/dev/null
+}
+
+# Espera o Rails da versão desejada ficar pronto para o teste de fumaça.
 espera_rails() {
+  local versao="${1:-$(conf VERSAO)}"
   echo -n "Esperando o EIXO responder"
   for _ in $(seq 1 60); do
     local id estado
@@ -101,11 +114,12 @@ espera_rails() {
       echo; echo "A atualização do rails falhou e o Swarm voltou o container anterior ($estado)."
       echo "Veja: docker service logs ${STACK}_eixo-rails --tail 100"; return 1
     fi
-    id="$(docker ps -f name=${STACK}_eixo-rails -f health=healthy --format '{{.Image}}' | grep -F ":$(conf VERSAO)" | head -n1 || true)"
-    if [[ -n "$id" ]]; then echo " ok."; return 0; fi
+    id="$(docker ps -q -f "label=com.docker.swarm.service.name=${STACK}_eixo-rails" \
+      -f "ancestor=$(conf IMAGEM):$versao" -f health=healthy | head -n1 || true)"
+    if [[ -n "$id" ]] && rails_pronto "$id" "$versao"; then echo " ok."; return 0; fi
     echo -n "."; sleep 10
   done
-  echo; echo "O rails não ficou saudável em 10 minutos. Veja: docker service logs ${STACK}_eixo-rails --tail 100"
+  echo; echo "O Rails da versão esperada não ficou pronto em 10 minutos (HTTP, Postgres e Redis). Veja: docker service logs ${STACK}_eixo-rails --tail 100"
   return 1
 }
 FIM

@@ -74,8 +74,18 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
       post base_url, params: { file: uploaded('programa.exe') }, headers: auth
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.parsed_body['error']).to include(I18n.t('ai_agents.knowledge.failure.unknown_type'))
+      expect(response.parsed_body['error']).to include(I18n.t('ai_agents.knowledge.failure.unsupported_format'))
       expect(ai_agent.knowledge_sources).to be_empty
+    end
+
+    it 'queues extraction for an uploaded PDF' do
+      file = Rack::Test::UploadedFile.new(Rails.root.join('spec/assets/sample.pdf'), 'application/pdf')
+
+      expect do
+        post base_url, params: { file: file }, headers: auth
+      end.to have_enqueued_job(AiAgents::Knowledge::ProcessJob)
+      expect(response).to have_http_status(:created)
+      expect(ai_agent.knowledge_sources.last.revisions.last.file).to be_attached
     end
 
     it 'accepts typed text with a name' do
@@ -162,6 +172,24 @@ RSpec.describe 'AI agent knowledge base API', type: :request do
   end
 
   describe 'reprocess' do
+    it 'queues a new PDF revision while retaining the stored file and history' do
+      source = ai_agent.knowledge_sources.create!(account: account, name: 'Manual', kind: 'document', status: 'ready')
+      revision = source.revisions.create!(account: account, number: 1, status: 'ready')
+      File.open(Rails.root.join('spec/assets/sample.pdf')) do |pdf|
+        revision.file.attach(io: pdf, filename: 'manual.pdf', content_type: 'application/pdf')
+      end
+
+      expect do
+        post "#{base_url}/#{source.id}/reprocess", headers: auth
+      end.to have_enqueued_job(AiAgents::Knowledge::ProcessJob)
+      expect(response).to have_http_status(:success)
+      expect(source.reload.status).to eq('pending')
+      expect(revision.reload).to be_ready
+      latest = source.revisions.last
+      expect(latest).to have_attributes(number: 2, byte_size: revision.file.byte_size)
+      expect(latest.file.blob).to eq(revision.file.blob)
+    end
+
     it 'queues a new reading of the stored file' do
       source = ai_agent.knowledge_sources.create!(account: account, name: 'Doc', kind: 'document', status: 'ready')
       revision = source.revisions.create!(account: account, number: 1, status: 'ready')

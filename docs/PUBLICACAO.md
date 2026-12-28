@@ -1,5 +1,7 @@
 # Publicar uma versão
 
+Use GitHub Issues e Pull Requests para acompanhar mudanças e homologações.
+
 Uma publicação só termina quando GitHub e site mostram a versão que está no ar.
 
 ## O que cada versão significa
@@ -25,13 +27,15 @@ rodando. Se o deploy falha, nada muda; se há rollback, a informação volta jun
    ou o roteiro próprio da versão.
 5. **Testes de fumaça:** login, telas principais, filas e logs.
 6. **Versão em produção** conferida em `/api`.
-7. a 11. **GitHub Releases, README, site, novidades e links:**
+7. **GitHub Releases, README, site, novidades e links:**
    ```bash
    ./deploy/encerrar-publicacao.sh
    ```
-   O `atualizar.sh` já roda este passo. Em um roteiro próprio, rode à mão.
-12. **Registro** em `docs/BETA_XX_PUBLICACAO_CONTROLADA.md`.
-13. **Limpeza** do Docker, se preciso (abaixo).
+   O `atualizar.sh` já roda este passo. Em um roteiro próprio, inclua a chamada depois do teste de
+   fumaça e registre o código de saída no mesmo procedimento. A publicação fica aberta até a checagem
+   terminar com sucesso.
+8. **Registro** em `docs/BETA_XX_PUBLICACAO_CONTROLADA.md`, incluindo a release e o resultado da conferência.
+9. **Limpeza** do Docker, se preciso (abaixo).
 
 ## O que é automático
 
@@ -45,6 +49,36 @@ rodando. Se o deploy falha, nada muda; se há rollback, a informação volta jun
 O GitHub não guarda credencial da VPS. O texto entre marcas `:inicio` e `:fim` é gerado: não edite à
 mão. O GitHub não dá o selo *Latest* a uma pré-release; por isso ele mostra a última estável, e o
 README e o site apontam a beta atual.
+
+Na beta.25, o corte controlado foi registrado no PR #70 e a etapa pública ficou para depois. A tag e
+a imagem existiam, mas a ausência da release fez a sincronização diária parar. A rotina de conferência
+diária deve exibir cada divergência mesmo quando a sincronização falhar. A criação da release e a
+publicação do site dependem do operador autorizado, que pode repetir o encerramento depois de corrigir
+o erro.
+
+## Conferência da política e regularização da versão hospedada
+
+O operador responsável pela publicação abre a política em produção e compara seu texto com a
+configuração efetiva, incluindo HTTPS, cifragem de credenciais, escopo dos tokens e backups.
+A conferência automática verifica a disponibilidade da política e dos links. A revisão do
+conteúdo fica registrada no encerramento da versão.
+
+Antes de encerrar cada publicação, mesmo se a Release já existir, consulte a versão na API e
+confirme a tag remota correspondente com `git ls-remote --exit-code origin "refs/tags/v$VERSAO" "refs/tags/v$VERSAO^{}"`.
+Em uma tag anotada, compare o SHA da linha terminada em `^{}` com o commit presente na imagem
+que está rodando. Registre o identificador da imagem e a revisão obtida no ambiente alvo.
+A API pública informa a versão. A conferência do commit depende do registro ou acesso operacional.
+
+Use `./deploy/encerrar-publicacao.sh --preflight "$SHA_EM_EXECUCAO"` para automatizar essa
+comparação e a checagem da seção datada e das notas remotas. O pré-voo consulta a API,
+a tag e a main; pode atualizar referências Git locais. Release, Actions e site só
+são acionados no encerramento autorizado, sem `--preflight`.
+
+Enquanto a API informar beta.25, use a tag e as notas da beta.25. Confira a seção datada no
+changelog e o destino das páginas de privacidade, termos, exclusão e boas práticas. A Release
+da beta.25 é um pré-release. A sincronização do README, dos selos, da página inicial, de
+Novidades e de versao.json segue a versão da API. Execute o encerramento somente no
+procedimento autorizado. A candidata permanece em Não lançado até o corte autorizado.
 
 ## Limpeza segura do Docker
 

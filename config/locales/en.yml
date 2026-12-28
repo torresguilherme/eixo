@@ -30,7 +30,14 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  proposals:
+    preview:
+      status:
+        canceled: Canceled
   ai_agents:
+    knowledge:
+      failure:
+        unsupported_format: 'Upload a PDF, DOCX, XLSX, CSV or text file.'
     usage:
       invalid_input: Check the usage filters and pricing fields.
       limit_reached: The agent has reached a usage limit.

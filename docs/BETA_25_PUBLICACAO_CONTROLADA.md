@@ -1,7 +1,8 @@
 # Beta.25 — plano de publicação
 
-**Ainda não publicada.** Sem tag, sem release e sem deploy. Este é o plano para quando houver autorização.
-Em produção está a `0.8.0-beta.21`.
+**Situação verificada em 26/12/2026.** A API pública informa `0.8.0-beta.25`. A tag e a imagem
+estão disponíveis. A release e a conferência final de site e README seguem pendentes.
+O plano abaixo preserva os passos do corte da beta.25. [Registro do deploy](https://github.com/torresguilherme/eixo/pull/70).
 
 | Item | Valor |
 |---|---|

@@ -323,6 +323,7 @@ const clearFilters = () => {
             <td>
               <RecordTableActions>
                 <Button
+                  v-if="proposal.status === 'draft'"
                   variant="ghost"
                   color="slate"
                   size="xs"

@@ -30,12 +30,16 @@ class SendReplyJob < ApplicationJob
 
     Captain::Conversation::AgentMessageTranslationService.new(message: message).perform if message.content_attributes['translation_pending']
 
-    return send_on_facebook_page(message) if channel_name == 'Channel::FacebookPage'
+    if channel_name == 'Channel::FacebookPage'
+      send_on_facebook_page(message)
+    else
+      service_class = CHANNEL_SERVICES[channel_name]
+      return unless service_class
 
-    service_class = CHANNEL_SERVICES[channel_name]
-    return unless service_class
+      deliver(message) { service_class.new(message: message).perform }
+    end
 
-    deliver(message) { service_class.new(message: message).perform }
+    Proposals::RecordMessageSendService.new(message).perform
   end
 
   def fail_without_answer(message)

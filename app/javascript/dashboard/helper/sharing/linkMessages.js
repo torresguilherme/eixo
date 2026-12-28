@@ -8,6 +8,9 @@ export const publicShareUrl = (publicPath, origin = '') => {
   return `${origin}${publicPath}`;
 };
 
+export const proposalShareOrigin = () =>
+  (window.chatwootConfig?.hostURL || window.location.origin).replace(/\/$/, '');
+
 // Values interpolated into PROPOSALS.SHARE.MESSAGE.
 export const proposalShareParams = (proposal, origin) => ({
   number: proposal?.number || '',

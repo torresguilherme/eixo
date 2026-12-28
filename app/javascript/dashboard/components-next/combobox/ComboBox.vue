@@ -41,7 +41,7 @@ const selectedValue = ref(props.modelValue);
 const open = ref(false);
 const search = ref('');
 const dropdownRef = ref(null);
-const comboboxRef = ref(null);
+const triggerRef = ref(null);
 
 const filteredOptions = computed(() => {
   // For API search, don't filter options locally
@@ -65,6 +65,20 @@ const selectedLabel = computed(() => {
   return selected?.label ?? (props.displayLabel || selectPlaceholder.value);
 });
 
+const closeDropdown = () => {
+  open.value = false;
+  search.value = '';
+  triggerRef.value?.$el.focus();
+};
+
+const handleEscape = event => {
+  if (!open.value) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  closeDropdown();
+};
+
 const selectOption = option => {
   if (selectedValue.value === option.value) {
     selectedValue.value = '';
@@ -73,8 +87,7 @@ const selectOption = option => {
     selectedValue.value = option.value;
     emit('update:modelValue', option.value);
   }
-  open.value = false;
-  search.value = '';
+  closeDropdown();
 };
 
 const toggleDropdown = () => {
@@ -97,16 +110,18 @@ watch(
 
 <template>
   <div
-    ref="comboboxRef"
     class="relative w-full min-w-0"
     :class="{
       'cursor-not-allowed': disabled,
       'group/combobox': !disabled,
     }"
     @click.prevent
+    @keydown.esc="handleEscape"
   >
     <OnClickOutside @trigger="open = false">
       <Button
+        ref="triggerRef"
+        type="button"
         variant="outline"
         :color="hasError && !open ? 'ruby' : open ? 'blue' : 'slate'"
         :label="selectedLabel"
@@ -120,6 +135,7 @@ watch(
             !hasError,
         }"
         :icon="open ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+        :aria-expanded="open"
         @click="toggleDropdown"
       />
 

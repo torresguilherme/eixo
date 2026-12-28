@@ -25,6 +25,8 @@ x-app: &app
 services:
   eixo-rails:
     <<: *app
+    environment:
+      SECURE_COOKIES: 'true'
     # Via sh: imagens até a 0.4.0 saíram sem o bit de execução no script.
     entrypoint: ['sh', 'docker/entrypoints/rails.sh']
     command: ['bundle', 'exec', 'rails', 's', '-p', '3000', '-b', '0.0.0.0']
@@ -32,7 +34,8 @@ services:
       - interno
       - VPSportainer
     healthcheck:
-      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/api || exit 1']
+      # Swarm can replace an unhealthy task. Keep dependency checks in the rollout gate.
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/health']
       interval: 30s
       timeout: 5s
       retries: 3
@@ -60,13 +63,21 @@ services:
         - traefik.http.services.eixo_app.loadbalancer.server.port=3000
         # Brotli/gzip on this router only (the shared Traefik and the other
         # stacks are untouched). The JS bundle goes from ~25 MB to ~3.6 MB.
-        # Rollback without a redeploy:
-        #   docker service update --label-rm traefik.http.routers.eixo_app.middlewares \
-        #     --label-rm traefik.http.middlewares.eixo_compress.compress \
-        #     --label-rm traefik.http.middlewares.eixo_compress.compress.encodings eixoapp_eixo-rails
+        # To disable compression, keep eixo_hsts on both routers.
         - traefik.http.middlewares.eixo_compress.compress=true
         - traefik.http.middlewares.eixo_compress.compress.encodings=br,gzip
-        - traefik.http.routers.eixo_app.middlewares=eixo_compress
+        - traefik.http.middlewares.eixo_hsts.headers.stsSeconds=31536000
+        - traefik.http.routers.eixo_app.middlewares=eixo_compress,eixo_hsts
+        # Pix links carry credentials in the URL. Keep the same HTTPS service
+        # and compression while excluding these requests from logs and traces.
+        - traefik.http.routers.eixo_pix.rule=Host(`${DOMINIO:?defina DOMINIO}`) && (PathPrefix(`/webhooks/pix/`) || PathPrefix(`/pix/`))
+        - traefik.http.routers.eixo_pix.entrypoints=websecure
+        - traefik.http.routers.eixo_pix.tls=true
+        - traefik.http.routers.eixo_pix.tls.certresolver=${CERT_RESOLVER-letsencryptresolver}
+        - traefik.http.routers.eixo_pix.service=eixo_app
+        - traefik.http.routers.eixo_pix.middlewares=eixo_compress,eixo_hsts
+        - traefik.http.routers.eixo_pix.observability.accesslogs=false
+        - traefik.http.routers.eixo_pix.observability.tracing=false
 
   eixo-sidekiq:
     <<: *app

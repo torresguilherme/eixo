@@ -11,7 +11,10 @@ import PixChargesAPI from 'dashboard/api/pix/charges';
 import { useAlert } from 'dashboard/composables';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useDraftInDealConversation } from 'dashboard/composables/useDraftInDealConversation';
-import { proposalShareParams } from 'dashboard/helper/sharing/linkMessages';
+import {
+  proposalShareOrigin,
+  proposalShareParams,
+} from 'dashboard/helper/sharing/linkMessages';
 import { receivablePrefill } from 'dashboard/helper/proposals/receivablePrefill';
 import { useProposalsStore } from 'dashboard/stores/proposals/proposals';
 import { usePixChargesStore } from 'dashboard/stores/pix/charges';
@@ -76,29 +79,32 @@ const canGeneratePix = computed(
     proposal.value?.paymentsVisible !== false
 );
 
-// A member may only edit a draft and move it to "sent"; recording the customer
-// decision or reopening a proposal that was already sent is administrative.
 const isDraft = computed(() => proposal.value?.status === 'draft');
-const canChangeStatus = computed(() => isAdmin.value || isDraft.value);
-const canEdit = computed(() => isAdmin.value || isDraft.value);
+const isSent = computed(() => proposal.value?.status === 'sent');
+const canChangeStatus = computed(
+  () => isDraft.value || (isAdmin.value && isSent.value)
+);
 
 const items = computed(() => proposal.value?.proposalItems || []);
 
 const statusOptions = computed(() =>
-  (isAdmin.value
-    ? PROPOSAL_STATUS_OPTIONS
-    : PROPOSAL_STATUS_OPTIONS.filter(option =>
-        ['draft', 'sent'].includes(option.value)
-      )
-  ).map(option => ({
+  PROPOSAL_STATUS_OPTIONS.filter(option => {
+    if (option.value === 'draft') return isDraft.value;
+    if (option.value === 'sent') return isSent.value || isDraft.value;
+    return isAdmin.value;
+  }).map(option => ({
     value: option.value,
-    label: t(option.labelKey),
+    label: t(
+      option.value === 'sent' && isDraft.value
+        ? 'PROPOSALS.DETAIL.CONFIRM_EXTERNAL_SEND'
+        : option.labelKey
+    ),
   }))
 );
 
 const publicUrl = computed(() => {
   const path = proposal.value?.publicPath;
-  return path ? `${window.location.origin}${path}` : '';
+  return path ? `${proposalShareOrigin()}${path}` : '';
 });
 
 const discountAmount = computed(() => {
@@ -260,14 +266,18 @@ const openPlannedReceivable = () =>
 
 const isDrafting = ref(false);
 const canDraftInConversation = computed(
-  () => Boolean(proposal.value?.deal?.id) && Boolean(publicUrl.value)
+  () =>
+    Boolean(proposal.value?.deal?.id) &&
+    Boolean(publicUrl.value) &&
+    proposal.value?.status !== 'canceled' &&
+    !proposal.value?.validityElapsed
 );
 const handleDraftInConversation = async () => {
   isDrafting.value = true;
   try {
     const message = t(
       'PROPOSALS.SHARE.MESSAGE',
-      proposalShareParams(proposal.value, window.location.origin)
+      proposalShareParams(proposal.value, proposalShareOrigin())
     );
     const opened = await draftInDealConversation(
       proposal.value.deal.id,
@@ -339,6 +349,7 @@ watch(
           @click="handleDraftInConversation"
         />
         <Button
+          v-if="proposal.status !== 'canceled' && !proposal.validityElapsed"
           variant="outline"
           color="slate"
           size="sm"
@@ -347,7 +358,7 @@ watch(
           @click="openEmailForm"
         />
         <Button
-          v-if="canEdit"
+          v-if="isDraft"
           variant="outline"
           color="slate"
           size="sm"
