@@ -62,6 +62,8 @@ class Api::V2::AccountsController < Api::BaseController
   end
 
   def check_signup_enabled
+    raise ActionController::RoutingError, 'Not Found' if HostedDemo::Configuration.enabled?
+
     return if GlobalConfigService.account_signup_enabled? && (current_user.present? || api_only_signup?)
 
     raise ActionController::RoutingError, 'Not Found'

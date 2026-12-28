@@ -120,6 +120,7 @@ class User < ApplicationRecord
 
   before_validation :set_password_and_uid, on: :create
   after_destroy :remove_macros
+  after_update :activate_hosted_demo, if: :confirmed_during_update?
   after_save :sync_user_sessions, if: :saved_change_to_tokens?
 
   scope :order_by_full_name, -> { order('lower(name) ASC') }
@@ -127,6 +128,16 @@ class User < ApplicationRecord
   before_validation do
     self.email = email.try(:downcase)
   end
+
+  def confirmed_during_update?
+    saved_change_to_confirmed_at?(from: nil) && confirmed?
+  end
+
+  def activate_hosted_demo
+    HostedDemo.find_by(user_id: id)&.activate!
+  end
+
+  private :confirmed_during_update?, :activate_hosted_demo
 
   def send_devise_notification(notification, *)
     mailer_params = { account: Current.account }

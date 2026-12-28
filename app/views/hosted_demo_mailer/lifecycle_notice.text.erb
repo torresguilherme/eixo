@@ -1,0 +1,4 @@
+<%= @notice_text %>
+<%= t('hosted_demo.notice_expiry', time: @expiry.iso8601) %>
+<%= t('hosted_demo.notice_retention', time: @retention_deadline.iso8601) %>
+<%= @url %>

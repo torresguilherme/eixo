@@ -20,7 +20,7 @@ module Avatarable
 
   def fetch_avatar_from_gravatar
     return unless saved_changes.key?(:email)
-    return if email.blank?
+    return if email.blank? || Current.account&.hosted_demo_account?
 
     # Incase avatar_url is supplied, we don't want to fetch avatar from gravatar
     # So we will wait for it to be processed

@@ -34,6 +34,10 @@ class Public::Api::V1::ProposalPreviewsController < PublicController
 
   def set_proposal
     @proposal = Proposal.includes(:account, :contact, :proposal_items).find_by(public_token: params[:token])
+    return unless @proposal&.account&.hosted_demo_account?
+    return if @proposal.account.hosted_demo&.status_at == 'active'
+
+    @proposal = nil
   end
 
   # Anyone holding the public link can record a decision once. An already

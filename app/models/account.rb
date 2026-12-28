@@ -64,6 +64,7 @@ class Account < ApplicationRecord
   include AccountCaptainAutoResolve
 
   has_many :account_users, dependent: :destroy_async
+  has_one :hosted_demo, dependent: :destroy
   has_many :agent_bot_inboxes, dependent: :destroy_async
   has_many :agent_bots, dependent: :destroy_async
   has_many :api_channels, dependent: :destroy_async, class_name: '::Channel::Api'
@@ -166,6 +167,10 @@ class Account < ApplicationRecord
       agents: ChatwootApp.max_limit.to_i,
       inboxes: ChatwootApp.max_limit.to_i
     }
+  end
+
+  def hosted_demo_account?
+    custom_attributes[HostedDemo::MARKER] == true
   end
 
   def api_and_webhooks_enabled?

@@ -106,6 +106,9 @@ export const register = async creds => {
   return null;
 };
 
+export const registerHostedDemo = payload =>
+  wootAPI.post('api/v1/demo_registrations', payload);
+
 export const resendConfirmation = async ({
   email,
   hCaptchaClientResponse,

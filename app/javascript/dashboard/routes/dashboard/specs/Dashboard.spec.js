@@ -31,6 +31,16 @@ const RoutedContent = { template: '<div class="routed-content" />' };
 const ROUTES = [
   { path: '/', name: 'home', component: RoutedContent },
   {
+    path: '/meus-dados',
+    name: 'hosted_demo_data',
+    component: { template: '<div class="demo-data" />' },
+  },
+  {
+    path: '/exports/1',
+    name: 'settings_data_export_show',
+    component: { template: '<div class="export-detail" />' },
+  },
+  {
     path: '/billing',
     name: 'billing_settings_index',
     component: RoutedContent,
@@ -105,6 +115,7 @@ describe('Dashboard', () => {
           CopilotLauncher: true,
           CopilotContainer: true,
           FloatingCallWidget: true,
+          HostedDemoBanner: true,
           AddAccountModal: true,
           WootKeyShortcutModal: true,
         },
@@ -120,6 +131,37 @@ describe('Dashboard', () => {
 
   afterEach(() => {
     wrapper?.unmount();
+    vi.unstubAllGlobals();
+  });
+
+  describe('hosted demonstration access', () => {
+    beforeEach(() => {
+      vi.stubGlobal('chatwootConfig', { hostedDemoEnabled: true });
+      vi.stubGlobal('axios', {
+        get: vi.fn().mockResolvedValue({ data: { status: 'export_only' } }),
+      });
+    });
+
+    it('moves an expired demonstration from its home to data access', async () => {
+      const { router } = await mountDashboard();
+
+      expect(window.axios.get).toHaveBeenCalledWith(
+        '/api/v1/accounts/1/hosted_demo',
+        expect.any(Object)
+      );
+      expect(router.currentRoute.value.name).toBe('hosted_demo_data');
+      expect(wrapper.find('.demo-data').exists()).toBe(true);
+      expect(wrapper.find('.routed-content').exists()).toBe(false);
+    });
+
+    it('preserves the private export details during the export period', async () => {
+      const { router } = await mountDashboard({
+        routeName: 'settings_data_export_show',
+      });
+
+      expect(router.currentRoute.value.name).toBe('settings_data_export_show');
+      expect(wrapper.find('.export-detail').exists()).toBe(true);
+    });
   });
 
   describe('when the account is not paywalled', () => {

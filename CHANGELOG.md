@@ -6,6 +6,12 @@ e o versionamento semântico.
 
 ## [Não lançado]
 
+### Desenvolvimento da 0.8.0-beta.27
+
+- Cadastro experimental separado para demonstrações hospedadas. O prazo de 10 dias começa na confirmação do e-mail e é seguido por uma janela de exportação.
+- O cadastro permanece fechado por padrão. A instalação própria e as contas existentes não recebem prazo de expiração.
+- Site e README descrevem os caminhos de instalação própria e hospedagem gerenciada.
+
 ### Prontidão comercial da candidata 0.8.0-beta.26
 
 - Revisão da política de privacidade e verificações adicionais na sincronização da divulgação.

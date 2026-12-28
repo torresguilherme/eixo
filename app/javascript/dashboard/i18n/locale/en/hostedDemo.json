@@ -1,0 +1,61 @@
+{
+  "HOSTED_DEMO": {
+    "LOGIN": {
+      "TITLE": "Sign in to my account"
+    },
+    "LINKS": {
+      "INSTALL": "Install on my own VPS",
+      "DOCS": "Documentation",
+      "GITHUB": "GitHub",
+      "PRIVACY": "Privacy policy",
+      "TERMS": "Terms of use"
+    },
+    "SIGNUP": {
+      "TITLE": "Try for free for 10 days",
+      "DESCRIPTION": "Your 10 days start when you confirm your email. No credit card or automatic charges.",
+      "REQUIRED": "Fill in this field.",
+      "CONSENT": "I've read and accept the terms of use and privacy policy.",
+      "CONSENT_REQUIRED": "Confirm that you accept the terms of use and privacy policy.",
+      "ERROR": "We couldn't start your registration. Review your details or try again later.",
+      "CAPTCHA_ERROR": "We couldn't complete the verification. Try again.",
+      "SUBMIT": "Create my demo account"
+    },
+    "STATUS": {
+      "AWAITING": "Confirm your email to start the demo.",
+      "DAYS_LEFT": "You have 1 day left to try EIXO. | You have {count} days left to try EIXO.",
+      "EXPORT_ONLY": "Your demo has ended. You can still export eligible data.",
+      "EXPIRED": "Your demo and export period have ended."
+    },
+    "ORIENTATION": {
+      "TITLE": "Start exploring your workspace",
+      "DESCRIPTION": "Add a test contact, open a deal and create a proposal. Use fictional data for your first walkthrough.",
+      "ACTION": "Go to contacts",
+      "DISMISS": "Dismiss the demo guide"
+    },
+    "DATA": {
+      "TITLE": "My data and installation",
+      "DESCRIPTION": "Export data from your demo or choose where to run EIXO next.",
+      "TRIAL_END": "Demo ends",
+      "EXPORT_END": "Export access ends",
+      "EXPORT_ONLY": "Day-to-day account operations are paused. You can access the available exports until the date above.",
+      "EXPIRED": "The export period has ended. This workspace no longer accepts export requests.",
+      "EXPORT": "Download my data",
+      "EXPORT_DESCRIPTION": "Download contacts as CSV or request a ZIP containing conversations and message history, where available. The message export contains attachment metadata.",
+      "CONTACTS_CSV": "Export contacts (CSV)",
+      "CONVERSATIONS_ZIP": "Export conversations (ZIP)",
+      "NO_PERMISSION": "Your current role does not allow you to export this workspace.",
+      "LOADING": "Loading your demo…",
+      "LOAD_ERROR": "We couldn't load your demo status.",
+      "UNAVAILABLE": "This workspace doesn't have a hosted demo.",
+      "LOADING_EXPORTS": "Loading exports…",
+      "EMPTY_EXPORTS": "You have no exports yet.",
+      "HISTORY_ERROR": "We couldn't load your exports.",
+      "LOAD_OLDER": "Load older exports",
+      "INSTALL_DESCRIPTION": "The software is free to use. You manage your server, updates, and backups, and cover the cost of your infrastructure and chosen integrations.",
+      "INSTALL_ACTION": "Read the installation guide",
+      "SERVICES": "Managed hosting",
+      "SERVICES_DESCRIPTION": "Ask about hosting, updates, backups, and maintenance. Service charges depend on what you choose.",
+      "SERVICES_ACTION": "Learn about the service"
+    }
+  }
+}

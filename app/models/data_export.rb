@@ -77,7 +77,15 @@ class DataExport < ApplicationRecord
   def download_expires_in
     return 0 unless expires_at
 
-    (expires_at - Time.current).floor.clamp(0, DOWNLOAD_URL_TTL.to_i)
+    deadline = expires_at
+    if account.hosted_demo_account?
+      retention_end = account.hosted_demo&.retention_ends_at
+      return 0 unless retention_end
+
+      deadline = [deadline, retention_end].min
+    end
+
+    (deadline - Time.current).floor.clamp(0, DOWNLOAD_URL_TTL.to_i)
   end
 
   def requester_authorized?(membership = account.account_users.find_by(user_id: initiated_by_id))

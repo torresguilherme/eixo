@@ -27,6 +27,7 @@ import OnboardingInboxSetup from './onboarding/InboxSetup.vue';
 import SetupGuide from './gettingStarted/Index.vue';
 import WhatsappGuide from './whatsappGuide/Index.vue';
 import { routes as homeRoutes } from './home/home.routes';
+import { HOSTED_DEMO_DATA_ROUTE } from './hostedDemo/useHostedDemo';
 
 export default {
   routes: [
@@ -39,6 +40,15 @@ export default {
       path: frontendURL('accounts/:accountId'),
       component: AppContainer,
       children: [
+        {
+          path: frontendURL('accounts/:accountId/meus-dados'),
+          name: HOSTED_DEMO_DATA_ROUTE,
+          beforeEnter: () =>
+            window.chatwootConfig?.hostedDemoEnabled === true
+              ? true
+              : { name: 'eixo_home' },
+          component: () => import('./hostedDemo/HostedDemoData.vue'),
+        },
         {
           path: frontendURL('accounts/:accountId/getting-started'),
           name: 'setup_guide_index',

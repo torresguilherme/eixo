@@ -137,6 +137,22 @@ describe('#validateRouteAccess', () => {
     expect(next).toHaveBeenCalledWith();
   });
 
+  it.each([
+    [true, []],
+    [false, ['/app/login']],
+  ])(
+    'respects hosted demo admission %s with general signup disabled',
+    (hostedDemoSignupEnabled, expectedArguments) => {
+      validateRouteAccess(
+        { name: 'auth_signup', meta: { requireSignupEnabled: true } },
+        next,
+        { signupEnabled: 'false', hostedDemoSignupEnabled }
+      );
+
+      expect(next).toHaveBeenCalledWith(...expectedArguments);
+    }
+  );
+
   it('continues to the route in every other case', () => {
     validateRouteAccess({ name: 'reset_password' }, next);
     expect(clearBrowserSessionCookies).not.toHaveBeenCalled();

@@ -10,6 +10,7 @@ class Api::V1::AccountsController < Api::BaseController
   before_action :validate_captcha, only: [:create]
   before_action :check_user_mfa_enforcement, if: :authenticate_by_access_token?, only: [:create]
   before_action :fetch_account, except: [:create]
+  before_action :check_demo_update, only: [:update, :update_active_at]
   before_action :validate_token_api_access, if: :authenticate_by_access_token?, except: [:create]
   before_action :check_account_mfa_enforcement, if: :authenticate_by_access_token?, except: [:create]
   before_action :check_authorization, except: [:create]
@@ -47,10 +48,8 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   def update
-    @account.assign_attributes(account_params.slice(:name, :locale, :domain, :support_email))
-    @account.custom_attributes.merge!(custom_attributes_params)
-    @account.settings.merge!(settings_params)
-    @account.custom_attributes['onboarding_step'] = 'invite_team' if @account.custom_attributes['onboarding_step'] == 'account_update'
+    @account.assign_attributes(account_params.slice(:name, :locale))
+    update_operational_settings unless @account.hosted_demo_account?
     @account.save!
   end
 
@@ -124,6 +123,20 @@ class Api::V1::AccountsController < Api::BaseController
     @current_account_user = @account.account_users.find_by(user_id: current_user.id)
   end
 
+  def update_operational_settings
+    @account.assign_attributes(account_params.slice(:domain, :support_email))
+    @account.custom_attributes.merge!(custom_attributes_params)
+    @account.settings.merge!(settings_params)
+    @account.custom_attributes['onboarding_step'] = 'invite_team' if @account.custom_attributes['onboarding_step'] == 'account_update'
+  end
+
+  def check_demo_update
+    return unless @account.hosted_demo_account?
+    return if @account.hosted_demo&.status_at == 'active'
+
+    render json: { error: I18n.t('hosted_demo.operation_unavailable') }, status: :forbidden
+  end
+
   def validate_token_api_access
     return if @account.api_and_webhooks_enabled?
 
@@ -165,6 +178,8 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   def check_signup_enabled
+    raise ActionController::RoutingError, 'Not Found' if HostedDemo::Configuration.enabled?
+
     return if GlobalConfigService.account_signup_enabled? || pending_shopify_signup?
 
     raise ActionController::RoutingError, 'Not Found'

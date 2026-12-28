@@ -8,12 +8,16 @@ class RoomChannel < ApplicationCable::Channel
     # for now going ahead with guard clauses in update_subscription and broadcast_presence
     current_user
     current_account
+    return reject if demo_operations_closed?
+
     ensure_stream
     update_subscription
     broadcast_presence
   end
 
   def update_presence
+    return connection.close(reason: 'unauthorized') if demo_operations_closed?
+
     update_subscription
     broadcast_presence
   end
@@ -36,11 +40,25 @@ class RoomChannel < ApplicationCable::Channel
   end
 
   def ensure_stream
-    stream_from pubsub_token
+    stream_for_account_scope(pubsub_token)
     return unless @current_account.present? && @current_user.is_a?(User)
 
-    stream_from "account_#{@current_account.id}"
+    stream_for_account_scope("account_#{@current_account.id}")
     stream_from(self.class.account_user_stream(@current_account.id, @current_user.id)) { connection.close(reason: 'unauthorized') }
+  end
+
+  def stream_for_account_scope(stream)
+    return stream_from(stream) unless @current_account&.hosted_demo_account?
+
+    stream_from(stream, coder: ActiveSupport::JSON) do |payload|
+      demo_operations_closed? ? connection.close(reason: 'unauthorized') : transmit(payload)
+    end
+  end
+
+  def demo_operations_closed?
+    return false unless @current_account&.hosted_demo_account?
+
+    HostedDemo.find_by(account_id: @current_account.id)&.status_at != 'active'
   end
 
   def update_subscription

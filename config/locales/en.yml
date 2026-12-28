@@ -56,6 +56,21 @@ en:
       edit_draft: Edit the configuration in the AI agent center and review the draft before publishing.
       publish_first: Publish the first version before turning on the agent.
       stale_draft: The draft changed. Review it again before publishing.
+  hosted_demo:
+    registration_invalid: 'Check your name, company, email, password and consent, then try again.'
+    capacity_reached: 'New demonstrations are paused. Please try again later.'
+    operation_unavailable: 'This operation is unavailable in this demonstration.'
+    notice_subject: 'Your EIXO demonstration'
+    notice_open: 'Open your account'
+    notice_expiry: 'End of access to work in the CRM (UTC): %{time}'
+    notice_retention: 'End of the export window (UTC): %{time}'
+    notices:
+      started: 'Your ten-day demonstration is active.'
+      midpoint: 'Five days have passed since you activated your demonstration.'
+      three_days: 'Three days remain in your demonstration.'
+      one_day: 'Your demonstration ends in 24 hours.'
+      ended: 'Your demonstration has ended. You can still export your data.'
+      export_deadline: 'Your export window ends in 24 hours.'
   mailers:
     data_export:
       subject: "Your %{type} export is ready"

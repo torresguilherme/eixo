@@ -1,0 +1,4 @@
+<p><%= @notice_text %></p>
+<p><%= t('hosted_demo.notice_expiry', time: @expiry.iso8601) %></p>
+<p><%= t('hosted_demo.notice_retention', time: @retention_deadline.iso8601) %></p>
+<p><%= link_to t('hosted_demo.notice_open'), @url %></p>

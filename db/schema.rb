@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_201327) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_051708) do
   # These extensions should be enabled to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_stat_statements"
@@ -2152,6 +2152,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_201327) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "hosted_demo_notices", force: :cascade do |t|
+    t.bigint "hosted_demo_id", null: false
+    t.string "kind", null: false
+    t.datetime "due_at", null: false
+    t.datetime "attempted_at"
+    t.datetime "delivered_at"
+    t.integer "attempts", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["due_at"], name: "index_hosted_demo_notices_on_due_at", where: "(attempted_at IS NULL)"
+    t.index ["hosted_demo_id", "kind"], name: "index_hosted_demo_notices_on_hosted_demo_id_and_kind", unique: true
+  end
+
+  create_table "hosted_demos", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.string "policy_version", null: false
+    t.datetime "consented_at", null: false
+    t.datetime "starts_at"
+    t.datetime "expires_at"
+    t.datetime "retention_ends_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_hosted_demos_on_account_id", unique: true
+    t.index ["retention_ends_at"], name: "index_hosted_demos_on_retention_ends_at"
+    t.index ["starts_at", "created_at"], name: "index_hosted_demos_on_starts_at_and_created_at"
+    t.index ["user_id"], name: "index_hosted_demos_on_user_id", unique: true
   end
 
   create_table "inbox_assignment_policies", force: :cascade do |t|

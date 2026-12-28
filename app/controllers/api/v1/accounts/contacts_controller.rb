@@ -179,6 +179,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   def permitted_params
     permitted_params = params.permit(:name, :identifier, :email, :phone_number, :avatar, :avatar_url, :blocked,
                                      additional_attributes: {}, custom_attributes: {})
+    permitted_params = permitted_params.except(:avatar, :avatar_url) if Current.account.hosted_demo_account?
     return permitted_params unless Current.account.feature_enabled?('companies') && params.key?(:company_id)
 
     company_id = params[:company_id]
@@ -218,6 +219,8 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   end
 
   def process_avatar_from_url
+    return if Current.account.hosted_demo_account?
+
     ::Avatar::AvatarFromUrlJob.perform_later(@contact, params[:avatar_url]) if params[:avatar_url].present?
   end
 end

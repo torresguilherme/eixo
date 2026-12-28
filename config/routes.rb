@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   # AUTH STARTS
   mount_devise_token_auth_for 'User', at: 'auth', controllers: {
     confirmations: 'devise_overrides/confirmations',
+    registrations: 'devise_overrides/registrations',
     passwords: 'devise_overrides/passwords',
     sessions: 'devise_overrides/sessions',
     token_validations: 'devise_overrides/token_validations',
@@ -53,6 +54,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       # ----------------------------------
       # start of account scoped api routes
+      resources :demo_registrations, only: [:create]
       resources :accounts, only: [:create, :show, :update] do
         member do
           post :update_active_at
@@ -60,6 +62,7 @@ Rails.application.routes.draw do
         end
 
         scope module: :accounts do
+          resource :hosted_demo, only: [:show]
           if ChatwootApp.enterprise?
             resources :monitors, only: [:index, :show, :create, :update, :destroy] do
               collection do

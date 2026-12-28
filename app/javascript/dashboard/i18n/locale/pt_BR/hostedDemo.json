@@ -1,0 +1,61 @@
+{
+  "HOSTED_DEMO": {
+    "LOGIN": {
+      "TITLE": "Entrar na minha conta"
+    },
+    "LINKS": {
+      "INSTALL": "Instalar na minha própria VPS",
+      "DOCS": "Documentação",
+      "GITHUB": "GitHub",
+      "PRIVACY": "Política de privacidade",
+      "TERMS": "Termos de uso"
+    },
+    "SIGNUP": {
+      "TITLE": "Experimentar gratuitamente por 10 dias",
+      "DESCRIPTION": "Os 10 dias começam após a confirmação do e-mail. Sem cartão de crédito ou cobrança automática.",
+      "REQUIRED": "Preencha este campo.",
+      "CONSENT": "Li e aceito os termos de uso e a política de privacidade.",
+      "CONSENT_REQUIRED": "Confirme que você aceita os termos de uso e a política de privacidade.",
+      "ERROR": "Não foi possível iniciar o cadastro. Revise os dados ou tente novamente mais tarde.",
+      "CAPTCHA_ERROR": "Não foi possível concluir a verificação. Tente novamente.",
+      "SUBMIT": "Criar minha conta de demonstração"
+    },
+    "STATUS": {
+      "AWAITING": "Confirme seu e-mail para começar a demonstração.",
+      "DAYS_LEFT": "Você ainda tem 1 dia para experimentar o EIXO. | Você ainda tem {count} dias para experimentar o EIXO.",
+      "EXPORT_ONLY": "Sua demonstração terminou. Você ainda pode acessar as exportações disponíveis.",
+      "EXPIRED": "Sua demonstração e o período de exportação terminaram."
+    },
+    "ORIENTATION": {
+      "TITLE": "Comece a explorar sua conta",
+      "DESCRIPTION": "Adicione um contato de teste, abra uma negociação e crie uma proposta. Use dados fictícios na primeira jornada.",
+      "ACTION": "Ir para contatos",
+      "DISMISS": "Fechar a orientação da demonstração"
+    },
+    "DATA": {
+      "TITLE": "Meus dados e instalação",
+      "DESCRIPTION": "Exporte os dados da demonstração ou escolha onde continuar usando o EIXO.",
+      "TRIAL_END": "Fim da demonstração",
+      "EXPORT_END": "Fim do acesso à exportação",
+      "EXPORT_ONLY": "As operações da conta foram suspensas. Acesse as exportações disponíveis até a data indicada acima.",
+      "EXPIRED": "O período de exportação terminou. Esta conta não aceita novos pedidos de exportação.",
+      "EXPORT": "Baixar meus dados",
+      "EXPORT_DESCRIPTION": "Baixe os contatos em CSV ou solicite um ZIP com as conversas e o histórico de mensagens, quando disponível. A exportação das mensagens inclui os metadados dos anexos.",
+      "CONTACTS_CSV": "Exportar contatos (CSV)",
+      "CONVERSATIONS_ZIP": "Exportar conversas (ZIP)",
+      "NO_PERMISSION": "Seu perfil atual não tem permissão para exportar dados desta conta.",
+      "LOADING": "Carregando sua demonstração…",
+      "LOAD_ERROR": "Não foi possível carregar o status da demonstração.",
+      "UNAVAILABLE": "Esta conta não tem uma demonstração hospedada.",
+      "LOADING_EXPORTS": "Carregando exportações…",
+      "EMPTY_EXPORTS": "Você ainda não tem exportações.",
+      "HISTORY_ERROR": "Não foi possível carregar suas exportações.",
+      "LOAD_OLDER": "Carregar exportações anteriores",
+      "INSTALL_DESCRIPTION": "O software é gratuito. Você cuida do servidor, das atualizações e dos backups, além dos custos da infraestrutura e das integrações que escolher.",
+      "INSTALL_ACTION": "Ler o guia de instalação",
+      "SERVICES": "Hospedagem gerenciada",
+      "SERVICES_DESCRIPTION": "Consulte opções de hospedagem, atualizações, backups e manutenção. O valor do serviço depende do escopo escolhido.",
+      "SERVICES_ACTION": "Conhecer o serviço"
+    }
+  }
+}

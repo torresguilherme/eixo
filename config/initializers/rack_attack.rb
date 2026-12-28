@@ -203,6 +203,14 @@ class Rack::Attack
     end
   end
 
+  throttle('demo_signup/ip', limit: ENV.fetch('EIXO_DEMO_SIGNUPS_PER_IP_HOUR', '5').to_i, period: 1.hour) do |req|
+    req.remote_ip if req.path_without_extensions == '/api/v1/demo_registrations' && req.post?
+  end
+
+  throttle('demo_signup/email', limit: 3, period: 1.hour) do |req|
+    req.normalized_auth_email if req.path_without_extensions == '/api/v1/demo_registrations' && req.post?
+  end
+
   ## Reset password throttling
   throttle('reset_password/ip', limit: 5, period: 30.minutes) do |req|
     req.remote_ip if req.path_without_extensions == '/auth/password' && req.post?

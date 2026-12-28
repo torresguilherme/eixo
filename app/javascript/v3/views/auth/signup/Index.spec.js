@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils';
 
 import Signup from './Index.vue';
 import SignupForm from './components/Signup/Form.vue';
+import HostedDemoSignupForm from './components/Signup/HostedDemoSignupForm.vue';
 import AuthLayout from '../../../components/Layout/AuthLayout.vue';
 
 vi.mock('vuex', () => ({
@@ -74,5 +75,30 @@ describe('Shopify signup', () => {
     ).toBe('');
     expect(wrapper.text()).toContain('REGISTER.TRY_WOOT');
     expect(wrapper.find('a').exists()).toBe(true);
+  });
+});
+
+describe('Hosted demo signup', () => {
+  beforeEach(() => {
+    vi.stubGlobal('chatwootConfig', { hostedDemoSignupEnabled: true });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('uses the hosted demo form when admission is enabled', () => {
+    const wrapper = mountComponent({});
+
+    expect(wrapper.findComponent(HostedDemoSignupForm).exists()).toBe(true);
+    expect(wrapper.findComponent(SignupForm).exists()).toBe(false);
+    expect(wrapper.text()).toContain('HOSTED_DEMO.SIGNUP.TITLE');
+  });
+
+  it('keeps the Shopify form for a pending install', () => {
+    const wrapper = mountComponent({ shopifyPendingInstall: 'a'.repeat(32) });
+
+    expect(wrapper.findComponent(SignupForm).exists()).toBe(true);
+    expect(wrapper.findComponent(HostedDemoSignupForm).exists()).toBe(false);
   });
 });
