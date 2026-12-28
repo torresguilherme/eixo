@@ -67,6 +67,11 @@ Em uma tag anotada, compare o SHA da linha terminada em `^{}` com o commit prese
 que está rodando. Registre o identificador da imagem e a revisão obtida no ambiente alvo.
 A API pública informa a versão. A conferência do commit depende do registro ou acesso operacional.
 
+Use `./deploy/encerrar-publicacao.sh --preflight "$SHA_EM_EXECUCAO"` para automatizar essa
+comparação e a checagem da seção datada e das notas remotas. O pré-voo consulta a API,
+a tag e a main; pode atualizar referências Git locais. Release, Actions e site só
+são acionados no encerramento autorizado, sem `--preflight`.
+
 Enquanto a API informar beta.25, use a tag e as notas da beta.25. Confira a seção datada no
 changelog e o destino das páginas de privacidade, termos, exclusão e boas práticas. A Release
 da beta.25 é um pré-release. A sincronização do README, dos selos, da página inicial, de
