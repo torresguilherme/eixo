@@ -61,6 +61,12 @@ configuração efetiva, incluindo HTTPS, cifragem de credenciais, escopo dos tok
 A conferência automática verifica a disponibilidade da política e dos links. A revisão do
 conteúdo fica registrada no encerramento da versão.
 
+Antes de encerrar cada publicação, mesmo se a Release já existir, consulte a versão na API e
+confirme a tag remota correspondente com `git ls-remote --exit-code origin "refs/tags/v$VERSAO" "refs/tags/v$VERSAO^{}"`.
+Em uma tag anotada, compare o SHA da linha terminada em `^{}` com o commit presente na imagem
+que está rodando. Registre o identificador da imagem e a revisão obtida no ambiente alvo.
+A API pública informa a versão. A conferência do commit depende do registro ou acesso operacional.
+
 Enquanto a API informar beta.25, use a tag e as notas da beta.25. Confira a seção datada no
 changelog e o destino das páginas de privacidade, termos, exclusão e boas práticas. A Release
 da beta.25 é um pré-release. A sincronização do README, dos selos, da página inicial, de
