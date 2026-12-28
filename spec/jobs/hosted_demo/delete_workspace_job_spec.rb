@@ -54,4 +54,19 @@ RSpec.describe HostedDemo::DeleteWorkspaceJob do
     expect(User.exists?(owner.id)).to be(true)
     expect(Contact.exists?(contact.id)).to be(true)
   end
+
+  it 'purges the private export blob and bytes from the storage service' do
+    export = account.data_exports.create!(initiated_by: owner, name: 'Demo contacts', data_type: 'contacts',
+                                          export_options: { column_names: ['name'] })
+    export.export_file.attach(io: StringIO.new("name\nSample\n"), filename: 'contacts.csv')
+    blob = export.export_file.blob
+    expect(blob.service.exist?(blob.key)).to be(true)
+
+    travel_to(deadline) do
+      perform_enqueued_jobs(only: ActiveStorage::PurgeJob) { described_class.perform_now(demo.id) }
+    end
+
+    expect(ActiveStorage::Blob.exists?(blob.id)).to be(false)
+    expect(blob.service.exist?(blob.key)).to be(false)
+  end
 end
