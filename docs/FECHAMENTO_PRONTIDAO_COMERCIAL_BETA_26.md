@@ -499,3 +499,45 @@ para instalação, sem conexão nesta sessão. O roteiro de regularização da s
 `eixo_b26_0386_restore`, a cópia de armazenamento `eixo-b26-0386-storage`, Redis dedicado
 e loopback 34983. O teste RSpec usa outro Postgres e outro Redis. A limpeza por nomes grava o
 inventário, a lista de remoções e os logs em `%TEMP%/eixo-b26-docker-cleanup-20261228/`.
+
+
+### Segunda correção de dependência
+
+A base Ruby Advisory DB `7737a8abc8ddce851098c502e4050683ef1fd113` encontrou três avisos para
+Nokogiri 1.19.7 (`GHSA-6hw9-9f4r-6qjx`, `GHSA-gqcm-cgjr-rj43` e `GHSA-m2m9-x8hc-cr69`).
+O portal e a importação do Intercom usam o parser HTML5. `c25f0292c1428df3ef0256171e184b4d63f3b1fe`
+atualiza apenas as quatro variantes de plataforma de Nokogiri para 1.19.8. Ruby e pnpm retornaram
+zero avisos nos locks resultantes, considerando a exceção JWT já registrada. A auditoria não
+abrange o sistema operacional da imagem. O build oficial de `0386bd3347` foi interrompido em
+favor do build com as duas correções. O pacote anterior completo, `4764f48d7e`, segue armazenado.
+[Advisory HTML5](https://github.com/sparklemotion/nokogiri/security/advisories/GHSA-gqcm-cgjr-rj43).
+
+**Ponto de retomada atualizado.** A revisão a empacotar e homologar é `c25f0292c1`.
+Log do build em `%TEMP%/eixo-b26-official-c25f0292c1.log`, relatórios em `%TEMP%/eixo-b26-c25/`.
+O dump fictício foi restaurado no contêiner Postgres dedicado `eixo-b26-0386-pg`. Rails e Sidekiq
+usam a mesma rede interna, Redis dedicado e proxy 34983. A bateria Ruby tem snapshot LF e banco
+de teste descartável em memória, separado da restauração e da produção. ESLint passou com
+zero erros e 791 avisos em 3.021 arquivos do dashboard, cuja árvore é idêntica à da revisão do lock.
+
+A limpeza retirou 27 contêineres de teste encerrados do escopo beta.26, com logs arquivados.
+As camadas graváveis medidas somaram 9.007.357.952 bytes, cerca de 9,0 GB adicionais e
+10,2 GB acumulados com a rodada histórica. Nenhum dos volumes do inventário inicial desapareceu.
+A cifra segue desligada no registro operacional. A nota e o parecer da seção L continuam aplicáveis
+como comparação comercial de evidências até o fechamento das reexecuções.
+
+### Descrição atualizada para o PR
+
+A beta.26 corrige a transição de propostas enviadas, a conciliação concorrente e o retorno da
+aplicação após indisponibilidade de banco ou fila. Atualiza os leitores PDF e HTML e preserva
+documentos e revisões anteriores da base de conhecimento. O roteiro de publicação passa a conferir
+a versão em produção e as informações públicas antes do anúncio.
+
+**Como verificar.** No laboratório fictício, enviar e aceitar uma proposta, registrar uma entrada
+Pix simulada duas vezes em paralelo e conferir um único lançamento. Restaurar banco e anexo,
+entrar como operador e retomar o atendimento. Importar um PDF benigno com texto e conferir a
+revisão indexada. Convites e recuperação usam SMTP de captura.
+
+**Closes**
+
+Preencher com o ticket Linear confirmado e vincular este relatório. CI remota e homologação
+do ambiente piloto continuam como critérios de aceite.
